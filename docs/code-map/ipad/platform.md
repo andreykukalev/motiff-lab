@@ -32,6 +32,8 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
   (`PageCommand`, `PageEvent`, `pageScript`), `DrawnPlaces.swift` (`HeadGrip`, `LabelSpot`, `DrawnPlaces` (what the page last reported of where it drew: the playheads' handles, `grips`, followed by VoiceOver's cursor, and how many times it laid the bars out, `layouts`, followed by VoiceOver's bars)) and `RollPage.swift` (`RollCommand`, `RollPage`, `RollPosition`, `RollZoomStep`) with `RollEvent.swift` (`RollEvent` with the roll's
   values; a message the page never sends goes to `RollEvent.broken`, a hook apart from
   `FacadeAnswer.broken`): the one port to each page (0031 steps 2, 12).
+- `NoteNaming.swift`: `NoteNaming` («Как называть ноты»: letters or syllables, over `DeviceSettings`; `kept` before the settings
+  are read, `changes`).
 - Typed answers, naming no feature type: `RecordingFrameAnswer.swift` (`RecordingFrameAnswer`: `frame` with its "offered" and "signatures"; `RecordingFrameWritten`: `sources.notes.frame`; v1.8 з-6), `PieceAnswers.swift` (`SelectionAnswer`,
   `PlaybackAnswer`,
   `RhythmCountAnswer`, `RhythmHandsAnswer` and `RhythmPlaceAnswer` (`RhythmAnswers.swift`, 2.0 stage 3: `rhythm.count`, `rhythm.hands`, `rhythm.place`), `RollAnswer`, `SourceLayersAnswer`, `CorrectionsAnswer`, `EditsLayerAnswer`, `PerformanceAnswer`, `PerformancesAnswer`,

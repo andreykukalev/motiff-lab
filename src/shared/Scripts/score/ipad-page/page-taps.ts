@@ -20,6 +20,7 @@ import { followMark, windowPoint } from "./page-mark-place.js";
 import { paperTap, sheetOwner, shortPress } from "./page-sheet.js";
 import { chordNameAt, chordNameElement, tabNoteAt } from "./page-guitar.js";
 import { fingerNoteAt } from "./page-fingering.js";
+import { tapOnSign } from "./page-signs.js";
 import { tapOnDiffer } from "./page-differs.js";
 import { tapOnDoubt } from "./page-doubts.js";
 import { tapOnUnread } from "./page-unread.js";
@@ -288,8 +289,8 @@ export function listenTaps(): void {
         if (state.mode !== "select" && tapOnTabNote(target)) {
             return;
         }
-        // A notehead while the fingers' tool is on or a finger is being pinned: its note, for the 1–5 row.
-        if (tapOnFinger(event)) {
+        // A notehead while the fingers' tool is on or a finger is being pinned: its note, for the 1–5 row; a sign while «Знаки» lists it: its row.
+        if (tapOnFinger(event) || tapOnSign(event)) {
             return;
         }
         if (byKit(lastPointer)) {

@@ -3654,22 +3654,33 @@ Brief 4.5.7–4.5.9, 4.10.22, 4.10.23, 7.1 rules 17–19; kit rules, «Отме�
 canvas B-22, B-107, B-92, O-01, B-93. Built by the plan's recommendations for questions 10–13 while Andrei's answers
 are pending; each is listed in the pull request.
 
-- `E-reading-1` · «Помощь в чтении» with no place chosen · its switch and rows cannot act and say what to do («Сначала
-  выберите место…») · rule 19's missing context · none (layout)
-- `E-reading-2` · The place changes while «Подписи опорных нот» is on · the names are read for the new place (an answer
-  for the old one is left) and drawn there; the place cleared, they go and the switch stays on for the next place ·
-  brief 4.5.8 · none (`ReadingHelpModel.answered`, by review)
-- `E-reading-3` · A reference note is closed («Спрятать ноты») or on a page not engraved now · no name is drawn for it:
-  a name would tell the note; it comes back when the note shows · brief 4.9.1 · none (`page-head-marks.ts`, by review)
+- `E-reading-1` · «Помощь в чтении» with no place chosen · «Названия» names the whole piece's notes, the line a tool
+  takes by itself no place of the musician's; «Знаки» and «Пальцы» are that line's (E-toolsline-1) · rule 19's missing context · `ReadingFacadeTests`
+- `E-reading-2` · The place changes while «Названия» show · the names are read for the new place (an answer for the old
+  one is left) and drawn there; the place cleared, the whole piece's are (music-core keeps the last selection, so it is not asked) · IN-28 · none (`ReadingHelpModel.isLast`, by review)
+- `E-reading-3` · A note is closed («Спрятать ноты») or on a page not engraved now · no name is drawn for it: a name would
+  tell the note; it comes back when the note shows · brief 4.9.1 · none (`page-head-marks.ts`, by review)
 - `E-reading-4` · A sign whose explanation is chosen has no element of its own on the page (a grace note, a tablature)
   or Verovio drew it elsewhere · nothing is framed; the row still says where it stands · brief 4.5.7 · node
   `sign-frames`
 - `E-reading-5` · A sign every line starts with (a clef, the key signature in force) · framed on the line of the
   place's start · B-107 · node `sign-frames`
-- `E-reading-6` · The signs' panel closes, or the place changes with it open · no frame stays in the notes; the list is
-  read again for the new place · `ScoreReading.swift` (by review)
+- `E-reading-6` · The panel closes with a sign chosen · no frame stays in the notes, the sign is remembered and framed again
+  with «Знаки»; the place changes: none is chosen and the list is read again · IN-31 · `ReadingHelpTests`
 - `E-reading-7` · Sight-reading (B-27) with names, a suggestion or a frame on the page · only the musician's own digits
   stay: what the app writes is hidden there · B-27 «only the pages and the musician's own marks» · none (score.css, by review)
+- `E-reading-8` · Another part of «Помощь в чтении» is opened · its marks take the place of the last one's, one help at a time;
+  «Показывать в нотах» is kept, and the names are back once the tools close · IN-28 to IN-31 · `ReadingHelpTests`
+- `E-reading-9` · A name has no room clear of the notes (very small notes, chords in a dense place) · it is left out rather
+  than laid over a note, and shows once the notes are larger · «nothing covers the notes» · pages `reading-help`
+- `E-reading-10` · A tap in the notes where two signs lie, or inside a slur or a bracket · the smallest sign within a touch target is meant, a slur or
+  bracket only by its own line; a tap that means none chooses the place as always · IN-31 · node `sign-places`
+- `E-reading-11` · A sign with nothing engraved to cut a picture from · its row stands without a picture · IN-31 · pages `reading-help`
+- `E-naming-1` · «Как называть ноты» changed with a piece open, twice in quick succession · music-core is told one after
+  another, the last choice stays; the names in the notes, the signs, the falling notes and the fingers' notes are read again
+  · B-135 «меняется везде сразу» · `RollTests`, none for the order (by review)
+- `E-naming-2` · What the musician typed and what the assistant already answered · never rewritten; new answers name notes as
+  chosen now · B-135 · none (by review)
 - `E-fingers-1` · The place has digits of the musician's own · the first card shows them in their hand with «Ваши цифры
   не тронуты»; no suggested digit is drawn at those notes, and they are the suggestion's fixed conditions · brief
   4.10.22, O-01 · `FingeringTests`, `FingeringFacadeTests`

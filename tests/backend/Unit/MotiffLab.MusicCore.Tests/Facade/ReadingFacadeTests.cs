@@ -6,7 +6,7 @@ using static MotiffLab.MusicCore.Tests.Facade.FacadeCalls;
 
 namespace MotiffLab.MusicCore.Tests.Facade;
 
-/// <summary>«Подписи опорных нот» through the facade (2.0 stage 3, brief 4.5.9): reading.anchors, a call added within contract 18.</summary>
+/// <summary>«Названия» through the facade (brief 4.5.9; canvas IN-28): reading.anchors.</summary>
 public class ReadingFacadeTests
 {
     private static MusicCoreFacade Elise(string language = "en")
@@ -17,47 +17,44 @@ public class ReadingFacadeTests
         return facade;
     }
 
-    private static (string Name, string Hand, string[] Reasons)[] Anchors(JsonElement answer) =>
-        [.. answer.GetProperty("anchors").EnumerateArray().Select(static anchor => (
-            anchor.GetProperty("name").GetString()!,
-            anchor.GetProperty("hand").GetString()!,
-            anchor.GetProperty("reasons").EnumerateArray().Select(static reason => reason.GetString()!).ToArray()))];
+    private static (string Name, bool Anchor)[] Names(JsonElement answer) =>
+        [.. answer.GetProperty("notes").EnumerateArray().Select(static note => (note.GetProperty("name").GetString()!, note.GetProperty("anchor").GetBoolean()))];
 
     [Fact]
-    public void A_place_names_the_first_note_of_each_hand_and_only_a_few_more()
+    public void Every_note_of_a_place_is_named_without_its_octave_and_the_few_reference_notes_are_told()
     {
         MusicCoreFacade facade = Elise();
 
         JsonElement answer = Call(facade, "reading.anchors", """{"bars": {"first": 1, "last": 8}}""");
-        (string Name, string Hand, string[] Reasons)[] anchors = Anchors(answer);
+        (string Name, bool Anchor)[] names = Names(answer);
 
-        // Für Elise opens on the right hand's E5 and the left comes in on A2; then only the notes off the staves, the
+        Assert.Equal(["E", "D♯", "E", "B", "D", "C", "A", "A"], names.Take(8).Select(static note => note.Name));
+        // Für Elise opens on the right hand's E and the left comes in on A; then only the notes off the staves, the
         // right hand's middle C and the left's low E, in bars 3 and 7.
-        Assert.Equal(
-            ["E5 right first", "A2 left first", "C4 right ledger", "E2 left ledger", "C4 right ledger", "E2 left ledger"],
-            anchors.Select(static anchor => $"{anchor.Name} {anchor.Hand} {string.Join("+", anchor.Reasons)}"));
-        Call(facade, "select", """{"bars": {"first": 1, "last": 8}}""");
-        Assert.False(answer.GetProperty("handsInferred").GetBoolean());
-
-        // With a selection and no passage named, the selection's.
-        Assert.Equal(answer.GetRawText(), Call(facade, "reading.anchors", "{}").GetRawText());
+        Assert.Equal(["E", "A", "C", "E", "C", "E"], names.Where(static note => note.Anchor).Select(static note => note.Name));
     }
 
     [Fact]
-    public void The_names_follow_the_naming_asked_and_the_key_shown()
+    public void The_names_follow_the_naming_chosen_and_the_key_shown()
     {
         MusicCoreFacade facade = Elise("ru");
+        string First(string request = """{"bars": {"first": 1, "last": 2}}""") => Names(Call(facade, "reading.anchors", request))[0].Name;
 
-        Assert.Equal("ми²", Anchors(Call(facade, "reading.anchors", """{"bars": {"first": 1, "last": 2}}"""))[0].Name);
-        Assert.Equal("E5", Anchors(Call(facade, "reading.anchors", """{"bars": {"first": 1, "last": 2}, "naming": "letters"}"""))[0].Name);
+        Assert.Equal("E", First());
         // A semitone up the opening E is written F.
-        Assert.Equal("F5", Anchors(Call(facade, "reading.anchors", """{"bars": {"first": 1, "last": 2}, "naming": "letters", "semitones": 1}"""))[0].Name);
+        Assert.Equal("F", First("""{"bars": {"first": 1, "last": 2}, "semitones": 1}"""));
+        Call(facade, "language", """{"language": "ru", "naming": "syllables"}""");
+        Assert.Equal("ми", First());
     }
 
     [Fact]
-    public void Without_a_place_it_is_refused()
+    public void Without_a_place_the_whole_piece_is_named()
     {
-        Assert.Equal("noSelection", Error(Elise(), "reading.anchors", "{}"));
+        MusicCoreFacade facade = Elise();
+        Call(facade, "select", """{"bars": {"first": 1, "last": 2}}""");
+        int whole = Call(facade, "reading.anchors", "{}").GetProperty("notes").GetArrayLength();
+        int first = Call(facade, "reading.anchors", """{"bars": {"first": 1, "last": 2}}""").GetProperty("notes").GetArrayLength();
+        Assert.True(whole > first && first > 0);
         Assert.Equal("badRequest", Error(Elise(), "reading.anchors", """{"bars": {"first": 1, "last": 2}, "semitones": 13}"""));
     }
 }

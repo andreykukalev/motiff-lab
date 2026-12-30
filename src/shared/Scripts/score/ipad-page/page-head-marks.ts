@@ -1,5 +1,5 @@
 // The marks at noteheads on the iPad's score page (2.0 stage 3; ../head-marks.ts): the musician's own fingers and a
-// suggestion's digits (page-fingering.ts) and the names of the reference notes (page-reading.ts), each a layer its owner
+// suggestion's digits (page-fingering.ts) and the names of the notes (page-reading.ts), each a layer its owner
 // sets whole. They are drawn over the pages from the score's geometry and engrave nothing again (docs/performance.md; ADR
 // 0039, the note of 22 Dec 2026); placed again whenever the pages move or the phrases' signs are drawn, and as notes close
 // or open (page-closed.ts): a closed note's mark would tell the note. The musician's own go first (`placeOwnDigits`), the
@@ -10,8 +10,9 @@ import { type HeadMark, type PlacedHeadMark, placeHeadMarks } from "../head-mark
 import { type MarkDrawn, type MarkRoom, homeBox, settleHeadMarks } from "../head-mark-room.js";
 import type { Rect } from "../page-reader.js";
 import { overlayMark } from "../playheads.js";
-import type { ScoreGeometry, ScoreNote } from "../score-geometry.js";
+import type { ScoreBar, ScoreGeometry, ScoreNote } from "../score-geometry.js";
 import { token } from "../../layout/tokens.js";
+import { helpSize } from "./page-help-type.js";
 import { state } from "./page-state.js";
 import { isClosed } from "./page-closed-state.js";
 import { boxesOf, pageOf, printedOn, roomRound, stavesOn } from "./page-phrase-places.js";
@@ -97,24 +98,38 @@ function drawAnew(own: boolean): Drawn[] {
         return [];
     }
     const onsets = new Map(state.timeline?.spans.map((span) => [span.id, span.onset]));
-    const rule = { beside: measure("measure-hand-digit-beside"), room: measure("measure-hand-digit-room"), clear: measure("measure-hand-digit-clear") };
+    const rule = { beside: measure("measure-hand-digit-beside"), room: measure("measure-hand-digit-room"), clear: measure("measure-hand-digit-clear"), name: measure("measure-help-clear") };
+    const sizeAt = new Map<number, number>();
     // Both are placed together: the app's marks stand beyond the musician's own at the same notes.
     const made = placeHeadMarks(marks, geometry.notes, geometry.bars, (id) => onsets.get(id), rule).filter((mark) => (mark.kind === "own") === own).flatMap((mark) => {
         const head = geometry.note(mark.id);
-        return head === undefined ? [] : [{ mark, head, element: elementOf(mark, geometry.bars[head.bar].system) }];
+        return head === undefined ? [] : [{ mark, head, element: elementOf(mark, head, geometry.bars[head.bar], sizeAt) }];
     });
     return made.map((each) => {
         const { width, height } = each.element.getBoundingClientRect();
-        return { ...each, width, height };
+        const sign = each.mark.kind === "name" ? each.element.querySelector("span")?.getBoundingClientRect().width ?? 0 : 0;
+        return { ...each, width, height, middle: (width - sign) / 2 };
     });
 }
 
-/** A mark made and on the page, not yet in its place. */
-function elementOf(mark: PlacedHeadMark, system: number): HTMLElement {
+/** A mark made and on the page, not yet in its place; a name as large as the notes of its bar (`sizeAt`, by staff space, once each). */
+function elementOf(mark: PlacedHeadMark, head: ScoreNote, bar: ScoreBar, sizeAt: Map<number, number>): HTMLElement {
     const element = overlayMark(`${MARK} ${mark.kind}`);
-    element.textContent = mark.text;
+    const sign = mark.kind === "name" ? /[♯♭]+$/.exec(mark.text)?.[0] : undefined;
+    element.textContent = sign === undefined ? mark.text : mark.text.slice(0, -sign.length);
+    if (sign !== undefined) {
+        const hanging = document.createElement("span");
+        hanging.textContent = sign;
+        element.append(hanging);
+    }
+    if (mark.kind === "name") {
+        const space = bar.staves.find((staff) => staff.n === head.staff)?.space ?? 0;
+        const size = sizeAt.get(space) ?? helpSize(space);
+        sizeAt.set(space, size);
+        element.style.fontSize = `${size}px`;
+    }
     element.dataset.note = mark.id;
-    element.dataset.system = String(system);
+    element.dataset.system = String(bar.system);
     element.toggleAttribute("data-differ", mark.differ === true);
     element.hidden = false;
     document.body.append(element);
@@ -145,7 +160,7 @@ export function placeHeadPick(): void {
 function roomsOf(geometry: ScoreGeometry): (head: ScoreNote) => MarkRoom {
     const seen = new Map<number, Rect[]>();
     const rooms = new Map<number, Omit<MarkRoom, "staff">>();
-    const written = boxesOf(document.querySelectorAll("body > :is(.phrase-sign, .label-sign)"));
+    const written = boxesOf(document.querySelectorAll("body > :is(.phrase-sign, .label-sign, .count-mark)"));
     return (head) => {
         const bar = geometry.bars[head.bar];
         let room = rooms.get(bar.system);

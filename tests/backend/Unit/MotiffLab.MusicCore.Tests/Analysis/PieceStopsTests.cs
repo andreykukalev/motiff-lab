@@ -24,10 +24,10 @@ public class PieceStopsTests
 
         // Bar 4 stops inside the bar: on the E after the third sixteenth, where the opening starts again after it.
         Assert.Equal((4, new Tick(2760), CloseKind.Half), (dna.Cadences[0].Bar, dna.Cadences[0].At, dna.Cadences[0].Kind));
-        Assert.Equal("Bar 4 · Am. A half close: the melody stops on E4, not on the tonic, and the music waits to go on.", dna.Cadences[0].Explanation);
+        Assert.Equal("Bar 4 · Am. A half close: the melody stops on the note E, not on the tonic, and the music waits to go on.", dna.Cadences[0].Explanation);
         // The chord of bar 8 is unsure, so the stop names none.
         Assert.Equal((8, new Tick(5280), CloseKind.Full), (dna.Cadences[1].Bar, dna.Cadences[1].At, dna.Cadences[1].Kind));
-        Assert.Equal("Bar 8. A full close: the melody comes to the tonic (A4), and the music comes to rest.", dna.Cadences[1].Explanation);
+        Assert.Equal("Bar 8. A full close: the melody comes to the tonic (A), and the music comes to rest.", dna.Cadences[1].Explanation);
         Assert.Equal("4h 8 15h 19h 43h 53h 57h 61 69 87h 97h 101h 105", Said(dna));
     }
 

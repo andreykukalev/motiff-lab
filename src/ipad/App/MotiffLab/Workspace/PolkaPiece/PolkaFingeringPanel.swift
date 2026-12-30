@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// «Подсказка пальцев» (canvas B-92, O-01; brief 4.10.22, 7.1 rule 19; kit rules, «Работа музыканта как опора»), opened
-/// from «Помощь в чтении» for the chosen place: music-core's fingering for its notes, built around the digits the
+/// «Пальцы» of «Помощь в чтении», «Подсказка пальцев» (canvas B-92, O-01; brief 4.10.22, 7.1 rule 19; kit rules, «Работа музыканта как опора»), opened
+/// by the panel's segments for the chosen place: music-core's fingering for its notes, built around the digits the
 /// musician wrote, which it never changes. With digits of their own in the place the first card shows them in their
 /// hand and says «Ваши цифры не тронуты»; with none, no word is said about them. Then the ways that came out
 /// differently, one chosen, each with its trade-off line; without phrases of the musician's own the way «По фразам»
@@ -16,6 +16,7 @@ struct PolkaFingeringPanel: View {
     @ObservedObject var selection: SelectionModel
     @ObservedObject var fingering: FingeringModel
     let layout: PolkaPiecePanelLayout
+    let helps: PolkaHelpSegments
     let close: () -> Void
     /// Opens the way to mark a phrase (the pencil's boundary tool); nil where the screen has none yet.
     let markPhrase: (() -> Void)?
@@ -23,11 +24,12 @@ struct PolkaFingeringPanel: View {
     /// «Убрать» took the suggested digits out of the notes: they stay out until «Показать в нотах» in its place (E-polka-panel-23).
     @PolkaLeftOpen("removed") private var removed
 
-    init(session: PolkaPieceSession, layout: PolkaPiecePanelLayout, close: @escaping () -> Void, markPhrase: (() -> Void)?) {
+    init(session: PolkaPieceSession, layout: PolkaPiecePanelLayout, helps: PolkaHelpSegments, close: @escaping () -> Void, markPhrase: (() -> Void)?) {
         self.session = session
         selection = session.score.selectionModel
         fingering = session.score.fingering.model
         self.layout = layout
+        self.helps = helps
         self.close = close
         self.markPhrase = markPhrase
     }
@@ -43,8 +45,7 @@ struct PolkaFingeringPanel: View {
 
     var body: some View {
         let place = selection.selection
-        PolkaPiecePanelHost(layout: layout, title: text["polkaPiece.fingers"], icon: .hand,
-                            place: place.map { session.toolPlace($0) }, text: text, close: close) {
+        PolkaPiecePanelHost(layout: layout, title: text["polkaPiece.reading"], icon: .read, row: helps, text: text, close: close) {
             VStack(alignment: .leading, spacing: PolkaSpace.md) {
                 if place == nil {
                     PolkaNoPlaceLine(session: session)
@@ -59,6 +60,7 @@ struct PolkaFingeringPanel: View {
             if place?.noteIds.isEmpty == false { footer }
         }
         // The place's fingers change with the musician's own marks too: asked again by the controller (`ScoreFingering.choose(finger:)`).
+        .onAppear { score.reading.turn(to: .fingers) }
         .task(id: place.map { [$0.onset, $0.end] }) { if !removed { score.fingering.suggest() } }
     }
 
@@ -150,7 +152,7 @@ struct PolkaFingeringPanel: View {
 
     @ViewBuilder private var footer: some View {
         if removed {
-            Button(text["polkaPiece.reading.show"]) {
+            Button(text["polkaPiece.fingers.show"]) {
                 removed = false
                 score.fingering.suggest()
             }

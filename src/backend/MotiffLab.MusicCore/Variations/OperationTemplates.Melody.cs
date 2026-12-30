@@ -52,7 +52,7 @@ internal static partial class OperationTemplates
     }
 
     /// <summary>
-    /// "The melody is mirrored around its first note, E5: every interval turns the other way, keeping
+    /// "The melody is mirrored around its first note, E: every interval turns the other way, keeping
     /// its size in steps of the key's scale.", or "2 of 6 melody intervals turn the other way, …",
     /// when the melody kept its notes and every interval that changed is the old one turned over, in
     /// semitones or else in scale steps.
@@ -81,9 +81,10 @@ internal static partial class OperationTemplates
         int turned = intervals.Count(static interval => interval.From != 0 && interval.To == -interval.From);
         if (turned == moving && before.Melody[0].Pitch == after.Melody[0].Pitch)
         {
+            string first = (key ?? MusicalKey.CMajor).Spell(before.Melody[0].Pitch.MidiNumber, w);
             return w.T(
-                $"The melody is mirrored around its first note, {before.Melody[0].Pitch}: every interval turns the other way, keeping its size in {size}.",
-                $"Мелодия отражена относительно первой ноты, {before.Melody[0].Pitch}: каждый интервал меняет направление, сохраняя размер в {size}.");
+                $"The melody is mirrored around its first note, {first}: every interval turns the other way, keeping its size in {size}.",
+                $"Мелодия отражена относительно первой ноты, {first}: каждый интервал меняет направление, сохраняя размер в {size}.");
         }
 
         if (w.IsRussian)
@@ -120,7 +121,7 @@ internal static partial class OperationTemplates
     }
 
     /// <summary>
-    /// V11: "Passing notes are added after 3 melody notes (D5 after C5, …), in the second half of each; every main note
+    /// V11: "Passing notes are added after 3 melody notes (D after C, …), in the second half of each; every main note
     /// keeps its pitch and onset.", when notes were only added after shortened melody notes.
     /// </summary>
     private static string? Filled(MotifTexture before, MotifTexture after, MusicalKey? key, Words w)
@@ -150,8 +151,8 @@ internal static partial class OperationTemplates
         bool passing = figures.All(figure => figure.Added.All(note => Between(note, figure.Main, figure.Next!)));
         MusicalKey spelling = key ?? MusicalKey.CMajor;
         string Figure((Note Main, Note? Next, Note[] Added) figure) => w.T(
-            $"{w.Joined([.. figure.Added.Select(note => spelling.Spell(note.Pitch.MidiNumber))])} after {spelling.Spell(figure.Main.Pitch.MidiNumber)}",
-            $"{w.Joined([.. figure.Added.Select(note => spelling.Spell(note.Pitch.MidiNumber))])} после {spelling.Spell(figure.Main.Pitch.MidiNumber)}");
+            $"{w.Joined([.. figure.Added.Select(note => spelling.Spell(note.Pitch.MidiNumber, w))])} after {spelling.Spell(figure.Main.Pitch.MidiNumber, w)}",
+            $"{w.Joined([.. figure.Added.Select(note => spelling.Spell(note.Pitch.MidiNumber, w))])} после {spelling.Spell(figure.Main.Pitch.MidiNumber, w)}");
         string list = string.Join(", ", figures.Take(4).Select(Figure)) + (figures.Count > 4 ? ", …" : string.Empty);
         return FilledText(passing, figures.Count, list, w);
     }
@@ -166,7 +167,7 @@ internal static partial class OperationTemplates
         : $"{(passing ? "Passing" : "Neighbour")} notes are added after {(count == 1 ? "1 melody note" : $"{count} melody notes")} ({list}), in the second half of {(count == 1 ? "it" : "each")}; every main note keeps its pitch and onset.";
 
     /// <summary>
-    /// V14: "A mordent on 2 long notes (E5 and A4): the note, the note above and the note again, 1 thirty-second each,
+    /// V14: "A mordent on 2 long notes (E and A): the note, the note above and the note again, 1 thirty-second each,
     /// then the note held; every other note is unchanged.", when every ornamented note has the same figure.
     /// </summary>
     private static string? Ornamented(MotifTexture before, MotifTexture after, MusicalKey? key, Words w)
@@ -201,7 +202,7 @@ internal static partial class OperationTemplates
         }
 
         MusicalKey spelling = key ?? MusicalKey.CMajor;
-        string names = w.Joined([.. figures.Select(figure => spelling.Spell(figure.Main.Pitch.MidiNumber))]);
+        string names = w.Joined([.. figures.Select(figure => spelling.Spell(figure.Main.Pitch.MidiNumber, w))]);
         return OrnamentText(kind, figures.Count, names, VariationFacts.Length(figures[0].Step, w), w);
     }
 

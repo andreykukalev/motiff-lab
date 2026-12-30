@@ -230,7 +230,7 @@ internal static partial class MotifAnalyzer
     private static MotifFact AccentFact(List<(Note Note, AccentKind Kind)> accented, int noteCount, MeterMap meter, MusicalKey key, Words w)
     {
         FactPlace[] places = [.. accented.Select(entry => FactPlace.Of(
-            $"{key.Spell(entry.Note.Pitch.MidiNumber)}{w.T(" at ", ", ")}{Place(meter.ToPosition(entry.Note.Span.Onset), w)}{(entry.Kind == AccentKind.StrongAccent ? w.T(" (strong accent)", " (сильный акцент)") : "")}",
+            $"{key.Spell(entry.Note.Pitch.MidiNumber, w)}{w.T(" at ", ", ")}{Place(meter.ToPosition(entry.Note.Span.Onset), w)}{(entry.Kind == AccentKind.StrongAccent ? w.T(" (strong accent)", " (сильный акцент)") : "")}",
             [entry.Note]))];
         string? brief = accented.Count == 0
             ? null

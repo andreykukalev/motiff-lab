@@ -296,9 +296,13 @@ internal sealed partial class OpenPiece
     private void ReadStructure() =>
         Structure = PieceStructure.Of(Notes, Piece.Meter, Project.Phrases, Piece.End, KeySignature.InForce(Piece.Keys, Tick.Zero), Words).In(Project.OwnReading);
 
+    /// <summary>
+    /// {"language", "naming"? ("letters", the default, or "syllables", <see cref="Words.NotesSetting"/>)}: the language and the notes'
+    /// names of every text from here on; what was said before is read again when asked.
+    /// </summary>
     private string Language(Request request)
     {
-        Words = Words.For(request.Required("language"));
+        Words = Words.For(request.Required("language"), request.Text("naming"));
         ReadStructure();
         Selection.ForgetUnderstanding();
         return Answer.Write(json => json.WriteString("language", Words.IsRussian ? "ru" : "en"));
@@ -402,8 +406,7 @@ internal sealed partial class OpenPiece
 
     /// <summary>
     /// The piano roll's data (0018 section 4, within contract 4): the notes and bars packed as the roll reads them, and the
-    /// names it writes, spelled for the keys the score is written in. "naming" is "letters", "syllables" or, by default,
-    /// the piece's language's; "semitones" (version 1.10) the notes in another key, named as the score writes them.
+    /// names it writes, spelled for the keys the score is written in, as <see cref="Words.Notes"/> names notes; "semitones" (version 1.10) the notes in another key, named as the score writes them.
     /// </summary>
     private string Roll(Request request)
     {
@@ -414,9 +417,8 @@ internal sealed partial class OpenPiece
             score = score.WithNotes(view.Notes);
         }
 
-        NoteNaming naming = NoteNames.For(request.Text("naming"), Words);
         RollPayload payload = PianoRollData.Create(view.Notes, score);
-        RollNames names = PianoRollData.Names(view.Notes, view.Written, naming, Words, view.Spelling);
+        RollNames names = PianoRollData.Names(view.Notes, view.Written, Words, view.Spelling);
         return Answer.Write(json => RollAnswer.Write(json, payload, names));
     }
 

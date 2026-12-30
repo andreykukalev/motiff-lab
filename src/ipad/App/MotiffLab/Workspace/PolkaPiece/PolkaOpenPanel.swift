@@ -56,9 +56,8 @@ extension PolkaPieceScreen.Panel {
     /// what opens by itself, the list and the metronome, which has its own button on the shelf.
     var stepBack: Self? {
         switch self {
-        case .rhythm, .takes, .chords, .reading: .tools
+        case .rhythm, .takes, .chords, .reading, .signs, .fingering: .tools
         case .rhythmFacts: .rhythm
-        case .signs, .fingering: .reading
         case .place, .bookmarks, .contents, .phrases, .tools, .metronome, .assistant, .sample: nil
         }
     }
@@ -73,7 +72,6 @@ extension PolkaPieceScreen.Panel {
     var backTitle: String {
         switch self {
         case .rhythm: "polkaPiece.rhythm"
-        case .reading: "polkaPiece.reading"
         default: "polkaPiece.tools"
         }
     }

@@ -398,5 +398,11 @@
   "bookmark-stripe": { "$type": "dimension", "$value": "4px", "$source": "canvas NT-05: полоса edge 4 слева у выбранной строки" },
   "bookmark-bars": { "$type": "dimension", "$value": "15px", "$source": "kit rules, «Закладка в нотах»: отрезок 15" },
   "bookmark-bars-alone": { "$type": "dimension", "$value": "17px", "$source": "canvas NT-05: отрезок без имени 17" },
-  "bookmark-more": { "$type": "dimension", "$value": "56px", "$source": "canvas NT-05: «•••» строки 56×56" }
+  "bookmark-more": { "$type": "dimension", "$value": "56px", "$source": "canvas NT-05: «•••» строки 56×56" },
+  "help-least": { "$type": "dimension", "$value": "13px", "$source": "instruction 29.12, part 8: имя ноты и цифра счёта не мельче 13" },
+  "help-clear": { "$type": "dimension", "$value": "3px", "$source": "instruction 29.12, part 8: имя не ближе 3 к вязке и штилю" },
+  "help-space": { "$type": "dimension", "$value": "8.75px", "$source": "kit rules: межлинейный нот, при котором score-help 15 (≈1.2 межлинейного и не меньше 15/700)" },
+  "help-count-between": { "$type": "dimension", "$value": "14px", "$source": "canvas B-43: «и» счёта 14/400" },
+  "help-picture-width": { "$type": "dimension", "$value": "92px", "$source": "canvas IN-31: картинка знака не шире 92" },
+  "help-picture-height": { "$type": "dimension", "$value": "72px", "$source": "canvas IN-31: картинка знака не выше 72" }
 }

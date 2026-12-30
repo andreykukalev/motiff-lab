@@ -50,7 +50,7 @@ struct PolkaLanes: View {
         VStack(spacing: PolkaSpace.md) {
             Text(text["polkaPiece.lanes.failed"]).polkaText(PolkaType.body).foregroundStyle(PolkaColor.ink)
                 .multilineTextAlignment(.center)
-            Button(text["polkaPiece.lanes.retry"]) { roll.retry() }
+            Button(text["polkaPiece.lanes.retry"]) { roll.reload() }
                 .buttonStyle(PolkaButtonStyle(kind: .normal))
                 .accessibilityIdentifier("ml-lanes-retry")
         }

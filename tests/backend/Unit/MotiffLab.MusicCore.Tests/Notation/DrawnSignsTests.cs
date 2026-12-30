@@ -53,8 +53,8 @@ public class DrawnSignsTests
         Assert.Equal([null, null, null, 5, 5, 5, 5, 5, 6, 6, 6], DrawnSigns.Of(Excerpt, 5, 6, atStart: false, Words.English).Select(static sign => sign.Bar));
 
         IReadOnlyList<DrawnSign> ru = DrawnSigns.Of(Excerpt, 5, 6, atStart: false, Words.Russian);
-        Assert.Equal("Ключевые знаки, 2 бемоля (си, ми): эти ноты на полтона ниже везде, пока не сказано иначе", ru[2].Text);
-        Assert.Equal("p, f — громкость: p — тихо, f — громко", ru.Single(static sign => sign.Kind == "dynamics").Text);
+        Assert.Equal("Ключевые знаки, 2 бемоля (B, E): эти ноты на полтона ниже везде, пока не сказано иначе", ru[2].Text);
+        Assert.Equal("p, f: громкость, p — тихо, f — громко", ru.Single(static sign => sign.Kind == "dynamics").Text);
         Assert.Equal("Размер 3/4: в такте 3 четверти, считайте до 3", ru.Single(static sign => sign.Kind == "timeSignature").Text);
         Assert.DoesNotContain(ru, static sign => sign.Kind is "sharp" or "rest" or "fermata" or "flat");
     }
@@ -109,14 +109,14 @@ public class DrawnSignsTests
     {
         var facade = new MusicCoreFacade();
         string path = Path.Combine(AppContext.BaseDirectory, "Import", "MusicXml", "Fixtures", "FurElise.musicxml");
-        int piece = JsonNode.Parse(facade.Open("FurElise.musicxml", File.ReadAllBytes(path), """{"language":"ru"}"""))!["piece"]!.GetValue<int>();
+        int piece = JsonNode.Parse(facade.Open("FurElise.musicxml", File.ReadAllBytes(path), """{"language":"ru","naming":"syllables"}"""))!["piece"]!.GetValue<int>();
         facade.Call(piece, "select", """{"bars":{"first":1,"last":4}}""");
 
         JsonArray signs = JsonNode.Parse(facade.Call(piece, "understand", null))!["signs"]!.AsArray();
         Assert.Equal(
             ["timeSignature", "treble", "bass", "sharp", "natural", "rest"],
             signs.Select(static sign => sign!["kind"]!.GetValue<string>()));
-        Assert.Equal("Размер 3/8: в такте 3 восьмых, считайте до 3", signs[0]!["text"]!.GetValue<string>());
+        Assert.Equal("Размер 3/8: В такте 3 восьмых, считайте до 3", signs[0]!["name"]!.GetValue<string>() + ": " + signs[0]!["detail"]!.GetValue<string>());
         // Where the sign is first drawn, for the page to show it: the bar and its start; none for what every line starts with.
         Assert.Equal((1, 240), (signs[0]!["bar"]!.GetValue<int>(), signs[0]!["tick"]!.GetValue<int>()));
         Assert.Null(signs[1]!["bar"]);
@@ -125,6 +125,6 @@ public class DrawnSignsTests
         // A minor a semitone up, as the score shows it in «Тональность»: B♭ minor, five flats on every line.
         JsonArray moved = JsonNode.Parse(facade.Call(piece, "understand", """{"semitones":1}"""))!["signs"]!.AsArray();
         JsonNode key = moved.Single(static sign => sign!["kind"]!.GetValue<string>() == "keySignature")!;
-        Assert.StartsWith("Ключевые знаки, 5 бемолей (си, ми, ля, ре, соль)", key["text"]!.GetValue<string>());
+        Assert.StartsWith("Ключевые знаки, 5 бемолей (си, ми, ля, ре, соль)", key["name"]!.GetValue<string>());
     }
 }

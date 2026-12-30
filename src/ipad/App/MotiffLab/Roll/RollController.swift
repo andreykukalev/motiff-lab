@@ -16,7 +16,7 @@ final class RollController: NSObject, ObservableObject {
     /// Whether the page holds the piece's notes, each load anew; published for what tells the page again on a load
     /// (RollRhythmStrip).
     @Published private(set) var loaded = false
-    /// Whether no notes show because their load failed: the lanes' place says so and offers to try again (`retry`).
+    /// Whether no notes show because their load failed: the lanes' place says so and offers to try again (`reload`).
     var failed: Bool { problem != nil && !loaded }
     /// The notes shown, for what sounds at a place (VoiceOver); nil before the first load.
     private(set) var notes: RollAnswer?
@@ -86,8 +86,8 @@ final class RollController: NSObject, ObservableObject {
         }
     }
 
-    /// Loads the notes again after a load that failed.
-    func retry() {
+    /// Loads the notes again: after a load that failed, or with their names written another way.
+    func reload() {
         if pageReady { Task { await load() } }
     }
 
@@ -158,10 +158,7 @@ final class RollController: NSObject, ObservableObject {
     private func load() async {
         let asked = shown
         guard let piece = asked.piece else { return }
-        // Letters unless the player chose «до ре ми», whatever the piece's language (assignment of 29 December, part 8).
-        let naming = DeviceSettings.shared["notes.naming"] == "syllables" ? "syllables" : "letters"
-        let fields = KeyChoice.fields(["naming": naming], moved: asked.semitones)
-        let answer = await PieceCore(piece: piece).roll(facadeRequest(fields))
+        let answer = await PieceCore(piece: piece).roll(facadeRequest(KeyChoice.fields([:], moved: asked.semitones)))
         // Other notes asked for while music-core answered: their own load shows them.
         guard asked.piece == shown.piece, asked.semitones == shown.semitones, asked.hand == shown.hand else { return }
         guard let roll = answer.value?.of(asked.hand) else {

@@ -1,7 +1,7 @@
 // «Знаки в тактах» (2.0 stage 3, brief 4.5.7: «каждое объяснение указывает, где знак стоит»; canvas B-107): which engraved
 // element a sign music-core lists (`understand`'s "signs", each a kind) is on the page, so the app can frame it. Verovio
 // draws each MEI element as a group classed by its name, a clef or an accidental with the SMuFL glyph it uses. Pure: the
-// rule only; the page finds the elements (ipad-page/page-reading.ts). A kind this does not know frames nothing.
+// rule only; the page finds the elements (ipad-page/page-signs.ts). A kind this does not know frames nothing.
 
 /** How a kind of sign is found among a bar's engraved elements. */
 export interface SignLook {

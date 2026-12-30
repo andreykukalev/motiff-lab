@@ -89,7 +89,7 @@ internal sealed partial class OpenPiece
 
     /// <summary>
     /// understand: what was understood about the selection, the signs drawn in its bars (v1.16), where else its harmony is
-    /// heard (v1.17) and the hints of «Сам» (v1.18, "tryFirst"; "naming" as the roll's), all in the key shown ("semitones").
+    /// heard (v1.17) and the hints of «Сам» (v1.18, "tryFirst"), all in the key shown ("semitones").
     /// </summary>
     private string Understand(Request request)
     {
@@ -97,7 +97,7 @@ internal sealed partial class OpenPiece
         MotifSelection selection = understood.Context.Selection;
         KeyView view = InKey(request);
         IReadOnlyList<DrawnSign> signs = Signs(view, selection);
-        (MotifFact? returns, IReadOnlyList<MotifFact> tryFirst) = SelectionHarmony.Read(State, view, selection, request.Text("naming"));
+        (MotifFact? returns, IReadOnlyList<MotifFact> tryFirst) = SelectionHarmony.Read(State, view, selection);
         return Answer.Write(json =>
         {
             Answer.Understanding(json, understood.Context, understood.PhraseFacts, understood.Chips);

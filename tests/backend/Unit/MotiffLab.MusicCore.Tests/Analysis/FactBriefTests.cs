@@ -36,7 +36,7 @@ public class FactBriefTests
 
         MotifFact line = facts["melody.line"];
         Assert.Matches(@"^\d+ notes in the top line\.$", line.Brief);
-        Assert.Contains("E5 D♯5 E5", line.Text, StringComparison.Ordinal);
+        Assert.Contains("E D♯ E", line.Text, StringComparison.Ordinal);
         Assert.Equal(line.Brief, line.Claim);
 
         MotifFact intervals = facts["melody.intervals"];

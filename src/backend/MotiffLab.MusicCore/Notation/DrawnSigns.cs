@@ -5,10 +5,17 @@ namespace MotiffLab.MusicCore.Notation;
 
 /// <summary>A sign drawn in the selected bars (<see cref="DrawnSigns"/>): its kind, its line and where it is first drawn.</summary>
 /// <param name="Kind">"timeSignature", "clef", "keySignature", "sharp", "slur", "dynamics", … (<see cref="SignCatalogue"/>).</param>
-/// <param name="Text">One short line: what it is and how to play it.</param>
+/// <param name="Text">One short line: the sign's name, a colon, and what it means or how to play it.</param>
 /// <param name="Where">"bar 9"; «такт 9»; «в начале каждой строки» for a clef or a key signature the page repeats there.</param>
 /// <param name="Bar">The bar it is first drawn in, for the page to show it there; null for one every line starts with.</param>
-internal sealed record DrawnSign(string Kind, string Text, string Where, int? Bar);
+internal sealed record DrawnSign(string Kind, string Text, string Where, int? Bar)
+{
+    /// <summary>"Rest"; «Размер 3/8»: the line up to its first colon.</summary>
+    public string Name => Text[..Text.IndexOf(": ", StringComparison.Ordinal)];
+
+    /// <summary>"Silence for as long as that note would last": the rest of the line, a sentence of its own.</summary>
+    public string Detail => Words.Capitalize(Text[(Text.IndexOf(": ", StringComparison.Ordinal) + 2)..]);
+}
 
 /// <summary>
 /// «Как читать эти знаки» (v1.16 plan item 3, lead decision 6): the signs drawn in a stretch of bars, read from the MEI

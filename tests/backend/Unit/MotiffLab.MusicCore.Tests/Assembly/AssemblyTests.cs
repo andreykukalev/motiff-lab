@@ -176,11 +176,11 @@ public class AssemblyTests
         work = work.ChangeNote("c1.c2r1", 2, s_at);
         work = work.With(work.Carry("cover", new TickSpan(new Tick(5 * Bar), Bar), AssemblyPlace.Between(Find(notes, "n5l"), Find(notes, "n5r2")), 0, s_at));
 
-        IReadOnlyList<JournalRow> rows = AssemblyJournal.Rows(work, Words.Russian, NoteNaming.Syllables);
+        IReadOnlyList<JournalRow> rows = AssemblyJournal.Rows(work, Words.For("ru", "syllables"));
         Assert.Equal("№1 · 4 ноты из Кавера → такт 3", rows[0].Title);
         Assert.Equal("положил 4, убрал 4", rows[0].Detail);
         Assert.Equal("№2 · Правка ноты", rows[1].Title);
-        Assert.Equal("соль² на тон вверх, такт 3", rows[1].Detail);
+        Assert.Equal("соль на тон вверх, такт 3", rows[1].Detail);
 
         IReadOnlyList<JournalLine> card = AssemblyJournal.Card(work, 1, Words.Russian);
         Assert.Equal("4 ноты. Убрал: 4 прежние ноты.", card[0].Text);

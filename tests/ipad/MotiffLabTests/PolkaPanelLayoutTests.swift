@@ -124,12 +124,12 @@ final class PolkaPanelLayoutTests: XCTestCase {
         XCTAssertEqual(open.shown, .takes, "at the notes the tool again")
     }
 
-    /// «‹ Инструменты» leads from every tool to their list, «‹ Ритм» and «‹ Помощь в чтении» from what those open a step back; the
+    /// «‹ Инструменты» leads from every tool to their list, the three parts of «Помощь в чтении» too, «‹ Ритм» from what that opens; the
     /// list, the metronome and what is no tool have no such way.
     func testEveryToolLeadsAStepBack() {
         let steps: [(PolkaPieceScreen.Panel, PolkaPieceScreen.Panel, String)] = [
             (.takes, .tools, "Инструменты"), (.rhythm, .tools, "Инструменты"), (.chords, .tools, "Инструменты"), (.reading, .tools, "Инструменты"),
-            (.rhythmFacts, .rhythm, "Ритм"), (.signs, .reading, "Помощь в чтении"), (.fingering, .reading, "Помощь в чтении"),
+            (.rhythmFacts, .rhythm, "Ритм"), (.signs, .tools, "Инструменты"), (.fingering, .tools, "Инструменты"),
         ]
         for (tool, back, name) in steps {
             XCTAssertEqual(tool.stepBack, back, "\(tool)")

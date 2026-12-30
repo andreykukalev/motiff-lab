@@ -47,7 +47,7 @@ final class PieceMapBaselineTests: XCTestCase {
     /// where it states none of them, no such row (v1.16 plan items 1–3).
     func testINS02HowToPlayRowsAreMusicCoresFacts() throws {
         XCTAssertEqual(HowToPlay.lens, "howToPlay")
-        let signs = (1...8).map { #"{"kind": "sign\#($0)", "text": "Знак \#($0)", "where": "такт \#($0)"}"# }.joined(separator: ", ")
+        let signs = (1...8).map { #"{"kind": "sign\#($0)", "name": "Знак \#($0)", "where": "такт \#($0)"}"# }.joined(separator: ", ")
         let read = try XCTUnwrap(Understanding(answer: """
         {"motif": {"facts": [{"id": "melody.line", "lens": "melody", "text": "Верхний голос.", "tryChips": [{"id": "v6.simplify", "label": "Упростить"}]}]},
          "structure": {"facts": [{"id": "structure.recurrences", "lens": "structure", "text": "Звучит ещё раз.", "brief": "Звучит ещё раз.",

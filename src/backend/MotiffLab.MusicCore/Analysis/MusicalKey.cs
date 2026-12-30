@@ -62,19 +62,13 @@ public readonly record struct MusicalKey
         return new MusicalKey(fifths > 6 ? fifths - 12 : fifths, mode);
     }
 
-    /// <summary>A note name spelled for this key, for example "D♯5" in A minor.</summary>
-    public string Spell(int midiNumber) => Spell(midiNumber, Fifths);
+    /// <summary>A note's name spelled for this key as the musician reads notes (<see cref="Words.Notes"/>): "D♯" in A minor; «ре♯».</summary>
+    public string Spell(int midiNumber, Words words) => NoteNames.Name(midiNumber, Fifths, words.Notes, octave: false);
 
     /// <summary>A pitch class spelled for this key without an octave, for example "G♯" in A minor; as chord symbols name roots.</summary>
     public string SpellClass(int pitchClass) => SpellPitchClass(Mod12(pitchClass));
 
     public override string ToString() => Name;
-
-    internal static string Spell(int midiNumber, int fifths)
-    {
-        SpelledPitch spelled = PitchSpeller.Spell(midiNumber, fifths);
-        return $"{s_steps[spelled.Step]}{Accidental(spelled.Alter)}{spelled.Octave}";
-    }
 
     private string SpellPitchClass(int pitchClass)
     {

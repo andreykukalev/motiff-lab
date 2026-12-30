@@ -22,8 +22,8 @@ struct FingerNotes: Equatable, Sendable {
     init(roll: RollAnswer) {
         self.init(roll.ids.enumerated().compactMap { index, id in
             let at = index * RollAnswer.noteFields
-            guard at + RollAnswer.noteFields <= roll.notes.count, index < roll.names.notes.count else { return nil }
-            return Note(id: id, onset: Double(roll.notes[at]), pitch: roll.notes[at + 2], name: roll.names.notes[index])
+            guard at + RollAnswer.noteFields <= roll.notes.count, index < roll.names.short.count else { return nil }
+            return Note(id: id, onset: Double(roll.notes[at]), pitch: roll.notes[at + 2], name: roll.names.short[index])
         })
     }
 

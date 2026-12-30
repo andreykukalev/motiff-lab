@@ -1,18 +1,20 @@
 // The marks that stand at noteheads over the engraved score (2.0 stage 3; kit rules, «Отметки в нотах» and «Работа
 // музыканта как опора», canvas B-22, B-92, B-93, O-01): the musician's own fingers, a fingering suggestion's digits and the
-// names of the reference notes. They are a layer over the notes, never part of the engraving, so they move no note and
+// names of the notes. They are a layer over the notes, never part of the engraving, so they move no note and
 // cover no notehead. The musician's own digit stands beside its notehead, or beyond the note where the next note or sign
-// is near (`OwnDigitRule`); what the app writes stands clear of its bar's staff and notes, over the upper staff and under
-// the lower, the marks of the notes struck together stacked outward in the order of the notes, a name beyond the digits.
+// is near (`HeadMarkRule`); what the app writes stands clear of its bar's staff and notes, over the upper staff and under
+// the lower, the marks of the notes struck together stacked outward in the order of the notes, a name beyond the digits. A
+// name (canvas IN-28) stands nearer, just clear of the bar's stems and beams, so a bar's names are one line.
 // Pure: where each mark stands from the score's geometry (score-geometry.ts), and which notehead a touch beside one means.
 import type { Rect } from "./page-reader.js";
 
-/** Whose mark it is: the musician's own finger, the app's suggested finger, or the app's name of a reference note. */
-export type HeadMarkKind = "own" | "suggested" | "anchor";
+/** Whose mark it is: the musician's own finger, the app's suggested finger, or the name of the note. */
+export type HeadMarkKind = "own" | "suggested" | "name";
 
 /** A mark to draw at the note `id`. */
 export interface HeadMark {
     id: string;
+    /** A name's sign is its last character, ♯ or ♭: it hangs right of the name, whose own middle is over the note. */
     text: string;
     kind: HeadMarkKind;
     /** A suggested finger where the suggestion's ways give different ones: drawn with a broken frame. */
@@ -53,12 +55,14 @@ export interface PlacedHeadMark extends HeadMark {
  * The kit's rule for the musician's own digit, in screen pixels (kit rules, the row «Свои пальцы»; `typography.hand-digit`
  * in design/polka/tokens.json, 22 Dec 2026; the three measures `hand-digit-*`): it stands `beside` right of its notehead;
  * with less than `room` to the next note or sign on the right it goes over the right hand's note and under the left
- * hand's, `clear` of the notehead or of the stem's end, the farther from the staff.
+ * hand's, `clear` of the notehead or of the stem's end, the farther from the staff. A name stands `name` clear of its
+ * bar's staff, noteheads, stems and beams (instruction of 29 Dec, part 8).
  */
-export interface OwnDigitRule {
+export interface HeadMarkRule {
     beside: number;
     room: number;
     clear: number;
+    name: number;
 }
 
 type Marked = { mark: HeadMark; head: Head };
@@ -68,7 +72,7 @@ type Marked = { mark: HeadMark; head: Head };
  * highest): beside the notes, middle to middle, or, where one of them has no room on the right, beyond them (`below`
  * for the left hand's staff), in the middle of the notehead nearest the digits.
  */
-function placeOwn(digits: readonly Marked[], below: boolean, rule: OwnDigitRule): PlacedHeadMark[] {
+function placeOwn(digits: readonly Marked[], below: boolean, rule: HeadMarkRule): PlacedHeadMark[] {
     if (digits.length === 0) {
         return [];
     }
@@ -101,19 +105,13 @@ export function placeHeadMarks(
     heads: readonly Head[],
     bars: readonly HeadBar[],
     onsetOf: (id: string) => number | undefined,
-    rule: OwnDigitRule,
+    rule: HeadMarkRule,
 ): PlacedHeadMark[] {
     if (marks.length === 0) {
         return [];
     }
     const byId = new Map(heads.map((head) => [head.id, head]));
-    // What the notes of each bar's staff reach, above and below.
-    const reach = new Map<string, { top: number; bottom: number }>();
-    for (const head of heads) {
-        const key = `${head.bar} ${head.staff}`;
-        const had = reach.get(key);
-        reach.set(key, { top: Math.min(had?.top ?? Infinity, head.top), bottom: Math.max(had?.bottom ?? -Infinity, head.bottom) });
-    }
+    const reach = reachOf(heads);
     const groups = new Map<string, Marked[]>();
     for (const mark of marks) {
         const head = byId.get(mark.id);
@@ -134,9 +132,27 @@ export function placeHeadMarks(
         const below = staves.length > 1 && staves.every((one) => one.n <= staff.n);
         const own = placeOwn(group.filter(({ mark }) => mark.kind === "own"), below, rule);
         const clear = below ? Math.max(staff.bottom, notes.bottom) + staff.space : Math.min(staff.top, notes.top) - staff.space;
-        placed.push(...own, ...placeApp(group.filter(({ mark }) => mark.kind !== "own"), below, clear, own.filter((digit) => digit.at !== "beside")));
+        const line = below ? Math.max(staff.bottom, notes.stemBottom) + rule.name : Math.min(staff.top, notes.stemTop) - rule.name;
+        const app = group.filter(({ mark }) => mark.kind !== "own");
+        placed.push(...own, ...placeApp(app, below, app.every(({ mark }) => mark.kind === "name") ? line : clear, own.filter((digit) => digit.at !== "beside")));
     }
     return placed;
+}
+
+/** What the noteheads of each bar's staff reach, above and below, and what they reach with their stems, where the beams are. */
+function reachOf(heads: readonly Head[]): Map<string, { top: number; bottom: number; stemTop: number; stemBottom: number }> {
+    const reach = new Map<string, { top: number; bottom: number; stemTop: number; stemBottom: number }>();
+    for (const head of heads) {
+        const key = `${head.bar} ${head.staff}`;
+        const had = reach.get(key) ?? { top: Infinity, bottom: -Infinity, stemTop: Infinity, stemBottom: -Infinity };
+        reach.set(key, {
+            top: Math.min(had.top, head.top),
+            bottom: Math.max(had.bottom, head.bottom),
+            stemTop: Math.min(had.stemTop, head.top, head.stemEnd ?? head.top),
+            stemBottom: Math.max(had.stemBottom, head.bottom, head.stemEnd ?? head.bottom),
+        });
+    }
+    return reach;
 }
 
 /**
@@ -148,7 +164,7 @@ function placeApp(app: readonly Marked[], below: boolean, clear: number, beyond:
     const y = below ? Math.max(clear, from) : Math.min(clear, from);
     // Nearest the staff first: under it from the top note down, over it from the bottom note up; a name after the digits.
     const outward = (head: Head) => (below ? head.top : -head.top);
-    const ordered = [...app].sort((a, b) => Number(a.mark.kind === "anchor") - Number(b.mark.kind === "anchor") || outward(a.head) - outward(b.head));
+    const ordered = [...app].sort((a, b) => Number(a.mark.kind === "name") - Number(b.mark.kind === "name") || outward(a.head) - outward(b.head));
     return ordered.map(({ mark }, row) => ({ ...mark, x: ordered[0].head.cx, y, at: below ? "below" : "above", row: beyond.length + row }));
 }
 

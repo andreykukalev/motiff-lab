@@ -33,10 +33,10 @@ public class TryFirstHintsTests
         Attribution = Attribution.Imported,
     };
 
-    private static string Name(Note note) => NoteNames.Name(note.Pitch.MidiNumber, 0, NoteNaming.Syllables);
+    private static string Name(Note note) => NoteNames.Name(note.Pitch.MidiNumber, 0, NoteNaming.Syllables, octave: false);
 
     private static MotifFact? Contour(Words w, params int[] pitches) =>
-        LineContour.Fact([.. pitches.Select((pitch, i) => Note($"n{i}", pitch, i))], s_meter, w.IsRussian ? Name : static note => NoteNames.Name(note.Pitch.MidiNumber, 0, NoteNaming.Letters), w);
+        LineContour.Fact([.. pitches.Select((pitch, i) => Note($"n{i}", pitch, i))], s_meter, w.IsRussian ? Name : static note => NoteNames.Name(note.Pitch.MidiNumber, 0, NoteNaming.Letters, octave: false), w);
 
     [Fact]
     public void The_line_is_said_by_its_direction_its_steps_or_leaps_and_its_peak()
@@ -44,19 +44,19 @@ public class TryFirstHintsTests
         // Up by step to G in bar 2, then down by leaps.
         MotifFact fact = Contour(Words.Russian, 60, 62, 64, 65, 67, 60, 55, 52)!;
         Assert.Equal((LineContour.FactId, FactLens.Melody, FactCertainty.Detected), (fact.Id, fact.Lens, fact.Certainty));
-        Assert.Equal("Сначала вверх шагами, потом вниз скачками. Вершина — соль¹, такт 2.", fact.Text);
-        Assert.Equal("First up by step, then down by leaps. Its peak: G4, bar 2.", Contour(Words.English, 60, 62, 64, 65, 67, 60, 55, 52)!.Text);
+        Assert.Equal("Сначала вверх шагами, потом вниз скачками. Вершина — соль, такт 2.", fact.Text);
+        Assert.Equal("First up by step, then down by leaps. Its peak: G, bar 2.", Contour(Words.English, 60, 62, 64, 65, 67, 60, 55, 52)!.Text);
         Assert.Empty(fact.Places); // nothing ringed on the notes the hint is for
 
-        Assert.Equal("Идёт вниз шагами. Начинается с вершины — соль¹.", Contour(Words.Russian, 67, 65, 64, 62)!.Text);
-        Assert.Equal("Идёт вверх шагами и скачками, волнами. Вершина — в конце, до².", Contour(Words.Russian, 60, 64, 62, 67, 65, 72)!.Text);
+        Assert.Equal("Идёт вниз шагами. Начинается с вершины — соль.", Contour(Words.Russian, 67, 65, 64, 62)!.Text);
+        Assert.Equal("Идёт вверх шагами и скачками, волнами. Вершина — в конце, до.", Contour(Words.Russian, 60, 64, 62, 67, 65, 72)!.Text);
     }
 
     [Fact]
     public void A_repeated_note_is_one_pitch_and_a_single_note_is_no_line()
     {
-        Assert.Equal("Стоит на одной ноте — ля¹.", Contour(Words.Russian, 69, 69, 69)!.Text);
-        Assert.Equal("Идёт вверх шагами. Вершина — в конце, ре¹.", Contour(Words.Russian, 60, 60, 62)!.Text);
+        Assert.Equal("Стоит на одной ноте — ля.", Contour(Words.Russian, 69, 69, 69)!.Text);
+        Assert.Equal("Идёт вверх шагами. Вершина — в конце, ре.", Contour(Words.Russian, 60, 60, 62)!.Text);
         Assert.Null(Contour(Words.Russian, 60));
     }
 
@@ -66,7 +66,7 @@ public class TryFirstHintsTests
         Note[] chords = [Note("a", 60, 0), Note("b", 64, 0), Note("c", 62, 1), Note("d", 67, 1), Note("e", 60, 2), Note("f", 65, 2)];
         MotifFact fact = LineContour.Fact(chords, s_meter, Name, Words.Russian)!;
         Assert.Equal(FactCertainty.Inferred, fact.Certainty);
-        Assert.Equal("Сначала вверх скачками, потом вниз шагами. Вершина — соль¹, такт 1.", fact.Text);
+        Assert.Equal("Сначала вверх скачками, потом вниз шагами. Вершина — соль, такт 1.", fact.Text);
     }
 
     [Fact]
@@ -76,17 +76,17 @@ public class TryFirstHintsTests
         MotifFact fact = TryFirstHints.FirstNotes(notes, Name, Words.Russian);
 
         Assert.Equal((TryFirstHints.FirstNotesId, FactCertainty.Detected), (fact.Id, fact.Certainty));
-        Assert.Equal("Правая — с ми², левая — с Ля.", fact.Text);
+        Assert.Equal("Правая — с ми, левая — с ля.", fact.Text);
         Assert.Equal([["r1"], ["l1"]], fact.Places.Select(static place => place.NoteIds));
-        Assert.Equal(["правая: ми²", "левая: Ля"], fact.Places.Select(static place => place.Label));
-        Assert.Equal("Right hand: E5; left hand: A2.", TryFirstHints.FirstNotes(notes, static note => NoteNames.Name(note.Pitch.MidiNumber, 0, NoteNaming.Letters), Words.English).Text);
+        Assert.Equal(["правая: ми", "левая: ля"], fact.Places.Select(static place => place.Label));
+        Assert.Equal("Right hand: E; left hand: A.", TryFirstHints.FirstNotes(notes, static note => NoteNames.Name(note.Pitch.MidiNumber, 0, NoteNaming.Letters, octave: false), Words.English).Text);
     }
 
     [Fact]
     public void Notes_with_no_hand_start_on_one_note_and_guessed_hands_say_so()
     {
         MotifFact one = TryFirstHints.FirstNotes([Note("a", 64, 0), Note("b", 60, 0), Note("c", 62, 1)], Name, Words.Russian);
-        Assert.Equal("Первая нота — ми¹.", one.Text);
+        Assert.Equal("Первая нота — ми.", one.Text);
         Assert.Equal(["a"], one.Places.Single().NoteIds);
 
         MotifFact guessed = TryFirstHints.FirstNotes([Note("a", 64, 0, Hand.Right, Attribution.Inferred(0.7))], Name, Words.Russian);
@@ -101,19 +101,19 @@ public class TryFirstHintsTests
         var selection = new MotifSelection(new TickSpan(Tick.Zero, 3 * 4 * Quarter), 1, 3, SelectionFilter.All, [.. notes.Select(static note => note.Id)], false);
         PieceDna map = Map([], "Am", "E", "Am") with { Keys = [new DnaKey(new MusicalKey(0, KeyMode.Minor), new TickSpan(Tick.Zero, 3 * 4 * Quarter), 1, 3, ModeInferred: true)] };
 
-        MotifFact[] hints = [.. TryFirstHints.Of(notes, selection, s_meter, map, NoteDoubt.None, NoteNaming.Syllables, Words.Russian)];
+        MotifFact[] hints = [.. TryFirstHints.Of(notes, selection, s_meter, map, NoteDoubt.None, Words.For("ru", "syllables"))];
         MotifFact key = hints.Single(static hint => hint.Id == TryFirstHints.KeyId);
         Assert.Equal(("Ля минор. Дом — ля; отрывок заканчивается дома, на ля.", FactCertainty.Inferred), (key.Text, key.Certainty));
         Assert.Equal("Am → E → Am · T → D → T.", hints.Single(static hint => hint.Id == TryFirstHints.ChordsId).Text);
 
         // The file gives no key (MIDI, a recording): it is said as likely, and marked uncertain.
         PieceDna guessed = map with { Keys = [map.Keys[0] with { ModeInferred = false, KeyInferred = true }] };
-        MotifFact likely = TryFirstHints.Of(notes, selection, s_meter, guessed, NoteDoubt.None, NoteNaming.Syllables, Words.Russian).Single(static hint => hint.Id == TryFirstHints.KeyId);
+        MotifFact likely = TryFirstHints.Of(notes, selection, s_meter, guessed, NoteDoubt.None, Words.For("ru", "syllables")).Single(static hint => hint.Id == TryFirstHints.KeyId);
         Assert.Equal(("Похоже, ля минор. Дом — ля; отрывок заканчивается дома, на ля.", FactCertainty.Uncertain), (likely.Text, likely.Certainty));
 
         // No key in the lane and no clear chord: neither hint.
         PieceDna bare = Map([], "Am?", "-", "E?") with { Keys = [] };
-        Assert.Equal([LineContour.FactId, TryFirstHints.FirstNotesId], TryFirstHints.Of(notes, selection, s_meter, bare, NoteDoubt.None, NoteNaming.Syllables, Words.Russian).Select(static hint => hint.Id));
+        Assert.Equal([LineContour.FactId, TryFirstHints.FirstNotesId], TryFirstHints.Of(notes, selection, s_meter, bare, NoteDoubt.None, Words.For("ru", "syllables")).Select(static hint => hint.Id));
     }
 
     [Fact]
@@ -124,7 +124,7 @@ public class TryFirstHintsTests
         var bar = new TickSpan(Tick.Zero, 4 * Quarter);
         PieceDna map = Map([], "Am", "E", "Am") with { Keys = [new DnaKey(new MusicalKey(0, KeyMode.Minor), new TickSpan(Tick.Zero, 3 * 4 * Quarter), 1, 3, ModeInferred: true)] };
         MotifFact Key(NoteDoubt doubt, params string[] chosen) => TryFirstHints
-            .Of([.. notes.Where(note => chosen.Contains(note.Id))], new MotifSelection(bar, 1, 1, SelectionFilter.All, chosen, false), s_meter, map, doubt, NoteNaming.Syllables, Words.Russian)
+            .Of([.. notes.Where(note => chosen.Contains(note.Id))], new MotifSelection(bar, 1, 1, SelectionFilter.All, chosen, false), s_meter, map, doubt, Words.For("ru", "syllables"))
             .Single(static hint => hint.Id == TryFirstHints.KeyId);
 
         MotifFact own = Key(NoteDoubt.Of(notes, s_meter, [1, 3], Words.Russian), "a", "b", "d");
@@ -147,7 +147,7 @@ public class TryFirstHintsTests
     {
         var facade = new MusicCoreFacade();
         string path = Path.Combine(AppContext.BaseDirectory, "Import", "MusicXml", "Fixtures", "FurElise.musicxml");
-        int piece = JsonNode.Parse(facade.Open("FurElise.musicxml", File.ReadAllBytes(path), """{"language":"ru"}"""))!["piece"]!.GetValue<int>();
+        int piece = JsonNode.Parse(facade.Open("FurElise.musicxml", File.ReadAllBytes(path), """{"language":"ru","naming":"syllables"}"""))!["piece"]!.GetValue<int>();
         facade.Call(piece, "select", """{"bars":{"first":2,"last":6}}""");
 
         JsonArray hints = JsonNode.Parse(facade.Call(piece, "understand", null))!["tryFirst"]!.AsArray();
@@ -155,14 +155,15 @@ public class TryFirstHintsTests
         Assert.Equal(
             [LineContour.FactId, TryFirstHints.FirstNotesId, TryFirstHints.KeyId, TryFirstHints.ChordsId],
             hints.Select(static hint => hint!["id"]!.GetValue<string>()));
-        Assert.Equal("Правая — с ля¹, левая — с Ля.", hints[1]!["text"]!.GetValue<string>());
+        Assert.Equal("Правая — с ля, левая — с ля.", hints[1]!["text"]!.GetValue<string>());
         Assert.Equal(["n_0010"], hints[1]!["places"]![0]!["noteIds"]!.AsArray().Select(static id => id!.GetValue<string>()));
         Assert.Equal("Ля минор. Дом — ля; отрывок заканчивается дома, на ля.", hints[2]!["text"]!.GetValue<string>());
         Assert.Equal("Am → E → Am · T → D → T.", hints[3]!["text"]!.GetValue<string>());
 
-        // In another key the names are the key shown's; with "naming" the roll's letters.
-        JsonArray moved = JsonNode.Parse(facade.Call(piece, "understand", """{"semitones":2,"naming":"letters"}"""))!["tryFirst"]!.AsArray();
-        Assert.Equal("Правая — с B4, левая — с B2.", moved[1]!["text"]!.GetValue<string>());
+        // In another key the names are the key shown's; and letters as soon as they are chosen.
+        facade.Call(piece, "language", """{"language":"ru","naming":"letters"}""");
+        JsonArray moved = JsonNode.Parse(facade.Call(piece, "understand", """{"semitones":2}"""))!["tryFirst"]!.AsArray();
+        Assert.Equal("Правая — с B, левая — с B.", moved[1]!["text"]!.GetValue<string>());
         Assert.StartsWith("Си минор. Дом — B;", moved[2]!["text"]!.GetValue<string>());
         Assert.StartsWith("Bm → F♯ → Bm", moved[3]!["text"]!.GetValue<string>());
     }
