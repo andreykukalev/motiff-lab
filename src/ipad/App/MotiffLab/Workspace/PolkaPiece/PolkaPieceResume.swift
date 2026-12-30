@@ -110,13 +110,21 @@ final class PolkaPieceResume: PieceWorkKeeping {
         }
     }
 
-    /// The screen goes: `now` is kept, the last of this visit, and nothing after it changes the point.
+    /// The screen goes, or the piece is about to open again on other notes: `now` is kept, the last of this visit, and nothing
+    /// after it changes the point.
     func leave(_ now: ResumePlace.Now?) {
+        guard !gone else { return }
         gone = true
         following = []
         place = { nil }
         soon.stop()
         keep(now)
+    }
+
+    /// The piece stays on the screen after all: it is followed again.
+    func stays(_ place: @escaping @MainActor () -> ResumePlace.Now?) {
+        gone = false
+        follow(place)
     }
 
     /// Where the musician is now is kept, though its time has not come: another piece is taking the screen while the notes

@@ -110,7 +110,8 @@ extension ScoreController {
             let marks = await MusicCore.run { PieceCore(piece: piece.id).send(.marks) }
             await marksModel.draw(marks)
             ProbeCounts.shared.mark("marks")
-            await loadPhrases(piece)
+            // The phrases are of the main notes: other notes shown over them have none.
+            if !piece.shownOnly || piece.draft != nil { await loadPhrases(piece) }
             await labelSigns.draw()
             await marksModel.drawBookmarks()
             await checkModel.load(in: piece.id)

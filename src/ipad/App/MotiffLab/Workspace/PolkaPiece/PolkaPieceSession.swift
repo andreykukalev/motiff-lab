@@ -75,12 +75,15 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
         phrases.host = self
         labels.host = self
         #if DEBUG
-        ScreensProbe.sound = { [weak player = self.player, weak panels = tools.panels] in
-            player.map { (player: Player) -> String in
-                let sounds = player.selection.map { "\(Int($0.lowerBound))-\(Int($0.upperBound))" } ?? "none"
-                return " tick=\(Int(player.tick)) loop=\(player.cycle ? 1 : 0) playing=\(player.state == .playing ? 1 : 0) sounds=\(sounds)"
-                    + " panels=\(panels?.away == true ? 0 : 1)"
-            } ?? ""
+        // Other notes over the piece's have a session of their own for a while: the probe stays with the piece's.
+        if !piece.shownOnly {
+            ScreensProbe.sound = { [weak player = self.player, weak panels = tools.panels] in
+                player.map { (player: Player) -> String in
+                    let sounds = player.selection.map { "\(Int($0.lowerBound))-\(Int($0.upperBound))" } ?? "none"
+                    return " tick=\(Int(player.tick)) loop=\(player.cycle ? 1 : 0) playing=\(player.state == .playing ? 1 : 0) sounds=\(sounds)"
+                        + " panels=\(panels?.away == true ? 0 : 1)"
+                } ?? ""
+            }
         }
         #endif
     }

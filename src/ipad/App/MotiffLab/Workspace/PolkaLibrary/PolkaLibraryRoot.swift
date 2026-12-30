@@ -34,6 +34,8 @@ struct PolkaLibraryRoot: View {
     @StateObject private var facts = PolkaLibraryFacts(language: AppLanguage.current)
     /// The notes being read from the PDFs, which go on while their pieces are left.
     @StateObject private var readings: PdfNotesReadings
+    /// «Сделать основными» of other notes of the piece on the screen, which opens it again.
+    @StateObject private var mainNotes: PolkaMainNotes
     /// The sound of the piece left for the library while it plays.
     @StateObject private var sound = PolkaLibrarySound()
     /// The labels of приёмы across the library, for the library's «Метки приёмов» and every piece's screen.
@@ -51,31 +53,16 @@ struct PolkaLibraryRoot: View {
     /// its screen as it is made; nil once the piece is left, and for a piece opened any other way.
     @State private var arriving: PolkaLabelArriving?
 
-    #if DEBUG
-    /// The walk's fresh library forgets, before the library reads them, what an earlier walk left on the iPad: the
-    /// pieces opened last, the selections saved, the assistant's consents, model and key, «Отсчёт», how a PDF shows, the musician's
-    /// observations and the labels' words (ScreensHook.resets). Once a launch: this view is made again as the account changes.
-    private static let forgotten: Void = {
-        guard ScreensHook.resets else { return }
-        RecentPieces.save([], ProjectFiles.folder, to: .standard)
-        PolkaLibrarySelections.write([])
-        for key in [AssistantModelChoice.key, CountInSwitch.key] + AssistantConsent.keys + PdfViewSettings.keys { UserDefaults.standard.removeObject(forKey: key) }
-        _ = AssistantModelChoice().forgetKey()
-        for name in [ObservationsRecord.fileName, LabelWordsRecord.fileName] {
-            try? FileManager.default.removeItem(at: ProjectFiles.folder.appendingPathComponent(name))
-        }
-    }()
-    #endif
-
     init() {
         #if DEBUG
-        Self.forgotten
+        PolkaWalkForgets.once
         #endif
         let library = LibraryModel(language: AppLanguage.current, opened: { RecognitionQueue.shared.opened($0) },
                                    pieceLeft: { PageViewModel.shared.pieceClosed() })
         _library = StateObject(wrappedValue: library)
         _browser = StateObject(wrappedValue: PolkaLibraryBrowser(library: library))
         _readings = StateObject(wrappedValue: PdfNotesReadings(library: library))
+        _mainNotes = StateObject(wrappedValue: PolkaMainNotes(library: library))
         _labels = StateObject(wrappedValue: LabelCatalogue(library: library))
     }
 
@@ -94,6 +81,7 @@ struct PolkaLibraryRoot: View {
             }
         }
         .environment(\.librarySound, sound)
+        .environment(\.polkaMainNotes, mainNotes)
         .onChange(of: shownPiece?.id) { _, _ in sound.opened(shownPiece) }
         .modifier(PolkaAccountWindowsHost(windows: windows, library: library))
         .environmentObject(windows)
@@ -252,15 +240,16 @@ struct PolkaLibraryRoot: View {
 
     // MARK: - What a piece shows first
 
-    /// A recording just added to it from outside, or the PDF its notes were just read from.
+    /// A recording just added to it from outside, the PDF its notes were just read from, or the notes just made its main ones.
     private func landing(of piece: OpenPiece) -> PolkaPieceLanding? {
         if let recording = intake.landing, recording.file == piece.file { return .recording(recording.original) }
-        return readings.landing(of: piece)
+        return mainNotes.landing(of: piece) ?? readings.landing(of: piece)
     }
 
     private func landed(_ piece: OpenPiece) {
         intake.landed()
         readings.landed(piece)
+        mainNotes.landed(piece)
     }
 
     /// The reading of the notes of a piece that is only a PDF, for its screen.

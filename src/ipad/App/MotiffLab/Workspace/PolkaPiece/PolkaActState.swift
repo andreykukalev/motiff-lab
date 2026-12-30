@@ -10,10 +10,11 @@ struct PolkaActState {
     var score: ScoreController { session.score }
     var player: Player { session.player }
 
-    /// The notes are not what the musician looks at, so an action could not be seen: a recording lies over them, or they
+    /// The notes are not what the musician looks at, so an action could not be seen: a recording or other notes lie over them, or they
     /// are read at sight. Over the piece's PDF they show again for what is done in them (`PolkaAssistantActs.toNotes`).
     var closed: PolkaActTrouble? {
         if score.cover == .recording { return .recordingOpen }
+        if score.cover == .others { return .othersOpen }
         return PageViewModel.shared.concert ? .sightReading : nil
     }
 
