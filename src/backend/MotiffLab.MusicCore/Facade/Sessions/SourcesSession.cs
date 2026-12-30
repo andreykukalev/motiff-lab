@@ -27,8 +27,14 @@ internal sealed class SourcesSession
     /// </summary>
     private readonly List<Draft> _draftsBefore = [];
 
-    /// <summary>Keeps <paramref name="before"/>, the draft as it was before a change of its structure, for drafts.undo.</summary>
-    public void KeepDraftBefore(Draft before) => _draftsBefore.Add(before);
+    /// <summary>Keeps <paramref name="before"/>, the draft as it was before a change of its structure to <paramref name="now"/>, for drafts.undo; nothing when it is the same draft.</summary>
+    public void KeepDraftBefore(Draft before, Draft now)
+    {
+        if (!ReferenceEquals(before, now))
+        {
+            _draftsBefore.Add(before);
+        }
+    }
 
     /// <summary>Forgets what was kept of the draft <paramref name="id"/> for drafts.undo: it changed otherwise (added to, renamed, removed).</summary>
     public void ForgetDraftsBefore(string id) => _draftsBefore.RemoveAll(each => each.Id == id);

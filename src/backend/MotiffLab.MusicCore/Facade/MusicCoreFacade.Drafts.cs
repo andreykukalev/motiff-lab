@@ -44,6 +44,9 @@ public sealed partial class MusicCoreFacade
         new("drafts.resize", static (call, fields) => DraftLengthRequest.Resize(call.Owner, fields, call.Facade.Working)),
         new("drafts.carryPlaces", static (call, fields) => DraftCarryRequest.Places(call.Owner, fields)),
         new("drafts.carry", static (call, fields) => DraftCarryRequest.Carry(call.Owner, fields)),
+        new("drafts.lanes", static (call, fields) => DraftTryRequest.Lanes(call.Owner, fields)),
+        new("drafts.try", static (call, fields) => DraftTryRequest.Change(call.Owner, fields)),
+        new("drafts.removeTry", static (call, fields) => DraftTryRequest.Remove(call.Owner, fields)),
         new("drafts.techniques", static (call, fields) => DraftTakeRequest.Techniques(call.Owner, fields, call.Facade.Working)),
         new("drafts.take", static (call, fields) => DraftTakeRequest.Take(call.Owner, fields)),
         new("drafts.leave", static (call, fields) => DraftTakeRequest.Leave(call.Owner, fields)),
@@ -124,7 +127,7 @@ public sealed partial class MusicCoreFacade
             owner,
             () => owner.Project.ViewOfDraft(id, variant),
             new ShownView(number, id, Draft: true),
-            variant is null && draft is not null ? DraftMusic.SpellingOf(draft) : null,
+            draft is null ? null : variant is null ? DraftMusic.SpellingOf(draft) : DraftTries.SpellingOf(draft, variant),
             json =>
             {
                 if (variant is null)

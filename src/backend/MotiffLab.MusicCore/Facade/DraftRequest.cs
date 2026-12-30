@@ -441,7 +441,7 @@ internal static class DraftRequest
                 JsonWrite.Numbers(json, "dropped", [.. draft.Steps.Select(static step => step.Number).Except(changed.Steps.Select(static step => step.Number))]);
                 more?.Invoke(json, changed);
             });
-        owner.Sources.KeepDraftBefore(draft);
+        owner.Sources.KeepDraftBefore(draft, changed);
         return answer;
     }
 

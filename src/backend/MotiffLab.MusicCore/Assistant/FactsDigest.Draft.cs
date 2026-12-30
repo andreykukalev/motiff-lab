@@ -57,7 +57,7 @@ public sealed partial class FactsDigest
         DraftLabels.Kind(variant) switch
         {
             DraftSourceKind.Recording => "detected",
-            DraftSourceKind.Bridge or DraftSourceKind.Carried => "inferred",
+            DraftSourceKind.Bridge or DraftSourceKind.Carried or DraftSourceKind.Try => "inferred",
             _ => "imported",
         },
         DraftLabels.Variant(variant, w));

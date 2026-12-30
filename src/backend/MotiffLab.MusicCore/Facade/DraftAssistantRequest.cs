@@ -55,7 +55,7 @@ internal static class DraftAssistantRequest
         });
         if (proposal.Structure)
         {
-            owner.Sources.KeepDraftBefore(proposal.Before);
+            owner.Sources.KeepDraftBefore(proposal.Before, proposal.After);
         }
 
         return answer;
