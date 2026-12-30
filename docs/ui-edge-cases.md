@@ -4113,10 +4113,11 @@ listed in the pull request.
   card is not in view. «Игра с листа» begins, the piece's PDF or a recording covers the notes, the app leaves the screen or another piece is opened · the take
   stops and is kept at the place it was begun at. The place is cleared or another is chosen · the take goes on, still the earlier place's · brief 4.9.6;
   behavior.md, part 10 · `PolkaTakeGoesOnTests`, `PolkaPanelsAwayTests.testSightReadingEndsATakeBeingRecorded`, device check (Stop)
-- `E-takes-12` · The panels put away, or the eye closed, while a take is counted in or recorded · the plaque stays at the top right corner, in the top bar's place where that went;
+- `E-takes-12` · The panels put away, or the eye closed, while a take is counted in or recorded · the plaque stays at the top right corner, in the top bar's place where that went, under the beats where these stay there;
   its name brings the panels and the card back. The plaque of a take made goes with them and is back with them; one that came while they were
   away stays till they come and go again · behavior.md, part 10 («глаз и пустая бумага идущую запись не прячут») ·
-  `PolkaTakeGroupsTests.testThePlaqueStandsWhileATakeIsOnAndItsCardIsNotInView`, `PolkaPanelsAwayUITests.testATakeIsStoppedWithThePanelsAway`
+  `PolkaTakeGroupsTests.testThePlaqueStandsWhileATakeIsOnAndItsCardIsNotInView`, `PolkaPanelsAwayUITests.testATakeIsStoppedWithThePanelsAway`,
+  `PolkaFrameMotionTests.testThePlaqueStandsUnderTheBeats`
 - `E-takes-13` · A question to the assistant dictated while a take is recorded · one microphone: the take stops and is kept, then the question is
   heard; a take still counted in is let go · self-decided; #1500 · device check
 - `E-takes-4` · The place's edge moved, a bar added or a phrase's boundary moved after takes were made · no take is
@@ -4443,8 +4444,9 @@ Format: id · the case · what the app does · source · tests.
   music is heard, not when it is sent · issue #1422 · `MetronomeDotsTests` (the delay itself: device check)
 - `E-dots-1` · More dots than the room (12/8 as twelve, half the screen, the pencil's capsule beside) · closer to each other, then the beat heard alone; under the
   capsule none; they lie over the title and let a touch through · self-decided · `PolkaNarrowRowsTests.testTheDotsGiveWayToTheRoom`
-- `E-dots-2` · The panels hidden by a touch, a PDF's pages, the falling notes · the dots and the count stay at the top of what is seen; not
-  while playing at sight and not over «Два места рядом» · NT-41, the last two self-decided · none (device check)
+- `E-dots-2` · The panels hidden by a touch, a PDF's pages, the falling notes · the dots and the count stay at the top of what is seen, the same ones,
+  still where they stood in the bar (among its controls in a window) as it goes and comes; not while playing at sight and not over «Два места рядом» · NT-41, the last two
+  self-decided · `PolkaFrameMotionTests.testTheDotsAndTheNotesStayAsTheBarGoesFromUnderThem`, device check over a PDF and the falling notes
 - `E-metro-10` · The speed changed while the metronome follows it · its number follows at once, 72 quarters in 3/8 at
   70 % «♪ = 101»; one given a tempo of its own keeps it · brief 4.4.8 ·
   `MetronomeTests.testTheMetronomeCountsTheMetersBeatAtTheSpeedHeardUntilThePlayerGivesItATempo`

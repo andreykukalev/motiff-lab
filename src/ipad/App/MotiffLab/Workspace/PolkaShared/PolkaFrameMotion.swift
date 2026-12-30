@@ -43,8 +43,8 @@ final class PolkaFrameMotion: ObservableObject {
     struct Room: Equatable {
         var beside = false
         var filled = false
-        /// The plaque of a take stands over the notes (PolkaFramePlaque).
-        var lowered = false
+        /// What the plaque of a take takes of the content's top (PolkaFramePlaque), and the beats over it where the content fills the screen.
+        var lowered: CGFloat = 0
     }
 
     /// What of the frame is seen.

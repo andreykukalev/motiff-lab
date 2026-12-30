@@ -128,6 +128,9 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
     /// The content takes the whole screen now.
     private var filled: Bool { fills && away }
 
+    /// With the panels away the beats have the top bar's place.
+    private var beatsAway: Bool { away && (counts || countedAway) }
+
     /// Where the panels were at this end of the screen is the notes' page now.
     private func onPage(_ end: VerticalEdge) -> Bool { !fills && (away || bare) && !themed.contains(VerticalEdge.Set(end)) }
 
@@ -208,9 +211,10 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
         let seen = panelOpen && !bare && !panelBehind
         let window = layout.covers(panel: seen)
         // Covered, it is not laid out again for panels that go and come over what covers it.
-        let room = PolkaFrameMotion.Room(beside: seen && (covered || !away) && !window, filled: filled, lowered: plaque != nil && !alone && (away || !window))
+        let room = PolkaFrameMotion.Room(beside: seen && (covered || !away) && !window, filled: filled,
+                                         lowered: plaque != nil && !alone && (away || !window) ? PolkaFramePlaque.room + (filled && beatsAway ? PolkaSize.topbar : 0) : 0)
         let wanted = PolkaFrameMotion.Shape(room: room, panel: seen && !away, bars: !away || alone,
-                                            raised: notes != nil && !fills && !alone && away && !countedAway)
+                                            raised: notes != nil && !fills && !alone && away && !beatsAway)
         let shown = motion.seen ?? wanted
         return Stand(layout: layout, safe: safe, alone: alone, window: window, wanted: wanted, shown: shown, laid: motion.laid ?? room,
                      raised: shown.raised ? PolkaSize.topbar : 0, sunk: shown.bars ? 0 : shelfHeight + (hasStrip ? PolkaSize.strip : 0) + safe.bottom,
@@ -234,13 +238,12 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
     /// What the content laid out as `laid` leaves of its place on every side: a panel's room beside it; less than none where it takes the
     /// whole screen, but what it leaves `clear`.
     private func insets(_ laid: PolkaFrameMotion.Room, _ stand: Stand) -> EdgeInsets {
-        let under = laid.lowered ? PolkaFramePlaque.room : 0
         guard laid.filled else {
             var left = laid.beside ? stand.layout.notesInset : EdgeInsets()
-            left.top += under
+            left.top += laid.lowered
             return left
         }
-        let safe = stand.safe, top = max(clear.top, under)
+        let safe = stand.safe, top = max(clear.top, laid.lowered)
         return EdgeInsets(top: (top > 0 ? top : -safe.top) - PolkaSize.topbar, leading: -safe.leading,
                           bottom: clear.bottom - (shelfHeight + stripRest + safe.bottom), trailing: -safe.trailing)
     }
@@ -258,7 +261,7 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
         }
         .padding(.leading, PolkaTakeMeasure.plaqueEnd)
         .padding(.trailing, PolkaTakeMeasure.plaqueEnd + (window ? 0 : beside))
-        .padding(.top, window ? 0 : (stand.shown.bars || countedAway ? PolkaSize.topbar : 0) + PolkaFramePlaque.gap)
+        .padding(.top, window ? 0 : (stand.shown.bars || beatsAway ? PolkaSize.topbar : 0) + PolkaFramePlaque.gap)
         .padding(.bottom, window ? shelfHeight + stripRest + PolkaFramePlaque.gap : 0)
     }
 
@@ -267,7 +270,7 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
         let lift = stand.shown.bars ? 0 : PolkaSize.topbar + stand.safe.top
         return header(stand.layout.landscape)
             .environment(\.polkaPanelsAway, away)
-            .environment(\.polkaBarAway, PolkaBarAway(lift: lift, onPage: onPage(.top)))
+            .environment(\.polkaBarAway, PolkaBarAway(lift: lift, onPage: onPage(.top) || filled))
             .offset(y: -lift)
             .overlay { if stand.raised == 0 { paper } }
             // Over the content as it goes; and its buttons take a touch a little under them (PolkaPress), before the content.
