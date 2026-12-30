@@ -88,7 +88,7 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   where the fields scroll. A frame over the fields (no connection, the service) makes the window higher, as on AC-11 and AC-12 ·
   instruction of 29 December, part 4 · `PolkaAccountWindowsTests.testTheRoomForARefusalStandsUnderOneField`
 - `E-account-21` · The way back of the windows with a code · «‹ Вход» or «‹ Новая учётная запись» on its own row under the title, as in
-  the panels · kit IN-03: an arrow never stands alone; no board draws it in a small window · walk
+  the panels · kit IN-03: an arrow never stands alone; no board draws it in a small window · device check
 - `E-account-22` · «Учётная запись и тариф» with nothing to buy yet · the plan is only read, so it stands on the window's grey plate; what is
   pressed is on white · the kit's rule of a window's tones · device check
 
