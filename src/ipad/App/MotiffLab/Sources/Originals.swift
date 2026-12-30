@@ -206,7 +206,7 @@ enum OriginalLinks {
     }
 
     static func url(project: String, original: String, in folder: URL) -> URL {
-        folder.appendingPathComponent(safe(project), isDirectory: true).appendingPathComponent(safe(original) + ".json")
+        folder.appendingPathComponent(ProjectFiles.safe(project), isDirectory: true).appendingPathComponent(ProjectFiles.safe(original) + ".json")
     }
 
     static func load(project: String, original: String, in folder: URL = folder) -> OriginalLink? {
@@ -222,11 +222,6 @@ enum OriginalLinks {
 
     static func remove(project: String, original: String, in folder: URL = folder) {
         try? FileManager.default.removeItem(at: url(project: project, original: original, in: folder))
-    }
-
-    /// An id as a file name: letters, digits, "_" and "-" stay, anything else becomes "_".
-    static func safe(_ id: String) -> String {
-        String(id.map { $0.isLetter || $0.isNumber || $0 == "_" || $0 == "-" ? $0 : "_" })
     }
 }
 

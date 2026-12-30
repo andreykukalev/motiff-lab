@@ -279,7 +279,7 @@ final class OriginalsTests: XCTestCase {
         XCTAssertEqual(OriginalLinks.load(project: "p_1", original: "src_pdf", in: folder), kept)
         XCTAssertNil(OriginalLinks.load(project: "p_2", original: "src_pdf", in: folder))
         XCTAssertEqual(OriginalLinks.url(project: "p_1", original: "src_pdf", in: folder).lastPathComponent, "src_pdf.json")
-        XCTAssertEqual(OriginalLinks.safe("../a b/c"), "___a_b_c")
+        XCTAssertEqual(ProjectFiles.safe("../a b/c"), "___a_b_c")
         OriginalLinks.remove(project: "p_1", original: "src_pdf", in: folder)
         XCTAssertNil(OriginalLinks.load(project: "p_1", original: "src_pdf", in: folder))
     }

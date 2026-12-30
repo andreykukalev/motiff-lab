@@ -1,43 +1,6 @@
 import CryptoKit
 import Foundation
 
-/// The copy of each synced piece that this iPad and the online copy last agreed on (v1.6 c-17b, 0026 S5): the copy it sent
-/// last (`project.online`'s, without the PDF) or fetched last, the base `project.resolve` merges two changed copies
-/// against, so that what one side removed since goes and the marks on a PDF's pages merge mark by mark. One file per project
-/// beside the environment's records, in a folder named after them (`sync-bases` for sync.json, `sync-test-bases` for
-/// sync-test.json), kept only while the piece has a record.
-enum SyncBases {
-    static func folder(for records: URL) -> URL {
-        records.deletingLastPathComponent().appendingPathComponent(records.deletingPathExtension().lastPathComponent + "-bases", isDirectory: true)
-    }
-
-    static func has(_ id: String, records: URL) -> Bool {
-        FileManager.default.fileExists(atPath: url(id, records: records).path)
-    }
-
-    static func load(_ id: String, records: URL) -> String? {
-        try? String(contentsOf: url(id, records: records), encoding: .utf8)
-    }
-
-    static func save(_ file: String, for id: String, records: URL) {
-        try? FileManager.default.createDirectory(at: folder(for: records), withIntermediateDirectories: true)
-        try? Data(file.utf8).write(to: url(id, records: records), options: .atomic)
-    }
-
-    /// Removes the bases of the pieces with no record left (deleted online, forgotten, joined into another).
-    static func prune(keeping ids: [String], records: URL) {
-        let folder = folder(for: records)
-        let kept = Set(ids.map { url($0, records: records).lastPathComponent })
-        for name in (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? [] where !kept.contains(name) {
-            try? FileManager.default.removeItem(at: folder.appendingPathComponent(name))
-        }
-    }
-
-    private static func url(_ id: String, records: URL) -> URL {
-        folder(for: records).appendingPathComponent(OriginalLinks.safe(id) + ".json")
-    }
-}
-
 /// Sync between the player's iPads through the Motiff Lab API (version 0.2; Andrei, 2026-11-11; the web app, which
 /// synced the same way, is archived, 0032): new pieces and their changes go between the devices by themselves, and when
 /// both changed one, music-core merges the two copies entity by entity, and what of the other the merge does not hold
@@ -47,11 +10,11 @@ enum SyncBases {
 /// changed online or is new there (keeping this iPad's PDF, `project.pulled`), and resolves a change on both
 /// (`project.resolve` against the copy both last agreed on, `SyncBases`; v1.6 c-17b). A piece the player deletes here
 /// goes online too, unless it changed online since (`markDeletedHere`, the 1.6 plan's decisions 14 and 26). A later
-/// build's copy (project file 18) is kept read-only and never sent: one online stays the piece and this iPad's goes
-/// beside as a new piece (decision 39), one here goes beside and the online copy takes the piece (decision 36). The
-/// library runs it at launch, back in the app, after the piece on screen changes and on sign-in; since the app opens on a
-/// piece (spec library-on-call, the lead's decision 1) it runs with a piece open, and never touches the file of the piece
-/// on screen or being opened (`inUse`): the pass after the player has left it syncs it.
+/// build's copy (project file 18) is kept read-only and never sent: one online stays the piece and this iPad's waits for
+/// the update, when the two merge (`WaitingCopies`, E-sync-9), one here goes beside and the online copy takes the piece
+/// (decision 36). The library runs it at launch, back in the app, after the piece on screen changes and on sign-in; since
+/// the app opens on a piece (spec library-on-call, the lead's decision 1) it runs with a piece open, and never touches the
+/// file of the piece on screen or being opened (`inUse`): the pass after the player has left it syncs it.
 /// After the pieces it syncs the library's playlists file, when the library gives one (`PlaylistsSync`, v1.7 p-3); the
 /// playlists a copy fetched still names (an earlier build's `metadata.playlists`, which the file kept here no longer
 /// has) go into it (`PlaylistsRecord.move`, v1.7 p-4).
@@ -101,15 +64,21 @@ struct CloudSync {
         var data: Data? { try? Data(contentsOf: url) }
     }
 
-    /// One pass; nothing happens while signed out or offline, or when everything was cleared from another device since
-    /// this iPad last applied a reset: then nothing here is sent, and the outcome says so.
+    /// One pass; while signed out or offline, or when everything was cleared from another device since this iPad last
+    /// applied a reset, only the copies that waited for this update join their pieces here (`settle`): then nothing here
+    /// is sent, and the outcome says so.
     func run() async -> Outcome {
-        guard let listing = await online.listing() else { return Outcome() }
-        if let reset = listing.resetDue { return Outcome(reset: reset) }
-        let rows = listing.projects
-        let listed = Dictionary(rows.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         // A file an earlier build wrote is copied aside before the pass can write over it (`EarlierCopies`).
         await EarlierCopies.keepAll(in: folder)
+        var outcome = Outcome()
+        await settle(&outcome)
+        guard let listing = await online.listing() else { return outcome }
+        if let reset = listing.resetDue {
+            outcome.reset = reset
+            return outcome
+        }
+        let rows = listing.projects
+        let listed = Dictionary(rows.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         var here: [String: Local] = [:]
         // The most recently changed file first, so a copy made in Files does not stand for the piece.
         for entry in ProjectFiles.list(in: folder) {
@@ -117,7 +86,6 @@ struct CloudSync {
             here[id] = Local(url: entry.url, hash: Self.hash(data), modified: entry.modified, readOnly: summary.readOnly)
         }
         var records = SyncRecords.told(to: account, listed: Set(listed.keys), from: recordsURL)
-        var outcome = Outcome()
         for id in Set(here.keys).union(listed.keys).union(records.keys).sorted() {
             if let local = here[id], await inUse().contains(local.url.lastPathComponent) { continue }
             await sync(id, here[id], listed[id], &records, &outcome, roomy: rows.count < Self.freeProjectsOnline)
@@ -200,10 +168,11 @@ struct CloudSync {
         if await online.delete(id, ifMatch: etag) == .gone { records[id] = nil }
     }
 
-    /// Marks a piece the player deleted here (the library's Delete) for the next pass to delete online. It writes the
-    /// environment's records: a pass under way keeps the mark (`run`), also for a piece it sends for the first time; on a
-    /// piece this iPad never synced the next pass forgets it ("forget").
+    /// Marks a piece the player deleted here (the library's Delete) for the next pass to delete online; its copy that waits
+    /// for an update goes at once. It writes the environment's records: a pass under way keeps the mark (`run`), also for a
+    /// piece it sends for the first time; on a piece this iPad never synced the next pass forgets it ("forget").
     static func markDeletedHere(_ id: String, recordsURL: URL = SyncRecords.url) {
+        WaitingCopies(records: recordsURL).drop(id)
         var records = SyncRecords.load(from: recordsURL)
         records[id, default: SyncRecord()].deletedHere = true
         SyncRecords.save(records, to: recordsURL)
@@ -304,13 +273,19 @@ struct CloudSync {
             "sendsFile": true,
         ]
         if records[id] != nil, let base = SyncBases.load(id, records: recordsURL) { fields["base"] = base }
-        guard let answer = await PieceCore.answer(.projectResolve, fields), let kept = answer["file"] as? String,
-              let changed = await keep(answer, kept, over: here, at: local.url, row, &conflicts)
-        else { return false }
+        guard let answer = await PieceCore.answer(.projectResolve, fields), let kept = answer["file"] as? String else { return false }
+        // Kept before the later build's copy is written over it: when either cannot be, both copies stay as they are.
+        // A later build's copy here is not this iPad's work: it never holds up the one online when a copy waits already.
+        let waits = answer["waits"] as? Bool == true && !(local.readOnly && waiting.has(id))
+        if waits, !waiting.keep(here, saved: local.modified, base: fields["base"] as? String, for: id) { return false }
+        guard let changed = await keep(answer, kept, over: here, at: local.url, title: row.title, &conflicts) else {
+            if waits { waiting.drop(id) }
+            return false
+        }
         // The copy fetched is what both sides agree on now. "file" goes over it when "upload" says so (a failed send leaves
         // it changed here, to go with the ETag fetched next pass, E-sync-6), and on the next pass, with that ETag, when the
-        // merge failed its self-check; when either copy is a later build's ("file" is then the online one, decisions 36 and
-        // 39) or both were the same, it goes only once it changes here.
+        // merge failed its self-check; when either copy is a later build's ("file" is then the online one, decision 36
+        // and E-sync-9) or both were the same, it goes only once it changes here.
         SyncBases.save(remote, for: id, records: recordsURL)
         let written = Local(url: local.url, hash: Self.hash(Data(kept.utf8)), modified: local.modified)
         let sends = answer["upload"] as? Bool == true
@@ -321,23 +296,40 @@ struct CloudSync {
         return changed
     }
 
+    private var waiting: WaitingCopies { WaitingCopies(records: recordsURL) }
+
+    /// The copies of this iPad that waited while a later build's copy was the piece (`resolve`), once this build reads that
+    /// one as its own: the two merge as any two copies do, and the piece goes online with the pass as one changed here. A
+    /// piece opened or changed while they merge is left to the next pass.
+    private func settle(_ outcome: inout Outcome) async {
+        for copy in await waiting.due(in: folder) {
+            guard let request = waiting.request(for: copy, copyTitle: copyTitle(Date())),
+                  let answer = await PieceCore.answer(.projectResolve, request.fields), let kept = answer["file"] as? String,
+                  await !inUse().contains(copy.url.lastPathComponent), (try? String(contentsOf: copy.url, encoding: .utf8)) == request.piece,
+                  let changed = await keep(answer, kept, over: request.piece, at: copy.url, title: copy.title, &outcome.conflicts)
+            else { continue }
+            waiting.drop(copy.id)
+            if changed { outcome.changed = true }
+        }
+    }
+
     /// Writes what `project.resolve` answered: "copy" as a piece of its own, then "file" in place, and the conflict line once
     /// both are (E-sync-3). When "file" cannot be written the copy just written goes again, so both copies stay as they were
     /// and the next pass merges again. Nil when nothing was kept, else whether a project file here changed.
-    private func keep(_ answer: [String: Any], _ kept: String, over here: String, at url: URL, _ row: OnlineProject, _ conflicts: inout [SyncConflict]) async -> Bool? {
+    private func keep(_ answer: [String: Any], _ kept: String, over here: String, at url: URL, title shown: String, _ conflicts: inout [SyncConflict]) async -> Bool? {
         var copied: (url: URL, title: String)?
         if let copy = answer["copy"] as? String {
-            let title = await PieceSummary.read(Data(copy.utf8))?.title ?? row.title
+            let title = await PieceSummary.read(Data(copy.utf8))?.title ?? shown
             guard let written = write(copy, to: nil, title: title) else { return nil }
             copied = (written, title)
         }
-        if kept != here, write(kept, to: url, title: row.title) == nil {
+        if kept != here, write(kept, to: url, title: shown) == nil {
             if let copied { try? FileManager.default.removeItem(at: copied.url) }
             return nil
         }
         let places = (answer["conflicts"] as? [[String: Any]] ?? []).compactMap { $0["in"] as? String }
         if let copied, !places.isEmpty {
-            let title = await PieceSummary.read(Data(kept.utf8))?.title ?? row.title
+            let title = await PieceSummary.read(Data(kept.utf8))?.title ?? shown
             conflicts.append(SyncConflict(title: title, copyTitle: copied.title, places: places))
         }
         return copied != nil || kept != here
@@ -350,8 +342,8 @@ struct CloudSync {
     /// so the pass deletes it online as one the player deleted (`deleteOnline`: with its ETag, again with the next pass after
     /// a failure) and no device fetches it again; until then what this iPad knows of that online copy stays, so this iPad
     /// does not fetch it again either. A copy whose bytes are kept beside
-    /// its file on this iPad (a linked PDF, a copy for playing offline, a recording's sound) stays, though another may join
-    /// it. Answers the ids of the projects that went.
+    /// its file on this iPad (a linked PDF, a copy for playing offline, a recording's sound), or with a copy that waits for
+    /// the update (`WaitingCopies`), stays, though another may join it. Answers the ids of the projects that went.
     private func join(_ records: inout [String: SyncRecord]) async -> [String] {
         var pieces: [(url: URL, id: String, keys: [String])] = []
         // The most recently changed file first, as the pass reads them.
@@ -368,7 +360,7 @@ struct CloudSync {
             guard !members.contains(where: { busy.contains($0.url.lastPathComponent) }) else { continue }
             let files = members.compactMap { try? String(contentsOf: $0.url, encoding: .utf8) }
             guard members.count > 1, files.count == members.count else { continue }
-            let stay = members.indices.filter { Self.keptBeside(members[$0].id) }
+            let stay = members.indices.filter { Self.keptBeside(members[$0].id) || waiting.has(members[$0].id) }
             guard let joined = await PieceCore.answer(.projectJoin, ["files": files, "stay": stay])?["joined"] as? [[String: Any]] else { continue }
             for piece in joined {
                 guard let keeper = (piece["keeper"] as? NSNumber)?.intValue, members.indices.contains(keeper),
@@ -392,7 +384,7 @@ struct CloudSync {
     /// Whether the project has bytes kept beside its file on this iPad: a linked PDF, a copy of one kept for playing with no
     /// connection, or a recording's sound.
     private static func keptBeside(_ id: String) -> Bool {
-        let links = OriginalLinks.folder.appendingPathComponent(OriginalLinks.safe(id), isDirectory: true)
+        let links = OriginalLinks.folder.appendingPathComponent(ProjectFiles.safe(id), isDirectory: true)
         return FileManager.default.fileExists(atPath: links.path) || KeptCopies.has(project: id) || !OriginalSounds.ids(project: id).isEmpty
     }
 

@@ -16,6 +16,7 @@ using static MotiffLab.MusicCore.Projects.File.MetadataCodec;
 using static MotiffLab.MusicCore.Projects.File.OwnReadingCodec;
 using static MotiffLab.MusicCore.Projects.File.PhrasesCodec;
 using static MotiffLab.MusicCore.Projects.File.ProvenanceCodec;
+using static MotiffLab.MusicCore.Projects.File.ResumePointsCodec;
 using static MotiffLab.MusicCore.Projects.File.SpanCodec;
 using static MotiffLab.MusicCore.Projects.File.UnknownEntities;
 using static MotiffLab.MusicCore.Projects.File.VariationCodec;
@@ -278,21 +279,13 @@ internal static class WorkspaceCodec
             throw Damaged("observations");
         }
 
-        List<ResumePoint> resumePoints = version >= 12
-            ? ReadList(Property(work, "resumePoints", JsonValueKind.Array), "resumePoints", ReadResumePoint, unknowns, s_resumePointFields)
-            : version >= 8 ? Property(work, "sessions", JsonValueKind.Array).EnumerateArray().Select(ReadSessionAsResumePoint).ToList() : [];
-        if (resumePoints.Select(static point => point.Id).Distinct(StringComparer.Ordinal).Count() != resumePoints.Count)
-        {
-            throw Damaged("resume points");
-        }
-
         (IReadOnlyList<BookmarkCategory> categories, IReadOnlyList<Bookmark> bookmarks) = version >= 12
             ? ReadBookmarks(Property(work, "bookmarks", JsonValueKind.Object), unknowns)
             : (BookmarkCategory.BuiltIn, []);
         return new Project(Text(root, "id"), Text(root, "fileName"), [], JsonRead.Time(root, "createdAt"), JsonRead.Time(root, "lastOpened"), motifs, variations)
         {
             Observations = observations,
-            ResumePoints = resumePoints,
+            ResumePoints = ReadResumePoints(work, version, unknowns),
             Marks = version >= 12 ? ReadMarks(Property(work, "marks", JsonValueKind.Object), unknowns) : Marks.Empty,
             Categories = categories,
             Bookmarks = bookmarks,
@@ -302,7 +295,7 @@ internal static class WorkspaceCodec
             Metadata = ReadMetadata(work),
             HiddenViews = version >= 16 && work.TryGetProperty("hiddenViews", out JsonElement hidden) ? DistinctTexts(hidden, "hiddenViews") : [],
             PathPlaces = ReadPath(work, version, unknowns),
-        }.WithPartOfIn(work).WithEditsOffIn(work).WithPlayerTempoIn(work).WithLargerNotesIn(work, version, unknowns).WithPhrasesIn(work, version).WithPlacesIn(work, version, unknowns);
+        }.WithPartOfIn(work).WithEditsOffIn(work).WithPlayerTempoIn(work).WithLargerNotesIn(work, version, unknowns).WithPhrasesIn(work, version, unknowns).WithPlacesIn(work, version, unknowns);
     }
 
     /// <summary>With what the musician said of places: the labels of приёмы, their chords, keys and sections.</summary>

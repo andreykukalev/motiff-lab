@@ -60,20 +60,36 @@ public sealed partial record OwnPhrases
 {
     private IReadOnlyList<OwnPhrase>? _phrases;
 
-    private OwnPhrases(IReadOnlyList<Tick> ends, IReadOnlyList<Tick> cuts, IReadOnlyList<PhraseName> names, IReadOnlyList<PhraseName> partNames, Tick? remembered, bool toEnd)
+    private OwnPhrases(IReadOnlyList<TickSpan> spans, IReadOnlyList<Tick> cuts, IReadOnlyList<PhraseName> names, IReadOnlyList<PhraseName> partNames, Tick? remembered, bool toEnd)
     {
-        Ends = ends;
+        Spans = spans;
+        Ends = [.. spans.Select(static span => span.End)];
         Cuts = cuts;
         Names = names;
         PartNames = partNames;
         Remembered = remembered;
-        ToEnd = toEnd && ends.Count > 0;
+        ToEnd = toEnd && spans.Count > 0;
+    }
+
+    /// <summary>Phrases in a row from the piece's start, each ending at one of <paramref name="ends"/>, in time order.</summary>
+    private OwnPhrases(IReadOnlyList<Tick> ends, IReadOnlyList<Tick> cuts, IReadOnlyList<PhraseName> names, IReadOnlyList<PhraseName> partNames, Tick? remembered, bool toEnd)
+        : this([.. ends.Select((end, index) => TickSpan.FromBounds(index == 0 ? Tick.Zero : ends[index - 1], end))], cuts, names, partNames, remembered, toEnd)
+    {
     }
 
     /// <summary>No phrases: a piece the musician has not marked.</summary>
-    public static OwnPhrases None { get; } = new([], [], [], [], null, false);
+    public static OwnPhrases None { get; } = new((IReadOnlyList<TickSpan>)[], [], [], [], null, false);
 
-    /// <summary>The phrase boundaries in time order, each after the piece's start: each ends a phrase, and starts the next when one follows.</summary>
+    /// <summary>Where each phrase lies, in time order, none over another.</summary>
+    public IReadOnlyList<TickSpan> Spans { get; }
+
+    /// <summary>
+    /// Whether music no phrase holds lies before a phrase: only in a file of a later version (project file 28), which this
+    /// build shows and never changes. The edits that move boundaries here know phrases in a row alone.
+    /// </summary>
+    public bool HasGaps => Spans.Where((span, index) => span.Onset != (index == 0 ? Tick.Zero : Spans[index - 1].End)).Any();
+
+    /// <summary>Where each phrase ends, in time order; without gaps (<see cref="HasGaps"/>) the next starts there when one follows.</summary>
     public IReadOnlyList<Tick> Ends { get; }
 
     /// <summary>The parts' boundaries in time order: each divides the phrase it lies strictly inside.</summary>
@@ -110,6 +126,16 @@ public sealed partial record OwnPhrases
         return new OwnPhrases(Ordered(ends), Ordered(cuts), Cleaned(names), Cleaned(partNames), remembered is { } at && at >= Tick.Zero ? at : null, toEnd);
     }
 
+    /// <summary>These phrases lying at <paramref name="spans"/>, each with a start and an end of its own (project file 28), the last closed at the piece's end with <paramref name="toEnd"/>.</summary>
+    /// <exception cref="ArgumentException">Two of them lie over each other.</exception>
+    internal OwnPhrases LaidAt(IEnumerable<TickSpan> spans, bool toEnd)
+    {
+        TickSpan[] ordered = [.. spans.OrderBy(static span => span.Onset)];
+        return ordered.Zip(ordered.Skip(1)).Any(static pair => pair.First.End > pair.Second.Onset)
+            ? throw new ArgumentException("Phrases never lie over each other.", nameof(spans))
+            : new OwnPhrases(ordered, Cuts, Names, PartNames, Remembered, toEnd);
+    }
+
     /// <summary>The phrases in time order, numbered from 1, each with its parts.</summary>
     public IReadOnlyList<OwnPhrase> Phrases => _phrases ??= Read();
 
@@ -122,21 +148,21 @@ public sealed partial record OwnPhrases
     public OwnPhrases In(Tick end)
     {
         // A piece with no notes has no end to read the phrases against: they stay as they were kept.
-        if (Ends.Count == 0 || end <= Tick.Zero)
+        if (Spans.Count == 0 || end <= Tick.Zero)
         {
             return this;
         }
 
-        Tick last = Ends[^1];
-        if (ToEnd && last != end && end > (Ends.Count > 1 ? Ends[^2] : Tick.Zero))
+        TickSpan last = Spans[^1];
+        if (ToEnd && last.End != end && end > last.Onset)
         {
-            return new OwnPhrases([.. Ends.Take(Ends.Count - 1), end], Cuts, Names, PartNames, Remembered, true).Tidy();
+            return new OwnPhrases([.. Spans.Take(Spans.Count - 1), TickSpan.FromBounds(last.Onset, end)], Cuts, Names, PartNames, Remembered, true).Tidy();
         }
 
         // Closed is exactly "the last boundary is the piece's end": a mark that cannot hold (the piece ends before the
-        // boundary before it) goes.
-        bool closed = last == end;
-        return closed == ToEnd ? this : new OwnPhrases(Ends, Cuts, Names, PartNames, Remembered, closed);
+        // last phrase starts) goes.
+        bool closed = last.End == end;
+        return closed == ToEnd ? this : new OwnPhrases(Spans, Cuts, Names, PartNames, Remembered, closed);
     }
 
     /// <summary>The phrases that end within a piece ending at <paramref name="end"/>: what a piece shorter than its marks still shows.</summary>
@@ -204,25 +230,22 @@ public sealed partial record OwnPhrases
     }
 
     public bool Equals(OwnPhrases? other) =>
-        other is not null && Ends.SequenceEqual(other.Ends) && Cuts.SequenceEqual(other.Cuts) && Names.SequenceEqual(other.Names)
+        other is not null && Spans.SequenceEqual(other.Spans) && Cuts.SequenceEqual(other.Cuts) && Names.SequenceEqual(other.Names)
         && PartNames.SequenceEqual(other.PartNames) && Remembered == other.Remembered && ToEnd == other.ToEnd;
 
-    public override int GetHashCode() => HashCode.Combine(Ends.Count, Cuts.Count, Names.Count, PartNames.Count, Remembered);
+    public override int GetHashCode() => HashCode.Combine(Spans.Count, Cuts.Count, Names.Count, PartNames.Count, Remembered);
 
     private IReadOnlyList<OwnPhrase> Read()
     {
         var phrases = new List<OwnPhrase>();
-        Tick start = Tick.Zero;
-        foreach (Tick end in Ends)
+        foreach (TickSpan span in Spans)
         {
-            TickSpan span = TickSpan.FromBounds(start, end);
             Tick[] onsets = [.. Cuts.Where(cut => cut > span.Onset && cut < span.End)];
             OwnPart[] parts = onsets.Length == 0
                 ? []
                 : [.. onsets.Prepend(span.Onset).Select((onset, index) =>
                     new OwnPart(index, TickSpan.FromBounds(onset, index < onsets.Length ? onsets[index] : span.End), NameAt(PartNames, onset)))];
-            phrases.Add(new OwnPhrase(phrases.Count + 1, span, NameAt(Names, start), parts));
-            start = end;
+            phrases.Add(new OwnPhrase(phrases.Count + 1, span, NameAt(Names, span.Onset), parts));
         }
 
         return phrases;
