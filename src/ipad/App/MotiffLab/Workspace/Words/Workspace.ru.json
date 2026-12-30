@@ -1529,6 +1529,7 @@
   "polkaPiece.assistant.checkAgain": "Проверить ещё раз",
   "polkaPiece.assistant.sendAgain": "Отправить ещё раз",
   "polkaPiece.assistant.askAgain": "Спросить ещё раз",
+  "polkaPiece.assistant.askAgain.written": "В поле уже написан другой вопрос",
   "polkaPiece.assistant.begun": "Ответ начался.",
   "polkaPiece.assistant.whole": "Ответ готов целиком.",
   "polkaPiece.assistant.source.notes": "Из нот",

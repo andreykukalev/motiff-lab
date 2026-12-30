@@ -27,6 +27,8 @@ internal sealed class PieceAnswers(ReadyReading reading)
         string bars = _words.Count(map.LastBar - Math.Max(1, map.FirstBar) + 1, "bar", "bars", "такт", "такта", "тактов");
         string stops = map.Cadences.Count == 0
             ? _words.T("The app found no stops in it.", "Остановок приложение в ней не нашло.")
+            : half == 0 ? _words.T($"The music comes to rest {_words.Times(full)}.", $"Музыка успокаивается {_words.Times(full)}.")
+            : full == 0 ? _words.T($"The music pauses {_words.Times(half)} and never comes to rest.", $"Музыка замирает в ожидании {_words.Times(half)}, до конца не успокаивается.")
             : _words.T($"The music comes to rest {_words.Times(full)} and pauses {_words.Times(half)}.", $"Музыка успокаивается {_words.Times(full)}, замирает в ожидании {_words.Times(half)}.");
         return new ReadyAnswer("piece.built", _words.T("How is the piece built?", "Как устроена пьеса?"), ReadyReading.Answer(
             reading.Likely(_words.T($"it begins {map.Keys[0].Key.InKeyIn(_words)}, {bars} long.", $"она начинается {map.Keys[0].Key.InKeyIn(_words)}, в ней {bars}.")),
@@ -48,6 +50,7 @@ internal sealed class PieceAnswers(ReadyReading reading)
         [
             _words.T("Its keys:", "Тональности:"),
             new AnswerRows([.. keys.Take(ReadyReading.MostPlaces).Select(key => new AnswerRow(reading.Bars(key.FirstBar, key.LastBar), key.Key.NameIn(_words)))], Chords: false),
+            .. reading.Cut(keys.Count) is { } cut ? new object[] { cut } : [],
         ];
     }
 

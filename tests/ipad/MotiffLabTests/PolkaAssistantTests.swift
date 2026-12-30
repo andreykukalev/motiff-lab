@@ -114,6 +114,14 @@ final class PolkaAssistantTests: XCTestCase {
         XCTAssertNil(line("mentor.signIn", pro: false, begun: true))
     }
 
+    /// What a question came to is never hidden behind the ready questions; one of another conversation leaves them (E-assistant-1).
+    func testAQuestionThatIsOverTakesTheReadyQuestionsAway() {
+        XCTAssertTrue(PolkaAssistantConversation.leavesReady("a", current: "a", standing: nil), "its answer")
+        XCTAssertTrue(PolkaAssistantConversation.leavesReady("a", current: nil, standing: "mentor.noConsent"), "the consent's list")
+        XCTAssertTrue(PolkaAssistantConversation.leavesReady("a", current: "b", standing: "padAssistant.serverError"))
+        XCTAssertFalse(PolkaAssistantConversation.leavesReady("a", current: "b", standing: nil))
+    }
+
     // MARK: - The keyboard
 
     func testTheFieldRisesOverAKeyboardAtTheScreensFootOnly() {

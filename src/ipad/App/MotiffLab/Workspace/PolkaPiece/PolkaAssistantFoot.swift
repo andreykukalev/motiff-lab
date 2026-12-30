@@ -101,7 +101,7 @@ struct PolkaAssistantFoot: View {
 
     private var field: some View {
         let prompt = PolkaPieceAssistant(session).prompt(more: begun)
-        let shape = RoundedRectangle(cornerRadius: PolkaAssistantMeasure.corner)
+        let shape = RoundedRectangle(cornerRadius: PolkaAssistantMeasure.fieldCorner)
         return HStack(alignment: .bottom, spacing: 0) {
             TextField(prompt, text: $question.text, axis: .vertical)
                 .polkaText(PolkaType.body.sized(PolkaAssistantMeasure.fieldText)).foregroundStyle(PolkaColor.ink)
@@ -163,7 +163,7 @@ struct PolkaAssistantFoot: View {
     }
 }
 
-/// «Отправить вопрос» and «Остановить ответ»: an `ink` disc of 44, pale while there is nothing to send.
+/// «Отправить вопрос» and «Остановить ответ»: an `ink` disc of 36 in its 44 to touch, pale while there is nothing to send.
 private struct PolkaAssistantSendStyle: PolkaPressable {
     func face(_ label: Configuration.Label, _ state: PolkaControlState) -> some View {
         label
@@ -171,5 +171,7 @@ private struct PolkaAssistantSendStyle: PolkaPressable {
             .frame(width: PolkaAssistantMeasure.send, height: PolkaAssistantMeasure.send)
             .background(!state.enabled ? PolkaAssistantMeasure.sendOff : state.pressed ? PolkaColor.statePrimaryPressed : PolkaColor.ink, in: Circle())
             .polkaFocusRing(state.focused, cornerRadius: PolkaAssistantMeasure.send / 2)
+            .frame(width: PolkaSize.touchMin, height: PolkaSize.touchMin)
+            .contentShape(Rectangle())
     }
 }

@@ -13,11 +13,13 @@ enum PolkaAssistantMeasure {
     static let fieldLines: Int = 5
     /// canvas B-04, B-24 (29.12): слова в поле вопроса 17
     static let fieldText: CGFloat = 17
-    /// canvas B-04, B-24l (29.12): круглая кнопка отправки и «Остановить» 44
-    static let send: CGFloat = 44
+    /// kit-rules, «Ассистент» (29.12): отправка и «Остановить» 36 в зоне 44
+    static let send: CGFloat = 36
+    /// kit-rules, «Ассистент» (29.12): скругление поля 14
+    static let fieldCorner: CGFloat = 14
     /// canvas B-24, NT-13 (29.12): строка действия под ответом, не ниже 48
     static let row: CGFloat = 48
-    /// canvas B-04, B-24, NT-13 (29.12): скругление вопроса, ответа и поля 16, угол у говорящего 4 (question-bubble-tail)
+    /// canvas B-04, B-24, NT-13 (29.12): скругление вопроса и ответа 16, угол у говорящего 4 (question-bubble-tail)
     static let corner: CGFloat = 16
     /// canvas B-24, NT-13 (29.12): вопрос справа, не шире 88 % середины: слева не меньше 40
     static let questionLeft: CGFloat = 40

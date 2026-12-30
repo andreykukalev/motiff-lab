@@ -57,12 +57,20 @@ final class AssistantDesk: ObservableObject {
     /// The question on its way, while its conversation is the one open (E-assistant-1).
     var askedHere: AssistantExchange? { asked?.chat.id == conversations.currentId ? asked?.exchange : nil }
 
-    /// The panel opened, or the musician signed in from it: a gate shown before gives way at once to the field with its
-    /// question, and the API is asked how things stand. Why a question got no answer while the panel was closed is still
-    /// said, where the API's word does not take it back.
+    /// The panel opened: the API is asked how things stand. Why a question got no answer, while the panel was closed too, is
+    /// still said where the API's word does not take it back; it knows nothing of the consent.
     func opened(_ relay: AssistantRelay) async {
+        let kept = standing.flatMap { note in
+            AssistantRecovery.isOfQuestion(note) || AssistantRecovery.of(note) == .consent && !consent.isGiven ? note : nil
+        }
+        await look(relay, keeping: kept)
+    }
+
+    /// The musician signed in, bought Pro or chose another model: a gate shown before gives way at once to the field with its
+    /// question.
+    func accountChanged(_ relay: AssistantRelay) async {
         if AssistantRecovery.isGate(standing) { standing = nil }
-        await look(relay, keeping: standing.flatMap { AssistantRecovery.isOfQuestion($0) ? $0 : nil })
+        await opened(relay)
     }
 
     /// What the API says now (`/assistant/status`): no network or a used-up day is said before anything is typed. The
@@ -72,7 +80,7 @@ final class AssistantDesk: ObservableObject {
         await look(relay, keeping: nil)
     }
 
-    /// `kept` stays said unless something else stands in the way now.
+    /// `kept` stays said unless something else stands in the way now, or it was taken back while the API was asked.
     private func look(_ relay: AssistantRelay, keeping kept: String?) async {
         guard !checking, asked == nil else { return }
         checking = true
@@ -81,8 +89,9 @@ final class AssistantDesk: ObservableObject {
         // A question sent meanwhile has asked for itself.
         guard asked == nil else { return }
         hasPro = problem == .notSignedIn ? false : status?.pro ?? hasPro
+        let still = standing == kept ? kept : nil
         let note = AssistantStanding.note(status: status, problem: problem)
-        standing = AssistantRecovery.isGate(note) && !AssistantRecovery.isGate(standing) ? kept : note ?? kept
+        standing = AssistantRecovery.isGate(note) && !AssistantRecovery.isGate(standing) ? still : note ?? still
     }
 
     /// «Отправить вопрос»: the question written goes, if nothing stands in its way; its answer joins the conversation it

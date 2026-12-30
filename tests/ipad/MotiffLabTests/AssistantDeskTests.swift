@@ -21,7 +21,7 @@ final class AssistantDeskTests: AssistantTestCase {
         XCTAssertEqual(desk.standing, "mentor.signIn")
 
         AssistantStub.answers = ["status": status(pro: false), "turn": answer]
-        await desk.opened(ask.relay)
+        await desk.accountChanged(ask.relay)
         XCTAssertNil(desk.standing, "signed in: back at the question, Pro is asked for once it is sent")
         await desk.send(about: ask)
         XCTAssertEqual(desk.standing, "mentor.pro", "before the consent")
@@ -98,7 +98,7 @@ final class AssistantDeskTests: AssistantTestCase {
         await desk.send(about: ask)
         XCTAssertEqual(desk.standing, "mentor.signIn")
         var whileAsked: String? = "not asked"
-        await desk.opened(AssistantRelay(session: .shared, request: { _ in whileAsked = await desk.standing; return nil }))
+        await desk.accountChanged(AssistantRelay(session: .shared, request: { _ in whileAsked = await desk.standing; return nil }))
         XCTAssertNil(whileAsked, "the card is gone before the API has answered")
         XCTAssertEqual(desk.question.text, "Why?")
     }

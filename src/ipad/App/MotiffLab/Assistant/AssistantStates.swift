@@ -70,9 +70,10 @@ enum AssistantRecovery: Equatable, Sendable {
     }
 
     /// Whether the note is of a question sent, which the API's status knows nothing of: a server's error, the model's reason, the
-    /// place or the words refused.
+    /// place or the words refused, a key refused, an app too old.
     static func isOfQuestion(_ note: String) -> Bool {
-        of(note) == .retry || isAboutPlace(note) || ["mentor.reason.declined", RelayProblem.refused.note].contains(note)
+        of(note) == .retry || isAboutPlace(note)
+            || ["mentor.reason.declined", "mentor.reason.keyRefused", "mentor.reason.modelNotAllowed", "mentor.outdated", RelayProblem.refused.note].contains(note)
     }
 
     /// Whether the note is about the place asked about, so another place may be asked about.

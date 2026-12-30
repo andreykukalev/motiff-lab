@@ -24,14 +24,17 @@ public class ReadyAnswersTests
     private static string Bar(string chord)
     {
         const string chordTag = "<chord/>";
+        const string FSharp = "F♯";
         (string Step, int Octave)[] notes = chord switch
         {
             "C" => [("C", 4), ("E", 4), ("G", 4)],
             "F" => [("F", 4), ("A", 4), ("C", 5)],
             "G" => [("G", 4), ("B", 4), ("D", 5)],
+            "D" => [("D", 4), (FSharp, 4), ("A", 4)],
             _ => [("C", 4), ("D", 4), ("E", 4), ("F", 4)],
         };
-        return string.Concat(notes.Select((note, index) => Note(note.Step, note.Octave, 6, extra: index == 0 ? "" : chordTag)));
+        return chord == "-" ? Rest(6, 1) : string.Concat(notes.Select((note, index) => Note(note.Step, note.Octave, 6, extra: index == 0 ? "" : chordTag)))
+            .Replace($"<step>{FSharp}</step>", "<step>F</step><alter>1</alter>", StringComparison.Ordinal);
     }
 
     [Fact]
@@ -106,6 +109,28 @@ public class ReadyAnswersTests
         ReadyAnswer same = Of(all, "place.sameHarmony");
         Assert.StartsWith("Ответа нет: без имени 2 из 3", Lead(same), StringComparison.Ordinal);
         Assert.Empty(same.Answer.Actions);
+    }
+
+    /// <summary>A move is found by its steps: a place in another key is said to be in it, since its chords are not those the point names.</summary>
+    [Fact]
+    public void The_same_move_in_another_key_is_told_apart()
+    {
+        string[] inC = ["C", "F", "G", "C", "-", "C", "G", "C", "G", "-"];
+        const string sharp = "<attributes><key><fifths>1</fifths></key></attributes>";
+        string[] inG = ["G", "C", "D", "G", "-", "G", "D", "G", "D", "-"];
+
+        ReadyAnswer same = Of(Asked(Score([.. inC.Concat(inC).Select(Bar), .. inG.Concat(inG).Select((chord, index) => (index == 0 ? sharp : "") + Bar(chord))]), (1, 4)), "place.sameHarmony");
+
+        Assert.Contains("Те же ступени в другой тональности, другими аккордами: 21–26 (в соль мажоре), 31–36 (в соль мажоре).", same.Text, StringComparison.Ordinal);
+    }
+
+    /// <summary>However many chords lie between, a place that ends on the chord it began with has come back to it.</summary>
+    [Fact]
+    public void A_long_way_home_is_a_return()
+    {
+        ReadyAnswer harmony = Of(Asked(Score(Bar("C"), Bar("F"), Bar("G"), Bar("F"), Bar("G"), Bar("C")), (1, 6)), "place.harmony");
+
+        Assert.Equal("Похоже, гармония уходит от C и возвращается.", Lead(harmony));
     }
 
     [Fact]

@@ -32,6 +32,9 @@ internal sealed class ReadyReading(AssistantPiece piece)
     /// <summary>«8., 10–11 и ещё 2»: bars as a list of their own.</summary>
     public string Listed(IReadOnlyList<int> bars) => _shown.Bars(bars, 4);
 
+    /// <summary>«5–7», «8.»: a place inside a list.</summary>
+    public string Run(AnswerPlace place) => _shown.Run(place.From, place.To);
+
     /// <summary>«Похоже, …»: what the app worked out from the notes.</summary>
     public string Likely(string claim) => Words.T($"It seems {claim}", $"Похоже, {claim}");
 
@@ -70,7 +73,7 @@ internal sealed class ReadyReading(AssistantPiece piece)
     };
 
     public AnswerAction Hear(AnswerPlace place) =>
-        new(AnswerActionKind.Play, Words.T($"Listen to {_shown.Run(place.From, place.To)}", $"Послушать {_shown.Run(place.From, place.To)}"), place);
+        new(AnswerActionKind.Play, Words.T($"Listen to {Run(place)}", $"Послушать {Run(place)}"), place);
 
     /// <summary>«Здесь первые 9.» where there are more places than an answer shows.</summary>
     public string? Cut(int places) => places > MostPlaces ? Words.T($"The first {MostPlaces} here.", $"Здесь первые {MostPlaces}.") : null;

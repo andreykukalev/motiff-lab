@@ -24,6 +24,8 @@ struct PolkaAssistantConversation: View {
     private static let waiting = "waiting"
     /// The exchange of the ready question answered last, to be shown from its start.
     @State private var answeredReady: String?
+    /// A ready question is being answered: a second touch of one asks nothing.
+    @State private var answering = false
 
     @Environment(\.polkaPanelLeft) private var left
 
@@ -53,11 +55,15 @@ struct PolkaAssistantConversation: View {
             scroll.scrollTo(now, anchor: .top)
             announce(answered(exchange) ?? "")
         }
+        // Back from the ready questions.
+        .onChange(of: choosing) { _, now in if !now { showNewest() } }
         .onChange(of: asked?.id) { _, now in
             if now != nil { scroll.scrollTo(Self.waiting, anchor: .bottom) }
         }
         .onChange(of: desk.asked) { before, now in
             if let before, before.exchange.id != now?.exchange.id {
+                // What it came to stands in the conversation, not among the ready questions.
+                if Self.leavesReady(before.chat.id, current: conversations.currentId, standing: desk.standing) { choosing = false }
                 settled(before.exchange)
             } else if before?.answer == nil, now?.answer != nil, let begun = desk.askedHere {
                 scroll.scrollTo(begun.id, anchor: .top)
@@ -83,9 +89,15 @@ struct PolkaAssistantConversation: View {
         }
         if !begun, let unread = conversations.unread { PolkaMissingLine(words: text[unread]) }
         // Before the first question, and wherever there is no network, whose line stands in the place of «Готовые вопросы».
-        if !AssistantRecovery.isGate(desk.standing), offline || !begun {
+        // They need neither the account nor Pro, so they stand under those gates too; the consent's list stands alone.
+        if desk.standing.map(AssistantRecovery.of) != .consent, offline || !begun || AssistantRecovery.isGate(desk.standing) {
             PolkaAssistantReady(ready: ready, busy: desk.asked != nil, text: text, ask: ask)
         }
+    }
+
+    /// Whether a question that is over, asked in the conversation `chat`, takes the ready questions off the screen.
+    static func leavesReady(_ chat: String, current: String?, standing: String?) -> Bool {
+        standing != nil || current == nil || current == chat
     }
 
     private func appeared() {
@@ -94,15 +106,23 @@ struct PolkaAssistantConversation: View {
             choosing = false
             left?.scroll = 0
             left?.last = Self.newest(desk, conversations)
-            return scroll.scrollTo(Self.obstacle, anchor: .bottom)
+            return showNewest()
         }
         // The panel opened again on what it showed as it closed is where it was (PolkaPanelScroll); on something newer it goes there.
         let shown = left?.last
         left?.last = Self.newest(desk, conversations)
         if let shown, shown == Self.newest(desk, conversations) { return }
+        choosing = false
         left?.scroll = 0
-        // The question on its way first: with no answer yet, the line that says where it is.
-        if let here = desk.askedHere, here.reply == nil {
+        showNewest()
+    }
+
+    /// Scrolls to what stands in the way, else to the newest question's answer from its start; with none yet, to the line that says
+    /// where the question is.
+    private func showNewest() {
+        if let note = desk.standing, note != RelayProblem.offline.note {
+            scroll.scrollTo(Self.obstacle, anchor: .bottom)
+        } else if let here = desk.askedHere, here.reply == nil {
             scroll.scrollTo(Self.waiting, anchor: .bottom)
         } else if let last = desk.askedHere ?? exchanges.last {
             scroll.scrollTo(last.id, anchor: .top)
@@ -111,8 +131,11 @@ struct PolkaAssistantConversation: View {
 
     /// The app's own question answered at once, in the conversation.
     private func ask(_ ready: String) {
+        guard !answering else { return }
+        answering = true
         PolkaSpeed.untilDrawn(PolkaSpeed.tap)
         Task {
+            defer { answering = false }
             guard let answered = await PolkaPieceAssistant(session).answer(ready: ready) else { return }
             choosing = false
             answeredReady = answered
@@ -125,7 +148,8 @@ struct PolkaAssistantConversation: View {
         if let note = desk.standing {
             scroll.scrollTo(Self.obstacle, anchor: .bottom)
             announce(text[note])
-        } else if let exchange = exchanges.first(where: { $0.id == asked.id }) {
+        } else if let exchange = exchanges.first(where: { $0.id == asked.id }), exchange.note != AssistantBrokenOff.stopped {
+            // One that was stopped is told by the button that stopped it.
             let said = asked.reply == nil ? answered(exchange) : text[exchange.note.map(AssistantBrokenOff.line) ?? "polkaPiece.assistant.whole"]
             if asked.reply == nil { scroll.scrollTo(exchange.id, anchor: .top) }
             let toRemember = exchange.observations.map { _ in text["polkaPiece.assistant.remember"] }
@@ -189,10 +213,7 @@ struct PolkaAssistantConversation: View {
         PolkaAssistantCard {
             VStack(alignment: .leading, spacing: PolkaSpace.md) {
                 PolkaAssistantLine(words: text[line])
-                if exchange.done == nil {
-                    Button(text["polkaPiece.assistant.askAgain"]) { desk.askAgain(exchange) }
-                        .buttonStyle(.polka(.normal, place: .panel))
-                }
+                if exchange.done == nil { PolkaAssistantAskAgain(session: session, desk: desk, question: desk.question, exchange: exchange) }
             }
         }
     }

@@ -27,7 +27,7 @@ stands in the way, the conversations, the consent and its card. The panel that d
   state of its own. A new concern is a type it makes, never a member of it (0045 section 9).
 - `AssistantDesk.swift`: `AssistantDesk`, the panel's question on its way: `scope` (`choose`), `asked` (`askedHere`
   under its own conversation only, E-assistant-1; it grows with the answer's parts), `phase`, `standing` (why there is
-  no answer now), `hasPro`; `opened` and `check` (`/assistant/status`; a gate is said only once a question is sent,
+  no answer now), `hasPro`; `opened`, `accountChanged` and `check` (`/assistant/status`; a gate is said only once a question is sent,
   E-assistant-12), `send`, `agree`, `notNow`, `leave` (the piece closes, E-assistant-13; its panel closed,
   the answer is written on, E-assistant-15), `stop` («Остановить», E-assistant-26), `answer` (a ready question, nothing sent), `askAgain`.
   `AssistantQuestion`: the field's words, up to 1000; sent, they stand in the conversation, and with no answer they are back in the

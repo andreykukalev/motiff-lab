@@ -118,15 +118,17 @@ struct PolkaPiecePanelHost<Row: View, Content: View, Footer: View>: View {
     }
 }
 
-/// A card beside the notes (canvas B-24): `size.assistant-card` wide in the panel's place, its corners round, its edge all the
-/// way round.
+/// A card beside the notes (kit rules, «Ассистент», 29.12): `size.assistant-card` wide in the panel's place, its corners round, its
+/// edge all the way round, over a shadow.
 private struct PolkaPanelCardEdge: ViewModifier {
     let stands: Bool
 
     func body(content: Content) -> some View {
-        let shape = RoundedRectangle(cornerRadius: stands ? PolkaRadius.xxl : 0)
+        let shape = RoundedRectangle(cornerRadius: stands ? PolkaRadius.xl : 0)
         content
             .clipShape(shape)
+            // The plate's alone, as a popover's: the clipped panel would cut it off.
+            .background { if stands { shape.fill(PolkaColor.paper).polkaShadow(PolkaShadow.popover) } }
             .overlay {
                 if stands { shape.strokeBorder(PolkaAssistantMeasure.line, lineWidth: PolkaMeasure.controlBorderWidth).allowsHitTesting(false) }
             }

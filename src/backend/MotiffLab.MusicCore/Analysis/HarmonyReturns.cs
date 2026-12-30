@@ -139,12 +139,13 @@ internal static class HarmonyReturns
         int last = links[^1].LastBar;
         TickSpan span = ChordProgressions.Span(map, first, last);
         MusicalKey key = links[0].Source.Key;
-        string inKey = key != selected ? $", {key.InKeyIn(w)}" : "";
+        string? other = key != selected ? key.InKeyIn(w) : null;
+        string inKey = other is null ? "" : $", {other}";
         string[] ids = [.. notes.Where(note => note.Span.Onset >= span.Onset && note.Span.Onset < span.End)
             .OrderBy(static note => note.Span.Onset).ThenBy(static note => note.Pitch.MidiNumber).ThenBy(static note => note.Id, StringComparer.Ordinal)
             .Select(static note => note.Id)];
         return nameOf(span) is { } name
-            ? new FactPlace(name + inKey, span, ids) { Bars = w.Bars(first, last) }
-            : new FactPlace(Words.Capitalize(w.Bars(first, last)) + inKey, span, ids);
+            ? new FactPlace(name + inKey, span, ids) { Bars = w.Bars(first, last), InKey = other }
+            : new FactPlace(Words.Capitalize(w.Bars(first, last)) + inKey, span, ids) { InKey = other };
     }
 }

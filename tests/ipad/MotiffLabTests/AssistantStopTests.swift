@@ -66,6 +66,11 @@ final class AssistantStopTests: AssistantTestCase {
         await desk.check(ask.relay)
         XCTAssertNil(desk.standing, "looked again by the musician")
 
+        AssistantStub.answers = ["status": status(), "turn": (200, Data(#"{"kind": "unanswered", "reason": "keyRefused"}"#.utf8))]
+        await desk.send(about: ask)
+        await desk.opened(ask.relay)
+        XCTAssertEqual(desk.standing, "mentor.reason.keyRefused", "the API's status knows nothing of it")
+
         AssistantStub.answers = [:]
         await desk.send(about: ask)
         XCTAssertEqual(desk.standing, "mentor.offline")
@@ -73,6 +78,41 @@ final class AssistantStopTests: AssistantTestCase {
         await desk.opened(ask.relay)
         XCTAssertNil(desk.standing, "the network is back")
         XCTAssertEqual(desk.question.text, "Why?")
+    }
+
+    /// The same of a gate, as long as it is one: the consent is known here alone, Pro by the API.
+    func testAGateIsStillSaidAsThePanelOpens() async throws {
+        let desk = await make(consent: false).desk
+        let ask = try await aboutThePiece()
+        AssistantStub.answers = ["status": status(pro: false)]
+        desk.question.text = "Why?"
+        await desk.send(about: ask)
+        await desk.opened(ask.relay)
+        XCTAssertEqual(desk.standing, "mentor.pro")
+        AssistantStub.answers = ["status": status()]
+        await desk.opened(ask.relay)
+        XCTAssertNil(desk.standing, "bought meanwhile")
+        await desk.send(about: ask)
+        await desk.opened(ask.relay)
+        XCTAssertEqual(desk.standing, "mentor.noConsent")
+        await desk.accountChanged(ask.relay)
+        XCTAssertNil(desk.standing)
+    }
+
+    /// Taken back while the API was being asked, an error does not come back with its word.
+    func testAnErrorTakenBackMeanwhileStaysGone() async throws {
+        let desk = await make().desk
+        let ask = try await aboutThePiece()
+        AssistantStub.answers = ["status": status(), "turn": (503, Data())]
+        desk.question.text = "Why?"
+        await desk.send(about: ask)
+        XCTAssertEqual(desk.standing, "padAssistant.serverError")
+        let relay = ask.relay
+        await desk.opened(AssistantRelay(session: relay.session, request: { path in
+            await desk.notNow()
+            return await relay.request(path)
+        }))
+        XCTAssertNil(desk.standing)
     }
 
     // MARK: - Ready questions (#1181)

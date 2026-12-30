@@ -84,11 +84,11 @@ struct PolkaAssistantPanel: View {
         .task { await assistant.loadConversations() }
         .task(id: assistant.place) { await assistant.readReady() }
         .onChange(of: Self.signedIn(player.player, expired: player.signInExpired)) { _, now in
-            if now == nil { check() } else { Task { await desk.opened(relay) } }
+            if now == nil { check() } else { Task { await desk.accountChanged(relay) } }
         }
         // The same account signed in again, where the API refused the sign-in the iPad held: the account did not change.
-        .onChange(of: windows.welcome) { _, _ in Task { await desk.opened(relay) } }
-        .onChange(of: model.standing) { _, _ in Task { await desk.opened(relay) } }
+        .onChange(of: windows.welcome) { _, _ in Task { await desk.accountChanged(relay) } }
+        .onChange(of: model.standing) { _, _ in Task { await desk.accountChanged(relay) } }
         .onChange(of: selection.selection) { _, _ in desk.placeChanged() }
         // A container of its own, else its id takes the place of the panel's (as PolkaToolsPanel).
         .accessibilityElement(children: .contain)

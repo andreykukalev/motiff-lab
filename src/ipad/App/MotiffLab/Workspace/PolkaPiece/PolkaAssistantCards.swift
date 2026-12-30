@@ -68,6 +68,26 @@ struct PolkaAssistantWaiting: View {
     private static let dots = [1, PolkaAssistantMeasure.dotSecond, PolkaAssistantMeasure.dotThird]
 }
 
+/// «Спросить ещё раз» under a question with no answer or a broken one. While another question is written in the field or on its
+/// way it asks nothing, and a touch says why.
+struct PolkaAssistantAskAgain: View {
+    let session: PolkaPieceSession
+    @ObservedObject var desk: AssistantDesk
+    @ObservedObject var question: AssistantQuestion
+    let exchange: AssistantExchange
+
+    var body: some View {
+        Button(session.text["polkaPiece.assistant.askAgain"]) { desk.askAgain(exchange) }
+            .buttonStyle(.polka(.normal, place: .panel))
+            .polkaUnavailable(telling: why.map { why in PolkaAction(title: why) { session.show(PolkaSessionNotice(text: why)) } })
+    }
+
+    private var why: String? {
+        if desk.asked != nil { return session.text["polkaPiece.assistant.send.busy"] }
+        return question.words.isEmpty ? nil : session.text["polkaPiece.assistant.askAgain.written"]
+    }
+}
+
 /// What stands between the question and its answer (brief 4.14.6; canvas B-24k, B-24d): why, that the question waits in the
 /// field, and what can be done; that there is no network is the line over the field
 /// (PolkaAssistantFootLine). Nothing here sends it but «Отправить ещё раз», which is the musician's own.
