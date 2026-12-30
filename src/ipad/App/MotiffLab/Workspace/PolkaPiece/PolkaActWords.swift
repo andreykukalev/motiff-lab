@@ -25,6 +25,8 @@ enum PolkaDeed: Equatable {
     /// Two places side by side, in the words of the plate over them.
     case besideEachOther(String)
     case labelled(String, PolkaActPlace)
+    /// A place put in the bookmarks, under a name or by its bars.
+    case bookmarked(String?, PolkaActPlace)
     /// A phrase's boundary at a position; nil at the piece's end.
     case bounded(BarBeat?)
     case couldNot(PolkaActTrouble)
@@ -45,6 +47,8 @@ enum PolkaActTrouble: Equatable {
     /// The app is not on the screen.
     case away
     case notPlayed
+    /// The tempo is not changed under a take being recorded.
+    case takeGoesOn
     case silent
     /// The tempo it stayed at, already the limit.
     case fastest(SaidWords)
@@ -53,6 +57,7 @@ enum PolkaActTrouble: Equatable {
     case tooLong(PolkaActPlace)
     case notChosen(PolkaActPlace)
     case notLabelled(String)
+    case notBookmarked
     case noBoundary
 
     fileprivate func words(_ text: UIText) -> SaidWords {
@@ -79,6 +84,8 @@ enum PolkaActTrouble: Equatable {
         case .away: "polkaPiece.assistant.couldNot.away"
         case .notPlayed: "polkaPiece.assistant.couldNot.play"
         case .silent: "polkaPiece.assistant.couldNot.silent"
+        case .takeGoesOn: "polkaPiece.assistant.couldNot.take"
+        case .notBookmarked: "polkaPiece.assistant.couldNot.bookmark"
         case .handsTogether: "polkaPiece.assistant.couldNot.hands"
         case .noBoundary: "polkaPiece.assistant.couldNot.boundary"
         default: "polkaPiece.assistant.couldNot.any"
@@ -150,6 +157,8 @@ struct PolkaActWords {
         case .setHands(let hands): return same(text.format("polkaPiece.assistant.done.hands", text["polkaPiece.assistant.done.hand.\(hands.rawValue)"]))
         case .besideEachOther(let title): return same(title)
         case let .labelled(name, place): return place.words.map { text.format("polkaPiece.assistant.done.label", name, $0) }
+        case let .bookmarked(name, place):
+            return place.words.map { place in name.map { text.format("polkaPiece.assistant.done.bookmark.named", $0, place) } ?? text.format("polkaPiece.assistant.done.bookmark", place) }
         case .bounded(let at): return boundary(at)
         case .couldNot(let trouble): return trouble.words(text)
         }

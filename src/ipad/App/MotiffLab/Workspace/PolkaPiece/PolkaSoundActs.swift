@@ -41,6 +41,8 @@ struct PolkaSpeedAct: PolkaAct {
     func perform(_ action: JSONValue, in piece: PolkaActState) async -> PolkaDeed {
         let tempo = piece.player.tempo
         guard let asked = Self.asked(action, of: tempo) else { return .couldNot(.unknown) }
+        // An answer goes on with its panel closed: the metronome a take is played to keeps its beat.
+        guard piece.session.tools.takes.run.stage == .none else { return .couldNot(.takeGoesOn) }
         let was = tempo.share
         let words = PolkaTempoWords(piece.session.text, tempo.reading)
         let share = TempoShare.clamped(asked)
@@ -62,7 +64,7 @@ struct PolkaSpeedAct: PolkaAct {
 
 /// «Повтор» on or off; it is the chosen place's.
 struct PolkaRepeatAct: PolkaAct {
-    let changes: Set<PolkaActPart> = [.repeats, .cursor]
+    let changes: Set<PolkaActPart> = [.repeats, .cursor, .speed]
 
     func perform(_ action: JSONValue, in piece: PolkaActState) async -> PolkaDeed {
         guard case .bool(let on)? = action["on"] else { return .couldNot(.unknown) }

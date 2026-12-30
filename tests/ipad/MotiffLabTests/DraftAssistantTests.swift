@@ -51,7 +51,7 @@ final class DraftAssistantTests: XCTestCase {
 
     func testAQuestionWithNoAnswerIsTakenBackToBeAskedAgain() async throws {
         let talk = await open()
-        let ask = AssistantAsk(piece: 0, selection: nil, wholePiece: false, scope: place.label, language: "en", relay: AssistantFixture.signedOut, place: place)
+        let ask = AssistantAsk(piece: 0, scope: place.label, language: "en", relay: AssistantFixture.signedOut, place: place)
         await talk.ask("Which one?", about: ask)
         let failed = try XCTUnwrap(talk.talk?.exchange)
         XCTAssertEqual(failed.note, "mentor.signIn")

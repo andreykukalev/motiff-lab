@@ -238,6 +238,10 @@ enum PolkaSize {
     static let libraryOpenBar: CGFloat = 60
     /// От этой ширины окна у кнопки «Библиотека» есть слово, уже только значок на том же месте (29.12, IN-03)
     static let libraryWordMin: CGFloat = 760
+    /// Высота плашки записи себя справа вверху; отступ 14 справа, 8 под шапкой (30.12, TL-02)
+    static let recordPlaque: CGFloat = 56
+    /// Ширина зоны «двух чёрточек» у карточки инструмента (30.12, TL-01)
+    static let toolGrip: CGFloat = 54
 }
 
 /// The shadows (`shadow`).
@@ -251,15 +255,19 @@ enum PolkaShadow {
 
 /// Durations (`motion`), in seconds.
 enum PolkaMotion {
-    /// Панель выезжает справа, ноты сужаются
+    /// build 1.33, a panel and what else moves by this time; until 1.34, the panels move with the notes (#1500)
     static let panel: TimeInterval = 0.22
     static let popover: TimeInterval = 0.16
     /// Сколько держится уведомление с «Вернуть»
     static let toast: TimeInterval = 4
-    /// Панели прячутся и возвращаются по касанию бумаги; при «Уменьшении движения» сразу
+    /// build 1.33, the panels hide and come back by themselves, the notes not with them; until 1.34, the panels move with the notes (#1500)
     static let panels: TimeInterval = 0.16
     /// Карта растёт под пальцем и складывается; при «Уменьшении движения» сразу
     static let map: TimeInterval = 0.2
+    /// Такты переходят на другие строки: строка с курсором едет прямо и не гаснет, сменившие строку гаснут до 35 % и проявляются с 60 % (30.12, TL-04)
+    static let reflow: TimeInterval = 0.5
+    /// Соседние карточки инструментов расступаются при перетаскивании, ease-out (30.12)
+    static let reorder: TimeInterval = 0.15
 }
 
 /// Opacities (`opacity`), from 0 to 1.

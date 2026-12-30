@@ -85,12 +85,16 @@ final class PolkaPieceReopeningTests: OwnLibraryTestCase {
     /// The piece opens again by itself: the musician who went back to the library meanwhile, or is deleting it, stays there.
     func testAPieceLeftOrBeingDeletedDoesNotComeBackByItself() async throws {
         let piece = try await document(), library = try XCTUnwrap(library)
-        let again = Task { await library.reopen(piece) }
-        for _ in 0..<1000 where !library.opening { await Task.yield() }
-        XCTAssertTrue(library.opening)
-        library.piece = nil
-        await again.value
+        // Left as the opening begins: a fast one may be over before the test looks whether it goes on.
+        var left = false
+        let leaving = library.$opening.dropFirst().filter { $0 }.first().sink { [weak library] _ in
+            library?.piece = nil
+            left = true
+        }
+        await library.reopen(piece)
+        XCTAssertTrue(left)
         XCTAssertNil(library.piece)
+        leaving.cancel()
 
         library.piece = piece
         PieceFileKeeper.discard(piece: piece.id)

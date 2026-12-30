@@ -37,7 +37,7 @@ struct AssistantActCall {
 
     /// The part of the question's context the action changes, which goes back as it is after it (ADR 0045, section 2).
     var changes: String? {
-        ["mark.label": "labels", "mark.boundary": "phrases"][tool]
+        ["mark.label": "labels", "mark.bookmark": "bookmarks", "mark.boundary": "phrases"][tool]
     }
 
     /// The part `name` of the musician's layer of `context`, as music-core wrote it (`ContextPart.Write`).

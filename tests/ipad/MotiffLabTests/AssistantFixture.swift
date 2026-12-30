@@ -84,7 +84,7 @@ class AssistantTestCase: XCTestCase {
         let example = try XCTUnwrap(KitPiece.example, "the kit's piece is bundled with the tests")
         let piece = try await OpenPiece.open(fileName: example.fileName, data: example.data, language: language, title: example.title).get()
         opened.append(piece.id)
-        return AssistantAsk(piece: piece.id, selection: nil, wholePiece: true, scope: "The whole piece", language: language, relay: AssistantFixture.relay())
+        return AssistantAsk(piece: piece.id, scope: "The whole piece", language: language, relay: AssistantFixture.relay())
     }
 
     let answer = (200, Data(AssistantStub.answer.utf8))

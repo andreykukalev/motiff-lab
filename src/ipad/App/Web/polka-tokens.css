@@ -260,6 +260,8 @@
   --polka-size-library-row: 52px;
   --polka-size-library-open-bar: 60px;
   --polka-size-library-word-min: 760px;
+  --polka-size-record-plaque: 56px;
+  --polka-size-tool-grip: 54px;
   --polka-measure-icon-small: 18px;
   --polka-measure-icon-medium: 20px;
   --polka-measure-icon-large: 22px;
@@ -641,6 +643,11 @@
   --polka-measure-assistant-move-bars: 44px;
   --polka-measure-assistant-move-text: 18px;
   --polka-measure-assistant-place-columns: 3;
+  --polka-measure-assistant-add-width: 332px;
+  --polka-measure-assistant-add-row: 54px;
+  --polka-measure-assistant-add-heading: 14px;
+  --polka-measure-assistant-places-still: 4;
+  --polka-measure-assistant-places-room: 178px;
   --polka-measure-assistant-dot: 9px;
   --polka-measure-assistant-dot-second: 0.55;
   --polka-measure-assistant-dot-third: 0.25;
@@ -785,6 +792,8 @@
   --polka-motion-toast: 4000ms;
   --polka-motion-panels: 160ms;
   --polka-motion-map: 200ms;
+  --polka-motion-reflow: 500ms;
+  --polka-motion-reorder: 150ms;
   --polka-behavior-label-hold: 400ms;
   --polka-behavior-touch-slop: 24px;
   --polka-behavior-touch-catch: 14px;

@@ -50,13 +50,13 @@ internal static class AssistantRequest
     /// <summary>
     /// assistant.call {"tool", "parameters"}: the tool's answer, {"tool", "kind", "ok"} with "refusal" or "result" and
     /// "drafts". A refusal is an answer, not an error: it is what a model is told back. A call that says what a question was
-    /// asked about, as assistant.context takes it ("selection", "wholePiece", "question"), is the model's and reads only as
+    /// asked about, as assistant.context takes it ("places", "question"), is the model's and reads only as
     /// far as that question does (<see cref="ToolReach"/>); a mark goes only where that question, or the one "before" it in
     /// the conversation, names (<see cref="MotiffLab.MusicCore.Assistant.Actions.MusicianSaid"/>). An action is not carried out here: its "action" is for the device.
     /// </summary>
     private static string Run(Request request, AssistantPiece piece)
     {
-        if (request.Has("question") || request.Has("selection") || request.Has("wholePiece"))
+        if (request.Has("question") || request.Has("places"))
         {
             _ = Asked(request, piece);
         }
@@ -116,10 +116,9 @@ internal static class AssistantRequest
     }
 
     /// <summary>
-    /// assistant.context {"selection": {"onset", "end"} in ticks, or absent for nothing selected; "wholePiece": the player
-    /// chose the whole piece for this selection; "question": its words; "observations"?: the
-    /// text of the musician's observations' file}: {"context": …}, what a turn sends as its "context"
-    /// (<see cref="AssistantContext"/>); an error when the selection spans more bars than a place may hold.
+    /// assistant.context {"places"?: [{"onset", "end"}] in ticks, the whole piece without any; "question": its words;
+    /// "observations"?: the text of the musician's observations' file}: {"context": …}, what a turn sends as its "context"
+    /// (<see cref="AssistantContext"/>).
     /// </summary>
     private static string Context(Request request, AssistantPiece piece)
     {
@@ -140,37 +139,30 @@ internal static class AssistantRequest
             throw FacadeException.BadRequest(piece.Words.T("The assistant is asked only about a piece with notes.", "Ассистента спрашивают только о пьесе с нотами."));
         }
 
-        TickSpan? selection = Selection(request);
-        return ContextQuestion.About(piece, selection, AskScope.Choose(request.Bool("wholePiece") ?? false, selection), request.Text("question"), request.Text("before"))
-            ?? throw FacadeException.BadRequest(piece.Words.T("Select fewer bars: a question takes at most 32.", "Выделите меньше тактов: вопрос берёт не больше 32."));
+        return ContextQuestion.About(piece, Places(request, piece), request.Text("question"), request.Text("before"))!;
     }
 
-    /// <summary>"selection": {"onset", "end"} in ticks; null for nothing selected.</summary>
-    private static TickSpan? Selection(Request request)
+    /// <summary>"places": [{"onset", "end"}] in ticks, each starting in the piece; none for the whole piece.</summary>
+    private static IReadOnlyList<TickSpan> Places(Request request, AssistantPiece piece)
     {
-        if (!request.Has("selection"))
-        {
-            return null;
-        }
-
-        Request span = request.Object("selection");
-        long onset = span.Long("onset") ?? throw FacadeException.BadRequest("\"selection\" needs \"onset\".");
-        long end = span.Long("end") ?? throw FacadeException.BadRequest("\"selection\" needs \"end\".");
-        return onset >= 0 && end > onset ? TickSpan.FromBounds(new Tick(onset), new Tick(end)) : throw FacadeException.BadRequest("A selection ends after it starts.");
+        IReadOnlyList<TickSpan> places = request.Spans("places");
+        return places.All(place => place.Onset < piece.Meter.GetBar(piece.LastBar).Span.End)
+            ? places
+            : throw FacadeException.BadRequest(piece.Words.T("The place is no longer in the notes. Choose it again.", "Этого места в нотах больше нет. Выберите его снова."));
     }
 
     /// <summary>
-    /// assistant.ready {"selection"?} (the whole piece without it): {"questions": [{"id", "question", "listed", "text", "answer"}]}, the
-    /// questions the app answers itself about that place, each with its answer in the shape of a model's (docs/assistant-answer.md)
+    /// assistant.ready {"places"?} (the whole piece without any): {"questions": [{"id", "question", "listed", "text", "answer"}]}, the
+    /// questions the app answers itself about them, each with its answer in the shape of a model's (docs/assistant-answer.md)
     /// and as the markup a conversation keeps (<see cref="ReadyAnswers"/>). None for a piece without notes.
     /// </summary>
     private static string Ready(Request request, AssistantPiece piece)
     {
-        TickSpan? selection = Selection(request);
+        IReadOnlyList<TickSpan> places = Places(request, piece);
         return Answer.Write(json =>
         {
             json.WriteStartArray("questions");
-            foreach (ReadyAnswer ready in ReadyAnswers.Of(piece, selection))
+            foreach (ReadyAnswer ready in ReadyAnswers.Of(piece, places))
             {
                 ready.Write(json);
             }
