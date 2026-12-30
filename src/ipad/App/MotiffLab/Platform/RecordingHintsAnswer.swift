@@ -22,6 +22,7 @@ struct RecordingHintsAnswer: Decodable, Equatable, Sendable {
     struct Home: Decodable, Equatable, Sendable {
         /// One of the two homes the musician may choose from where the ear cannot tell.
         struct Choice: Decodable, Equatable, Identifiable, Sendable {
+            /// What the request takes: a pitch class of the recording's own pitch, however the sound is moved.
             let home: Int
             let name: String
             let chosen: Bool

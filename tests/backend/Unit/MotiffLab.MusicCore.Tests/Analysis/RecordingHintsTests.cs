@@ -113,7 +113,7 @@ public class RecordingHintsTests
         HintBass only = Assert.Single(hints.Basses!.Places);
         Assert.Null(only.Chord);
         Assert.Equal([45], only.ChordKeys);
-        Assert.Equal("Похоже, в басу всё время A", hints.BassIn(Words.Russian)?.Text);
+        Assert.Equal("Похоже, в басу A", hints.BassIn(Words.Russian)?.Text);
         Assert.Null(Hints([Key(60, 0), Key(64, 300)]).Basses);
     }
 

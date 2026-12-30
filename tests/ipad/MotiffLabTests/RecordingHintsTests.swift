@@ -73,7 +73,7 @@ final class RecordingHintsTests: XCTestCase {
         hints.toggle(bass: 1_000)
         hints.show(false)
         hints.look(.init(stretch: 0..<3_000, moved: 1))
-        await until { core.asked.count == 2 }
+        await until { self.core.asked.count == 2 }
         XCTAssertEqual(hints.open, .bass, "the pitch changes what it says, not that it is open")
         XCTAssertEqual(hints.place?.name, "E")
 
@@ -91,16 +91,16 @@ final class RecordingHintsTests: XCTestCase {
         hints.show(true)
         await until { hints.answer != nil }
         hints.choose(home: 4)
-        await until { core.asked.count == 2 }
+        await until { self.core.asked.count == 2 }
         XCTAssertEqual(core.asked.last?["home"] as? Int, 4)
         hints.look(.init(stretch: 0..<2_000))
-        await until { core.asked.count == 3 }
+        await until { self.core.asked.count == 3 }
         XCTAssertNil(core.asked.last?["home"])
         hints.look(.init(stretch: 0..<3_000))
-        await until { core.asked.count == 4 }
+        await until { self.core.asked.count == 4 }
         XCTAssertEqual(core.asked.last?["home"] as? Int, 4)
         hints.choose(home: 4)
-        await until { core.asked.count == 5 }
+        await until { self.core.asked.count == 5 }
         XCTAssertNil(core.asked.last?["home"], "the same again takes it back")
     }
 
@@ -138,6 +138,6 @@ final class RecordingHintsTests: XCTestCase {
     }
 
     func testABassTooNearTheOneBeforeHasNoTag() {
-        XCTAssertEqual(PolkaRecordingBassTags.places([10, 30, 60, 290], width: 300), [10, nil, 60, 256])
+        XCTAssertEqual(PolkaRecordingBassTags.places([10, 30, 60, 290], width: 300), [10..<60, nil, 60..<256, 256..<300])
     }
 }

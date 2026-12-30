@@ -97,8 +97,7 @@ internal sealed partial record RecordingHints
         string touch = words.T("A touch of a bass over the wave opens its chord.", "Аккорд открывается касанием баса над волной.");
         return new HintWords(
             names is [var only]
-                ? basses.Named ? words.T($"Probably {only} in the bass", $"Похоже, в басу {only}")
-                : words.T($"Probably {only} in the bass all along", $"Похоже, в басу всё время {only}")
+                ? words.T($"Probably {only} in the bass", $"Похоже, в басу {only}")
                 : words.T($"Probably in the bass in turn: {words.Listed(names, MostBasses, ", ", " ")}", $"Похоже, в басу по очереди {words.Listed(names, MostBasses, ", ", " ")}"),
             named.Length == 0 ? touch : $"{touch} {named}");
     }
