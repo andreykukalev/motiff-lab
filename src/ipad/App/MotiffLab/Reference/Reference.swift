@@ -383,16 +383,10 @@ final class ReferencePiano {
             while !Task.isCancelled {
                 try? await Task.sleep(nanoseconds: 100_000_000)
                 for stamped in renderer.takeReports() {
-                    switch stamped.report {
-                    case .position(let position):
-                        started = started || position.state == .playing
-                    case .ended:
-                        guard started, !Task.isCancelled else { continue }
-                        self?.ended?()
-                        return
-                    // Told only while a metronome clicks with the notes; none does here.
-                    case .beat: continue
-                    }
+                    if case .position(let position) = stamped.report { started = started || position.state == .playing }
+                    guard case .ended = stamped.report, started, !Task.isCancelled else { continue }
+                    self?.ended?()
+                    return
                 }
             }
         }
