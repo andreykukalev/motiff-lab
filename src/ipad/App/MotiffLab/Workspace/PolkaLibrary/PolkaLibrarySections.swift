@@ -189,7 +189,7 @@ struct PolkaSectionRow: View {
 /// of a playlist, B-100), in the main button's colours (`ink` with `paper` on it, so in the dark theme a light button;
 /// `state.primary-pressed` under the finger), or a normal one's beside another; not `worded` (under 640), a square with its icon.
 struct PolkaLibraryMainButton: View {
-    let icon: PolkaIconName
+    let sign: PolkaMoreItem.Sign
     let words: String
     let spoken: String
     var worded = true
@@ -200,7 +200,7 @@ struct PolkaLibraryMainButton: View {
     var body: some View {
         Button(action: act) {
             HStack(spacing: PolkaSpace.sm) {
-                PolkaIcon(icon)
+                sign.drawn(PolkaMeasure.iconMedium)
                 if worded { title(large: typeSize.isAccessibilitySize) }
             }
             .padding(.horizontal, worded ? PolkaSpace.lg : 0)

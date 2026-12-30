@@ -81,7 +81,7 @@ L2-01…L2-10, IN-42…IN-45, B-26, B-58–B-61, B-99, B-139, B-143), built of t
   (`LibraryModel.closeInUse`).
 - `PolkaOpenPieces.swift` (1.35, brief part 11): `PolkaOpenPieces`, the root's, tells the library (`HeldPieces`, [library](library.md)), the
   stack, the sound and `PiecesAhead` ([workspace-screen](workspace-screen.md)) of one another: `leave` (out to the library), a piece fallen
-  silent there (and it makes `sight`, `PolkaSightInTurn` of [polka-shared](polka-shared.md), with which pieces have pages to read), one closed because its file is another by now or it left the stack 10 s ago, memory given back. `PolkaOpenScreens`: the
+  silent there (and it makes `sight`, `PolkaSightInTurn` of [polka-shared](polka-shared.md), with which pieces have pages to read; begun by «Играть с листа» in `PolkaStackList` and, in the section «Стопка», in `PolkaLibraryTop`), one closed because its file is another by now or it left the stack 10 s ago, memory given back. `PolkaOpenScreens`: the
   screens of all the pieces open, each the same view whether shown or aside.
 - `PolkaLibraryEmpty.swift` (nothing found, none yet), `PolkaLibraryStarters.swift` (the pieces the app carries as rows:
   «Классика», the first launch, under a small library; the first launch's ways).

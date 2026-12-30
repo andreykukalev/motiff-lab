@@ -42,9 +42,12 @@ final class PolkaSightInTurn {
         guard arriving == nil, !library.opening else { return }
         unopened = []
         guard let start else { return }
-        guard start.url != shown else {
+        // One whose file somebody else wrote meanwhile opens anew, as another does.
+        guard start.url != shown || !library.isOpen(start.url) else {
             arriving = (start.url, .first)
-            return pageViews.choose(concert: true)
+            pageViews.choose(concert: true)
+            // It may lie under the library.
+            return library.held.again()
         }
         open(start, at: .first, by: 1) { refused(start) }
     }

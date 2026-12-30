@@ -88,7 +88,10 @@ final class PolkaSightInTurnTests: OwnLibraryTestCase {
         try lies("ABC")
         await pieces.openProject(stack[1].url)
         let id = try XCTUnwrap(pieces.piece?.id)
+        var again = 0
+        pieces.held.again = { again += 1 }
         sight.begin { _ in }
+        XCTAssertEqual(again, 1, "from the library, it comes back from under it")
         let end = try await comes()
         XCTAssertEqual([open, sight.next?.title], ["B", "C"])
         XCTAssertEqual(end, .first)

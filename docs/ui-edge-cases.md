@@ -5171,7 +5171,7 @@ Brief 4.7.12, 4.7.13; canvas B-07, B-16, P-06, BP-13, C-07.
   did not open is tried again the next time sight-reading begins. None opens: the piece on the screen stays, and only «Играть с листа» at the stack
   says why. A PDF that opens and cannot be read: a turn goes on past it · self-decided · `PolkaSightInTurnTests.testAPieceThatDoesNotOpenIsPassedOverUntilSightReadingEnds`, `PdfPastEndsTests`
 - `E-inturn-5` · «Играть с листа» at the stack with the open piece in its middle · from the first page of that piece, not where it stood; the button is not there
-  while nothing on the stack has pages to read · as the canvas' live view · `PolkaSightInTurnTests.testItBeginsWithTheOpenPieceAsItStandsOrWithTheFirst`
+  while nothing on the stack has pages to read; from the library's section «Стопка» the piece under it comes back so · as the canvas' live view · `PolkaSightInTurnTests.testItBeginsWithTheOpenPieceAsItStandsOrWithTheFirst`
 - `E-inturn-6` · Turned again, or the mode left, while the next piece opens · the second turn does nothing; left, the piece comes in the usual view, as it was
   left · self-decided · `PolkaSightInTurnTests`
 - `E-inturn-7` · Sight-reading left on the third piece of the row · its page stays; the pieces read before stand at the pages they were turned to · self-decided

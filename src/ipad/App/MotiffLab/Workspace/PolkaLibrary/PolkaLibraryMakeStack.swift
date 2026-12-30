@@ -15,7 +15,7 @@ struct PolkaLibraryMakeStack: View {
 
     var body: some View {
         let offer = stack.offer(playlist)
-        PolkaLibraryMainButton(icon: .stopka, words: to.text["polkaStack.make"], spoken: to.text["polkaStack.make"]) {
+        PolkaLibraryMainButton(sign: .icon(.stopka), words: to.text["polkaStack.make"], spoken: to.text["polkaStack.make"]) {
             if isChoice { asks.toggle() } else { to.replace(with: playlist) }
         }
         .accessibilityValue(isChoice ? to.text[asks ? "polkaPiece.title.open" : "polkaPiece.title.closed"] : "")
