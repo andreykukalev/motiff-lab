@@ -13,9 +13,16 @@ enum PdfRow {
         let start = at + by
         return (sheets.map { sheet in
             let now = sheet - by
-            // Back at the pages that left: these are they, live.
-            return abs(now) < 1 || abs(now + start) >= width ? nil : now
+            // Back at the pages that left: these are they, live. Else those that pass the view on the way are seen, not those that have left it.
+            let (from, to) = (now + start, now)
+            return abs(now) < 1 || max(from, to) <= -width || min(from, to) >= width ? nil : now
         }, start)
+    }
+
+    /// Whether a turn by `step` comes before the last one, still `at` from its end, was half seen (a key held down): the pages then show at once,
+    /// for what is seen not to fall behind them.
+    nonisolated static func outruns(_ step: Int, at: CGFloat, width: CGFloat) -> Bool {
+        at * CGFloat(step) > width / 2
     }
 }
 
@@ -58,11 +65,15 @@ struct PdfWay {
     /// The pages stand where they are to be, and nothing of their way is left. Answers how far from there they were seen.
     @discardableResult
     func stop() -> CGFloat {
-        guard let passing else { return 0 }
-        passing.animator.stopAnimation(true)
-        passing.removeFromSuperview()
-        let at = pages.scroll?.transform.tx ?? 0
-        pages.scroll?.transform = .identity
+        var at: CGFloat = 0
+        if let passing {
+            passing.animator.stopAnimation(true)
+            passing.removeFromSuperview()
+            at = pages.scroll?.transform.tx ?? 0
+            pages.scroll?.transform = .identity
+        }
+        // A page on its way by a part of itself too (`ride`).
+        pages.scroll?.layer.removeAllAnimations()
         return at
     }
 
@@ -99,6 +110,7 @@ struct PdfWay {
         let before = passing
         let at = stop()
         let stands = change()
+        guard !PdfRow.outruns(step, at: at, width: pages.bounds.width) else { return }
         // Over a half that stands the row is no longer one: what is seen of it goes as a whole.
         let goesOn = before?.passesWhole != false && stands == nil
         let former = goesOn ? before?.row.subviews ?? [] : []

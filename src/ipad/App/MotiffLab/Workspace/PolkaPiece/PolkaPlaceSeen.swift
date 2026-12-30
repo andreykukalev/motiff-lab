@@ -80,13 +80,13 @@ extension PolkaWholePicture {
         }
     }
 
-    /// The place `ticks` as the whole piece shows it in the `room`.
-    func seen(_ ticks: Range<Double>, in room: CGRect) -> PolkaPlaceSeen? {
+    /// The place `ticks` as the whole piece shows it.
+    func seen(_ ticks: Range<Double>) -> PolkaPlaceSeen? {
         PolkaPlaceSeen.first(of: ticks, among: barsSeen, in: room)
     }
 
     /// Where the whole piece has the `place` seen in the notes, once it is on the screen and has gone to the cursor's line.
-    func frame(of place: PolkaPlaceSeen, in room: CGRect) async -> CGRect? {
+    func frame(of place: PolkaPlaceSeen) async -> CGRect? {
         // The crossing waits no longer.
         let last = ContinuousClock.now + PolkaViewCrossing.notesPatience
         while sheet == nil, ContinuousClock.now < last { try? await Task.sleep(for: PolkaFrameMotion.frame) }

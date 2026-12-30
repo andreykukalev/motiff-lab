@@ -50,6 +50,8 @@ final class PolkaWholePicture: ObservableObject {
     @Published private(set) var failed = false
     /// Where the picture stands in the window, whatever part of it is in view; nil until it is on the screen again (`PolkaPlacesBeside.showWhole`).
     var sheet: CGRect?
+    /// The part of the window it is seen in.
+    var room = CGRect.zero
     /// What `drawn` was made for.
     private var made: Key?
 

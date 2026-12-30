@@ -28,12 +28,11 @@ final class PolkaPlacesBeside: ObservableObject {
         guard shown != .whole else { return }
         // The whole piece takes the notes' whole room.
         session.tools.window.leave()
-        let window = session.score.webView.window
         let notes = shown == nil ? PolkaNotesStand(session.score) : nil
-        let crossing = PolkaViewCrossing.shared.begin(in: window) { await notes?.chosen() }
+        let crossing = PolkaViewCrossing.shared.begin(in: session.score.webView.window) { await notes?.chosen() }
         picture.sheet = nil
         shown = .whole
-        PolkaViewCrossing.shared.arrive(crossing) { [picture] in await picture.frame(of: $0, in: window?.bounds ?? .zero) }
+        PolkaViewCrossing.shared.arrive(crossing) { [picture] in await picture.frame(of: $0) }
     }
 
     /// What stands over the notes gives way to them, or to `next`; what plays stops with the whole piece (brief 4.7.13). With a `bar`
@@ -45,10 +44,12 @@ final class PolkaPlacesBeside: ObservableObject {
             return
         }
         session.stopSound()
-        let score = session.score, window = score.webView.window
-        let seen = (bar ?? score.selectionModel.selection.map { $0.onset..<$0.end }).flatMap { picture.seen($0, in: window?.bounds ?? .zero) }
-        let crossing = PolkaViewCrossing.shared.begin(in: window) { seen }
+        let score = session.score
+        let seen = (bar ?? score.selectionModel.selection.map { $0.onset..<$0.end }).flatMap(picture.seen)
+        let crossing = PolkaViewCrossing.shared.begin(in: score.webView.window) { seen }
         shown = next
+        // Two places side by side stand over the notes.
+        guard next == nil else { return PolkaViewCrossing.shared.arrive(crossing) }
         Task {
             if let bar {
                 await PolkaCarriedScore(score: score).still {

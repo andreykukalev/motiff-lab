@@ -61,6 +61,7 @@ struct PolkaWholePiece: View {
                     .polkaListTouch { _ in session.tools.paperTouched() }
                 }
                 .scrollBounceBehavior(.basedOnSize)
+                .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { picture.room = $0 }
             }
             .task(id: wanted) {
                 if let wanted { await picture.make(wanted, page: score.scorePage) }

@@ -229,11 +229,15 @@ extension BarPdfView {
         way.leaf(zoomedIn ? 0 : next - first) { showView(next, fraction: step.turn < 0 && next != first && !whole ? 1 : 0) }
     }
 
-    /// Opens the view that begins with page `number` (from 1; past the last, the last), chosen by the musician.
-    func turn(to number: Int) {
+    /// Opens the view that begins with page `number` (from 1; past the last, the last), chosen by the musician; `led` by a finger, at once under it.
+    func turn(to number: Int, led: Bool = false) {
         guard let document, let page = document.page(at: max(0, min(number, document.pageCount) - 1)) else { return }
         pair.turnedByHand()
         let by = paging.map { PdfTurn.viewStart(number, count: document.pageCount, size: $0) - first } ?? 0
+        guard !led else {
+            way.stop()
+            return rest(on: page)
+        }
         way.leaf(by) { rest(on: page) }
     }
 
@@ -281,9 +285,9 @@ extension PdfController {
     }
 
     /// Opens the view that begins with `page`, chosen by the musician; never while a stroke is being written, as a turn.
-    func turn(to page: Int) {
+    func turn(to page: Int, led: Bool = false) {
         guard !ink.down else { return }
-        pages?.turn(to: page)
+        pages?.turn(to: page, led: led)
     }
 
     func restoreSize() {

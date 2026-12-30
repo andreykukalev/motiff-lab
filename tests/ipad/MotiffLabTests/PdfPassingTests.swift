@@ -26,6 +26,20 @@ final class PdfPassingTests: XCTestCase {
         XCTAssertEqual(back.start, -60, "from where its picture was")
     }
 
+    /// Two sheets behind, the one between is still to be seen.
+    func testASheetStillToPassIsKept() {
+        let row = PdfRow.turned([-200, -100, 0], at: 140, by: 1, width: 100)
+        XCTAssertEqual(row.sheets, [-300, -200, -100], "seen at -60, 40 and 140: the last on its way in")
+        XCTAssertEqual(row.start, 240)
+    }
+
+    func testAKeyHeldDownIsNotOutrunByItsSheets() {
+        XCTAssertTrue(PdfRow.outruns(1, at: 90, width: 100))
+        XCTAssertFalse(PdfRow.outruns(1, at: 40, width: 100), "more than half seen: it goes on")
+        XCTAssertFalse(PdfRow.outruns(-1, at: 90, width: 100), "back at any moment")
+        XCTAssertTrue(PdfRow.outruns(-1, at: -90, width: 100))
+    }
+
     func testASheetNoLongerSeenIsLetGo() {
         XCTAssertEqual(PdfRow.turned([-200, -100, 0], at: 10, by: 1, width: 100).sheets, [nil, -200, -100])
     }
@@ -51,9 +65,8 @@ final class PdfPassingTests: XCTestCase {
         XCTAssertEqual(view.first, 2)
         XCTAssertEqual(view.scroll?.transform, .identity, "a touch finds the pages where they are to be")
         XCTAssertTrue(passing())
-        view.turn(1)
         view.turn(-1)
-        XCTAssertEqual(view.first, 2)
+        XCTAssertEqual(view.first, 1)
         XCTAssertEqual(view.subviews.filter { $0 is PdfPassing }.count, 1, "one way at a time")
         await until { !passing() }
         XCTAssertFalse(passing())

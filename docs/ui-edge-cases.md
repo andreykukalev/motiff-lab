@@ -2254,7 +2254,8 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   moment gives way to the view asked for: nothing jumps, nothing is waited for; a new view not laid out in 360 ms (a PDF: 500 ms) is
   seen coming · part 10, «Нажали на полпути»; #1500 · device check
 - `E-motion-7` · A PDF's page turned again while the sheet is on its way · it goes on from where it is, back to the page it left; with a half standing,
-  what is seen goes as a whole · part 10; #1500 · `PdfPassingTests`
+  what is seen goes as a whole; before the last sheet was half seen (a key held down), and led by a finger on the map, the pages show at once ·
+  part 10; #1500 · `PdfPassingTests`
 - `E-motion-8` · The chosen place is on several lines, out of view in one of the two views, or there is none · its first line in view goes to its place;
   where one of the views does not show it whole, all fades in place · self-decided; #1500 · `PolkaPlaceSeenTests`
 - `E-motion-9` · A recording comes over the notes or goes · at once: it is no view of the notes · self-decided; #1500 · device check

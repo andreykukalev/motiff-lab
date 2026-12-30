@@ -16,11 +16,11 @@ final class PolkaViewCrossing {
     private static let settles: CGFloat = 1 / 2
 
     /// The former view, over the new one until that stands; nil while nothing waits.
-    private var waiting: UIView?
+    private var waiting: PolkaCrossingSheet?
     /// Where the chosen place was seen in it.
     private var place: Task<PolkaPlaceSeen?, Never>?
     /// What is on its way out.
-    private var going: [UIView] = []
+    private var going: UIView?
     /// Which crossing is the last begun: what those before still wait for is nobody's.
     private var runs = 0
 
@@ -33,12 +33,10 @@ final class PolkaViewCrossing {
         let mine = runs
         if waiting == nil {
             guard let window, !UIAccessibility.isReduceMotionEnabled, let picture = window.snapshotView(afterScreenUpdates: false) else { return mine }
-            picture.isUserInteractionEnabled = false
-            picture.accessibilityElementsHidden = true
-            window.addSubview(picture)
-            // Seen in the picture as they were.
-            going.forEach { $0.removeFromSuperview() }
-            (going, waiting) = ([], picture)
+            waiting = PolkaCrossingSheet(picture, over: window)
+            // Seen in the picture as it was.
+            going?.removeFromSuperview()
+            going = nil
             self.place = Task { await place() }
         }
         Task {
@@ -64,27 +62,54 @@ final class PolkaViewCrossing {
     }
 
     private func go(_ way: (from: CGRect, to: CGRect)? = nil) {
-        guard let picture = waiting else { return }
+        guard let sheet = waiting else { return }
         runs += 1
-        (waiting, place) = (nil, nil)
-        let line = way.flatMap { picture.window?.resizableSnapshotView(from: $0.from, afterScreenUpdates: false, withCapInsets: .zero) }
-        going = [picture] + (line.map { [$0] } ?? [])
-        let leaving = going
+        (waiting, place, going) = (nil, nil, sheet)
         let animator = PolkaMotion.panelAnimator()
-        animator.addAnimations { picture.alpha = 0 }
-        if let line, let way {
-            line.isUserInteractionEnabled = false
-            line.accessibilityElementsHidden = true
+        animator.addAnimations { sheet.picture.alpha = 0 }
+        if let way, let line = sheet.window?.resizableSnapshotView(from: way.from, afterScreenUpdates: false, withCapInsets: .zero) {
             line.frame = way.from
-            picture.superview?.addSubview(line)
+            sheet.addSubview(line)
             animator.addAnimations {
                 line.center = CGPoint(x: way.to.midX, y: way.to.midY)
                 line.transform = CGAffineTransform(scaleX: way.to.width / way.from.width, y: way.to.height / way.from.height)
             }
             animator.addAnimations({ line.alpha = 0 }, delayFactor: Self.settles)
         }
-        animator.addCompletion { _ in leaving.forEach { $0.removeFromSuperview() } }
+        animator.addCompletion { _ in sheet.removeFromSuperview() }
         animator.startAnimation()
+    }
+
+    /// Nothing gives way any more: the screen is seen as it is.
+    private func stop() {
+        runs += 1
+        waiting?.removeFromSuperview()
+        going?.removeFromSuperview()
+        (waiting, place, going) = (nil, nil, nil)
+    }
+}
+
+/// The picture of the former view over the window, taking no touch; in a window of another size (the iPad turned) it is of nothing seen there.
+private final class PolkaCrossingSheet: UIView {
+    let picture: UIView
+    private let size: CGSize
+
+    init(_ picture: UIView, over window: UIWindow) {
+        (self.picture, size) = (picture, window.bounds.size)
+        super.init(frame: window.bounds)
+        autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        isUserInteractionEnabled = false
+        accessibilityElementsHidden = true
+        addSubview(picture)
+        window.addSubview(self)
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { nil }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        isHidden = bounds.size != size
     }
 }
 
@@ -93,7 +118,8 @@ extension PolkaViewCrossing {
     /// the same line at the same place of the screen (PolkaPdfSameLine). The pages tell themselves that they stand (`PolkaPdfSession`); a recording is no
     /// view of the notes and comes at once.
     func change(from was: PolkaPieceMaterials.Source, to on: PolkaPieceMaterials.Source, in window: UIWindow?) {
-        guard was != on, ![was, on].contains(where: { if case .recording = $0 { true } else { false } }) else { return }
+        guard was != on else { return }
+        guard ![was, on].contains(where: { if case .recording = $0 { true } else { false } }) else { return stop() }
         if on == .pdf {
             begin(in: window, patience: Self.pagesPatience)
         } else if waiting == nil {
