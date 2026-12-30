@@ -48,7 +48,7 @@ struct PolkaPdfToolsPanel: View {
 }
 
 /// «У пьесы пока только PDF»: whether its notes can be read is looked for as this shows, and «Распознать» opens the way to
-/// them; of a scan, or a PDF drawn in a way the reader does not know, the reason stands there instead (PD-19).
+/// them; of a PDF whose notes cannot be got the reason stands there instead (PD-19, PD-22).
 private struct PolkaPdfOnly: View {
     @ObservedObject var reading: PdfNotesReading
     let text: UIText
@@ -57,9 +57,10 @@ private struct PolkaPdfOnly: View {
     /// What is said under the title.
     private var more: String {
         switch reading.step {
-        case .refused(let scan): text[scan ? "polkaPdf.notes.scan" : "polkaPdf.notes.unknown"]
+        case .refused(let check): PolkaPdfNotesWords.refusal(check, text)
         case .none, .looking: text["polkaPdf.notes.looking"]
         case .offered: text["polkaPdf.tools.pdfOnly.more"]
+        case .queued: text["polkaPdf.notes.queued.more"]
         case .reading, .placing: text["polkaPdf.notes.reading.more"]
         case .ready: text["polkaPdf.notes.ready"]
         case .failed: text["polkaPdf.notes.failed"]

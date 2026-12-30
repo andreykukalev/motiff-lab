@@ -77,6 +77,19 @@ enum AwayPdf {
         }
     }
 
+    /// The PDF of a piece without notes as `PdfReader` opens it: its project file, or the PDF read where this iPad links it.
+    static func document(
+        _ url: URL, _ summary: PieceSummary, links: URL = OriginalLinks.folder, folders: URL = ImportFolders.root,
+        reading: (URL) async -> Result<Data, LinkProblem> = { await LinkedFile.read($0) }
+    ) async -> Result<(name: String, data: Data), AwayReason> {
+        if isAway(summary) {
+            return await read(url, summary, links: links, folders: folders, reading: reading).map { ("score.pdf", $0.data) }
+        }
+        let data = await Task.detached(priority: .utility) { try? Data(contentsOf: url) }.value
+        guard let data else { return .failure(.unreadable) }
+        return .success((url.lastPathComponent, data))
+    }
+
     /// The linked file's bytes: in its folder by its path there first, then by the file's own bookmark, which follows a
     /// file moved inside its provider.
     static func bytes(

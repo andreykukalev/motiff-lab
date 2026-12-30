@@ -78,7 +78,7 @@ struct PolkaLibraryStarters: View {
                     : text.format(file == nil ? "polkaLibrary.starter.add.spoken" : "polkaLibrary.starter.open.spoken", title))
                 .padding(.leading, PolkaSpace.sm)
                 .padding(.trailing, PolkaSpace.sm - PolkaSpace.xxs)
-        }
+        } foot: { EmptyView() }
         .modifier(PolkaLibraryRowInView(row: isOpen ? openRow : nil))
     }
 

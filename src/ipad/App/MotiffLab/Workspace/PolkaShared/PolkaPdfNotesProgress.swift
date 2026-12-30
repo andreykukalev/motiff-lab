@@ -1,19 +1,19 @@
 import SwiftUI
 
-/// How far the reading of the notes is, what may be done meanwhile and «Остановить» (canvas PD-16): behind the top bar's
-/// progress and in «Распознать ноты».
+/// How far the reading of the notes is, or that it waits for another piece's (L2-09), what may be done meanwhile and
+/// «Остановить» (canvas PD-16): behind the top bar's progress and in «Распознать ноты».
 struct PolkaPdfNotesProgress: View {
-    let page: Int
-    let count: Int
+    /// The page being read, of how many; nil in the queue.
+    let at: (page: Int, count: Int)?
     let text: UIText
     /// «Остановить»; nil once every page is read.
     let stop: (() -> Void)?
 
     var body: some View {
         VStack(alignment: .leading, spacing: PolkaSpace.md) {
-            Text(text.format("polkaPdf.notes.reading", String(page), String(count))).polkaText(PolkaType.cardTitle)
+            Text(at.map { text.format("polkaPdf.notes.reading", String($0.page), String($0.count)) } ?? text["polkaPdf.notes.queued"]).polkaText(PolkaType.cardTitle)
                 .accessibilityAddTraits(.isHeader)
-            Text(text["polkaPdf.notes.reading.more"] + (stop == nil ? "" : " " + text["polkaPdf.notes.reading.stop"])).polkaText(PolkaType.body)
+            Text(text[at == nil ? "polkaPdf.notes.queued.more" : "polkaPdf.notes.reading.more"] + (stop == nil ? "" : " " + text["polkaPdf.notes.reading.stop"])).polkaText(PolkaType.body)
                 .fixedSize(horizontal: false, vertical: true)
             if let stop {
                 Button(action: stop) {
@@ -22,6 +22,17 @@ struct PolkaPdfNotesProgress: View {
                 .buttonStyle(.polka(.normal))
                 .accessibilityIdentifier("ml-notes-stop")
             }
+        }
+    }
+}
+
+extension PolkaPdfNotesProgress {
+    /// That of the notes of `source`; nil unless they are asked for and not there yet.
+    init?(_ materials: PolkaPieceMaterials, _ source: PolkaPieceSource) {
+        switch materials.notes(of: source) {
+        case .queued: self.init(at: nil, text: materials.text, stop: materials.stopReading)
+        case .reading(let page, let count): self.init(at: (page, count), text: materials.text, stop: materials.stopReading)
+        case .main, .ready, .none, .refused, .others, .away: return nil
         }
     }
 }
