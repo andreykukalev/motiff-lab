@@ -7,23 +7,23 @@ import XCTest
 @MainActor
 final class PolkaPanelsMemoryTests: XCTestCase {
     func testAPanelIsAsItWasLeftUntilItsPlaceChanges() {
-        let memory = PolkaPanelsMemory(), fingers = PolkaPieceScreen.Panel.fingering
-        memory.left(fingers, at: 0..<480).scroll = 120
-        memory.left(fingers, at: 0..<480).opened = ["basis"]
+        let memory = PolkaPanelsMemory(), rhythm = PolkaPieceScreen.Panel.rhythmFacts
+        memory.left(rhythm, at: 0..<480).scroll = 120
+        memory.left(rhythm, at: 0..<480).opened = ["basis"]
         memory.left(PolkaPieceScreen.Panel.phrases).scroll = 40
-        XCTAssertEqual(memory.left(fingers, at: 0..<480).scroll, 120)
-        XCTAssertEqual(memory.left(fingers, at: 0..<480).opened, ["basis"])
-        XCTAssertEqual(memory.left(fingers, at: 480..<960).scroll, 0, "another place from its start")
-        XCTAssertTrue(memory.left(fingers, at: 0..<480).opened.isEmpty, "and the first one too, chosen again")
+        XCTAssertEqual(memory.left(rhythm, at: 0..<480).scroll, 120)
+        XCTAssertEqual(memory.left(rhythm, at: 0..<480).opened, ["basis"])
+        XCTAssertEqual(memory.left(rhythm, at: 480..<960).scroll, 0, "another place from its start")
+        XCTAssertTrue(memory.left(rhythm, at: 0..<480).opened.isEmpty, "and the first one too, chosen again")
         XCTAssertEqual(memory.left(PolkaPieceScreen.Panel.phrases).scroll, 40, "each panel its own")
-        let seen = memory.left(fingers, at: 0..<480)
-        XCTAssertTrue(memory.left(fingers, at: 480..<960, seen: true) === seen, "another place chosen beside the open panel moves nothing in it")
-        XCTAssertTrue(memory.left(fingers, at: 480..<960) === seen, "and it is left at that place")
+        let seen = memory.left(rhythm, at: 0..<480)
+        XCTAssertTrue(memory.left(rhythm, at: 480..<960, seen: true) === seen, "another place chosen beside the open panel moves nothing in it")
+        XCTAssertTrue(memory.left(rhythm, at: 480..<960) === seen, "and it is left at that place")
     }
 
     func testWhatIsOfThePlaceBeginsAnewWithIt() {
-        for panel in [PolkaPieceScreen.Panel.takes, .chords, .signs, .fingering, .rhythmFacts] { XCTAssertTrue(panel.isAboutPlace, "\(panel)") }
-        for panel in [PolkaPieceScreen.Panel.tools, .phrases, .bookmarks, .contents, .metronome, .rhythm, .reading, .assistant] { XCTAssertFalse(panel.isAboutPlace, "\(panel)") }
+        for panel in [PolkaPieceScreen.Panel.place, .rhythmFacts] { XCTAssertTrue(panel.isAboutPlace, "\(panel)") }
+        for panel in [PolkaPieceScreen.Panel.tools, .phrases, .bookmarks, .contents, .metronome, .assistant] { XCTAssertFalse(panel.isAboutPlace, "\(panel)") }
     }
 
     func testAPanelComesBackAsFarAsWhatItHoldsReaches() {
