@@ -106,7 +106,8 @@ struct PolkaLibraryRow: View {
                         ofPdf(after: entry.composer)
                     }
                 }
-                .layoutPriority(-1)
+                // The place gives way to how far the notes are, but not to the composer.
+                .layoutPriority(reading.words == nil ? -1 : 1)
                 PolkaLibraryMaterials(sources: entry.sources, small: true)
                 Spacer(minLength: PolkaSpace.sm)
                 PolkaLibraryPlace(place: left, text: text)

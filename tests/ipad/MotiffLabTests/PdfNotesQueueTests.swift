@@ -8,6 +8,8 @@ import XCTest
 final class PdfNotesQueueTests: XCTestCase {
     private var folder: URL!
     private var defaults: UserDefaults!
+    /// The queue's owner, as the library is in the app.
+    private var held: PdfNotesReadings!
     private let whole = PdfCheck(kind: .whole, read: [1, 2, 3], unread: [])
 
     override func setUp() async throws {
@@ -46,6 +48,7 @@ final class PdfNotesQueueTests: XCTestCase {
         let library = try await self.library(elise, ["A.pdf", "B.pdf", "C.pdf"])
         let checks = PdfChecks(library: library, file: checksFile)
         let readings = PdfNotesReadings(library: library, checks: checks)
+        held = readings
         let entries = library.entries.sorted { $0.title < $1.title }
         XCTAssertEqual(entries.count, 3)
         await checks.keep(whole, of: entries[0].url, project: entries[0].project)
@@ -110,6 +113,7 @@ final class PdfNotesQueueTests: XCTestCase {
         let library = try await self.library(ScanSupport.scannedPdf(pages: 1), ["Photos.pdf"])
         let checks = PdfChecks(library: library, file: checksFile)
         let readings = PdfNotesReadings(library: library, checks: checks)
+        held = readings
         let entry = try XCTUnwrap(library.entries.first)
         await checks.keep(whole, of: entry.url, project: entry.project)
         func height() -> CGFloat {
