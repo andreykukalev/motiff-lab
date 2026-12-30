@@ -42,7 +42,7 @@ extension KitPiece {
         }
     }
 
-    /// A `phrases` answer as music-core writes one (contract 18) for phrases ending at `ends`, in bars of four quarters
+    /// A `phrases` answer as music-core writes one (contract 18) for phrases that touch and end at `ends`, in bars of four quarters
     /// from bar 1, none named or divided: for a rule of the app's that needs no piece.
     static func phrasesAnswer(ends: [Int]) -> String {
         var onset = 0
@@ -52,7 +52,8 @@ extension KitPiece {
                 + #""bar": \#(onset / 1920 + 1), "beat": 1, "selectable": {"onset": \#(onset), "end": \#(end)}, "parts": [], "#
                 + #""splitLetters": ["a", "b"]}"#
         }
-        let state = #"{"ends": \#(ends), "cuts": [], "names": [], "partNames": [], "remembered": null}"#
+        let spans = zip([0] + ends, ends).map { #"{"onset": \#($0), "end": \#($1)}"# }.joined(separator: ", ")
+        let state = #"{"spans": [\#(spans)], "cuts": [], "names": [], "partNames": [], "remembered": null}"#
         return #"{"phrases": [\#(phrases.joined(separator: ", "))], "remembered": null, "state": \#(state), "sections": []}"#
     }
 }

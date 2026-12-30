@@ -99,7 +99,7 @@ internal static class MarkActions
             return ToolResult.Refused(unsaid);
         }
 
-        return piece.OwnPhrases.Ends.Contains(at)
+        return piece.OwnPhrases.Spans.Any(phrase => phrase.Onset == at || phrase.End == at)
             ? ToolResult.Refused(w.T("There is a phrase boundary there already.", "Там уже стоит граница фразы."))
             : ToolResult.Acting(new(json =>
             {

@@ -97,7 +97,8 @@ change to the engraving options (`score-page.ts`) fails the run's fixture check 
   `CloseSystems` it comes down from the kit's height until its ink is clear of the system above), `targetOver` and `splitTargets` (the 44 pt
   targets, two that meet share the gap), `boundaryStops`, `nearestStop`, `stopIn` (the stop nearest an x across a bar; in the piece's last bar past the last
   note, the piece's end, where a boundary closes the last phrase), `boundaryTap` (set, or remove on a boundary),
-  `boundaryDrop` (a boundary dragged, kept between its neighbours), `boundaryCaption` («1–4 · 5–8»). Drawn by
+  `phraseBoundaries` (every start and end of the phrases, one where two touch, and the parts', each with how far it may go),
+  `boundaryDrop` (a boundary dragged, kept there), `boundaryCaption` («1–4 · 5–8», one stretch where one phrase alone changes). Drawn by
   `ipad-page/page-phrases.ts` (the signs) and `ipad-page/page-phrase-tool.ts` (the boundaries).
 - `label-signs.ts` (2.0 PR 8, the labels of приёмы on the sheet): `placeLabel`, where a place's sign stands, with no
   DOM: right of the place's start above the staff, moved right past whatever is printed or written by hand there

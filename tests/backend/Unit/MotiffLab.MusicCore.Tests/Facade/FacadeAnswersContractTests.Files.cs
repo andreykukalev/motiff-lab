@@ -136,6 +136,8 @@ public partial class FacadeAnswersContractTests
             ("phrases.neighbour", """{"place":{"onset":4320,"end":5760},"cursor":0,"after":false}"""),
             ("phrases.edit", """{"remove":4320}"""),
             ("places.compare", """{"first":{"onset":0,"end":2880},"second":{"onset":2880,"end":5760}}"""),
+            ("phrases.edit", """{"make":{"onset":7680,"end":10560}}"""),
+            ("phrases.edit", """{"unmake":0}"""),
         ],
         // The sources of a piece that is only its PDF, with a bookmark on its pages: no working notes, and page marks.
         ["sources.layers.pdf"] = [("sources.layers", """{"device":"ipad","here":[]}""")],
@@ -226,7 +228,7 @@ public partial class FacadeAnswersContractTests
             ("bookmark.add", """{"bars":{"first":1,"last":2},"title":"A","now":"2026-11-15T10:00:00Z"}"""),
             ("bookmarks", null),
             ("resume.save", """{"name":"Coda","now":"2026-11-15T09:00:00Z"}"""),
-            ("resume.save", """{"id":"r_0001","passage":{"span":{"onset":1920,"end":3840},"filter":{"hand":"left"}},"overlays":["insights","pianoRoll"],"tempoPercent":70,"hands":"left","loop":true,"focused":true,"now":"2026-11-15T11:00:00Z"}"""),
+            ("resume.save", """{"id":"r_0001","passage":{"span":{"onset":1920,"end":3840},"filter":{"hand":"left"}},"overlays":["insights","pianoRoll"],"tempoShare":0.7,"hands":"left","loop":true,"focused":true,"now":"2026-11-15T11:00:00Z"}"""),
             ("resume", null),
             ("select", """{"bars":{"first":1,"last":4}}"""),
             ("try", """{"chip":"v11.passing"}"""),

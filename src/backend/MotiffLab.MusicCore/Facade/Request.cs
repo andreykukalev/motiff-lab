@@ -84,6 +84,13 @@ internal sealed class Request : IDisposable
         _ => throw Wrong(name, "a whole number"),
     };
 
+    public decimal? Decimal(string name) => Element(name) switch
+    {
+        null => null,
+        { ValueKind: JsonValueKind.Number } value when value.TryGetDecimal(out decimal number) => number,
+        _ => throw Wrong(name, "a number"),
+    };
+
     public IReadOnlyList<JsonElement> Elements(string name) => Element(name) switch
     {
         null => [],

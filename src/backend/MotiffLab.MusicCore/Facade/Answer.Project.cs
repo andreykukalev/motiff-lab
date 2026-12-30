@@ -238,7 +238,7 @@ internal static partial class Answer
 
         json.WriteBoolean("focused", point.Focused);
         JsonWrite.Texts(json, "overlays", point.Overlays.Select(JsonWrite.Name));
-        json.WriteNumber("tempoPercent", point.TempoPercent);
+        json.WriteNumber("tempoShare", point.TempoShare);
         json.WriteString("hands", point.Hands is { } hands ? JsonWrite.Name(hands) : "both");
         json.WriteBoolean("loop", point.Loop);
         json.WriteString("createdAt", point.CreatedAt.ToString("O", CultureInfo.InvariantCulture));

@@ -4,9 +4,10 @@
 // the chosen phrase (the first right after the number). Only pencil signs: no plate, frame or arc. A number never lies on
 // a printed mark: it moves right past it inside its bar; a name never lies on one nor reaches the next sign: it is cut before it.
 // And the rule of the pencil's boundary tool (canvas B-17; brief 4.3.11): a tap sets a boundary at the nearest barline or note of the bar tapped, or takes away the one that stands
-// there; a boundary dragged goes to another one; the piece's last barline is the stop that closes the last phrase. Kept free of the DOM, so Node tests the rules
+// there; a boundary dragged goes to another one, for both phrases where two touch there, for its own alone where no phrase holds the music beside it; the piece's last barline is the stop that closes the last phrase. Kept free of the DOM, so Node tests the rules
 // (tests/shared/phrase-signs.test.mjs); the iPad's page draws by them (ipad-page/page-phrases.ts).
 import type { Rect } from "./page-reader.js";
+import type { PagePhraseMark } from "./page-sign-marks.js";
 import { type NumberedBar, stretchSpan } from "./bar-numerals.js";
 import { tickInBar } from "./score-geometry.js";
 
@@ -289,24 +290,54 @@ export function boundaryTap(boundaries: readonly number[], at: number): Boundary
     return boundaries.includes(at) ? { remove: at } : { set: at };
 }
 
-/**
- * Where a boundary dragged from `from` may be let go: strictly between its neighbours among the boundaries of its own
- * kind (`around`, in time order, with the piece's start and end at its ends), as music-core moves it; null at `from`
- * itself and outside them.
- */
-export function boundaryDrop(around: readonly number[], from: number, to: number | undefined): number | null {
-    const index = around.indexOf(from);
-    if (to === undefined || index <= 0 || index >= around.length - 1 || to === from) {
-        return null;
-    }
-    return to > around[index - 1] && to < around[index + 1] ? to : null;
+/** A boundary the tool shows: a phrase's start or its end, the two at once where two phrases touch, or a part's start. */
+export interface PhraseBoundary {
+    at: number;
+    /** Where what ends there starts, a phrase or a part; null where no phrase holds the music before it. */
+    before: number | null;
+    /** Where what starts there ends; null where no phrase holds the music after it. */
+    after: number | null;
+    /** The first and the last tick it may be moved to, as music-core moves it. */
+    low: number;
+    high: number;
 }
 
 /**
- * The two phrases a boundary at `to` would make between `before` and `after`, as B-17 writes them: «0.3–4.2 · 4.3–8», each
- * as the screen writes a stretch (`stretchSpan`); "" while the bars are not known.
+ * The boundaries of the musician's phrases (`phrases`, in time order), each once: every phrase's start and end but the
+ * piece's own start, where no boundary stands, and between them every part's. What ends or starts at a boundary keeps some
+ * music as it moves; one with music no phrase holds beside it goes as far as the next phrase that way, which it may
+ * touch, or to the piece's end.
  */
-export function boundaryCaption(bars: readonly NumberedBar[], before: number, to: number, after: number, pieceEnd: number | null): string {
-    const parts = [before < to ? stretchSpan(bars, before, to, pieceEnd) : "", to < after ? stretchSpan(bars, to, after, pieceEnd) : ""];
-    return parts.filter((part) => part !== "").join(" · ");
+export function phraseBoundaries(phrases: readonly PagePhraseMark[], pieceEnd: number | null): PhraseBoundary[] {
+    const edges = [...new Set(phrases.flatMap((phrase) => [phrase.tick, phrase.end]))].filter((at) => at > 0).sort((a, b) => a - b);
+    const ofPhrases = edges.map((at): PhraseBoundary => {
+        const before = phrases.find((phrase) => phrase.end === at)?.tick ?? null;
+        const after = phrases.find((phrase) => phrase.tick === at)?.end ?? null;
+        return {
+            at, before, after,
+            low: before === null ? Math.max(0, ...phrases.map((phrase) => phrase.end).filter((end) => end < at)) : before + 1,
+            high: after === null ? Math.min(pieceEnd ?? Infinity, ...phrases.map((phrase) => phrase.tick).filter((tick) => tick > at)) : after - 1,
+        };
+    });
+    const ofParts = phrases.flatMap((phrase) => {
+        const starts = [...(phrase.parts ?? []).map((part) => part.tick), phrase.end];
+        return starts.slice(1, -1).map((at, index): PhraseBoundary =>
+            ({ at, before: starts[index], after: starts[index + 2], low: starts[index] + 1, high: starts[index + 2] - 1 }));
+    });
+    return [...ofPhrases, ...ofParts];
+}
+
+/** Where a `boundary` dragged to the stop `to` may be let go: null where it stands already and where music-core moves it no more. */
+export function boundaryDrop({ at, low, high }: PhraseBoundary, to: number | undefined): number | null {
+    return to === undefined || to === at || to < low || to > high ? null : to;
+}
+
+/**
+ * What a `boundary` let go at `to` would end and start, as B-17 writes it: «0.3–4.2 · 4.3–8», each as the screen writes a
+ * stretch (`stretchSpan`), and one of the two alone where no phrase holds the music on the other side; "" while the bars
+ * are not known.
+ */
+export function boundaryCaption(bars: readonly NumberedBar[], { before, after }: PhraseBoundary, to: number, pieceEnd: number | null): string {
+    const stretch = (from: number | null, end: number | null): string => from === null || end === null ? "" : stretchSpan(bars, from, end, pieceEnd);
+    return [stretch(before, to), stretch(to, after)].filter((part) => part !== "").join(" · ");
 }

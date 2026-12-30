@@ -60,6 +60,8 @@ internal static class LegacyFile
             flat["phrases"] = JsonNode.Parse(GoldenFiles.NoPhraseEdits);
         }
 
+        // Version 28 keeps a tempo exactly (decision record 0048); the earlier versions a whole percent.
+        _ = flat["resumePoints"] is JsonArray points ? GoldenFiles.WithPercents(points) : null;
         flat["check"] = base_?["check"]?.DeepClone();
         flat["performances"] = new JsonArray([.. notes.Where(entry => entry != base_).Select(Performance)]);
         Copy(work, flat, "assembly");

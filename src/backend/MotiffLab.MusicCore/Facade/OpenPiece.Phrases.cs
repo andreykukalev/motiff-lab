@@ -16,8 +16,10 @@ internal sealed partial class OpenPiece
     private void PhrasesAnswer(Utf8JsonWriter json) => OwnPhrasesAnswer.Write(json, Structure, Words, Piece.Meter, Piece.End);
 
     /// <summary>
-    /// phrases.edit: one change of the phrases, one step for Undo. "start" (a tick: a boundary set at the first note from
-    /// it, the piece's end past the last, which closes the last phrase: nothing is unmarked after it), "split" (a tick:
+    /// phrases.edit: one change of the phrases, one step for Undo. "make" {onset, end} (a place made a phrase as it is, under
+    /// the name its bookmark has; refused where it lies over a phrase), "unmake" (the tick a phrase starts at: it goes, those
+    /// beside it as they were), "start" (a tick: a boundary set at the first note from it, the piece's end past the last,
+    /// <see cref="OwnPhrases.StartAt"/>), "split" (a tick:
     /// «Разделить здесь», the phrase there divided into parts at the first note from it), "remove" (the tick of a boundary
     /// of a phrase or of a part), "move" {from, to} (a boundary to the note nearest "to"), "name" {at, part, name} (the
     /// phrase, or with "part" true the part, that starts at "at"; a null or blank name takes it away), "remember" (a tick:
@@ -34,7 +36,7 @@ internal sealed partial class OpenPiece
         {
             Project = Projects.PhraseBookmarks.WithPhrases(before, Edited(before.Phrases, request), Piece.Meter, StepBookmarks(request));
         }
-        catch (ArgumentOutOfRangeException exception)
+        catch (ArgumentException exception)
         {
             throw FacadeException.BadRequest(exception.Message);
         }
@@ -83,17 +85,29 @@ internal sealed partial class OpenPiece
             return phrases.Named(at, name.Bool("part") == true, name.Text("name"));
         }
 
-        return request.Long("start") is long start ? phrases.StartAt(NoteFrom(Within(start)))
+        if (request.Span("make") is { } place)
+        {
+            return phrases.Made(InPiece(place), Project.Bookmarks.FirstOrDefault(bookmark => bookmark.Span == place && bookmark.IsNamed(Piece.Meter))?.Title);
+        }
+
+        return request.Long("unmake") is long unmake ? phrases.Unmade(new Tick(unmake))
+            : request.Long("start") is long start ? phrases.StartAt(NoteFrom(Within(start)))
             : request.Long("split") is long split ? phrases.Split(NoteFrom(Within(split)))
             : request.Long("remove") is long remove ? phrases.Remove(new Tick(remove))
             : request.Long("remember") is long remember ? phrases.Remember(new Tick(remember))
             : request.Has("restore") ? Restore(phrases, request)
-            : throw FacadeException.BadRequest("Send \"start\", \"split\", \"remove\" or \"remember\" (a tick), \"move\" {from, to}, \"name\" {at, part, name}, or \"restore\" (a state) with \"expected\".");
+            : throw FacadeException.BadRequest("Send \"make\" {onset, end}, \"unmake\", \"start\", \"split\", \"remove\" or \"remember\" (a tick), \"move\" {from, to}, \"name\" {at, part, name}, or \"restore\" (a state) with \"expected\".");
     }
 
     /// <summary>A tick a boundary is asked at, within the piece, its end the last a phrase can end at; refused outside it.</summary>
     private Tick Within(long at) =>
         at >= 0 && at <= Piece.End.Value ? new Tick(at) : throw FacadeException.BadRequest("A boundary lies within the piece.");
+
+    /// <summary>A place to be a phrase, which ends with the piece where the last bar goes on after its last note; refused outside the piece's bars.</summary>
+    private TickSpan InPiece(TickSpan place) =>
+        place.Onset >= Tick.Zero && place.Onset < Piece.End && place.End <= Piece.Meter.BarAt(new Tick(Piece.End.Value - 1)).Span.End
+            ? TickSpan.FromBounds(place.Onset, place.End < Piece.End ? place.End : Piece.End)
+            : throw FacadeException.BadRequest("A phrase lies within the piece.");
 
     /// <summary>The first note to start at or after <paramref name="at"/>; the piece's end when none does.</summary>
     private Tick NoteFrom(Tick at) => OwnPhrases.NoteFrom(Notes, at, Piece.End);
@@ -121,7 +135,7 @@ internal sealed partial class OpenPiece
     }
 
     /// <summary>
-    /// The phrases a state holds, {ends, cuts, names, partNames, remembered} as the answers write it; a list left out is
+    /// The phrases a state holds, {spans, cuts, names, partNames, remembered} as the answers write it; a list left out is
     /// empty. Whether its last phrase is closed at the piece's end is read from the piece (<see cref="OwnPhrases.In"/>).
     /// </summary>
     private static OwnPhrases StateOf(Request state)
@@ -133,7 +147,11 @@ internal sealed partial class OpenPiece
             entry.ValueKind == JsonValueKind.Object && entry.TryGetProperty("at", out JsonElement at) && entry.TryGetProperty("name", out JsonElement text) && text.ValueKind == JsonValueKind.String
                 ? new PhraseName(At(at, name), text.GetString()!)
                 : throw FacadeException.BadRequest($"\"{name}\" holds {{at, name}}."))];
-        return OwnPhrases.Of(Ticks("ends"), Ticks("cuts"), Names("names"), Names("partNames"), state.Long("remembered") is long remembered ? new Tick(remembered) : null);
+        TickSpan[] spans = [.. state.Elements("spans").Select(static span => span.ValueKind == JsonValueKind.Object && Request.Of(span) is var each
+                && each.Long("onset") is long onset and >= 0 && each.Long("end") is long end && end > onset
+            ? TickSpan.FromBounds(new Tick(onset), new Tick(end))
+            : throw FacadeException.BadRequest("\"spans\" holds {onset, end}."))];
+        return OwnPhrases.Of(spans, Ticks("cuts"), Names("names"), Names("partNames"), state.Long("remembered") is long remembered ? new Tick(remembered) : null);
     }
 
     /// <summary>
