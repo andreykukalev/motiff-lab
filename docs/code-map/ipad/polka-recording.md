@@ -57,10 +57,12 @@ a piece with notes ([polka-piece](polka-piece.md), `PolkaPieceMaterials`). On th
   dot under the bars, its time while dragged), `PolkaWaveLabels` (the times under a row by
   `RecordingWaveRows.labels`, those a ring or a bracket would cover left out by `RecordingWaveRows.clear`, and
   `time`/`exact`, the one way a wave writes a moment).
-- `PolkaRecordingSoundPanel.swift`: «Звук записи» (B-147, brief 4.13.11): `PolkaRecordingSoundPanel` (the pause
-  between laps, the pitch in semitones and cents with «Сбросить», each heading's footnote in an (i); a piece opened to
-  read says that nothing is kept) and `PolkaRecordingSoundPanelHost` (the shared `PolkaPiecePanelHost` with the row of
-  the segment and the footer «Вернуть как в записи»). Every limit and choice is from music-core's answer.
+- `PolkaRecordingSoundPanel.swift`: «Звук записи» (ZV-17, brief 4.13.12): how far the recording lies from the piano with «Подстроить»
+  (`PolkaRecordingTuning`: measured once the panel is open, `off(_:moved:)` says when it is told), «Бас на октаву выше», the pitch in semitones and
+  cents (a double touch of the number, or VoiceOver's action, is the recording's own); its limits are music-core's answer. `PolkaRecordingSoundPanelHost`.
+- `PolkaRecordingBalance.swift`: «EQ» in the bar (`PolkaRecordingEqualiser`) and its popover's slider from «Бас» to «Высокие» (ZV-16).
+- `PolkaRecordingViews.swift`: «Клавиши» and «Волна» at the bar's end. `PolkaRecordingKeyboard.swift`: the keyboard under the wave (ZV-30):
+  `PolkaRecordingKeyboard` with the line that says why no key is lit, `PolkaKeyNames`, `PolkaPiano` (the drawn keys, equal while the same are lit).
 - `PolkaRecordingShelf.swift`: the bar: Play, «Цикл», the arrows, `PolkaRecordingRegion` (the segment with its flag and cross) in the middle of the screen,
   the speed; one row from `PolkaRecordMeasure.wide`, else two. `PolkaRecordingButton.swift`: its button (`lit`, `unavailable`).
 - `PolkaSpeedControl.swift`: the bar's speed, «0.75×», and its popover of five (ZV-37, `RecordingSpeed.choices`); the speed is the caller's binding, and so is
@@ -72,7 +74,9 @@ a piece with notes ([polka-piece](polka-piece.md), `PolkaPieceMaterials`). On th
   signed number of the pitch), `Workspace/RecordingWorkKeeper.swift` (`RecordingWorkKeeper`: the recording's segments, marks
   and sound as music-core keeps them, the one reader and writer of its answer `work`: `recordingWork` read, `setRecordingSound` and `resetRecordingSound`, and `add`, `rename`, `move`, `remove`, `restore` of a segment or mark (answered once in the piece's file, refused for a piece opened to read), asked one after
   another, each change given to the player at once and the answer's values after the last call only; the piece's file is written after each change by
-  `PieceFileKeeper`, [platform](platform.md), and `save` waits for that), `Workspace/RecordingEntries.swift` (the rules of the kept entries over `RecordingWorkAnswer`: which saved segment is the one in the loop, the entry a call made, a stretch held to the length music-core knows, the counts), `Workspace/RecordingWaveTouch.swift` (what a finger on the wave takes: a handle, the
+  `PieceFileKeeper`, [platform](platform.md), and `save` waits for that), `Workspace/RecordingEntries.swift` (the rules of the kept entries over `RecordingWorkAnswer`: which saved segment is the one in the loop, the entry a call made, a stretch held to the length music-core knows, the counts), `Workspace/RecordingSoundingKeys.swift` (which keys sound at a moment, over
+  `RecordingNotes`, [import](import.md): `follow`, `sounding(at:)`, `range`, `wait`, `show`, `rest`, `wake`), `Workspace/RecordingPianoRange.swift` (where a key lies
+  on a keyboard of any width), `Workspace/RecordingKeptBalance.swift` («EQ» and the bass kept on this iPad, `ViewStates.recordingBalance`), `Workspace/RecordingWaveTouch.swift` (what a finger on the wave takes: a handle, the
   cursor, a new segment past a slip; handles spread on a short segment; the row of a place),
   `Platform/DragAlong.swift` (the one gesture «the first movement decides»), `Playback/RecordingScrub.swift` (what a
   gesture sounds, [playback](playback.md)), `Workspace/RecordingSeed.swift` (Debug: the walk's recordings, `-ml-screens-recording` a piece
@@ -93,7 +97,7 @@ a piece with notes ([polka-piece](polka-piece.md), `PolkaPieceMaterials`). On th
 
 - One owner of each state: the position, the segment, «Цикл», the speed, the pitch, the pause between laps and why
   the sound stopped are the player's (what sounds); what is kept of them is music-core's, read and written only by
-  `RecordingWorkKeeper`; how the wave stands on the screen is `PolkaRecordingSheet`'s. The views read them as they are drawn
+  `RecordingWorkKeeper` («EQ» and the bass are this iPad's, `RecordingKeptBalance`); how the wave stands on the screen is `PolkaRecordingSheet`'s. The views read them as they are drawn
   and observe the session alone, which republishes the player's and the keeper's changes. A later part adds its shelf items to `PolkaRecordingShelf`, its top bar controls to
   `PolkaRecordingHeader`, its panel and strip through the frame's slots, and its marks over a row in
   `PolkaRecordingRow`, without a second copy of the segment or the position.
@@ -101,7 +105,7 @@ a piece with notes ([polka-piece](polka-piece.md), `PolkaPieceMaterials`). On th
   same array), and only `PolkaRecordingFollowing`'s content is drawn each frame, while the sound plays on the screen (not under the library).
 - Every value is a kit token by name (`tests/shared/polka-kit.test.mjs` covers this folder), a measure only the canvas
   gives is in `tools/polka/kit-measures.json` (`wave-*`, `record-*`).
-- A limit of the sound is never written in Swift: the panel's ranges, presets and pauses come from
+- A limit of the sound is never written in Swift: the panel's ranges and the presets come from
   `RecordingWorkAnswer.Limits`, a change is sent as the value the player took, and a change music-core refuses is
   read back.
 - Saved from this screen: the recording's sound (speed, pause, pitch) and its bookmarks, in the

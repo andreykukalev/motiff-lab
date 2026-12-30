@@ -248,11 +248,11 @@ final class SpeedUITests: XCTestCase {
         }
     }
 
-    /// «Звук записи» opened by the shelf's «Звук» until its first frame (`panel.first-frame`) with its content, then
+    /// «Звук записи» opened from «•••» until its first frame (`panel.first-frame`) with its content, then
     /// closed, not timed.
     func testRecordingSoundPanel() throws {
         try recording { walk in
-            recordingPanel(walk, "panel.recording-sound", open: "ml-recording-sound", foot: walk.button("Вернуть как в записи"))
+            recordingPanel(walk, "panel.recording-sound", open: "ml-recording-sound", foot: walk.app.switches["Бас на октаву выше"], inMore: true)
         }
     }
 
@@ -265,13 +265,16 @@ final class SpeedUITests: XCTestCase {
 
     /// A panel of the recording's screen opened by its shelf button until its first frame with `foot`, the control at
     /// its foot, then closed, not timed.
-    private func recordingPanel(_ walk: Walk, _ action: String, open id: String, foot: XCUIElement) {
+    private func recordingPanel(_ walk: Walk, _ action: String, open id: String, foot: XCUIElement, inMore: Bool = false) {
         let open = walk.element(id: id)
         let close = walk.button("Закрыть панель")
+        let more = { if inMore { walk.button(beginning: "Ещё").tap() } }
+        more()
         Speed.signposts([SpeedMark(action: action, signpost: "panel.first-frame", budget: .panel)], in: self, act: {
             open.tap()
         }, until: { foot.exists }, back: {
             close.tap()
+            defer { more() }
             _ = Speed.wait(since: Speed.now()) { !foot.exists }
             walk.pause(0.5)
         })

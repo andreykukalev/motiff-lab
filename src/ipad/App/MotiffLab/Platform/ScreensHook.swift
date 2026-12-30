@@ -82,9 +82,9 @@ enum ScreensProbe {
     static var pages: (@MainActor () -> String)?
     /// The recording's screen as its session says it (`PolkaRecordingSession`, which sets this as its screen appears):
     /// the piece, whether its sound is ready for Play, and its state as the UI tests assert it, ` at=19040 length=50000
-    /// sel=12000-26000 loop=1 playing=1 tempo=70 wave=1 zoom=0 pause=0 pitch=0/0` (the sound's position, the recording's
-    /// length and the segment in milliseconds, `none` without one and `12000-open` before «Досюда»; the milliseconds the
-    /// wave drawn close shows, 0 for the whole recording; the pause between laps; the pitch in semitones and cents).
+    /// sel=12000-26000 loop=1 playing=1 tempo=70 wave=1 row=8000 from=0 pitch=0/0 eq=0 bass=0 keys=0` (the sound's position, the recording's
+    /// length and the segment in milliseconds, `none` without one and `12000-open` before «Досюда»; the milliseconds of
+    /// a row of the wave and the first that shows; the pitch in semitones and cents, «EQ», the bass an octave up, the keyboard).
     /// Nil from it once the screen has gone; back on the notes of the same piece, `latest` is "score" again
     /// (`PolkaPieceMaterials.showNotes`).
     struct Recording {

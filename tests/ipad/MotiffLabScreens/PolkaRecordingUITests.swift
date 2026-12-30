@@ -14,7 +14,7 @@ import XCTest
 /// comes back. On a piece with notes and a recording (`-ml-screens-materials`): the materials button of the notes' top
 /// bar opens the recording inside the same piece, a page key pressed under it turns no page of the notes, and the
 /// button's menu brings the notes back where they were (B-10).
-/// Each asserts by the probe (`screen=recording … at= sel= loop= playing= tempo= wave= zoom= pause= pitch=`) and the
+/// Each asserts by the probe (`screen=recording … at= sel= loop= playing= tempo= wave= pitch= eq= bass= keys=`) and the
 /// screen's names. Landscape and portrait always; the dark theme, and the pictures, when the pictures are asked for
 /// (SCREENS_DIR).
 @MainActor
@@ -181,41 +181,31 @@ final class PolkaRecordingUITests: XCTestCase {
         try walk.see("the popover closed") { !walk.said("Высота звука не меняется").exists }
     }
 
-    /// B-147: «Звук» opens «Звук записи»; a speed set on the shelf, a pause between laps and the pitch change what is
-    /// heard; «Сбросить» takes back the pitch alone, «Вернуть как в записи» all; a speed is left set for `leave`.
+    /// ZV-17: «•••», «Звук записи»: the bass an octave up and the pitch change what is heard; a speed is left set for `leave`.
     private func sound(_ walk: Walk) throws {
         try speed(walk, to: 70)
-        try walk.press(walk.element(id: "ml-recording-sound"), "«Звук»")
+        try walk.press(walk.button(beginning: "Ещё"), "«•••»")
+        try walk.press(walk.element(id: "ml-recording-sound"), "«Звук записи»")
         let panel = try walk.need(walk.element(id: "ml-panel"), "«Звук записи»")
-        // What the pause is for is its heading's footnote, folded into an (i) and read by VoiceOver as the heading's hint
-        // (kit rules, «Весь холст в виде «Лист на пюпитре»», 21.12), which XCTest cannot read: the heading is looked for,
-        // in either case, as it is drawn in capitals.
-        let heading = NSPredicate(format: "label ==[c] %@", "Пауза между повторами")
-        try walk.need(walk.app.staticTexts.matching(heading).firstMatch, "the heading of the pause between laps")
-        try walk.press(walk.button("2 с"), "a pause of two seconds")
-        try walk.until("the pause between laps set") { $0.int("pause") == 2_000 }
+        try walk.press(walk.app.switches["Бас на октаву выше"], "«Бас на октаву выше»")
+        try walk.until("the bass an octave up") { $0.int("bass") == 1 }
         walk.shot("recording-sound")
-
-        // The pitch is at the panel's foot; each stepper is one adjustable element (PolkaTempo), its + at its right.
-        panel.swipeUp()
-        let semitones = try walk.need(walk.element("Сдвиг на полутоны"), "the semitones")
+        // Each stepper is one adjustable element (PolkaTempo), its + at its right.
+        let semitones = try walk.need(walk.element("Высота, полутоны"), "the semitones")
         semitones.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
         try walk.until("a semitone up") { $0["pitch"] == "1/0" }
-        let cents = try walk.need(walk.element("Подстройка"), "the cents")
+        let cents = try walk.need(walk.element("Подстройка, центы"), "the cents")
         cents.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.5)).tap()
         try walk.until("a cent down") { $0["pitch"] == "1/-1" }
-        try walk.press(walk.button("Сбросить высоту: вернуть её как в записи"), "«Сбросить»")
-        let reset = try walk.until("the pitch the recording's own") { $0["pitch"] == "0/0" }
-        XCTAssertEqual(reset.int("tempo"), 70, "«Сбросить» keeps the speed")
-        XCTAssertEqual(reset.int("pause"), 2_000, "and the pause")
-
-        try walk.press(walk.button("Вернуть как в записи"), "«Вернуть как в записи»")
-        try walk.until("the sound as recorded") { $0.int("tempo") == 100 && $0.int("pause") == 0 && $0["pitch"] == "0/0" }
-        XCTAssertFalse(walk.button("Вернуть как в записи").isEnabled, "nothing to take back")
         panel.swipeDown()
         try walk.press(walk.button("Закрыть панель"), "the panel's close button")
         try walk.see("the panel gone") { !walk.element(id: "ml-panel").exists }
         try speed(walk, to: 80)
+        try walk.press(walk.element(id: "ml-recording-view-keys"), "«Волна и клавиши»")
+        try walk.need(walk.element(id: "ml-recording-keys"), "the keyboard under the wave")
+        walk.shot("recording-keys")
+        try walk.press(walk.element(id: "ml-recording-view-wave"), "«Только волна»")
+        try walk.see("the wave alone") { !walk.element(id: "ml-recording-keys").exists }
     }
 
     /// «Библиотека» brings the library back, the recording on it; opened again, it sounds at the speed left set.
@@ -258,7 +248,9 @@ final class PolkaRecordingUITests: XCTestCase {
             try walk.until("the recording playing") { $0.on("playing") }
             walk.shot("materials-recording", settle: 0)
 
-            try walk.chooseNotes()
+            try walk.press(walk.button(beginning: "Ещё"), "«•••» of the recording")
+            try walk.press(walk.element(id: "ml-more-materials"), "«Материалы пьесы»")
+            try walk.press(walk.element(id: "ml-source-row-notes"), "the notes among the sources, in place of the rows")
             let back = try walk.until("the notes back", timeout: 10) { $0.screen == "score" && $0.ready }
             try walk.see("the recording's screen gone") { !walk.element(id: "ml-wave").exists }
             XCTAssertEqual(back["scroll"], notes["scroll"], "the notes are where they were")

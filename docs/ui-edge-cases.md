@@ -2474,7 +2474,7 @@ stage.
 
 ### Part 2: the wave drawn close, «Звук записи», the notes and the recordings of one piece
 
-Brief 4.13.10, 4.13.11, 4.16; canvas B-147, B-10, B-75. Rules: `RecordingSoundChoices`, `RecordingWorkKeeper` (then
+Brief 4.13.10, 4.13.12, 4.16; canvas ZV-17, B-10, B-75. Rules: `RecordingSoundChoices`, `RecordingWorkKeeper` (then
 `RecordingSoundKeeper`), `PolkaShared/PolkaPieceMaterials`. The wave's scale and scrolling are E-recwave-1 to 9 since build 1.34.
 
 - `E-recscreen-17` · An edge with no room to move by a tenth: the start at 0:00, the end at the recording's end, the two a tenth of a second
@@ -2497,14 +2497,10 @@ Brief 4.13.10, 4.13.11, 4.16; canvas B-147, B-10, B-75. Rules: `RecordingSoundCh
   (`PolkaRecordingSessionTests.testAPieceOpenedReadOnlyChangesTheSoundAndItsFileIsNotWritten`)
 - `E-recscreen-22` · «Звук записи» when music-core gave no answer (the kept settings are read as the screen appears,
   before the panel can be asked for) · the panel opens at once with one line, «Настройки звука этой записи не
-  прочитались. Закройте пьесу и откройте её снова», and no control, since every limit is the answer's; «Вернуть как
-  в записи» cannot act; the shelf's speed still steps within the player's own range · a panel's first frame does not
+  прочитались. Закройте пьесу и откройте её снова», and no pitch, since every limit is the answer's; the bass an octave up,
+  which this iPad keeps, still works; the shelf's speed still steps within the player's own range · a panel's first frame does not
   wait for its content (`docs/performance.md`); a limit is never repeated in Swift (ADR 0042) · 2.0 stage 2 lane
   screen, part 2
-- `E-recscreen-23` · «Сбросить» and «Вернуть как в записи» with nothing to undo · each cannot act and says why
-  («Высота уже как в записи», «Звук уже как в записи»); «Сбросить» puts back the pitch alone, «Вернуть как в записи» the
-  speed, the pause and the pitch · kit rules, «Недоступное» · 2.0 stage 2 lane screen, part 2
-  (`PolkaRecordingSessionTests.testTheSoundsSettingsAreHeardAtOnceKeptAndThereOnTheNextOpening`)
 - `E-recscreen-24` · A recording opened over the piece's notes while the notes sound, and keys or a pedal pressed
   while the recording covers the notes · the notes' sound stops as the recording opens; the notes' page gives up the
   keyboard and takes it from no one who asks meanwhile (a render's end after a theme switch or «Ноты крупнее», a
@@ -2531,10 +2527,6 @@ Brief 4.13.10, 4.13.11, 4.16; canvas B-147, B-10, B-75. Rules: `RecordingSoundCh
   the iPad are the same numbers, only drawn anew, so nothing kept is read again · brief 7.26, kit «Запись: отрезок,
   курсор, скорость» (no range given: the floor is this fix's, asked of Andrei) · 18.12 fix
   (`RecordingWaveTests.testALevelStandsAsHighAsItsDecibelsAboveTheFloor`); a video's sound's wave is drawn the same
-- `E-recscreen-29` · The unit under a pitch stepper of «Звук записи» («полутонов», «центов») in a narrow panel or
-  with a large text size · it stands on one line between − and + where it fits (B-147, no side padding), else under
-  them across the whole stepper, never broken inside a word; the two steppers are as tall as each other · the stage 2
-  screens check B2 (18.12: «полутон / ов» in landscape) · stage 2 screens fix; the iPad's check
 - `E-recscreen-30` · A segment's edge near a time written under the row · the time that the edge's ring or its
   corner bracket would cover (with the kit's least gap, 4) is not written while it would, so no time stands half
   hidden («0:1»); the edge's own time is in the middle of the bar · R-01, B-146 (times readable),
@@ -2683,7 +2675,32 @@ Kit rules, «Запись: подбор на слух»; canvas ZV-01, ZV-04, ZV
   reason, the cross takes it off · R-06 · `PolkaRecordingSessionTests.testTheEdgesAtTheCursorMakeTheSegmentTheBarSays`
 - `E-recwave-8` · Large text on the bar · its words grow one size over the ordinary one and stop, as its buttons keep theirs; a long name or time is made smaller, then
   cut; VoiceOver reads it whole · self-decided; the iPad's check
-- `E-recwave-9` · The pitch or the pause between laps is not the recording's own, and «Звук записи» is in «•••» · «•••» is lit · self-decided; the iPad's check
+- `E-recwave-9` · The pitch or the bass is not the recording's own, and «Звук записи» is in «•••» · «•••» is lit · self-decided; the iPad's check
+
+### The recording's sound and its keyboard
+
+Kit rules, «Запись: подбор на слух»; canvas ZV-16, ZV-17, ZV-24, ZV-30, ZV-31; brief 4.13.11, 4.13.12. All self-decided where the design is silent.
+
+- `E-recsound-1` · «EQ» and «Бас на октаву выше» on the next opening · there again on this iPad, each recording its own; not in the piece's file, so not on
+  another device · `PolkaRecordingSessionTests`
+- `E-recsound-2` · A pause between laps kept by an older version · not heard: nothing on the screen would end it; the file keeps it as it was · `PolkaRecordingSessionTests`
+- `E-recsound-3` · How far the recording lies from the piano · said only over 10 cents, under or over, and no more once «Подстроить» or the musician has
+  brought it there; a recording whose tones do not agree (a voice, noise) says nothing · `RecordingSoundingKeysTests`, `RecordingShapingTests`
+- `E-recsound-4` · Back to the recording's own pitch · two touches of the number, for VoiceOver the action «Как в записи»; there is no button for it
+- `E-recsound-5` · The iPad has no bass unit to give (its making failed) · the recording plays without it, never not at all
+- `E-receq-1` · The end of the «EQ» slider · the other side is 24 dB quieter, still there; no side is ever made louder, so nothing is distorted ·
+  `RecordingShapingTests`
+- `E-receq-2` · The thumb near the middle · it stops at 0, as the speed's slider at 1×; two touches bring it there
+- `E-reckeys-1` · «Клавиши» where the iPad has not heard yet, hears too slowly or cannot hear · the keyboard stands with no key lit and the line over it
+  says why, never a guess · `RecordingSoundingKeysTests`
+- `E-reckeys-2` · Notes past the 26 white keys of the canvas · the keyboard grows to hold them, down to a C and up to a white key, and does not shrink again
+  while the recording is open · `RecordingSoundingKeysTests`
+- `E-reckeys-3` · The sound moved by semitones · the keys lit are those that sound now; the bass an octave up and the cents move no key
+- `E-reckeys-4` · The cursor stands · the keys of its place stay lit
+- `E-reckeys-5` · The next opening · the wave alone: «Клавиши» is not kept, so the iPad does not start to hear by itself
+- `E-reckeys-6` · The app goes away or the screen closes · the hearing stops; back, it goes on from the place
+- `E-reckeys-7` · A panel at the side with «Клавиши» on · the keyboard ends at the panel
+- `E-reckeys-8` · The bar in a narrow window · the arrows are left out first, «EQ» loses its word, then all but the speed narrow to 44, so a window of 320 holds them; none is hidden
 
 ## The recording's segment, «Цикл» and bookmarks (#1452)
 

@@ -23,14 +23,11 @@ final class RecordingTimesTests: XCTestCase {
 
     // MARK: - «Звук записи»
 
-    private func limits(minSpeed: Int = 25, maxPause: Int = 3_000) -> RecordingWorkAnswer.Limits {
-        RecordingWorkAnswer.Limits(minSpeedPercent: minSpeed, maxSpeedPercent: 150, maxPauseMs: maxPause, maxSemitones: 12, maxCents: 50)
+    private func limits(minSpeed: Int = 25) -> RecordingWorkAnswer.Limits {
+        RecordingWorkAnswer.Limits(minSpeedPercent: minSpeed, maxSpeedPercent: 150, maxPauseMs: 3_000, maxSemitones: 12, maxCents: 50)
     }
 
     func testThePanelOffersOnlyWhatTheLimitsAllow() {
-        XCTAssertEqual(limits().pauses, [0, 1_000, 2_000, 3_000])
-        XCTAssertEqual(limits(maxPause: 2_500).pauses, [0, 1_000, 2_000])
-        XCTAssertEqual(limits(maxPause: 0).pauses, [0])
         XCTAssertEqual(limits().speeds, 25...150)
         XCTAssertEqual(limits(minSpeed: 60).speeds, 60...150, "the shelf's speed goes as far as music-core allows")
         XCTAssertEqual(limits().semitones, -12...12)

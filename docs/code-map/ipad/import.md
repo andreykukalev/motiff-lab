@@ -116,6 +116,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Import`.
   `RecordingChooser.blocker`, what hearing needs first, said in Sources. `ProTag.swift`: the plum «Pro» tag (out of
   `Recording.swift` in v2.0 stage 0).
 
+- `RecordingTuning.swift` (1.34, #1451): how many cents a recording lies from A 440, from its clear tones; nil where they do not agree.
 - `RecordingNotes/` (1.34, #1453; decision record 0049): the notes of a recording heard on the iPad, no screen yet.
   - `RecordingNotes`: the one thing a screen asks. `look(at:)` starts the hearing and says what comes first,
     `notes(in:)` the notes of a stretch (nil until it was heard), `rest()` when the screen leaves; `state`, `windows`, `pace`.
