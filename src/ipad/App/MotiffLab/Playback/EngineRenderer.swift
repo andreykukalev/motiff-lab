@@ -68,13 +68,9 @@ final class EngineRenderer: @unchecked Sendable {
         let reports = engine.takeReports()
         guard !reports.isEmpty else { return }
         let now = CACurrentMediaTime()
-        let stamped = reports.map { report -> Stamped in
-            var at = now
-            if case .position(let position) = report, position.frame >= 0 {
-                // The block is heard from now on; a report inside it is that many frames later.
-                at += Double(position.frame - blockFrame) / sampleRate
-            }
-            return Stamped(report: report, at: at)
+        let stamped = reports.map { report in
+            // The block is heard from now on; a report inside it is that many frames later.
+            Stamped(report: report, at: now + Double((report.frame ?? blockFrame) - blockFrame) / sampleRate)
         }
         lock.lock()
         defer { lock.unlock() }

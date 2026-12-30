@@ -12,7 +12,9 @@ import SwiftUI
 /// name, whole for VoiceOver and a pointer (E-pupitr-top-1); it grows with the text to the first accessibility size, what
 /// the bar has the height for (E-pupitr-top-4). The screen's state stands before the title on a light
 /// plate, in the middle with it (`plate`; kit rules, «Состояние экрана светлой плашкой»). While the panels are away
-/// (PolkaPanelsAway) nothing of it is seen but the count before the music, where it always stands (kit rules, «Скрыть панели»).
+/// (PolkaPanelsAway) nothing of it is seen but the count before the music and the dots of the metronome, where they always
+/// stand (kit rules, «Скрыть панели», «Метроном»): in the middle of the bar, in the title's place. Not over what closes by a ×
+/// («Два места рядом»), whose title they would hide.
 struct PolkaPieceTopBar<Trailing: View>: View {
     let title: String
     /// The title for VoiceOver where it writes bars in numerals («5–8» is said «такты 5–8»); nil: the title as shown.
@@ -26,7 +28,7 @@ struct PolkaPieceTopBar<Trailing: View>: View {
     var plate: String?
     /// What stands in the title's place instead of it (the pencil's capsule), in the title's room alone.
     var middle: AnyView?
-    /// The count before the music, whose beats lie over the title's room while it goes (PS-06); nil: none is counted here.
+    /// The count before the music, whose beats stand in the title's place while it goes (PS-06); nil: none is counted here.
     var counting: PolkaCounting?
     let way: PolkaTopBarWay
     @ViewBuilder let trailing: Trailing
@@ -53,13 +55,16 @@ struct PolkaPieceTopBar<Trailing: View>: View {
             .polkaAway(away || middle != nil)
             ZStack {
                 middle.polkaAway(away)
-                if let counting { PolkaCountCover(notes: counting.notes, take: counting.take) }
+                if !away, let counted { PolkaBeatsCover(notes: counted.notes, take: counted.take, taken: middle != nil) }
             }
             HStack(spacing: third ? 0 : PolkaSpace.sm) {
                 trailing.environment(\.polkaTopBarWidth, width)
                 if case .close(let close) = way { PolkaCloseButton(title: close.title, close: close.perform) }
             }
             .polkaAway(away)
+            ZStack {
+                if let counted { PolkaTopBeats(counted, taken: middle != nil && !away) }
+            }
         }
         .polkaCatches(overNotes: true)
         .foregroundStyle(PolkaColor.ink)
@@ -71,6 +76,11 @@ struct PolkaPieceTopBar<Trailing: View>: View {
             Rectangle().fill(PolkaColor.hair).frame(height: PolkaSize.lineWidth).opacity(away ? 0 : 1)
         }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+    }
+
+    /// The counts whose beats stand here with the metronome's dots; nil where neither does.
+    private var counted: PolkaCounting? {
+        if case .library = way { counting ?? .nothing } else { counting }
     }
 
     /// The pair, in a window of half the screen its one button.
@@ -157,7 +167,8 @@ private struct PolkaLibraryButton: View {
     }
 }
 
-/// The top bar's row: the way to the library with the pair, the title, what stands over the title's room and the controls. The title is in the
+/// The top bar's row: the way to the library with the pair, the title, what stands over the title's room, the controls and the
+/// beats, in the middle of the bar as the title is. The title is in the
 /// middle of the whole bar, so it does not move with the controls (Andrei, 26.12, № 8); one too wide for that moves only as
 /// far as its room between that and the controls asks, and is cut there; `leading`, it begins at its room's start. Controls that can be shorter (a recording's
 /// name) leave it its width, or half of what the way out leaves.
@@ -186,5 +197,7 @@ struct PolkaTopBarRow: Layout {
         subviews[1].place(at: CGPoint(x: leading ? from : Self.title(title, middle: bounds.midX, from: from, to: to), y: bounds.midY), anchor: .leading, proposal: room)
         subviews[2].place(at: CGPoint(x: (from + to) / 2, y: bounds.midY), anchor: .center, proposal: room)
         subviews[3].place(at: CGPoint(x: bounds.maxX, y: bounds.midY), anchor: .trailing, proposal: controls)
+        let beats = subviews[4].sizeThatFits(room).width
+        subviews[4].place(at: CGPoint(x: Self.title(beats, middle: bounds.midX, from: from, to: to), y: bounds.midY), anchor: .leading, proposal: room)
     }
 }

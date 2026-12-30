@@ -43,7 +43,7 @@ struct PolkaFallingBar<Usual: View, Bookmarks: View>: View {
                         if half { Color.clear } else { PolkaFallingPlace(session: session, selection: session.score.selectionModel) }
                     }
                     .frame(maxWidth: .infinity)
-                    // The beats of the count stand over the place while it goes.
+                    // The beats of the count and of the metronome stand over the place.
                     .overlay { count }
                     bookmarks.environment(\.polkaTopBarWidth, width)
                     // The pencil's place beside the ×, empty until notes are edited here (canvas IN-05).
@@ -52,7 +52,7 @@ struct PolkaFallingBar<Usual: View, Bookmarks: View>: View {
             }
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
             .polkaAway(away)
-            // The count before the music is still seen with the panels away, as in the usual bar.
+            // The beats are still seen with the panels away, as in the usual bar.
             .overlay { if away { count } }
             // A container of its own, else its id takes the place of its buttons'.
             .accessibilityElement(children: .contain)
@@ -87,7 +87,11 @@ struct PolkaFallingBar<Usual: View, Bookmarks: View>: View {
     }
 
     private var count: some View {
-        PolkaCountCover(notes: session.tools.counting.notes, take: session.tools.counting.take)
+        let counting = session.tools.counting
+        return ZStack {
+            if !away { PolkaBeatsCover(notes: counting.notes, take: counting.take) }
+            PolkaTopBeats(counting)
+        }
     }
 }
 
