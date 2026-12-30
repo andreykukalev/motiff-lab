@@ -259,12 +259,13 @@ internal sealed record FollowedWork(Project Project, int Bookmarks, int Phrases,
         /// <summary>
         /// The musician's phrases with every boundary, name and the phrase remembered placed (<see cref="OwnPhrases.Placed"/>);
         /// only the phrases' boundaries are told, each once. A boundary a phrase starts at is placed as that start, also for a
-        /// phrase that ends there, so two that touch still do; any other as the end of its phrase.
+        /// phrase that ends there, so two that touch still do; any other as the end of its phrase. A phrase from the piece's
+        /// start is on its music when a page is put in before it; in other Notes, the same piece read again with a bar more
+        /// or less at the start, it is still from the piece's start.
         /// </summary>
         public OwnPhrases Phrases(OwnPhrases phrases)
         {
-            // The piece's start is where it was.
-            Dictionary<Tick, Tick> starts = phrases.Spans.Select(static span => span.Onset).Where(static onset => onset > Tick.Zero).ToDictionary(static onset => onset, onset => At(onset, Told.Phrase));
+            Dictionary<Tick, Tick> starts = phrases.Spans.Select(static span => span.Onset).ToDictionary(static onset => onset, onset => ids is null && onset == Tick.Zero ? onset : At(onset, Told.Phrase));
             return phrases.Placed(
                 tick => starts.TryGetValue(tick, out Tick placed) ? placed : At(tick, Told.None),
                 end => starts.TryGetValue(end, out Tick placed) ? placed : At(end, Told.Phrase, end: true));

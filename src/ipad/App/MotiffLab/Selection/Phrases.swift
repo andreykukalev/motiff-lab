@@ -57,10 +57,17 @@ struct PiecePhrases: Equatable, Sendable {
         units.first { $0.number == number }
     }
 
+    /// A chosen place as far as the piece goes, as music-core reads it: its last bar chosen whole may end after the last
+    /// note, where the piece and a phrase made of that bar end.
+    func inPiece(_ place: Range<Double>) -> Range<Double> {
+        guard let end = pieceEnd, place.lowerBound < end, place.upperBound > end else { return place }
+        return place.lowerBound..<end
+    }
+
     /// The phrase a selection is exactly, its selectable span (the phrases spec, decision 1); nil for any other passage.
     func unit(selected selection: ScoreSelection?) -> PhraseUnit? {
-        guard let selection else { return nil }
-        return units.first { $0.selectableOnset == selection.onset && $0.selectableEnd == selection.end }
+        guard let place = selection.map({ inPiece($0.onset..<$0.end) }) else { return nil }
+        return units.first { $0.selectableOnset == place.lowerBound && $0.selectableEnd == place.upperBound }
     }
 
     /// The phrase that holds this tick.
@@ -71,7 +78,7 @@ struct PiecePhrases: Equatable, Sendable {
     /// The phrase a selection lies inside without being it exactly, which «Вся фраза» selects (the phrases spec, decision 5,
     /// from option C); nil for a phrase selected exactly or a passage across a boundary.
     func unit(enclosing selection: ScoreSelection?) -> PhraseUnit? {
-        guard let selection, unit(selected: selection) == nil, let holding = unit(at: selection.onset), selection.end <= holding.end else {
+        guard let selection, unit(selected: selection) == nil, let holding = unit(at: selection.onset), inPiece(selection.onset..<selection.end).upperBound <= holding.end else {
             return nil
         }
         return holding

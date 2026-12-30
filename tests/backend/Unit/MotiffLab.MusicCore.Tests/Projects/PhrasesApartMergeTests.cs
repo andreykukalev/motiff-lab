@@ -91,4 +91,50 @@ public class PhrasesApartMergeTests
         Assert.Equal([Trial(0, 2, "va_3"), Trial(4, 6, "va_2")], merged.Project.Tries);
         Assert.Contains(new MergeConflict("workspace.tries", "9600"), merged.Conflicts);
     }
+
+    /// <summary>What a musician called a phrase and how they cut it is never lost without a word: it goes with its phrase, whichever copy the phrase is from.</summary>
+    [Fact]
+    public void A_phrase_taken_away_on_one_side_and_made_longer_on_the_other_stays_with_its_name_and_parts()
+    {
+        Project before = Named("Тема", [5], (0, 2), (4, 6));
+        Project longer = Named("Тема", [5], (0, 2), (4, 8));
+        Project gone = With((0, 2));
+
+        foreach ((Project here, Project online) in new[] { (longer, gone), (gone, longer) })
+        {
+            Assert.Equal("0-2 4-8", Merged(here, online, before));
+            OwnPhrase kept = Assert.IsType<MergedProject>(ProjectMerge.Merged(here, online, before)).Project.Phrases.Phrases[1];
+            Assert.Equal(("Тема", 2), (kept.Name, kept.Parts.Count));
+        }
+    }
+
+    [Fact]
+    public void A_phrase_taken_away_on_one_side_and_named_anew_on_the_other_stays()
+    {
+        Project before = Named("Тема", [], (0, 2), (4, 6));
+        Project named = Named("Побочная", [], (0, 2), (4, 6));
+
+        Assert.Equal("0-2 4-6", Merged(named, With((0, 2)), before));
+        Assert.Equal("Побочная", Assert.IsType<MergedProject>(ProjectMerge.Merged(With((0, 2)), named, before)).Project.Phrases.Phrases[1].Name);
+    }
+
+    [Fact]
+    public void The_phrase_kept_of_two_over_one_another_does_not_take_the_other_ones_name_and_parts()
+    {
+        MergedProject merged = Assert.IsType<MergedProject>(ProjectMerge.Merged(With((4, 8)), Named("Чужое", [5], (4, 6)), Piece()));
+
+        OwnPhrase kept = Assert.Single(merged.Project.Phrases.Phrases);
+        Assert.Equal((Bars(4, 8), null, 0), (kept.Span, kept.Name, kept.Parts.Count));
+    }
+
+    /// <summary>Phrases of which the last one is called <paramref name="name"/> and cut at the bars <paramref name="cuts"/>.</summary>
+    private static Project Named(string name, int[] cuts, params (int From, int To)[] phrases) => With(phrases) with
+    {
+        Phrases = OwnPhrases.Of(
+            phrases.Select(static each => Bars(each.From, each.To)),
+            cuts.Select(static bar => new Tick(bar * Bar)),
+            [new PhraseName(new Tick(phrases[^1].From * Bar), name)],
+            [],
+            null),
+    };
 }
