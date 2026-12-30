@@ -42,17 +42,12 @@ enum RecordingLevelsCache {
         try? data.write(to: file(for: sound, every: window, in: folder), options: .atomic)
     }
 
-    /// Named by the sound's folder and file (a project and its original, `OriginalSounds`) and the window.
     private static func file(for sound: URL, every window: Int, in folder: URL) -> URL {
-        let name = [sound.deletingLastPathComponent().lastPathComponent, sound.lastPathComponent, String(window)].map(OriginalSounds.safe)
-        return folder.appendingPathComponent(name.joined(separator: "-")).appendingPathExtension("levels")
+        folder.appendingPathComponent(SoundStamp.name(of: sound, String(window))).appendingPathExtension("levels")
     }
 
-    /// What the kept file opens with for this sound as it is now; nil when the sound's file cannot be seen. Asked of the
-    /// file itself each time: a `URL` answers with the size and date it read first, also after the file was replaced.
+    /// What the kept file opens with for this sound as it is now; nil when the sound's file cannot be seen.
     private static func head(of sound: URL, every window: Int) -> [Int64]? {
-        guard let file = try? FileManager.default.attributesOfItem(atPath: sound.path),
-              let bytes = file[.size] as? NSNumber, let modified = file[.modificationDate] as? Date else { return nil }
-        return [layout, Int64(window), bytes.int64Value, Int64((modified.timeIntervalSince1970 * 1000).rounded())]
+        SoundStamp(of: sound).map { [layout, Int64(window), $0.bytes, $0.modified] }
     }
 }

@@ -35,7 +35,7 @@ every screen of the app is built from it. As part of `Platform` it uses nothing 
     tempo's window and the recording's step (`tempo-…`), `PolkaCountMeasures.swift`: `PolkaCountMeasure`, those of the count and the beats' dots (`count-…`), `PolkaToolMeasures.swift`: `PolkaToolMeasure`, those of a tool's card (`tool-…`), `PolkaFormMeasures.swift`: `PolkaFormMeasure`, those of a window's fields, segments and foot (`form-…`), and
     `PolkaShelfMeasures.swift`: `PolkaShelfMeasure`, every width on the shelf (`shelf-…`; `PolkaShelfLayout` places its
     groups by them).
-  - `PolkaIconName.swift`: the 122 icons by name, `assetName` in `PolkaIcons.xcassets` (namespace `Polka`, vector,
+  - `PolkaIconName.swift`: the 126 icons by name, `assetName` in `PolkaIcons.xcassets` (namespace `Polka`, vector,
     template), and `PolkaSignName`, the canvas's signs (namespace `PolkaCanvas`), drawn by `PolkaSign` (`PolkaIcon.swift`)
     at the size its place gives; `src/ipad/App/Web/polka-tokens.css`: the same tokens as `--polka-*` custom properties and `@font-face`
     rules for the app's web pages (dark colours under `:root[data-polka-theme="dark"]`, which only the falling notes' page sets), and the icons the page draws as

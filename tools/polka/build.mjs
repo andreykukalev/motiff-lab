@@ -1,6 +1,6 @@
 // The kit «Полка» in code (0041). Sources: design/polka/tokens.json (DTCG, Andrei's), the measures the kit's rules or the
 // canvas state that tokens.json has no token for (kit-measures.json beside this file, each a size with its source; a
-// measure moves into tokens.json when the kit gets it), the faces the app carries (faces.json), the 122 icons of
+// measure moves into tokens.json when the kit gets it), the faces the app carries (faces.json), the 126 icons of
 // design/polka/icons, the signs the canvas draws that the icons lack (canvas-signs.json, each with its source) and the
 // tokens and icons the app builds with otherwise than the kit has them (token-holds.json, each with its reason). This
 // writes
