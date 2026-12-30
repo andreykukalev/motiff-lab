@@ -27,6 +27,8 @@ extension PolkaLibrarySounding {
 final class PolkaLibrarySound: ObservableObject {
     /// The piece whose screen is under the library; nil while none is.
     @Published private(set) var behind: Int32?
+    /// The piece the musician sees, neither under the library nor aside; nil until its screen has appeared.
+    @Published private(set) var seen: Int32?
     /// The piece under the library sounds, or a take of it is recorded.
     @Published private(set) var isHeard = false
     /// Of a take of that piece being recorded; nil while none is, and with the piece's own screen in view, which shows it itself.
@@ -40,6 +42,8 @@ final class PolkaLibrarySound: ObservableObject {
     /// The screens of the pieces open, the one on the screen and those aside.
     let screens = PolkaHeldScreens()
     private weak var source: (any PolkaLibrarySounding)?
+    /// Where that screen was told to stand last.
+    private var stand = PolkaPieceStand.shown
     private var sounding = false
     /// The piece followed sounds or records, on its screen or under the library.
     var sounds: Bool { sounding }
@@ -52,6 +56,8 @@ final class PolkaLibrarySound: ObservableObject {
     func follow(_ piece: any PolkaLibrarySounding) {
         screens.add(piece)
         source = piece
+        stand = .shown
+        seen = piece.piece.id
         sounding = false
         leaveBehind()
         failures = piece.takeFailures.sink { [takeFailed] in takeFailed.send($0) }
@@ -72,7 +78,7 @@ final class PolkaLibrarySound: ObservableObject {
         plaque = taken
         isHeard = sounding
         Typing.shared.hide()
-        source?.stands(.underLibrary)
+        tell(.underLibrary)
         return true
     }
 
@@ -89,11 +95,12 @@ final class PolkaLibrarySound: ObservableObject {
             following = []
             taken = nil
             sounding = false
+            seen = nil
         }
         if behind != piece?.id { leaveBehind() }
         guard source == nil, let piece, let screen = screens.screen(of: piece) as? any PolkaLibrarySounding else { return }
         follow(screen)
-        screen.stands(.shown)
+        tell(.shown)
         PolkaSpeed.endOpening()
     }
 
@@ -101,31 +108,38 @@ final class PolkaLibrarySound: ObservableObject {
     func comeBack() {
         guard behind != nil, mayComeBack() else { return }
         leaveBehind()
-        source?.stands(.shown)
+        tell(.shown)
         PolkaSpeed.endOpening()
     }
 
     /// Another piece takes the screen, and this one stays open behind it: its sound stops where it is, a take being recorded is kept.
     func goesAside() {
         Typing.shared.hide()
-        source?.stands(.aside)
+        tell(.aside)
     }
 
     func pause() {
         source?.pause()
     }
 
+    private func tell(_ now: PolkaPieceStand) {
+        stand = now
+        seen = now == .shown ? source?.piece.id : nil
+        source?.stands(now)
+    }
+
     private func changed(_ now: Bool) {
         sounding = now
         guard let piece = behind else { return }
         if isHeard != now { isHeard = now }
-        guard !now else { return }
+        // Fallen silent as it went aside, it lies under the library no more.
+        guard !now, stand == .underLibrary else { return }
         ended(piece)
         // On the next turn, when the player has stopped: the screen lies as any silent one, the metronome too.
         DispatchQueue.main.async { [weak self] in
             MainActor.assumeIsolated {
-                guard let self, self.behind == piece, !self.sounding else { return }
-                self.source?.stands(.underLibrary)
+                guard let self, self.behind == piece, self.stand == .underLibrary, !self.sounding else { return }
+                self.tell(.underLibrary)
             }
         }
     }

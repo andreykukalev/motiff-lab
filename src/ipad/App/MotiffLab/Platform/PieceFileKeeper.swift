@@ -77,9 +77,10 @@ final class PieceFileKeeper {
     }
 
     /// Whether the open piece's file is still what the piece was read from or wrote there: nobody else has written it since, nor taken it
-    /// away. One whose changes go to no file has none to differ from.
+    /// away, and no piece opened from it since has it now. One whose changes never went to a file has none to differ from.
     func isOwn(_ piece: Int32) -> Bool {
-        guard let file = files[piece], let stamp = stamps[piece], last[file] == nil else { return true }
+        guard let file = files[piece] else { return stamps[piece] == nil }
+        guard let stamp = stamps[piece], last[file] == nil else { return true }
         return FileStamp(file) == stamp
     }
 

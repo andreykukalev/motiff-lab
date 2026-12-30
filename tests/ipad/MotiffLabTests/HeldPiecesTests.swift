@@ -74,6 +74,8 @@ final class HeldPiecesTests: OwnLibraryTestCase {
         try brought.write(to: a, options: .atomic)
         let again = try await open(a)
         XCTAssertNotEqual(again.id, first.id)
+        let old = await isOpenInCore(first)
+        XCTAssertFalse(old, "the one its file is no more is gone, not kept to come back over it")
         try await open(b)
         try Data(contentsOf: b).write(to: a, options: .atomic)
         let theirs = try Data(contentsOf: a)

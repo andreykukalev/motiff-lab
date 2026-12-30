@@ -98,6 +98,25 @@ final class PolkaLibrarySoundTests: XCTestCase {
         XCTAssertTrue(sound.isHeard, "followed again")
     }
 
+    /// Another piece opened from the library while the first sounds under it: the first stands aside, and its silence wakes it no more.
+    func testAPieceSoundingUnderTheLibraryGoesAsideForGood() async {
+        sound.follow(first)
+        first.playing.send(true)
+        XCTAssertTrue(sound.goesUnder(first.piece))
+        XCTAssertNil(sound.seen)
+        sound.goesAside()
+        XCTAssertFalse(sound.isHeard)
+        let turned = expectation(description: "the main queue's next turn")
+        DispatchQueue.main.async { turned.fulfill() }
+        await fulfillment(of: [turned], timeout: 2)
+        XCTAssertEqual(first.stood, [.underLibrary, .aside])
+        XCTAssertEqual(ended, [])
+        sound.opened(second.piece)
+        sound.opened(first.piece)
+        XCTAssertEqual(first.stood.last, .shown)
+        XCTAssertEqual(sound.seen, first.piece.id)
+    }
+
     /// A piece closed without its sound telling that it stopped, or replaced by one that has none, no longer sounds under the library, and
     /// a late stop of it tells nothing.
     func testAPieceNoLongerOpenIsLetGo() {

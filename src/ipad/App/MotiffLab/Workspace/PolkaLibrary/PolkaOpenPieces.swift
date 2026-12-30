@@ -20,7 +20,7 @@ final class PolkaOpenPieces: ObservableObject {
         (self.library, self.sound) = (library, sound)
         ahead = PiecesAhead(library: library, stack: { stack.files }, mayWork: { !library.opening && !sound.sounds })
         library.held.stays = { stack.holds($0) }
-        library.held.quiets = { sound.goesAside() }
+        library.held.quiets = { [weak self] in await self?.quiet() }
         library.held.again = { sound.comeBack() }
         library.held.ahead = { [ahead] in await ahead.take($0) }
         sound.ended = { [weak self] _ in self?.lies() }
@@ -33,12 +33,31 @@ final class PolkaOpenPieces: ObservableObject {
         let main = DispatchQueue.main
         stack.$stack.dropFirst().debounce(for: .seconds(HeldPieces.staysAfter), scheduler: main).sink { [weak self] _ in self?.then { await $0.held.closeThoseOut() } }.store(in: &following)
         library.$entries.dropFirst().receive(on: main).sink { [weak self] _ in self?.then { await $0.closeChanged() } }.store(in: &following)
-        library.held.$left.receive(on: main).sink { [weak self] in self?.sound.screens.sleep($0) }.store(in: &following)
+        library.held.$left.receive(on: main).sink { [weak self] in self?.stay($0) }.store(in: &following)
         Publishers.Merge4(stack.$stack.map { _ in }, library.$entries.map { _ in }, library.$piece.map { $0?.id }.removeDuplicates().map { _ in },
                           PageViewModel.shared.$settings.map { _ in })
             .receive(on: main).sink { [weak self] in self?.ahead.changed() }.store(in: &following)
         NotificationCenter.default.publisher(for: UIApplication.didReceiveMemoryWarningNotification).receive(on: main)
             .sink { [weak self] _ in self?.givesMemoryBack() }.store(in: &following)
+    }
+
+    /// Another piece was asked for whose PDF is not here: the piece under the library is quiet too, and lies there as any silent one.
+    func givesWay() {
+        Task {
+            await quiet()
+            lies()
+        }
+    }
+
+    private func quiet() async {
+        sound.goesAside()
+        await HeldPieces.silence { sound.sounds }
+    }
+
+    /// The pieces aside are these, the one left last at the end: its card is read again as its file has it.
+    private func stay(_ aside: [OpenPiece]) {
+        sound.screens.sleep(aside)
+        if let file = aside.last?.file { saved(file) }
     }
 
     /// «Библиотека»: the library goes over `piece`, which stays as it is, its sound and a take going on. A piece whose screen never came is let go.

@@ -437,6 +437,7 @@ final class LibraryModel: ObservableObject {
             if let earlier = piece { await held.giveWay(earlier, to: url) }
             return piece = back
         }
+        await held.opensAnew(url)
         // Open for the batch before its file is read, so notes it writes meanwhile are not lost under the screen.
         held.reads(url)
         // Not opened: the batch is told the piece still on screen (opened, `piece` tells it the new one).

@@ -95,7 +95,7 @@ struct PolkaLibraryRoot: View {
         .environment(\.polkaMainNotes, mainNotes)
         .onChange(of: shownPiece?.id) { _, _ in sound.opened(shownPiece) }
         // Another piece asked for, its PDF away: what sounds or is recorded under the library stops, as before any other piece (E-takes-19).
-        .onChange(of: awayShown?.id) { _, away in if away != nil { sound.goesAside() } }
+        .onChange(of: awayShown?.id) { _, away in if away != nil { open.givesWay() } }
         .modifier(PolkaAccountWindowsHost(windows: windows, library: library))
         .environmentObject(windows)
         // The account's window and «Настройки» say what is saved online, and these save it now (PolkaAccountPage).
@@ -152,14 +152,14 @@ struct PolkaLibraryRoot: View {
         return ZStack {
             Group {
                 if piece.recording != nil {
-                    PolkaRecordingScreen(piece: piece, details: details(of: entry(of: piece))) { leave(piece) }
+                    PolkaRecordingScreen(piece: piece, details: details(of: entry(of: piece), on: piece)) { leave(piece) }
                 } else if piece.isDocument {
-                    PolkaPdfScreen(piece: piece, notes: notes(of: piece, covered: behind), details: details(of: entry(of: piece)),
+                    PolkaPdfScreen(piece: piece, notes: notes(of: piece, covered: behind), details: details(of: entry(of: piece), on: piece),
                                    landing: landing(of: piece), landed: { landed(piece) }, settings: { windows.openSettings() },
                                    saved: saved) { leave(piece) }
                 } else {
-                    PolkaPieceScreen(piece: piece, panel: Self.samplePanel, details: details(of: entry(of: piece)), links: links(of: piece),
-                                     assistant: PolkaAssistantLinks(consent: consent, open: openFromAssistant), asks: piece.file.map(stack.holds) != true,
+                    PolkaPieceScreen(piece: piece, panel: Self.samplePanel, details: details(of: entry(of: piece), on: piece), links: links(of: piece),
+                                     assistant: PolkaAssistantLinks(consent: consent, open: openFromAssistant), asks: piece.file.map { stack.holds($0) } != true,
                                      landing: landing(of: piece), landed: { landed(piece) }, saved: saved) { leave(piece) }
                         // Its card read as it opens, so «Сведения о пьесе» has its key, metre and tempo, a
                         // piece whose line the library never showed too.
@@ -285,9 +285,9 @@ struct PolkaLibraryRoot: View {
         library.entries.first { $0.url == file }
     }
 
-    private func details(of entry: LibraryEntry?) -> PolkaPieceDetails? {
-        entry.map {
-            PolkaPieceDetails(title: $0.title, composer: $0.composer, told: pieceTold) {
+    private func details(of entry: LibraryEntry?, on piece: OpenPiece? = nil) -> PolkaPieceDetails? {
+        entry.map { // What is told is for the piece in view alone.
+            PolkaPieceDetails(title: $0.title, composer: $0.composer, told: piece == nil || piece?.id == sound.seen ? pieceTold : nil) {
                 pieceAsking = .details
             }
         }

@@ -22,7 +22,9 @@ struct PolkaPieceComesBack: ViewModifier {
     private func arrives(_ now: PolkaLabelArrival) {
         materials.showNotes()
         switch now {
-        case .walk(let walk): Task { await session.labels.arrive(at: walk) }
+        case .walk(let walk):
+            beside.leave(in: session)
+            Task { await session.labels.arrive(at: walk) }
         case .pair(let pair): beside.shown = .labelled(pair)
         }
     }
