@@ -3,7 +3,7 @@
 // words (fall-clock.ts), how much is in view (fall-zoom.ts), what stands where (fall-scene.ts), the drawing
 // (fall-painter.ts) and the fingers (fall-input.ts). Frames are drawn only while something moves (docs/performance.md).
 
-import { barOf, type DragMessage, PlayheadDrag, snapTick } from "../playback/playhead-drag.js";
+import { type DragMessage, PlayheadDrag } from "../playback/playhead-drag.js";
 import type { Span } from "../playback/playback-model.js";
 import { THEME_CHANGED } from "../layout/theme.js";
 import { ShortPress, tapSlop } from "../score/short-press.js";
@@ -11,7 +11,7 @@ import { type Heard, SoundClock } from "./fall-clock.js";
 import { FallInput, type LaneTarget } from "./fall-input.js";
 import { KeyLayout, type KeyRange } from "./fall-keys.js";
 import { type FallLayout, FallPainter, keysAt } from "./fall-painter.js";
-import { type FallScene, fallScene } from "./fall-scene.js";
+import { type FallScene, fallScene, type Lane } from "./fall-scene.js";
 import { FallZoom, type Place, type ZoomReport, type ZoomStep } from "./fall-zoom.js";
 import { RollModel, type RollPayload } from "./roll-model.js";
 import { measures, readPalette } from "./roll-palette.js";
@@ -40,8 +40,9 @@ export class FallingNotes implements LaneTarget {
     private readonly input = new FallInput(this);
     private readonly press = new ShortPress(tapSlop);
     private readonly drag: PlayheadDrag;
-    private model = RollModel.fromPayload({ ids: [], notes: [], bars: [] });
-    private names: ReadonlyMap<string, string> = new Map();
+    private model = RollModel.fromPayload({ ids: [], notes: [], bars: [], names: [] });
+    /** Whether the notes' names are written on the lanes. */
+    private named = true;
     private span: Span | null = null;
     /** The stretch falls once: no place is chosen, and the piece goes on to its end. */
     private once = false;
@@ -74,9 +75,9 @@ export class FallingNotes implements LaneTarget {
         this.arrange();
     }
 
-    /** The names written beside lanes, by their notes' ids: the reference notes' (brief 4.5.9). */
-    setNames(names: ReadonlyMap<string, string>): void {
-        this.names = names;
+    /** Writes the notes' names on the lanes, or takes them away. */
+    showNames(named: boolean): void {
+        this.named = named;
         this.wake();
     }
 
@@ -134,6 +135,10 @@ export class FallingNotes implements LaneTarget {
         return this.layout?.keys.white ?? 1;
     }
 
+    get slop(): number {
+        return measures.drag;
+    }
+
     onKeys(y: number): boolean {
         return this.layout !== null && y >= this.layout.line;
     }
@@ -171,33 +176,29 @@ export class FallingNotes implements LaneTarget {
         }
     }
 
+    /** The lanes stay where the finger left them, on no grid (behavior.md, part 9). */
     release(pointer: number): void {
-        const from = this.tickNow();
-        const to = this.snapped(from);
-        this.drag.move(pointer, to);
         this.drag.release(pointer);
-        this.glideTo(from, to);
+        this.wake();
     }
 
-    /** A tap on a lane puts the sound where it is; a finger's short one beside them all is the empty paper's (canvas BP-06). */
+    /** A tap on a lane brings its note's start to the line, without a sound; a finger's short one beside them all is the empty paper's (canvas BP-06). */
     tap(x: number, y: number): void {
         const { layout, span } = this;
         if (layout === null || span === null || this.scale <= 0) {
             return;
         }
-        if (!this.onLane(layout, x, y)) {
+        const lane = this.laneAt(layout, x, y);
+        if (lane === undefined) {
             if (this.press.wasTap()) {
                 this.host.paper();
             }
             return;
         }
         const from = this.tickNow();
-        const touched = from + (layout.line - y) / this.scale;
+        this.host.seek(lane.note.onset);
         // Above the place's end its start comes again: the lanes go on down to it, never back (E-fall-2).
-        const laps = Math.floor((touched - span.start) / (span.end - span.start)) * (span.end - span.start);
-        const to = this.snapped(touched - laps);
-        this.host.seek(to);
-        this.glideTo(from, to + laps);
+        this.glideTo(from, lane.start);
     }
 
     pinchTime(scale: number): void {
@@ -304,11 +305,13 @@ export class FallingNotes implements LaneTarget {
             : fallScene(this.model, { span: this.span, once: this.once, tick: this.tickNow(), scale: this.scale, line, keys, lane });
     }
 
-    /** Whether a point is a lane's, with the slack round it. */
-    private onLane(layout: FallLayout, x: number, y: number): boolean {
-        const reach = measures.laneReach;
-        return this.scene(layout).lanes.some((lane) =>
-            x >= lane.left - reach && x <= lane.left + lane.width + reach && y >= lane.top - reach && y <= lane.bottom + reach);
+    /** The lane at a point, or the nearest to it within the slack round one; of two that overlap, a semitone apart, the one whose middle is nearer. */
+    private laneAt(layout: FallLayout, x: number, y: number): Lane | undefined {
+        const away = (lane: Lane): number =>
+            Math.hypot(Math.max(lane.left - x, 0, x - lane.left - lane.width), Math.max(lane.top - y, 0, y - lane.bottom));
+        const near = this.scene(layout).lanes.map((lane) => ({ lane, away: away(lane) })).filter((each) => each.away <= measures.laneReach);
+        const aside = (lane: Lane): number => Math.abs(lane.left + lane.width / 2 - x);
+        return near.sort((a, b) => a.away - b.away || aside(a.lane) - aside(b.lane))[0]?.lane;
     }
 
     private draw(): void {
@@ -318,7 +321,7 @@ export class FallingNotes implements LaneTarget {
         }
         const held = this.drag.handle !== null;
         const scene = this.scene(layout);
-        this.painter.drawLanes(layout, scene, this.names);
+        this.painter.drawLanes(layout, scene, this.named);
         this.drawMarks(layout, scene, held);
         if (this.rescale !== null && performance.now() - this.rescale.since >= GLIDE_MS) {
             this.rescale = null;
@@ -356,12 +359,6 @@ export class FallingNotes implements LaneTarget {
             this.glide = null;
         }
         return this.drag.heard(this.clock.at(now));
-    }
-
-    private snapped(tick: number): number {
-        const bars = this.model.bars.map((bar) => ({ start: bar.onset, end: bar.end }));
-        const bar = barOf(bars, tick);
-        return bar === undefined ? Math.round(tick) : snapTick(tick, bar, this.span, this.model.onsets);
     }
 
     private glideTo(from: number, to: number): void {

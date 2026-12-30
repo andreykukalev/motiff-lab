@@ -5,10 +5,13 @@ import QuartzCore
 /// The falling notes of the window «Падающие ноты» (brief 4.4.9; canvas IN-05 to IN-08): what sounds, coming down onto the keyboard. It owns the
 /// lanes' page (RollController), made with the piece's session so that its notes are loaded before they are asked for, and
 /// tells it what the player does: the stretch that sounds round and round, its tempo, the place with the time it was
-/// there, and the reference notes' names in it. What the musician does on the lanes goes to the player: led, tapped, a key
+/// there, and whether the notes' names show (`namesSetting`). What the musician does on the lanes goes to the player: led, tapped, a key
 /// pressed. With one hand chosen on the shelf only its notes come down. Whether the lanes show is PolkaFallingWindow's.
 @MainActor
 final class PolkaLanesModel {
+    /// Whether the notes' names are written on the lanes: one choice for every piece, kept on this iPad.
+    nonisolated static let namesSetting = "roll.noteNames"
+
     let roll = RollController()
     /// The dark theme, as the screen tells it: the lanes are drawn in it.
     var dark = false {
@@ -50,6 +53,7 @@ final class PolkaLanesModel {
         score.keyModel.objectWillChange.receive(on: DispatchQueue.main).sink { [weak self] _ in self?.notesChanged() }.store(in: &following)
         player.$sound.map(\.hands).combineLatest(player.$handsHeld).receive(on: DispatchQueue.main)
             .sink { [weak self] _ in self?.notesChanged() }.store(in: &following)
+        DeviceSettings.shared.$values.sink { [weak self] values in self?.roll.showNames(values[Self.namesSetting] != "off") }.store(in: &following)
         roll.playheadMoved = { [weak self] tick in _ = self.map { $0.player.apply($0.once ? .place(tick) : .seekInLoop(tick)) } }
         roll.playheadGestured = { [weak self] gesture in
             self?.player.handle(gesture)
@@ -75,16 +79,23 @@ final class PolkaLanesModel {
         fall(player.selection)
     }
 
-    /// The sound's position in words, and what sounds there, for VoiceOver: «4.1, звучат до второй
-    /// октавы, ля большой октавы»; the place alone where nothing does.
+    /// The sound's position in words, and what sounds there, for VoiceOver: «4.1, звучат A большой
+    /// октавы, D диез второй октавы»; the place alone where nothing does.
     func sounding(_ text: UIText) -> String {
         Self.spoken(at: player.barBeats.at(player.tick)?.text ?? "", roll.notes?.sounding(at: player.tick) ?? [], text)
     }
 
     nonisolated static func spoken(at place: String, _ notes: [RollAnswer.Sounding], _ text: UIText) -> String {
         guard !notes.isEmpty else { return place }
-        let names = notes.map { text.format("polkaPiece.lanes.octave.\($0.pitch / RollAnswer.octave)", $0.name) }
+        let names = notes.map { text.format("polkaPiece.lanes.octave.\($0.pitch / RollAnswer.octave)", signSaid($0.name, text)) }
         return text.format("polkaPiece.lanes.sounding", place, text.listed(names))
+    }
+
+    /// A note's name with its sign as a word: «D диез».
+    nonisolated private static func signSaid(_ name: String, _ text: UIText) -> String {
+        let signs: [Character: String] = ["♯": "sharp", "♭": "flat", "𝄪": "doubleSharp", "𝄫": "doubleFlat"]
+        guard let sign = name.last, let key = signs[sign] else { return name }
+        return text.format("polkaPiece.lanes.\(key)", String(name.dropLast()))
     }
 
     private func load() {
@@ -115,15 +126,6 @@ final class PolkaLanesModel {
         tellTempo()
         let span = sounding ?? stretch
         roll.bind(span, once: once && sounding == nil)
-        Task { await name(span) }
-    }
-
-    /// The reference notes of the stretch read from music-core (brief 4.5.9: only theirs are named), in the key shown.
-    private func name(_ span: Range<Double>) async {
-        let anchors = await PieceCore(piece: piece.id).anchors(of: span, moved: score.semitonesShown)
-        // Another place chosen while music-core answered: its own answer names it.
-        guard let stretch, span == (player.selection ?? stretch) else { return }
-        roll.name(anchors)
     }
 
     /// The tempo the stretch starts at, as it is played now; the lanes fit their scale to it at a bar line (`falling-notes.ts`).

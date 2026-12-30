@@ -16,8 +16,8 @@ const LINE = 800;
 /** Ticks a second at which «Авто» shows both bars of the place here, 5 seconds. */
 const PACE = 768;
 const NOTES = [
-    { id: "a", onset: 0, length: 480, pitch: 60, hand: 1 }, { id: "b", onset: 480, length: 480, pitch: 64 },
-    { id: "c", onset: 960, length: 960, pitch: 67 }, { id: "d", onset: 1920, length: 1920, pitch: 72 },
+    { id: "a", name: "C", onset: 0, length: 480, pitch: 60, hand: 1 }, { id: "b", name: "E", onset: 480, length: 480, pitch: 64 },
+    { id: "c", name: "G", onset: 960, length: 960, pitch: 67 }, { id: "d", name: "C", onset: 1920, length: 1920, pitch: 72 },
 ];
 
 /** A view of two bars of 4/4 at their start, standing; what it told its host, and its surface to press. */
@@ -48,11 +48,11 @@ function opened({ playing = false, tick = 0, reduced = false } = {}) {
 
 const dragged = (told) => told.filter(([kind]) => kind === "drag").map(([, phase, tick]) => [phase, tick]);
 
-test("the lanes led down take the sound forward and up take it back, on a note where they are let go", () => {
+test("the lanes led down take the sound forward and up take it back, and stay where they are let go", () => {
     const fall = opened({ tick: 960 });
     const scale = fall.view.scale;
     fall.down(1, 600, 200);
-    fall.move(1, 600, 203);
+    fall.move(1, 600, 209);
     assert.deepEqual(fall.told, [], "a finger's tremble is not yet a drag");
     fall.move(1, 600, 210);
     fall.move(1, 600, 210 + 500 * scale);
@@ -61,7 +61,12 @@ test("the lanes led down take the sound forward and up take it back, on a note w
     fall.move(1, 600, 210 - 300 * scale);
     page.frame();
     fall.up(1, 600, 210 - 300 * scale);
-    assert.deepEqual(dragged(fall.told).slice(2), [["move", 660], ["move", 720], ["release", undefined]], "let go on the grid");
+    assert.deepEqual(dragged(fall.told).slice(2), [["move", 660], ["release", undefined]], "on no grid");
+    page.frame();
+    fall.told.length = 0;
+    fall.lanes.log.length = 0;
+    page.frame(50);
+    assert.deepEqual([fall.told, fall.lanes.log], [[], []], "nothing springs back");
 });
 
 test("led past the place's ends the sound stays in it", () => {
@@ -76,14 +81,14 @@ test("led past the place's ends the sound stays in it", () => {
     assert.deepEqual(dragged(fall.told).filter(([phase]) => phase === "move"), [["move", 3839], ["move", 0]]);
 });
 
-test("a tap puts the sound where it is, on the next lap's start too; a press taken away does nothing", () => {
+test("a tap on a lane brings its note's start to the line, of the next lap too; a press taken away does nothing", () => {
     const fall = opened({ tick: 3360 });
     const y = (ticks) => LINE - ticks * fall.view.scale;
     fall.down(1, fall.over(72), y(240));
     fall.up(1, fall.over(72), y(240));
     fall.down(1, fall.over(64), y(480 + 490));
     fall.up(1, fall.over(64), y(480 + 490));
-    assert.deepEqual(fall.told, [["seek", 3600], ["seek", 480]], "past the place's end is its start again");
+    assert.deepEqual(fall.told, [["seek", 1920], ["seek", 480]], "past the place's end is its start again");
     fall.told.length = 0;
     fall.down(1, 600, 100);
     fall.marks.dispatch("pointercancel", { pointerId: 1, clientX: 600, clientY: 100 });
@@ -101,12 +106,27 @@ test("a short tap beside the lanes is the empty paper's, and moves no sound; the
     };
     const y = LINE - 240 * fall.view.scale;
     const lane = fall.view.white * 0.64;
-    assert.deepEqual(tap(fall.over(60), y), [["seek", 240]], "the lane that sounds first");
-    assert.deepEqual(tap(fall.over(60) + lane / 2 + 21, y)[0][0], "seek", "a finger's width beside it");
-    assert.deepEqual(tap(fall.over(60) + lane / 2 + 23, y), [["paper"]]);
+    assert.deepEqual(tap(fall.over(60), y), [["seek", 0]], "the lane that sounds first");
+    assert.deepEqual(tap(fall.over(60) + lane / 2 + 13, y), [["seek", 0]], "a slip beside it");
+    assert.deepEqual(tap(fall.over(60) + lane / 2 + 15, y), [["paper"]]);
     assert.deepEqual(tap(fall.over(72), y), [["paper"]], "over a key whose lane comes later");
     assert.deepEqual(tap(fall.over(72), y, 600), [], "a hold");
     assert.deepEqual(tap(fall.over(72), y, 50, "pen"), [], "the stylus");
+});
+
+test("a touch between two lanes is the nearer one's", () => {
+    const fall = opened();
+    fall.view.load(packed([{ onset: 0, length: 960, pitch: 60 }, { onset: 240, length: 960, pitch: 62 }]));
+    ["keysOut", "keysOut", "keysOut"].forEach((step) => fall.view.step(step));
+    const between = (fall.over(60) + fall.over(62)) / 2;
+    for (const x of [between - 2, between + 2]) {
+        fall.told.length = 0;
+        fall.view.position({ tick: 0, playing: false, at: page.now });
+        page.frame(2000);
+        fall.down(1, x, LINE - 600 * fall.view.scale);
+        fall.up(1, x, LINE - 600 * fall.view.scale);
+        assert.deepEqual(fall.told.filter(([kind]) => kind !== "zoom"), [["seek", x < between ? 0 : 240]]);
+    }
 });
 
 test("a key sounds while it is held, and a finger slid along the keyboard plays what it comes to", () => {
@@ -212,9 +232,11 @@ test("led while the sound goes, the lanes go on with it from where they were let
     fall.up(1, 600, 110 + 500 * fall.view.scale);
     fall.view.position({ tick: 2880, playing: true, at: page.now });
     fall.told.length = 0;
-    fall.down(1, fall.over(72), LINE - 1);
-    fall.up(1, fall.over(72), LINE - 1);
-    assert.deepEqual(fall.told, [["seek", 2880]], "the place at the line is the player's, already past the one let go at");
+    for (const pitch of [67, 72]) {
+        fall.down(1, fall.over(pitch), LINE - 1);
+        fall.up(1, fall.over(pitch), LINE - 1);
+    }
+    assert.deepEqual(fall.told, [["paper"], ["seek", 1920]], "the notes at the line are the player's, already past those it was let go at");
 });
 
 /** What the view last said is in view. */
@@ -313,12 +335,18 @@ test("in a place of one bar a tempo that comes just after its start waits for th
     }
 });
 
-test("the reference notes' names stand by their lanes, and no key has a name", () => {
+test("the notes' names are on the lanes until they are hidden, and no key has one", () => {
     const fall = opened();
-    const written = (canvas) => canvas.log.filter((line) => line.startsWith("fillText"));
-    fall.lanes.log.length = 0;
-    fall.view.setNames(new Map([["b", "ми"]]));
-    page.frame();
-    assert.equal(written(fall.lanes).filter((line) => /\p{Script=Cyrillic}/u.test(line)).length, 1);
+    const written = (canvas) => canvas.log.filter((line) => /^fillText "[A-G]/.test(line)).map((line) => line.split('"')[1]);
+    const drawn = (named) => {
+        fall.lanes.log.length = 0;
+        fall.view.showNames(named);
+        page.frame();
+        return written(fall.lanes).sort();
+    };
+    assert.deepEqual(drawn(true), ["C", "C", "E", "G"]);
+    assert.deepEqual(drawn(false), []);
+    fall.view.load(packed(NOTES));
+    assert.deepEqual(written(fall.lanes), [], "hidden for another piece too");
     assert.deepEqual(written(fall.ground), []);
 });

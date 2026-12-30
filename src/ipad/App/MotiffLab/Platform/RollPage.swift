@@ -57,7 +57,7 @@ final class RollPage {
 
     /// Shows a piece's notes (music-core's `roll` answer).
     func load(_ roll: RollAnswer, dark: Bool) async throws {
-        let notes: [String: Any] = ["ids": roll.ids, "notes": roll.notes, "bars": roll.bars]
+        let notes: [String: Any] = ["ids": roll.ids, "notes": roll.notes, "bars": roll.bars, "names": ["short": roll.names.short]]
         try await call(.load, ["roll": notes, "dark": dark] as [String: Any])
     }
 
@@ -74,8 +74,9 @@ final class RollPage {
         await send(.passage, span.map { ["start": $0.lowerBound, "end": $0.upperBound, "once": once] as [String: Any] as Any } ?? NSNull())
     }
 
-    func names(_ anchors: [ReadingAnchorsAnswer.Anchor]) async {
-        await send(.names, anchors.map { ["id": $0.noteId, "name": $0.name] })
+    /// Whether the notes' names are written on the lanes.
+    func names(shown: Bool) async {
+        await send(.names, shown)
     }
 
     /// The tempo the stretch sounds at now, in ticks a second.

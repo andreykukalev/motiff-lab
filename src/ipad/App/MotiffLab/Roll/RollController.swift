@@ -3,8 +3,8 @@ import WebKit
 
 /// The falling notes on the keyboard (brief 4.4.9; Scripts/roll/falling-notes.ts) on canvas in a web view of its own
 /// (Web/roll.html), as the score is, and in their place the two hands' rhythm (RollRhythmStrip). music-core gives the
-/// notes (`roll`). Swift tells the page where the player is, which stretch sounds, its tempo and the reference notes' names; what the
-/// musician does on it comes back here: the lanes led under the line of the sound, a place tapped, a key pressed, Space,
+/// notes (`roll`). Swift tells the page where the player is, which stretch sounds, its tempo and whether the notes' names show; what the
+/// musician does on it comes back here: the lanes led under the line of the sound, a lane tapped, a key pressed, Space,
 /// and how much is in view, which `zoom` keeps for the controls Swift draws. What it is told is kept and told again when
 /// the page loads, the first time or after iPadOS ended its process.
 @MainActor
@@ -107,12 +107,12 @@ final class RollController: NSObject, ObservableObject {
         Task { await page.passage(span, once: once) }
     }
 
-    /// The reference notes' names, written beside their lanes.
-    func name(_ anchors: [ReadingAnchorsAnswer.Anchor]) {
-        guard anchors != shown.anchors else { return }
-        shown.anchors = anchors
+    /// Whether the notes' names are written on the lanes.
+    func showNames(_ named: Bool) {
+        guard named != shown.named else { return }
+        shown.named = named
         guard loaded else { return }
-        Task { await page.names(anchors) }
+        Task { await page.names(shown: named) }
     }
 
     /// The tempo it sounds at now, in ticks a second, by which «Авто» shows a few seconds ahead.
@@ -156,7 +156,9 @@ final class RollController: NSObject, ObservableObject {
     private func load() async {
         let asked = shown
         guard let piece = asked.piece else { return }
-        let fields = KeyChoice.fields(["naming": DeviceSettings.shared["notes.naming"]], moved: asked.semitones)
+        // Letters unless the player chose «до ре ми», whatever the piece's language (assignment of 29 December, part 8).
+        let naming = DeviceSettings.shared["notes.naming"] == "syllables" ? "syllables" : "letters"
+        let fields = KeyChoice.fields(["naming": naming], moved: asked.semitones)
         let answer = await PieceCore(piece: piece).roll(facadeRequest(fields))
         // Other notes asked for while music-core answered: their own load shows them.
         guard asked.piece == shown.piece, asked.semitones == shown.semitones, asked.hand == shown.hand else { return }
@@ -176,7 +178,7 @@ final class RollController: NSObject, ObservableObject {
     }
 
     private func tellAgain() async {
-        await page.names(shown.anchors)
+        await page.names(shown: shown.named)
         if let tempo = shown.tempo { await page.tempo(tempo) }
         await page.passage(shown.passage, once: shown.once)
         if let position = shown.position { await page.position(position) }
@@ -191,7 +193,7 @@ private struct RollShown {
     var hand = PlayerHands.both
     var dark = false
     var passage: Range<Double>?
-    var anchors: [ReadingAnchorsAnswer.Anchor] = []
+    var named = true
     var tempo: Double?
     var once = false
     var position: RollPosition?

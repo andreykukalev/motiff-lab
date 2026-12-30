@@ -9,7 +9,7 @@ Tests: `tests/shared/fall-*.test.mjs`, `falling-notes.test.mjs` (the whole view 
 
 ## Modules
 
-- `falling-notes.ts`: `FallingNotes`, which puts the parts together: `load`, `setNames`, `setPassage`, `position`, `setPace`, `step`,
+- `falling-notes.ts`: `FallingNotes`, which puts the parts together: `load`, `showNames`, `setPassage`, `position`, `setPace`, `step`,
   and what the fingers ask (`LaneTarget`); it tells its host `drag`, `seek`, `paper`, `key`, `zoom`. Draws a frame only while
   something moves.
 - `fall-clock.ts`: `SoundClock`, the one owner of the sound's place between the player's words (about 30 a second):
@@ -19,20 +19,20 @@ Tests: `tests/shared/fall-*.test.mjs`, `falling-notes.test.mjs` (the whole view 
   steps of the buttons (`ZoomStep`), whether «Авто» fits the place by itself, and what Swift is told (`ZoomReport`).
   `autoBars` is the whole rule of how many bars «Авто» shows, by the tempo and the height.
 - `fall-scene.ts`: `fallScene`, pure: the lanes and the bar lines of a moment, the next laps of the place over it; of a piece
-  that falls `once`, with no place chosen, none.
+  that falls `once`, with no place chosen, none. `placeNames`: where each note's name stands, inside its lane or on its right.
 - `fall-painter.ts`: `FallPainter`: three canvases, the keyboard with the key columns (drawn when the view's shape
   changes), the lanes (each frame), the marked keys with the line of the sound (when they change).
 - `fall-input.ts`: `FallInput`: one finger leads the lanes or presses a key, two change the scale by the direction they
-  spread in, a tap is handed to `FallingNotes`: on a lane it puts the sound there, beside the lanes a short one
+  spread in, a tap is handed to `FallingNotes`: on a lane it brings its note's start to the line, beside the lanes a short one
   (`../score/short-press.ts`) is the empty paper's (canvas BP-06).
-- `roll-model.ts`: `RollModel`, the notes and bars of music-core's packed payload (`PianoRollData.cs`): `inRange`.
+- `roll-model.ts`: `RollModel`, the notes and bars of music-core's packed payload (`PianoRollData.cs`), each note with its name (`NoteNames.cs`): `inRange`.
 - `roll-palette.ts`: the kit's tokens read once per theme: `palette`, `measures`, written only by `readPalette`.
 - `roll-rhythm.ts` (B-42): `RollRhythm`, the two hands' rhythm as one strip in the lanes' place: music-core's
   `rhythm.hands` laid out in rows of bars (`rhythm-layout.ts`: `rhythmRows`, `xOfTick`, `tickAt`, pure) on one canvas, as many
   bars in a row as `rhythm-zoom.ts` says (`RhythmZoom`: a bar more or fewer by the buttons, or «Авто»); a tap on them posts `seek`, beside them `blank`.
 
 The musician leading the lanes is the playhead dragged (`playback/playhead-drag.ts`: the grid, the place kept until the
-player says it).
+player says it), but let go they stay where the finger left them, on no grid.
 
 ## iPad
 

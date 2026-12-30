@@ -19,25 +19,28 @@ export interface RollPalette {
     barLine: string;
     right: string;
     left: string;
+    /** The left hand's colour for letters: a name beside its lane. */
+    leftText: string;
     /** The sound's cursor: nothing else here is this colour. */
     playhead: string;
     keyWhite: string;
     keyBlack: string;
     /** A key that sounds, the whole of it. */
     keyOn: string;
-    /** The text styles: the bars' numbers, the rhythm's beats, and the notes' names. */
+    /** The text styles: the bars' numbers, the rhythm's beats, and the notes' names inside their lanes and beside them. */
     numberFont: string;
     beatFont: string;
     nameFont: string;
+    nameBesideFont: string;
 }
 
 /** The measures the page takes from the tokens, in pixels, with what it uses before they are read. */
 export interface RollMeasures {
     /** What a finger needs (`size.touch-min`). */
     touch: number;
-    /** The height of a name beside a lane (`space.lg`). */
+    /** The height of a note's name (`space.lg`): a lane lower than this has it beside it. */
     fitMargin: number;
-    /** The lanes' (tools/polka/kit-measures.json, `lane-*`): the gap over a lane, its corners, a name's gap, the bars' numbers. */
+    /** The lanes' (tools/polka/kit-measures.json, `lane-*`): the gap over a lane, its corners, a name's gap, the numbers of the bars and the names inside the lanes. */
     laneGap: number;
     laneRadius: number;
     laneNameGap: number;
@@ -48,6 +51,8 @@ export interface RollMeasures {
     sixteenth: number;
     aheadMin: number;
     aheadMax: number;
+    /** From how far a finger leads the lanes; nearer, it is a tap (`behavior.fall-drag`). */
+    drag: number;
     /** How far round a lane a tap is still its own (`size.hit-notehead`, as round a notehead). */
     laneReach: number;
     /** The keyboard from the line of the sound down, the gap to its keys (`size.fall-key-gap`, half of it in half the screen) and their corners. */
@@ -69,13 +74,13 @@ export interface RollMeasures {
 }
 
 export const palette: RollPalette = {
-    paper: "", ink: "", muted: "", ground: "", hair: "", line: "", barLine: "", right: "", left: "", playhead: "",
-    keyWhite: "", keyBlack: "", keyOn: "", numberFont: "", beatFont: "", nameFont: "",
+    paper: "", ink: "", muted: "", ground: "", hair: "", line: "", barLine: "", right: "", left: "", leftText: "", playhead: "",
+    keyWhite: "", keyBlack: "", keyOn: "", numberFont: "", beatFont: "", nameFont: "", nameBesideFont: "",
 };
 
 export const measures: RollMeasures = {
     touch: 44, fitMargin: 16,
-    laneGap: 4, laneRadius: 6, laneNameGap: 6, laneNumber: 16, laneHalfUnder: 700, laneReach: 22,
+    laneGap: 4, laneRadius: 6, laneNameGap: 5, laneNumber: 16, laneHalfUnder: 700, drag: 10, laneReach: 14,
     sixteenth: 20, aheadMin: 4, aheadMax: 6,
     keyboard: 104, keyGap: 10, keyRadius: 4,
     soundLine: 3, soundLineHeld: 3.5, headWidth: 18, headHeight: 13,
@@ -86,7 +91,7 @@ export const measures: RollMeasures = {
 const MEASURE_TOKENS: Record<keyof RollMeasures, string> = {
     touch: "size-touch-min", fitMargin: "space-lg",
     laneGap: "measure-lane-gap", laneRadius: "measure-lane-radius", laneNameGap: "measure-lane-name-gap",
-    laneNumber: "measure-lane-number", laneHalfUnder: "measure-lane-half-under", laneReach: "size-hit-notehead",
+    laneNumber: "measure-lane-number", laneHalfUnder: "measure-lane-half-under", drag: "behavior-fall-drag", laneReach: "size-hit-notehead",
     sixteenth: "size-fall-bar-min", aheadMin: "behavior-fall-ahead-min", aheadMax: "behavior-fall-ahead-max",
     keyboard: "measure-keyboard-height", keyGap: "size-fall-key-gap", keyRadius: "radius-xs",
     soundLine: "measure-lane-sound-line", soundLineHeld: "measure-playhead-line-dragged",
@@ -115,6 +120,7 @@ function readColours(t: (name: string) => string, dark: boolean): void {
     p.barLine = t("color-control-border");
     p.right = p.ink;
     p.left = t("measure-lane-left");
+    p.leftText = t("color-brass-text");
     p.playhead = t("color-playhead");
     // The keyboard is light in both themes (kit rules: «клавиатура светлая»): its white keys take the lighter of the
     // page and the ink, which the dark theme swaps, and its black keys and what is written on the keys the darker.
@@ -123,7 +129,8 @@ function readColours(t: (name: string) => string, dark: boolean): void {
     p.keyOn = t("color-key-on");
     p.numberFont = `700 ${measures.laneNumber}px ${t("font-ui")}`;
     p.beatFont = t("type-tempo-share");
-    p.nameFont = t("type-label-sm");
+    p.nameFont = `600 ${measures.laneNumber}px ${t("font-ui")}`;
+    p.nameBesideFont = t("type-label");
 }
 
 /** The most pixels WebKit gives a canvas on an iPad; past it the canvas stays blank. */

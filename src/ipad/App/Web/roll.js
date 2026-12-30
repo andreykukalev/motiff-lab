@@ -1,6 +1,6 @@
 // The falling notes of the window «Падающие ноты» (Scripts/roll/falling-notes.ts) and the two hands' rhythm
 // (roll-rhythm.ts) in the iPad app. Swift drives the page through window.roll, and what the musician does comes back as a
-// message: the lanes led under the line of the sound (`drag`), a place tapped (`seek`), the empty paper touched (`blank`),
+// message: the lanes led under the line of the sound (`drag`), a lane tapped (`seek`), the empty paper touched (`blank`),
 // a key pressed or let go (`key`), how much is in view, of the lanes or of the rhythm (`zoom`) and Space (`space`). Swift
 // says where the player is about 30 times a second (`position`); the view goes on between.
 // The contract of both sides: tests/contracts/roll-page.json.
@@ -34,10 +34,10 @@ document.addEventListener("keydown", (event) => {
     }
 });
 
-/** Shows a piece: music-core's `roll` answer, the appearance. */
+/** Shows a piece: music-core's `roll` answer with its notes' names, the appearance. */
 function load({ roll, dark }) {
     theme(dark);
-    view.load({ ids: roll.ids, notes: roll.notes, bars: roll.bars });
+    view.load({ ids: roll.ids, notes: roll.notes, bars: roll.bars, names: roll.names.short });
 }
 
 function theme(dark) {
@@ -62,9 +62,9 @@ function passage(span) {
     rhythmView.setOnce(span?.once ?? false);
 }
 
-/** The reference notes' names (brief 4.5.9), written beside their lanes: [{ id, name }]. */
-function names(anchors) {
-    view.setNames(new Map(anchors.map(({ id, name }) => [id, name])));
+/** Whether the notes' names are written on the lanes (the eye with «А»). */
+function names(shown) {
+    view.showNames(shown);
 }
 
 /** The tempo the stretch sounds at now, in ticks a second, by which «Авто» shows a few seconds ahead. */
