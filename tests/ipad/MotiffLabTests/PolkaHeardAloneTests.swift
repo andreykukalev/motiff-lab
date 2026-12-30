@@ -82,6 +82,21 @@ final class PolkaHeardAloneTests: XCTestCase {
         XCTAssertFalse(player.hearingAlone)
     }
 
+    /// «Падающие ноты» opened or closed meanwhile, «Повтор» off: they sound on, and the piece takes the window's rule at their end.
+    func testTheFallingNotesOpenedMeanwhileLeaveThemSounding() async {
+        let player = Player()
+        player.hold(selection: 960..<1920)
+        player.apply(.cycle)
+        let heard = PolkaHeardAlone<String>(player: player)
+        heard.wire()
+        heard.press("e1.0", over: 0..<960) { [self] in [[note(0)]] }
+        await settle { player.hearingAlone }
+        player.apply(.once(true))
+        XCTAssertTrue(player.hearingAlone)
+        XCTAssertNotNil(player.alone?.before, "how the piece stood is kept")
+        XCTAssertEqual(PlaybackModel.loopStep(player.model), .once(960..<1920))
+    }
+
     // MARK: - The cursor (E-large-5)
 
     /// The kit's piece with its sound loaded and the cursor at bar 9; the test's end shuts the player down.

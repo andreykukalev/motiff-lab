@@ -12,6 +12,11 @@ final class PolkaLanesModel {
     /// Whether the notes' names are written on the lanes: one choice for every piece, kept on this iPad.
     nonisolated static let namesSetting = "roll.noteNames"
 
+    /// How the stretch shown falls: a place round and round, a place once, or the whole piece with no place chosen.
+    enum Course {
+        case round, placeOnce, piece
+    }
+
     let roll = RollController()
     /// The dark theme, as the screen tells it: the lanes are drawn in it.
     var dark = false {
@@ -28,8 +33,11 @@ final class PolkaLanesModel {
     private var handLoaded = PlayerHands.both
     /// The stretch shown; nil while the lanes show none.
     private var stretch: Range<Double>?
-    /// It is the whole piece, which falls once: no place is chosen, or none repeats.
-    private var once = false
+    private var course = Course.round
+    /// The place sounded once to its end: the lanes stand there while the cursor is back at its start, until either goes on.
+    private var atEnd = false
+    /// The player's tick last told.
+    private var last: Double = 0
     private var following: Set<AnyCancellable> = []
 
     init(piece: OpenPiece, score: ScoreController, player: Player) {
@@ -54,11 +62,12 @@ final class PolkaLanesModel {
         player.$sound.map(\.hands).combineLatest(player.$handsHeld).receive(on: DispatchQueue.main)
             .sink { [weak self] _ in self?.notesChanged() }.store(in: &following)
         DeviceSettings.shared.$values.sink { [weak self] values in self?.roll.showNames(values[Self.namesSetting] != "off") }.store(in: &following)
-        roll.playheadMoved = { [weak self] tick in _ = self.map { $0.player.apply($0.once ? .place(tick) : .seekInLoop(tick)) } }
+        roll.playheadMoved = { [weak self] tick in self?.tapped(at: tick) }
         roll.playheadGestured = { [weak self] gesture in
-            self?.player.handle(gesture)
+            self?.led(gesture)
             moved()
         }
+        player.ended.sink { [weak self] in self?.cameToEnd() }.store(in: &following)
         roll.keyPressed = { [weak self] pitch, down in self?.player.press(pitch, down: down) }
         roll.spacePressed = { [weak self] in self?.score.playPressed?() }
     }
@@ -69,10 +78,11 @@ final class PolkaLanesModel {
         load()
     }
 
-    /// Shows the lanes of a place that repeats, or of the whole piece, which fall `once`; or none (nil).
-    func show(_ stretch: Range<Double>?, once: Bool = false) {
+    /// Shows the lanes of a place or of the whole piece, falling as `course` says; or none (nil).
+    func show(_ stretch: Range<Double>?, _ course: Course = .round) {
         self.stretch = stretch
-        self.once = once
+        self.course = course
+        atEnd = false
         guard stretch != nil else { return roll.bind(nil) }
         prepare()
         tell(player.tick, playing: player.state == .playing)
@@ -109,15 +119,47 @@ final class PolkaLanesModel {
 
     private func tell(_ tick: Double, playing: Bool) {
         guard stretch != nil else { return }
+        let start = player.selection?.lowerBound ?? 0
+        atEnd = atEnd && Self.stands(atEndWith: tick, playing: playing, last: last, start: start)
+        last = tick
+        guard !atEnd else { return }
         roll.position(RollPosition(tick: tick, playing: playing, at: CACurrentMediaTime()))
     }
 
-    /// The stretch comes down: the piece `once`, or a place that repeats, with the bar before it where that sounds too («+1 перед местом»).
+    /// Whether the lanes still stand at the place's end: the sound does not play, and the cursor is where the sound left it
+    /// or back at the place's `start`.
+    nonisolated static func stands(atEndWith tick: Double, playing: Bool, last: Double, start: Double) -> Bool {
+        !playing && (abs(tick - last) < 1 || abs(tick - start) < 1)
+    }
+
+    /// The sound stopped of itself: at the place's end, unless it went on past the place or notes heard in its stead ended.
+    private func cameToEnd() {
+        guard course == .placeOnce, !player.hearingAlone, let stretch, last <= stretch.upperBound else { return }
+        atEnd = true
+        roll.position(RollPosition(tick: stretch.upperBound, playing: false, at: CACurrentMediaTime()))
+    }
+
+    /// The sound goes where the lanes were tapped; to the place's start they come from its end though the cursor is there already.
+    private func tapped(at tick: Double) {
+        atEnd = false
+        player.apply(course == .piece ? .place(tick) : .seekInLoop(tick))
+        if abs(player.tick - tick) < 1 { tell(player.tick, playing: player.state == .playing) }
+    }
+
+    /// The lanes taken, led or let go. Led from the place's end, the sound goes there from its start without what lies between.
+    private func led(_ gesture: PlayheadGesture) {
+        guard atEnd, case .move(let tick) = gesture else { return player.handle(gesture) }
+        atEnd = false
+        player.handle(.place(tick))
+    }
+
+    /// The stretch comes down: the piece, or a place, with the bar before it where that sounds too («+1 перед местом»).
     /// The place begins where it was chosen: a note of the bar before it is not in it.
     private func fall(_ sounding: Range<Double>?) {
         guard let stretch else { return }
         tellTempo()
-        roll.bind(once ? stretch : sounding ?? stretch, once: once, from: once ? nil : stretch.lowerBound)
+        guard course != .piece else { return roll.bind(stretch, once: true) }
+        roll.bind(sounding ?? stretch, once: course == .placeOnce, from: stretch.lowerBound)
     }
 
     /// The tempo the stretch starts at, as it is played now; the lanes fit their scale to it at a bar line (`falling-notes.ts`).

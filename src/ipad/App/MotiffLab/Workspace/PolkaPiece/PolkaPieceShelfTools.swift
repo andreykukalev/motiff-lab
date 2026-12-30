@@ -37,9 +37,9 @@ struct PolkaPieceShelfTools: View {
 }
 
 extension PolkaPieceSession {
-    /// VoiceOver's step on the lanes, `by` bars: as a tap there, inside a place that repeats, else anywhere in the piece.
+    /// VoiceOver's step on the lanes, `by` bars: as a tap there, inside the chosen place, else anywhere in the piece.
     func moveSoundInWindow(by bars: Int) {
-        moveSound(by: bars, inPlace: tools.window.repeated != nil)
+        moveSound(by: bars, inPlace: tools.window.place != nil)
     }
 
     /// «Падающие ноты» on the shelf: the window over the notes, with a place or without one, in the view it was left in; open

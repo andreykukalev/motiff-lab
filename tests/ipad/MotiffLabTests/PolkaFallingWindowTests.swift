@@ -24,12 +24,10 @@ final class PolkaFallingWindowTests: XCTestCase {
         window.present()
         XCTAssertEqual(window.shown, .falling, "the notes falling, the first time")
         XCTAssertNil(window.place)
-        XCTAssertNil(window.repeated)
         XCTAssertEqual(player.barBeats.whole?.upperBound, player.barBeats.bars.last?.end)
         kit.session.phrases.choose(second)
         await until { window.place == second.span && player.cycle }
         XCTAssertEqual(window.place, second.span)
-        XCTAssertEqual(window.repeated, second.span)
         XCTAssertTrue(player.cycle, "its place repeats")
     }
 
@@ -117,28 +115,51 @@ final class PolkaFallingWindowTests: XCTestCase {
         XCTAssertNil(PolkaHandsRhythm.stretch(from: 0, beats: BarBeats()), "before the beats are read")
     }
 
-    /// «Повтор» is the musician's in the window too (Andrei, 2026-12-30): off as the window opens it stays off, and turned off or on
-    /// there it changes what the lanes keep to; the place stays chosen, and a step on the lanes then goes past it (E-large-9).
-    func testRepeatIsTheMusiciansInTheWindow() async throws {
+    /// «Повтор» is the musician's in the window too (Andrei, 2026-12-30): off, the place still holds the sound, which plays it once
+    /// and does not go on past it; closed, the sound goes on through the piece as on the notes (E-large-9).
+    func testWithRepeatOffThePlaceSoundsOnceInTheWindow() async throws {
         let (kit, window) = try await opened()
         defer { kit.close() }
         let (session, second) = (kit.session, PhrasePlace(unit: kit.units[1]))
         session.phrases.choose(second)
         await until { window.place == second.span && session.player.cycle }
         session.toggleRepeat()
+        XCTAssertNil(PlaybackModel.held(session.player.model), "on the notes the piece goes on")
         window.present()
         XCTAssertFalse(session.player.cycle, "the window turns nothing on")
-        XCTAssertNil(window.repeated)
+        XCTAssertEqual(PlaybackModel.loopStep(session.player.model), .once(second.span))
+        XCTAssertNil(session.player.loop, "nothing goes round")
         session.toggleRepeat()
-        XCTAssertEqual(window.repeated, second.span)
+        XCTAssertEqual(PlaybackModel.loopStep(session.player.model), .loop(second.span))
         session.toggleRepeat()
-        XCTAssertFalse(session.player.cycle)
-        XCTAssertNil(window.repeated)
-        XCTAssertEqual(window.place, second.span, "still chosen")
         await until { abs(session.player.tick - second.span.lowerBound) < 1 }
         session.moveSoundInWindow(by: -1)
-        await until { session.player.tick < second.span.lowerBound - 1 }
-        XCTAssertLessThan(session.player.tick, second.span.lowerBound, "as on the notes")
+        try await Task.sleep(for: .milliseconds(200))
+        XCTAssertEqual(session.player.tick, second.span.lowerBound, accuracy: 1, "no farther than the place")
+        window.close()
+        XCTAssertEqual(PlaybackModel.loopStep(session.player.model), .loopOff)
+    }
+
+    /// The place played once, the lanes stand at its end though the cursor is back at the start, until the sound plays or
+    /// the cursor is put elsewhere.
+    func testTheLanesStandAtThePlacesEndTillTheSoundGoesOn() {
+        XCTAssertTrue(PolkaLanesModel.stands(atEndWith: 1900, playing: false, last: 1900, start: 960), "as the sound stops")
+        XCTAssertTrue(PolkaLanesModel.stands(atEndWith: 960, playing: false, last: 1900, start: 960), "the cursor back at the start")
+        XCTAssertFalse(PolkaLanesModel.stands(atEndWith: 960, playing: true, last: 960, start: 960), "Play again")
+        XCTAssertFalse(PolkaLanesModel.stands(atEndWith: 1440, playing: false, last: 960, start: 960), "put elsewhere")
+    }
+
+    /// The player's word that the sound ended puts the lanes at the place's end.
+    func testTheSoundsEndPutsTheLanesAtThePlacesEnd() async throws {
+        let (kit, window) = try await opened()
+        defer { kit.close() }
+        let (player, second) = (kit.session.player, PhrasePlace(unit: kit.units[1]))
+        kit.session.phrases.choose(second)
+        await until { window.place == second.span && player.cycle && abs(player.tick - second.span.lowerBound) < 1 }
+        kit.session.toggleRepeat()
+        window.present()
+        player.ended.send()
+        XCTAssertEqual(window.falling.roll.shown.position?.tick, second.span.upperBound)
     }
 
     /// The page keys and pedals (behavior.md, 4.2.3): in the window they go from place to place however the pages turn;

@@ -394,7 +394,8 @@ final class RecordingPlayer: ObservableObject {
                 settle()
                 loop = RecordingRun.frame(at: range.lowerBound, rate: sampleRate)..<RecordingRun.frame(at: range.upperBound, rate: sampleRate)
                 changed = true
-            case .loopOff:
+            // Nothing here plays a segment once.
+            case .loopOff, .once:
                 settle()
                 loop = nil
                 changed = true

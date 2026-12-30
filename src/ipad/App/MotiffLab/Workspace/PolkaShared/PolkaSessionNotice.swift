@@ -61,6 +61,8 @@ struct PolkaSessionNotice: Equatable {
     var waits = false
     /// It is of the piece's labels: while «Метка приёма» is open it stands in that window (PolkaPieceLabelPicker).
     var ofLabels = false
+    /// How long it stays where the design says another time than the kit's, in seconds.
+    var lasts: TimeInterval?
     var id = UUID()
 
     /// The whole line.
@@ -83,7 +85,7 @@ struct PolkaSessionNotice: Equatable {
 }
 
 /// How long a piece screen's notice stays, the notes' or the recording's: posted to VoiceOver as it is shown, it goes
-/// after the kit's time (`PolkaNotice.shownFor`: never while VoiceOver or Switch Control runs). A new notice takes the place of
+/// after the kit's time or its own (`PolkaNotice.shownFor`: never while VoiceOver or Switch Control runs). A new notice takes the place of
 /// the one before and its wait.
 @MainActor
 final class PolkaNoticeWait {
@@ -96,7 +98,7 @@ final class PolkaNoticeWait {
         ends = nil
         guard let seconds = PolkaNotice.shownFor else { return }
         ends = Task {
-            try? await Task.sleep(for: .seconds(seconds))
+            try? await Task.sleep(for: .seconds(notice.lasts ?? seconds))
             if !Task.isCancelled { over() }
         }
     }

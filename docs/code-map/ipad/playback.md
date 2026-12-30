@@ -121,7 +121,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Playback`.
   `pickupBeat` (where the pickup starts, what «0.3–4» is written with).
 - `EngineRenderer.swift`: the engine on the audio thread, its messages in and its reports out, for the player and the
   Reference. `Player.swift`: what the views read of it; between reports the position heard is
-  `Player.heard`, at most `heardAhead` past the last report, so a playhead never runs on once the audio stopped (the
+  `PositionReport.heard`, at most `heardAhead` past the last report, so a playhead never runs on once the audio stopped (the
   background, a locked screen, a call: v1.4 r-1b); an interruption shows the transport stopped at once (the reports
   from before it dropped: `EngineRenderer.sendForgettingReports`), and Play starts an engine the system stopped (`EngineKeeper.restart`, then `running`; a
   Play it cannot start is dropped). The app gone to the background or the headphones gone pause it as an interruption

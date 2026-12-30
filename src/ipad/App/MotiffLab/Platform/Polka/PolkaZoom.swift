@@ -30,25 +30,47 @@ struct PolkaZoomCount: View {
     let more: PolkaAction
     var canLessen = true
     var canAdd = true
+    /// What a touch of the number opens under it; nil: the number is only read.
+    var opens: PolkaZoomMenu?
+    @State private var open = false
 
     var body: some View {
         HStack(spacing: 0) {
             step(.minus, fewer, enabled: canLessen)
-            HStack(alignment: .firstTextBaseline, spacing: PolkaSpace.xs) {
-                Text(amount.number).polkaText(PolkaType.tempo.sized(PolkaLaneMeasure.countNumber)).monospacedDigit()
-                Text(amount.word).polkaText(PolkaType.tempoShare)
-            }
-            .foregroundStyle(PolkaColor.ink)
-            .fixedSize()
-            // One width whatever the word, so that the buttons do not move under the finger.
-            .frame(minWidth: PolkaLaneMeasure.countWidth)
-            .accessibilityHidden(true)
+            if let opens { number(opening: opens) } else { number.accessibilityHidden(true) }
             step(.plus, more, enabled: canAdd)
         }
         .padding(PolkaSpace.xxs)
         .background(PolkaColor.surface2, in: RoundedRectangle(cornerRadius: PolkaRadius.md))
         .accessibilityElement(children: .contain)
         .accessibilityLabel(name)
+    }
+
+    private var number: some View {
+        HStack(spacing: PolkaSpace.xs) {
+            HStack(alignment: .firstTextBaseline, spacing: PolkaSpace.xs) {
+                Text(amount.number).polkaText(PolkaType.tempo.sized(PolkaLaneMeasure.countNumber)).monospacedDigit()
+                Text(amount.word).polkaText(PolkaType.tempoShare)
+            }
+            if opens != nil { PolkaIcon(.down, size: PolkaLaneMeasure.countArrow).foregroundStyle(PolkaColor.textMuted) }
+        }
+        .foregroundStyle(PolkaColor.ink)
+        .fixedSize()
+        // One width whatever the word, so that the buttons do not move under the finger.
+        .frame(minWidth: PolkaLaneMeasure.countWidth, minHeight: PolkaSize.touchMin)
+    }
+
+    /// The number as the button of its menu, in `band` with an `edge` frame while that is open (canvas IN-07).
+    private func number(opening menu: PolkaZoomMenu) -> some View {
+        let shape = RoundedRectangle(cornerRadius: PolkaRadius.sm)
+        return Button { open.toggle() } label: { number }
+            .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.sm, fill: PolkaColor.line))
+            .background { if open { shape.fill(PolkaColor.band) } }
+            .overlay { if open { shape.strokeBorder(PolkaColor.edge, lineWidth: PolkaMeasure.selectedBorder) } }
+            .help(menu.name)
+            .accessibilityLabel(menu.name)
+            .accessibilityValue("\(amount.number) \(amount.word)")
+            .polkaPopover(isPresented: $open) { PolkaZoomMenuList(menu: menu) }
     }
 
     private func step(_ icon: PolkaIconName, _ action: PolkaAction, enabled: Bool) -> some View {
@@ -61,6 +83,47 @@ struct PolkaZoomCount: View {
         .help(action.title)
         .accessibilityLabel(action.title)
         .accessibilityValue("\(amount.number) \(amount.word)")
+    }
+}
+
+/// What the number of a scale opens: its name for VoiceOver and its rows.
+struct PolkaZoomMenu {
+    struct Row: Identifiable {
+        let id: String
+        let icon: PolkaIconName
+        let title: String
+        /// False, and it is pale: there is nowhere farther to go.
+        let enabled: Bool
+        let action: () -> Void
+    }
+
+    let name: String
+    let rows: [Row]
+}
+
+/// The rows under the number; they stay open for a step more, till a touch beside them.
+private struct PolkaZoomMenuList: View {
+    let menu: PolkaZoomMenu
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ForEach(menu.rows) { row in
+                if row.id != menu.rows.first?.id { PolkaRule(colour: PolkaColor.hair) }
+                Button(action: row.action) {
+                    HStack(spacing: PolkaSpace.md) {
+                        PolkaIcon(row.icon)
+                        Text(row.title).polkaText(PolkaType.label).multilineTextAlignment(.leading)
+                    }
+                    .foregroundStyle(row.enabled ? PolkaColor.ink : PolkaColor.nodata)
+                    .padding(.horizontal, PolkaSpace.sm)
+                    .frame(maxWidth: .infinity, minHeight: PolkaLaneMeasure.menuRow, alignment: .leading)
+                }
+                .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md))
+                .disabled(!row.enabled)
+                .accessibilityIdentifier(row.id)
+            }
+        }
+        .frame(width: PolkaLaneMeasure.menuWidth)
     }
 }
 
