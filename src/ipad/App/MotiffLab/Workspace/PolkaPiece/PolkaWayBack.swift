@@ -32,6 +32,13 @@ final class PolkaWayBack: ObservableObject {
             return kept?.place?.ticks == place ? nil : kept
         }
 
+        /// The same from the musician's place (`chosen`), and never to the place that already stands: the one a tool took by itself
+        /// (`taken`, PolkaToolsLine) may be the place taken off.
+        func leads(from chosen: Range<Double>?, taken: Range<Double>?) -> Stood? {
+            guard chosen == nil, let taken else { return leads(from: chosen) }
+            return [cleared, kept].compactMap(\.self).first { $0.place?.ticks != taken }
+        }
+
         /// What `stood` left for `place`, nil for none. The own phrase left last stays while the musician goes through places that are
         /// no own phrase (`own`), however many; without one it is the place just left. Come to by another way, it gives its turn to
         /// the place left for it, as the button does.
@@ -72,9 +79,9 @@ final class PolkaWayBack: ObservableObject {
     }
 
     /// Where the button leads now.
-    var leads: Stood? { way.leads(from: chosen?.ticks) }
+    var leads: Stood? { way.leads(from: chosen?.ticks, taken: score.selectionModel.taken) }
 
-    private var chosen: SelectionSpan? { SelectionSpan(score.selectionModel.selection) }
+    private var chosen: SelectionSpan? { SelectionSpan(score.selectionModel.chosen) }
 
     // MARK: - Leaving
 

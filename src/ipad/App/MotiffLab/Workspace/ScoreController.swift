@@ -75,7 +75,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, FingerScore, 
     /// The zoom and the place a double tap inside the selection zoomed from (PlaceSelection.swift), for the next to go back to.
     var zoomedFrom: (scale: CGFloat, offset: CGPoint)?
     /// A short tap of the empty paper round the notes (`blank`, Scripts/score/sheet-taps.ts), which hides the panels or brings
-    /// them back, or of a corner of the place left on it (`wayBack`): PolkaPieceTools takes both.
+    /// them back, or of a corner of the place left on it (`wayBack`), or the eye opened by a gesture (`eyeOpened`): PolkaPieceTools takes all.
     var paperTapped: (@MainActor (PageEvent) -> Void)?
 
     /// A version's notes to hear over a span, once (a marker's «Как в версии»): the screen's player plays them on their own.
@@ -366,7 +366,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, FingerScore, 
             drawnPlaces.took(event)
         case .drag(let gesture):
             playheadGestured?(gesture)
-        case .blank, .wayBack:
+        case .blank, .wayBack, .eyeOpened:
             paperTapped?(event)
         case .leave:
             focusModel.leave()

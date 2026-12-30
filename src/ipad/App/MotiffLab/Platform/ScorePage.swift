@@ -13,7 +13,7 @@ enum PageCommand: String, CaseIterable {
     case show, layout, anchor, rub, rubEnd, input, draw, frames, inView, select, menuSize, menuMoved
     case menuClosed, pen, beats, focus, card, inset, highlight, bookmarks, clearLeft, outline, excerptPicture, showPage, showTick
     case firstTickOn, placeAt, lineAt, standAt, reveal, showStep, notes, checks, performance, phraseMarks, phraseSplit, labelMarks, layers, playing, returnToPlayhead
-    case mode, playheads, writing, pressSign, freeSpot, markForgotten, pageView, turn, concert, guitar, fingering, inkHidden, closed, count, differs
+    case mode, playheads, writing, pressSign, freeSpot, markForgotten, pageView, turn, concert, notesOnly, guitar, fingering, inkHidden, closed, count, differs
     case anchors, signFrame, placeOffer, wayBack, showStretch, byHand, wholeLine, onlyWholeLines
     case chords, trace, wholePicture, strokeShown, touched
 }
@@ -95,7 +95,7 @@ enum PageEvent {
         case pages, laid, sheet, menu, chosen, cleared, picked, zoomSelection, bar
         case noteMarker, handles, playheadAway, checkFlag, unreadPage, differBar, performanceBar, phraseMark, partMark, labelMark, labelSpots
         case phraseBoundary, phraseMoved
-        case place, heads, drag, blank, wayBack
+        case place, heads, drag, blank, wayBack, eyeOpened
         case leave, cardLayout, coloured, tabNote, chordName, finger, markMoved, markAway, ahead
     }
 
@@ -148,6 +148,8 @@ enum PageEvent {
     case blank
     /// A corner of the place left touched, on the paper while the panels are away (page-way-back.ts).
     case wayBack
+    /// A gesture that chooses a place opened the eye of the top bar (page-notes-only.ts).
+    case eyeOpened
     case leave
     case cardLayout([String: Any])
     /// A passage the pen's colour bars coloured (finding 31), as Select would have selected it; the selection stays.
@@ -200,6 +202,7 @@ enum PageEvent {
         case .laid: .laid
         case .blank: .blank
         case .wayBack: .wayBack
+        case .eyeOpened: .eyeOpened
         case .leave: .leave
         case .markAway: .markAway
         default: nil

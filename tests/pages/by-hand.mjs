@@ -15,7 +15,12 @@ const VIEWS = [
 async function ledFaults(page, turning) {
     return page.evaluate(async (turning) => {
         const { motiff } = window;
-        const settled = () => new Promise((done) => setTimeout(done, 120));
+        const frame = () => new Promise((done) => requestAnimationFrame(done));
+        // The sheet is told in the frame after its scroll, which a busy machine draws later than any time to wait.
+        const settled = async () => {
+            await new Promise((done) => setTimeout(done, 120));
+            for (let drawn = 0; drawn < 3; drawn++) await frame();
+        };
         const sheet = () => window.told.filter((each) => each.sheet).at(-1)?.sheet;
         const faults = [];
         await settled();
