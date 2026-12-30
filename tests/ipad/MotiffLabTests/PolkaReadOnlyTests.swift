@@ -86,7 +86,8 @@ final class PolkaReadOnlyTests: XCTestCase {
         let text = UIText.of("ru")
         var piece = OpenPiece(id: 9_200_001, title: "Elise", pages: [], timemap: "")
         func size(_ width: CGFloat, inPencilPlace: Bool) -> CGSize {
-            OfferedSize.of(PolkaReadOnlySign(piece: piece, text: text, inPencilPlace: inPencilPlace).environment(\.polkaTopBarWidth, width), width: nil)
+            // In a stack, as in the bar: where the sign is nothing there is no view of its own to measure.
+            OfferedSize.of(HStack { PolkaReadOnlySign(piece: piece, text: text, inPencilPlace: inPencilPlace) }.environment(\.polkaTopBarWidth, width), width: nil)
         }
         XCTAssertEqual(size(1_194, inPencilPlace: false).width, 0, "no sign on a piece of this build")
         piece.own = PieceSummary(answer: #"{"project": {"id": "p-1"}}"#)
