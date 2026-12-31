@@ -352,10 +352,13 @@ final class PencilTests: XCTestCase {
             "highlights": [["id": "h1", "start": onset, "end": end, "ink": "forest"]],
         ]) as? NSNumber
         XCTAssertGreaterThanOrEqual(drawn?.intValue ?? 0, 3)
-        let markers = try await view.evaluateJavaScript("[...document.querySelectorAll('body > .marker')].map(m => m.textContent + '@' + Math.round(parseFloat(m.style.left)))") as? [String]
+        let markers = try await view.evaluateJavaScript("[...document.querySelectorAll('body > .marker')].map(m => m.textContent + '@' + Math.round(parseFloat(m.style.left)) + '@' + Math.round(parseFloat(m.style.top)))") as? [String]
         XCTAssertEqual(markers?.count, 2)
         XCTAssertEqual(markers?.map { String($0.prefix(1)) }, ["1", "2"])
-        XCTAssertNotEqual(markers?.first?.split(separator: "@").last, markers?.last?.split(separator: "@").last, "two notes on one bar sit side by side")
+        let placed = markers?.map { $0.split(separator: "@").compactMap { Double($0) } } ?? []
+        XCTAssertEqual(placed.map(\.count), [3, 3])
+        XCTAssertEqual(placed.first?[1], placed.last?[1], "the notes of one system stand at its left, one under another (behavior.md 4.11.5)")
+        XCTAssertGreaterThanOrEqual((placed.last?[2] ?? 0) - (placed.first?[2] ?? 0), 44, "each with room for a finger")
         let band = try await view.evaluateJavaScript("document.querySelector('body > .hl.ink-forest') !== null") as? Bool
         XCTAssertEqual(band, true)
 
