@@ -47,6 +47,7 @@ public sealed partial class MusicCoreFacade
         new("drafts.lanes", static (call, fields) => DraftTryRequest.Lanes(call.Owner, fields)),
         new("drafts.notation", static (call, fields) => DraftNotationRequest.Rows(call.Owner, fields)),
         new("drafts.try", static (call, fields) => DraftTryRequest.Change(call.Owner, fields)),
+        new("drafts.tryOffers", static (call, fields) => DraftTryOffersRequest.Offers(call.Owner, fields)),
         new("drafts.removeTry", static (call, fields) => DraftTryRequest.Remove(call.Owner, fields)),
         new("drafts.techniques", static (call, fields) => DraftTakeRequest.Techniques(call.Owner, fields, call.Facade.Working)),
         new("drafts.take", static (call, fields) => DraftTakeRequest.Take(call.Owner, fields)),

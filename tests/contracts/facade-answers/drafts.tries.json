@@ -959,6 +959,160 @@
    }
   },
   {
+   "call": "drafts.tryOffers",
+   "request": {
+    "draft": "d_0001",
+    "place": "pl_0001",
+    "variant": "v_0002"
+   },
+   "answer": {
+    "draft": "d_0001",
+    "place": "pl_0001",
+    "variant": "v_0002",
+    "reason": null,
+    "patterns": [
+     {
+      "change": "asWritten",
+      "chosen": false,
+      "reason": null,
+      "bars": null
+     },
+     {
+      "change": "simpler",
+      "chosen": false,
+      "reason": null,
+      "bars": null
+     },
+     {
+      "change": "leftChords",
+      "chosen": true,
+      "reason": null,
+      "bars": null
+     },
+     {
+      "change": "bassOctaves",
+      "chosen": false,
+      "reason": null,
+      "bars": null
+     },
+     {
+      "change": "bassSingle",
+      "chosen": false,
+      "reason": "the bass is one note at a time here already",
+      "bars": null
+     }
+    ],
+    "rhythms": [
+     {
+      "change": "asWritten",
+      "chosen": true,
+      "reason": null,
+      "bars": null
+     },
+     {
+      "change": "earlier",
+      "chosen": false,
+      "reason": null,
+      "bars": null
+     },
+     {
+      "change": "later",
+      "chosen": false,
+      "reason": null,
+      "bars": null
+     },
+     {
+      "change": "dotted",
+      "chosen": false,
+      "reason": null,
+      "bars": null
+     },
+     {
+      "change": "swing",
+      "chosen": false,
+      "reason": null,
+      "bars": null
+     },
+     {
+      "change": "straight",
+      "chosen": false,
+      "reason": "the rhythm is even already",
+      "bars": null
+     },
+     {
+      "change": "longer",
+      "chosen": false,
+      "reason": null,
+      "bars": [
+       1,
+       8
+      ]
+     },
+     {
+      "change": "shorter",
+      "chosen": false,
+      "reason": null,
+      "bars": [
+       1,
+       2
+      ]
+     },
+     {
+      "change": "otherMeter",
+      "chosen": false,
+      "reason": null,
+      "bars": null
+     }
+    ],
+    "explanation": null,
+    "meters": [
+     [
+      6,
+      8
+     ],
+     [
+      9,
+      8
+     ],
+     [
+      12,
+      8
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      3,
+      4
+     ],
+     [
+      4,
+      4
+     ]
+    ],
+    "rhythmOnly": {
+     "on": false,
+     "reason": null
+    },
+    "ornaments": {
+     "on": true,
+     "reason": "no grace notes or trills sound here"
+    },
+    "octave": {
+     "by": 1,
+     "down": true,
+     "up": true
+    },
+    "semitones": {
+     "by": 0,
+     "down": true,
+     "up": true,
+     "key": "A minor"
+    }
+   }
+  },
+  {
    "call": "drafts.removeTry",
    "request": {
     "device": "ipad",

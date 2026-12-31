@@ -64,7 +64,7 @@ internal sealed record TryLane(LaneTime Time, IReadOnlyList<LaneBar> Bars, IRead
     })];
 
     /// <summary>The runs of the row's bars where a hand's notes differ in pitch, onset or length, each hand's in order; a note held over a bar line counts in each bar by what sounds of it there.</summary>
-    private static LaneDifference[] Differing(SourceMusic written, SourceMusic music)
+    internal static LaneDifference[] Differing(SourceMusic written, SourceMusic music)
     {
         HashSet<Part> bars = InBars(written, music, music.Bars);
         bars.SymmetricExceptWith(InBars(music, written, music.Bars));

@@ -18,9 +18,19 @@ internal static class TryLabels
             changes.Add(Pattern(recipe.Pattern, words));
         }
 
+        if (!recipe.Ornaments)
+        {
+            changes.Add(WithoutOrnaments(words));
+        }
+
         if (recipe.Rhythm != TryRhythm.AsWritten)
         {
             changes.Add(Rhythm(recipe.Rhythm, words));
+        }
+
+        if (recipe.RhythmOnly)
+        {
+            changes.Add(RhythmOnly(words));
         }
 
         // Twelve semitones are an octave, not another key.
@@ -40,15 +50,25 @@ internal static class TryLabels
         return string.Join(", ", changes);
     }
 
+    public static string WithoutOrnaments(Words words) => words.T("without ornaments", "без украшений");
+
+    public static string RhythmOnly(Words words) => words.T("only the rhythm", "только ритм");
+
     public static string Pattern(TryPattern pattern, Words words) => pattern switch
     {
         TryPattern.Simpler => words.T("simpler", "проще"),
         TryPattern.LeftChords => words.T("left hand in chords", "левая рука аккордами"),
+        TryPattern.BassOctaves => words.T("bass in octaves", "бас октавами"),
+        TryPattern.BassSingle => words.T("bass in single notes", "бас одной нотой"),
         _ => words.T("as written", "как написано"),
     };
 
     public static string Rhythm(TryRhythm rhythm, Words words) => rhythm switch
     {
+        TryRhythm.Earlier => words.T("an eighth earlier", "на восьмую раньше"),
+        TryRhythm.Later => words.T("an eighth later", "на восьмую позже"),
+        TryRhythm.Swing => words.T("swing", "свинг"),
+        TryRhythm.Straight => words.T("even", "ровно"),
         TryRhythm.Dotted => words.T("dotted", "пунктир"),
         TryRhythm.Longer => words.T("twice as long", "вдвое длиннее"),
         TryRhythm.Shorter => words.T("twice as short", "вдвое короче"),

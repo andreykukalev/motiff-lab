@@ -34,11 +34,11 @@ public class DraftTriesTests
     [Fact]
     public void A_try_of_a_later_build_is_shown_and_neither_changed_nor_lost()
     {
-        var later = new DraftVariant("v_2", At, new DraftSource("n_1", Bars(1, 4)), new NotesProvenance(NotesProvenance.Variation) { ParamsJson = """{"try": {"from": "v_1", "rhythm": "swing"}}""" }, Score(4));
+        var later = new DraftVariant("v_2", At, new DraftSource("n_1", Bars(1, 4)), new NotesProvenance(NotesProvenance.Variation) { ParamsJson = """{"try": {"from": "v_1", "rhythm": "backwards"}}""" }, Score(4));
         Draft draft = Written().With(later, DraftDrop.Variant, "pl_1");
 
         Assert.Null(DraftTries.Rows(draft, draft.Places[0]).Single().Recipe);
-        Assert.Throws<InvalidOperationException>(() => Tried(draft, "v_2", static recipe => recipe with { Octave = 1 }));
+        Assert.ThrowsAny<InvalidOperationException>(() => Tried(draft, "v_2", static recipe => recipe with { Octave = 1 }));
         Assert.Equal(later, DraftTries.Rebuilt(draft, "pl_1", draft).Places[0].Variants[1]);
     }
 
@@ -56,7 +56,7 @@ public class DraftTriesTests
 
         Assert.Same(made, named.Places[0].Find(id)!.Music);
         Assert.Same(made, copied.Places[0].Find(copy)!.Music);
-        Assert.Throws<InvalidOperationException>(() => Tried(without, id, static recipe => recipe with { Octave = 1 }));
+        Assert.ThrowsAny<InvalidOperationException>(() => Tried(without, id, static recipe => recipe with { Octave = 1 }));
         Assert.Same(made, DraftTries.Rebuilt(without, "pl_1", without).Places[0].Find(id)!.Music);
     }
 
@@ -78,7 +78,7 @@ public class DraftTriesTests
         Draft draft = Written(high).With(up, DraftDrop.Variant, "pl_1");
 
         Assert.Same(up.Music, Tried(draft, "v_2", static recipe => recipe with { Name = "mine" }).Places[0].Find("v_2")!.Music);
-        Assert.Throws<InvalidOperationException>(() => Tried(draft, "v_2", static recipe => recipe with { Semitones = 1 }));
+        Assert.ThrowsAny<InvalidOperationException>(() => Tried(draft, "v_2", static recipe => recipe with { Semitones = 1 }));
     }
 
     [Fact]
@@ -87,8 +87,8 @@ public class DraftTriesTests
         Draft slower = DraftSeams.Tempo(Written(), "pl_1", 60, At);
 
         Assert.Equal([TryRecipe.Result], DraftTries.Rows(slower, slower.Places[0]).Select(static row => row.Id));
-        Assert.Throws<InvalidOperationException>(() => DraftTries.Without(slower, "pl_1", TryRecipe.Result, Words.English));
-        Assert.Throws<InvalidOperationException>(() => DraftTries.Without(slower, "pl_1", "v_1", Words.English));
+        Assert.ThrowsAny<InvalidOperationException>(() => DraftTries.Without(slower, "pl_1", TryRecipe.Result, Words.English));
+        Assert.ThrowsAny<InvalidOperationException>(() => DraftTries.Without(slower, "pl_1", "v_1", Words.English));
     }
 
     [Fact]

@@ -16,6 +16,12 @@ public enum TryPattern
 
     /// <summary>«Левая рука аккордами».</summary>
     LeftChords,
+
+    /// <summary>«Бас октавами».</summary>
+    BassOctaves,
+
+    /// <summary>«Бас одной нотой».</summary>
+    BassSingle,
 }
 
 /// <summary>«Ритм» of a try, one at a time (canvas B-46).</summary>
@@ -23,8 +29,20 @@ public enum TryRhythm
 {
     AsWritten,
 
+    /// <summary>«Вступить раньше», an eighth.</summary>
+    Earlier,
+
+    /// <summary>«Вступить позже», an eighth.</summary>
+    Later,
+
     /// <summary>«Пунктир».</summary>
     Dotted,
+
+    /// <summary>«Свинг».</summary>
+    Swing,
+
+    /// <summary>«Ровно»: dotted and swung pairs even again.</summary>
+    Straight,
 
     /// <summary>«Вдвое длиннее».</summary>
     Longer,
@@ -64,6 +82,12 @@ public sealed record TryRecipe(string From)
 
     /// <summary>The time signature of <see cref="TryRhythm.OtherMeter"/>; null with any other rhythm.</summary>
     public TimeSignature? Meter { get; init; }
+
+    /// <summary>«Только ритм»: each hand on one pitch, whatever the rhythm.</summary>
+    public bool RhythmOnly { get; init; }
+
+    /// <summary>«Украшения»: false leaves the grace notes and trills out.</summary>
+    public bool Ornaments { get; init; } = true;
 
     public int Octave { get; init => field = value is >= -MaxOctaves and <= MaxOctaves ? value : throw new ArgumentOutOfRangeException(nameof(Octave), value, $"A try moves by {MaxOctaves} octaves at most."); }
 
@@ -125,6 +149,16 @@ public sealed record TryRecipe(string From)
             JsonWrite.Numbers(json, "meter", [meter.Numerator, meter.Denominator]);
         }
 
+        if (RhythmOnly)
+        {
+            json.WriteBoolean("rhythmOnly", true);
+        }
+
+        if (!Ornaments)
+        {
+            json.WriteBoolean("ornaments", false);
+        }
+
         if (Octave != 0)
         {
             json.WriteNumber("octave", Octave);
@@ -150,6 +184,8 @@ public sealed record TryRecipe(string From)
                     "pattern" => Named<TryPattern>(field.Value) is { } pattern ? recipe with { Pattern = pattern } : null,
                     "rhythm" => Named<TryRhythm>(field.Value) is { } rhythm ? recipe with { Rhythm = rhythm } : null,
                     "meter" => recipe with { Meter = new TimeSignature(field.Value[0].GetInt32(), field.Value[1].GetInt32()) },
+                    "rhythmOnly" => recipe with { RhythmOnly = field.Value.GetBoolean() },
+                    "ornaments" => recipe with { Ornaments = field.Value.GetBoolean() },
                     "octave" => recipe with { Octave = field.Value.GetInt32() },
                     "semitones" => recipe with { Semitones = field.Value.GetInt32() },
                     _ => null,

@@ -107,6 +107,7 @@ public partial class FacadeAnswersContractTests
             ("drafts.try", """{"device":"ipad","here":[],"draft":"d_0001","place":"pl_0001","copy":true,"rhythm":"longer","name":"Slow","now":"2026-11-20T10:10:00Z"}"""),
             ("drafts.lanes", """{"draft":"d_0001","place":"pl_0001"}"""),
             ("drafts.notation", """{"draft":"d_0001","place":"pl_0001"}"""),
+            ("drafts.tryOffers", """{"draft":"d_0001","place":"pl_0001","variant":"v_0002"}"""),
             ("drafts.removeTry", """{"device":"ipad","here":[],"draft":"d_0001","place":"pl_0001","variant":"v_0002","now":"2026-11-20T10:15:00Z"}"""),
         ],
         // A приём carried into another place (version 1.4, c-3b): bars 5–8 as a variant of the place of bars 1–4, whose

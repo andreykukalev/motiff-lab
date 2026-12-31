@@ -9,22 +9,19 @@ namespace MotiffLab.MusicCore.Projects.Drafts;
 
 /// <summary>
 /// The music of a try (<see cref="TryRecipe"/>): the row it starts from with every change laid over it, always in one order,
-/// so the same changes give the same notes in whatever order they were chosen: the pattern, read against the harmony as
-/// written, then the rhythm, then the octave and the key. Pure; what cannot be done there is refused in the musician's words.
+/// so the same changes give the same notes in whatever order they were chosen: the ornaments left out, the pattern, read
+/// against the harmony as written, then the rhythm, each hand on one pitch, then the octave and the key. Pure; what cannot be done there is refused in the musician's words.
 /// </summary>
 internal static class TryMusic
 {
-    /// <summary>The fewest even notes in a row that take a dotted rhythm: two pairs.</summary>
-    private const int EvenNotes = 4;
-
-    private const long Quarter = CanonicalTime.TicksPerQuarter;
-
     /// <exception cref="InvalidOperationException">A change these notes cannot take, its message the musician's.</exception>
     public static SourceMusic Of(SourceMusic start, TryRecipe recipe, Words words)
     {
         ArgumentNullException.ThrowIfNull(start);
         ArgumentNullException.ThrowIfNull(recipe);
-        SourceMusic music = InRhythm(start with { Notes = Patterned(start, recipe.Pattern, words) }, recipe, words);
+        SourceMusic music = recipe.Ornaments ? start : start with { Notes = TryOrnaments.Without(start, words) };
+        music = InRhythm(music with { Notes = Patterned(music, recipe.Pattern, words) }, recipe, words);
+        music = recipe.RhythmOnly ? music with { Notes = TryRhythmOnly.Of(music.Notes, words) } : music;
         music = Moved(music, recipe, words);
         return music with { Notes = [.. music.Notes.OrderBy(static note => note.Span.Onset).ThenBy(static note => note.Pitch.MidiNumber).ThenBy(static note => note.Id, StringComparer.Ordinal)] };
     }
@@ -48,8 +45,15 @@ internal static class TryMusic
             throw Refused(TryLabels.Pattern(pattern, words), words.T("the left hand plays nothing here", "левая рука здесь не играет"), words);
         }
 
-        IReadOnlyList<Note> changed = LeftChords(start.Notes, left, context);
-        return TryLane.SameNotes(start.Notes, changed) ? throw Refused(TryLabels.Pattern(pattern, words), words.T("it is written so already", "здесь уже так написано"), words)
+        IReadOnlyList<Note> changed = pattern switch
+        {
+            TryPattern.LeftChords => LeftChords(start.Notes, left, context),
+            TryPattern.BassOctaves => TryBass.Octaves(start),
+            _ => TryBass.Single(start),
+        };
+        return TryLane.SameNotes(start.Notes, changed) ? throw Refused(TryLabels.Pattern(pattern, words), pattern == TryPattern.BassSingle
+                ? words.T("the bass is one note at a time here already", "бас здесь и так одной нотой")
+                : words.T("it is written so already", "здесь уже так написано"), words)
             : OperationRules.Check(start.Notes, changed, words).Violation is { } violation ? throw Refused(TryLabels.Pattern(pattern, words), words.T($"it {violation}", violation), words)
             : changed;
     }
@@ -89,7 +93,8 @@ internal static class TryMusic
 
     private static SourceMusic InRhythm(SourceMusic music, TryRecipe recipe, Words words) => recipe.Rhythm switch
     {
-        TryRhythm.Dotted => music with { Notes = Dotted(music, words) },
+        TryRhythm.Dotted or TryRhythm.Swing or TryRhythm.Straight => music with { Notes = TryPairs.Of(music, recipe.Rhythm, words) },
+        TryRhythm.Earlier or TryRhythm.Later => music with { Notes = TryShift.Of(music, recipe.Rhythm == TryRhythm.Earlier) },
         TryRhythm.Longer => Scaled(music, RhythmReshapeKind.HalfTime, TryBars.Longer(music.Bars), static at => new Tick(at.Value * 2), words),
         TryRhythm.Shorter => music.Bars.Any(static bar => bar.Span.Duration % 2 != 0)
             ? throw Refused(TryLabels.Rhythm(TryRhythm.Shorter, words), words.T("a bar here cannot be halved", "такт здесь не делится пополам"), words)
@@ -98,53 +103,6 @@ internal static class TryMusic
         TryRhythm.OtherMeter => throw new ArgumentException("Another meter names its time signature.", nameof(recipe)),
         _ => music,
     };
-
-    /// <summary>
-    /// The even notes of one hand in pairs, long and short (V1's dotted), the right hand's, or the left's where the right has
-    /// none: only a run of at least two pairs in one bar, so a bar where the hands share one figure stays as written (B-46: in
-    /// Für Elise bars 1 and 5 change, the others do not).
-    /// </summary>
-    private static Note[] Dotted(SourceMusic music, Words words)
-    {
-        Dictionary<string, Hand> hands = StaffHands.Of(music.Notes);
-        VariationContext context = Context(music, words);
-        Note[] even = Even(music.Notes.Where(note => hands[note.Id] == Hand.Right), context.Beats);
-        even = even.Length > 0 ? even : Even(music.Notes.Where(note => hands[note.Id] == Hand.Left), context.Beats);
-        return even.Length == 0
-            ? throw Refused(TryLabels.Rhythm(TryRhythm.Dotted, words), words.T("no hand has four even notes in a row", "ни у одной руки нет четырёх ровных нот подряд"), words)
-            : [.. music.Notes.Except(even), .. RhythmReshape.Instance.Apply(even, context, new RhythmReshapeParameters(RhythmReshapeKind.Dotted)).Notes];
-    }
-
-    /// <summary>The notes of a hand in its runs of even quarters, eighths or 16ths, each run in one bar, from a pair's place in it, of whole pairs.</summary>
-    private static Note[] Even(IEnumerable<Note> hand, MeterMap meter)
-    {
-        Note[][] struck = [.. hand.GroupBy(static note => note.Span.Onset).OrderBy(static group => group.Key).Select(static group => group.ToArray())];
-        List<Note> even = [];
-        for (int from = 0; from + 1 < struck.Length;)
-        {
-            Tick onset = struck[from][0].Span.Onset;
-            long step = struck[from + 1][0].Span.Onset.Value - onset.Value;
-            MetricPosition at = meter.ToPosition(onset);
-            bool starts = step is Quarter or Quarter / 2 or Quarter / 4 && (((at.Beat - 1L) * meter.SignatureAt(onset).BeatTicks) + at.BeatOffset) % (2 * step) == 0;
-            Tick barEnd = meter.BarAt(onset).Span.End;
-            int count = starts ? 1 + struck.Skip(from + 1).TakeWhile((notes, index) => notes[0].Span.Onset < barEnd && notes[0].Span.Onset.Value == onset.Value + ((index + 1) * step)).Count() : 0;
-            if (count > 0 && from + count < struck.Length && struck[from + count][0].Span.Onset.Value - struck[from + count - 1][0].Span.Onset.Value < step)
-            {
-                // The hand goes on sooner: the last note has no room to come later.
-                count--;
-            }
-
-            count = struck.Skip(from).Take(count).TakeWhile(notes => notes.All(note => note.Span.Duration <= step)).Count() / 2 * 2;
-            if (count >= EvenNotes)
-            {
-                even.AddRange(struck.Skip(from).Take(count).SelectMany(static notes => notes));
-            }
-
-            from += count >= EvenNotes ? count : 1;
-        }
-
-        return [.. even];
-    }
 
     private static SourceMusic Scaled(SourceMusic music, RhythmReshapeKind kind, IReadOnlyList<AssemblyBar> bars, Func<Tick, Tick> at, Words words)
     {
@@ -179,6 +137,12 @@ internal static class TryMusic
     internal static MusicalKey? KeyOf(SourceMusic music) =>
         KeySignature.InForce(music.Keys, Tick.Zero) is { } key ? DraftBridges.KeyOf(key) : MusicalKey.OfHeard(music.Notes);
 
-    private static InvalidOperationException Refused(string change, string why, Words words) =>
-        new(words.T($"“{change}” does not suit this place: {why}.", $"Для этого места «{change}» не подходит: {why}."));
+    internal static TryRefusedException Refused(string change, string why, Words words) =>
+        new(words.T($"“{change}” does not suit this place: {why}.", $"Для этого места «{change}» не подходит: {why}."), why);
+}
+
+/// <summary>A change these notes cannot take: the whole sentence, and <see cref="Why"/> alone for the row that names the change itself.</summary>
+internal sealed class TryRefusedException(string message, string why) : InvalidOperationException(message)
+{
+    public string Why { get; } = why;
 }

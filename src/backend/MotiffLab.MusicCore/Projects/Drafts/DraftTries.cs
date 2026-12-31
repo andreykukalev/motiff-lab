@@ -196,23 +196,36 @@ internal static class DraftTries
     private static DraftVariant Made(Draft draft, DraftPlace place, TryRecipe recipe, string id, DateTimeOffset at, Words words, DraftVariant? before = null)
     {
         DraftSource written = place.BaseVariant.From;
-        return new DraftVariant(id, at, new DraftSource(written.Notes, written.Span) { Project = written.Project, Part = written.Part }, recipe.Provenance(at), Music());
+        SourceMusic music = before is not null && TryRecipe.Of(before) is { } was && was with { Name = recipe.Name } == recipe
+            ? before.Music
+            : TryMusic.Of(Start(draft, place, recipe, before, words), recipe, words);
+        return new DraftVariant(id, at, new DraftSource(written.Notes, written.Span) { Project = written.Project, Part = written.Part }, recipe.Provenance(at), music);
+    }
 
-        SourceMusic Music()
-        {
-            if (before is not null && TryRecipe.Of(before) is { } was && was with { Name = recipe.Name } == recipe)
-            {
-                return before.Music;
-            }
+    /// <summary>
+    /// What a change of the row <paramref name="row"/> would be laid over: its own changes, or none for a row a change makes
+    /// a new try from, and the music they start from.
+    /// </summary>
+    /// <exception cref="KeyNotFoundException">No such place or row.</exception>
+    /// <exception cref="InvalidOperationException">A try no change can be made of any more, its message the musician's.</exception>
+    public static (TryRecipe Recipe, SourceMusic Start) Changing(Draft draft, string placeId, string row, Words words)
+    {
+        DraftPlace place = PlaceOf(draft, placeId);
+        DraftVariant? made = place.Find(row) is { } variant && TryRecipe.IsTry(variant) ? variant : null;
+        TryRecipe recipe = made is null ? new TryRecipe(RowOf(draft, place, row)) : TryRecipe.Of(made) ?? throw Later(words);
+        return (recipe, Start(draft, place, recipe, made, words));
+    }
 
-            SourceMusic start = StartOf(draft, place, recipe.From)
-                ?? throw new InvalidOperationException(words.T("What this try was made from is no longer in the draft.", "В черновике больше нет того, из чего сделана эта проба."));
-            return recipe.From != TryRecipe.Result || before is null || Stands(draft, place, before)
-                ? TryMusic.Of(start, recipe, words)
-                : throw new InvalidOperationException(words.T(
-                    "What this try was made from has changed since. It can be played, named and copied as it is; to change more, start a new try.",
-                    "То, из чего сделана эта проба, с тех пор изменилось. Её можно играть, назвать и скопировать как есть, а для новых изменений начните новую пробу."));
-        }
+    /// <summary>The music the changes of <paramref name="recipe"/> are laid over, for the try <paramref name="before"/> they were made for so far, if any.</summary>
+    private static SourceMusic Start(Draft draft, DraftPlace place, TryRecipe recipe, DraftVariant? before, Words words)
+    {
+        SourceMusic start = StartOf(draft, place, recipe.From)
+            ?? throw new InvalidOperationException(words.T("What this try was made from is no longer in the draft.", "В черновике больше нет того, из чего сделана эта проба."));
+        return recipe.From != TryRecipe.Result || before is null || Stands(draft, place, before)
+            ? start
+            : throw new InvalidOperationException(words.T(
+                "What this try was made from has changed since. It can be played, named and copied as it is; to change more, start a new try.",
+                "То, из чего сделана эта проба, с тех пор изменилось. Её можно играть, назвать и скопировать как есть, а для новых изменений начните новую пробу."));
     }
 
     /// <summary>

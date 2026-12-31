@@ -60,6 +60,7 @@ public class DraftTriesFacadeTests
 
     [Theory]
     [InlineData("leftChords", "левая рука аккордами", "left 2–4, left 6–8")]
+    [InlineData("bassOctaves", "бас октавами", "left 2–4, left 6–8")]
     [InlineData("simpler", "проще", "left 2–4, left 6–8")]
     public void A_pattern_changes_the_left_hand_where_it_plays_and_the_try_still_fits(string pattern, string changes, string frames)
     {
@@ -93,6 +94,76 @@ public class DraftTriesFacadeTests
 
         Assert.Equal(["right 1–1", "right 5–5"], Frames(Tries(facade)[0]));
     }
+
+    [Fact]
+    public void The_bass_in_octaves_adds_only_the_octave_below_the_note_each_figure_starts_from()
+    {
+        MusicCoreFacade facade = Elise();
+
+        string octaves = Try(facade, """ "pattern": "bassOctaves" """);
+
+        // Bar 2, A minor: A2 with A1 below it, E3 and A3 as written.
+        Assert.Equal([33, 45, 52, 57], Variant(facade, octaves).Music.Notes.Where(static note => note.Span.Onset.Value is >= 720 and < 1440 && note.Pitch.MidiNumber < 60).Select(static note => note.Pitch.MidiNumber));
+        Assert.Contains("бас здесь и так одной нотой", Call(facade, "drafts.tryOffers", """{"draft": "d_0001"}""").GetProperty("patterns").EnumerateArray().Single(static each => Text(each, "change") == "bassSingle").GetProperty("reason").GetString(), StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("dotted", "пунктир", "В тактах 1 и 5 ровные ноты правой руки стали парами: долгая и короткая. Ноты те же, ритм остальных тактов прежний.")]
+    [InlineData("swing", "свинг", "В тактах 1 и 5 ровные ноты правой руки стали парами мягче пунктира: первая чуть дольше, вторая чуть короче. Ноты те же, ритм остальных тактов прежний.")]
+    [InlineData("earlier", "на восьмую раньше", "Правая рука звучит на восьмую раньше. Место той же длины: что вышло за его начало, звучит в конце.")]
+    [InlineData("later", "на восьмую позже", "Правая рука звучит на восьмую позже. Место той же длины: что вышло за его конец, звучит в начале.")]
+    [InlineData("longer", "вдвое длиннее", "Каждая нота вдвое длиннее: 16 тактов вместо 8.")]
+    [InlineData("shorter", "вдвое короче", "Каждая нота вдвое короче: 4 такта вместо 8.")]
+    [InlineData("otherMeter", "другой размер", "Ноты те же и в то же время, черты тактов стоят по 6/8.")]
+    public void The_panel_says_what_the_chosen_rhythm_did_and_the_row_names_it(string rhythm, string named, string explained)
+    {
+        MusicCoreFacade facade = Elise();
+
+        string id = Try(facade, rhythm == "otherMeter" ? """ "meter": [6, 8] """ : $$""" "rhythm": "{{rhythm}}" """);
+
+        JsonElement offers = Offers(facade, id);
+        Assert.Equal((named, explained), (Text(Tries(facade)[0], "changes"), Text(offers, "explanation")));
+        Assert.Equal(rhythm, Text(Assert.Single(offers.GetProperty("rhythms").EnumerateArray(), static each => each.GetProperty("chosen").GetBoolean()), "change"));
+    }
+
+    [Fact]
+    public void The_panel_offers_every_change_with_what_it_gives_or_why_not_and_changes_nothing()
+    {
+        MusicCoreFacade facade = Elise();
+        string before = SavedFile(facade).ToString()!;
+
+        JsonElement offers = Offers(facade, "v_0001");
+
+        Assert.Equal(["asWritten", "simpler", "leftChords", "bassOctaves", "bassSingle"], offers.GetProperty("patterns").EnumerateArray().Select(static each => Text(each, "change")));
+        Assert.Equal(["earlier null", "later null", "dotted null", "swing null", "straight null", "longer [1,16]", "shorter [1,4]", "otherMeter null"], offers.GetProperty("rhythms").EnumerateArray().Skip(1).Select(static each => $"{Text(each, "change")} {(each.GetProperty("bars").ValueKind == JsonValueKind.Null ? "null" : each.GetProperty("bars").GetRawText())}"));
+        Assert.Equal(["bassSingle"], Refused("patterns"));
+        Assert.Equal(["straight"], Refused("rhythms"));
+        Assert.Equal("[6,8]", offers.GetProperty("meters")[0].GetRawText());
+        Assert.False(offers.GetProperty("rhythmOnly").GetProperty("on").GetBoolean());
+        Assert.True(offers.GetProperty("ornaments").GetProperty("on").GetBoolean());
+        Assert.Contains("не звучат ни форшлаги, ни трели", Text(offers.GetProperty("ornaments"), "reason"), StringComparison.Ordinal);
+        Assert.Equal("ля минор", Text(offers.GetProperty("semitones"), "key"));
+        Assert.Equal(before, SavedFile(facade).ToString());
+
+        string[] Refused(string list) => [.. offers.GetProperty(list).EnumerateArray().Where(static each => each.GetProperty("reason").ValueKind == JsonValueKind.String).Select(static each => Text(each, "change"))];
+    }
+
+    [Fact]
+    public void The_acceptance_of_the_panel_bass_in_octaves_dotted_and_another_key_are_one_try()
+    {
+        MusicCoreFacade facade = Elise();
+        string id = Try(facade, """ "pattern": "bassOctaves" """);
+        Try(facade, $$""" "variant": "{{id}}", "rhythm": "dotted" """);
+        Try(facade, $$""" "variant": "{{id}}", "semitones": 3 """);
+
+        Assert.Equal("бас октавами, пунктир, в до миноре", Text(Assert.Single(Tries(facade)), "changes"));
+        // Bar 1 dotted a minor third up; bar 2 starts from C1 and C2.
+        Assert.Equal([(79, 180L), (78, 60L)], Variant(facade, id).Music.Notes.Take(2).Select(static note => (note.Pitch.MidiNumber, note.Span.Duration)));
+        Assert.Equal([36, 48], Variant(facade, id).Music.Notes.Where(static note => note.Span.Onset.Value == 720 && note.Pitch.MidiNumber < 60).Select(static note => note.Pitch.MidiNumber));
+        Assert.Equal("до минор", Text(Offers(facade, id).GetProperty("semitones"), "key"));
+    }
+
+    private static JsonElement Offers(MusicCoreFacade facade, string variant) => Call(facade, "drafts.tryOffers", $$"""{"draft": "d_0001", "variant": "{{variant}}"}""");
 
     [Fact]
     public void Changes_add_to_one_another_in_whatever_order_they_are_chosen_and_each_is_taken_back_alone()
