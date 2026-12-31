@@ -2,9 +2,8 @@ import SwiftUI
 
 /// The piece screen of the kit «Полка» for a piece's notes (version 2.0, stage 1; canvas B-01, B-62, B-63, B-65, P-01,
 /// P-02), laid out by the piece screen's one frame (PolkaPieceFrame), which a recording's screen shares: the top bar, the
-/// notes at the width the panel leaves, the piece's map and the shelf. The notes' web view stays the same view
-/// through a turn of the iPad: the place in the notes (the page keeps its view on a resize,
-/// page-layout.ts `keepView`), the place chosen and the open panel all stay, and the page is told the view for the new
+/// notes at the width the panel leaves, the piece's map and the shelf. The notes' web view stays the same view through a turn of the iPad:
+/// the place in the notes (page-layout.ts `keepView`), the place chosen and the open panel all stay, and the page is told the view for the new
 /// shape («Вид страницы»). Over the notes stands what PolkaPieceOverNotes draws; the light notices stand on the
 /// map's line (PolkaPieceFoot, PolkaPieceLine); in sight-reading (B-27) only the notes show, under their cover. «Что делает касание» (B-70) is its dialog. A
 /// recording of the piece chosen among its materials (PolkaPieceMaterials, B-10) or its PDF (PS-12) is shown by its own
@@ -105,6 +104,7 @@ struct PolkaPieceScreen: View {
         .modifier(PolkaSoundsUnderLibrary(source: PolkaPieceUnderLibrary(session)))
         .modifier(PolkaPieceLands(session: session, materials: materials, landing: landing, landed: landed))
         .environment(\.polkaOpensMaterials) { opens(.materials) }
+        .modifier(PolkaDraftOver(session: session, title: details?.title, assistant: assistant, materials: materials, panel: $open.shown))
         .modifier(PolkaSightUncovers(materials: materials) { beside.leave(in: session) })
         .onChange(of: materials.on, initial: true) { was, on in covers(on, after: was) }
     }

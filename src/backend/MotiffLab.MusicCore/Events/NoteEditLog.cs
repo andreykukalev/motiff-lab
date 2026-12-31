@@ -144,6 +144,10 @@ public sealed partial record NoteEditLog
         return new([.. Edits, new NoteEdit(id, null, values) { Track = track, Hand = hand }]);
     }
 
+    /// <summary>The note a new one at <paramref name="onset"/> on <paramref name="pitch"/> stands nearest to, whose track, hand and loudness it takes: a quarter away counts as a semitone; null without notes.</summary>
+    internal static Note? NearestTo(IEnumerable<Note> notes, int pitch, long onset) =>
+        notes.OrderBy(note => Math.Abs(note.Span.Onset.Value - onset) + (Math.Abs(note.Pitch.MidiNumber - pitch) * CanonicalTime.TicksPerQuarter)).FirstOrDefault();
+
     /// <summary>The log without its last edit.</summary>
     /// <exception cref="InvalidOperationException">The log is empty.</exception>
     public NoteEditLog Undo() => IsEmpty

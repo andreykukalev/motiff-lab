@@ -30,6 +30,8 @@ final class PolkaPieceUnderLibrary: PolkaLibrarySounding {
             if aside || (session.player.state == .stopped && takes.run.stage == .none) { Metronome.shared.stop() }
         }
         session.player.rests(aside)
+        // A draft over the notes goes out of sight with them: its sound stops where it is, for the library shows only the piece's.
+        session.tools.drafts.open?.rests(now != .shown)
         score.away = now != .shown
         rollRests(aside)
         guard now == .shown else { return score.rest.goesAside() }

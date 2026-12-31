@@ -363,6 +363,7 @@
     "place": "pl_0003",
     "variant": "v_0003",
     "dropped": [],
+    "returned": false,
     "candidates": [
      {
       "variant": "v_0003",
@@ -656,6 +657,7 @@
     "place": "pl_0003",
     "variant": "v_0005",
     "dropped": [],
+    "returned": false,
     "working": "n_1",
     "originals": [
      {
@@ -741,6 +743,7 @@
     "place": "pl_0003",
     "variant": "v_0005",
     "dropped": [],
+    "returned": false,
     "working": "n_1",
     "originals": [
      {

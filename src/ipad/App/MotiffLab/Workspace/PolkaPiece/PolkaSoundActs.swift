@@ -15,7 +15,7 @@ struct PolkaPlayAct: PolkaAct {
         guard tools.takes.run.stage == .none else { return .couldNot(.notPlayed) }
         if piece.player.hearingAlone {
             piece.session.stopSound()
-            _ = await settled { !piece.player.hearingAlone && tools.answersSound.sounding == nil && tools.findings.alone.sounding == nil }
+            _ = await settled { !piece.player.hearingAlone && tools.answersSound.sounding == nil && tools.rhythm.findings.alone.sounding == nil }
         }
         if !piece.sounds { piece.session.play() }
         return await settled { piece.sounds } ? .played : .couldNot(.notPlayed)

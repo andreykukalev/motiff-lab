@@ -47,6 +47,7 @@
     "place": "pl_0001",
     "variant": "v_0002",
     "dropped": [],
+    "returned": false,
     "percent": 77,
     "working": "n_1",
     "originals": [

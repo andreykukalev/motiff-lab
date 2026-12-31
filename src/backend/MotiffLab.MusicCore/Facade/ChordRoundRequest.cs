@@ -16,13 +16,13 @@ internal static class ChordRoundRequest
 
     /// <summary>The round's bars over the request's "span" {onset, end} (else `badRequest`), in the key of <paramref name="view"/>.</summary>
     public static IReadOnlyList<ChordRoundBar> Bars(SessionPiece state, KeyView view, Request request) =>
-        ChordRound.Of(Harmony(state, view), state.Piece.Meter, Span(request), request.Text("language") is { } language ? Words.For(language) : state.Words);
+        ChordRound.Of(HarmonyOf(state, view), state.Piece.Meter, Span(request), request.Text("language") is { } language ? Words.For(language) : state.Words);
 
     /// <summary>The request's "span" {onset, end}, else `badRequest`.</summary>
     public static TickSpan Span(Request request) => request.Span("span") ?? throw FacadeException.BadRequest("The request needs \"span\".");
 
-    /// <summary>The piece's harmony lane in the key of <paramref name="view"/>.</summary>
-    public static PieceDna Harmony(SessionPiece state, KeyView view) =>
+    /// <summary>The piece's harmony lane in the key of <paramref name="view"/>, a chord on notes still to check unclear.</summary>
+    public static PieceDna HarmonyOf(SessionPiece state, KeyView view) =>
         state.Doubt().On(PieceDna.HarmonyOf(view.Notes, state.Piece.Meter, view.Keys, state.Piece.End, view.Moved(state.Project.OwnReading)));
 
     /// <summary>

@@ -43,14 +43,14 @@ internal static class DraftTools
             static (piece, parameters) => InDraft(piece, scope => Bridge(scope, ToolSchema.Read<BridgeKind>(parameters.GetProperty("kind")))));
     }
 
-    private static ToolResult InDraft(AssistantPiece piece, Func<DraftScope, ToolResult> run) =>
+    internal static ToolResult InDraft(AssistantPiece piece, Func<DraftScope, ToolResult> run) =>
         piece.Draft is { } scope ? run(scope) : ToolResult.Refused(piece.Words.T("This tool works only in a draft.", "Этот инструмент работает только в черновике."));
 
     private static void WriteTechniques(Utf8JsonWriter json, DraftScope scope)
     {
         PlaceTechnique[] techniques = [.. Of(scope.Draft, scope)];
         json.WriteStartObject();
-        json.WriteString("variant", scope.Variant is { } variant ? DraftLabels.Variant(variant, scope.Words) : null);
+        json.WriteString("variant", scope.Variant is { } variant ? DraftLabels.Variant(variant, scope.Words, named: false) : null);
         json.WriteStartArray("techniques");
         foreach (PlaceTechnique technique in techniques)
         {
@@ -125,7 +125,7 @@ internal static class DraftTools
             scope.Draft,
             after,
             numbers.Length == 1 ? w.T($"Take technique {listed}", $"Взять приём {listed}") : w.T($"Take techniques {listed}", $"Взять приёмы {listed}"),
-            w.T($"Into {place}{where} from {DraftLabels.Variant(scope.Variant!, w)}: {taken}.", $"В {place}{where} из «{DraftLabels.Variant(scope.Variant!, w)}»: {taken}.")));
+            w.T($"Into {place}{where} from {DraftLabels.Variant(scope.Variant!, w, named: false)}: {taken}.", $"В {place}{where} из «{DraftLabels.Variant(scope.Variant!, w, named: false)}»: {taken}.")));
     }
 
     /// <summary>The draft with a bridge place before the place, and that place's id: the place itself when it is a bridge, else the candidates put; null where none is offered.</summary>

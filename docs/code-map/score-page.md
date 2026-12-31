@@ -54,6 +54,8 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
   label. Where the word would go: `../label-carry.ts` (`barUnderWord`, `carriedPlace`). `page-lead.ts`: the command `lead`, the app's
   stylus on a word or an edge's ring (`PlaceLayer.lead`). Both scroll at the view's ends by `../edge-scroll.ts`. Tests:
   `tests/shared/label-carry.test.mjs`, `tests/pages/label-carry.mjs`.
+- `page-tries.ts` (#1148; canvas B-38…B-40): the tries that stand in the piece: the dashed line round their bars and the plate with its two buttons, placed after every other
+  sign (`page-phrases.ts`) and clear of the commas and what is printed. Tests: `page-tries`, `tests/pages/tries.mjs`.
 - `page-labels.ts` (2.0 PR 8, «Метки приёмов» on the sheet): the signs of the labels of приёмы over the notes
   (`labelMarks`, each { onset, end, text, label, sign? }: one with a `sign` stands where it was led), never engraved: above the start of each labelled place the kit's
   `mtag` (the generated `--polka-icon-mtag` of `polka-tokens.css`, a mask in `score.css`) and the musician's words by hand in pencil, no frame and no fill (`span.label-sign`), placed by

@@ -159,7 +159,7 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   escape too; `PolkaSightPages`, the page's words under the notes, which end above them, E-sight-5), `PolkaSightArrival.swift` (1.35, SP-05: the stack read at sight in a row: `PolkaPagesAtSight`, what the
   notes' and the PDF's sessions give; `PolkaSightArrival`, a piece that comes in its turn under clean paper until it stands at its first or last page; `PolkaSightUncovers`, what lay over its pages gone;
   `PolkaSightFoot`, the words at the foot with «дальше»), `PolkaPlaceWords.swift` (what the screen writes and VoiceOver says of a place by its bars, `session.placeWords`: `chosen` and `cleared` for VoiceOver alone, and the notices of an edge moved and a bar added, each with both; pure), `PolkaPieceShelf.swift` (kit «Полка „Место в центре“», PS-01…PS-08, P-01:
-  the light shelf in the kit's `PolkaShelfRows`: the sound, «Повтор» and the hands; the metronome, `PolkaShelfMetronome.swift`, on and off by
+  the light shelf in the kit's `PolkaShelfRows`: the sound, «Повтор» and the hands; the metronome, `PolkaShelfMetronome.swift` (its `PolkaShelfPlate` is «Сравнить» on the draft's shelf too), on and off by
   one touch, its settings by «^»; the place between its arrows; the way back (`PolkaPieceShelfBack`); the speed; the side; `leadBar`, the bar
   «+1 перед местом» sounds from), `PolkaPieceShelfMiddle.swift` (`PolkaPieceShelfMiddle`, the only view here that follows the cursor: the
   place, named by the own phrase or part it is over its bars («Часть 3б», «Фраза 2» / «5–8»), a named one by its name, any other
@@ -246,7 +246,7 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   `@State`; the tools' models are followed, `follow`, never told), `PolkaToolList.swift` (the list, its drag and where it comes open), `PolkaToolCard.swift` (`PolkaToolLook`, the card, `polkaToolRow`, a row
   inside it, `PolkaToolLink`), `PolkaToolArrival.swift` (pure: which card is in view as the panel opens); a card on its way and its grip are `PolkaRowDrag` and `PolkaRowGrip` ([polka-shared](polka-shared.md)); tests `PolkaToolCardsTests`;
   `PolkaPieceTools.swift` (stage 3's tools of the open piece, the session's `tools`: it makes `window`, `repeats`, `rhythm`,
-  `findings`, `hiding`, `takes`, `chords`, `trace`, `assistant` and `answersSound`, wires them to the piece, the player and each other (`wire`: a take stops as the notes play,
+  `hiding`, `takes`, `chords`, `trace`, `assistant`, `answersSound` and `drafts`, wires them to the piece, the player and each other (`wire`: a take stops as the notes play,
   hidden notes end as the lanes come, the chords leave the notes while they are hidden) and ends the hiding, a take
   and the trace's showing when another view covers the notes
   (`endForCover`, which closes the window too); the session holds no tool's state), `PolkaTakes.swift` (it and the `PolkaTake*` files but `PolkaTakesContents` are in `Workspace/`, for a recording's takes are the same; brief 4.9.6; O-03, TL-02; #1423: recording oneself over notes and over a PDF, `wire(piece:score:)`,
@@ -278,7 +278,7 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   the key shown and the one `hand` that plays, and gives the player what is led, tapped (`seekInLoop`; `.place` in the whole piece) and pressed;
   `sounding`, VoiceOver's words of the sound's position),
   `PolkaRhythmFindings.swift` (brief 4.6.9, B-45: the one owner of how the place's rhythm is made,
-  `PolkaPieceTools.findings`: `facts`, music-core's `rhythm.place` read off the main thread by `read`, and `hearing`;
+  `PolkaRhythmModel.findings`: `facts`, music-core's `rhythm.place` read off the main thread by `read`, and `hearing`;
   `showInNotes` and `hear`, a finding's whole bars, `wholeBars`, once as their rhythm alone through its `alone`),
   `PolkaHeardAlone.swift` (the one owner of bars heard once in place of the piece by a Play beside words about them,
   `Player.hearAlone`: which one sounds, its passes one after another, the place's loop and the cursor put back; the rhythm's findings and

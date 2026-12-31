@@ -30,6 +30,8 @@ struct PolkaMapPicture: View, Equatable {
         /// The place left, where the shelf's button goes back to.
         var left: Range<Double>?
         var flags: [Double] = []
+        /// Where tries stand in the piece in the place of what is written.
+        var tries: [Range<Double>] = []
         /// The bars numbered under the line, the first to have room first.
         var bars: [Bar] = []
         /// No page can be shown: the file is not on this iPad.
@@ -65,6 +67,7 @@ struct PolkaMapPicture: View, Equatable {
             path.addLine(to: CGPoint(x: track.end, y: line + tick))
         }
         context.stroke(piece, with: .color(what.pale ? PolkaColor.line : PolkaColor.controlBorder), lineWidth: PolkaMeasure.controlBorderWidth)
+        for tried in what.tries { self.tried(tried, line: line, in: &context) }
         let starts = sections(in: &context)
         flags(beside: starts, in: &context)
         if let left = what.left { self.left(left, line: line, in: &context) }
@@ -131,6 +134,14 @@ struct PolkaMapPicture: View, Equatable {
     }
 
     // MARK: - The line
+
+    /// Where a try stands (canvas B-39, B-40): a tint from the brackets to the line, and a dot by its end.
+    private func tried(_ place: Range<Double>, line y: CGFloat, in context: inout GraphicsContext) {
+        let top = grown ? PolkaMapMeasure.bracketY - PolkaMapMeasure.bracketDepth : PolkaMapMeasure.restBracketY - PolkaMapMeasure.restBracketDepth
+        let dot = 2 * PolkaMapMeasure.tryDot, from = track.x(place.lowerBound), to = max(track.x(place.upperBound), from + dot)
+        context.fill(Path(roundedRect: CGRect(x: from, y: top, width: to - from, height: y - top), cornerRadius: PolkaMapMeasure.tryRadius), with: .color(PolkaColor.trialTint))
+        context.fill(Path(ellipseIn: CGRect(x: to - dot, y: (top + y - dot) / 2, width: dot, height: dot)), with: .color(PolkaColor.trial))
+    }
 
     /// The bookmarks at their places' starts, after a number that stands there.
     private func flags(beside words: [ClosedRange<CGFloat>], in context: inout GraphicsContext) {

@@ -2,7 +2,7 @@
 
 Part of [`workspace.md`](workspace.md). The drafts' models are in [`sources.md`](sources.md). The 2.0 cutover deleted
 the drafts' cards, map and sheet (ADR 0041, `docs/v20-kept-layer.md`); what stays is `ScoreController`'s side of a
-draft's view and the pure rules the cards used, waiting for the stage that shows drafts again.
+draft's view and the pure rules the cards used, used by nothing on the screen: the sheet of 1.37 ([polka-draft](polka-draft.md)) needs none of it.
 
 ## Files
 

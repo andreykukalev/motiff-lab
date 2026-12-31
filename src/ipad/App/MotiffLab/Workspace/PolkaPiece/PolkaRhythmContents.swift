@@ -21,7 +21,7 @@ struct PolkaRhythmContents: View {
     init(session: PolkaPieceSession, soundWaits: String?, hands: @escaping () -> Void, facts: @escaping () -> Void) {
         self.session = session
         rhythm = session.tools.rhythm
-        findings = session.tools.findings
+        findings = session.tools.rhythm.findings
         selection = session.score.selectionModel
         self.soundWaits = soundWaits
         self.hands = hands

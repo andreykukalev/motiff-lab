@@ -125,4 +125,8 @@ enum PolkaMapMeasure {
     static let frameFill: CGFloat = 0.26
     /// canvas NT-08: после фраз номера тактов через десять
     static let barEvery: Int = 10
+    /// canvas B-39, B-40: точка на карте, где стоит проба, радиус 4,5
+    static let tryDot: CGFloat = 4.5
+    /// canvas B-39, B-40: заливка на карте, где стоит проба, скругление 3
+    static let tryRadius: CGFloat = 3
 }

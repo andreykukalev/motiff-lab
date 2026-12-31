@@ -72,7 +72,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, FingerScore, 
     /// The zoom and the place a double tap inside the selection zoomed from (PlaceSelection.swift), for the next to go back to.
     var zoomedFrom: (scale: CGFloat, offset: CGPoint)?
     /// A short tap of the empty paper round the notes (`blank`, Scripts/score/sheet-taps.ts), which hides the panels or brings
-    /// them back, or of a corner of the place left on it (`wayBack`), or the eye opened by a gesture (`eyeOpened`): PolkaPieceTools takes all.
+    /// them back, or of a corner of the place left on it (`wayBack`), of a standing try's plate (`standingTry`), or the eye opened by a gesture (`eyeOpened`): PolkaPieceTools takes all.
     var paperTapped: (@MainActor (PageEvent) -> Void)?
 
     /// A version's notes to hear over a span, once (a marker's «Как в версии»): the screen's player plays them on their own.
@@ -161,7 +161,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, FingerScore, 
         didSet { if away != oldValue, cover == nil { coverChanged() } }
     }
     var covered: Bool { cover != nil || away }
-    enum Cover { case recording, others, pdf }
+    enum Cover { case recording, others, pdf, draft }
     /// The page while another piece is on the screen, and its picture as the piece comes (ScoreRest.swift).
     let rest = ScoreRest()
     /// Concert mode as the page was last told it, sent again after each render (ScoreConcert.swift).
@@ -375,7 +375,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, FingerScore, 
             drawnPlaces.took(event)
         case .drag(let gesture):
             playheadGestured?(gesture)
-        case .blank, .wayBack, .eyeOpened:
+        case .blank, .wayBack, .standingTry, .eyeOpened:
             paperTapped?(event)
         case let .coloured(start, end):
             penModel.fill(start, end)

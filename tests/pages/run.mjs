@@ -32,6 +32,7 @@ import { endingFaults } from "./endings.mjs";
 import { flagFaults } from "./flags.mjs";
 import { signRowFaults } from "./sign-rows.mjs";
 import { placeNameFaults } from "./place-names.mjs";
+import { tryFaults } from "./tries.mjs";
 import { carryFaults } from "./label-carry.mjs";
 import { headMarkFaults } from "./head-marks.mjs";
 import { readingHelpFaults } from "./reading-help.mjs";
@@ -217,6 +218,7 @@ try {
         { says: "a phrase's words keep off an ending's figure (E-repeats-1) · endings.mjs", faults: endingFaults },
         { says: "a bookmark's flag stands at its place, by the phrase's number or alone (NT-02) · flags.mjs", faults: flagFaults },
         { says: "over one bar the label is nearest to the notes and the phrase's number over it, the systems moved apart for them (#1253) · sign-rows.mjs", faults: signRowFaults },
+        { says: "a try that stands in the piece has its plate and its dashed line, and touches of the plate reach Swift (#1148) · tries.mjs", faults: tryFaults },
         { says: "a named place stands by its name between the label and the number and a touch chooses it, and the tool divides a phrase at the cursor (#1433, #1446) · place-names.mjs", faults: placeNameFaults },
         { says: "a label's word held is led to other bars, or within its own, and an edge of the place by its ring (#1434, #1302) · label-carry.mjs", faults: carryFaults },
         { says: "names and digits at noteheads keep clear of notes, signs and each other (E-fingers-23, 25) · head-marks.mjs", faults: headMarkFaults },

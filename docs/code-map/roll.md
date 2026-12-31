@@ -27,6 +27,11 @@ Tests: `tests/shared/fall-*.test.mjs`, `falling-notes.test.mjs` (the whole view 
 - `fall-input.ts`: `FallInput`: one finger leads the lanes or presses a key, two change the scale by the direction they
   spread in, a tap is handed to `FallingNotes`: on a lane it brings its note's start to the line, beside the lanes a short one
   (`../score/short-press.ts`) is the empty paper's (canvas BP-06).
+- `fall-edit.ts` (B-31, 1.37): `LaneEditor`, the one owner of the edited notes: the note chosen, where a finger has led it, which notes a
+  hand put (`written`: where each was written, null for one added); `LaneEdit` is what the app tells, `NoteAsked` what a drag asks. It never changes the notes: the
+  answer comes back as a new payload. `fall-edit-touch.ts`: `EditTouch`, what of a touch goes to the chosen note (its body or its two ends; sideways another key, up
+  and down another time, one of the two a drag) and what stays the lanes'; `fall-edit-painter.ts`: the rim of a note put by hand, the dashed place where it was
+  written, the frame, the ends and the plate of the note led. `fall-glide.ts`: `ScaleGlide`, the scale going smoothly from one to another.
 - `roll-model.ts`: `RollModel`, the notes and bars of music-core's packed payload (`PianoRollData.cs`), each note with its name (`NoteNames.cs`): `inRange`.
 - `roll-palette.ts`: the kit's tokens read once per theme: `palette`, `measures`, written only by `readPalette`.
 - `roll-rhythm.ts` (B-42): `RollRhythm`, the two hands' rhythm as one strip in the lanes' place: music-core's
@@ -45,8 +50,9 @@ player says it), but let go they stay where the finger left them, on no grid.
 
 ## Rules not to break
 
-- No horizontal grid with a keyboard at its left anywhere, the note editing of B-31 (stage 5) included: it is built on
+- No horizontal grid with a keyboard at its left anywhere, the note editing of B-31 (1.37) included: it is built on
   this view.
 - «Авто» alone fits the scale by itself, to another place, another size or another tempo, the last as a bar begins and never inside one; once it is off the scale
   changes only by the musician. The lanes never roll back at a repeat; the line of the sound never moves.
-- The lanes show the place alone; nothing is selected on them.
+- The lanes show the place alone; nothing is selected on them, except the one note of a try being edited (`roll.edit`, B-31): only then a
+  tap chooses a note instead of taking the sound to it.

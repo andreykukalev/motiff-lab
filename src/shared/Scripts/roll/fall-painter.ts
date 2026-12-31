@@ -4,6 +4,7 @@
 // (docs/performance.md). Every colour and measure is the palette's (roll-palette.ts).
 
 import type { KeyBox, KeyLayout } from "./fall-keys.js";
+import { drawEdited, drawPlate, drawWritten, type WasOf } from "./fall-edit-painter.js";
 import type { FallScene, Lane } from "./fall-scene.js";
 import { type FallBar, placeNames, placeNumbers } from "./fall-scene.js";
 import { HAND_LEFT } from "./roll-model.js";
@@ -17,6 +18,16 @@ export interface FallLayout {
     /** From the line of the sound to the keys (`size.fall-key-gap`). */
     keyGap: number;
     keys: KeyLayout;
+}
+
+/** The notes being changed by hand, as they are drawn. */
+export interface EditedLanes {
+    /** Where the notes changed were written. */
+    ghosts: readonly Lane[];
+    was: WasOf;
+    selected: string | null;
+    /** The word before the name of the note written. */
+    written: string;
 }
 
 /** A black key's length as a share of a white one's (canvas IN-05: 59.2 of 99). */
@@ -34,6 +45,8 @@ const NAME_RIM = 4;
 /** The lines of a bar and of an octave or a beat. */
 const BAR_LINE = 2;
 const THIN_LINE = 1;
+/** The lines of a step finer than an eighth (canvas B-31). */
+const STEP_DASH = [2, 5];
 
 /** Where the keys lie under the line, and how long the black ones are. */
 export function keysAt(layout: FallLayout): { top: number; length: number; black: number } {
@@ -65,8 +78,8 @@ export class FallPainter {
         drawKeys(context, layout, keys.boxes, (key) => key.black ? palette.keyBlack : palette.keyWhite);
     }
 
-    /** The lanes of a moment, with their notes' names where `named`. */
-    drawLanes(layout: FallLayout, scene: FallScene, named: boolean): void {
+    /** The lanes of a moment, with their notes' names where `named`, and what is `edited` of them by hand. */
+    drawLanes(layout: FallLayout, scene: FallScene, named: boolean, edited: EditedLanes | null): void {
         const { width, line } = layout;
         const context = prepare(this.lanes, width, line);
         context.clearRect(0, 0, width, line);
@@ -74,10 +87,12 @@ export class FallPainter {
         for (const y of scene.beats) {
             context.fillRect(0, Math.round(y), width, THIN_LINE);
         }
+        drawSteps(context, width, scene.steps);
         context.fillStyle = palette.barLine;
         for (const bar of scene.bars) {
             context.fillRect(0, Math.round(bar.y) - BAR_LINE / 2, width, BAR_LINE);
         }
+        drawWritten(context, edited?.ghosts ?? []);
         for (const lane of scene.lanes) {
             drawLane(context, lane);
         }
@@ -85,6 +100,13 @@ export class FallPainter {
             drawNames(context, layout, scene.lanes);
         }
         drawNumbers(context, width, scene.bars);
+        if (edited !== null) {
+            drawEdited(context, scene.lanes, edited.was, edited.selected);
+            const chosen = scene.lanes.find((lane) => lane.note.id === edited.selected);
+            if (chosen !== undefined) {
+                drawPlate(context, layout, chosen, edited.was.get(chosen.note.id), edited.written);
+            }
+        }
     }
 
     /** The keys marked and the sound's line over the keys' upper edge, thicker while the musician leads it (`held`). */
@@ -104,6 +126,23 @@ export class FallPainter {
         context.lineTo(width, line + measures.headWidth / 2);
         context.fill();
     }
+}
+
+function drawSteps(context: CanvasRenderingContext2D, width: number, steps: readonly number[]): void {
+    if (steps.length === 0) {
+        return;
+    }
+    context.save();
+    context.setLineDash(STEP_DASH);
+    context.strokeStyle = palette.line;
+    context.lineWidth = THIN_LINE;
+    context.beginPath();
+    for (const y of steps) {
+        context.moveTo(0, Math.round(y) + THIN_LINE / 2);
+        context.lineTo(width, Math.round(y) + THIN_LINE / 2);
+    }
+    context.stroke();
+    context.restore();
 }
 
 /** Keys as they lie, the white ones first. */

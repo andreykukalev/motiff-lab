@@ -342,6 +342,20 @@ button.phrase-divide::before { content: ""; flex: none; width: var(--polka-measu
 .way-back::before { content: ""; position: absolute; inset: calc((100% - var(--leg) - var(--polka-measure-shelf-back-corner-width)) / 2); border: var(--polka-measure-shelf-back-corner-width) solid var(--polka-color-pencil); border-top: 0; }
 .way-back.start::before { border-right: 0; }
 .way-back.end::before { border-left: 0; }
+/* A try that stands in the piece (canvas B-38…B-40; page-tries.ts): the dashed line round its bars and the plate at their start,
+   filled `trial` as nothing else on the notes is, the same in both themes, whatever sounds or is chosen, the eye closed and in
+   sight-reading. Its second button is as high as a touch target, past the plate's own edges. */
+.try-frame { position: absolute; z-index: 1; box-sizing: border-box; border: var(--polka-measure-try-frame) dashed var(--polka-color-trial); pointer-events: none; }
+.try-frame:not(.begins) { border-left: 0; }
+.try-frame:not(.ends) { border-right: 0; }
+.try-plate { position: absolute; z-index: 3; display: flex; height: var(--polka-size-trial-plate); border-radius: var(--polka-radius-md); background: var(--polka-color-trial); box-shadow: 0 var(--polka-measure-try-shadow-drop) var(--polka-measure-try-shadow-blur) var(--polka-measure-try-shadow); color: var(--polka-color-paper); white-space: nowrap; }
+.try-plate button { position: relative; display: flex; align-items: center; margin: 0; padding: 0; border: 0; background: none; color: inherit; -webkit-tap-highlight-color: transparent; }
+.try-plate button::after { content: ""; position: absolute; inset: calc((var(--polka-size-trial-plate) - var(--h-touch)) / 2) 0; }
+.try-plate button::before { content: ""; flex: none; width: var(--polka-measure-try-icon); height: var(--polka-measure-try-icon); background: currentColor; -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat; }
+.try-open { --icon: var(--polka-icon-insert); gap: var(--polka-measure-try-gap); padding: 0 var(--polka-measure-try-end) 0 var(--polka-measure-try-start) !important; }
+.try-back { --icon: var(--polka-icon-undo); justify-content: center; box-sizing: border-box; width: var(--polka-measure-try-back); border-left: var(--polka-measure-try-line) solid var(--polka-measure-try-line-color) !important; }
+.try-plate .word { font: var(--polka-type-label); font-weight: 700; }
+.try-plate .own { max-width: 40vw; overflow-x: clip; text-overflow: ellipsis; font: var(--polka-type-hand-mark); }
 /* The room held under the notes for a view that keeps its first system (page-foot.ts): the document reaches to it. */
 .foot-room { position: absolute; left: 0; width: var(--polka-size-line-width); height: var(--polka-size-line-width); visibility: hidden; pointer-events: none; }
 /* As large as the room the pages have, for a new one to be seen before the frame it shows in (page-layout.ts `listenResize`). */

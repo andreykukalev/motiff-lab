@@ -1,0 +1,1708 @@
+{
+ "note": "What music-core answers these calls on the example piece. Written and checked by tests/backend/Unit/MotiffLab.MusicCore.Tests/Facade/FacadeAnswersContractTests.cs (MOTIFF_UPDATE_SNAPSHOTS=1 writes it); decoded into the iPad's typed answers by tests/ipad/MotiffLabTests/FacadeAnswerFixturesTests.swift.",
+ "fixture": "FurElise.musicxml",
+ "answers": [
+  {
+   "call": "drafts.add",
+   "request": {
+    "device": "ipad",
+    "here": [],
+    "bars": {
+     "first": 1,
+     "last": 4
+    },
+    "now": "2026-11-20T10:00:00Z"
+   },
+   "answer": {
+    "draft": "d_0001",
+    "place": "pl_0001",
+    "variant": "v_0001",
+    "working": "n_1",
+    "originals": [
+     {
+      "id": "src_file",
+      "kind": "musicxml",
+      "shown": "FurElise.musicxml",
+      "fileName": "FurElise.musicxml",
+      "name": null,
+      "state": "here",
+      "removedAt": null,
+      "kept": "file",
+      "pages": null,
+      "durationMs": null,
+      "hidden": false,
+      "notes": [
+       "n_1"
+      ],
+      "pageMarks": 0
+     }
+    ],
+    "notes": [
+     {
+      "id": "n_1",
+      "role": "working",
+      "name": null,
+      "op": "import",
+      "engine": null,
+      "at": null,
+      "original": "src_file",
+      "state": "here",
+      "edits": 0,
+      "taken": 0,
+      "hidden": false
+     }
+    ],
+    "views": [
+     {
+      "id": "n_1",
+      "kind": "notes",
+      "group": "src_file",
+      "working": true,
+      "hidden": false,
+      "op": "import"
+     },
+     {
+      "id": "d_0001",
+      "kind": "draft",
+      "group": null,
+      "working": false,
+      "hidden": false,
+      "op": "draft"
+     }
+    ],
+    "hidden": 0,
+    "drafts": [
+     {
+      "id": "d_0001",
+      "name": "Draft 1",
+      "caption": "from the file's notes",
+      "createdAt": "2026-11-20T10:00:00.0000000+00:00",
+      "places": 1,
+      "shelf": 0,
+      "techniques": {
+       "taken": 0,
+       "total": 0
+      }
+     }
+    ],
+    "removedNotes": []
+   }
+  },
+  {
+   "call": "drafts.lanes",
+   "request": {
+    "draft": "d_0001"
+   },
+   "answer": {
+    "draft": "d_0001",
+    "place": "pl_0001",
+    "written": {
+     "variant": "v_0001",
+     "part": "all",
+     "size": "4 × 3/8",
+     "end": 2880,
+     "bars": [
+      {
+       "number": 1,
+       "onset": 0,
+       "end": 720,
+       "meter": [
+        3,
+        8
+       ],
+       "at": 0,
+       "atEnd": 720
+      },
+      {
+       "number": 2,
+       "onset": 720,
+       "end": 1440,
+       "meter": [
+        3,
+        8
+       ],
+       "at": 720,
+       "atEnd": 1440
+      },
+      {
+       "number": 3,
+       "onset": 1440,
+       "end": 2160,
+       "meter": [
+        3,
+        8
+       ],
+       "at": 1440,
+       "atEnd": 2160
+      },
+      {
+       "number": 4,
+       "onset": 2160,
+       "end": 2880,
+       "meter": [
+        3,
+        8
+       ],
+       "at": 2160,
+       "atEnd": 2880
+      }
+     ],
+     "inPiece": {
+      "onset": 240,
+      "end": 3120
+     },
+     "reason": null
+    },
+    "recording": null,
+    "tries": [
+     {
+      "variant": "v_0001",
+      "number": 1,
+      "name": null,
+      "title": null,
+      "assistant": false,
+      "accompaniment": null,
+      "changes": "",
+      "changeable": true,
+      "change": {},
+      "removable": false,
+      "size": "4 × 3/8",
+      "end": 2880,
+      "bars": [
+       {
+        "number": 1,
+        "onset": 0,
+        "end": 720,
+        "meter": [
+         3,
+         8
+        ],
+        "at": 0,
+        "atEnd": 720
+       },
+       {
+        "number": 2,
+        "onset": 720,
+        "end": 1440,
+        "meter": [
+         3,
+         8
+        ],
+        "at": 720,
+        "atEnd": 1440
+       },
+       {
+        "number": 3,
+        "onset": 1440,
+        "end": 2160,
+        "meter": [
+         3,
+         8
+        ],
+        "at": 1440,
+        "atEnd": 2160
+       },
+       {
+        "number": 4,
+        "onset": 2160,
+        "end": 2880,
+        "meter": [
+         3,
+         8
+        ],
+        "at": 2160,
+        "atEnd": 2880
+       }
+      ],
+      "time": "same",
+      "fits": true,
+      "reason": null,
+      "sameBars": true,
+      "stands": false,
+      "differences": []
+     }
+    ],
+    "plain": true
+   }
+  },
+  {
+   "call": "drafts.try",
+   "request": {
+    "device": "ipad",
+    "here": [],
+    "draft": "d_0001",
+    "place": "pl_0001",
+    "pattern": "leftChords",
+    "octave": 1,
+    "now": "2026-11-20T10:05:00Z"
+   },
+   "answer": {
+    "draft": "d_0001",
+    "place": "pl_0001",
+    "variant": "v_0002",
+    "dropped": [],
+    "returned": false,
+    "working": "n_1",
+    "originals": [
+     {
+      "id": "src_file",
+      "kind": "musicxml",
+      "shown": "FurElise.musicxml",
+      "fileName": "FurElise.musicxml",
+      "name": null,
+      "state": "here",
+      "removedAt": null,
+      "kept": "file",
+      "pages": null,
+      "durationMs": null,
+      "hidden": false,
+      "notes": [
+       "n_1"
+      ],
+      "pageMarks": 0
+     }
+    ],
+    "notes": [
+     {
+      "id": "n_1",
+      "role": "working",
+      "name": null,
+      "op": "import",
+      "engine": null,
+      "at": null,
+      "original": "src_file",
+      "state": "here",
+      "edits": 0,
+      "taken": 0,
+      "hidden": false
+     }
+    ],
+    "views": [
+     {
+      "id": "n_1",
+      "kind": "notes",
+      "group": "src_file",
+      "working": true,
+      "hidden": false,
+      "op": "import"
+     },
+     {
+      "id": "d_0001",
+      "kind": "draft",
+      "group": null,
+      "working": false,
+      "hidden": false,
+      "op": "draft"
+     }
+    ],
+    "hidden": 0,
+    "drafts": [
+     {
+      "id": "d_0001",
+      "name": "Draft 1",
+      "caption": "from the file's notes and tries",
+      "createdAt": "2026-11-20T10:00:00.0000000+00:00",
+      "places": 1,
+      "shelf": 0,
+      "techniques": {
+       "taken": 0,
+       "total": 0
+      }
+     }
+    ],
+    "removedNotes": []
+   }
+  },
+  {
+   "call": "drafts.try",
+   "request": {
+    "device": "ipad",
+    "here": [],
+    "draft": "d_0001",
+    "place": "pl_0001",
+    "copy": true,
+    "rhythm": "longer",
+    "name": "Slow",
+    "now": "2026-11-20T10:10:00Z"
+   },
+   "answer": {
+    "draft": "d_0001",
+    "place": "pl_0001",
+    "variant": "v_0003",
+    "dropped": [],
+    "returned": false,
+    "working": "n_1",
+    "originals": [
+     {
+      "id": "src_file",
+      "kind": "musicxml",
+      "shown": "FurElise.musicxml",
+      "fileName": "FurElise.musicxml",
+      "name": null,
+      "state": "here",
+      "removedAt": null,
+      "kept": "file",
+      "pages": null,
+      "durationMs": null,
+      "hidden": false,
+      "notes": [
+       "n_1"
+      ],
+      "pageMarks": 0
+     }
+    ],
+    "notes": [
+     {
+      "id": "n_1",
+      "role": "working",
+      "name": null,
+      "op": "import",
+      "engine": null,
+      "at": null,
+      "original": "src_file",
+      "state": "here",
+      "edits": 0,
+      "taken": 0,
+      "hidden": false
+     }
+    ],
+    "views": [
+     {
+      "id": "n_1",
+      "kind": "notes",
+      "group": "src_file",
+      "working": true,
+      "hidden": false,
+      "op": "import"
+     },
+     {
+      "id": "d_0001",
+      "kind": "draft",
+      "group": null,
+      "working": false,
+      "hidden": false,
+      "op": "draft"
+     }
+    ],
+    "hidden": 0,
+    "drafts": [
+     {
+      "id": "d_0001",
+      "name": "Draft 1",
+      "caption": "from the file's notes and tries",
+      "createdAt": "2026-11-20T10:00:00.0000000+00:00",
+      "places": 1,
+      "shelf": 0,
+      "techniques": {
+       "taken": 0,
+       "total": 0
+      }
+     }
+    ],
+    "removedNotes": []
+   }
+  },
+  {
+   "call": "drafts.lanes",
+   "request": {
+    "draft": "d_0001",
+    "place": "pl_0001"
+   },
+   "answer": {
+    "draft": "d_0001",
+    "place": "pl_0001",
+    "written": {
+     "variant": "v_0001",
+     "part": "all",
+     "size": "4 × 3/8",
+     "end": 2880,
+     "bars": [
+      {
+       "number": 1,
+       "onset": 0,
+       "end": 720,
+       "meter": [
+        3,
+        8
+       ],
+       "at": 0,
+       "atEnd": 720
+      },
+      {
+       "number": 2,
+       "onset": 720,
+       "end": 1440,
+       "meter": [
+        3,
+        8
+       ],
+       "at": 720,
+       "atEnd": 1440
+      },
+      {
+       "number": 3,
+       "onset": 1440,
+       "end": 2160,
+       "meter": [
+        3,
+        8
+       ],
+       "at": 1440,
+       "atEnd": 2160
+      },
+      {
+       "number": 4,
+       "onset": 2160,
+       "end": 2880,
+       "meter": [
+        3,
+        8
+       ],
+       "at": 2160,
+       "atEnd": 2880
+      }
+     ],
+     "inPiece": {
+      "onset": 240,
+      "end": 3120
+     },
+     "reason": null
+    },
+    "recording": null,
+    "tries": [
+     {
+      "variant": "v_0002",
+      "number": 1,
+      "name": null,
+      "title": null,
+      "assistant": false,
+      "accompaniment": null,
+      "changes": "left hand in chords, an octave up",
+      "changeable": true,
+      "change": {
+       "pattern": "leftChords",
+       "octave": 1
+      },
+      "removable": true,
+      "size": "4 × 3/8",
+      "end": 2880,
+      "bars": [
+       {
+        "number": 1,
+        "onset": 0,
+        "end": 720,
+        "meter": [
+         3,
+         8
+        ],
+        "at": 0,
+        "atEnd": 720
+       },
+       {
+        "number": 2,
+        "onset": 720,
+        "end": 1440,
+        "meter": [
+         3,
+         8
+        ],
+        "at": 720,
+        "atEnd": 1440
+       },
+       {
+        "number": 3,
+        "onset": 1440,
+        "end": 2160,
+        "meter": [
+         3,
+         8
+        ],
+        "at": 1440,
+        "atEnd": 2160
+       },
+       {
+        "number": 4,
+        "onset": 2160,
+        "end": 2880,
+        "meter": [
+         3,
+         8
+        ],
+        "at": 2160,
+        "atEnd": 2880
+       }
+      ],
+      "time": "same",
+      "fits": true,
+      "reason": null,
+      "sameBars": true,
+      "stands": false,
+      "differences": [
+       {
+        "hand": "right",
+        "onset": 0,
+        "end": 2880
+       },
+       {
+        "hand": "left",
+        "onset": 720,
+        "end": 2880
+       }
+      ]
+     },
+     {
+      "variant": "v_0003",
+      "number": 2,
+      "name": "Slow",
+      "title": null,
+      "assistant": false,
+      "accompaniment": null,
+      "changes": "twice as long",
+      "changeable": true,
+      "change": {
+       "rhythm": "longer"
+      },
+      "removable": true,
+      "size": "8 × 3/8",
+      "end": 5760,
+      "bars": [
+       {
+        "number": 1,
+        "onset": 0,
+        "end": 720,
+        "meter": [
+         3,
+         8
+        ]
+       },
+       {
+        "number": 2,
+        "onset": 720,
+        "end": 1440,
+        "meter": [
+         3,
+         8
+        ]
+       },
+       {
+        "number": 3,
+        "onset": 1440,
+        "end": 2160,
+        "meter": [
+         3,
+         8
+        ]
+       },
+       {
+        "number": 4,
+        "onset": 2160,
+        "end": 2880,
+        "meter": [
+         3,
+         8
+        ]
+       },
+       {
+        "number": 5,
+        "onset": 2880,
+        "end": 3600,
+        "meter": [
+         3,
+         8
+        ]
+       },
+       {
+        "number": 6,
+        "onset": 3600,
+        "end": 4320,
+        "meter": [
+         3,
+         8
+        ]
+       },
+       {
+        "number": 7,
+        "onset": 4320,
+        "end": 5040,
+        "meter": [
+         3,
+         8
+        ]
+       },
+       {
+        "number": 8,
+        "onset": 5040,
+        "end": 5760,
+        "meter": [
+         3,
+         8
+        ]
+       }
+      ],
+      "time": "own",
+      "fits": false,
+      "reason": "The piece has 4 × 3/8 here. This try is heard and played in the draft; it will not stand in the piece.",
+      "sameBars": false,
+      "stands": false,
+      "differences": []
+     }
+    ],
+    "plain": false
+   }
+  },
+  {
+   "call": "drafts.notation",
+   "request": {
+    "draft": "d_0001",
+    "place": "pl_0001"
+   },
+   "answer": {
+    "draft": "d_0001",
+    "place": "pl_0001",
+    "documents": [
+     "<?xml version=\"1.0\" encoding=\"UTF-8\"?><mei meiversion=\"5.1\" xmlns=\"http://www.music-encoding.org/ns/mei\"><meiHead><fileDesc><titleStmt><title>Generated notation</title></titleStmt><pubStmt /></fileDesc></meiHead><music><body><mdiv><score><scoreDef><staffGrp><staffGrp><staffGrp symbol=\"brace\" bar.thru=\"true\"><staffDef n=\"1\" lines=\"5\" clef.shape=\"G\" clef.line=\"2\" meter.count=\"3\" meter.unit=\"8\" keysig=\"0\" /><staffDef n=\"2\" lines=\"5\" clef.shape=\"F\" clef.line=\"4\" meter.count=\"3\" meter.unit=\"8\" keysig=\"0\" /></staffGrp></staffGrp><staffGrp><staffGrp symbol=\"brace\" bar.thru=\"true\"><staffDef n=\"3\" lines=\"5\" clef.shape=\"G\" clef.line=\"2\" meter.count=\"3\" meter.unit=\"8\" keysig=\"0\" /><staffDef n=\"4\" lines=\"5\" clef.shape=\"G\" clef.line=\"2\" meter.count=\"3\" meter.unit=\"8\" keysig=\"0\" /></staffGrp></staffGrp></staffGrp></scoreDef><section><measure xml:id=\"m0\" n=\"1\" metcon=\"false\"><staff n=\"1\"><layer n=\"1\"><beam><note xml:id=\"r0_n_0003\" dur=\"16\" pname=\"e\" oct=\"5\" /><note xml:id=\"r0_n_0004\" dur=\"16\" pname=\"d\" oct=\"5\" accid=\"s\" /><note xml:id=\"r0_n_0005\" dur=\"16\" pname=\"e\" oct=\"5\" /><note xml:id=\"r0_n_0006\" dur=\"16\" pname=\"b\" oct=\"4\" /><note xml:id=\"r0_n_0007\" dur=\"16\" pname=\"d\" oct=\"5\" accid=\"n\" /><note xml:id=\"r0_n_0008\" dur=\"16\" pname=\"c\" oct=\"5\" /></beam></layer></staff><staff n=\"2\"><layer n=\"1\"><mRest /></layer></staff><staff n=\"3\"><layer n=\"1\"><beam><note xml:id=\"r1_n_0003\" dur=\"16\" pname=\"e\" oct=\"6\" /><note xml:id=\"r1_n_0004\" dur=\"16\" pname=\"d\" oct=\"6\" accid=\"s\" /><note xml:id=\"r1_n_0005\" dur=\"16\" pname=\"e\" oct=\"6\" /><note xml:id=\"r1_n_0006\" dur=\"16\" pname=\"b\" oct=\"5\" /><note xml:id=\"r1_n_0007\" dur=\"16\" pname=\"d\" oct=\"6\" accid=\"n\" /><note xml:id=\"r1_n_0008\" dur=\"16\" pname=\"c\" oct=\"6\" /></beam></layer></staff><staff n=\"4\"><layer n=\"1\"><mRest /></layer></staff></measure><measure xml:id=\"m1\" n=\"2\" metcon=\"false\"><staff n=\"1\"><layer n=\"1\"><note xml:id=\"r0_n_0010\" dur=\"8\" pname=\"a\" oct=\"4\" /><rest dur=\"16\" /><beam><note xml:id=\"r0_n_0013\" dur=\"16\" pname=\"c\" oct=\"4\" /><note xml:id=\"r0_n_0014\" dur=\"16\" pname=\"e\" oct=\"4\" /><note xml:id=\"r0_n_0015\" dur=\"16\" pname=\"a\" oct=\"4\" /></beam></layer></staff><staff n=\"2\"><layer n=\"1\"><beam><note xml:id=\"r0_n_0009\" dur=\"16\" pname=\"a\" oct=\"2\" /><note xml:id=\"r0_n_0011\" dur=\"16\" pname=\"e\" oct=\"3\" /><note xml:id=\"r0_n_0012\" dur=\"16\" pname=\"a\" oct=\"3\" /></beam><rest dur=\"16\" dots=\"1\" /><rest dur=\"16\" dots=\"1\" /></layer></staff><staff n=\"3\"><layer n=\"1\"><note xml:id=\"r1_n_0010\" dur=\"8\" pname=\"a\" oct=\"5\" /><rest dur=\"16\" /><beam><note xml:id=\"r1_n_0013\" dur=\"16\" pname=\"c\" oct=\"5\" /><note xml:id=\"r1_n_0014\" dur=\"16\" pname=\"e\" oct=\"5\" /><note xml:id=\"r1_n_0015\" dur=\"16\" pname=\"a\" oct=\"5\" /></beam></layer></staff><staff n=\"4\"><layer n=\"1\"><chord xml:id=\"r1_c_n_0009_x007E_p1\" dur=\"4\" dots=\"1\"><note xml:id=\"r1_n_0009_x007E_p1\" pname=\"a\" oct=\"3\" /><note xml:id=\"r1_n_0011_x007E_p1\" pname=\"e\" oct=\"4\" /><note xml:id=\"r1_n_0012_x007E_p1\" pname=\"a\" oct=\"4\" /></chord></layer></staff></measure><measure xml:id=\"m2\" n=\"3\" metcon=\"false\"><staff n=\"1\"><layer n=\"1\"><note xml:id=\"r0_n_0017\" dur=\"8\" pname=\"b\" oct=\"4\" /><rest dur=\"16\" /><beam><note xml:id=\"r0_n_0020\" dur=\"16\" pname=\"e\" oct=\"4\" /><note xml:id=\"r0_n_0021\" dur=\"16\" pname=\"g\" oct=\"4\" accid=\"s\" /><note xml:id=\"r0_n_0022\" dur=\"16\" pname=\"b\" oct=\"4\" /></beam></layer></staff><staff n=\"2\"><layer n=\"1\"><beam><note xml:id=\"r0_n_0016\" dur=\"16\" pname=\"e\" oct=\"2\" /><note xml:id=\"r0_n_0018\" dur=\"16\" pname=\"e\" oct=\"3\" /><note xml:id=\"r0_n_0019\" dur=\"16\" pname=\"g\" oct=\"3\" accid=\"s\" /></beam><rest dur=\"16\" dots=\"1\" /><rest dur=\"16\" dots=\"1\" /></layer></staff><staff n=\"3\"><layer n=\"1\"><note xml:id=\"r1_n_0017\" dur=\"8\" pname=\"b\" oct=\"5\" /><rest dur=\"16\" /><beam><note xml:id=\"r1_n_0020\" dur=\"16\" pname=\"e\" oct=\"5\" /><note xml:id=\"r1_n_0021\" dur=\"16\" pname=\"g\" oct=\"5\" accid=\"s\" /><note xml:id=\"r1_n_0022\" dur=\"16\" pname=\"b\" oct=\"5\" /></beam></layer></staff><staff n=\"4\"><layer n=\"1\"><chord xml:id=\"r1_c_n_0016_x007E_p1\" dur=\"4\" dots=\"1\"><note xml:id=\"r1_n_0016_x007E_p1\" pname=\"e\" oct=\"3\" /><note xml:id=\"r1_n_0018_x007E_p1\" pname=\"e\" oct=\"4\" /><note xml:id=\"r1_n_0019_x007E_p1\" pname=\"g\" oct=\"4\" accid=\"s\" /></chord></layer></staff></measure><measure xml:id=\"m3\" n=\"4\" metcon=\"false\"><staff n=\"1\"><layer n=\"1\"><note xml:id=\"r0_n_0024\" dur=\"8\" pname=\"c\" oct=\"5\" /><rest dur=\"16\" /><beam><note xml:id=\"r0_n_0027\" dur=\"16\" pname=\"e\" oct=\"4\" /><note xml:id=\"r0_n_0028\" dur=\"16\" pname=\"e\" oct=\"5\" /><note xml:id=\"r0_n_0029\" dur=\"16\" pname=\"d\" oct=\"5\" accid=\"s\" /></beam></layer></staff><staff n=\"2\"><layer n=\"1\"><beam><note xml:id=\"r0_n_0023\" dur=\"16\" pname=\"a\" oct=\"2\" /><note xml:id=\"r0_n_0025\" dur=\"16\" pname=\"e\" oct=\"3\" /><note xml:id=\"r0_n_0026\" dur=\"16\" pname=\"a\" oct=\"3\" /></beam><rest dur=\"16\" dots=\"1\" /><rest dur=\"16\" dots=\"1\" /></layer></staff><staff n=\"3\"><layer n=\"1\"><note xml:id=\"r1_n_0024\" dur=\"8\" pname=\"c\" oct=\"6\" /><rest dur=\"16\" /><beam><note xml:id=\"r1_n_0027\" dur=\"16\" pname=\"e\" oct=\"5\" /><note xml:id=\"r1_n_0028\" dur=\"16\" pname=\"e\" oct=\"6\" /><note xml:id=\"r1_n_0029\" dur=\"16\" pname=\"d\" oct=\"6\" accid=\"s\" /></beam></layer></staff><staff n=\"4\"><layer n=\"1\"><chord xml:id=\"r1_c_n_0023_x007E_p1\" dur=\"4\" dots=\"1\"><note xml:id=\"r1_n_0023_x007E_p1\" pname=\"a\" oct=\"3\" /><note xml:id=\"r1_n_0025_x007E_p1\" pname=\"e\" oct=\"4\" /><note xml:id=\"r1_n_0026_x007E_p1\" pname=\"a\" oct=\"4\" /></chord></layer></staff></measure></section></score></mdiv></body></music></mei>",
+     "<?xml version=\"1.0\" encoding=\"UTF-8\"?><mei meiversion=\"5.1\" xmlns=\"http://www.music-encoding.org/ns/mei\"><meiHead><fileDesc><titleStmt><title>Generated notation</title></titleStmt><pubStmt /></fileDesc></meiHead><music><body><mdiv><score><scoreDef><staffGrp><staffGrp><staffGrp symbol=\"brace\" bar.thru=\"true\"><staffDef n=\"1\" lines=\"5\" clef.shape=\"G\" clef.line=\"2\" meter.count=\"3\" meter.unit=\"8\" keysig=\"0\" /><staffDef n=\"2\" lines=\"5\" clef.shape=\"F\" clef.line=\"4\" meter.count=\"3\" meter.unit=\"8\" keysig=\"0\" /></staffGrp></staffGrp></staffGrp></scoreDef><section><measure xml:id=\"m0\" n=\"1\" metcon=\"false\"><staff n=\"1\"><layer n=\"1\"><beam><note xml:id=\"r0_n_0003\" dur=\"8\" pname=\"e\" oct=\"5\" /><note xml:id=\"r0_n_0004\" dur=\"8\" pname=\"d\" oct=\"5\" accid=\"s\" /><note xml:id=\"r0_n_0005\" dur=\"8\" pname=\"e\" oct=\"5\" /></beam></layer></staff><staff n=\"2\"><layer n=\"1\"><mRest /></layer></staff></measure><measure xml:id=\"m1\" n=\"2\" metcon=\"false\"><staff n=\"1\"><layer n=\"1\"><beam><note xml:id=\"r0_n_0006\" dur=\"8\" pname=\"b\" oct=\"4\" /><note xml:id=\"r0_n_0007\" dur=\"8\" pname=\"d\" oct=\"5\" /><note xml:id=\"r0_n_0008\" dur=\"8\" pname=\"c\" oct=\"5\" /></beam></layer></staff><staff n=\"2\"><layer n=\"1\"><mRest /></layer></staff></measure><measure xml:id=\"m2\" n=\"3\" metcon=\"false\"><staff n=\"1\"><layer n=\"1\"><note xml:id=\"r0_n_0010\" dur=\"4\" pname=\"a\" oct=\"4\" /><rest dur=\"8\" /></layer></staff><staff n=\"2\"><layer n=\"1\"><beam><note xml:id=\"r0_n_0009\" dur=\"8\" pname=\"a\" oct=\"2\" /><note xml:id=\"r0_n_0011\" dur=\"8\" pname=\"e\" oct=\"3\" /><note xml:id=\"r0_n_0012\" dur=\"8\" pname=\"a\" oct=\"3\" /></beam></layer></staff></measure><measure xml:id=\"m3\" n=\"4\" metcon=\"false\"><staff n=\"1\"><layer n=\"1\"><beam><note xml:id=\"r0_n_0013\" dur=\"8\" pname=\"c\" oct=\"4\" /><note xml:id=\"r0_n_0014\" dur=\"8\" pname=\"e\" oct=\"4\" /><note xml:id=\"r0_n_0015\" dur=\"8\" pname=\"a\" oct=\"4\" /></beam></layer></staff><staff n=\"2\"><layer n=\"1\"><mRest /></layer></staff></measure><measure xml:id=\"m4\" n=\"5\" metcon=\"false\"><staff n=\"1\"><layer n=\"1\"><note xml:id=\"r0_n_0017\" dur=\"4\" pname=\"b\" oct=\"4\" /><rest dur=\"8\" /></layer></staff><staff n=\"2\"><layer n=\"1\"><beam><note xml:id=\"r0_n_0016\" dur=\"8\" pname=\"e\" oct=\"2\" /><note xml:id=\"r0_n_0018\" dur=\"8\" pname=\"e\" oct=\"3\" /><note xml:id=\"r0_n_0019\" dur=\"8\" pname=\"g\" oct=\"3\" accid=\"s\" /></beam></layer></staff></measure><measure xml:id=\"m5\" n=\"6\" metcon=\"false\"><staff n=\"1\"><layer n=\"1\"><beam><note xml:id=\"r0_n_0020\" dur=\"8\" pname=\"e\" oct=\"4\" /><note xml:id=\"r0_n_0021\" dur=\"8\" pname=\"g\" oct=\"4\" accid=\"s\" /><note xml:id=\"r0_n_0022\" dur=\"8\" pname=\"b\" oct=\"4\" /></beam></layer></staff><staff n=\"2\"><layer n=\"1\"><mRest /></layer></staff></measure><measure xml:id=\"m6\" n=\"7\" metcon=\"false\"><staff n=\"1\"><layer n=\"1\"><note xml:id=\"r0_n_0024\" dur=\"4\" pname=\"c\" oct=\"5\" /><rest dur=\"8\" /></layer></staff><staff n=\"2\"><layer n=\"1\"><beam><note xml:id=\"r0_n_0023\" dur=\"8\" pname=\"a\" oct=\"2\" /><note xml:id=\"r0_n_0025\" dur=\"8\" pname=\"e\" oct=\"3\" /><note xml:id=\"r0_n_0026\" dur=\"8\" pname=\"a\" oct=\"3\" /></beam></layer></staff></measure><measure xml:id=\"m7\" n=\"8\" metcon=\"false\"><staff n=\"1\"><layer n=\"1\"><beam><note xml:id=\"r0_n_0027\" dur=\"8\" pname=\"e\" oct=\"4\" /><note xml:id=\"r0_n_0028\" dur=\"8\" pname=\"e\" oct=\"5\" /><note xml:id=\"r0_n_0029\" dur=\"8\" pname=\"d\" oct=\"5\" accid=\"s\" /></beam></layer></staff><staff n=\"2\"><layer n=\"1\"><mRest /></layer></staff></measure></section></score></mdiv></body></music></mei>"
+    ],
+    "rows": [
+     {
+      "variant": "v_0001",
+      "document": 0,
+      "ids": "r0_",
+      "staves": 2,
+      "lines": [
+       "m0",
+       "m1",
+       "m2",
+       "m3"
+      ],
+      "onsets": [
+       [
+        0,
+        "r0_n_0003"
+       ],
+       [
+        120,
+        "r0_n_0004"
+       ],
+       [
+        240,
+        "r0_n_0005"
+       ],
+       [
+        360,
+        "r0_n_0006"
+       ],
+       [
+        480,
+        "r0_n_0007"
+       ],
+       [
+        600,
+        "r0_n_0008"
+       ],
+       [
+        720,
+        "r0_n_0009"
+       ],
+       [
+        840,
+        "r0_n_0011"
+       ],
+       [
+        960,
+        "r0_n_0012"
+       ],
+       [
+        1080,
+        "r0_n_0013"
+       ],
+       [
+        1200,
+        "r0_n_0014"
+       ],
+       [
+        1320,
+        "r0_n_0015"
+       ],
+       [
+        1440,
+        "r0_n_0016"
+       ],
+       [
+        1560,
+        "r0_n_0018"
+       ],
+       [
+        1680,
+        "r0_n_0019"
+       ],
+       [
+        1800,
+        "r0_n_0020"
+       ],
+       [
+        1920,
+        "r0_n_0021"
+       ],
+       [
+        2040,
+        "r0_n_0022"
+       ],
+       [
+        2160,
+        "r0_n_0023"
+       ],
+       [
+        2280,
+        "r0_n_0025"
+       ],
+       [
+        2400,
+        "r0_n_0026"
+       ],
+       [
+        2520,
+        "r0_n_0027"
+       ],
+       [
+        2640,
+        "r0_n_0028"
+       ],
+       [
+        2760,
+        "r0_n_0029"
+       ]
+      ]
+     },
+     {
+      "variant": "v_0002",
+      "document": 0,
+      "ids": "r1_",
+      "staves": 2,
+      "lines": [
+       "m0",
+       "m1",
+       "m2",
+       "m3"
+      ],
+      "onsets": [
+       [
+        0,
+        "r1_n_0003"
+       ],
+       [
+        120,
+        "r1_n_0004"
+       ],
+       [
+        240,
+        "r1_n_0005"
+       ],
+       [
+        360,
+        "r1_n_0006"
+       ],
+       [
+        480,
+        "r1_n_0007"
+       ],
+       [
+        600,
+        "r1_n_0008"
+       ],
+       [
+        720,
+        "r1_n_0009_x007E_p1"
+       ],
+       [
+        1080,
+        "r1_n_0013"
+       ],
+       [
+        1200,
+        "r1_n_0014"
+       ],
+       [
+        1320,
+        "r1_n_0015"
+       ],
+       [
+        1440,
+        "r1_n_0016_x007E_p1"
+       ],
+       [
+        1800,
+        "r1_n_0020"
+       ],
+       [
+        1920,
+        "r1_n_0021"
+       ],
+       [
+        2040,
+        "r1_n_0022"
+       ],
+       [
+        2160,
+        "r1_n_0023_x007E_p1"
+       ],
+       [
+        2520,
+        "r1_n_0027"
+       ],
+       [
+        2640,
+        "r1_n_0028"
+       ],
+       [
+        2760,
+        "r1_n_0029"
+       ]
+      ]
+     },
+     {
+      "variant": "v_0003",
+      "document": 1,
+      "ids": "r0_",
+      "staves": 2,
+      "lines": [
+       "m0",
+       "m1",
+       "m2",
+       "m3",
+       "m4",
+       "m5",
+       "m6",
+       "m7"
+      ],
+      "onsets": [
+       [
+        0,
+        "r0_n_0003"
+       ],
+       [
+        240,
+        "r0_n_0004"
+       ],
+       [
+        480,
+        "r0_n_0005"
+       ],
+       [
+        720,
+        "r0_n_0006"
+       ],
+       [
+        960,
+        "r0_n_0007"
+       ],
+       [
+        1200,
+        "r0_n_0008"
+       ],
+       [
+        1440,
+        "r0_n_0009"
+       ],
+       [
+        1680,
+        "r0_n_0011"
+       ],
+       [
+        1920,
+        "r0_n_0012"
+       ],
+       [
+        2160,
+        "r0_n_0013"
+       ],
+       [
+        2400,
+        "r0_n_0014"
+       ],
+       [
+        2640,
+        "r0_n_0015"
+       ],
+       [
+        2880,
+        "r0_n_0016"
+       ],
+       [
+        3120,
+        "r0_n_0018"
+       ],
+       [
+        3360,
+        "r0_n_0019"
+       ],
+       [
+        3600,
+        "r0_n_0020"
+       ],
+       [
+        3840,
+        "r0_n_0021"
+       ],
+       [
+        4080,
+        "r0_n_0022"
+       ],
+       [
+        4320,
+        "r0_n_0023"
+       ],
+       [
+        4560,
+        "r0_n_0025"
+       ],
+       [
+        4800,
+        "r0_n_0026"
+       ],
+       [
+        5040,
+        "r0_n_0027"
+       ],
+       [
+        5280,
+        "r0_n_0028"
+       ],
+       [
+        5520,
+        "r0_n_0029"
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "call": "drafts.tryOffers",
+   "request": {
+    "draft": "d_0001",
+    "place": "pl_0001",
+    "variant": "v_0002"
+   },
+   "answer": {
+    "draft": "d_0001",
+    "place": "pl_0001",
+    "variant": "v_0002",
+    "reason": null,
+    "patterns": [
+     {
+      "change": "asWritten",
+      "chosen": false,
+      "reason": null,
+      "bars": null
+     },
+     {
+      "change": "simpler",
+      "chosen": false,
+      "reason": null,
+      "bars": null
+     },
+     {
+      "change": "leftChords",
+      "chosen": true,
+      "reason": null,
+      "bars": null
+     },
+     {
+      "change": "bassOctaves",
+      "chosen": false,
+      "reason": null,
+      "bars": null
+     },
+     {
+      "change": "bassSingle",
+      "chosen": false,
+      "reason": "the bass is one note at a time here already",
+      "bars": null
+     }
+    ],
+    "rhythms": [
+     {
+      "change": "asWritten",
+      "chosen": true,
+      "reason": null,
+      "bars": null
+     },
+     {
+      "change": "earlier",
+      "chosen": false,
+      "reason": null,
+      "bars": null
+     },
+     {
+      "change": "later",
+      "chosen": false,
+      "reason": null,
+      "bars": null
+     },
+     {
+      "change": "dotted",
+      "chosen": false,
+      "reason": null,
+      "bars": null
+     },
+     {
+      "change": "swing",
+      "chosen": false,
+      "reason": null,
+      "bars": null
+     },
+     {
+      "change": "straight",
+      "chosen": false,
+      "reason": "the rhythm is even already",
+      "bars": null
+     },
+     {
+      "change": "longer",
+      "chosen": false,
+      "reason": null,
+      "bars": [
+       1,
+       8
+      ]
+     },
+     {
+      "change": "shorter",
+      "chosen": false,
+      "reason": null,
+      "bars": [
+       1,
+       2
+      ]
+     },
+     {
+      "change": "otherMeter",
+      "chosen": false,
+      "reason": null,
+      "bars": null
+     }
+    ],
+    "explanation": null,
+    "meter": null,
+    "meters": [
+     [
+      6,
+      8
+     ],
+     [
+      9,
+      8
+     ],
+     [
+      12,
+      8
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      3,
+      4
+     ],
+     [
+      4,
+      4
+     ]
+    ],
+    "rhythmOnly": {
+     "on": false,
+     "reason": null
+    },
+    "ornaments": {
+     "on": true,
+     "reason": "no grace notes or trills sound here"
+    },
+    "octave": {
+     "by": 1,
+     "down": true,
+     "up": true
+    },
+    "semitones": {
+     "by": 0,
+     "down": true,
+     "up": true,
+     "key": "A minor"
+    }
+   }
+  },
+  {
+   "call": "drafts.open",
+   "request": {
+    "draft": "d_0001",
+    "place": "pl_0001",
+    "variant": "v_0002",
+    "inTurn": "bars"
+   },
+   "answer": {
+    "piece": 2,
+    "readOnly": true,
+    "variant": "v_0002",
+    "turns": [
+     {
+      "variant": "v_0001",
+      "onset": 0,
+      "end": 720,
+      "at": 0
+     },
+     {
+      "variant": "v_0002",
+      "onset": 0,
+      "end": 720,
+      "at": 720
+     },
+     {
+      "variant": "v_0001",
+      "onset": 720,
+      "end": 1440,
+      "at": 1440
+     },
+     {
+      "variant": "v_0002",
+      "onset": 720,
+      "end": 1440,
+      "at": 2160
+     },
+     {
+      "variant": "v_0001",
+      "onset": 1440,
+      "end": 2160,
+      "at": 2880
+     },
+     {
+      "variant": "v_0002",
+      "onset": 1440,
+      "end": 2160,
+      "at": 3600
+     },
+     {
+      "variant": "v_0001",
+      "onset": 2160,
+      "end": 2880,
+      "at": 4320
+     },
+     {
+      "variant": "v_0002",
+      "onset": 2160,
+      "end": 2880,
+      "at": 5040
+     }
+    ],
+    "project": {
+     "id": "p_answers",
+     "fileName": "Draft 1.mid",
+     "createdAt": "2026-11-20T10:00:00.0000000+00:00",
+     "lastOpened": "2026-11-20T10:00:00.0000000+00:00",
+     "origin": "imported",
+     "motifs": 0,
+     "variations": 0,
+     "corrections": 0,
+     "resumePoints": 0,
+     "ideas": 0,
+     "marks": 0,
+     "bookmarks": 0,
+     "openChecks": 0,
+     "title": "Draft 1",
+     "titleFrom": "fileName",
+     "composer": null,
+     "composerFrom": null,
+     "tags": [],
+     "playlists": [],
+     "checkBars": 0,
+     "hasNotes": true,
+     "document": false,
+     "originals": [
+      {
+       "id": "src_file",
+       "kind": "midi",
+       "shown": "Draft 1.mid",
+       "fileName": "Draft 1.mid",
+       "folder": null,
+       "sha256": null,
+       "bytes": 604,
+       "pages": null,
+       "durationMs": null,
+       "inFile": true,
+       "kept": "file",
+       "held": []
+      }
+     ],
+     "partOf": null,
+     "pieceKeys": [
+      "b060139915e83c18aaadb2e9f644f995791db13981f91f1340d74d62303dd5b1"
+     ],
+     "latest": null
+    },
+    "summary": {
+     "fileName": "Draft 1.mid",
+     "format": "midi",
+     "noteCount": 54,
+     "barCount": 8,
+     "end": 5760,
+     "heard": false,
+     "tracks": [
+      {
+       "index": 1,
+       "label": "Track 2: Right hand",
+       "name": "Right hand",
+       "noteCount": 36,
+       "hands": "none"
+      },
+      {
+       "index": 2,
+       "label": "Track 3: Left hand",
+       "name": "Left hand",
+       "noteCount": 18,
+       "hands": "none"
+      }
+     ],
+     "keys": [
+      {
+       "at": 0,
+       "fifths": 0,
+       "mode": "minor"
+      },
+      {
+       "at": 720,
+       "fifths": 0,
+       "mode": "minor"
+      },
+      {
+       "at": 1440,
+       "fifths": 0,
+       "mode": "minor"
+      },
+      {
+       "at": 2160,
+       "fifths": 0,
+       "mode": "minor"
+      },
+      {
+       "at": 2880,
+       "fifths": 0,
+       "mode": "minor"
+      },
+      {
+       "at": 3600,
+       "fifths": 0,
+       "mode": "minor"
+      },
+      {
+       "at": 4320,
+       "fifths": 0,
+       "mode": "minor"
+      },
+      {
+       "at": 5040,
+       "fifths": 0,
+       "mode": "minor"
+      }
+     ],
+     "report": {
+      "format": "MIDI type 1",
+      "tracks": 3,
+      "notes": 54,
+      "measures": 8,
+      "issues": []
+     }
+    },
+    "language": "en",
+    "selection": null,
+    "hasVariation": false
+   }
+  },
+  {
+   "call": "drafts.tryNote",
+   "request": {
+    "device": "ipad",
+    "here": [],
+    "draft": "d_0001",
+    "place": "pl_0001",
+    "variant": "v_0002",
+    "edit": "change",
+    "note": "n_0003",
+    "pitch": 86,
+    "now": "2026-11-20T10:11:00Z"
+   },
+   "answer": {
+    "draft": "d_0001",
+    "place": "pl_0001",
+    "variant": "v_0002",
+    "dropped": [],
+    "returned": false,
+    "note": "n_0003",
+    "working": "n_1",
+    "originals": [
+     {
+      "id": "src_file",
+      "kind": "musicxml",
+      "shown": "FurElise.musicxml",
+      "fileName": "FurElise.musicxml",
+      "name": null,
+      "state": "here",
+      "removedAt": null,
+      "kept": "file",
+      "pages": null,
+      "durationMs": null,
+      "hidden": false,
+      "notes": [
+       "n_1"
+      ],
+      "pageMarks": 0
+     }
+    ],
+    "notes": [
+     {
+      "id": "n_1",
+      "role": "working",
+      "name": null,
+      "op": "import",
+      "engine": null,
+      "at": null,
+      "original": "src_file",
+      "state": "here",
+      "edits": 0,
+      "taken": 0,
+      "hidden": false
+     }
+    ],
+    "views": [
+     {
+      "id": "n_1",
+      "kind": "notes",
+      "group": "src_file",
+      "working": true,
+      "hidden": false,
+      "op": "import"
+     },
+     {
+      "id": "d_0001",
+      "kind": "draft",
+      "group": null,
+      "working": false,
+      "hidden": false,
+      "op": "draft"
+     }
+    ],
+    "hidden": 0,
+    "drafts": [
+     {
+      "id": "d_0001",
+      "name": "Draft 1",
+      "caption": "from the file's notes and tries",
+      "createdAt": "2026-11-20T10:00:00.0000000+00:00",
+      "places": 1,
+      "shelf": 0,
+      "techniques": {
+       "taken": 0,
+       "total": 0
+      }
+     }
+    ],
+    "removedNotes": []
+   }
+  },
+  {
+   "call": "drafts.tryNote",
+   "request": {
+    "device": "ipad",
+    "here": [],
+    "draft": "d_0001",
+    "place": "pl_0001",
+    "variant": "v_0002",
+    "edit": "add",
+    "onset": 360,
+    "length": 120,
+    "now": "2026-11-20T10:12:00Z"
+   },
+   "answer": {
+    "draft": "d_0001",
+    "place": "pl_0001",
+    "variant": "v_0002",
+    "dropped": [],
+    "returned": false,
+    "note": "a1",
+    "working": "n_1",
+    "originals": [
+     {
+      "id": "src_file",
+      "kind": "musicxml",
+      "shown": "FurElise.musicxml",
+      "fileName": "FurElise.musicxml",
+      "name": null,
+      "state": "here",
+      "removedAt": null,
+      "kept": "file",
+      "pages": null,
+      "durationMs": null,
+      "hidden": false,
+      "notes": [
+       "n_1"
+      ],
+      "pageMarks": 0
+     }
+    ],
+    "notes": [
+     {
+      "id": "n_1",
+      "role": "working",
+      "name": null,
+      "op": "import",
+      "engine": null,
+      "at": null,
+      "original": "src_file",
+      "state": "here",
+      "edits": 0,
+      "taken": 0,
+      "hidden": false
+     }
+    ],
+    "views": [
+     {
+      "id": "n_1",
+      "kind": "notes",
+      "group": "src_file",
+      "working": true,
+      "hidden": false,
+      "op": "import"
+     },
+     {
+      "id": "d_0001",
+      "kind": "draft",
+      "group": null,
+      "working": false,
+      "hidden": false,
+      "op": "draft"
+     }
+    ],
+    "hidden": 0,
+    "drafts": [
+     {
+      "id": "d_0001",
+      "name": "Draft 1",
+      "caption": "from the file's notes and tries",
+      "createdAt": "2026-11-20T10:00:00.0000000+00:00",
+      "places": 1,
+      "shelf": 0,
+      "techniques": {
+       "taken": 0,
+       "total": 0
+      }
+     }
+    ],
+    "removedNotes": []
+   }
+  },
+  {
+   "call": "drafts.tryNote",
+   "request": {
+    "device": "ipad",
+    "here": [],
+    "draft": "d_0001",
+    "place": "pl_0001",
+    "variant": "v_0002",
+    "edit": "undo",
+    "now": "2026-11-20T10:13:00Z"
+   },
+   "answer": {
+    "draft": "d_0001",
+    "place": "pl_0001",
+    "variant": "v_0002",
+    "dropped": [],
+    "returned": false,
+    "note": null,
+    "working": "n_1",
+    "originals": [
+     {
+      "id": "src_file",
+      "kind": "musicxml",
+      "shown": "FurElise.musicxml",
+      "fileName": "FurElise.musicxml",
+      "name": null,
+      "state": "here",
+      "removedAt": null,
+      "kept": "file",
+      "pages": null,
+      "durationMs": null,
+      "hidden": false,
+      "notes": [
+       "n_1"
+      ],
+      "pageMarks": 0
+     }
+    ],
+    "notes": [
+     {
+      "id": "n_1",
+      "role": "working",
+      "name": null,
+      "op": "import",
+      "engine": null,
+      "at": null,
+      "original": "src_file",
+      "state": "here",
+      "edits": 0,
+      "taken": 0,
+      "hidden": false
+     }
+    ],
+    "views": [
+     {
+      "id": "n_1",
+      "kind": "notes",
+      "group": "src_file",
+      "working": true,
+      "hidden": false,
+      "op": "import"
+     },
+     {
+      "id": "d_0001",
+      "kind": "draft",
+      "group": null,
+      "working": false,
+      "hidden": false,
+      "op": "draft"
+     }
+    ],
+    "hidden": 0,
+    "drafts": [
+     {
+      "id": "d_0001",
+      "name": "Draft 1",
+      "caption": "from the file's notes and tries",
+      "createdAt": "2026-11-20T10:00:00.0000000+00:00",
+      "places": 1,
+      "shelf": 0,
+      "techniques": {
+       "taken": 0,
+       "total": 0
+      }
+     }
+    ],
+    "removedNotes": []
+   }
+  },
+  {
+   "call": "drafts.tryNotes",
+   "request": {
+    "draft": "d_0001",
+    "place": "pl_0001",
+    "variant": "v_0002"
+   },
+   "answer": {
+    "draft": "d_0001",
+    "place": "pl_0001",
+    "variant": "v_0002",
+    "reason": null,
+    "changed": [
+     {
+      "id": "n_0003",
+      "element": "n_0003",
+      "removed": false,
+      "was": {
+       "pitch": 88,
+       "onset": 0,
+       "length": 120,
+       "name": "E"
+      }
+     }
+    ],
+    "undo": true,
+    "redo": true
+   }
+  },
+  {
+   "call": "drafts.removeTry",
+   "request": {
+    "device": "ipad",
+    "here": [],
+    "draft": "d_0001",
+    "place": "pl_0001",
+    "variant": "v_0002",
+    "now": "2026-11-20T10:15:00Z"
+   },
+   "answer": {
+    "draft": "d_0001",
+    "place": "pl_0001",
+    "variant": "v_0002",
+    "dropped": [],
+    "returned": false,
+    "working": "n_1",
+    "originals": [
+     {
+      "id": "src_file",
+      "kind": "musicxml",
+      "shown": "FurElise.musicxml",
+      "fileName": "FurElise.musicxml",
+      "name": null,
+      "state": "here",
+      "removedAt": null,
+      "kept": "file",
+      "pages": null,
+      "durationMs": null,
+      "hidden": false,
+      "notes": [
+       "n_1"
+      ],
+      "pageMarks": 0
+     }
+    ],
+    "notes": [
+     {
+      "id": "n_1",
+      "role": "working",
+      "name": null,
+      "op": "import",
+      "engine": null,
+      "at": null,
+      "original": "src_file",
+      "state": "here",
+      "edits": 0,
+      "taken": 0,
+      "hidden": false
+     }
+    ],
+    "views": [
+     {
+      "id": "n_1",
+      "kind": "notes",
+      "group": "src_file",
+      "working": true,
+      "hidden": false,
+      "op": "import"
+     },
+     {
+      "id": "d_0001",
+      "kind": "draft",
+      "group": null,
+      "working": false,
+      "hidden": false,
+      "op": "draft"
+     }
+    ],
+    "hidden": 0,
+    "drafts": [
+     {
+      "id": "d_0001",
+      "name": "Draft 1",
+      "caption": "from the file's notes and tries",
+      "createdAt": "2026-11-20T10:00:00.0000000+00:00",
+      "places": 1,
+      "shelf": 0,
+      "techniques": {
+       "taken": 0,
+       "total": 0
+      }
+     }
+    ],
+    "removedNotes": []
+   }
+  }
+ ]
+}

@@ -44,6 +44,15 @@ change to the engraving options (`score-page.ts`) fails the run's fixture check 
   app's marks clear of each other and of all round them, none for one with no room by its note (E-fingers-23, 24); looks
   by `lead-label.ts` `clearSpot`. Test: `head-mark-room`.
 
+## The draft's sheet (`Web/draft.html`, 1.37)
+
+- `draft-rows.ts` (DOM-free): whose turn it is of two rows compared (`turnAt`), where the sound stands (`soundAt`), the clef in force at the left edge, `Following` the sound and a hand;
+  `draft-strip.ts`: `strips`, the rows measured in the engraved SVG and cut out of it; `draft-stand.ts`: the clefs that stand still; `draft-sheet.ts`:
+  `DraftSheet`, the rows, their names and buttons, the frames of what differs, the line of the sound, one scroll for all; `Sheet.editing`, the one row left while
+  its notes are edited, in one line without its name, and `RowNotes.edited`, the notes a hand put, circled;
+  `draft-card.ts`: a try's card, which puts it into the piece, says why it cannot, or takes it out (#1148); `draft-elements.ts`: what they make elements with. Tests:
+  `draft-rows.test.mjs`. The app's side: [`ipad/polka-draft.md`](ipad/polka-draft.md).
+
 ## Turning the pages
 
 - `page-turn.ts` (v1.7 e-3, ADR 0036 section 3): «Вид страницы»'s rules, pure: `pageViewOf`, the views and the turns

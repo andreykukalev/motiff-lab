@@ -7,11 +7,12 @@ import SwiftUI
 /// приложения, предположенный»: `app` words in a dashed `app` outline, the one sounding now filled. A
 /// bar goes by its number alone, «3.» (the owner's rule of 22.12); VoiceOver hears «такт 3, ми мажор». The round is the
 /// model's (PolkaChordRound); this only shows it and turns it. With no place the first line says so with the
-/// way to choose one (PolkaNoPlaceLine). Correcting a chord is a later stage's.
+/// way to choose one (PolkaNoPlaceLine); where a try stands in the place, the card says that instead (PolkaTryStandsLine). Correcting a chord is a later stage's.
 struct PolkaChordsContents: View {
     let session: PolkaPieceSession
     @ObservedObject var selection: SelectionModel
     @ObservedObject var chords: PolkaChordRound
+    @ObservedObject var standing: PolkaStandingTries
     /// Why nothing can sound yet.
     let soundWaits: String?
     @Environment(\.dynamicTypeSize) private var size
@@ -20,6 +21,7 @@ struct PolkaChordsContents: View {
         self.session = session
         selection = session.score.selectionModel
         chords = session.tools.chords
+        standing = session.tools.drafts.standing
         self.soundWaits = soundWaits
     }
 
@@ -31,6 +33,14 @@ struct PolkaChordsContents: View {
     }
 
     var body: some View {
+        if let place = selection.selection, let tried = standing.over(place.onset..<place.end) {
+            PolkaTryStandsLine(standing: standing, one: tried, text: text).polkaToolRow()
+        } else {
+            chordsOfPlace
+        }
+    }
+
+    private var chordsOfPlace: some View {
         VStack(alignment: .leading, spacing: 0) {
             if selection.selection == nil { PolkaNoPlaceLine(session: session).polkaToolRow() }
             PolkaToggle(title: text["polkaPiece.chords.switch"], detail: text["polkaPiece.chords.detail"],

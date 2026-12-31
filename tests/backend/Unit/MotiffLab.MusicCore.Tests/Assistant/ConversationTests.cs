@@ -43,7 +43,7 @@ public class ConversationTests
         Assert.Equal(["piece.describe", "facts.get", "notes.list", "harmony.chords", "check.flags"], piece[..5]);
         Assert.Contains("notes.edit", piece);
         Assert.DoesNotContain(piece, static name => name.StartsWith("place.", StringComparison.Ordinal));
-        Assert.Equal(["facts.get", "notes.list", "harmony.chords", "place.techniques", "place.take", "place.bridges", "place.bridge"], draft);
+        Assert.Equal(["facts.get", "notes.list", "harmony.chords", "place.techniques", "place.take", "place.bridges", "place.bridge", "place.accompaniment", "place.change"], draft);
         Assert.False(OfferedTools.InDraft(ContextOf("")));
         Assert.True(OfferedTools.InDraft(Json("""{"question": {"about": "draft"}}""")));
     }

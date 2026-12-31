@@ -65,7 +65,7 @@ struct PolkaPieceShelf: View {
             if pages == nil { PolkaPieceShelfBack(session: session) }
         } speed: {
             if pages == nil {
-                PolkaPieceTempo(session: session, unavailable: session.soundWaits, open: $tempoOpen)
+                PolkaPieceTempo(text: text, tempo: session.player.tempo, session: session, unavailable: session.soundWaits, open: $tempoOpen)
             } else {
                 PolkaPdfTempo(text: text, open: pressMetronome)
             }

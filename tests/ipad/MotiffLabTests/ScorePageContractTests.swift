@@ -37,6 +37,13 @@ final class ScorePageContractTests: XCTestCase {
         XCTAssertEqual([start, end], [1920, 3840])
     }
 
+    /// The plate of a try that stands in the piece (#1148): which try, and which of its two buttons.
+    func testATrysPlateTouchedSaysWhichAndWhichButton() {
+        guard case let .standingTry(at, back)? = PageEvent.events(in: ["standingTry": ["onset": 240, "back": true]]).first else { return XCTFail("a try's plate") }
+        XCTAssertEqual(at, 240)
+        XCTAssertTrue(back)
+    }
+
     func testAPassageColouredIsItsSpan() {
         let events = PageEvent.events(in: ["coloured": ["start": 480, "end": 1440]])
         guard case let .coloured(start, end)? = events.first else { return XCTFail("a passage coloured: \(events)") }

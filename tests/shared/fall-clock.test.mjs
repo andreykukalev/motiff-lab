@@ -116,3 +116,13 @@ test("a place that sounds once is never passed between two words, but the sound 
     clock.hear({ tick: 1133, playing: true, at: 1133 }, 1133);
     assert.ok(clock.at(1149) > clock.at(1141) && clock.at(1141) > 1000);
 });
+
+test("other notes in place of those that play: the place told with their stretch is shown at once, at the old pace (E-draft-compare-5)", () => {
+    const clock = new SoundClock();
+    clock.keepTo({ start: 0, end: 21600 }, false);
+    [12240, 12256, 12272].forEach((tick, word) => clock.hear({ tick, playing: true, at: word * 33 }, word * 33));
+    clock.keepTo({ start: 0, end: 10800 }, false);
+    clock.hear({ tick: 1737, playing: true, at: 80 }, 80);
+    assert.equal(clock.at(80), 1737);
+    assert.ok(clock.at(113) > 1750 && clock.at(113) < 1756, String(clock.at(113)));
+});

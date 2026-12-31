@@ -138,7 +138,8 @@ final class PolkaPiecePhrasesTests: XCTestCase {
     /// white page (#1284).
     func testAnExcerptAsksForItsBarsAndItsPageNamesTheFramedOnes() {
         XCTAssertEqual(PolkaNotesExcerpt.request(bars: 5...6, layout: .start, semitones: 0), #"{"bars":{"first":5,"last":6},"staff":"top"}"#)
-        XCTAssertEqual(PolkaNotesExcerpt.request(bars: 5...8, layout: .across(width: 600), semitones: -2), #"{"bars":{"first":5,"last":8},"semitones":-2}"#)
+        XCTAssertEqual(PolkaNotesExcerpt.request(bars: 5...8, layout: .across(width: 600), semitones: -2), #"{"bars":{"first":5,"last":8},"semitones":-2,"written":true}"#,
+                       "what is written, whatever try stands there (E-try-in-piece-10)")
         let excerpt = PolkaNotesExcerpt(svg: "<svg/>", width: 300, height: 60)
         XCTAssertEqual(excerpt.height(at: 600), 120)
         XCTAssertTrue(excerpt.page(framed: [1, 3]).contains(#"<body data-framed="1,3"><svg/></body>"#))

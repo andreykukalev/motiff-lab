@@ -1,13 +1,32 @@
 import SwiftUI
 
-/// The hand that sounds, on the notes' shelf (issue #1200; kit rules, «Полка „Место в центре“», 23.12; canvas PS-01,
-/// PS-05, B-49): three buttons in one plate, the left hand, both, the right, in the order of the hands on the keyboard. One
-/// touch chooses at once, without breaking the sound; the one chosen is framed. Always there, with a place and without
+/// The hand that sounds, on the notes' shelf (issue #1200; canvas PS-01, PS-05, B-49). Always there, with a place and without
 /// one, since the hands are the piece's; they wait for the sound, and where the piece's notes do not tell the hands apart
 /// they cannot act and say so. While the chords play in place of the hands (PolkaChordRound) their place is empty.
 struct PolkaPieceHands: View {
     @ObservedObject var session: PolkaPieceSession
     @ObservedObject var chords: PolkaChordRound
+
+    var body: some View {
+        if chords.on {
+            Color.clear.frame(width: PolkaShelfMeasure.hands, height: PolkaSize.reach)
+        } else {
+            PolkaShelfHands(text: session.text, hands: session.hands, apart: session.handsApart, waits: session.soundWaits, player: session.player)
+        }
+    }
+}
+
+/// The three buttons in one plate (kit rules, «Полка „Место в центре“», 23.12), on the notes' shelf and the draft's: the left hand, both,
+/// the right, in the order of the hands on the keyboard. One touch chooses at once, without breaking the sound; the one chosen is framed.
+struct PolkaShelfHands: View {
+    let text: UIText
+    let hands: PlayerHands
+    /// Whether the notes tell the hands apart.
+    let apart: Bool
+    /// Why the sound waits; nil once it can be heard.
+    let waits: String?
+    /// The player whose hands these are: read as they are pressed alone.
+    let player: Player
 
     /// The buttons from the left.
     nonisolated static let order: [PlayerHands] = [.left, .both, .right]
@@ -18,32 +37,30 @@ struct PolkaPieceHands: View {
     }
 
     var body: some View {
-        let waits = session.soundWaits ?? (session.handsApart ? nil : session.text["polkaPiece.hands.together"])
+        let waits = waits ?? (apart ? nil : text["polkaPiece.hands.together"])
         HStack(spacing: 0) {
-            if !chords.on {
-                ForEach(Self.order, id: \.self) { button($0, waits: waits) }
-            }
+            ForEach(Self.order, id: \.self) { button($0, waits: waits) }
         }
         .frame(width: PolkaShelfMeasure.hands, height: PolkaSize.reach)
-        .background(chords.on ? Color.clear : PolkaColor.surface2, in: RoundedRectangle(cornerRadius: PolkaShelfMeasure.handsRadius))
+        .background(PolkaColor.surface2, in: RoundedRectangle(cornerRadius: PolkaShelfMeasure.handsRadius))
         .accessibilityElement(children: .contain)
     }
 
-    private func button(_ hands: PlayerHands, waits: String?) -> some View {
-        let title = session.text["polkaPiece.hands.\(hands.rawValue).spoken"]
-        let chosen = Self.sounding(session.hands, apart: session.handsApart) == hands
+    private func button(_ hand: PlayerHands, waits: String?) -> some View {
+        let title = text["polkaPiece.hands.\(hand.rawValue).spoken"]
+        let chosen = Self.sounding(hands, apart: apart) == hand
         return Button {
             PolkaSpeed.untilDrawn(PolkaSpeed.tap)
-            if session.player.sound.hands != hands { session.player.sound.hands = hands }
+            if player.sound.hands != hand { player.sound.hands = hand }
         } label: {
-            sign(hands).frame(width: PolkaSize.shelfHand, height: PolkaSize.reach)
+            sign(hand).frame(width: PolkaSize.shelfHand, height: PolkaSize.reach)
         }
         .buttonStyle(PolkaPlateStyle(chosen: chosen, cornerRadius: PolkaRadius.lg))
         .polkaUnavailable(waits)
         .help(title)
         .accessibilityLabel(title)
         .polkaSelected(chosen)
-        .accessibilityIdentifier("ml-hand-\(hands.rawValue)")
+        .accessibilityIdentifier("ml-hand-\(hand.rawValue)")
     }
 
     /// The hand as the player sees their own: the left one the mirrored icon, both side by side.

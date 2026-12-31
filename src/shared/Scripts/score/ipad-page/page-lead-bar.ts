@@ -76,7 +76,7 @@ function spotFor(label: HTMLElement, lead: PageLeadBar, bar: Rect, geometry: Sco
     const ring = measure("polka-measure-place-ring") + measure("polka-measure-place-bracket-width");
     const around = [
         ...printedOn(on, seen), ...printed,
-        ...boxesOf(document.querySelectorAll("body > :is(.phrase-sign, .label-sign, .head-mark), #pages g.clef")),
+        ...boxesOf(document.querySelectorAll("body > :is(.phrase-sign, .label-sign, .head-mark, .try-plate), #pages g.clef")),
         { left: bar.right - ring / 2, right: bar.right + ring / 2, top: bar.bottom - ring / 2, bottom: bar.bottom + ring },
     ];
     return placeLeadLabel({

@@ -12,7 +12,7 @@ import { anchorOf, type ViewAnchor } from "../view-anchor.js";
 import { state } from "./page-state.js";
 import { roomInView } from "./page-layout.js";
 import { keptLine, type KeptLine, standLine } from "./page-kept-line.js";
-import { lineStarts, linesSeen, pictureOf, type Sheet, sheetBefore, sheetNow, type ShownLine } from "./page-lines-seen.js";
+import { drawnInView, lineStarts, linesSeen, pictureOf, type Sheet, sheetBefore, sheetNow, type ShownLine } from "./page-lines-seen.js";
 import { endAsViewGoes, motionOf, nowMoving, overNotes, stopMoving } from "./page-motion.js";
 import { lineAt, placeAt, standAt } from "./page-navigation.js";
 import { movedMeanwhile, ownMove, waitHere, waitNoMore } from "./page-lines-wait.js";
@@ -48,6 +48,8 @@ interface Left {
     kept: KeptLine | null;
     place: ViewAnchor | null;
     starts: number[];
+    /** What was drawn, where other notes come. */
+    drawn: string | null;
     before: Before | null;
 }
 
@@ -101,7 +103,7 @@ export function moveLines(lay: () => void): void {
 }
 
 function leave(replaced: boolean): Left {
-    return { kept: keptLine(window.scrollY, roomInView()), place: placeAt({ y: window.scrollY }), starts: lineStarts(), before: seenBefore(replaced) };
+    return { kept: keptLine(window.scrollY, roomInView()), place: placeAt({ y: window.scrollY }), starts: lineStarts(), drawn: replaced ? drawnInView() : null, before: seenBefore(replaced) };
 }
 
 /**
@@ -127,7 +129,7 @@ export function arriveLines(place: Parameters<PageCommands["arriveLines"]>[0]): 
     if (mine.kept === null || !standLine(mine.kept, sameLines(mine.starts, lineStarts()))) {
         standBy(at);
     }
-    goFrom(mine.before, mine.kept?.bar ?? at?.key ?? null, mine.starts);
+    goFrom(mine.before, mine.kept?.bar ?? at?.key ?? null, mine.starts, mine.drawn !== drawnInView());
     return true;
 }
 
@@ -214,8 +216,8 @@ function layer(name: string): HTMLElement {
     return element;
 }
 
-/** Moves the notes from what was seen `before` to where they stand now, the line with the bar at `anchor` over every other; `starts`: what the lines began at. */
-function goFrom(before: Before | null, anchor: number | null, starts: readonly number[]): void {
+/** Moves the notes from what was seen `before` to where they stand now, the line with the bar at `anchor` over every other; `starts`: what the lines began at. Where nothing of them moves they change at once, unless `others` are drawn there (a try put in the piece): those come over the ones before. */
+function goFrom(before: Before | null, anchor: number | null, starts: readonly number[], others = false): void {
     const geometry = state.geometry;
     if (before === null || !before.cover.isConnected || geometry === null || lessMotion()) {
         if (before !== null) {
@@ -227,7 +229,7 @@ function goFrom(before: Before | null, anchor: number | null, starts: readonly n
     const lines = linesSeen(geometry, sheet);
     const same = sameLines(starts, lineStarts());
     const slices = slicesOf(before.lines, lines, anchor, { left: 0, top: 0, right: window.innerWidth, bottom: window.innerHeight });
-    if (same && !before.turned && standStill(slices)) {
+    if (same && !others && !before.turned && standStill(slices)) {
         stopMoving();
         return;
     }

@@ -41,7 +41,7 @@ internal static class PlayNowRequest
         TickSpan span = ChordRoundRequest.Span(request);
         (OwnSection? section, TickSpan place) = Place(request, span, state, meter);
         Words words = request.Text("language") is { } language ? Words.For(language) : state.Words;
-        PieceDna harmony = ChordRoundRequest.Harmony(state, view);
+        PieceDna harmony = ChordRoundRequest.HarmonyOf(state, view);
         IReadOnlyList<ChordRoundBar> bars = ChordRound.Of(harmony, meter, place, words);
         bool clear = MainChords.AreClear(harmony, bars[0].Bar, bars[^1].Bar) && bars.Any(static bar => bar.State == ChordRoundState.Sounds);
         TickSpan melody = PlayNow.Beginning(bars);

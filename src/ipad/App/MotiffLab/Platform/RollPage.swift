@@ -10,7 +10,7 @@ import WebKit
 
 /// The functions of `window.roll`; the only place that names them.
 enum RollCommand: String, CaseIterable {
-    case load, theme, position, passage, names, tempo, zoom, rhythm
+    case load, theme, position, passage, names, edit, tempo, zoom, rhythm
 }
 
 /// A step of the lanes' scale (`fall-zoom.ts`, ZoomStep): a bar fewer or more in view, an octave fewer or more, the keys
@@ -81,6 +81,11 @@ final class RollPage {
     /// Whether the notes' names are written on the lanes.
     func names(shown: Bool) async {
         await send(.names, shown)
+    }
+
+    /// The notes are changed by hand, the keys named `names` by their pitch; nil: they are only played.
+    func edit(_ edit: RollEdit?, names: [String]) async {
+        await send(.edit, edit?.argument(names: names) ?? NSNull())
     }
 
     /// The tempo the stretch sounds at now, in ticks a second.

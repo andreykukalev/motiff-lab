@@ -44,6 +44,7 @@ public sealed partial class MusicCoreFacade
         new("drafts.resize", static (call, fields) => DraftLengthRequest.Resize(call.Owner, fields, call.Facade.Working)),
         new("drafts.carryPlaces", static (call, fields) => DraftCarryRequest.Places(call.Owner, fields)),
         new("drafts.carry", static (call, fields) => DraftCarryRequest.Carry(call.Owner, fields)),
+        .. DraftTryCalls.All,
         new("drafts.techniques", static (call, fields) => DraftTakeRequest.Techniques(call.Owner, fields, call.Facade.Working)),
         new("drafts.take", static (call, fields) => DraftTakeRequest.Take(call.Owner, fields)),
         new("drafts.leave", static (call, fields) => DraftTakeRequest.Leave(call.Owner, fields)),
@@ -112,30 +113,15 @@ public sealed partial class MusicCoreFacade
     /// summary is that of the score as an imported MIDI ("origin" imported, kind midi), as a version's view is: where the
     /// draft came from is in "draft" (its places' labels), never in those fields. A draft with no notes yet is unavailable.
     /// With "variant" (version 1.1, the iPad's step 6), that variant's own music alone, answered with "variant", its id, in
-    /// place of "draft": a приём heard as the variant has it, over an occurrence's "inVariant" ticks. Notes its places moved
+    /// place of "draft": a приём heard as the variant has it, over an occurrence's "inVariant" ticks; "result" with "place" is what
+    /// the steps made of that place alone, as drafts.lanes names its row. Notes its places moved
     /// to another key are written as the notes they were (<see cref="DraftMusic.Spelling"/>, version 1.10).
+    /// With "inTurn" (build 1.37, #1145) beside "variant": what is written and that row in turn (<see cref="DraftShown"/>).
     /// </summary>
     private string OpenDraft(int number, OpenPiece owner, Request fields)
     {
-        string id = fields.Required("draft");
-        Draft? draft = owner.Project.FindDraft(id);
-        string? variant = fields.Text("variant");
-        return OpenShown(
-            owner,
-            () => owner.Project.ViewOfDraft(id, variant),
-            new ShownView(number, id, Draft: true),
-            variant is null && draft is not null ? DraftMusic.SpellingOf(draft) : null,
-            json =>
-            {
-                if (variant is null)
-                {
-                    DraftRequest.View(json, draft!, owner.Words);
-                }
-                else
-                {
-                    json.WriteString("variant", variant);
-                }
-            });
+        DraftShown draft = DraftShown.Of(owner, fields);
+        return OpenShown(owner, draft.Piece, new ShownView(number, draft.Id, Draft: true), draft.Spelling, draft.Write);
     }
 
     /// <summary>

@@ -39,7 +39,7 @@ extension PolkaPieceSession {
         tools.window.falling.prepare()
     }
 
-    /// The screen goes: the sound stops, the last stroke, the resume point and the project file are written (no file for a piece
+    /// The screen goes: the sound stops, the last stroke, the resume point and a draft's removal are kept and the project file is written (no file for a piece
     /// deleted from its details while on the screen, `PieceFileKeeper.discard`), then `saved` is told the file. The library's
     /// cards are on the screen before the file is written, so it reads the piece's card again then (B1 of the 1.22 check).
     /// A piece another took the screen from is closed already, its file written before that (`ClosedPieces.close`).
@@ -49,6 +49,7 @@ extension PolkaPieceSession {
         if !piece.shownOnly { point.leave(leavingNow()) }
         Metronome.shared.stop()
         tools.takes.leave()
+        tools.drafts.leave()
         tools.assistant.desk.leave()
         player.shutdown()
         score.stylus.margin.hide()
@@ -56,11 +57,12 @@ extension PolkaPieceSession {
         let id = piece.id
         let file = piece.file
         // Held until the last stroke is kept: the pen and the page are the score's.
-        let score = score
+        let score = score, drafts = tools.drafts
         Task {
             await score.penModel.keepLast()
             await keeping()
             await point.allKept()
+            await drafts.keepLast()
             guard let file else { return }
             if ClosedPieces.take(id) {
                 // Its closing may still be writing the file.
@@ -72,8 +74,8 @@ extension PolkaPieceSession {
         }
     }
 
-    /// A recording of the piece or its PDF covers the notes, or they show again (nil; the screen, by what the piece's
-    /// materials show). Covered, their sound stops: a recording has its own, one sound at a time, and a PDF has none
+    /// A recording of the piece, its PDF or a draft covers the notes, or they show again (nil; the screen, by what the piece's
+    /// materials show, or the drafts). Covered, their sound stops: a recording has its own, one sound at a time, and a PDF has none
     /// (Andrei, 26.12). Hidden notes show again (brief 4.9.1), a take stops, and the page gives the keyboard's keys up
     /// (`ScoreController.cover`); shown again, the page takes the keys back and nothing starts to sound by
     /// itself.

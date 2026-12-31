@@ -4,7 +4,7 @@ import Combine
 /// alone, and the count over the notes. It owns what the musician chose of these and tells the kept layer: the rhythm
 /// alone is the player's (`PlayerSound.rhythm`, read as `alone`), and the count, music-core's (`rhythm.count`), read off
 /// the main thread, is drawn by the notes' page over the engraving. The two hands' rhythm is a view of the window «Падающие
-/// ноты» (PolkaFallingWindow); how the place's rhythm is made is PolkaRhythmFindings'. The rhythm
+/// ноты» (PolkaFallingWindow); how the place's rhythm is made is `findings`' (PolkaRhythmFindings). The rhythm
 /// alone is the place's and goes with it; the count stands where the musician says (`countAt`), with no place too. Neither is kept
 /// when the piece closes.
 @MainActor
@@ -18,6 +18,7 @@ final class PolkaRhythmModel: ObservableObject {
     /// The meter there is not known (a cadenza, notes with none written), so nothing is counted.
     @Published private(set) var noMeter = false
 
+    let findings: PolkaRhythmFindings
     private let piece: OpenPiece
     private let score: ScoreController
     private let player: Player
@@ -29,10 +30,12 @@ final class PolkaRhythmModel: ObservableObject {
         self.piece = piece
         self.score = score
         self.player = player
+        findings = PolkaRhythmFindings(piece: piece, score: score, player: player)
     }
 
     /// Follows the place and the player. Once, with the session's own wiring.
     func wire() {
+        findings.alone.wire()
         score.focusModel.$playRange.map { $0 != nil }.removeDuplicates().sink { [weak self] placed in if !placed { self?.soundAlone(false) } }
             .store(in: &following)
         score.selectionModel.$chosenPlace.sink { [weak self] place in self?.placeChanged(place) }.store(in: &following)

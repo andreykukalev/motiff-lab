@@ -12,13 +12,13 @@ final class PolkaToolCardsTests: XCTestCase {
         let store = try XCTUnwrap(UserDefaults(suiteName: "PolkaToolCardsTests"))
         store.removePersistentDomain(forName: "PolkaToolCardsTests")
         let order = PolkaToolOrder(store: store)
-        XCTAssertEqual(order.tools, [.falling, .hide, .takes, .rhythm, .chords, .reading], "as on the canvas")
-        order.keep([.reading, .falling, .hide, .takes, .rhythm, .chords])
-        XCTAssertEqual(PolkaToolOrder(store: store).tools, [.reading, .falling, .hide, .takes, .rhythm, .chords])
+        XCTAssertEqual(order.tools, [.falling, .hide, .takes, .rhythm, .chords, .reading, .draft], "as on the canvas")
+        order.keep([.reading, .draft, .falling, .hide, .takes, .rhythm, .chords])
+        XCTAssertEqual(PolkaToolOrder(store: store).tools, [.reading, .draft, .falling, .hide, .takes, .rhythm, .chords])
     }
 
     func testAnOrderOfAnotherVersionLosesNoTool() {
-        XCTAssertEqual(PolkaToolOrder.read(["chords", "harmony", "chords", "takes"]), [.falling, .hide, .chords, .reading, .takes, .rhythm])
+        XCTAssertEqual(PolkaToolOrder.read(["chords", "harmony", "chords", "takes"]), [.falling, .hide, .chords, .reading, .draft, .takes, .rhythm])
         XCTAssertEqual(PolkaToolOrder.read(["harmony"]), PolkaTool.allCases)
     }
 

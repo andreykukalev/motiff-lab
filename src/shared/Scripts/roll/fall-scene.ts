@@ -30,6 +30,8 @@ export interface FallView {
     line: number;
     keys: KeyLayout;
     lane: LaneMeasures;
+    /** The step the notes are changed by, whose lines stand in place of the beats'; none while they are only played. */
+    step?: number;
 }
 
 export interface Lane {
@@ -54,8 +56,10 @@ export interface FallBar {
 export interface FallScene {
     lanes: Lane[];
     bars: FallBar[];
-    /** The lines of the beats between the bar lines. */
+    /** The lines of the beats between the bar lines, or of the step's eighths. */
     beats: number[];
+    /** The step's other lines. */
+    steps: number[];
 }
 
 /** A lane is never drawn lower than this, in pixels, however short its note. */
@@ -83,7 +87,7 @@ export function isPast(span: Span, tick: number, once: boolean): boolean {
 }
 
 export function fallScene(model: RollModel, view: FallView): FallScene {
-    const scene: FallScene = { lanes: [], bars: [], beats: [] };
+    const scene: FallScene = { lanes: [], bars: [], beats: [], steps: [] };
     const { span, tick, scale, line } = view;
     const length = span.end - span.start;
     if (length <= 0 || scale <= 0) {
@@ -117,7 +121,7 @@ function addLanes(lanes: Lane[], model: RollModel, view: FallView, lap: number, 
     }
 }
 
-function addBars({ bars, beats }: FallScene, model: RollModel, view: FallView, lap: number): void {
+function addBars({ bars, beats, steps }: FallScene, model: RollModel, view: FallView, lap: number): void {
     const { span, tick, scale, line } = view;
     const seen = (at: number, add: (y: number) => void): void => {
         const y = line - (at + lap - tick) * scale;
@@ -132,20 +136,24 @@ function addBars({ bars, beats }: FallScene, model: RollModel, view: FallView, l
     for (const bar of inside) {
         seen(bar.onset, (y) => bars.push({ y, number: bar.number }));
     }
-    for (const beat of model.bars.filter((bar) => bar.end > span.start && bar.onset < span.end).flatMap(beatsInside)) {
-        if (beat > span.start && beat < span.end) {
-            seen(beat, (y) => beats.push(y));
+    for (const bar of model.bars.filter((each) => each.end > span.start && each.onset < span.end)) {
+        const eighths = view.step === undefined ? null : new Set(linesOf(bar, EIGHTH));
+        for (const at of linesOf(bar, view.step ?? bar.beat).filter((each) => each > span.start && each < span.end)) {
+            seen(at, (y) => (eighths?.has(at) === false ? steps : beats).push(y));
         }
     }
 }
 
-/** The beats of a bar after its line; those of a pickup are counted back from its end, as in the full bar it is part of. */
-function beatsInside({ onset, end, beat, number }: RollBar): number[] {
-    if (beat <= 0) {
+/** An eighth, in ticks. */
+const EIGHTH = 240;
+
+/** The lines `every` so many ticks of a bar, after its own; those of a pickup are counted back from its end, as in the full bar it is part of. */
+export function linesOf({ onset, end, number }: RollBar, every: number): number[] {
+    if (every <= 0) {
         return [];
     }
-    const first = number === 0 ? (end - onset) % beat || beat : beat;
-    return Array.from({ length: Math.ceil((end - onset - first) / beat) }, (_, index) => onset + first + index * beat);
+    const first = number === 0 ? (end - onset) % every || every : every;
+    return Array.from({ length: Math.max(0, Math.ceil((end - onset - first) / every)) }, (_, index) => onset + first + index * every);
 }
 
 /** A bar's number and the middle of its height. */

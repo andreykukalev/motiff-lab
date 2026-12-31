@@ -3,19 +3,14 @@ import SwiftUI
 /// The tempo's window (kit of 29.12, «Темп»; canvas IN-22, IN-23), `size.speed-popover` wide or as wide as the screen leaves room
 /// for: the number that sounds large with its share between −1 and +1; the slider with the piece's own tempo marked; five ready
 /// shares over the tempos they come to; the piece's own tempo (PolkaPieceOwnTempo) and «Ускорять по кругу» (PolkaTempoRamp).
-/// Every change is heard at once.
+/// The last two are of the piece's notes (`session`), and the draft's sheet has neither. Every change is heard at once.
 struct PolkaPieceTempoWindow: View {
-    let session: PolkaPieceSession
+    let text: UIText
     @ObservedObject var tempo: TempoSetting
+    let session: PolkaPieceSession?
     @Environment(\.polkaPopoverWidth) private var room
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    init(session: PolkaPieceSession) {
-        self.session = session
-        tempo = session.player.tempo
-    }
-
-    private var text: UIText { session.text }
     private var words: PolkaTempoWords { PolkaTempoWords(text, tempo.reading) }
 
     var body: some View {
@@ -23,12 +18,14 @@ struct PolkaPieceTempoWindow: View {
             number
             slider
             presets
-            if let reading = tempo.reading, reading.known {
+            if let session {
+                if let reading = tempo.reading, reading.known {
+                    PolkaRule()
+                    PolkaPieceOwnTempo(reading: reading, text: text, set: session.score.setPieceTempo)
+                }
                 PolkaRule()
-                PolkaPieceOwnTempo(reading: reading, text: text, set: session.score.setPieceTempo)
+                PolkaTempoRamp(session: session, words: words)
             }
-            PolkaRule()
-            PolkaTempoRamp(session: session, words: words)
         }
         .padding(PolkaSpace.sm)
         .frame(width: min(PolkaSize.speedPopover - 2 * PolkaSpace.sm, room ?? .infinity), alignment: .leading)
