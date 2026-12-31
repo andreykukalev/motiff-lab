@@ -11,6 +11,8 @@ final class PolkaDraftTries: ObservableObject {
     @Published var menu: DraftEvent.More?
     @Published var naming: PolkaDraftRow?
     weak var draft: PolkaDraft?
+    /// The draft was changed and its sheet is about to be read again, without what was only offered on it.
+    var changed: (() -> Void)?
 
     private let piece: OpenPiece
     private let sources: SourcesController
@@ -250,6 +252,8 @@ final class PolkaDraftTries: ObservableObject {
         }
         told.close()
         await standing.read()
+        // The recording beside leaves the offer on the sheet (`beside`).
+        if call != .draftsBeside { changed?() }
         return answer
     }
 

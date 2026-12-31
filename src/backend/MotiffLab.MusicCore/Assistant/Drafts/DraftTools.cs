@@ -50,7 +50,7 @@ internal static class DraftTools
     {
         PlaceTechnique[] techniques = [.. Of(scope.Draft, scope)];
         json.WriteStartObject();
-        json.WriteString("variant", scope.Variant is { } variant ? DraftLabels.Variant(variant, scope.Words) : null);
+        json.WriteString("variant", scope.Variant is { } variant ? DraftLabels.Variant(variant, scope.Words, named: false) : null);
         json.WriteStartArray("techniques");
         foreach (PlaceTechnique technique in techniques)
         {
@@ -125,7 +125,7 @@ internal static class DraftTools
             scope.Draft,
             after,
             numbers.Length == 1 ? w.T($"Take technique {listed}", $"Взять приём {listed}") : w.T($"Take techniques {listed}", $"Взять приёмы {listed}"),
-            w.T($"Into {place}{where} from {DraftLabels.Variant(scope.Variant!, w)}: {taken}.", $"В {place}{where} из «{DraftLabels.Variant(scope.Variant!, w)}»: {taken}.")));
+            w.T($"Into {place}{where} from {DraftLabels.Variant(scope.Variant!, w, named: false)}: {taken}.", $"В {place}{where} из «{DraftLabels.Variant(scope.Variant!, w, named: false)}»: {taken}.")));
     }
 
     /// <summary>The draft with a bridge place before the place, and that place's id: the place itself when it is a bridge, else the candidates put; null where none is offered.</summary>

@@ -76,6 +76,8 @@ final class PolkaDraftOffersTests: XCTestCase {
         let rows = PolkaDraftRow.rows(of: notes, text)
         XCTAssertEqual(rows.map(\.title), ["Try 1", "Recording"])
         XCTAssertTrue(rows[1].heard)
+        XCTAssertEqual(PolkaDraftChoice.settled(on: [nil, "gone"], in: rows), rows[0].variant, "the draft opens on the try, not on the recording's notes")
+        XCTAssertEqual(PolkaDraftChoice.settled(on: [nil, rows[1].variant], in: rows), rows[1].variant, "chosen, it stays")
         XCTAssertFalse(rows[1].kept)
         XCTAssertEqual(shown(rows[1]).more, "")
         XCTAssertFalse(shown(rows[1]).written)

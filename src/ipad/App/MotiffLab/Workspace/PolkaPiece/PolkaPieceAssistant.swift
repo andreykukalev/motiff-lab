@@ -47,7 +47,8 @@ struct PolkaPieceAssistant {
 
     /// What the next question is about, in the words an exchange keeps: «тема, такты 1–8; такты 13–16», «Вся пьеса».
     var about: String {
-        if let draftPlace { return draftPlace.said }
+        // It goes with the question: a draft's own name is not in the consent (0045), so it stays on the chip.
+        if let draftPlace { return draftPlace.barsSpoken ?? draftPlace.bars }
         let places = places
         return places.isEmpty ? session.text["polkaPiece.assistant.aboutPiece"] : places.map(\.shown.said).joined(separator: Self.between)
     }

@@ -69,7 +69,7 @@ final class PolkaDraft: ObservableObject {
     }
 
     /// Reads the draft's rows and their notes and shows them; the row chosen stays while it is there, else the last try
-    /// is. `wanted`: another place of the draft, or a row to choose; `sounds`: it is heard at once, as a change is; `offer`: shown in the place of the
+    /// is, never the recording's notes. `wanted`: another place of the draft, or a row to choose; `sounds`: it is heard at once, as a change is; `offer`: shown in the place of the
     /// tries and chosen, until the next reading without it.
     func read(place wanted: String? = nil, choosing variant: String? = nil, sounds: Bool = false, offer: DraftOffer? = nil) async {
         reading += 1
@@ -86,7 +86,7 @@ final class PolkaDraft: ObservableObject {
         let shows = await notes.show(PolkaDraftNotes.Read(lanes: read, notes: written, rows: rows))
         guard mine == reading else { return }
         problem = shows ? nil : text["polkaDraft.unread"]
-        choose([fresh ? DraftOffer.row : nil, variant, chosen].compactMap { $0 }.first { one in rows.contains { $0.variant == one } } ?? rows.last?.variant, plays: sounds, again: true)
+        choose(PolkaDraftChoice.settled(on: [fresh ? DraftOffer.row : nil, variant, chosen], in: rows), plays: sounds, again: true)
     }
 
     private func fails(_ message: String?, _ mine: Int) {
