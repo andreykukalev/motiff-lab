@@ -69,13 +69,13 @@ L2-01…L2-10, IN-42…IN-45, B-26, B-58–B-61, B-99, B-139, B-143), built of t
   (`PolkaLibraryFoundWords`) with «Сохранить отбор» and «Сбросить». `PolkaLibrarySections.swift`:
   the column («Недавние», «Стопка», «Все пьесы», «Классика»; the playlists; «Теги и отборы» with «Метки приёмов» the last; «Мои наблюдения»; `PolkaLibraryFoot`, the account's button and «Настройки», AC-03). `PolkaLibraryHeader.swift`: the filters (`PolkaLibraryFilters`), the order, the tick box (the search field is the shared `PolkaSearchField`, [polka-shared](polka-shared.md)).
 - `PolkaLibraryPieces.swift`: the lazy list, a sheet a group; `PolkaLibraryListTop`, the piece at the top, which only the
-  index observes; `PolkaLibraryOpenRow` and `PolkaLibraryRowInView`, whether the row of the piece opened last is in view.
+  index observes.
   `PolkaLibraryIndex.swift`: the letters there are, thinned with dots to the lines its room holds
   (`LibraryShelf.indexMarks`), adjustable for VoiceOver. `PolkaLibraryRow.swift`: a piece's row (columns, or compact);
   `PolkaLibraryRowFrame`, the row on its sheet with its one button and a side, shared by the starters;
   `PolkaLibraryMaterials` (five places, `LibraryMaterial.signs`), `PolkaLibraryPlace`, `PolkaLibraryColumnHeads`, «⋯»
   (`PolkaLibraryMore.swift`: `PolkaLibraryMoreButton`, `PolkaLibraryMoreItems`), `LibrarySource.cardWords` for VoiceOver.
-- `PolkaLibraryOpenBar.swift`: the strip of the piece opened last, «Открыта» or «Звучит» with its pause, or a take's plaque. The screen of the
+- `PolkaLibraryOpenBar.swift`: the strip of the piece opened last, always there with its way back, «Открыта» or «Звучит» with its pause, or a take's plaque. The screen of the
   piece left stays under the library (`behind`), whatever it is, and what sounds or is recorded goes on (`isHeard`):
   `PolkaShared/PolkaLibrarySound.swift`, owned by the root; a piece's screen hands it its session (`PolkaSoundsUnderLibrary`,
   `PolkaLibrarySounding`). What writes that piece's file while it sounds goes through the open piece or closes it first

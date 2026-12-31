@@ -13,14 +13,13 @@ struct PolkaLibraryStackSection: View {
     let foot: CGFloat
     /// The piece opened last.
     let open: URL?
-    let openRow: PolkaLibraryOpenRow
     let act: (LibraryEntry) -> Void
     let more: (LibraryEntry) -> [PolkaAction]
     @State private var shown: PolkaStackShown
     @State private var kept = PolkaStackFoot.Kept()
 
     init(stack: LibraryStack, library: LibraryModel, to: PolkaLibraryToStack, compact: Bool, edge: CGFloat, foot: CGFloat, open: URL?,
-         openRow: PolkaLibraryOpenRow, act: @escaping (LibraryEntry) -> Void, more: @escaping (LibraryEntry) -> [PolkaAction]) {
+         act: @escaping (LibraryEntry) -> Void, more: @escaping (LibraryEntry) -> [PolkaAction]) {
         self.stack = stack
         self.library = library
         self.to = to
@@ -28,7 +27,6 @@ struct PolkaLibraryStackSection: View {
         self.edge = edge
         self.foot = foot
         self.open = open
-        self.openRow = openRow
         self.act = act
         self.more = more
         _shown = State(initialValue: PolkaStackShown(stack: stack.rows))
@@ -56,12 +54,10 @@ struct PolkaLibraryStackSection: View {
     }
 
     private func row(_ entry: LibraryEntry, _ grip: AnyView?) -> some View {
-        let isOpen = entry.url == open
-        return PolkaLibraryRow(entry: entry, compact: compact,
-                               place: PolkaLibraryRowPlace(first: entry.url == shown.rows.first?.url, last: entry.url == shown.rows.last?.url),
-                               open: isOpen, sign: to.sign(of: entry, inOrderOf: shown.order), text: to.text, act: { act(entry) }, more: more(entry),
-                               // The grip's room stays where a piece was taken off, for its row to stand.
-                               end: grip ?? AnyView(Color.clear.frame(width: PolkaSize.toolGrip, height: PolkaSize.touchMin)))
-            .modifier(PolkaLibraryRowInView(row: isOpen ? openRow : nil))
+        PolkaLibraryRow(entry: entry, compact: compact,
+                        place: PolkaLibraryRowPlace(first: entry.url == shown.rows.first?.url, last: entry.url == shown.rows.last?.url),
+                        open: entry.url == open, sign: to.sign(of: entry, inOrderOf: shown.order), text: to.text, act: { act(entry) }, more: more(entry),
+                        // The grip's room stays where a piece was taken off, for its row to stand.
+                        end: grip ?? AnyView(Color.clear.frame(width: PolkaSize.toolGrip, height: PolkaSize.touchMin)))
     }
 }
