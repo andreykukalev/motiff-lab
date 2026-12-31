@@ -22,7 +22,14 @@ public enum ChordRoundState
 /// <param name="Symbol">The chord as the harmony lane spells it ("Am"); empty unless it <see cref="ChordRoundState.Sounds"/>.</param>
 /// <param name="Name">The chord in words («ля минор»); empty where the lane's words do not name its kind.</param>
 /// <param name="Pitches">The chord in close position around middle C, from its bass; none unless it sounds.</param>
-public sealed record ChordRoundBar(int Bar, TickSpan Span, ChordRoundState State, string Symbol, string Name, IReadOnlyList<int> Pitches);
+public sealed record ChordRoundBar(int Bar, TickSpan Span, ChordRoundState State, string Symbol, string Name, IReadOnlyList<int> Pitches)
+{
+    /// <summary>What the chord does in its key, as the harmony lane reads it; none unless it sounds.</summary>
+    public HarmonicFunction Function { get; init; }
+
+    /// <summary>The chord itself, for the bass under it (<see cref="PlayNow"/>); not in the answer.</summary>
+    internal ChordLabel Chord { get; init; }
+}
 
 /// <summary>
 /// «Аккорды по кругу» (brief 4.4.15; canvas B-49): the chords of a place as an accompaniment for the musician's own
@@ -52,7 +59,7 @@ public static class ChordRound
             {
                 null => new ChordRoundBar(number, held, ChordRoundState.Silent, "", "", []),
                 { Clear: false } => new ChordRoundBar(number, held, ChordRoundState.Unnamed, "", "", []),
-                _ => new ChordRoundBar(number, held, ChordRoundState.Sounds, chord.Symbol, Said(chord, words), HarmonyMap.Voicing(chord)),
+                _ => new ChordRoundBar(number, held, ChordRoundState.Sounds, chord.Symbol, Said(chord, words), HarmonyMap.Voicing(chord)) { Function = chord.Function, Chord = chord.Chord },
             });
         }
 
@@ -85,19 +92,21 @@ public static class ChordRound
                 end++;
             }
 
-            TickSpan span = TickSpan.FromBounds(first.Span.Onset, bars[end].Span.End);
-            notes.AddRange(first.Pitches.Select((pitch, tone) => new Note
-            {
-                Id = $"round_{first.Bar}_{tone}",
-                Pitch = new Pitch(pitch),
-                Span = span,
-                Velocity = Velocity,
-                Track = 0,
-                Attribution = Attribution.Inferred(HarmonyAnalyzer.ClearConfidence / 100.0),
-            }));
+            notes.AddRange(Struck(first, first.Pitches, TickSpan.FromBounds(first.Span.Onset, bars[end].Span.End)));
             i = end;
         }
 
         return notes;
     }
+
+    /// <summary><paramref name="pitches"/> struck together in <paramref name="bar"/> and held over <paramref name="span"/>: the app's inference.</summary>
+    internal static IEnumerable<Note> Struck(ChordRoundBar bar, IReadOnlyList<int> pitches, TickSpan span) => pitches.Select((pitch, tone) => new Note
+    {
+        Id = $"round_{bar.Bar}_{tone}",
+        Pitch = new Pitch(pitch),
+        Span = span,
+        Velocity = Velocity,
+        Track = 0,
+        Attribution = Attribution.Inferred(HarmonyAnalyzer.ClearConfidence / 100.0),
+    });
 }

@@ -14,14 +14,14 @@ final class Player: ObservableObject {
     @Published private(set) var state = TransportState.stopped
     /// The tick being heard now, about 30 times a second while playing.
     @Published private(set) var tick = 0.0
-    /// The bars' starts and printed numbers, from music-core's playback score.
-    private(set) var barNumbers: [(start: Double, number: Int)] = []
+    /// The bars' starts and printed numbers, in time order; empty before the score is read.
+    var barNumbers: [(start: Double, number: Int)] { barBeats.bars.map { (start: $0.start, number: $0.number) } }
     /// Where the piece's notes start, each start once, in no order; empty before the score is read.
     private(set) var noteStarts: Set<Double> = []
 
     /// The printed number of the bar that holds the tick; nil before the score is read.
     func barNumber(at tick: Double) -> Int? {
-        barNumbers.last { $0.start <= tick }?.number ?? barNumbers.first?.number
+        barBeats.bars.last { $0.start <= tick }?.number ?? barBeats.bars.first?.number
     }
     @Published private(set) var ready = false
     /// That the sound or an instrument's samples could not be loaded: the interface says so in the player's language, not
@@ -52,8 +52,10 @@ final class Player: ObservableObject {
     /// What of the piece sounds (PlayerSound): the hands, the rhythm alone, the guitar version and its voices, the key.
     /// A change applies at once, also while playing, and the loop and the place stay.
     @Published var sound = PlayerSound() {
-        didSet { if oldValue != sound { Task { await applyNotes() } } }
+        didSet { if oldValue != sound { soundApplied = Task { await applyNotes() } } }
     }
+    /// Done once the engine has the notes of the `sound` last set: what starts them at once waits for it.
+    private(set) var soundApplied: Task<Void, Never>?
     /// The instrument every note the player plays sounds with: the piano, or the guitar a guitar version plays with
     /// (v1.9 з-1). A change applies at once, also while playing: the notes sounding ring on, the next ones take it, and the
     /// loop and the place stay. Its samples are read the first time it is chosen; samples that cannot be read are
@@ -419,7 +421,6 @@ final class Player: ObservableObject {
     /// Keeps what the views and the metronome read of the piece from music-core's `score`.
     private func read(_ score: PlaybackScore) {
         tempo.reading = score.tempo
-        barNumbers = score.barNumbers
         noteStarts = Set(score.notes.map(\.onset))
         timeline = score.timeline
         barBeats = score.barBeats

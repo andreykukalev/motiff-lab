@@ -505,7 +505,7 @@ const notWritten = {
         "drafts.carryPlaces", "drafts.context", "drafts.findNewOnRecording", "drafts.findOnRecording", "drafts.guitar", "drafts.length",
         "drafts.open", "drafts.proposal", "drafts.seams", "drafts.sheet", "drafts.techniques", "fingering.suggest", "frame", "guitar.view",
         "ideas", "labels", "lines", "lines.numbers", "marks", "notation", "path", "performance", "performances", "phrases", "phrases.neighbour",
-        "pieces.find", "places.compare", "playback", "playback.chords", "playback.clicks", "project", "project.save", "reading.anchors",
+        "pieces.find", "places.compare", "playback", "playback.chords", "playback.clicks", "playback.now", "project", "project.save", "reading.anchors",
         "recording.segments", "reference.key", "resume", "rhythm.count", "rhythm.hands", "rhythm.place", "roll", "settings", "sources",
         "sources.layers", "sources.notes.open", "sources.notes.removing", "sources.pdf", "tempo", "tryFirst.rhythm", "understand"],
     // Which words the app writes about the piece, kept by the settings.

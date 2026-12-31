@@ -46,6 +46,11 @@ struct PolkaNotesExcerpt: Equatable, Sendable {
     static func engrave(piece: Int32, bars: ClosedRange<Int>, layout: Layout, semitones: Int) -> PolkaNotesExcerpt? {
         let answer = facadeObject(PieceCore(piece: piece).send(.notation, request(bars: bars, layout: layout, semitones: semitones)))
         guard let mei = answer?["mei"] as? String, !mei.isEmpty else { return nil }
+        return engrave(mei: mei, layout: layout)
+    }
+
+    /// Notes music-core wrote, engraved; nil when Verovio cannot. Call it through `MusicCore.run`.
+    static func engrave(mei: String, layout: Layout) -> PolkaNotesExcerpt? {
         let engraver = Engraver()
         engraver.setOptions(options(layout))
         guard engraver.load(mei), engraver.pageCount > 0 else { return nil }

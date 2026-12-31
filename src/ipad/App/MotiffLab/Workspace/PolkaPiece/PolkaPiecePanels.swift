@@ -63,6 +63,16 @@ struct PolkaPiecePanels: View {
                 PolkaRhythmFacts(findings: session.tools.findings, alone: session.tools.findings.alone, selection: selection,
                                  soundWaits: session.soundWaits, pickupBeat: session.player.barBeats.pickupBeat, text: text)
             }
+        case .structure:
+            PolkaStructurePanel(layout: layout, text: text, playNow: { panel = .playNow }, close: { panel = nil })
+        case .playNow:
+            PolkaPlayNowPanel(session: session, layout: layout, byChords: {
+                // The notes come back with the chords over them.
+                session.tools.acts.beside?.leave(in: session)
+                panel = .byChords
+            }, close: { panel = nil })
+        case .byChords:
+            PolkaByChordsPanel(session: session, layout: layout, close: { panel = nil })
         case .assistant:
             PolkaAssistantPanel(session: session, layout: layout, open: { assistant?.open($0) }, details: details?.open, rename: { ask(.conversation($0)) },
                                 close: { panel = nil })

@@ -9,7 +9,7 @@ import SwiftUI
 /// actions in; its life (resume, saving) is in PolkaPieceLife.swift. Music-core and the engraving run off the main thread
 /// in the models it calls.
 @MainActor
-final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHost, PolkaAsLeftHost {
+final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHost, PolkaAsLeftHost, PolkaPlayNowHost {
     let piece: OpenPiece
     let score: ScoreController
     let player: Player

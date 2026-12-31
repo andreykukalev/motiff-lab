@@ -159,6 +159,7 @@
     { "name": "playback", "on": ["piece"] },
     { "name": "playback.chords", "on": ["piece"] },
     { "name": "playback.clicks", "on": ["piece"] },
+    { "name": "playback.now", "on": ["piece"] },
     { "name": "playlists", "on": ["piece0"] },
     { "name": "playlists.add", "on": ["piece0"] },
     { "name": "playlists.create", "on": ["piece0"] },

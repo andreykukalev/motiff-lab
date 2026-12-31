@@ -47,6 +47,13 @@ struct PieceCore: Sendable {
         await typed("playback.chords", facadeRequest(ChordRoundAnswer.fields(stretch, semitones: semitones, language: language)))
     }
 
+    /// `playback.now` («Сыграть сразу»): what `stretch`, or the musician's own section that holds `cursor`, offers to play at once, in
+    /// the key shown (`semitones` from the written notes) and named in `language`.
+    func playNow(_ stretch: Range<Double>, cursor: Double?, semitones: Int, language: String,
+                 isolation: isolated (any Actor)? = #isolation) async -> Answer<PlayNowAnswer> {
+        await typed("playback.now", facadeRequest(PlayNowAnswer.fields(stretch, cursor: cursor, semitones: semitones, language: language)))
+    }
+
     /// `metronome.clicks`, on piece 0: a bar of the request's "beats" beats of the metronome's click pattern, for the
     /// metronome clicking on its own; nil for a refusal or an answer that cannot be read.
     static func clickBar(_ request: String, isolation: isolated (any Actor)? = #isolation) async -> ClickBarAnswer? {

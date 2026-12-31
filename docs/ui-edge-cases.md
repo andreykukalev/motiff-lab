@@ -4927,6 +4927,37 @@ Brief 4.7.12, 4.7.13; canvas B-07, B-16, P-06, BP-13, C-07.
 - `E-whole-14` · A panel beside the whole piece, a narrow window (a window higher than wide has two columns, as the iPad upright), or a piece with larger notes («Размер нот»), whose columns have no room ·
   all of it smaller as a whole, its lines and columns the same; a touch and VoiceOver find the bars where they are seen; nothing is
   made again · #1353 test 1 step 3 · `PolkaWholePieceTests.testBesideAPanelThePictureIsSmallerAsAWhole`, `testThePapersLeastMarginGoesOnIntoThePicture`
+- `E-whole-15` · A phrase's bracket or its name meets the number of a line's first bar or of an ending · the bracket leaves off round the
+  number, the name starts past it and ends before the next, so the number is read whole · #1361 ·
+  `PolkaWholePieceTests.testAPhrasesNameStandsPastTheNumbersOnItsBracket`, browser `whole-piece.mjs`
+- `E-whole-16` · The piece's map · not there, upright or on its side; a notice stands over the foot of the lines, as over the lanes · Andrei,
+  29.12 · none (layout)
+- `E-whole-17` · Places named and bars coloured · the name by hand under the notes where the place starts, cut by «…» at its line's end; the colour under the notes,
+  an earlier app's carmine and ochre too, and none while the stylus' marks are hidden · BP-13; the rest self-decided ·
+  `PolkaWholePieceTests.testNamedPlacesAndColoursAreToldAndExplained`
+
+## «Сыграть сразу» and «Играть по аккордам» (31 December, #1130)
+
+Brief 4.7.6, 4.7.9; canvas VP-14, B-113, B-112.
+
+- `E-now-1` · Which place · the one the musician chose, else their own section at the cursor, else their phrase or the line there; a bar touched while
+  the panel is open stops the sound and takes that bar's, and the whole piece stays. The app's own place stands in a dashed frame, is
+  let go as the cursor leaves it with no panel open, and is not where the piece was left · behavior.ru.md; the chosen place first self-decided ·
+  `PolkaPlayNowTests.testABarTouchedTakesItsOwnPlaceAndStopsTheSound`, `PlayNowFacadeTests`
+- `E-now-2` · A section longer than a place may be (32 bars) · its first 32 bars; a cursor past them takes its line · self-decided ·
+  `PlayNowFacadeTests.A_section_longer_than_a_place_may_be_gives_its_first_bars`
+- `E-now-3` · The chords are found in fewer than half of the bars, or not surely · the melody alone is offered, and a line says so · as MAP-02 ·
+  `PlayNowFacadeTests.Where_fewer_than_half_of_the_bars_have_a_chord_only_the_melody_is_offered`
+- `E-now-4` · The hands cannot be told apart · no switch for the melody; the bass and the chords sound themselves, and the melody's beginning is both hands ·
+  self-decided · `PolkaPlayNowTests.testWhoPlaysTheMelody`
+- `E-now-5` · Play of a card · turns «Повтор» on and starts the place, or the melody's first three bars, from its start; a place of the musician's it takes the place of comes back by the
+  shelf's way back; the chords' round and «Ритм без высоты» end, and either of them, or a hand chosen, ends the part · brief 4.7.9; the rest self-decided ·
+  `PolkaPlayNowTests.testAPartGoesRoundAndThePlayersOwnSoundComesBackAsItStops`
+- `E-now-6` · The panel closed, another opened or the whole piece left · its part stops · self-decided · `PolkaPlayNowTests.testThePanelClosedStopsItsPart`
+- `E-now-7` · Play of «Аккорды» · the notes come back with «Играть по аккордам» beside them, the chords over the notes; a pause keeps the part, so the shelf's Play goes on
+  with it, until the panel closes · B-112; the way there self-decided, as the canvas shows none · `PolkaPlayNowTests.testAPauseKeepsThePartWhilePlayingByTheChords`
+- `E-now-8` · What a chord does is not read surely, or the notes are hidden · no word beside the chord; no chords over hidden notes · self-decided ·
+  `PolkaPlayNowTests.testTheWordsOfTheChords`
 
 ## The stylus writes at once (#1138, 24.12; canvas ST-01, brief 4.11.9)
 

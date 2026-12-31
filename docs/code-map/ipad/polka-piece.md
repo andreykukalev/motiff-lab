@@ -190,7 +190,13 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   `PolkaWholePicture.swift` (`PolkaWholePicture`, the one owner of the picture: the lines of the notes on
   the screen in three columns or two (`Sheet`; #1353), drawn once by the score's page, `wholePicture`, without the notes
   `ClosedNotes` hides; beside a panel it is shown smaller as a whole, `PolkaWholePiece.fit`), `PolkaWholeBars.swift` (pure: where a stretch, the sound and a touch lie in it) and
-  `PolkaWholeMarks.swift` (`PolkaWholeMarks`, what the musician has in the piece, pure; its drawing over the picture and what the marks mean); tests `PolkaWholePieceTests.swift`,
+  `PolkaWholeMarks.swift` (`PolkaWholeMarks`, what the musician has in the piece, pure; its drawing over the picture, a bracket and a name going round the `numbers` printed (#1361), and what the marks mean); it has no strip, its notices stand over
+  its foot (`PolkaInsteadOfNotes`); tests `PolkaWholePieceTests.swift`,
+  `PolkaPlayNow.swift` (1.38, brief 4.7.6, 4.7.9: `PolkaPlayNow`, held by `PolkaPieceOffers`, the one owner of «Сыграть сразу»: the `place` (the
+  musician's, else the line of `PolkaToolsLine`, else their section there), the `part` that sounds, the bass's kind, `together` (the app plays the
+  melody) and the chords over the notes, which `PolkaChordRound.watch` shows; `press`, `touched` (a bar of the whole piece), `show`, by
+  `PolkaPlayNowFollows` as the panels go), `PolkaPlayNowPanel.swift` (`PolkaStructurePanel`, «Как устроена», from which it opens; `PolkaPlayNowPanel`, VP-14,
+  B-113) and `PolkaByChordsPanel.swift` («Играть по аккордам» at the notes, B-112); tests `PolkaPlayNowTests.swift`,
   `PolkaPieceLabels.swift` (2.0 PR 8, «Метки приёмов»: `PolkaPieceLabelsModel`, a type of its own that the session
   holds as `labels` and serves through `PolkaLabelsHost` (`show`, `told`, `bars`),
   the one owner of the piece's labelled `places`, the `walk` and its `next`, the sign's `menu`: `read` as the piece

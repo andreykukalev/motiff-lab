@@ -1,16 +1,21 @@
 import SwiftUI
 
 /// What the musician has in the piece, as the whole piece shows it: their own phrases, the chosen place, the stretches
-/// they worked at, and the stretch whose notes are hidden, which the picture leaves out too (PolkaWholePicture).
+/// they worked at, the places they named, the bars they coloured, the line «Сыграть сразу» took, and the stretch whose notes are hidden, which the picture leaves out too (PolkaWholePicture).
 struct PolkaWholeMarks: Equatable {
     var phrases: [PhraseUnit] = []
     var place: Range<Double>?
+    /// The place a tool took by itself (`SelectionModel.taken`).
+    var taken: Range<Double>?
     var worked: [Range<Double>] = []
+    /// The places named that are no own phrase.
+    var named: [PlaceNameSign] = []
+    var coloured: [HighlightMark] = []
     var hidden: Range<Double>?
 
     /// A mark the legend explains; only those that are in the piece.
     enum Kind: String, CaseIterable, Identifiable {
-        case phrases, place, worked
+        case phrases, place, worked, named, coloured
 
         var id: String { rawValue }
     }
@@ -21,16 +26,20 @@ struct PolkaWholeMarks: Equatable {
             case .phrases: !phrases.isEmpty
             case .place: place != nil
             case .worked: !worked.isEmpty
+            case .named: !named.isEmpty
+            case .coloured: !coloured.isEmpty
             }
         }
     }
 
-    /// What VoiceOver says of the bar `ticks`: the phrase that starts in it, that it is in the place, that the musician
-    /// worked there, that its notes are hidden.
+    /// What VoiceOver says of the bar `ticks`: the phrase and the named places that start in it, that it is in the place, that the musician
+    /// worked there and coloured it, that its notes are hidden.
     func words(of ticks: Range<Double>, beats: BarBeats, _ text: UIText) -> String {
         let starts = phrases.filter { ticks.contains($0.onset) }.map { PhrasePlace(unit: $0).spoken(in: beats, text) }
+            + named.filter { ticks.contains($0.place.lowerBound) }.map(\.spoken)
         let said: [String?] = [place.flatMap { $0.overlaps(ticks) ? text["polkaPiece.whole.place"] : nil },
                                worked.contains { $0.overlaps(ticks) } ? text["polkaPiece.whole.worked"] : nil,
+                               coloured.contains { ($0.onset..<$0.end).overlaps(ticks) } ? text["polkaPiece.whole.coloured"] : nil,
                                hidden.flatMap { $0.overlaps(ticks) ? text["closed.label"] : nil }]
         return (starts + said.compactMap { $0 }).joined(separator: ", ")
     }
@@ -39,19 +48,39 @@ struct PolkaWholeMarks: Equatable {
     static func name(of phrase: PhraseUnit, room: CGFloat, width: (String) -> CGFloat) -> String? {
         [phrase.name, String(phrase.number)].first { !$0.isEmpty && width($0) <= room }
     }
+
+    /// Where a name on the bracket `frame` has its room (E-whole-15): the first stretch between the numbers printed there, a bar's or an ending's,
+    /// that is `least` wide, else the widest, `gap` from them.
+    static func room(on frame: CGRect, past numbers: [CGRect], gap: CGFloat, least: CGFloat) -> ClosedRange<CGFloat> {
+        var free: [ClosedRange<CGFloat>] = []
+        var start = frame.minX
+        for number in numbers.sorted(by: { $0.minX < $1.minX }) where number.maxX > start && number.minX < frame.maxX {
+            if number.minX - gap > start { free.append(start...(number.minX - gap)) }
+            start = number.maxX + gap
+        }
+        free.append(start...max(start, frame.maxX))
+        func width(_ range: ClosedRange<CGFloat>) -> CGFloat { range.upperBound - range.lowerBound }
+        return free.first { width($0) >= least } ?? free.max { width($0) < width($1) } ?? start...start
+    }
 }
 
 /// The marks over the picture of the whole piece (canvas B-07): a phrase as a pencil bracket over its lines with its name
-/// by hand on it where it starts, the place as `band` in its corners, a dotted line under the bars worked at. Drawn
+/// by hand on it where it starts, going round the numbers printed there (#1361), the place as `band` in its corners, the line a tool took in a
+/// dashed frame, a dotted line under the bars worked at with the name of a named place on it, and the musician's colours. Drawn
 /// over the notes: no mark engraves them again.
 struct PolkaWholeMarksView: View {
     let marks: PolkaWholeMarks
     let bars: PolkaWholeBars
+    /// The numbers printed over the bars.
+    let numbers: [CGRect]
 
     var body: some View {
         Canvas { context, _ in
+            for mark in marks.coloured { colour(mark, in: &context) }
             if let place = marks.place { band(place, in: &context) }
+            if let taken = marks.taken { frame(taken, in: &context) }
             for worked in marks.worked { dots(worked, in: &context) }
+            for place in marks.named { name(place, in: &context) }
             for phrase in marks.phrases { bracket(phrase, in: &context) }
         }
         .allowsHitTesting(false)
@@ -67,9 +96,34 @@ struct PolkaWholeMarksView: View {
         }
     }
 
+    private func colour(_ mark: HighlightMark, in context: inout GraphicsContext) {
+        guard let paint = HighlightInk(kept: mark.colour)?.paint else { return }
+        for run in bars.runs(of: mark.onset..<mark.end) {
+            context.fill(Path(run.frame.insetBy(dx: 0, dy: -PolkaSpace.xs)), with: .color(Color(polka: paint)))
+        }
+    }
+
+    /// The line taken and not chosen, as its swatch is (`PolkaPlaceSwatch.offered`).
+    private func frame(_ ticks: Range<Double>, in context: inout GraphicsContext) {
+        for run in bars.runs(of: ticks) {
+            let around = CGRect(x: run.frame.minX, y: run.above, width: run.frame.width, height: run.below - run.above).insetBy(dx: 0, dy: -PolkaSpace.xs)
+            context.stroke(Path(roundedRect: around, cornerRadius: PolkaRadius.xs), with: .color(PolkaColor.textMuted),
+                           style: StrokeStyle(lineWidth: PolkaMeasure.placeEdge, dash: [PolkaMeasure.placeOfferDashGap, PolkaMeasure.placeOfferDashGap]))
+        }
+    }
+
+    /// Under the notes on the first line of a run: where the dots of the work go.
+    private func under(_ run: PolkaWholeBars.Run) -> CGFloat { max(run.below, run.frame.maxY + PolkaSpace.xs) + PolkaSpace.xs }
+
+    private func name(_ named: PlaceNameSign, in context: inout GraphicsContext) {
+        guard let run = bars.runs(of: named.place).first,
+              let line = bars.lines.first(where: { $0.contains(CGPoint(x: run.frame.midX, y: run.frame.midY)) }) else { return }
+        write(named.name, at: CGPoint(x: run.frame.minX + PolkaSpace.xs, y: under(run)), room: line.maxX - run.frame.minX - PolkaSpace.xs, in: &context)
+    }
+
     private func dots(_ ticks: Range<Double>, in context: inout GraphicsContext) {
         for run in bars.runs(of: ticks) {
-            let y = max(run.below, run.frame.maxY + PolkaSpace.xs) + PolkaSpace.xs
+            let y = under(run)
             var line = Path()
             line.move(to: CGPoint(x: run.frame.minX, y: y))
             line.addLine(to: CGPoint(x: run.frame.maxX, y: y))
@@ -81,23 +135,30 @@ struct PolkaWholeMarksView: View {
         for run in bars.runs(of: phrase.onset..<phrase.end) {
             let y = run.above - PolkaSpace.md
             let frame = CGRect(x: run.frame.minX + PolkaSpace.xxs, y: y, width: max(run.frame.width - PolkaSpace.xs, 0), height: PolkaSpace.xs)
-            context.stroke(PolkaWholeBracket().path(in: frame), with: .color(PolkaColor.pencil), style: PolkaWholeBracket.line)
+            let there = numbers.filter { $0.minY < y + PolkaSpace.sm && $0.maxY > y - PolkaSpace.sm }
+            var line = context
+            // The numbers are read whole: the bracket goes round them (#1361).
+            if !there.isEmpty { line.clip(to: Path { path in there.forEach { path.addRect($0.insetBy(dx: -PolkaSpace.xs, dy: -PolkaSpace.xs)) } }, options: .inverse) }
+            line.stroke(PolkaWholeBracket().path(in: frame), with: .color(PolkaColor.pencil), style: PolkaWholeBracket.line)
             guard run.opens else { continue }
             let drawing = context
-            let name = PolkaWholeMarks.name(of: phrase, room: frame.width - PolkaSpace.lg) { name in
+            let free = PolkaWholeMarks.room(on: frame, past: there, gap: PolkaSpace.xs, least: PolkaSpace.xxxl * 2)
+            let room = free.upperBound - free.lowerBound - PolkaSpace.lg
+            let name = PolkaWholeMarks.name(of: phrase, room: room) { name in
                 drawing.resolve(Self.hand(name)).measure(in: CGSize(width: CGFloat.infinity, height: CGFloat.infinity)).width
             }
-            if let name { write(name, at: CGPoint(x: frame.minX + PolkaSpace.sm, y: y), in: &context) }
+            if let name { write(name, at: CGPoint(x: free.lowerBound + PolkaSpace.sm, y: y), room: room, in: &context) }
         }
     }
 
-    /// A phrase's name on its bracket, on the page's own paper: two lines stand too near for it to go over the bracket.
-    private func write(_ name: String, at start: CGPoint, in context: inout GraphicsContext) {
+    /// A name on its mark, on the page's own paper: two lines stand too near for it to go beside the mark. One longer than its `room` ends in «…».
+    private func write(_ name: String, at start: CGPoint, room: CGFloat, in context: inout GraphicsContext) {
         let words = context.resolve(Self.hand(name))
-        let width = words.measure(in: CGSize(width: CGFloat.infinity, height: CGFloat.infinity)).width
+        let size = words.measure(in: CGSize(width: CGFloat.infinity, height: CGFloat.infinity))
+        let width = min(size.width, room)
         context.fill(Path(CGRect(x: start.x - PolkaSpace.xs, y: start.y - PolkaSpace.sm, width: width + PolkaSpace.sm, height: PolkaSpace.lg)),
                      with: .color(PolkaColor.page))
-        context.draw(words, at: start, anchor: .leading)
+        context.draw(words, in: CGRect(x: start.x, y: start.y - size.height / 2, width: width, height: size.height))
     }
 
     /// A name in the musician's hand, at the size of the names in the notes whatever the system's text size.
@@ -126,6 +187,8 @@ struct PolkaWholeBracket: Shape {
 /// musician has no phrases yet (canvas B-16).
 struct PolkaWholeLegend: View {
     let marks: PolkaWholeMarks
+    /// The words' key of what a touch does.
+    let hint: String
     let text: UIText
 
     var body: some View {
@@ -143,7 +206,7 @@ struct PolkaWholeLegend: View {
                         .accessibilityElement(children: .combine)
                     }
                 }
-                Text(text["polkaPiece.whole.hint"]).polkaText(PolkaType.body).foregroundStyle(PolkaColor.textMuted)
+                Text(text[hint]).polkaText(PolkaType.body).foregroundStyle(PolkaColor.textMuted)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -153,6 +216,8 @@ struct PolkaWholeLegend: View {
         switch kind {
         case .phrases: PolkaWholeBracket().stroke(PolkaColor.pencil, style: PolkaWholeBracket.line).frame(height: PolkaSpace.xs)
         case .place: PolkaPlaceSwatch()
+        case .named: Text(text["polkaPiece.whole.named.sample"]).polkaText(PolkaType.handMark.sized(PolkaMeasure.phraseName)).foregroundStyle(PolkaColor.pencil)
+        case .coloured: Rectangle().fill(Color(polka: marks.coloured.lazy.compactMap { HighlightInk(kept: $0.colour)?.paint }.first ?? PolkaFill.pink))
         case .worked:
             GeometryReader { proxy in
                 Path { path in

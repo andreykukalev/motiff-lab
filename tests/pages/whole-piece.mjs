@@ -15,9 +15,31 @@ export async function wholePieceFaults(browser, open) {
     const page = await browser.newPage();
     await open(page);
     const faults = await page.evaluate(looked, { svg: fixture.pages[0], timemap: fixture.timemap });
+    faults.push(...await page.evaluate(numbered, { svg: fixture.pages[0], timemap: fixture.timemap }));
     faults.push(...await page.evaluate(inColumns, await laid(SHEET)));
     await page.close();
     return faults;
+}
+
+/** In the page: every bar's number and ending's number the page prints is named where its ink is, over the staves (#1361). */
+async function numbered({ svg, timemap }) {
+    const { motiff } = window;
+    motiff.show({ pages: [svg], timemap });
+    const printed = [...svg.matchAll(/class="(?:mNum|voltaBracket)/g)].length;
+    const { numbers, bars, picture, width } = await motiff.wholePicture({ page: 1000, columns: 1, gap: 0, between: 12, over: 12, under: 8, above: 16, scale: 1 });
+    const image = new Image();
+    image.src = picture;
+    await image.decode();
+    const context = Object.assign(document.createElement("canvas"), { width: image.width, height: image.height }).getContext("2d");
+    context.drawImage(image, 0, 0);
+    const dense = image.width / width;
+    const inked = ({ left, top, right, bottom }) => context.getImageData(...[left, top, right - left, bottom - top].map((side) => Math.round(side * dense)))
+        .data.some((value, index) => index % 4 === 3 && value > 0);
+    return [
+        ...(printed > 0 && numbers.length === printed ? [] : [`${numbers.length} numbers named of ${printed}`]),
+        ...(numbers.every(inked) ? [] : ["a number is named where there is no ink"]),
+        ...(numbers.every((number) => bars.some((bar) => number.bottom <= bar.top + 2 && bar.top - number.bottom < 60)) ? [] : ["a number is not over a line"]),
+    ];
 }
 
 /**

@@ -181,7 +181,7 @@ struct PolkaPieceScreen: View {
     private func notes(covered: Bool, away: Bool, plaque: PolkaFramePlaque?, falling: PolkaFallingWindow.View?) -> some View {
         let sight = atSight
         return PolkaPieceFrame(bare: sight, covered: covered, panelOpen: framePanel != nil, panelBehind: open.behind,
-                               leave: leavePanel, hasStrip: falling == nil, away: away,
+                               leave: leavePanel, hasStrip: falling == nil && beside.shown != .whole, away: away,
                                notes: falling == nil && !comparing ? PolkaCarriedScore(score: session.score) : nil, bringBack: session.tools.panels.bringBack, plaque: plaque,
                                behind: falling.map { _ in PolkaNotesBehind(picture: session.tools.window.behind) }, turned: turned) { wide in
             PolkaFallingBar(session: session) { topBar(wide: wide) } bookmarks: {
@@ -249,6 +249,7 @@ struct PolkaPieceScreen: View {
             if kept?.standsOverPdf == false, materials.on == .pdf { materials.showNotes() }
         }
         .modifier(PolkaToolsGoOn(session: session, cards: cards, open: $open, notesSeen: materials.on == .notes && !atSight, away: away))
+        .modifier(PolkaPlayNowFollows(session: session, whole: beside.shown == .whole, open: $open))
         .modifier(PolkaAssistantMarking(session: session, open: $open))
         // Its panel closed, no bars of an answer stay ringed; the answer itself is written to its end (E-assistant-15).
         .onChange(of: open.kept == .assistant) { _, open in if !open { PolkaPieceAssistant(session).clearShown() } }
@@ -284,7 +285,7 @@ struct PolkaPieceScreen: View {
     private var comparing: Bool { beside.shown != nil }
 
     private var instead: PolkaInsteadOfNotes? {
-        beside.shown.map { PolkaInsteadOfNotes(shown: $0, beside: beside, session: session, links: links, landscape: landscape ?? true) }
+        beside.shown.map { PolkaInsteadOfNotes(shown: $0, beside: beside, session: session, links: links, landscape: landscape ?? true, open: $open) }
     }
 
     /// What stands over the notes: sight-reading's cover, what stands in their place, else the halves' names and the menu of

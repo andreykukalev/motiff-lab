@@ -26,7 +26,8 @@ async function whole(music = FUR_ELISE, sheet = SHEET) {
     const inkOf = (bar) => {
         const page = pages[bar.page - 1];
         const line = page.systems.find((system) => system.bars.some((index) => page.bars[index].id === bar.id));
-        return { left: line.left - INK, top: line.top - INK, right: line.right, bottom: line.bottom + INK };
+        const box = { left: line.left - INK, top: line.top - INK, right: line.right, bottom: line.bottom + INK };
+        return { box, numbers: [{ left: line.left - INK, top: line.top - INK, right: line.left, bottom: line.top }] };
     };
     return { ...wholePiece(pages, timeline, inkOf, sheet), pages };
 }
@@ -59,6 +60,18 @@ test("the lines are the pages' own, in three columns or in two, and only the col
         firsts.push(lines.map((_, system) => bars.find((bar) => bar.system === system).tick));
     }
     assert.deepEqual(firsts[0], firsts[1]);
+});
+
+test("the number of a line's first bar goes with its line into its column", async () => {
+    const { bars, numbers, lines } = await whole();
+    assert.equal(numbers.length, lines.length);
+    lines.forEach((line, system) => {
+        const first = bars.find((bar) => bar.system === system);
+        const near = (one, other) => assert.ok(Math.abs(one - other) < 0.01, `${one} ${other}, line ${system}`);
+        near(numbers[system].right, first.left);
+        near(numbers[system].bottom, first.top);
+        near(numbers[system].left - 1, line.left);
+    });
 });
 
 /** The whole time of each of `bars` goes across it, from its start to its end, and from left to right. */

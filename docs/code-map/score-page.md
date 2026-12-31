@@ -185,7 +185,7 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
   `PolkaExcerptImages`, checked in WebKit by `PolkaExcerptImagesTests`); `painted`, `canvasOf`, `pngOf`, `pageInk`, what both and
   the whole piece's picture are made with. It rejects with the reason.
 - `page-whole-piece.ts` (brief 4.7.13, B-07; #1353): `wholePicture`, the lines of the pages shown, small in columns, as one
-  picture, with where the bars and their time lie in it (`wholePiece` of `../whole-piece.ts`): each page is drawn once, small,
+  picture, with where the bars and their time and the numbers printed over them (`numbers`, which a phrase's bracket goes round, #1361) lie in it (`wholePiece` of `../whole-piece.ts`): each page is drawn once, small,
   and its lines taken from it, each as high as its ink. Nothing is laid out for it and nothing of the page shown changes; the
   notes hidden on it are hidden there too (`page-closed.ts` `closeIn`). Swift's `PolkaWholePicture` asks. Tests:
   `whole-piece.test.mjs`, `tests/pages/whole-piece.mjs`, `PolkaWholePieceTests`.

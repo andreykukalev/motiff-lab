@@ -9,6 +9,8 @@ final class PolkaPieceOffers {
     let noPlace: PolkaNoPlaceOffer
     let line: PolkaToolsLine
     let observation: PolkaPieceObservation
+    /// «Сыграть сразу» of the whole piece.
+    let playNow: PolkaPlayNow
 
     init(piece: OpenPiece, score: ScoreController, player: Player, atCursor: PolkaPlaceAtCursor,
          text: UIText) {
@@ -16,15 +18,17 @@ final class PolkaPieceOffers {
         noPlace = PolkaNoPlaceOffer(score: score, player: player, atCursor: atCursor, text: text)
         line = PolkaToolsLine(score: score, player: player, atCursor: atCursor)
         observation = PolkaPieceObservation(piece: piece, score: score, text: text)
+        playNow = PolkaPlayNow(piece: piece, score: score, player: player, line: line, language: text.language)
     }
 
     /// What follows the player and the place. Once, from the session's `wire`; `host` is the session, `tools` its tools.
-    func wire(host: PolkaAsLeftHost, tools: PolkaPieceTools) {
+    func wire(host: PolkaAsLeftHost & PolkaPlayNowHost, tools: PolkaPieceTools) {
         asLeft.host = host
         asLeft.wire()
         noPlace.wire(panels: tools.panels, asLeft: asLeft)
         line.holds = { [weak tools] in tools?.workInPlace ?? false }
         line.wire(released: tools.workChanged)
+        playNow.wire(host: host, chords: tools.chords, rhythm: tools.rhythm)
     }
 
     /// «Повтор» touched with no place: where one is taken stands out, in the usual middle of the shelf, which the question where to

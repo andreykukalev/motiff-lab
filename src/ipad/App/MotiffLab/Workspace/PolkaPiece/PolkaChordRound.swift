@@ -17,7 +17,7 @@ final class PolkaChordRound: ObservableObject {
     @Published private(set) var bars: [Bar] = []
     /// Whether the round sounds in place of the piece's notes.
     @Published private(set) var on = false
-    /// The index in `bars` of the bar the sound's cursor is in, while the round is on; nil outside them and while off.
+    /// The index in `bars` of the bar the sound's cursor is in, while the round is on or the chords are watched; nil outside them.
     @Published private(set) var now: Int?
     private let piece: OpenPiece
     private let score: ScoreController
@@ -29,6 +29,8 @@ final class PolkaChordRound: ObservableObject {
     private var semitones = 0
     /// Whether the chords stay off the notes: while the place's notes are hidden a chord's name would be a hint.
     private var marksHidden = false
+    /// Whether the chords are followed with the round off too («Играть по аккордам»), with them over the notes or not; nil: they are not.
+    private var watched: Bool?
     private var reading: Task<Void, Never>?
     private var following: Set<AnyCancellable> = []
 
@@ -82,10 +84,10 @@ final class PolkaChordRound: ObservableObject {
         bars.firstIndex { $0.onset <= tick && tick < $0.end }
     }
 
-    /// The chord of bar `bar` in words while the round is on, as VoiceOver reads it over the notes («ля минор», «аккорда
-    /// нет», «аккорд без имени»); nil while it is off and for a bar outside the round.
+    /// The chord of bar `bar` in words while the chords stand over the notes, as VoiceOver reads it over the notes («ля минор», «аккорда
+    /// нет», «аккорд без имени»); nil while they do not and for a bar outside the round.
     func spoken(bar: Int) -> String? {
-        guard on, let found = bars.first(where: { $0.bar == bar }) else { return nil }
+        guard overNotes, let found = bars.first(where: { $0.bar == bar }) else { return nil }
         return Self.spoken(found, text)
     }
 
@@ -105,7 +107,23 @@ final class PolkaChordRound: ObservableObject {
         guard value != on, !value || (offered && stretch != nil) else { return }
         on = value
         player.sound.chords = value ? stretch : nil
-        now = value ? Self.index(at: player.tick, in: bars) : nil
+        followAgain()
+    }
+
+    /// The chords of what sounds are followed with the round off, `marks` whether they stand over the notes; nil ends it. Changes what
+    /// the page shows.
+    func watch(marks: Bool?) {
+        guard marks != watched else { return }
+        watched = marks
+        followAgain()
+    }
+
+    /// Whether the chords are to stand over the notes, which hidden notes keep them off.
+    private var overNotes: Bool { on || watched == true }
+
+    /// The bar that sounds and the marks, as the round or the watch began or ended.
+    private func followAgain() {
+        now = on || watched != nil ? Self.index(at: player.tick, in: bars) : nil
         postMarks()
     }
 
@@ -140,22 +158,18 @@ final class PolkaChordRound: ObservableObject {
     /// The bars of what sounds now. A round that is on goes on with them, or ends where they hold no chord to sound.
     private func take(_ read: [Bar]) {
         bars = read
-        guard on else { return }
-        if let stretch, offered {
-            player.sound.chords = stretch
-            now = Self.index(at: player.tick, in: read)
-        } else {
-            on = false
-            player.sound.chords = nil
-            now = nil
+        guard on || watched != nil else { return }
+        if on {
+            on = offered && stretch != nil
+            player.sound.chords = on ? stretch : nil
         }
-        postMarks()
+        followAgain()
     }
 
     /// The sound's cursor moved: the bar that sounds now, published only as it changes (the player reports its
     /// position many times a second).
     private func cursorMoved(to tick: Double) {
-        guard on else { return }
+        guard on || watched != nil else { return }
         let index = Self.index(at: tick, in: bars)
         guard index != now else { return }
         now = index
@@ -174,11 +188,11 @@ final class PolkaChordRound: ObservableObject {
         }
     }
 
-    /// Tells the page the chords over the bars (ipad-page/page-chords.ts), none while the round is off or the notes
+    /// Tells the page the chords over the bars (ipad-page/page-chords.ts), none while neither the round nor a watch puts them there or the notes
     /// are hidden. The page only lays marks over the notes: nothing is engraved.
     private func postMarks() {
         guard score.shown else { return }
-        let shown = on && !marksHidden ? Self.marks(bars, now: now, unnamed: text["polkaPiece.chords.unnamed"]) : []
+        let shown = overNotes && !marksHidden ? Self.marks(bars, now: now, unnamed: text["polkaPiece.chords.unnamed"]) : []
         score.scorePage.post(.chords, ["marks": shown])
     }
 }

@@ -459,6 +459,7 @@
   "list-button-width": { "$type": "dimension", "$value": "210px", "$source": "canvas NE-31: закрытый список «Тактов в строке» 210 шириной, касание 44" },
   "whole-piece-columns": { "$type": "number", "$value": 3, "$source": "kit rules, «Вся пьеса» (25.12, B-07): горизонтально три столбца" },
   "whole-piece-columns-upright": { "$type": "number", "$value": 2, "$source": "kit rules, «Вся пьеса» (25.12, P-06): вертикально два" },
+  "whole-piece-play": { "$type": "dimension", "$value": "52px", "$source": "canvas VP-14, B-113: круглая кнопка «Сыграть» у баса, аккордов и начала мелодии 52" },
   "library-monogram": { "$type": "color", "$value": "#E9E3D4", "$source": "canvas L2-01, IN-45: кружок с буквой композитора в строке отбора; цвета нет в tokens.json (instruction 29.12, part 7)" },
   "assistant-line": { "$type": "color", "$value": "#CFC6B4", "$dark": "#4A4338", "$source": "canvas B-04, B-24: рамка карточки ассистента и его ответа, линия над полем вопроса; цвета нет в tokens.json (instruction 29.12, part 7)" },
   "assistant-send-off": { "$type": "color", "$value": "#D9D3C6", "$dark": "#3A352C", "$source": "canvas B-04, B-24: «Отправить», пока вопроса нет, значок text-muted; цвета нет в tokens.json (instruction 29.12, part 7)" },

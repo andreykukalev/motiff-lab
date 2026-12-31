@@ -56,6 +56,7 @@ final class PolkaToolCardsTests: XCTestCase {
     func testWithThePanelClosedOnlyTheRhythmThatSoundsNeedsALine() {
         XCTAssertTrue(PolkaToolsCardsFollow.needing(with: nil, about: [.rhythm], rhythmSounds: false).isEmpty)
         XCTAssertEqual(PolkaToolsCardsFollow.needing(with: nil, about: [], rhythmSounds: true), [.rhythm])
+        XCTAssertEqual(PolkaToolsCardsFollow.needing(with: .playNow, about: [], rhythmSounds: false), [.chords], "«Сыграть сразу» takes the line too")
         XCTAssertEqual(PolkaToolsCardsFollow.needing(with: .tools, about: [.rhythm], rhythmSounds: false), [.rhythm])
     }
 

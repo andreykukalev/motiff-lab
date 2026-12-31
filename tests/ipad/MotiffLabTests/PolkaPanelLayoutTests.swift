@@ -141,7 +141,15 @@ final class PolkaPanelLayoutTests: XCTestCase {
     func testWhatACardOpenedLeadsBackToTheCards() {
         XCTAssertEqual(PolkaPieceScreen.Panel.rhythmFacts.stepBack, .tools)
         XCTAssertTrue(PolkaPieceScreen.Panel.rhythmFacts.isAmongTools)
-        for panel in [PolkaPieceScreen.Panel.place, .phrases, .bookmarks, .contents, .tools, .metronome, .assistant] { XCTAssertNil(panel.stepBack, "\(panel)") }
+        for panel in [PolkaPieceScreen.Panel.place, .phrases, .bookmarks, .contents, .tools, .metronome, .assistant, .structure, .byChords] { XCTAssertNil(panel.stepBack, "\(panel)") }
+    }
+
+    /// «Сыграть сразу» is opened from «Как устроена», goes with the whole piece, and is none of the tools.
+    func testPlayAtOnceLeadsBackToHowThePieceIsBuilt() {
+        XCTAssertEqual(PolkaPieceScreen.Panel.playNow.stepBack, .structure)
+        XCTAssertFalse(PolkaPieceScreen.Panel.playNow.isTool)
+        XCTAssertEqual([PolkaPieceScreen.Panel.structure, .playNow, .byChords, .tools].map(\.isOfWhole), [true, true, false, false])
+        XCTAssertEqual([PolkaPieceScreen.Panel.structure, .playNow, .byChords].map(\.playNow), [nil, .cards, .chords])
     }
 
     /// «Переход ничего не отменяет»: a sign framed and a take go on in the list and at the metronome.
