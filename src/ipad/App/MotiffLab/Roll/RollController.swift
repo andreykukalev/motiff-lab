@@ -89,10 +89,11 @@ final class RollController: NSObject, ObservableObject {
     /// Shows a piece's notes `semitones` from the written ones (the key shown); the same notes again only take the
     /// appearance.
     func show(_ piece: Int32, semitones: Int, hand: PlayerHands, dark: Bool) {
-        let same = shown.piece == piece && shown.semitones == semitones && shown.hand == hand
+        let before = shown
         shown.piece = piece
         shown.hand = hand
         shown.semitones = semitones
+        let same = shown.sameNotes(as: before)
         let turned = shown.dark != dark
         shown.dark = dark
         if !same || !loaded {
@@ -100,6 +101,13 @@ final class RollController: NSObject, ObservableObject {
         } else if turned {
             Task { await page.theme(dark: dark) }
         }
+    }
+
+    /// The notes are changed by hand, or only played (nil); those of a piece on its way (`with`) are told with its notes, so none jumps back meanwhile.
+    func edit(_ edit: RollEdit?, with notesToCome: Bool = false) {
+        shown.edit = edit
+        guard loaded, !notesToCome else { return }
+        Task { await page.edit(edit, names: notes?.keyNames ?? []) }
     }
 
     /// Loads the notes again: after a load that failed, or with their names written another way.
@@ -167,6 +175,7 @@ final class RollController: NSObject, ObservableObject {
             case .key(let pitch, let down):
                 if down { held.keys.insert(pitch) } else { held.keys.remove(pitch) }
                 keyPressed?(pitch, down)
+            case .edit(let asked): shown.edit?.heard(asked)
             }
         }
     }
@@ -175,14 +184,15 @@ final class RollController: NSObject, ObservableObject {
         let asked = shown
         guard let piece = asked.piece else { return }
         let answer = await PieceCore(piece: piece).roll(facadeRequest(KeyChoice.fields([:], moved: asked.semitones)))
-        // Other notes asked for while music-core answered: their own load shows them.
-        guard asked.piece == shown.piece, asked.semitones == shown.semitones, asked.hand == shown.hand else { return }
+        // Other notes asked for while music-core answered, or the page took these: their own load shows them.
+        guard asked.sameNotes(as: shown) else { return }
         guard let roll = answer.value?.of(asked.hand) else {
             problem = answer.message ?? "music-core gave no notes for the lanes."
             return
         }
         do {
             try await page.load(roll, dark: shown.dark)
+            guard asked.sameNotes(as: shown) else { return }
             notes = roll
             problem = nil
             loaded = true
@@ -194,6 +204,7 @@ final class RollController: NSObject, ObservableObject {
 
     private func tellAgain() async {
         await page.names(shown: shown.named)
+        await page.edit(shown.edit, names: notes?.keyNames ?? [])
         if let tempo = shown.tempo { await page.tempo(tempo) }
         await page.passage(shown.passage, once: shown.once, from: shown.from)
         if let position = shown.position { await page.position(position) }
@@ -213,6 +224,9 @@ struct RollShown {
     var once = false
     var from: Double?
     var position: RollPosition?
+    var edit: RollEdit?
+
+    func sameNotes(as other: RollShown) -> Bool { piece == other.piece && semitones == other.semitones && hand == other.hand }
 }
 
 /// What the musician holds on the page: the keys pressed, and whether the lanes are led.

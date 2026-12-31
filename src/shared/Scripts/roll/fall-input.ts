@@ -36,6 +36,28 @@ export interface LaneTarget {
     pinched(): void;
 }
 
+/** What hears the pointers of a view. */
+export interface Hears {
+    down(pointer: Pointer): void;
+    move(pointer: Pointer): void;
+    up(pointer: Pointer, cancelled: boolean): void;
+}
+
+/** The pointers on `surface`, each kept by it from where it came down, told in its own pixels. */
+export function listen(surface: HTMLElement, hears: Hears): void {
+    const at = (event: PointerEvent): Pointer => {
+        const box = surface.getBoundingClientRect();
+        return { id: event.pointerId, x: event.clientX - box.left, y: event.clientY - box.top };
+    };
+    surface.addEventListener("pointerdown", (event) => {
+        surface.setPointerCapture(event.pointerId);
+        hears.down(at(event));
+    });
+    surface.addEventListener("pointermove", (event) => hears.move(at(event)));
+    surface.addEventListener("pointerup", (event) => hears.up(at(event), false));
+    surface.addEventListener("pointercancel", (event) => hears.up(at(event), true));
+}
+
 /** Two fingers nearer than this are read as this far apart, so that a pinch from close together is no leap. */
 const NEAREST_FINGERS = 40;
 
@@ -58,6 +80,11 @@ export class FallInput {
     private pinch: Pinch | null = null;
 
     constructor(private readonly target: LaneTarget) {}
+
+    /** Whether no finger is on the lanes. */
+    get free(): boolean {
+        return this.lanes.size === 0;
+    }
 
     down(pointer: Pointer): void {
         if (this.target.onKeys(pointer.y)) {

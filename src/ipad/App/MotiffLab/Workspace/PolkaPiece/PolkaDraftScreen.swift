@@ -2,7 +2,8 @@ import SwiftUI
 
 /// The sheet of a draft over the piece (canvas B-11, B-29, DR-21…DR-23; brief 4.10): a window from the screen's top edge that its bar pulls
 /// down, in the piece screen's one frame (PolkaPieceFrame): what draft it is and of what, its rows of notes
-/// (PolkaDraftSheet), the shelf, and its panels: the metronome's, «Изменить пробу» (PolkaTryChangePanel), «Сопровождение» (PolkaAccompanimentPanel) and the assistant's, here about the draft's place. A touch of the paper puts all but the notes away. It
+/// (PolkaDraftSheet), the shelf, and its panels: the metronome's, «Изменить пробу» (PolkaTryChangePanel), «Сопровождение» (PolkaAccompanimentPanel) and the assistant's, here about the draft's place. While the notes of a try are changed by
+/// hand, that one row over the falling lanes (PolkaTryNotesLanes). A touch of the paper puts all but the notes away. It
 /// only places; the rows, the sound and the panels are the draft's (PolkaDraft).
 struct PolkaDraftScreen: View {
     let drafts: PolkaDrafts
@@ -15,6 +16,8 @@ struct PolkaDraftScreen: View {
     /// Opens «Черновики пьесы» once the sheet is closed.
     let list: () -> Void
     @State private var panel: Panel?
+    /// Changes the notes of the row chosen by hand, in the rows' place (B-31).
+    @State private var byHand: PolkaTryNotes?
     /// The conversation with the assistant whose name is asked.
     @State private var naming: AssistantChat?
     /// How much larger than usual the words are read.
@@ -37,7 +40,7 @@ struct PolkaDraftScreen: View {
             PolkaPanelsReader(panels: draft.panels, content: screen)
                 .polkaWholeWindow(true, seen: true, top: safe.top, screen: safe.top + proxy.size.height + safe.bottom) { EmptyView() }
         }
-        .accessibilityAction(.escape, close)
+        .accessibilityAction(.escape, byHand == nil ? close : endByHand)
         // What a panel offered goes with it.
         .onChange(of: panel) { was, now in
             if was == .assistant { PolkaPieceAssistant(session).clearShown() }
@@ -51,18 +54,36 @@ struct PolkaDraftScreen: View {
 
     private func close() { drafts.close() }
 
+    private func beginByHand() {
+        PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame)
+        panel = nil
+        // The try alone is heard and led, and no way back takes it away meanwhile.
+        if draft.choice.comparing { draft.toggleComparison() }
+        draft.beside.pause()
+        drafts.tries.keepRemoved()
+        byHand = PolkaTryNotes(draft: draft, tries: drafts.tries, text: text)
+    }
+
+    private func endByHand() {
+        PolkaSpeed.untilDrawn(PolkaSpeed.tap)
+        byHand?.end()
+        byHand = nil
+    }
+
     private func screen(away: Bool) -> some View {
         PolkaPieceFrame(panelOpen: panel != nil, leave: { panel = nil }, away: away, bringBack: draft.panels.bringBack) { _ in
-            PolkaDraftBar(drafts: drafts, draft: draft, piece: piece, text: text, panel: $panel, list: list, close: close).polkaAway(away, slides: true)
+            Group {
+                if let byHand {
+                    PolkaTryNotesBar(notes: byHand, draft: draft, piece: piece, text: text, back: endByHand)
+                } else {
+                    PolkaDraftBar(drafts: drafts, draft: draft, piece: piece, text: text, panel: $panel, list: list, close: close)
+                }
+            }
+            .polkaAway(away, slides: true)
         } content: { _, _ in
-            ZStack {
-                PolkaColor.page
-                PolkaDraftSheetView(sheet: draft.sheet)
-                    .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { draft.looks(text: scale, width: $0) }
-                    .onChange(of: scale) { draft.looks(text: scale) }
-                    .overlay(alignment: .topLeading) { PolkaTryMenu(tries: drafts.tries, draft: draft, text: text) }
-                    .overlay(alignment: .topLeading) { PolkaTryChord(offers: drafts.offers, text: text) }
-                if let problem = draft.problem { PolkaMissingLine(words: problem).padding(PolkaSpace.xl).polkaOnPage() }
+            VStack(spacing: 0) {
+                sheet.frame(maxHeight: byHand == nil ? .infinity : PolkaLaneMeasure.editSheet)
+                if let byHand { PolkaTryNotesLanes(notes: byHand, panels: draft.panels, text: text) }
             }
             .overlay(alignment: .bottom) { PolkaDraftTells(drafts: drafts, told: drafts.told, session: session, text: text) }
         } panel: { layout in
@@ -73,7 +94,7 @@ struct PolkaDraftScreen: View {
                     PolkaMetronomePanel(text: text)
                 } footer: {
                 }
-            case .change, .rhythm: PolkaTryChangePanel(layout: layout, tries: drafts.tries, draft: draft, text: text, panel: $panel)
+            case .change, .rhythm: PolkaTryChangePanel(layout: layout, tries: drafts.tries, draft: draft, text: text, panel: $panel, byHand: beginByHand)
             case .accompaniment: PolkaAccompanimentPanel(layout: layout, offers: drafts.offers, draft: draft, text: text, close: { panel = nil })
             case .assistant:
                 PolkaAssistantPanel(session: session, layout: layout, open: { assistant?.open($0) }, details: nil, rename: { naming = $0 }, close: { panel = nil })
@@ -81,8 +102,21 @@ struct PolkaDraftScreen: View {
             }
         } strip: {
         } shelf: {
-            PolkaDraftShelf(draft: draft, text: text, panel: $panel)
+            PolkaDraftShelf(draft: draft, text: text, panel: $panel, endByHand: byHand == nil ? nil : endByHand)
         } over: {
+        }
+    }
+
+    /// The rows of notes, or the one whose notes are changed by hand.
+    private var sheet: some View {
+        ZStack {
+            PolkaColor.page
+            PolkaDraftSheetView(sheet: draft.sheet)
+                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { draft.looks(text: scale, width: $0) }
+                .onChange(of: scale) { draft.looks(text: scale) }
+                .overlay(alignment: .topLeading) { PolkaTryMenu(tries: drafts.tries, draft: draft, text: text) }
+                .overlay(alignment: .topLeading) { PolkaTryChord(offers: drafts.offers, text: text) }
+            if let problem = draft.problem { PolkaMissingLine(words: problem).padding(PolkaSpace.xl).polkaOnPage() }
         }
     }
 }

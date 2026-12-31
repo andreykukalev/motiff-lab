@@ -10,7 +10,7 @@ namespace MotiffLab.MusicCore.Projects.Drafts;
 /// <summary>
 /// The music of a try (<see cref="TryRecipe"/>): the row it starts from with every change laid over it, always in one order,
 /// so the same changes give the same notes in whatever order they were chosen: the accompaniment built in its place, the ornaments left out, the pattern, read
-/// against the harmony as written, then the rhythm, each hand on one pitch, then the octave and the key. Pure; what cannot be done there is refused in the musician's words.
+/// against the harmony as written, then the rhythm, the notes changed by hand, each hand on one pitch, then the octave and the key. Pure; what cannot be done there is refused in the musician's words.
 /// </summary>
 internal static class TryMusic
 {
@@ -19,9 +19,8 @@ internal static class TryMusic
     {
         ArgumentNullException.ThrowIfNull(start);
         ArgumentNullException.ThrowIfNull(recipe);
-        start = Base(start, recipe, words);
-        SourceMusic music = recipe.Ornaments ? start : start with { Notes = TryOrnaments.Without(start, words) };
-        music = InRhythm(music with { Notes = Patterned(music, recipe.Pattern, words) }, recipe, words);
+        SourceMusic music = BeforeEdits(start, recipe, words);
+        music = music with { Notes = TryNotes.Laid(music, recipe.Edits, words) };
         music = recipe.RhythmOnly ? music with { Notes = TryRhythmOnly.Of(music.Notes, words) } : music;
         music = Moved(music, recipe, words);
         return music with { Notes = [.. music.Notes.OrderBy(static note => note.Span.Onset).ThenBy(static note => note.Pitch.MidiNumber).ThenBy(static note => note.Id, StringComparer.Ordinal)] };
@@ -31,6 +30,15 @@ internal static class TryMusic
     /// <exception cref="InvalidOperationException">As <see cref="Accompaniment.Of"/>.</exception>
     public static SourceMusic Base(SourceMusic start, TryRecipe recipe, Words words) =>
         recipe.Accompaniment is { } accompaniment ? Accompaniment.Of(start, accompaniment, words) : start;
+
+    /// <summary>The music the notes changed by hand are laid over: the accompaniment, the ornaments, the pattern and the rhythm of the try.</summary>
+    /// <exception cref="InvalidOperationException">As <see cref="Of"/>.</exception>
+    internal static SourceMusic BeforeEdits(SourceMusic start, TryRecipe recipe, Words words)
+    {
+        start = Base(start, recipe, words);
+        SourceMusic music = recipe.Ornaments ? start : start with { Notes = TryOrnaments.Without(start, words) };
+        return InRhythm(music with { Notes = Patterned(music, recipe.Pattern, words) }, recipe, words);
+    }
 
     private static IReadOnlyList<Note> Patterned(SourceMusic start, TryPattern pattern, Words words)
     {
@@ -131,15 +139,18 @@ internal static class TryMusic
     /// <summary>The notes moved by the octaves and the semitones together, the keys by the semitones (<see cref="Transposition"/>).</summary>
     private static SourceMusic Moved(SourceMusic music, TryRecipe recipe, Words words)
     {
-        int by = (12 * recipe.Octave) + recipe.Semitones;
+        int by = recipe.MovedBy;
         return by != 0 && music.Notes.Any(note => note.Pitch.MidiNumber + by is < OperationRules.LowestPitch or > OperationRules.HighestPitch)
-            ? throw new InvalidOperationException(words.T("A note would leave the piano's keyboard.", "Нота вышла бы за клавиатуру фортепиано."))
+            ? throw OffKeyboard(words)
             : music with
             {
                 Notes = [.. Transposition.Moved(music.Notes, by)],
                 Keys = [.. music.Keys.Select(key => key with { Fifths = Transposition.Moved(key.Fifths, recipe.Semitones) })],
             };
     }
+
+    internal static InvalidOperationException OffKeyboard(Words words) =>
+        new(words.T("A note would leave the piano's keyboard.", "Нота вышла бы за клавиатуру фортепиано."));
 
     private static VariationContext Context(SourceMusic music, Words words) =>
         new(new TickSpan(Tick.Zero, Math.Max(1, music.End.Value)), new HashSet<KeepProperty>(), Key: KeyOf(music), Meter: music.Meter, Words: words);

@@ -20,6 +20,8 @@ struct DraftSheetShown: Encodable, Equatable, Sendable {
         let lines: [String]
         let onsets: [DraftOnset]
         let bars: [DraftLanesAnswer.Bar]
+        /// The ids of the notes changed by hand, whose heads are marked while they are changed (`DraftSheetShown.editing`).
+        let edited: [String]
         let differences: [DraftLanesAnswer.Difference]
         let title: String
         /// The title is the musician's own name.
@@ -119,10 +121,12 @@ struct DraftSheetShown: Encodable, Equatable, Sendable {
     let rows: [Row]
     let beside: Beside?
     let open: String
+    /// The row whose notes are changed by hand on the lanes under the sheet: it stands alone, without its name; empty when none is.
+    let editing: String
     /// How much larger than usual the musician reads the words.
     let text: Double
 
-    private enum CodingKeys: String, CodingKey { case notes, rows, beside, open, text }
+    private enum CodingKeys: String, CodingKey { case notes, rows, beside, open, editing, text }
 
     /// The page reads null for no recording beside, not a field left out.
     func encode(to encoder: any Encoder) throws {
@@ -131,6 +135,7 @@ struct DraftSheetShown: Encodable, Equatable, Sendable {
         try fields.encode(rows, forKey: .rows)
         try fields.encode(beside, forKey: .beside)
         try fields.encode(open, forKey: .open)
+        try fields.encode(editing, forKey: .editing)
         try fields.encode(text, forKey: .text)
     }
 }

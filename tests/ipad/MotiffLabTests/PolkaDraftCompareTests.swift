@@ -87,5 +87,9 @@ final class PolkaDraftCompareTests: XCTestCase {
         XCTAssertEqual(alone.after(bars, at: 1_620).from, 900, "its turn or not, the place is the same")
         XCTAssertEqual(PolkaDraftHeard(Asked(row: rows[2]), turns: nil).after(bars, at: 1_620).from, 0, "a pace of its own has no such place")
         XCTAssertEqual(bars.after(nil, at: 300).from, 0)
+
+        var slow = rows[2]
+        slow.changed.toggle()
+        XCTAssertEqual(PolkaDraftHeard(Asked(row: slow), turns: nil).after(PolkaDraftHeard(Asked(row: rows[2]), turns: nil), at: 900).from, 900, "a note of it changed, it plays on")
     }
 }

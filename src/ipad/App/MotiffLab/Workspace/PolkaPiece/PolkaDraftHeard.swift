@@ -34,7 +34,7 @@ struct PolkaDraftHeard: Equatable, Sendable {
         guard let turn = before.turn(at: tick), let row = before.rows.first(where: { $0.variant == turn.variant }) else { return nil }
         let own = Double(turn.onset) + tick - Double(turn.at)
         let nearest = rows.filter { $0.variant == row.variant } + rows.filter { $0.variant != row.variant }
-        return nearest.lazy.compactMap { next in (next == row ? own : row.tick(own, in: next)).flatMap { place($0, of: next) } }.first
+        return nearest.lazy.compactMap { next in (next.variant == row.variant && next.bars == row.bars ? own : row.tick(own, in: next)).flatMap { place($0, of: next) } }.first
     }
 
     /// Where the tick `own` of a row is heard.

@@ -138,11 +138,12 @@ struct PolkaDraftRow: Equatable, Sendable, Identifiable {
     }
 
     /// The row on the sheet, with where its notes are.
-    func shown(_ notes: DraftNotationAnswer.Row, _ text: UIText) -> DraftSheetShown.Row {
+    /// `edited`: the elements of the notes changed by hand, after its `ids`.
+    func shown(_ notes: DraftNotationAnswer.Row, edited: [String], _ text: UIText) -> DraftSheetShown.Row {
         // The assistant's offer goes by whose it is until it has a name.
         let named = !(offered && assistant && accompaniment == nil)
         return DraftSheetShown.Row(variant: variant, document: notes.document, staves: notes.staves, lines: notes.lines, onsets: notes.onsets, bars: bars,
-                            differences: differences, title: named ? title : "", own: own, detail: detail, written: number == nil && !heard, more: more(text), size: stands ? text["polkaTry.here"] : size,
+                            edited: edited.map { notes.ids + $0 }, differences: differences, title: named ? title : "", own: own, detail: detail, written: number == nil && !heard, more: more(text), size: stands ? text["polkaTry.here"] : size,
                             apart: apart, why: why, stands: stands, card: card(text), back: stands ? text.format("polkaTry.back.spoken", said) : "", spoken: spoken,
                             play: text.format("polkaDraft.play", title), pause: text.format("polkaDraft.pause", title),
                             offer: offered, asked: assistant ? text["polkaDraft.asked"] : "", heard: heard, chords: chords(text))

@@ -9,6 +9,8 @@ struct PolkaTryChangePanel: View {
     @ObservedObject var draft: PolkaDraft
     let text: UIText
     @Binding var panel: PolkaDraftScreen.Panel?
+    /// «Править ноты руками».
+    let byHand: () -> Void
 
     private var inRhythm: Bool { panel == .rhythm }
 
@@ -20,7 +22,7 @@ struct PolkaTryChangePanel: View {
                     if inRhythm {
                         PolkaTryRhythms(tries: tries, offers: offers, text: text)
                     } else {
-                        PolkaTryChanges(tries: tries, offers: offers, text: text) { show(.rhythm) }
+                        PolkaTryChanges(tries: tries, offers: offers, text: text, byHand: byHand) { show(.rhythm) }
                     }
                 } else if let reason = tries.offers?.reason {
                     PolkaMissingLine(words: reason)
@@ -50,6 +52,7 @@ private struct PolkaTryChanges: View {
     let tries: PolkaDraftTries
     let offers: DraftTryOffersAnswer.Offers
     let text: UIText
+    let byHand: () -> Void
     let openRhythm: () -> Void
 
     var body: some View {
@@ -61,6 +64,24 @@ private struct PolkaTryChanges: View {
         PolkaPanelHeading(title: text["polkaDraft.adds"])
         PolkaTryCard(items: Adds.allCases, id: \.self) { adds in
             row(adds).padding(.horizontal, PolkaSpace.md).padding(.vertical, PolkaSpace.xxs)
+        }
+        PolkaTryCard(items: [0], id: \.self) { _ in
+            let why = offers.rhythmOnly.on ? text["polkaDraft.notes.rhythmOnly"] : nil
+            Button(action: byHand) {
+                HStack(spacing: PolkaSpace.md) {
+                    PolkaIcon(.keyboard, size: PolkaMeasure.iconMedium)
+                    PolkaTitleAndDetail(title: text["polkaDraft.notes"], detail: why, enabled: why == nil)
+                    Spacer(minLength: 0)
+                    PolkaIcon(.right, size: PolkaMeasure.iconSmall)
+                }
+                .foregroundStyle(why == nil ? PolkaColor.ink : PolkaColor.nodata)
+                .padding(.horizontal, PolkaSpace.md)
+                .padding(.vertical, PolkaSpace.sm)
+                .frame(minHeight: PolkaSize.control)
+            }
+            .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.lg))
+            .polkaUnavailable(why)
+            .accessibilityIdentifier("ml-try-notes-open")
         }
     }
 

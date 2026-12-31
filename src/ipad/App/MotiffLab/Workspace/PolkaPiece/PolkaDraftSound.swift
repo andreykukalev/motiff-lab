@@ -19,8 +19,10 @@ final class PolkaDraftSound: ObservableObject {
     private let draft: String
     /// What is in the player; nil before the first row.
     @Published private(set) var heard: PolkaDraftHeard?
-    /// The number music-core opened its notes under.
-    private var open: Int32?
+    /// The number music-core opened its notes under, and which of what was `turned` to it is.
+    @Published private(set) var open: (piece: Int32, turn: Int)?
+    /// How many times something was asked for.
+    private(set) var turned = 0
     /// How many rows are on their way to the player, and whether the last of them is to sound as it comes.
     private var coming = (rows: 0, sounds: false)
     private var closed = false
@@ -48,10 +50,12 @@ final class PolkaDraftSound: ObservableObject {
     /// Read again too when its notes changed.
     func turn(to asked: PolkaDraftChoice.Asked, of place: String, plays: Bool = false) {
         coming.rows += 1
+        turned += 1
+        let turn = turned
         if plays { coming.sounds = true }
         steps.then { [weak self] in
             guard let self, !closed else { return }
-            let came = await take(asked, of: place)
+            let came = await take(asked, of: place, turn)
             coming.rows -= 1
             guard coming.rows == 0, !closed else { return }
             failed = !came || player.soundFailed
@@ -62,7 +66,7 @@ final class PolkaDraftSound: ObservableObject {
     }
 
     /// The notes asked for in the player, in place of those before; false when they could not be read, the player as it was.
-    private func take(_ asked: PolkaDraftChoice.Asked, of place: String) async -> Bool {
+    private func take(_ asked: PolkaDraftChoice.Asked, of place: String, _ turn: Int) async -> Bool {
         let inTurn = asked.beside == nil ? nil : asked.turns.rawValue
         guard let answer = await PieceCore(piece: piece).openVariant(asked.row.variant, of: draft, place: place, inTurn: inTurn, offer: asked.row.offer).value else { return false }
         let opened = answer.piece, next = PolkaDraftHeard(asked, turns: answer.turns)
@@ -81,13 +85,12 @@ final class PolkaDraftSound: ObservableObject {
             return false
         }
         let before = open
-        open = opened
-        if let before {
-            await Self.close(before)
-        } else {
+        if before == nil {
             player.hold(selection: 0..<Double(next.end))
             heard = next
         }
+        open = (opened, turn)
+        if let before { await Self.close(before.piece) }
         return !closed
     }
 
@@ -123,7 +126,7 @@ final class PolkaDraftSound: ObservableObject {
         guard !closed else { return }
         closed = true
         player.shutdown()
-        if let open { Task { await Self.close(open) } }
+        if let open { Task { await Self.close(open.piece) } }
         open = nil
     }
 

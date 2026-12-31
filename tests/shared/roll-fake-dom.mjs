@@ -24,6 +24,7 @@ const TOKENS = {
     "polka-radius-xs": "4px",
     "polka-space-lg": "16px",
     "polka-type-label-sm": "600 14px/1 sans-serif",
+    "polka-color-brass": "#e3b65b",
 };
 
 /** A value as a line shows it: numbers exactly, strings quoted, a pattern or a canvas by its kind. */

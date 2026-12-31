@@ -8,14 +8,17 @@ struct PolkaDraftShelf: View {
     @ObservedObject private var sound: PolkaDraftSound
     let text: UIText
     @Binding var panel: PolkaDraftScreen.Panel?
+    /// Back to the rows, while the notes of the row chosen are changed by hand (B-31): the row stays then, without the arrows and the list.
+    let endByHand: (() -> Void)?
     @State private var tempoOpen = false
     @State private var listOpen = false
 
-    init(draft: PolkaDraft, text: UIText, panel: Binding<PolkaDraftScreen.Panel?>) {
+    init(draft: PolkaDraft, text: UIText, panel: Binding<PolkaDraftScreen.Panel?>, endByHand: (() -> Void)?) {
         self.draft = draft
         sound = draft.sound
         self.text = text
         _panel = panel
+        self.endByHand = endByHand
     }
 
     private var waits: String? { sound.waits(text) }
@@ -41,33 +44,33 @@ struct PolkaDraftShelf: View {
                     }
                 } else {
                     PolkaShelfMiddle {
-                        arrow(.back, "polkaDraft.previous", draft.neighbour(-1))
+                        if endByHand == nil { arrow(.back, "polkaDraft.previous", draft.neighbour(-1)) }
                     } place: {
                         row
                     } forward: {
-                        arrow(.forward, "polkaDraft.next", draft.neighbour(1))
+                        if endByHand == nil { arrow(.forward, "polkaDraft.next", draft.neighbour(1)) }
                     }
                 }
             }
             .polkaPopover(isPresented: $listOpen, arrowEdge: .bottom) { PolkaDraftRowsList(draft: draft, text: text) { listOpen = false } }
         } back: {
-            PolkaDraftComparePlate(draft: draft, text: text)
+            if endByHand == nil { PolkaDraftComparePlate(draft: draft, text: text) }
         } speed: {
             PolkaPieceTempo(text: text, tempo: sound.player.tempo, session: nil, unavailable: waits, open: $tempoOpen)
         } edge: {
-            let open = panel?.changesTry == true
-            PolkaShelfIconButton(icon: .swap, title: text["polkaDraft.change"], selected: open, unavailable: unchangeable,
-                                 size: CGSize(width: PolkaShelfMeasure.edgeWidth, height: PolkaSize.reach), iconSize: PolkaMeasure.iconShelfQuiet, quiet: true) {
-                press(.change, open: open)
+            if let endByHand {
+                edge(.keyboard, "polkaDraft.notes", selected: true, action: endByHand).accessibilityIdentifier("ml-draft-notes")
+            } else {
+                let open = panel?.changesTry == true, asks = panel == .assistant
+                edge(.swap, "polkaDraft.change", selected: open, unavailable: unchangeable) { press(.change, open: open) }.accessibilityIdentifier("ml-draft-change")
+                edge(.ask, "polkaPiece.assistant", selected: asks) { press(.assistant, open: asks) }.accessibilityIdentifier("ml-draft-assistant")
             }
-            .accessibilityIdentifier("ml-draft-change")
-            let asks = panel == .assistant
-            PolkaShelfIconButton(icon: .ask, title: text["polkaPiece.assistant"], selected: asks,
-                                 size: CGSize(width: PolkaShelfMeasure.edgeWidth, height: PolkaSize.reach), iconSize: PolkaMeasure.iconShelfQuiet, quiet: true) {
-                press(.assistant, open: asks)
-            }
-            .accessibilityIdentifier("ml-draft-assistant")
         }
+    }
+
+    private func edge(_ icon: PolkaIconName, _ title: String, selected: Bool, unavailable: String? = nil, action: @escaping () -> Void) -> some View {
+        PolkaShelfIconButton(icon: icon, title: text[title], selected: selected, unavailable: unavailable,
+                             size: CGSize(width: PolkaShelfMeasure.edgeWidth, height: PolkaSize.reach), iconSize: PolkaMeasure.iconShelfQuiet, quiet: true, action: action)
     }
 
     /// Why the row chosen cannot be changed: it is not there yet, or it is no try of the draft.
@@ -106,7 +109,7 @@ struct PolkaDraftShelf: View {
     @ViewBuilder private var row: some View {
         if let row = draft.row {
             PolkaPlaceBlock(place: Self.place(of: row, bars: draft.bars, text), spoken: text.format("polkaDraft.sounds", row.title),
-                            panel: PolkaAction(title: text["polkaDraft.rows"], perform: toggleList), panelOpen: listOpen)
+                            panel: endByHand != nil ? nil : PolkaAction(title: text["polkaDraft.rows"], perform: toggleList), panelOpen: listOpen)
         } else {
             PolkaPlaceBlock(place: .unknown, spoken: "")
         }

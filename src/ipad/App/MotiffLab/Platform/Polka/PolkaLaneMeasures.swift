@@ -55,6 +55,26 @@ enum PolkaLaneMeasure {
     static let sheetTall: CGFloat = 0.41
     /// canvas IN-06, IN-10: горизонтально обычный лист нот занимает 222 из 682 между шапкой окна и полкой
     static let sheetWide: CGFloat = 0.32
+    /// canvas B-31: цвет руки и «было написано» в легенде правки 14×18
+    static let editSwatchWidth: CGFloat = 14
+    /// canvas B-31: цвет руки и «было написано» в легенде правки 14×18
+    static let editSwatchHeight: CGFloat = 18
+    /// canvas B-31: «изменено вами» в легенде, обводка 20×22 вокруг полосы 10×14
+    static let editRimWidth: CGFloat = 20
+    /// canvas B-31: «изменено вами» в легенде, обводка 20×22 вокруг полосы 10×14
+    static let editRimHeight: CGFloat = 22
+    /// canvas B-31: от обводки до полосы в «изменено вами» 5 и 4
+    static let editRimInset: CGFloat = 5
+    /// canvas B-31: обводка изменённой ноты 1,8
+    static let editRimLine: CGFloat = 1.8
+    /// canvas B-31: пунктир «было написано» 1,6
+    static let editGhostLine: CGFloat = 1.6
+    /// canvas B-31: пунктир «было написано» 4 и 4
+    static let editGhostDash: CGFloat = 4
+    /// canvas B-31: «было написано» непрозрачностью 0,75
+    static let editGhostFaint: CGFloat = 0.75
+    /// canvas B-31: «шаг сетки» 176×44
+    static let editStepWidth: CGFloat = 176
     /// canvas IN-50, IN-51: окно в половину экрана 590 (до клавиш 5, у «Авто» один значок); вертикально самое узкое целое окно 744
     static let halfUnder: CGFloat = 700
     /// kit rules, «Падающие ноты», «Номера»: номера тактов 16/700
@@ -77,4 +97,6 @@ enum PolkaLaneMeasure {
     static let rhythmStroke: CGFloat = 7
     /// canvas IN-10: перемычка между руками 8 шириной
     static let rhythmBridge: CGFloat = 8
+    /// canvas B-31: ноты пробы одной строкой над полосами 202; 232, чтобы добавочные линейки обеих рук не обрезались
+    static let editSheet: CGFloat = 232
 }

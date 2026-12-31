@@ -11,13 +11,13 @@ final class PolkaStandingTriesTests: XCTestCase {
     /// The draft's sheet says of a try's card what a touch does, and once it stands there, how to bring back what is written.
     func testTheCardSaysWhatATouchDoes() throws {
         let standing: DraftLanesAnswer = try XCTUnwrap(FacadeAnswer.decode(DraftLanesAnswer.self, FacadeAnswerFixturesTests.answers("drafts.standing")[4].text, of: "drafts.lanes"))
-        let rows = PolkaDraftRow.rows(of: standing, russian).map { $0.shown(.init(variant: $0.variant, document: 0, staves: 2, lines: [], onsets: []), russian) }
+        let rows = PolkaDraftRow.rows(of: standing, russian).map { $0.shown(.init(variant: $0.variant, document: 0, ids: "", staves: 2, lines: [], onsets: []), edited: [], russian) }
         XCTAssertEqual(rows.map(\.stands), [false, true])
         XCTAssertEqual(rows[0].card, "", "what is written has no card to press")
         XCTAssertEqual([rows[1].size, rows[1].card, rows[1].back], ["в пьесе", "Проба стоит в пьесе", "Вернуть написанное: проба «Chords» уйдёт с места в пьесе"])
 
         let tries: DraftLanesAnswer = try XCTUnwrap(FacadeAnswer.decode(DraftLanesAnswer.self, FacadeAnswerFixturesTests.answers("drafts.tries")[4].text, of: "drafts.lanes"))
-        let cards = PolkaDraftRow.rows(of: tries, russian).map { $0.shown(.init(variant: $0.variant, document: 0, staves: 2, lines: [], onsets: []), russian) }
+        let cards = PolkaDraftRow.rows(of: tries, russian).map { $0.shown(.init(variant: $0.variant, document: 0, ids: "", staves: 2, lines: [], onsets: []), edited: [], russian) }
         XCTAssertEqual(cards[1].card, "Поставить в пьесу: проба 1. 4 × 3/8, как в пьесе")
         XCTAssertEqual([cards[1].why, cards[1].back], ["", ""])
         XCTAssertTrue(cards[2].card.hasPrefix("В пьесу не встанет: проба «Slow»"), cards[2].card)

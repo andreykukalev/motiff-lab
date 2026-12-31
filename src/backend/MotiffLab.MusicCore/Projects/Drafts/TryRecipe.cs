@@ -1,7 +1,9 @@
 using System.Text;
 using System.Text.Json;
 
+using MotiffLab.MusicCore.Events;
 using MotiffLab.MusicCore.Pieces;
+using MotiffLab.MusicCore.Projects.File;
 using MotiffLab.MusicCore.Time;
 
 namespace MotiffLab.MusicCore.Projects.Drafts;
@@ -102,6 +104,15 @@ public sealed record TryRecipe(string From)
 
     public int Semitones { get; init => field = value is >= -MaxSemitones and <= MaxSemitones ? value : throw new ArgumentOutOfRangeException(nameof(Semitones), value, $"A try moves by {MaxSemitones} semitones at most."); }
 
+    /// <summary>
+    /// «Править ноты руками» (build 1.37): the notes changed, added and taken out one by one, laid over the pattern and the
+    /// rhythm; what comes after them, «Только ритм», the octave and the key, takes the notes as changed (<see cref="TryNotes"/>).
+    /// </summary>
+    public NoteEditLog Edits { get; init; } = NoteEditLog.Empty;
+
+    /// <summary>How far the octaves and the semitones together move the notes.</summary>
+    internal int MovedBy => (12 * Octave) + Semitones;
+
     /// <summary>Whether <paramref name="variant"/> is a try, made by this build or a later one.</summary>
     public static bool IsTry(DraftVariant variant)
     {
@@ -133,6 +144,11 @@ public sealed record TryRecipe(string From)
             }
 
             Write(json);
+            if (!Edits.IsEmpty)
+            {
+                EditsCodec.WriteEdits(json, Edits);
+            }
+
             json.WriteEndObject();
             json.WriteEndObject();
         }
@@ -140,7 +156,7 @@ public sealed record TryRecipe(string From)
         return Encoding.UTF8.GetString(stream.ToArray());
     }
 
-    /// <summary>What is changed, as the file and the facade's answers name it; what is as written is left out.</summary>
+    /// <summary>What is changed, as the file and the facade's answers name it; what is as written is left out, and the notes changed by hand are no change of drafts.try.</summary>
     internal void Write(Utf8JsonWriter json)
     {
         Accompaniment?.Write(json, "accompaniment");
@@ -205,11 +221,12 @@ public sealed record TryRecipe(string From)
                     "ornaments" => recipe with { Ornaments = field.Value.GetBoolean() },
                     "octave" => recipe with { Octave = field.Value.GetInt32() },
                     "semitones" => recipe with { Semitones = field.Value.GetInt32() },
+                    "edits" => recipe with { Edits = new NoteEditLog([.. field.Value.EnumerateArray().Select(EditsCodec.ReadEdit)]) },
                     _ => null,
                 };
             }
         }
-        catch (Exception exception) when (exception is InvalidOperationException or FormatException or ArgumentException or IndexOutOfRangeException or KeyNotFoundException)
+        catch (Exception exception) when (exception is InvalidOperationException or FormatException or ArgumentException or IndexOutOfRangeException or KeyNotFoundException or ProjectFileException)
         {
             return null;
         }

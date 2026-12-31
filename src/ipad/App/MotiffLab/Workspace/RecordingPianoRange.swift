@@ -6,7 +6,7 @@ struct RecordingPianoRange: Equatable, Sendable {
     /// From the C two octaves under middle C, 26 white keys.
     static let least = RecordingPianoRange(lowest: 36, highest: 79)
     /// The piano's own ends.
-    static let whole = 21...108
+    static let whole = RollAnswer.piano
     /// A black key's width and height, of a white one's.
     static let black = CGSize(width: 0.65, height: 0.59)
     /// The seven white keys of an octave from C, and all twelve's places among them: a black key lies after the white one named.

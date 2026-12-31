@@ -99,7 +99,9 @@ through the facade; the API references it.
   variant's provenance), `TryMusic` (its notes, over one type a kind of change: `TryBass`, `TryOrnaments`, `TryPairs` (dotted, swing, even), `TryShift`,
   `TryRhythmOnly`), `TryBars` (its bars), `TryLane` (bar under bar and what differs), `TryFit` (whether it can
   stand in the piece, the sizes in words) and `TryLabels`, sent by `Facade/DraftTryRequest`; what «Изменить пробу» can do
-  with a row (1.37), `TryOffers` and the chosen rhythm in words `TryExplained`, sent by `Facade/DraftTryOffersRequest`; the tries put in the piece (1.37, #1148), `StandingTries`, put in, taken out and told of by `Facade/StandingTriesRequest`, and the piece as it is read and heard with them `Facade/TriesView` (analysis reads `OpenPiece.Notes`, the written notes);
+  with a row (1.37), `TryOffers` and the chosen rhythm in words `TryExplained`, sent by `Facade/DraftTryOffersRequest`; the tries put in the piece (1.37, #1148), `StandingTries`, put in, taken out and told of by `Facade/StandingTriesRequest`, and the piece as it is read and heard with them `Facade/TriesView` (analysis reads `OpenPiece.Notes`, the written notes); a try's notes
+  changed by hand (1.37, B-31), `TryNotes` (a note moved, made longer, added, taken away, put back; the place's edges are its limits) kept as
+  `TryRecipe.Edits` over the pattern and the rhythm, sent by `Facade/DraftTryNotesRequest`, what was taken back kept while the piece is open by `Facade/Sessions/TryNotesUndone`;
   an accompaniment (1.37), `Accompaniment` (the patterns' notes on a bar's chord), `TryAccompaniment` (the pattern and the bars' chords in the recipe) and
   `PlaceChords` (the chords a place has), sent by `Facade/DraftAccompanimentRequest`; the recording beside a draft, `DraftBeside`, written by `File/DraftBesideCodec`,
   sent by `Facade/DraftBesideRequest`; the calls on tries are listed in `Facade/DraftTryCalls`; their notes for the draft's sheet are

@@ -97,6 +97,8 @@
     { "name": "drafts.tempo", "on": ["piece"] },
     { "name": "drafts.transpose", "on": ["piece"] },
     { "name": "drafts.try", "on": ["piece"] },
+    { "name": "drafts.tryNote", "on": ["piece"] },
+    { "name": "drafts.tryNotes", "on": ["piece"] },
     { "name": "drafts.tryOffers", "on": ["piece"] },
     { "name": "drafts.unanchor", "on": ["piece"] },
     { "name": "drafts.undo", "on": ["piece"] },

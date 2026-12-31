@@ -9,12 +9,16 @@ final class PolkaDraftNotes {
         let lanes: DraftLanesAnswer
         let notes: DraftNotationAnswer
         let rows: [PolkaDraftRow]
+        /// The row chosen once they show, or as its notes began to be changed by hand.
+        var chosen: String?
     }
 
     let sheet: PolkaDraftSheet
     let beside: PolkaDraftBeside
     private let text: UIText
     private var read: Read?
+    /// Changes the notes of the row chosen by hand: that row stands alone then.
+    private weak var byHand: PolkaTryNotes?
     /// What was engraved last, of what was read and for the looks then.
     private var drawn: (notes: [String], of: Read, text: Double)?
     /// How much larger than usual the musician reads the words, and how wide the sheet is.
@@ -31,6 +35,15 @@ final class PolkaDraftNotes {
     func show(_ read: Read) async -> Bool {
         self.read = read
         beside.take(read.lanes.recording)
+        await byHand?.read(read)
+        return await engrave()
+    }
+
+    /// The notes of the row `chosen` are changed by hand (canvas B-31), or the rows stand again (nil). False when they could not be laid out.
+    func edits(_ byHand: PolkaTryNotes?, of chosen: String?) async -> Bool {
+        self.byHand = byHand
+        read?.chosen = chosen
+        if let read { await byHand?.read(read) }
         return await engrave()
     }
 
@@ -44,7 +57,7 @@ final class PolkaDraftNotes {
 
     private func engrave() async -> Bool {
         guard let read, let looks else { return true }
-        let notes = await DraftEngraver.engrave(read.notes.documents, plain: read.lanes.plain && read.rows.count == 1, width: looks.width)
+        let notes = await DraftEngraver.engrave(read.notes.documents, plain: read.lanes.plain && read.rows.count == 1 && byHand == nil, width: looks.width)
         // Other notes came, or the sheet changed, meanwhile: another call shows it.
         guard let now = self.looks, looks == now, let last = self.read, last.notes == read.notes else { return true }
         guard let notes else { return false }
@@ -55,7 +68,8 @@ final class PolkaDraftNotes {
 
     private func tell() {
         guard let (notes, read, size) = drawn else { return }
-        let rows = read.notes.rows.compactMap { notes in read.rows.first { $0.variant == notes.variant }?.shown(notes, text) }
-        sheet.show(DraftSheetShown(notes: notes, rows: rows, beside: beside.shown, open: read.lanes.written.inPiece == nil ? "" : text["polkaDraft.open"], text: size))
+        let rows = read.notes.rows.compactMap { notes in read.rows.first { $0.variant == notes.variant }?.shown(notes, edited: byHand?.marked ?? [], text) }
+        sheet.show(DraftSheetShown(notes: notes, rows: rows, beside: beside.shown, open: read.lanes.written.inPiece == nil ? "" : text["polkaDraft.open"],
+                                   editing: byHand == nil ? "" : read.chosen ?? "", text: size))
     }
 }

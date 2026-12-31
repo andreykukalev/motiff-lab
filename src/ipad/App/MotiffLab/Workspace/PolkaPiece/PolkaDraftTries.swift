@@ -100,6 +100,12 @@ final class PolkaDraftTries: ObservableObject {
         ask { [weak self] in await self?.make(fields, of: $1, $0, sounds: true) }
     }
 
+    /// A note of the row chosen changed by hand (`drafts.tryNote`; canvas B-31). `done` hears what music-core answered, before the sheet has it; nil: it is refused.
+    func note(_ fields: [String: Any], done: @escaping @MainActor ([String: Any]?) -> Void) {
+        let asks = ask { [weak self] draft, variant in await self?.make(fields, of: variant, draft, by: .draftsTryNote, done: done) }
+        if !asks { done(nil) }
+    }
+
     // MARK: - A row's own
 
     /// «Новая проба»: a copy of any row, chosen.
@@ -226,10 +232,13 @@ final class PolkaDraftTries: ObservableObject {
         return true
     }
 
-    /// The change made by music-core and shown; a try that stood in the piece and has no place there any more leaves it, said with the way back. `sounds`: it is heard at once. False when it was refused.
+    /// The change made by music-core and shown; a try that stood in the piece and has no place there any more leaves it, said with the way back. `sounds`: it is heard at once. `done` hears the answer first. False when it was refused.
     @discardableResult
-    private func make(_ fields: [String: Any], of variant: String, _ draft: PolkaDraft, sounds: Bool = false) async -> Bool {
-        guard let answer = await send(.draftsTry, ["variant": variant, "now": SourcesController.now()].merging(fields) { $1 }, draft) else { return false }
+    private func make(_ fields: [String: Any], of variant: String, _ draft: PolkaDraft, sounds: Bool = false, by call: PieceCore.Call = .draftsTry,
+                      done: (@MainActor ([String: Any]?) -> Void)? = nil) async -> Bool {
+        let answer = await send(call, ["variant": variant, "now": SourcesController.now()].merging(fields) { $1 }, draft)
+        done?(answer)
+        guard let answer else { return false }
         await show(answer, of: variant, draft, sounds: sounds)
         if Self.returned(answer) { tell(PolkaSessionNotice(text: text["polkaTry.returned"], offer: .undoTry), of: variant, draft) }
         return true

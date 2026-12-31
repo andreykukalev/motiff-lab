@@ -108,8 +108,9 @@ button.chord > .sign::after { content: ""; flex: none; width: var(--polka-measur
 .strip svg.definition-scale { color: var(--polka-color-ink); fill: var(--polka-color-ink); overflow: visible; }
 /* The numbers of bars are the sheet's own, over the line of notes. */
 .engraving g.mNum, .strip g.mNum { display: none; }
-.differs, .sound { position: absolute; pointer-events: none; }
+.differs, .edited, .sound { position: absolute; pointer-events: none; }
 .differs { box-sizing: border-box; margin-left: var(--polka-measure-draft-notes); border: var(--polka-measure-draft-frame) solid var(--polka-color-app); border-radius: var(--polka-measure-draft-frame-radius); }
+.edited { margin: calc(-1 * var(--polka-measure-draft-edited-pad)) 0 0 calc(var(--polka-measure-draft-notes) - var(--polka-measure-draft-edited-pad)); padding: var(--polka-measure-draft-edited-pad); box-sizing: content-box; border: var(--polka-measure-draft-frame) solid var(--polka-color-pencil); border-radius: 50%; background: color-mix(in srgb, var(--polka-color-pencil) 22%, transparent); }
 .sound { left: calc(var(--polka-measure-draft-notes) - var(--polka-measure-sound-line) / 2); top: 0; width: var(--polka-measure-sound-line); background: var(--polka-color-playhead); will-change: transform; }
 .sound.waits { opacity: var(--polka-measure-draft-waits); }
 
@@ -118,6 +119,10 @@ button.chord > .sign::after { content: ""; flex: none; width: var(--polka-measur
 .cover { position: sticky; left: 0; z-index: 1; height: 100%; box-sizing: content-box; padding-left: var(--polka-measure-draft-notes); background: var(--under); visibility: hidden; }
 .moved :is(.stand, .cover) { visibility: visible; }
 .stand > svg { display: block; overflow: visible; }
+
+/* While the notes are changed on the lanes the row stands alone, and the screen's own bar has its name (B-31). */
+.editing :is(.head, .differs, .chords) { display: none; }
+.editing, .editing .notes { padding-bottom: 0; }
 
 /* With the panels away the notes, the names and what differs stay; nothing is pressed (BP-04). */
 .bare :is(.play, .open, .more, .views, .edge, .nudge, .pick) { visibility: hidden; }

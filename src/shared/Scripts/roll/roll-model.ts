@@ -77,6 +77,25 @@ export class RollModel {
         return new RollModel(notes, bars);
     }
 
+    /** Where the last bar ends. */
+    get end(): number {
+        return this.bars[this.bars.length - 1]?.end ?? 0;
+    }
+
+    /** Notes and bars of the app's own, as they fall. */
+    static of(notes: readonly RollNote[], bars: readonly RollBar[]): RollModel {
+        return new RollModel([...notes], [...bars]);
+    }
+
+    /** The same music with the note of `note`'s id as `note` is. */
+    withNote(note: RollNote): RollModel {
+        return RollModel.of(this.notes.map((each) => each.id === note.id ? note : each), this.bars);
+    }
+
+    has(id: string): boolean {
+        return this.notes.some((note) => note.id === id);
+    }
+
     /** Indexes of the notes that overlap [from, to), for drawing what is in view. */
     inRange(from: number, to: number): number[] {
         const found: number[] = [];

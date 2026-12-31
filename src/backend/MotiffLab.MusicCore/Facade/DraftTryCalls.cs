@@ -13,6 +13,8 @@ internal static class DraftTryCalls
         new("drafts.accompaniments", static (call, fields) => DraftAccompanimentRequest.Offers(call.Owner, fields)),
         new("drafts.beside", static (call, fields) => DraftBesideRequest.Change(call.Owner, fields)),
         new("drafts.tryOffers", static (call, fields) => DraftTryOffersRequest.Offers(call.Owner, fields)),
+        new("drafts.tryNotes", static (call, fields) => DraftTryNotesRequest.Notes(call.Owner, fields)),
+        new("drafts.tryNote", static (call, fields) => DraftTryNotesRequest.Change(call.Owner, fields)),
         new("drafts.removeTry", static (call, fields) => DraftTryRequest.Remove(call.Owner, fields)),
         new("drafts.standing", static (call, _) => StandingTriesRequest.Standing(call.Owner)),
         new("drafts.putIn", static (call, fields) => StandingTriesRequest.PutIn(call.Owner, fields)),

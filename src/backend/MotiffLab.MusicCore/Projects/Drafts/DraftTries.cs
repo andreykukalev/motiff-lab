@@ -54,6 +54,7 @@ internal static class DraftTries
 
         TryRecipe was = TryRecipe.Of(variant) ?? throw Later(words);
         TryRecipe now = Settled(draft, place, change(was));
+        TryNotes.Keep(was, now, words);
         if (now == was)
         {
             return (draft, variant.Id);
@@ -83,7 +84,9 @@ internal static class DraftTries
             place = PlaceOf(draft, placeId);
         }
 
-        return Put(draft, place, change(recipe), at, ids, words, copied);
+        TryRecipe changed = change(recipe);
+        TryNotes.Keep(recipe, changed, words);
+        return Put(draft, place, changed, at, ids, words, copied);
     }
 
     /// <summary>
@@ -205,7 +208,7 @@ internal static class DraftTries
             {
                 At = index < music.Keys.Count ? music.Keys[index].At : section.At,
                 Written = index < music.Keys.Count ? music.Keys[index].Fifths : Transposition.Moved(section.Written, recipe.Semitones),
-                Semitones = section.Semitones + (12 * recipe.Octave) + recipe.Semitones,
+                Semitones = section.Semitones + recipe.MovedBy,
             });
         }
         else
