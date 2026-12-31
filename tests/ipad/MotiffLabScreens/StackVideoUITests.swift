@@ -52,7 +52,7 @@ final class StackVideoUITests: XCTestCase {
         say("scene 1")
         walk.pause(2)
         try open("Менуэт", walk)
-        let from = try WorkedPiece.spot(of: 5, at: 0.12, walk), to = try WorkedPiece.spot(of: 6, at: 0.9, walk)
+        let from = try WorkedPiece.spot(of: 5, at: 0.04, walk), to = try WorkedPiece.spot(of: 6, at: 0.9, walk)
         say("touch \(from.screenPoint.x) \(from.screenPoint.y)")
         from.press(forDuration: 1, thenDragTo: to)
         let chosen = try walk.until("bars chosen") { $0.span("sel") != nil }.span("sel")
@@ -101,10 +101,12 @@ final class StackVideoUITests: XCTestCase {
         try open(piece, walk)
     }
 
-    /// A piece by its row, until its notes are there in place of those shown last.
+    /// A piece by its row, until its notes are there in place of those shown last. The screens of the stack's other pieces
+    /// are held behind the open one and stay in XCTest's tree, their titles beginning as the rows do (run 52885834681).
     private func open(_ piece: String, _ walk: Walk) throws {
         let before = walk.probe()?.int("piece")
-        try touch(walk.button(beginning: piece), "the row of «\(piece)»", walk)
+        let row = walk.app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@ AND identifier != %@", piece, "ml-piece-title")).firstMatch
+        try touch(row, "the row of «\(piece)»", walk)
         try walk.until("«\(piece)» on the screen", timeout: 30) { $0.screen == "score" && $0.ready && $0.int("piece") != before }
         walk.pause(2)
     }
