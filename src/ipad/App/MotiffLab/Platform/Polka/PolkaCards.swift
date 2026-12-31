@@ -37,49 +37,25 @@ struct PolkaCard<Content: View>: View {
     }
 }
 
-/// The app's answer (kit rules, «Компоненты и состояния»; canvas B-03): a card with a 4 pt stripe on its left that
-/// says how sure the app is, a solid `ink` stripe for what it determined, a dashed `app` one for what it assumes, a
-/// `nodata` one where data is missing; its title in `overline` (in `app` when assumed), its main sentence in `lead`,
-/// what it rests on in `caption`, its actions under them. The words are the caller's (an assumption says «Похоже»).
-struct PolkaAnswerCard<Actions: View>: View {
-    enum Ground: Sendable { case determined, assumed, missing }
+/// How sure the app is of what a card says.
+enum PolkaGround: Sendable { case determined, assumed, missing }
 
-    let ground: Ground
-    let title: String
-    let lead: String
-    let basis: String?
-    let actions: Actions
-
-    init(_ ground: Ground, title: String, lead: String, basis: String? = nil, @ViewBuilder actions: () -> Actions) {
-        self.ground = ground
-        self.title = title
-        self.lead = lead
-        self.basis = basis
-        self.actions = actions()
-    }
+/// A card whose 4 pt stripe on its left says how sure the app is (kit rules, «Компоненты и состояния»): solid `ink` for what it
+/// determined, dashed `app` for what it assumes, `nodata` where data is missing.
+struct PolkaStripeCard<Content: View>: View {
+    let ground: PolkaGround
+    @ViewBuilder let content: Content
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: PolkaRadius.lg)
-        VStack(alignment: .leading, spacing: 0) {
-            VStack(alignment: .leading, spacing: PolkaSpace.sm) {
-                Text(title).polkaText(PolkaType.overline)
-                    .foregroundStyle(ground == .assumed ? PolkaColor.app : PolkaColor.ink)
-                    .accessibilityAddTraits(.isHeader)
-                Text(lead).polkaText(PolkaType.lead).foregroundStyle(PolkaColor.ink)
-                if let basis {
-                    Text(basis).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
-                }
-            }
-            .padding(PolkaSpace.lg)
-            actions
-        }
-        .padding(.leading, PolkaMeasure.answerStripe)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(PolkaColor.paper)
-        .overlay(alignment: .leading) { stripe }
-        .clipShape(shape)
-        .overlay { shape.strokeBorder(PolkaColor.line, lineWidth: PolkaSize.lineWidth) }
-        .accessibilityElement(children: .contain)
+        content
+            .padding(.leading, PolkaMeasure.answerStripe)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(PolkaColor.paper)
+            .overlay(alignment: .leading) { stripe }
+            .clipShape(shape)
+            .overlay { shape.strokeBorder(PolkaColor.line, lineWidth: PolkaSize.lineWidth) }
+            .accessibilityElement(children: .contain)
     }
 
     @ViewBuilder private var stripe: some View {
@@ -94,6 +70,53 @@ struct PolkaAnswerCard<Actions: View>: View {
                                                           dash: PolkaSize.guessDash))
                 .frame(width: PolkaMeasure.answerStripe)
         }
+    }
+}
+
+/// The app's answer (kit rules, «Компоненты и состояния»; canvas B-03): a card with the stripe of how sure the app is; its title in `overline`
+/// (in `app` when assumed), its main sentence in `lead`,
+/// what it rests on in `caption`, its actions under them. The words are the caller's (an assumption says «Похоже»).
+struct PolkaAnswerCard<Actions: View>: View {
+    let ground: PolkaGround
+    let title: String
+    let lead: String
+    let basis: String?
+    let actions: Actions
+
+    init(_ ground: PolkaGround, title: String, lead: String, basis: String? = nil, @ViewBuilder actions: () -> Actions) {
+        self.ground = ground
+        self.title = title
+        self.lead = lead
+        self.basis = basis
+        self.actions = actions()
+    }
+
+    var body: some View {
+        PolkaStripeCard(ground: ground) {
+            VStack(alignment: .leading, spacing: 0) {
+                VStack(alignment: .leading, spacing: PolkaSpace.sm) {
+                    PolkaCardTitle(title: title, ground: ground)
+                    Text(lead).polkaText(PolkaType.lead).foregroundStyle(PolkaColor.ink)
+                    if let basis {
+                        Text(basis).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
+                    }
+                }
+                .padding(PolkaSpace.lg)
+                actions
+            }
+        }
+    }
+}
+
+/// The title of a card with a stripe, in `overline`.
+struct PolkaCardTitle: View {
+    let title: String
+    let ground: PolkaGround
+
+    var body: some View {
+        Text(title).polkaText(PolkaType.overline)
+            .foregroundStyle(ground == .assumed ? PolkaColor.app : PolkaColor.ink)
+            .accessibilityAddTraits(.isHeader)
     }
 }
 

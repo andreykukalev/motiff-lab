@@ -195,18 +195,24 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   tests `PolkaComparisonTests.swift`, `ComparePageContractTests.swift`,
   `PolkaSheetPage.swift` (the web view of a sheet of rows, this one's and the draft's: `loaded`, `lost`, `said`, and `PolkaSheetView`, which puts it on the screen),
   `PolkaWholePiece.swift` («Вся пьеса», B-07, B-16, P-06; `PolkaPlacesBeside.Shown.whole`, shown by «Вся
-  пьеса» in «Ещё» through `showWhole`: the view over the notes' place, `header`, a touch of a bar and of the margin
+  пьеса» in «Ещё» through `showWhole`: the view over the notes' place, a touch of a bar and of the margin
   (`PolkaPieceTools.paperTouched`), the sound's line, which alone follows the player, and the bars for VoiceOver),
   `PolkaWholePicture.swift` (`PolkaWholePicture`, the one owner of the picture: the lines of the notes on
   the screen in three columns or two (`Sheet`; #1353), drawn once by the score's page, `wholePicture`, without the notes
   `ClosedNotes` hides; beside a panel it is shown smaller as a whole, `PolkaWholePiece.fit`), `PolkaWholeBars.swift` (pure: where a stretch, the sound and a touch lie in it) and
-  `PolkaWholeMarks.swift` (`PolkaWholeMarks`, what the musician has in the piece, pure; its drawing over the picture, a bracket and a name going round the `numbers` printed (#1361), and what the marks mean); it has no strip, its notices stand over
+  `PolkaWholeMarks.swift` (`PolkaWholeMarks`, what the musician has in the piece, pure; and what the marks mean), `PolkaWholePen.swift` (their drawing over the picture, `PolkaWholeBracket`, a bracket and a name going round the `numbers` printed, #1361),
+  `PolkaWholeHeader.swift` (its top bar, the capsule «Разделы» of the marking, `PolkaWholeFollows`: what goes with it and its panels), `PolkaWholeFoot.swift` (the line over the shelf: the ways to sections, `PolkaSectionWays`, the chosen section and its name); it has no strip, its notices stand over
   its foot (`PolkaInsteadOfNotes`); tests `PolkaWholePieceTests.swift`,
   `PolkaPlayNow.swift` (1.38, brief 4.7.6, 4.7.9: `PolkaPlayNow`, held by `PolkaPieceOffers`, the one owner of «Сыграть сразу»: the `place` (the
   musician's, else the line of `PolkaToolsLine`, else their section there), the `part` that sounds, the bass's kind, `together` (the app plays the
   melody) and the chords over the notes, which `PolkaChordRound.watch` shows; `press`, `touched` (a bar of the whole piece), `show`, by
-  `PolkaPlayNowFollows` as the panels go), `PolkaPlayNowPanel.swift` (`PolkaStructurePanel`, «Как устроена», from which it opens; `PolkaPlayNowPanel`, VP-14,
-  B-113) and `PolkaByChordsPanel.swift` («Играть по аккордам» at the notes, B-112); tests `PolkaPlayNowTests.swift`,
+  `PolkaWholeFollows` as the panels go), `PolkaPlayNowPanel.swift` (`PolkaPlayNowPanel`, VP-14,
+  B-113; its Play is `PolkaRoundPlay.swift`) and `PolkaByChordsPanel.swift` («Играть по аккордам» at the notes, B-112); tests `PolkaPlayNowTests.swift`,
+  `PolkaStructure.swift` (1.38, brief 4.7.1, 4.7.8; VP-01…VP-12, VP-17, O-06: `PolkaStructure`, held by `PolkaPieceOffers`, the one owner of «Как устроена»: `answer` and `guess` as music-core gives them,
+  read while the whole piece shows, the `tint` of the new bars or the repeats, what of them sounds (`alone`), `looked`, the bar the sheet goes to), `PolkaOwnReading.swift` (`PolkaOwnReading`,
+  the one owner of the musician's own sections and key on the screen and of their Undo; every change is `ownReading.edit`), `PolkaSectionMarking.swift` (`PolkaSectionMarking`: whether the musician marks,
+  the section chosen, the edge in hand, the name written; pure rules of an edge between its neighbours), `PolkaStructurePanel.swift` («В нотах», «Новое и повторы»), `PolkaSectionGuessPanel.swift` («Вариант приложения»),
+  `PolkaWholeSections.swift` (over the picture: the tint, both rows of brackets, the flags of the changes, the grips and the magnifier `PolkaWholeLens`); tests `PolkaStructureTests.swift`,
   `PolkaPieceLabels.swift` (2.0 PR 8, «Метки приёмов»: `PolkaPieceLabelsModel`, a type of its own that the session
   holds as `labels` and serves through `PolkaLabelsHost` (`show`, `told`, `bars`),
   the one owner of the piece's labelled `places`, the `walk` and its `next`, the sign's `menu`: `read` as the piece

@@ -1,0 +1,446 @@
+{
+ "note": "What music-core answers these calls on the example piece. Written and checked by tests/backend/Unit/MotiffLab.MusicCore.Tests/Facade/FacadeAnswersContractTests.cs (MOTIFF_UPDATE_SNAPSHOTS=1 writes it); decoded into the iPad's typed answers by tests/ipad/MotiffLabTests/FacadeAnswerFixturesTests.swift.",
+ "fixture": "FurElise.musicxml",
+ "answers": [
+  {
+   "call": "structure",
+   "request": {
+    "semitones": 0
+   },
+   "answer": {
+    "printed": {
+     "key": {
+      "name": "A minor",
+      "text": "A minor",
+      "fifths": 0,
+      "mode": "minor",
+      "state": "notes",
+      "others": []
+     },
+     "meter": "3/8",
+     "tempo": "Poco moto",
+     "changes": []
+    },
+    "unchecked": null
+   }
+  },
+  {
+   "call": "structure.count",
+   "request": null,
+   "answer": {
+    "novelty": {
+     "new": 41,
+     "bars": 106,
+     "newPlaces": [
+      {
+       "onset": 0,
+       "end": 3120
+      },
+      {
+       "onset": 4560,
+       "end": 10800
+      },
+      {
+       "onset": 16560,
+       "end": 23760
+      },
+      {
+       "onset": 25200,
+       "end": 26640
+      },
+      {
+       "onset": 43200,
+       "end": 48960
+      },
+      {
+       "onset": 52560,
+       "end": 56880
+      },
+      {
+       "onset": 58320,
+       "end": 59040
+      }
+     ],
+     "repeatPlaces": [
+      {
+       "onset": 3120,
+       "end": 4560
+      },
+      {
+       "onset": 10800,
+       "end": 16560
+      },
+      {
+       "onset": 23760,
+       "end": 25200
+      },
+      {
+       "onset": 26640,
+       "end": 43200
+      },
+      {
+       "onset": 48960,
+       "end": 52560
+      },
+      {
+       "onset": 56880,
+       "end": 58320
+      },
+      {
+       "onset": 59040,
+       "end": 75600
+      }
+     ],
+     "sections": []
+    },
+    "guess": true
+   }
+  },
+  {
+   "call": "structure.guess",
+   "request": {
+    "semitones": 0
+   },
+   "answer": {
+    "headline": "It seems five sections: A B A C A.",
+    "grounds": [
+     {
+      "text": "The first notes of the piece come back from 39.3 and from 84., at the same pitch.",
+      "spoken": "The first notes of the piece come back from bar 39, beat 3 and from bar 84, at the same pitch."
+     },
+     {
+      "text": "B and C are heard only once.",
+      "spoken": "B and C are heard only once."
+     },
+     {
+      "text": "Section C starts where the bass repeats the note A.",
+      "spoken": "Section C starts where the bass repeats the note A."
+     }
+    ],
+    "sections": [
+     {
+      "onset": 0,
+      "end": 16560,
+      "firstBar": 0,
+      "lastBar": 23,
+      "address": "0.3–23",
+      "addressSpoken": "from the pickup to bar 23",
+      "letter": "A"
+     },
+     {
+      "onset": 16560,
+      "end": 27840,
+      "firstBar": 24,
+      "lastBar": 39,
+      "address": "24–39.2",
+      "addressSpoken": "from bar 24 to bar 39, beat 2",
+      "letter": "B"
+     },
+     {
+      "onset": 27840,
+      "end": 43200,
+      "firstBar": 39,
+      "lastBar": 60,
+      "address": "39.3–60",
+      "addressSpoken": "from bar 39, beat 3 to bar 60",
+      "letter": "A"
+     },
+     {
+      "onset": 43200,
+      "end": 59760,
+      "firstBar": 61,
+      "lastBar": 83,
+      "address": "61–83",
+      "addressSpoken": "bars 61–83",
+      "letter": "C"
+     },
+     {
+      "onset": 59760,
+      "end": 75600,
+      "firstBar": 84,
+      "lastBar": 105,
+      "address": "84–105",
+      "addressSpoken": "bars 84–105",
+      "letter": "A"
+     }
+    ],
+    "differences": []
+   }
+  },
+  {
+   "call": "ownReading.edit",
+   "request": {
+    "sectionFrom": 0
+   },
+   "answer": {
+    "chords": [],
+    "keys": [],
+    "sections": [
+     {
+      "onset": 0,
+      "end": 75600,
+      "firstBar": 0,
+      "lastBar": 105,
+      "address": "0.3–105",
+      "addressSpoken": "from the pickup to bar 105",
+      "name": null
+     }
+    ],
+    "meters": [],
+    "tempo": null,
+    "state": {
+     "chords": [],
+     "keys": [],
+     "sections": [
+      {
+       "onset": 0,
+       "end": 75600,
+       "name": null
+      }
+     ],
+     "waiting": []
+    },
+    "gaveWay": [],
+    "previous": {
+     "chords": [],
+     "keys": [],
+     "sections": [],
+     "waiting": []
+    }
+   }
+  },
+  {
+   "call": "structure.count",
+   "request": null,
+   "answer": {
+    "novelty": {
+     "new": 41,
+     "bars": 106,
+     "newPlaces": [
+      {
+       "onset": 0,
+       "end": 3120
+      },
+      {
+       "onset": 4560,
+       "end": 10800
+      },
+      {
+       "onset": 16560,
+       "end": 23760
+      },
+      {
+       "onset": 25200,
+       "end": 26640
+      },
+      {
+       "onset": 43200,
+       "end": 48960
+      },
+      {
+       "onset": 52560,
+       "end": 56880
+      },
+      {
+       "onset": 58320,
+       "end": 59040
+      }
+     ],
+     "repeatPlaces": [
+      {
+       "onset": 3120,
+       "end": 4560
+      },
+      {
+       "onset": 10800,
+       "end": 16560
+      },
+      {
+       "onset": 23760,
+       "end": 25200
+      },
+      {
+       "onset": 26640,
+       "end": 43200
+      },
+      {
+       "onset": 48960,
+       "end": 52560
+      },
+      {
+       "onset": 56880,
+       "end": 58320
+      },
+      {
+       "onset": 59040,
+       "end": 75600
+      }
+     ],
+     "sections": [
+      {
+       "onset": 0,
+       "end": 75600,
+       "firstBar": 0,
+       "lastBar": 105,
+       "address": "0.3–105",
+       "addressSpoken": "from the pickup to bar 105",
+       "name": null,
+       "text": "41 of 106 new",
+       "short": "41 of 106",
+       "spoken": "41 of 106 new"
+      }
+     ]
+    },
+    "guess": true
+   }
+  },
+  {
+   "call": "structure.guess",
+   "request": {
+    "semitones": 0
+   },
+   "answer": {
+    "headline": "It seems five sections: A B A C A.",
+    "grounds": [],
+    "sections": [
+     {
+      "onset": 0,
+      "end": 16560,
+      "firstBar": 0,
+      "lastBar": 23,
+      "address": "0.3–23",
+      "addressSpoken": "from the pickup to bar 23",
+      "letter": "A"
+     },
+     {
+      "onset": 16560,
+      "end": 27840,
+      "firstBar": 24,
+      "lastBar": 39,
+      "address": "24–39.2",
+      "addressSpoken": "from bar 24 to bar 39, beat 2",
+      "letter": "B"
+     },
+     {
+      "onset": 27840,
+      "end": 43200,
+      "firstBar": 39,
+      "lastBar": 60,
+      "address": "39.3–60",
+      "addressSpoken": "from bar 39, beat 3 to bar 60",
+      "letter": "A"
+     },
+     {
+      "onset": 43200,
+      "end": 59760,
+      "firstBar": 61,
+      "lastBar": 83,
+      "address": "61–83",
+      "addressSpoken": "bars 61–83",
+      "letter": "C"
+     },
+     {
+      "onset": 59760,
+      "end": 75600,
+      "firstBar": 84,
+      "lastBar": 105,
+      "address": "84–105",
+      "addressSpoken": "bars 84–105",
+      "letter": "A"
+     }
+    ],
+    "differences": [
+     {
+      "onset": 16560,
+      "end": 27840,
+      "firstBar": 24,
+      "lastBar": 39,
+      "address": "24–39.2",
+      "addressSpoken": "from bar 24 to bar 39, beat 2",
+      "letter": "B",
+      "at": "24.",
+      "was": null,
+      "wasAt": null,
+      "text": "What starts in 24. is heard nowhere outside this section.",
+      "spoken": "What starts in bar 24 is heard nowhere outside this section."
+     },
+     {
+      "onset": 27840,
+      "end": 43200,
+      "firstBar": 39,
+      "lastBar": 60,
+      "address": "39.3–60",
+      "addressSpoken": "from bar 39, beat 3 to bar 60",
+      "letter": "A",
+      "at": "39.3",
+      "was": null,
+      "wasAt": null,
+      "text": "The return starts with the last two notes of 39.",
+      "spoken": "The return starts with the last two notes of bar 39."
+     },
+     {
+      "onset": 43200,
+      "end": 59760,
+      "firstBar": 61,
+      "lastBar": 83,
+      "address": "61–83",
+      "addressSpoken": "bars 61–83",
+      "letter": "C",
+      "at": "61.",
+      "was": null,
+      "wasAt": null,
+      "text": "In 61. the bass already repeats the note A.",
+      "spoken": "In bar 61 the bass already repeats the note A."
+     },
+     {
+      "onset": 59760,
+      "end": 75600,
+      "firstBar": 84,
+      "lastBar": 105,
+      "address": "84–105",
+      "addressSpoken": "bars 84–105",
+      "letter": "A",
+      "at": "84.",
+      "was": null,
+      "wasAt": null,
+      "text": "84. is 1. note for note.",
+      "spoken": "Bar 84 is bar 1 note for note."
+     }
+    ]
+   }
+  },
+  {
+   "call": "ownReading",
+   "request": null,
+   "answer": {
+    "chords": [],
+    "keys": [],
+    "sections": [
+     {
+      "onset": 0,
+      "end": 75600,
+      "firstBar": 0,
+      "lastBar": 105,
+      "address": "0.3–105",
+      "addressSpoken": "from the pickup to bar 105",
+      "name": null
+     }
+    ],
+    "meters": [],
+    "tempo": null,
+    "state": {
+     "chords": [],
+     "keys": [],
+     "sections": [
+      {
+       "onset": 0,
+       "end": 75600,
+       "name": null
+      }
+     ],
+     "waiting": []
+    }
+   }
+  }
+ ]
+}

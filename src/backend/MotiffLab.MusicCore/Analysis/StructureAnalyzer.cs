@@ -213,24 +213,20 @@ internal static partial class StructureAnalyzer
 
     private static List<int> NewMaterial(Note[] line, MeterMap meter)
     {
-        var exact = new HashSet<string>(StringComparer.Ordinal);
-        var shapes = new HashSet<string>(StringComparer.Ordinal);
+        // A bar's pitches and its intervals never read the same: there is one interval fewer than onsets.
+        var heard = new HashSet<string>(StringComparer.Ordinal);
         var newBars = new List<int>();
-        foreach (IGrouping<int, Note> bar in line.GroupBy(note => meter.BarAt(note.Span.Onset).Number))
+        foreach (MelodyBar bar in MelodyBar.Of(line, meter))
         {
-            Bar span = meter.GetBar(bar.Key);
-            Note[] notes = [.. bar];
-            (string pitches, string shape) = BarLine(span, notes);
-            bool repeats = exact.Contains(pitches) || (notes.Length > 1 && shapes.Contains(shape));
-            if (!repeats)
+            if (!heard.Contains(bar.Pitches) && (bar.Shape is null || !heard.Contains(bar.Shape)))
             {
-                newBars.Add(bar.Key);
+                newBars.Add(bar.Bar.Number);
             }
 
-            exact.Add(pitches);
-            if (notes.Length > 1)
+            heard.Add(bar.Pitches);
+            if (bar.Shape is not null)
             {
-                shapes.Add(shape);
+                heard.Add(bar.Shape);
             }
         }
 

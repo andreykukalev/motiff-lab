@@ -71,6 +71,23 @@ struct PolkaWholeBars: Equatable, Sendable {
         }
     }
 
+    /// Under the staves where a stretch that starts (`opens`) or ends at `tick` has its edge.
+    func edge(_ tick: Double, opens: Bool) -> CGPoint? {
+        guard let bar = opens ? bar(at: tick) : bars.last(where: { $0.tick < tick }) else { return nil }
+        return CGPoint(x: bar.x(of: tick), y: bar.frame.maxY + PolkaSpace.xs)
+    }
+
+    /// When a note starts anywhere in the piece, and where it ends.
+    var moments: [Double] { Set(bars.flatMap { $0.times.map(\.tick) }).sorted() }
+
+    /// The start of the note nearest to `point`, in the bar nearest to it.
+    func moment(nearest point: CGPoint) -> Double? {
+        func away(_ bar: Bar) -> Double {
+            hypot(max(bar.frame.minX - point.x, 0, point.x - bar.frame.maxX), max(bar.above - point.y, 0, point.y - bar.below))
+        }
+        return bars.min { away($0) < away($1) }?.times.min { abs($0.x - point.x) < abs($1.x - point.x) }?.tick
+    }
+
     /// The staves of each line, in the piece's order, so a line can be scrolled to.
     var lines: [CGRect] {
         Dictionary(grouping: bars, by: \.line).sorted { $0.key < $1.key }.map { _, line in line.dropFirst().reduce(line[0].frame) { $0.union($1.frame) } }

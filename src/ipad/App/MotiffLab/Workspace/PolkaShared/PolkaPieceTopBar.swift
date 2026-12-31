@@ -197,6 +197,8 @@ enum PolkaTopBarWay {
     case back(PolkaPanelBack)
     /// By the × at the right: what stands in the notes' place closes, and the notes are seen.
     case close(PolkaAction)
+    /// By the × of what stands in the title's place (the sections' capsule): the bar has none of its own.
+    case within
 }
 
 /// The books and «Библиотека» beside them; on a narrow screen the books alone, named for VoiceOver and a pointer.

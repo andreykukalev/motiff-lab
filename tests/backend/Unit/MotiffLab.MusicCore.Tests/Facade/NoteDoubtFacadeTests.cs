@@ -157,7 +157,7 @@ public class NoteDoubtFacadeTests
     }
 
     /// <summary>The heard piece saved and opened again with one open flag, for <paramref name="reason"/>, on bar 2: its only flag.</summary>
-    private static MusicCoreFacade OnlyFlag(CheckReason reason)
+    internal static MusicCoreFacade OnlyFlag(CheckReason reason)
     {
         Project saved = ProjectFile.Read(Encoding.UTF8.GetBytes(Heard().Call(1, "project.save")));
         byte[] file = ProjectFile.Write(saved with { Check = [new CheckFlag(2, CheckSource.Transcription, reason, Resolved: false)] });

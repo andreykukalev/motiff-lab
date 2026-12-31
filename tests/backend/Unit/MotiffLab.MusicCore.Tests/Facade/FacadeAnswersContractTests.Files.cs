@@ -35,6 +35,18 @@ public partial class FacadeAnswersContractTests
         ["chords"] = [("playback.chords", """{"span":{"onset":0,"end":6000},"language":"en"}""")],
         // «Сыграть сразу» (brief 4.7.9): what the example's first line offers, in English.
         ["now"] = [("playback.now", """{"span":{"onset":0,"end":3840},"at":0,"language":"en"}""")],
+        // «Как устроена» and the musician's own sections (canvas VP-01 to VP-12) on the example: what it states and counts, the app's version
+        // on its own, a section marked, then what is counted by it and where the version parts from it, and the step back.
+        ["structure"] =
+        [
+            ("structure", """{"semitones":0}"""),
+            ("structure.count", null),
+            ("structure.guess", """{"semitones":0}"""),
+            ("ownReading.edit", """{"sectionFrom":0}"""),
+            ("structure.count", null),
+            ("structure.guess", """{"semitones":0}"""),
+            ("ownReading", null),
+        ],
         // The sources by the layers of 0030, built as SourceLayersFacadeTests builds them: the example's own file, a PDF
         // added and read again into other Notes (a group, an engine, a time), a recording kept on the iPad (a performance
         // view with its sound here, "nowhere" without it), the read Notes hidden from the switch, a second PDF removed (a

@@ -181,7 +181,12 @@ internal sealed partial class PartReader(int index, string id, string? name, str
         if (note.Element("rest") is XElement rest)
         {
             bool isMeasureRest = string.Equals(rest.Attribute("measure")?.Value.Trim(), "yes", StringComparison.Ordinal);
-            Rests.Add(new PartRest(_measureIndex, _noteIndex, onset, duration, staff, voice, isMeasureRest, ReadWriting(note)));
+            if (duration > QuarterFraction.Zero)
+            {
+                // Some notation apps hide a rest of no length in an uneven tuplet: it takes no time, so there is nothing to keep.
+                Rests.Add(new PartRest(_measureIndex, _noteIndex, onset, duration, staff, voice, isMeasureRest, ReadWriting(note)));
+            }
+
             Staves = Math.Max(Staves, staff);
             return;
         }

@@ -25,7 +25,7 @@ struct PolkaRowGrip: View {
             .polkaFocusRing(focused, cornerRadius: PolkaRadius.md)
             // The row cuts off what goes past its edge, the ring too.
             .padding(PolkaSpace.xs)
-            .overlay { PolkaGripTouch(act: drag) }
+            .overlay { PolkaGripTouch { drag($0, $1.y) } }
             .onKeyPress(.upArrow) { pressed(-1) }
             .onKeyPress(.downArrow) { pressed(1) }
             .accessibilityElement(children: .ignore)

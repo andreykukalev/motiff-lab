@@ -99,7 +99,7 @@ internal static partial class Answer
         json.WriteEndObject();
     }
 
-    /// <summary>"supports": what the musician gave that a fact stands on, each {"kind" ("chord", "key", "sections", "tempo"), "text", "spoken", "onset" and "end" (a chord's place)}; left out for none.</summary>
+    /// <summary>"supports": what the musician gave that a fact stands on, each {"kind" ("chord", "key", "tempo"), "text", "spoken", "onset" and "end" (a chord's place)}; left out for none.</summary>
     internal static void Supports(Utf8JsonWriter json, IReadOnlyList<FactSupport> supports)
     {
         if (supports.Count == 0)

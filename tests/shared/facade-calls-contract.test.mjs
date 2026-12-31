@@ -504,10 +504,10 @@ const notWritten = {
     reads: ["assistant.call", "assistant.context", "assistant.ready", "bars.earlier", "beginning", "bookmarks", "check", "circle", "corrections", "dna", "document", "drafts.accompaniments", "drafts.call",
         "drafts.carryPlaces", "drafts.context", "drafts.findNewOnRecording", "drafts.findOnRecording", "drafts.guitar", "drafts.length",
         "drafts.lanes", "drafts.notation", "drafts.open", "drafts.proposal", "drafts.seams", "drafts.sheet", "drafts.standing", "drafts.techniques", "drafts.tryNotes", "drafts.tryOffers", "fingering.suggest", "frame", "guitar.view",
-        "ideas", "labels", "lines", "lines.numbers", "marks", "notation", "path", "performance", "performances", "phrases", "phrases.neighbour",
+        "ideas", "labels", "lines", "lines.numbers", "marks", "notation", "ownReading", "path", "performance", "performances", "phrases", "phrases.neighbour",
         "pieces.find", "places.compare", "playback", "playback.chords", "playback.clicks", "playback.now", "project", "project.save", "reading.anchors",
         "recording.segments", "reference.key", "resume", "rhythm.count", "rhythm.hands", "rhythm.place", "roll", "settings", "sources",
-        "sources.layers", "sources.notes.open", "sources.notes.removing", "sources.pdf", "tempo", "tryFirst.rhythm", "understand"],
+        "sources.layers", "sources.notes.open", "sources.notes.removing", "sources.pdf", "structure", "structure.count", "structure.guess", "tempo", "tryFirst.rhythm", "understand"],
     // Which words the app writes about the piece, kept by the settings.
     words: ["language"],
     // The place chosen and what is tried on it: the resume point keeps the place, «Оставить» the idea.

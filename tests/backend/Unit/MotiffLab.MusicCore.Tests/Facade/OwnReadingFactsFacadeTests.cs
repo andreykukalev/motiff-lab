@@ -30,8 +30,6 @@ public class OwnReadingFactsFacadeTests
         return Call(_facade, "understand");
     }
 
-    private JsonElement Novelty() => Call(_facade, "dna").GetProperty("newBySections");
-
     /// <summary>The fact of <paramref name="id"/>, wherever the answer holds it.</summary>
     private static JsonElement Fact(JsonElement answer, string id) => answer.ValueKind switch
     {
@@ -43,9 +41,6 @@ public class OwnReadingFactsFacadeTests
 
     private static string[] Supports(JsonElement fact, string text = "text") =>
         fact.TryGetProperty("supports", out JsonElement supports) ? [.. supports.EnumerateArray().Select(support => support.GetProperty(text).GetString()!)] : [];
-
-    private static (string?, string)[] Told(JsonElement novelty) =>
-        [.. novelty.GetProperty("sections").EnumerateArray().Select(static section => (section.GetProperty("name").GetString(), section.GetProperty("text").GetString()!))];
 
     [Fact]
     public void The_move_of_the_chords_goes_through_the_musicians_own_and_names_it()
@@ -330,52 +325,12 @@ public class OwnReadingFactsFacadeTests
     }
 
     [Fact]
-    public void What_is_new_is_counted_by_the_musicians_sections_under_their_names()
-    {
-        // O-06, its numbers.
-        Edit(Section(1, 23, "Тема"), Section(24, 39, "светлая середина"), Section(40, 61, "Тема"), Section(62, 84, "буря"), Section(85, 105, "Тема"));
-
-        JsonElement novelty = Novelty();
-        Assert.Equal("Новое только в двух.", novelty.GetProperty("headline").GetString());
-        Assert.Equal(["ваши разделы"], Supports(novelty));
-        Assert.Equal([("Тема", "начало пьесы"), ("светлая середина", "все новые"), ("Тема", "повтор начала"), ("буря", "новые, 22 из 23"), ("Тема", "повтор начала")], Told(novelty));
-    }
-
-    [Fact]
-    public void The_same_is_said_in_English()
+    public void A_chord_of_theirs_is_named_in_English_too()
     {
         MusicCoreFacade english = Elise("en");
-        foreach (string edit in new[] { Set("E", "major", 13), Section(1, 23, "Theme"), Section(24, 39, null), Section(40, 61, "Theme"), Section(62, 84, "Storm"), Section(85, 105, null) })
-        {
-            Call(english, "ownReading.edit", edit);
-        }
-
-        JsonElement novelty = Call(english, "dna").GetProperty("newBySections");
-        Assert.Equal("Only two bring something new.", novelty.GetProperty("headline").GetString());
-        Assert.Equal(["the piece opens with it", "all new", "the opening again", "new, 22 of 23", "the opening again"], Told(novelty).Select(static told => told.Item2));
-        Assert.Equal(["your sections"], Supports(novelty));
+        Call(english, "ownReading.edit", Set("E", "major", 13));
         Call(english, "select", """{"bars": {"first": 12, "last": 14} }""");
         Assert.Equal(["your chord, 13."], Supports(Fact(Call(english, "understand"), "tryFirst.chords")));
-    }
-
-    [Fact]
-    public void With_fewer_than_two_sections_nothing_is_compared()
-    {
-        Assert.False(Call(_facade, "dna").TryGetProperty("newBySections", out _));
-        Edit(Section(24, 39, "Середина"));
-        Assert.False(Call(_facade, "dna").TryGetProperty("newBySections", out _));
-    }
-
-    [Fact]
-    public void A_repeat_of_a_section_without_a_name_is_told_by_its_bars_and_one_of_music_outside_the_sections_as_heard_before()
-    {
-        // 40–61 comes back to 1–23, which no section holds; 85–105 to 40–61.
-        Edit(Section(40, 61, null), Section(85, 105, null));
-
-        JsonElement novelty = Novelty();
-        Assert.Equal("Нового нет: всё уже звучало раньше.", novelty.GetProperty("headline").GetString());
-        Assert.Equal([(null, "уже звучало раньше"), (null, "повтор: 40–61")], Told(novelty));
-        Assert.Equal("повтор: такты 40–61", novelty.GetProperty("sections")[1].GetProperty("spoken").GetString());
     }
 
     [Fact]

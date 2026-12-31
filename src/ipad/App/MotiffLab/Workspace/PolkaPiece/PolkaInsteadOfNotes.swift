@@ -22,11 +22,7 @@ struct PolkaInsteadOfNotes: View {
             if let links { PolkaPieceLabelCompare(session: session, pair: pair, links: links, beside: beside) }
         case .whole:
             PolkaPanelsReader(panels: session.tools.panels) { away in
-                PolkaWholePiece(session: session, picture: beside.picture, landscape: landscape, away: away) { beside.leave(at: $0, in: session) }
-                    // It has no strip: what the screen has to say stands over its foot, as over the lanes'.
-                    .overlay(alignment: .bottom) {
-                        if !away { PolkaPieceLine(session: session, under: .window, labelling: false).padding(.bottom, PolkaSpace.sm).polkaCatches() }
-                    }
+                PolkaWholePiece(session: session, picture: beside.picture, open: $open, landscape: landscape, away: away) { beside.leave(at: $0, in: session) }
             }
             .polkaOnPage()
         }
@@ -38,11 +34,7 @@ struct PolkaInsteadOfNotes: View {
         case .places(let places): PolkaPieceCompare.header(places, piece: title, session: session, close: toNotes)
         case .labelled(let pair): PolkaPieceLabelCompare.header(pair, text: session.text) { links?.list($0) }
         case .whole:
-            let structure = open.shown == .structure || open.shown == .playNow
-            PolkaWholePiece.header(piece: title, text: session.text, open: structure, structure: {
-                PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame)
-                open.shown = structure ? nil : .structure
-            }, close: toNotes)
+            PolkaWholeHeader(title: title, text: session.text, own: session.offers.structure.own, marking: session.offers.structure.marking, panel: $open.shown, close: toNotes)
         }
     }
 
