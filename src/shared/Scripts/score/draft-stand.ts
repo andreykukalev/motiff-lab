@@ -1,5 +1,6 @@
 // The clefs in force at the left of the draft's sheet (kit «Полка», «Дорожки»; canvas DR-23): drawn once more from a row's own
 // picture, they stand while its notes go under them. draft-sheet.ts says which clef is in force.
+import { element } from "./draft-elements.js";
 import type { Clef, Strip } from "./draft-strip.js";
 
 /** The clefs that stand at the left while the notes go under them. */
@@ -38,10 +39,4 @@ export function show(clefs: Clef[], index: number, sign: SVGUseElement | undefin
     const [, x, , , ...scale] = at(first);
     sign.setAttribute("xlink:href", from.getAttribute("xlink:href")!);
     sign.setAttribute("transform", `translate(${x}, ${at(from)[2]}) scale(${scale.filter(Boolean).join(",")})`);
-}
-
-export function element<Name extends keyof HTMLElementTagNameMap>(name: Name, className: string): HTMLElementTagNameMap[Name] {
-    const made = document.createElement(name);
-    made.className = className;
-    return made;
 }

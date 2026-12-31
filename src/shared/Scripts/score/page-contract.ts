@@ -8,9 +8,10 @@ import type { NumberedBar } from "./bar-numerals.js";
 import type { ChordLegend } from "./chord-legend.js";
 import type { BoundaryTap } from "./phrase-signs.js";
 import type { BarFrame, InkPoint, MarkColour, MarkTool, PencilMark } from "./pencil-marks.js";
+import type { InputRules } from "./input-rules.js";
 import type { Rect } from "./page-reader.js";
 import type { PageLabelMark, PagePhraseMark, PagePlaceName } from "./page-sign-marks.js";
-import type { PageCountMark, PageDifferBar, PageDoubt, PageRoundChord, PageUnread } from "./page-tool-marks.js";
+import type { PageCountMark, PageDifferBar, PageDoubt, PageRoundChord, PageTry, PageUnread } from "./page-tool-marks.js";
 import type { Grip } from "./playheads.js";
 import type { TimemapEntry } from "./score-timeline.js";
 import type { FootLine } from "./cut-line.js";
@@ -50,28 +51,6 @@ export interface PagesInView {
     first: number;
     last: number;
     count: number;
-}
-
-/** Who does what with one pointer (InputRules.swift, #479 item 18). */
-export interface PointerRules {
-    /** `touch`: the kit «Полка»'s gesture table (2.0's piece screen, selection-places.ts `PlaceRule`). */
-    select?: "now" | "longPress" | "touch" | "none";
-    tap: boolean;
-    handles?: boolean;
-    hold?: boolean;
-}
-
-/**
- * The rules for a finger ("touch") and the Pencil ("pen"), the place rule, and whether the iPad is used with a
- * stylus («Только Apple Pencil», INK-01: then the stylus in Select selects on the black line).
- */
-export interface InputRules {
-    touch?: PointerRules;
-    pen?: PointerRules;
-    places?: boolean;
-    stylus?: boolean;
-    /** Whether the place's edges show their rings; false only while the app hides them (kit «Лист на пюпитре»: the place's panel closed). */
-    placeHandles?: boolean;
 }
 
 /**
@@ -284,6 +263,9 @@ export interface PageCommands {
     /** The places a question to the assistant is about (canvas NT-14, page-asked.ts), filled as the chosen place is; none takes
      * them away. Answers how many bands it drew. */
     asked(shown: { places?: TickRange[] }): number;
+    /** The tries that stand in the notes shown (brief 4.10.24, page-tries.ts): a plate at the start of each and a dashed line
+     * round its bars; none takes them away. Answers how many plates it drew. */
+    tries(shown: { tries?: PageTry[] }): number;
 }
 
 /** A sign of the open place: its kind (music-core's) and the tick of the bar it is first drawn in; none for one each line starts with. */
@@ -351,6 +333,8 @@ export interface PageEvents {
     drag: DragMessage;
     blank: true;
     wayBack: true;
+    /** The plate of a try that stands in the piece touched, by where the try starts: `back`, its button that puts back what is written. */
+    standingTry: { onset: number; back: boolean };
     /** A gesture that chooses a place opened the eye (page-notes-only.ts). */
     eyeOpened: true;
     coloured: TickRange;

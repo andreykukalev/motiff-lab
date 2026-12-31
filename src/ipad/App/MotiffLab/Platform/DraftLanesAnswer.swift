@@ -76,6 +76,8 @@ struct DraftLanesAnswer: Decodable, Equatable, Sendable {
         let reason: String?
         /// It has the written row's bars, so the two can be heard bar by bar in turn.
         let sameBars: Bool
+        /// It stands there now.
+        let stands: Bool
         let differences: [Difference]
     }
 

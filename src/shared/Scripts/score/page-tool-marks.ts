@@ -1,6 +1,6 @@
 // What the tools of 2.0 stage 3 lay over the notes, as the app sends them to the score page (page-contract.ts types the
 // commands that take them): the marks of the count (page-count.ts), the bars of «Сыграл иначе» (page-differs.ts), the
-// marks of «Аккорды по кругу» (page-chords.ts) and what was read from a PDF with doubts or not at all (page-doubts.ts,
+// marks of «Аккорды по кругу» (page-chords.ts), the tries that stand in the piece (page-tries.ts) and what was read from a PDF with doubts or not at all (page-doubts.ts,
 // page-unread.ts).
 
 /** A mark of the count over the notes: the tick it stands at, what it says, and whether it is a beat's number, the
@@ -31,6 +31,19 @@ export interface PageRoundChord {
     text: string;
     kind: "chord" | "unnamed";
     now: boolean;
+}
+
+/**
+ * A try that stands in the piece in the place of what is written (brief 4.10.24, page-tries.ts): its bars, the word «проба»
+ * and its name for the plate, and what a screen reader says of the plate, which opens the draft, and of its button back.
+ */
+export interface PageTry {
+    onset: number;
+    end: number;
+    word: string;
+    name: string;
+    open: string;
+    back: string;
 }
 
 /** A bar whose notes may be read wrong: its start, its printed number, and what a screen reader says of the number

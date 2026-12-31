@@ -208,6 +208,11 @@ struct PieceCore: Sendable {
         await typed("drafts.notation", facadeRequest(["draft": draft, "place": place]))
     }
 
+    /// `drafts.standing`: the tries that stand in the piece; nothing changes.
+    func standingTries(isolation: isolated (any Actor)? = #isolation) async -> Answer<StandingTriesAnswer> {
+        await typed("drafts.standing", "{}")
+    }
+
     /// `drafts.tryOffers`: what «Изменить пробу» can do with the row `variant`; nothing changes.
     func draftTryOffers(_ draft: String, place: String, variant: String, isolation: isolated (any Actor)? = #isolation) async -> Answer<DraftTryOffersAnswer> {
         await typed("drafts.tryOffers", facadeRequest(["draft": draft, "place": place, "variant": variant]))

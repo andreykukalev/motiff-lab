@@ -63,22 +63,25 @@ public sealed partial record Project
             : this with { Drafts = [.. Drafts, draft] };
     }
 
-    /// <summary>The piece with the draft <paramref name="id"/> changed by <paramref name="change"/>; nothing else changes.</summary>
+    /// <summary>
+    /// The piece with the draft <paramref name="id"/> changed by <paramref name="change"/>; nothing else changes, but a try of it
+    /// standing in the piece that can no longer stand there leaves it (<see cref="StandingTries.Kept"/>).
+    /// </summary>
     /// <exception cref="KeyNotFoundException">The piece has no draft with the id.</exception>
     public Project ChangeDraft(string id, Func<Draft, Draft> change)
     {
         ArgumentNullException.ThrowIfNull(change);
         Draft draft = FindDraft(id) ?? throw new KeyNotFoundException($"There is no draft {id}.");
         Draft changed = change(draft);
-        return changed.Id == id ? this with { Drafts = [.. Drafts.Select(each => each.Id == id ? changed : each)] } : throw new ArgumentException("A draft keeps its id.", nameof(change));
+        return changed.Id == id ? this with { Drafts = [.. Drafts.Select(each => each.Id == id ? changed : each)], Tries = StandingTries.Kept(Tries, changed) } : throw new ArgumentException("A draft keeps its id.", nameof(change));
     }
 
     /// <summary>
-    /// The piece without the draft <paramref name="id"/>: only the draft goes (decision record 0034, section 1), and its id
-    /// leaves the views hidden from the switch.
+    /// The piece without the draft <paramref name="id"/>: only the draft goes (decision record 0034, section 1), with its tries
+    /// standing in the piece, and its id leaves the views hidden from the switch.
     /// </summary>
     /// <exception cref="KeyNotFoundException">The piece has no draft with the id.</exception>
     public Project WithoutDraft(string id) =>
         FindDraft(id) is null ? throw new KeyNotFoundException($"There is no draft {id}.")
-            : this with { Drafts = [.. Drafts.Where(draft => draft.Id != id)], HiddenViews = [.. HiddenViews.Where(view => view != id)] };
+            : WithoutTries(trial => trial.Named()?.Draft == id) with { Drafts = [.. Drafts.Where(draft => draft.Id != id)], HiddenViews = [.. HiddenViews.Where(view => view != id)] };
 }

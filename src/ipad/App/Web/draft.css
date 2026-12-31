@@ -26,8 +26,28 @@ button:focus-visible { outline: var(--polka-measure-focus-ring) solid var(--polk
 .detail { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--polka-color-text-muted); font: var(--polka-type-page-number); font-size: calc(1em * var(--text)); }
 .detail.changed { color: var(--polka-color-app); font: var(--polka-type-preset); }
 .between { flex: 1; }
-.size { flex: none; font: var(--polka-type-label); font-variant-numeric: tabular-nums; }
-.size.apart { padding: var(--polka-space-sm); border: var(--polka-measure-draft-frame) dashed var(--polka-color-nodata); border-radius: var(--polka-radius-md); color: var(--polka-color-text-muted); }
+/* A try's card (canvas B-38, B-39): its size and «поставить» in one frame; dashed and pale where it does not stand in the piece; filled where it does, with the way back. */
+.card { flex: none; box-sizing: border-box; display: flex; height: var(--polka-measure-draft-card); border: var(--polka-measure-draft-frame) solid var(--polka-color-ink); border-radius: var(--polka-radius-md); background: var(--polka-color-page); font: var(--polka-type-label); font-variant-numeric: tabular-nums; }
+.card > * { position: relative; display: flex; align-items: center; }
+.card > button::after { content: ""; position: absolute; inset: calc((var(--polka-measure-draft-card) - var(--polka-size-touch-min)) / 2 - var(--polka-measure-draft-frame)) 0; }
+.card .size { padding: 0 var(--polka-measure-try-end); }
+.put::before, .back::before { content: ""; box-sizing: border-box; flex: none; background: currentColor; -webkit-mask: var(--polka-icon-insert) center / var(--polka-measure-draft-card-icon) no-repeat; mask: var(--polka-icon-insert) center / var(--polka-measure-draft-card-icon) no-repeat; }
+.put::before { order: 1; width: var(--polka-measure-draft-card-cell); height: 100%; }
+.put .size { align-self: stretch; display: flex; align-items: center; border-right: var(--polka-measure-draft-frame) solid var(--polka-color-hair); }
+.card.apart { border: var(--polka-measure-draft-frame) dashed var(--polka-color-nodata); background: var(--polka-color-surface-3); color: var(--polka-color-text-muted); }
+.apart .size { border-right: var(--polka-measure-draft-frame) dashed var(--polka-color-nodata); }
+.apart .size::before { content: "≠"; margin-right: var(--polka-space-sm); font-size: var(--polka-measure-draft-card-not); font-weight: 700; }
+.apart .put::before { background: var(--polka-color-nodata); }
+.card.stands { border-color: var(--polka-color-trial); background: var(--polka-color-trial); color: var(--polka-color-page); }
+.stands .put::before { order: 0; width: var(--polka-measure-try-icon); margin-left: var(--polka-measure-try-start); -webkit-mask-size: var(--polka-measure-try-icon); mask-size: var(--polka-measure-try-icon); }
+.stands .size { padding-left: var(--polka-measure-try-gap); border: 0; font-weight: 700; }
+.back { justify-content: center; box-sizing: border-box; width: var(--polka-measure-try-back); border-left: var(--polka-measure-try-line) solid var(--polka-measure-try-line-color); }
+.back::before { width: var(--polka-measure-try-icon); height: var(--polka-measure-try-icon); -webkit-mask: var(--polka-icon-undo) center / contain no-repeat; mask: var(--polka-icon-undo) center / contain no-repeat; }
+/* Why a try does not stand in the piece, in one phrase over its card (canvas B-38). */
+.why { position: absolute; z-index: 6; box-sizing: border-box; width: min(calc(var(--polka-measure-draft-why) + 2 * var(--polka-space-sm)), 100vw); padding: calc(var(--polka-measure-draft-why-tip) + var(--polka-space-lg)) calc(var(--polka-space-lg) + var(--polka-space-sm)); color: var(--polka-color-on-ledge); font: var(--polka-type-body); font-size: var(--polka-measure-draft-why-text); font-weight: 500; pointer-events: none; }
+.why::before { content: ""; position: absolute; z-index: -1; inset: var(--polka-measure-draft-why-tip) var(--polka-space-sm); border-radius: var(--polka-radius-lg); background: var(--polka-color-ledge); }
+.why::after { content: ""; position: absolute; z-index: -1; left: calc(var(--tip) - var(--polka-measure-draft-why-tip)); bottom: 0; border: var(--polka-measure-draft-why-tip) solid transparent; border-bottom: 0; border-top-color: var(--polka-color-ledge); }
+.why.under::after { top: 0; bottom: auto; border: var(--polka-measure-draft-why-tip) solid transparent; border-top: 0; border-bottom-color: var(--polka-color-ledge); }
 .open { flex: none; display: inline-flex; align-items: center; height: var(--polka-size-touch-min); font: var(--polka-type-label-sm); }
 .open[hidden] { display: none; }
 .open::after { content: ""; width: 1em; height: 1em; margin-left: var(--polka-space-xs); background: currentColor; -webkit-mask: var(--polka-icon-right) center / contain no-repeat; mask: var(--polka-icon-right) center / contain no-repeat; }
@@ -55,3 +75,4 @@ button:focus-visible { outline: var(--polka-measure-focus-ring) solid var(--polk
 
 /* With the panels away the notes, the names and what differs stay; nothing is pressed (BP-04). */
 .bare :is(.play, .open, .more) { visibility: hidden; }
+.bare .card { pointer-events: none; }

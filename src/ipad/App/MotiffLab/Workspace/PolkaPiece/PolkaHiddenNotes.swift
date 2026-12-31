@@ -29,6 +29,8 @@ final class PolkaHiddenNotes: ObservableObject {
     /// The shelf's arrow is choosing the neighbouring own phrase: the change of the place it makes takes the hiding
     /// along instead of ending it (brief 4.9.5). The session sets it round its call.
     var carries = false
+    /// Whether a try stands in the piece somewhere in a place: of the hints only the hands are of its notes, the others of what is written.
+    var tried: (Range<Double>) -> Bool = { _ in false }
     private let score: ScoreController
     private let text: UIText
     private var following: Set<AnyCancellable> = []
@@ -70,7 +72,8 @@ final class PolkaHiddenNotes: ObservableObject {
     /// The hints offered at the hidden place, from the lightest, as music-core can answer them; none until it has.
     var hints: [TryFirst.Hint] {
         guard hidden, let understanding else { return [] }
-        return Self.hints(understanding, hands: closed.hands, apart: closed.handsOffered)
+        let hints = Self.hints(understanding, hands: closed.hands, apart: closed.handsOffered)
+        return closed.span.map(tried) == true ? hints.filter { [.right, .left].contains($0) } : hints
     }
 
     /// The hints of `offered` music-core answers in `understanding`; a hand's notes only where that hand is hidden
@@ -182,6 +185,11 @@ final class PolkaHiddenNotes: ObservableObject {
         closed.end()
         understanding = nil
         if wasHidden { tellEnded() }
+    }
+
+    /// Other notes stand in the piece: those of the place are hidden with the same hands, or shown for the check, as those before them were.
+    func readAgain() {
+        if closed.span != nil, let place = score.selectionModel.selection { closed.readAgain(place) }
     }
 
     // MARK: - What ends it and what takes it along

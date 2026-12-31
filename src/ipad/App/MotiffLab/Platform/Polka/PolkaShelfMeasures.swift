@@ -73,4 +73,6 @@ enum PolkaShelfMeasure {
     static let comparePictureWidth: CGFloat = 120
     /// canvas DR-04: рисунок в плитке 120×38
     static let comparePictureHeight: CGFloat = 38
+    /// canvas B-39: точка у «стоит проба» под именем места 9
+    static let tryDot: CGFloat = 9
 }

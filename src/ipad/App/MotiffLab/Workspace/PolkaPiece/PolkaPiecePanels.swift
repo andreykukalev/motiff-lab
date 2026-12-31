@@ -70,7 +70,8 @@ struct PolkaPiecePanels: View {
                 panel = nil
             }
         case .drafts:
-            PolkaDraftsPanel(drafts: session.tools.drafts, selection: selection, text: text, layout: layout, take: { panel = .takeDraft }, close: { panel = nil })
+            PolkaDraftsPanel(drafts: session.tools.drafts, standing: session.tools.drafts.standing, selection: selection, text: text, layout: layout,
+                             bars: { session.player.barBeats.address(of: $0) }, take: { panel = .takeDraft }, close: { panel = nil })
         case .assistant:
             PolkaAssistantPanel(session: session, layout: layout, open: { assistant?.open($0) }, details: details?.open, rename: { ask(.conversation($0)) },
                                 close: { panel = nil })

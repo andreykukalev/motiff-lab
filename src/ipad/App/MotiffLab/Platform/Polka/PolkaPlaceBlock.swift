@@ -45,6 +45,8 @@ struct PolkaPlaceBlock: View {
     var pointed = false
     /// What is on for the place and changes how it sounds; VoiceOver hears it in `spoken`, the caller's.
     var state: String?
+    /// The state is that a try stands in the piece there (B-39): green, with a dot.
+    var tried = false
     /// The room of the words between the flag and the cross, grown with the text size so that «Фраза 12» is never cut.
     @ScaledMetric(relativeTo: .body) private var room = PolkaSize.shelfPlace - PolkaPlaceBlock.sides
 
@@ -159,7 +161,8 @@ struct PolkaPlaceBlock: View {
                 .multilineTextAlignment(.center)
             HStack(spacing: PolkaSpace.xxs) {
                 if let state {
-                    Text(state).polkaText(PolkaType.labelSm).foregroundStyle(PolkaColor.ink)
+                    if tried { Circle().fill(PolkaColor.trial).frame(width: PolkaShelfMeasure.tryDot, height: PolkaShelfMeasure.tryDot) }
+                    Text(state).polkaText(PolkaType.labelSm).foregroundStyle(tried ? PolkaColor.trialWords : PolkaColor.ink)
                         .multilineTextAlignment(.center)
                         .lineLimit(2)
                 } else if !detail.isEmpty {

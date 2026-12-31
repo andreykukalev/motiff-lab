@@ -2,12 +2,14 @@
 // bar under bar, on one sheet that a finger moves sideways under names and clefs that stand. The page itself scrolls, so
 // iPadOS draws its bar and its flick. music-core gives the rows and their notes, Verovio their picture, Swift the words;
 // this lays them out, draws the frames round what differs and the line of the sound, and goes after it (draft-rows.ts).
-import { element, show, type Standing, standing } from "./draft-stand.js";
+import { card, type TryCard } from "./draft-card.js";
+import { element, placed } from "./draft-elements.js";
+import { show, type Standing, standing } from "./draft-stand.js";
 import { type BarPlace, type RowNotes, type Strip, strips } from "./draft-strip.js";
 import { clefInForce, Following, roomAt, scrollFor, soundAt, type Turn, turnAt } from "./draft-rows.js";
 import type { Box } from "./excerpt.js";
 
-export interface SheetRow extends RowNotes {
+export interface SheetRow extends RowNotes, TryCard {
     variant: string;
     /** Which engraving it is in; rows of the first stand under one another in time, any other goes at its own pace. */
     document: number;
@@ -19,9 +21,6 @@ export interface SheetRow extends RowNotes {
     written: boolean;
     /** What VoiceOver says of its «•••»; empty for what is written, which has none. */
     more: string;
-    size: string;
-    /** It cannot stand in the piece. */
-    apart: boolean;
     /** What VoiceOver says of the row, and of its button while it is still and while it sounds. */
     spoken: string;
     play: string;
@@ -46,8 +45,8 @@ export interface More {
     height: number;
 }
 
-/** What the musician does on the sheet: plays or stops a row, chooses one, opens the place in the notes, touches the paper, asks what a try can do. */
-export type SheetPress = { play: string } | { choose: string } | { open: true } | { paper: true } | { more: More };
+/** What the musician does on the sheet: plays or stops a row, chooses one, opens the place in the notes, touches the paper, asks what a try can do, puts it into the piece or takes it out of there. */
+export type SheetPress = { play: string } | { choose: string } | { open: true } | { paper: true } | { more: More } | { put: string } | { takeOut: string };
 
 /** The row chosen and, while it is compared, the one it takes turns with (`beside`). */
 export interface Choice {
@@ -113,6 +112,7 @@ export class DraftSheet {
         this.touched = false;
         this.goingTo = null;
         this.root.style.setProperty("--text", String(sheet.text));
+        document.querySelector("body > .why")?.remove();
         const plain = sheet.rows.length === 1;
         this.root.classList.toggle("plain", plain);
         this.root.replaceChildren();
@@ -236,9 +236,7 @@ export class DraftSheet {
             button.addEventListener("click", () => this.pressed({ open: true }));
             head.append(button);
         } else {
-            const size = element("span", row.apart ? "size apart" : "size");
-            size.textContent = row.apart ? `≠ ${row.size}` : row.size;
-            head.append(size, this.more(row));
+            head.append(card(row, { put: () => this.pressed({ put: row.variant }), takeOut: () => this.pressed({ takeOut: row.variant }) }), this.more(row));
         }
         return head;
     }
@@ -364,12 +362,6 @@ function frames(row: SheetRow, strip: Strip, pad: number): Box[] {
         const [first, last] = [bars[0], bars.at(-1)];
         return first && last && staff ? [{ x: first.left, y: staff.y - pad, width: last.right - first.left, height: staff.height + 2 * pad }] : [];
     });
-}
-
-function placed(className: string, box: Box): HTMLElement {
-    const made = element("div", className);
-    Object.assign(made.style, { left: `${box.x}px`, top: `${box.y}px`, width: `${box.width}px`, height: `${box.height}px` });
-    return made;
 }
 
 /** In one movement, at once with «Уменьшение движения». */

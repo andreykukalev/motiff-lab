@@ -215,6 +215,7 @@
     "place": "pl_0001",
     "variant": "v_0001",
     "dropped": [],
+    "returned": false,
     "bars": {
      "first": 1,
      "last": 6

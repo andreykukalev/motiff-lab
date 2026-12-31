@@ -8,7 +8,7 @@
 // the numbers take no tap and the boundaries stand as lines to tap and drag (page-phrase-tool.ts). Until a boundary
 // stands at the piece's end the piece is unmarked after the last one (brief 4.3.11, 4.3.18; Andrei's answer of 22.12).
 // At the cursor inside a phrase the tool offers «Разделить здесь» (page-phrase-divide.ts); the names of other places stand
-// between the labels and the numbers (page-place-names.ts). This module takes
+// between the labels and the numbers (page-place-names.ts), and the plates of the tries that stand in the piece over them all (page-tries.ts). This module takes
 // the page's commands, keeps what they say (page-phrase-state.ts, written here alone) and draws the signs; where they
 // stand is page-phrase-places.ts. Nothing here changes the selection or the phrases.
 import type { Rect } from "../page-reader.js";
@@ -31,6 +31,7 @@ import { drawBoundaries, endDrag } from "./page-phrase-tool.js";
 import { makePlaceNames } from "./page-place-names.js";
 import { type SignDrawing, type SignTarget, pressOver, standOver } from "./page-sign-drawing.js";
 import { measureSignRooms } from "./page-sign-room.js";
+import { makeTryPlates } from "./page-tries.js";
 
 /** The breath comma as a pencil writes it (canvas F-01): a round head and a tail down to the left, on a 13×20 grid. */
 const COMMA = '<svg viewBox="0 0 13 20" aria-hidden="true"><circle cx="7.4" cy="5" r="3.3"/>'
@@ -151,6 +152,7 @@ function draw(): void {
         drawEnds(geometry, phrase, drawing.measures);
     }
     made.push(...makeFlags(drawing, new Set(signTicks())));
+    made.push(...makeTryPlates(drawing));
     for (const move of made.map((measure) => measure())) {
         move();
     }

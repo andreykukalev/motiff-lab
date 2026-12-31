@@ -28,12 +28,14 @@ final class PolkaDrafts: ObservableObject {
     let told = PolkaTold()
     /// What is done with the tries of the open draft.
     let tries: PolkaDraftTries
+    /// Which of the drafts' tries stand in the piece.
+    let standing: PolkaStandingTries
 
     private let text: UIText
     private let sources: SourcesController
     private weak var session: PolkaPieceSession?
-    /// Deleted by the musician and still in the file: until «Вернуть» is over.
-    private var leaving: SourceLayers.Draft?
+    /// Deleted by the musician and still in the file, with its tries that stood in the piece: until «Вернуть» is over.
+    private var leaving: (draft: SourceLayers.Draft, stood: [PolkaStandingTries.Try])?
     /// Its going from the file, which everyone who asks for it waits for.
     private var going: Task<Void, Never>?
     private var following: AnyCancellable?
@@ -41,12 +43,14 @@ final class PolkaDrafts: ObservableObject {
     init(piece: OpenPiece, text: UIText) {
         self.text = text
         sources = SourcesController(piece: piece.id, file: piece.file)
-        tries = PolkaDraftTries(piece: piece, sources: sources, told: told, text: text)
+        standing = PolkaStandingTries(piece: piece, sources: sources, text: text)
+        tries = PolkaDraftTries(piece: piece, sources: sources, standing: standing, told: told, text: text)
     }
 
     /// The screen the drafts are of. Once, from the session's `wire`.
     func wire(_ session: PolkaPieceSession) {
         self.session = session
+        standing.wire(session)
         PieceFileKeeper.shared.keep(session.piece, with: self)
         // Its way back gone from the screen, by its time or by another notice, a deleted draft leaves the file too.
         following = session.told.$notice.map { $0?.offer == .putDraftBack }.removeDuplicates().dropFirst().filter { !$0 }
@@ -65,12 +69,12 @@ final class PolkaDrafts: ObservableObject {
     private func list() async {
         let core = PieceCore(piece: sources.piece)
         var listed: [Listed] = []
-        for draft in sources.layers.drafts.reversed() where draft.id != leaving?.id {
+        for draft in sources.layers.drafts.reversed() where draft.id != leaving?.draft.id {
             let lanes = await core.draftLanes(draft.id).value
             listed.append(Listed(draft: draft, bars: lanes.map { PolkaDraftPlace.bars(of: $0.written) }, tries: lanes?.tries.count ?? 0))
         }
         // One that went while they were read is not among them.
-        self.listed = listed.filter { $0.id != leaving?.id && sources.layers.draft($0.id) != nil }
+        self.listed = listed.filter { $0.id != leaving?.draft.id && sources.layers.draft($0.id) != nil }
     }
 
     /// The draft renamed, on its sheet too.
@@ -82,23 +86,31 @@ final class PolkaDrafts: ObservableObject {
         await list()
     }
 
-    /// The draft deleted, with a way back on the piece's line; its sheet goes first.
+    /// The draft deleted, with a way back on the piece's line; its sheet goes first, and what is written comes back where a try of it stood.
     func remove(_ draft: SourceLayers.Draft) {
         guard let session, session.piece.triesChange() else { return }
         if open?.id == draft.id { close() }
         Task {
             while leaving != nil { await keepLast() }
-            leaving = draft
+            leaving = (draft, [])
             listed?.removeAll { $0.id == draft.id }
-            session.show(PolkaSessionNotice(text: text.format("polkaDraft.removed", draft.name), offer: .putDraftBack))
+            let stood = await standing.leave(draft.id)
+            // The piece closed meanwhile, say: the draft has left the file, or is on its way out.
+            guard going == nil, leaving?.draft.id == draft.id else { return }
+            leaving = (draft, stood)
+            session.show(PolkaSessionNotice(text: text.format("polkaDraft.removed", draft.name), detail: stood.isEmpty ? nil : text["polkaTry.written"], offer: .putDraftBack))
         }
     }
 
     /// «Вернуть» of a deleted draft.
     func putBack() {
+        let stood = leaving?.stood ?? []
         leaving = nil
         session?.closeNotice()
-        Task { await list() }
+        Task {
+            if !stood.isEmpty { await standing.putBack(stood) }
+            await list()
+        }
     }
 
     // MARK: - The sheet
@@ -120,8 +132,22 @@ final class PolkaDrafts: ObservableObject {
         return true
     }
 
-    /// The draft's sheet over the notes, whose sound stops; the notes give way to it as to another view of the piece.
-    func show(_ draft: SourceLayers.Draft) {
+    /// The draft of a try that stands in the piece, at that try.
+    func show(_ standing: PolkaStandingTries.Try) {
+        Task {
+            if sources.layers.draft(standing.draft) == nil { await sources.refresh() }
+            if let draft = sources.layers.draft(standing.draft) { show(draft, at: standing) }
+        }
+    }
+
+    /// The plate of the try that starts at `onset` in the notes touched: its draft opens, or, by its arrow (`back`), what is written comes back.
+    func plateTouched(at onset: Double, back: Bool) {
+        guard let one = standing.tries.first(where: { $0.ticks.lowerBound == onset }) else { return }
+        if back { standing.takeOut(one) } else { show(one) }
+    }
+
+    /// The draft's sheet over the notes, whose sound stops, `at` a try of it; the notes give way to it as to another view of the piece.
+    func show(_ draft: SourceLayers.Draft, at one: PolkaStandingTries.Try? = nil) {
         guard let session, open == nil else { return }
         PolkaSpeed.untilDrawn(PolkaSpeed.tap)
         let opened = PolkaDraft(draft, piece: sources.piece, text: text)
@@ -135,12 +161,14 @@ final class PolkaDrafts: ObservableObject {
             case .open: self?.close(at: opened?.from?.inPiece)
             case .paper: opened?.panels.paperTouched()
             case .more(let more): self?.tries.menu = more
+            case .put(let variant): self?.tries.putIn(variant)
+            case .takeOut(let variant): self?.tries.takeOut(variant)
             }
         }
         session.coverNotes(.draft)
         tries.draft = opened
         open = opened
-        Task { await opened.read() }
+        Task { await opened.read(place: one?.place, choosing: one?.variant) }
     }
 
     /// Back to the notes as they were left, or, with a `place`, at it, chosen («Открыть в нотах»). The tempo set on the sheet stays the piece's.
@@ -185,11 +213,12 @@ final class PolkaDrafts: ObservableObject {
 extension PolkaDrafts: PieceWorkKeeping {
     /// A deleted draft leaves the file, and nothing brings it back any more.
     func keepLast() async {
-        if going == nil, let gone = leaving {
+        if going == nil, let gone = leaving?.draft {
             going = Task {
                 session?.told.close(offering: .putDraftBack)
                 await sources.change(.draftsRemove, ["draft": gone.id])
                 refused = sources.status
+                await standing.read()
                 (leaving, going) = (nil, nil)
             }
         }

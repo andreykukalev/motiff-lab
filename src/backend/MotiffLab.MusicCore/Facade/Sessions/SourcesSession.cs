@@ -23,38 +23,42 @@ internal sealed class SourcesSession
     /// <summary>
     /// The drafts as they were before each change of their structure made while the piece is open (drafts.place, drafts.base),
     /// the latest last: a draft's structure is its state, not a step of its journal, so only these let drafts.undo take
-    /// such a change back; they are never in the file.
+    /// such a change back; they are never in the file. With each, the tries that change took out of the piece.
     /// </summary>
-    private readonly List<Draft> _draftsBefore = [];
+    private readonly List<(Draft Draft, IReadOnlyList<PlaceTrial> Left)> _draftsBefore = [];
 
-    /// <summary>Keeps <paramref name="before"/>, the draft as it was before a change of its structure to <paramref name="now"/>, for drafts.undo; nothing when it is the same draft.</summary>
-    public void KeepDraftBefore(Draft before, Draft now)
+    /// <summary>
+    /// Keeps <paramref name="before"/>, the draft as it was before a change of its structure to <paramref name="now"/>, for
+    /// drafts.undo, with the tries that <paramref name="left"/> the piece as they no longer fit it; nothing when it is the same draft.
+    /// </summary>
+    public void KeepDraftBefore(Draft before, Draft now, IReadOnlyList<PlaceTrial> left)
     {
         if (!ReferenceEquals(before, now))
         {
-            _draftsBefore.Add(before);
+            _draftsBefore.Add((before, left));
         }
     }
 
     /// <summary>Forgets what was kept of the draft <paramref name="id"/> for drafts.undo: it changed otherwise (added to, renamed, removed).</summary>
-    public void ForgetDraftsBefore(string id) => _draftsBefore.RemoveAll(each => each.Id == id);
+    public void ForgetDraftsBefore(string id) => _draftsBefore.RemoveAll(each => each.Draft.Id == id);
 
     /// <summary>
     /// What drafts.undo takes back of <paramref name="now"/>: the draft before its latest change of structure, when no step
     /// of the journal was added after that change (its number at or above the one that change left next), its step numbers
-    /// counting on; null when the last change was a step. That kept draft is forgotten.
+    /// counting on, and the tries that go back into the piece with it; null when the last change was a step. That kept draft is
+    /// forgotten.
     /// </summary>
-    public Draft? TakeDraftBefore(Draft now)
+    public (Draft Draft, IReadOnlyList<PlaceTrial> Left)? TakeDraftBefore(Draft now)
     {
-        int index = _draftsBefore.FindLastIndex(each => each.Id == now.Id);
-        if (index < 0 || now.Steps.Any(step => step.Number >= _draftsBefore[index].Next))
+        int index = _draftsBefore.FindLastIndex(each => each.Draft.Id == now.Id);
+        if (index < 0 || now.Steps.Any(step => step.Number >= _draftsBefore[index].Draft.Next))
         {
             return null;
         }
 
-        Draft before = _draftsBefore[index];
+        (Draft before, IReadOnlyList<PlaceTrial> left) = _draftsBefore[index];
         _draftsBefore.RemoveAt(index);
-        return before with { Next = now.Next };
+        return (before with { Next = now.Next }, left);
     }
 
     /// <summary>What became of the working notes' marks on notes read again: those carried, on the new reading's bars (all but a bar read badly that was read again), those put in, and those that could not be.</summary>

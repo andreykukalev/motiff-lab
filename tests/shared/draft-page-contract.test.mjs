@@ -14,6 +14,7 @@ const read = (path) => readFileSync(new URL(path, root), "utf8");
 const contract = JSON.parse(read("tests/contracts/draft-page.json"));
 const page = read("src/ipad/App/Web/draft.js");
 const sheet = read("src/shared/Scripts/score/draft-sheet.ts");
+const card = read("src/shared/Scripts/score/draft-card.ts");
 const strip = read("src/shared/Scripts/score/draft-strip.ts");
 
 const sorted = (list) => [...list].sort();
@@ -40,7 +41,7 @@ test("an example has exactly the fields its function reads", () => {
 test("the sheet shown and its rows have exactly the fields the sheet names", () => {
     const { show } = contract.arguments;
     assert.deepEqual(sorted(Object.keys(show)), sorted(fieldsOf(sheet, "Sheet")));
-    assert.deepEqual(sorted(Object.keys(show.rows[0])), sorted([...fieldsOf(sheet, "SheetRow"), ...fieldsOf(strip, "RowNotes")]));
+    assert.deepEqual(sorted(Object.keys(show.rows[0])), sorted([...fieldsOf(sheet, "SheetRow"), ...fieldsOf(card, "TryCard"), ...fieldsOf(strip, "RowNotes")]));
 });
 
 test("the rows chosen and the turns told have exactly the fields the sheet names", () => {

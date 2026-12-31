@@ -1,6 +1,7 @@
 using MotiffLab.MusicCore.Assistant;
 using MotiffLab.MusicCore.Assistant.Context;
 using MotiffLab.MusicCore.Assistant.Drafts;
+using MotiffLab.MusicCore.Projects;
 
 namespace MotiffLab.MusicCore.Facade;
 
@@ -42,6 +43,7 @@ internal static class DraftAssistantRequest
     public static string Accept(OpenPiece owner, Request request)
     {
         DraftProposal proposal = Proposal(owner, request);
+        IReadOnlyList<PlaceTrial> stood = owner.Project.Tries;
         string answer = owner.Changed(request, piece => piece.ChangeDraft(proposal.After.Id, _ => proposal.After), json =>
         {
             json.WriteString("draft", proposal.After.Id);
@@ -55,7 +57,7 @@ internal static class DraftAssistantRequest
         });
         if (proposal.Structure)
         {
-            owner.Sources.KeepDraftBefore(proposal.Before, proposal.After);
+            owner.Sources.KeepDraftBefore(proposal.Before, proposal.After, [.. stood.Except(owner.Project.Tries)]);
         }
 
         return answer;

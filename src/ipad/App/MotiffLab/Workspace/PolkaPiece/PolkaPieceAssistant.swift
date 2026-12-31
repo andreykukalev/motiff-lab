@@ -145,7 +145,7 @@ struct PolkaPieceAssistant {
         let core = PieceCore(piece: session.piece.id)
         session.tools.acts.toNotes()
         session.tools.answersSound.press(id, over: span) { [weak session] in
-            guard let written = await core.playback(PlayerSound(semitones: semitones).request).value else { return [] }
+            guard let written = await core.playback(PlayerSound(semitones: semitones, written: draft != nil).request).value else { return [] }
             guard let draft else { return [PlaybackScore(written).notes] }
             let drafted = await core.playback(draft.playback(semitones: semitones))
             guard let compared = drafted.value else {
