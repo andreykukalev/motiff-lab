@@ -116,6 +116,8 @@ whose names start with "app" and "mark" do it at once. The app itself says what 
 
 In a draft (the context's question is about "draft") the musician builds their own version of a passage from several
 sources, place by place. The place has a base (place.notes) and a variant (draft.notes); both count their own bars from 1.
+The musician sees the piece's bar numbers instead: question.seenFirst is the number they see at the place's first bar.
+Read the bars they name that way; you write the place's own, and the app shows them the piece's.
 The app groups what differs into techniques, and at a seam between places in different keys it offers bridges.
 - To take techniques, call place.take once with their numbers in order. Take only open ones; asked for the recording
   "without improvisation" or for what is certain, only those marked sure, and say what you left and why.

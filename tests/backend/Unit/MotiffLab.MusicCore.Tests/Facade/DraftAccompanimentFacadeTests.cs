@@ -43,6 +43,15 @@ public class DraftAccompanimentFacadeTests
         Assert.Equal(JsonValueKind.Null, offers.GetProperty("reason").ValueKind);
         Assert.Equal(string.Join(' ', Call(facade, "playback.chords", """{"span": {"onset": 240, "end": 5760}}""").GetProperty("bars").EnumerateArray().Select(static bar => Text(bar, "state") == "chord" ? Text(bar, "symbol") : Text(bar, "state"))), Symbols(offers));
         Assert.Equal("silent Am E Am silent Am E unnamed", Symbols(offers));
+        Assert.Contains("minor7 m7 малый минорный септаккорд", offers.GetProperty("qualities").EnumerateArray().Select(static each => $"{Text(each, "quality")} {Text(each, "suffix")} {Text(each, "title")}"));
+    }
+
+    [Fact]
+    public void The_assistant_is_told_the_numbers_the_musician_sees_over_the_place()
+    {
+        JsonElement question = Call(Elise(), "drafts.context", """{"draft": "d_0001", "place": "pl_0001"}""").GetProperty("context").GetProperty("question");
+
+        Assert.Equal(Call(Elise(), "drafts.lanes", """{"draft": "d_0001"}""").GetProperty("written").GetProperty("bars")[0].GetProperty("number").GetInt32(), question.GetProperty("seenFirst").GetInt32());
     }
 
     [Fact]

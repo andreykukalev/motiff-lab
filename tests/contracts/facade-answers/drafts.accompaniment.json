@@ -321,6 +321,58 @@
        ]
       }
      }
+    ],
+    "qualities": [
+     {
+      "quality": "major",
+      "title": "major triad",
+      "suffix": ""
+     },
+     {
+      "quality": "minor",
+      "title": "minor triad",
+      "suffix": "m"
+     },
+     {
+      "quality": "diminished",
+      "title": "diminished triad",
+      "suffix": "dim"
+     },
+     {
+      "quality": "augmented",
+      "title": "augmented triad",
+      "suffix": "+"
+     },
+     {
+      "quality": "suspended4",
+      "title": "suspended fourth: a fourth in place of the third",
+      "suffix": "sus4"
+     },
+     {
+      "quality": "dominant7",
+      "title": "dominant seventh",
+      "suffix": "7"
+     },
+     {
+      "quality": "major7",
+      "title": "major seventh",
+      "suffix": "maj7"
+     },
+     {
+      "quality": "minor7",
+      "title": "minor seventh",
+      "suffix": "m7"
+     },
+     {
+      "quality": "halfDiminished7",
+      "title": "half-diminished seventh",
+      "suffix": "m7♭5"
+     },
+     {
+      "quality": "diminished7",
+      "title": "diminished seventh",
+      "suffix": "dim7"
+     }
     ]
    }
   },

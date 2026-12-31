@@ -7,7 +7,7 @@ import WebKit
 
 /// The functions of `window.draft`; the only place that names them.
 enum DraftCommand: String, CaseIterable {
-    case show, choose, position, passage, bare
+    case show, choose, position, passage, listen, bare
 }
 
 /// What the sheet shows: the engraved notes and the rows over them, and the words the page writes (`draft-sheet.ts`, Sheet).
@@ -34,13 +34,98 @@ struct DraftSheetShown: Encodable, Equatable, Sendable {
         let spoken: String
         let play: String
         let pause: String
+        /// Not in the draft yet.
+        let offer: Bool
+        /// The assistant's words before the name; empty for any other.
+        let asked: String
+        /// Recognised in a recording.
+        let heard: Bool
+        /// An accompaniment's chords, one a bar; empty for any other row.
+        let chords: [Chord]
+    }
+
+    /// A bar's chord over it (`draft-chords.ts`, ChordSign).
+    struct Chord: Encodable, Equatable, Sendable {
+        let sign: String
+        let silent: Bool
+        let spoken: String
+    }
+
+    /// The recording beside (`draft-beside.ts`, BesideRow), its times in ms.
+    struct Beside: Encodable, Equatable, Sendable {
+        struct Views: Encodable, Equatable, Sendable {
+            let name: String
+            let sound: String
+            let notes: String
+        }
+
+        struct Stretch: Encodable, Equatable, Sendable {
+            let from: Int
+            let to: Int
+        }
+
+        struct Edges: Encodable, Equatable, Sendable {
+            let from: String
+            let to: String
+            let earlier: String
+            let later: String
+        }
+
+        let title: String
+        let detail: String
+        let spoken: String
+        let play: String
+        let pause: String
+        let notes: Bool
+        let views: Views
+        let pro: String
+        let open: String
+        let pick: String
+        let wave: [Double]
+        let shown: Stretch
+        let stretch: Stretch?
+        let edges: Edges
+
+        private enum CodingKeys: String, CodingKey { case title, detail, spoken, play, pause, notes, views, pro, open, pick, wave, shown, stretch, edges }
+
+        /// The page reads null for no stretch, not a field left out.
+        func encode(to encoder: any Encoder) throws {
+            var fields = encoder.container(keyedBy: CodingKeys.self)
+            try fields.encode(title, forKey: .title)
+            try fields.encode(detail, forKey: .detail)
+            try fields.encode(spoken, forKey: .spoken)
+            try fields.encode(play, forKey: .play)
+            try fields.encode(pause, forKey: .pause)
+            try fields.encode(notes, forKey: .notes)
+            try fields.encode(views, forKey: .views)
+            try fields.encode(pro, forKey: .pro)
+            try fields.encode(open, forKey: .open)
+            try fields.encode(pick, forKey: .pick)
+            try fields.encode(wave, forKey: .wave)
+            try fields.encode(shown, forKey: .shown)
+            try fields.encode(stretch, forKey: .stretch)
+            try fields.encode(edges, forKey: .edges)
+        }
     }
 
     let notes: [String]
     let rows: [Row]
+    let beside: Beside?
     let open: String
     /// How much larger than usual the musician reads the words.
     let text: Double
+
+    private enum CodingKeys: String, CodingKey { case notes, rows, beside, open, text }
+
+    /// The page reads null for no recording beside, not a field left out.
+    func encode(to encoder: any Encoder) throws {
+        var fields = encoder.container(keyedBy: CodingKeys.self)
+        try fields.encode(notes, forKey: .notes)
+        try fields.encode(rows, forKey: .rows)
+        try fields.encode(beside, forKey: .beside)
+        try fields.encode(open, forKey: .open)
+        try fields.encode(text, forKey: .text)
+    }
 }
 
 /// Calls the functions of the draft's page, one typed method each. A call whose failure does not matter (the page is told
@@ -77,7 +162,19 @@ final class DraftPage {
     }
 
     func position(_ place: RollPosition) async {
-        try? await call(.position, ["tick": place.tick, "playing": place.playing, "at": place.at * 1000] as [String: Any])
+        try? await call(.position, Self.told(place))
+    }
+
+    /// Where the sound of the recording beside is, its ticks milliseconds. Told as often as `listening` while it plays: between two words the
+    /// page's clock goes on by itself.
+    func listen(_ place: RollPosition) async {
+        try? await call(.listen, Self.told(place))
+    }
+
+    static let listening = Duration.milliseconds(50)
+
+    private static func told(_ place: RollPosition) -> [String: Any] {
+        ["tick": place.tick, "playing": place.playing, "at": place.at * 1000]
     }
 
     /// The row's length in ticks, which sounds round and round or `once`.
@@ -97,7 +194,7 @@ enum DraftEvent: Equatable {
     static var broken: (String) -> Void = FacadeAnswer.loud
 
     enum Kind: String, CaseIterable {
-        case play, choose, open, paper, more
+        case play, choose, open, paper, more, chord, beside, stretch
     }
 
     /// A try's «•••» and where it is on the sheet, for the menu to stand at it.
@@ -111,11 +208,35 @@ enum DraftEvent: Equatable {
 
         /// The message's object; nil for one that is not of the contract.
         fileprivate init?(_ sent: Any?) {
-            guard let sent = sent as? [String: Any], let variant = sent["variant"] as? String else { return nil }
-            let sides = ["left", "top", "width", "height"].compactMap { (sent[$0] as? NSNumber)?.doubleValue }
-            guard sides.count == 4 else { return nil }
-            self.init(variant: variant, button: CGRect(x: sides[0], y: sides[1], width: sides[2], height: sides[3]))
+            guard let sent = sent as? [String: Any], let variant = sent["variant"] as? String, let button = DraftEvent.button(sent) else { return nil }
+            self.init(variant: variant, button: button)
         }
+    }
+
+    /// The chord of a bar of a try's accompaniment, the bars from 0, and where it is on the sheet.
+    struct Chord: Equatable {
+        let variant: String
+        let bar: Int
+        let button: CGRect
+    }
+
+    /// A button of the row of the recording beside.
+    enum Beside: String {
+        case play, sound, notes, open, pick
+    }
+
+    private static func button(_ sent: [String: Any]) -> CGRect? {
+        let sides = ["left", "top", "width", "height"].compactMap { (sent[$0] as? NSNumber)?.doubleValue }
+        return sides.count == 4 ? CGRect(x: sides[0], y: sides[1], width: sides[2], height: sides[3]) : nil
+    }
+
+    /// A chord or a stretch of a message; nil for one that is not of the contract.
+    private static func placed(_ kind: Kind, _ sent: Any?) -> DraftEvent? {
+        guard let sent = sent as? [String: Any] else { return nil }
+        func whole(_ field: String) -> Int? { (sent[field] as? NSNumber)?.intValue }
+        if kind == .stretch { return whole("from").flatMap { from in whole("to").map { .stretch(from: from, to: $0) } } }
+        guard let variant = sent["variant"] as? String, let bar = whole("bar"), let button = button(sent) else { return nil }
+        return .chord(Chord(variant: variant, bar: bar, button: button))
     }
 
     /// A row's round button, by the row's variant.
@@ -126,6 +247,10 @@ enum DraftEvent: Equatable {
     /// The chosen row, or the empty paper, touched.
     case paper
     case more(More)
+    case chord(Chord)
+    case beside(Beside)
+    /// The musician moved an edge of the recording's stretch, in ms.
+    case stretch(from: Int, to: Int)
 
     /// The event of a message; one that is not of the contract is reported.
     init?(_ message: [String: Any]) {
@@ -139,6 +264,12 @@ enum DraftEvent: Equatable {
         case (.more, _):
             guard let more = More(message["more"]) else { fallthrough }
             self = .more(more)
+        case (.beside, let press?):
+            guard let press = Beside(rawValue: press) else { fallthrough }
+            self = .beside(press)
+        case (.chord?, nil), (.stretch?, nil):
+            guard let kind, let placed = Self.placed(kind, message[kind.rawValue]) else { fallthrough }
+            self = placed
         default:
             Self.broken("the draft's page posted what the app does not know: \(message.keys.sorted())")
             return nil

@@ -19,7 +19,8 @@ internal static class DraftAccompanimentRequest
     /// The patterns for the place "place" (its first when none) of the draft "draft", nothing changed: "draft", "place";
     /// "reason", why none can be put there, in words, else null; "chords", one a bar as in <see cref="Write"/>; "styles", in the app's order, [{"style" (as
     /// drafts.try takes it), "title", "meter" [4, 4], "own" (it is the place's own meter, so the try can stand in the piece),
-    /// "bar" {"length", "notes" [[onset, length, pitch]]} (a bar of it on a C major chord, for its picture)}].
+    /// "bar" {"length", "notes" [[onset, length, pitch]]} (a bar of it on a C major chord, for its picture)}]; "qualities", the kinds of chord a
+    /// bar can be given, [{"quality" (as drafts.try takes it), "title", "suffix" (what its symbol has after the root)}].
     /// </summary>
     public static string Offers(OpenPiece owner, Request request)
     {
@@ -44,6 +45,13 @@ internal static class DraftAccompanimentRequest
                 JsonWrite.Numbers(json, "meter", [shown.Numerator, shown.Denominator]);
                 json.WriteBoolean("own", meter is null);
                 Bar(json, style, shown);
+            });
+            OwnReadingAnswer.List(json, "qualities", Enum.GetValues<ChordQuality>(), quality =>
+            {
+                ChordType type = new ChordLabel(0, quality).Type;
+                json.WriteString("quality", JsonWrite.Name(quality));
+                json.WriteString("title", ChordReference.Name(type, owner.Words));
+                json.WriteString("suffix", ChordReference.Suffix(type));
             });
         });
     }

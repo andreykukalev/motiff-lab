@@ -53,6 +53,48 @@ struct DraftLanesAnswer: Decodable, Equatable, Sendable {
         let octave: Int?
     }
 
+    /// The accompaniment a try is built as.
+    struct Accompaniment: Decodable, Equatable, Sendable {
+        /// What a bar of it stands on.
+        struct Chord: Decodable, Equatable, Sendable {
+            /// "chord", "silent", or "unnamed": the app is not sure of the bar's chord, so the bar is silent.
+            let state: String
+            let symbol: String
+            /// The root, 0 (C) to 6 (B), and its sign; nil without a chord.
+            let step: Int?
+            let alter: Int?
+            let quality: String?
+        }
+
+        let style: String
+        /// One a bar.
+        let chords: [Chord]
+    }
+
+    /// The recording beside: its stretch, or the notes recognised in it.
+    struct Recording: Decodable, Equatable, Sendable {
+        struct Stretch: Decodable, Equatable, Sendable {
+            let from: Int
+            let to: Int
+        }
+
+        /// Its row while its notes are shown, laid out as a try's.
+        struct Row: Decodable, Equatable, Sendable {
+            let variant: String
+            let size: String
+            let end: Int
+            let bars: [Bar]
+        }
+
+        /// The recording among the piece's originals.
+        let original: String
+        /// The stretch in ms: the musician's, or the one its recognised notes are found in; nil while neither is known.
+        let ms: Stretch?
+        /// The notes of this place are recognised in it, so they can be shown.
+        let heard: Bool
+        let row: Row?
+    }
+
     struct Try: Decodable, Equatable, Sendable {
         /// The id `drafts.open` takes: a variant's, "result" for what an older draft's steps made, or the written row's own
         /// for «Проба 1» not changed yet.
@@ -60,6 +102,11 @@ struct DraftLanesAnswer: Decodable, Equatable, Sendable {
         let number: Int
         /// The musician's own name for it.
         let name: String?
+        /// An accompaniment's pattern by name, «Буги-вуги»; nil for any other.
+        let title: String?
+        /// It was put on the assistant's offer.
+        let assistant: Bool
+        let accompaniment: Accompaniment?
         /// What differs, in music-core's words; empty while nothing does.
         let changes: String
         /// What `drafts.try` was asked for, of which the app reads the octave alone: with twelve semitones back it leaves `changes` empty.
@@ -80,6 +127,8 @@ struct DraftLanesAnswer: Decodable, Equatable, Sendable {
     let draft: String
     let place: String
     let written: Written
+    /// nil with none beside.
+    let recording: Recording?
     let tries: [Try]
     /// Nothing to compare yet: one try, as written, shown as ordinary notes.
     let plain: Bool
