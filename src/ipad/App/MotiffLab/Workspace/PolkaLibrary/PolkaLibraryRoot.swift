@@ -235,8 +235,6 @@ struct PolkaLibraryRoot: View {
         #if DEBUG
         await PolkaWalkForgets.seed()
         #endif
-        InkProbe.library = library
-        InkProbe.leave = leave
         await library.reload()
         // One that does not open leaves the library, which tells of a piece as it is touched, not at the launch.
         if await !library.reopenLast() { library.away = nil }

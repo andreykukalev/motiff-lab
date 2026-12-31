@@ -157,38 +157,44 @@ struct PageEraser {
 }
 
 /// Strokes drawn by PDFKit with their page, kept only in memory: the PDF is never written back, the strokes live in the
-/// project. Each is InkOutline's shape, as the stroke looked while it was written (#479 item 7). A pen stroke is one mark
-/// in its ink, with its pressure and the pencil's grain, tiled from the page's top left corner as the stroke written was.
-/// All the highlighter's strokes on a page are one mark, a single layer: drawn opaque together, each in its colour, then laid on
-/// the page once at the highlighter's alpha, so where strokes overlap the colour is as light as anywhere else (#479 item 9).
+/// project. Each is InkOutline's shape, as the stroke looked while it was written (#479 item 7). A page has two marks at most,
+/// however many strokes: PDFKit gives every annotation a layer of its own, drawn on the main thread, and an eraser leaves
+/// hundreds of pieces, which held the app (E-pdf-61). All the pen's strokes are one, each in its ink with its pressure, through
+/// the pencil's grain, tiled from the page's top left corner as the stroke written was. All the highlighter's are the other, under
+/// it: drawn opaque together, each in its colour, then laid on the page once at the highlighter's alpha, so where strokes overlap
+/// the colour is as light as anywhere else (#479 item 9).
 final class InkMark: PDFAnnotation {
     private var outlines: [InkPaint.Outline] = []
-    private(set) var strokes: [DocumentStroke] = []
+    /// Whose outlines they are, by the strokes' ids, in the same order.
+    private var ids: [String] = []
     /// The alpha the layer is laid at: 1 for the pen, the highlighter's for its layer.
     private var layerAlpha: CGFloat = 1
     private var grain: (origin: CGPoint, tile: CGFloat)?
 
-    /// The marks a page's strokes are drawn as: each pen stroke on its own, the highlighter's strokes as one layer.
-    static func marks(_ strokes: [DocumentStroke], on page: PDFPage) -> [InkMark] {
-        let highlights = strokes.filter { $0.tool == "highlighter" }
-        let written = strokes.filter { $0.tool != "highlighter" }
-        let pens = InkProbe.one ? (written.isEmpty ? [] : [InkMark(written, on: page)]) : written.map { InkMark([$0], on: page) }
-        return highlights.isEmpty ? pens : [InkMark(highlights, on: page)] + pens
+    /// Draws `strokes` on the page in place of those it shows: a mark whose strokes are the same stays as it is.
+    static func put(_ strokes: [DocumentStroke], on page: PDFPage) {
+        let marks = page.annotations.compactMap { $0 as? InkMark }
+        let layers = [strokes.filter { $0.tool == "highlighter" }, strokes.filter { $0.tool != "highlighter" }].filter { !$0.isEmpty }
+        // An annotation added lies over the others, so all from the first that differs go on again in their order.
+        let same = zip(marks, layers).prefix { mark, layer in mark.ids == layer.map(\.id) }.count
+        let outlines = Dictionary(marks.flatMap { zip($0.ids, $0.outlines) }) { first, _ in first }
+        marks.dropFirst(same).forEach(page.removeAnnotation)
+        layers.dropFirst(same).forEach { page.addAnnotation(InkMark($0, on: page, known: outlines)) }
     }
 
-    /// The strokes as one mark, all of the first one's tool, each in its colour.
-    init(_ strokes: [DocumentStroke], on page: PDFPage, made: [String: InkPaint.Outline] = [:]) {
+    /// The strokes as one mark, all of the first one's tool, each in its colour; `known`: the outlines there are already, by id.
+    private init(_ strokes: [DocumentStroke], on page: PDFPage, known: [String: InkPaint.Outline]) {
         let box = page.bounds(for: .cropBox)
         let highlighter = strokes.first?.tool == "highlighter"
         // The page is paper in both appearances, so the inks are the daylight ones.
         let outlines = strokes.map { stroke in
-            made[stroke.id] ?? InkPaint.Outline(path: InkOutline.path(stroke.samples(in: box), radius: stroke.radius(in: box), followsPressure: !highlighter),
+            known[stroke.id] ?? InkPaint.Outline(path: InkOutline.path(stroke.samples(in: box), radius: stroke.radius(in: box), followsPressure: !highlighter),
                              colour: (highlighter ? InkPaint.marker(stroke.colour) : InkPaint.pen(stroke.colour)).uiColor.cgColor)
         }
         let bounds = outlines.reduce(CGRect.null) { $0.union($1.path.boundingBoxOfPath) }.insetBy(dx: -2, dy: -2)
         super.init(bounds: bounds.isNull ? .zero : bounds, forType: .square, withProperties: nil)
         self.outlines = outlines
-        self.strokes = strokes
+        ids = strokes.map(\.id)
         if highlighter {
             layerAlpha = PenSizes.highlighterAlpha
         } else {
@@ -205,61 +211,6 @@ final class InkMark: PDFAnnotation {
 
     override func draw(with box: PDFDisplayBox, in context: CGContext) {
         guard !outlines.isEmpty else { return }
-        let began = DispatchTime.now().uptimeNanoseconds
-        context.saveGState()
-        if InkProbe.clips { context.clip(to: bounds) }
         InkPaint.fill(outlines, alpha: layerAlpha, grain: grain, in: context)
-        context.restoreGState()
-        InkProbe.drew(DispatchTime.now().uptimeNanoseconds - began, context.boundingBoxOfClipPath, context.ctm.a)
-    }
-
-    /// The page with these strokes: what of its marks is the same stays.
-    static func put(_ strokes: [DocumentStroke], on page: PDFPage) {
-        let have = page.annotations.compactMap { $0 as? InkMark }
-        let highlights = strokes.filter { $0.tool == "highlighter" }, written = strokes.filter { $0.tool != "highlighter" }
-        var wanted = highlights.isEmpty ? [] : [highlights]
-        if InkProbe.one { wanted += written.isEmpty ? [] : [written] } else { wanted += written.map { [$0] } }
-        var asked = Set(wanted.map { $0.map(\.id) })
-        // The highlighter's layer lies under the pen's strokes: where it changes, they go over it again.
-        if !highlights.isEmpty, !have.contains(where: { $0.strokes.map(\.id) == highlights.map(\.id) }) { asked = [] }
-        let kept = have.filter { asked.contains($0.strokes.map(\.id)) }, stays = Set(kept.map { $0.strokes.map(\.id) })
-        let made = Dictionary(have.flatMap { mark in zip(mark.strokes.map(\.id), mark.outlines) }) { first, _ in first }
-        have.filter { !asked.contains($0.strokes.map(\.id)) }.forEach(page.removeAnnotation)
-        wanted.filter { !stays.contains($0.map(\.id)) }.forEach { page.addAnnotation(InkMark($0, on: page, made: made)) }
-    }
-}
-
-enum InkProbe {
-    nonisolated(unsafe) static var clips = false
-    nonisolated(unsafe) static var differs = false
-    nonisolated(unsafe) static var one = false
-    nonisolated(unsafe) private static var count = 0
-    nonisolated(unsafe) private static var total: UInt64 = 0
-    nonisolated(unsafe) private static var most: UInt64 = 0
-    nonisolated(unsafe) private static var onMain = 0
-    nonisolated(unsafe) private static var clip = CGRect.zero
-    nonisolated(unsafe) private static var scales: Set<String> = []
-    @MainActor static weak var library: LibraryModel?
-    @MainActor static var leave: (OpenPiece) -> Void = { _ in }
-    nonisolated(unsafe) static var opensNotes = false
-    private static let lock = NSLock()
-
-    static func drew(_ time: UInt64, _ box: CGRect, _ scale: CGFloat) {
-        lock.lock()
-        if scales.count < 12 { scales.insert("\(Thread.isMainThread ? "main" : "tile") \(String(format: "%.2f", scale))") }
-        count += 1
-        total += time
-        if time > most { (most, clip) = (time, box) }
-        if Thread.isMainThread { onMain += 1 }
-        lock.unlock()
-    }
-
-    static func take() -> String {
-        lock.lock()
-        defer {
-            (count, total, most, onMain, scales) = (0, 0, 0, 0, [])
-            lock.unlock()
-        }
-        return "draws \(count) (main \(onMain)), all \(total / 1_000_000) ms, most \(most / 1_000_000) ms in \(Int(clip.width))x\(Int(clip.height)), ctm \(scales.sorted())"
     }
 }

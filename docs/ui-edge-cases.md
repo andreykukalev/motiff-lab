@@ -411,6 +411,8 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   skips them · PD-21, 1.31, #1429 · `PdfNotesQueueTests.testThePanelNamesThePagesAndTheReason`
 - `E-pdf-60` · «Прочитать ноты» pressed in a piece while others wait in the library's queue · it is read next, after the one being
   read; meanwhile the pair and the panel say «В очереди», with «Остановить» · self-decided, 1.31
+- `E-pdf-61` · Long strokes on a PDF rubbed into hundreds of pieces · the app goes on answering: a page has two marks for PDFKit at most, the pen's
+  and the marker's under it, and only the one that changed is drawn again · Andrei, 31.12, build 1.38 · `PdfMarksTests`
 - `E-pdf-15` · «Спрятать панели» while a PDF's pages are still read or cannot be · not offered: no page is there whose
   touch would bring them back · kit rules, «Скрыть панели» (the next touch returns everything) ·
   `PolkaPdfTests.testThePanelsStayWhileThereAreNoPagesToTouch`

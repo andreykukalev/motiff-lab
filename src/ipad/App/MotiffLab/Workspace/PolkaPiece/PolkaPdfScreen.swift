@@ -23,7 +23,7 @@ struct PolkaPdfScreen: View {
     let saved: @MainActor (URL) -> Void
     let back: () -> Void
     /// The panel open.
-    @State private var panel: Panel? = InkProbe.opensNotes ? .notes : nil
+    @State private var panel: Panel?
     /// Which cards of «Инструменты» are open; their panel observes it.
     @State private var cards = PolkaToolCards()
     @ObservedObject private var pageViews = PageViewModel.shared
