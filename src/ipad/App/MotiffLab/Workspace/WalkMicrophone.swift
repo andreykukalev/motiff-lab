@@ -14,31 +14,48 @@ enum WalkMicrophone {
 }
 
 #if DEBUG
-/// Always allowed; what it «records» is a tone as long as the take was, in the recorder's own format.
+/// Always allowed; what it «records» is a tone as long as the take was without its pauses, in the recorder's own way (`TakeSound`).
 @MainActor
 final class PretendedMicrophone: TakeMicrophone {
+    var lost: @MainActor () -> Void = {}
+    private var file: URL?
     private var began: Date?
+    /// The seconds before the pause that is or was.
+    private var before = 0.0
 
-    func prepare() async -> TakeRecorder.Problem? { nil }
+    func prepare(_ file: URL) async -> TakeRecorder.Problem? {
+        self.file = file
+        before = 0
+        return nil
+    }
 
     func record(after seconds: Double) -> Bool {
         began = Date(timeIntervalSinceNow: seconds)
         return true
     }
 
+    func pause() {
+        before -= began?.timeIntervalSinceNow ?? 0
+        began = nil
+    }
+
+    func goOn() -> Bool { record(after: 0) }
+
     func again() -> Bool {
         began = nil
         return true
     }
 
-    func cancel() { began = nil }
+    func cancel() { (file, began) = (nil, nil) }
 
-    func stop() -> TakeRecorder.Recorded? {
-        guard let began else { return nil }
-        self.began = nil
-        let seconds = max(Int(-began.timeIntervalSinceNow.rounded()), 1)
-        guard let file = WorkedTakesSeed.tone(seconds: seconds, swell: 2) else { return nil }
-        return TakeRecorder.Recorded(file: file, milliseconds: seconds * 1000)
+    func stop() -> Bool {
+        pause()
+        guard let file else { return false }
+        self.file = nil
+        let samples = Int(max(before.rounded(), 1) * TakeSound.rate)
+        let tone = RecordingSeed.tone(seconds: samples / Int(RecordingSound.sampleRate) + 1, swell: 2).prefix(samples).map { Float($0) / Float(Int16.max) }
+        try? FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+        return (try? TakeSound.data(tone).write(to: file)) != nil
     }
 }
 #endif

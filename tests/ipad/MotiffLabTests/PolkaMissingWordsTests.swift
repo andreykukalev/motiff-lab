@@ -79,13 +79,4 @@ final class PolkaMissingWordsTests: XCTestCase {
         XCTAssertEqual(PolkaSegmentLacks.words(RecordingSegment(start: 1_000, end: nil), russian), "Конец не задан")
         XCTAssertNil(PolkaSegmentLacks.words(RecordingSegment(start: 1_000, end: 3_000), russian))
     }
-
-    /// The takes' lock (canvas O-03): at an own phrase or part the words name it, «у фразы 2».
-    func testTheTakesLockNamesTheOwnPhraseOrPart() {
-        XCTAssertTrue(russian.format("polkaPiece.takes.note.phrase", "2").hasPrefix("Записи лежат у фразы 2 и остаются на этом iPad."))
-        XCTAssertTrue(russian.format("polkaPiece.takes.note.part", "2б").hasPrefix("Записи лежат у части 2б "))
-        XCTAssertTrue(english.format("polkaPiece.takes.note.phrase", "2").hasPrefix("Takes stay with phrase 2 "))
-        XCTAssertTrue(english.format("polkaPiece.takes.note.part", "2b").hasPrefix("Takes stay with part 2b "))
-        XCTAssertTrue(russian["polkaPiece.takes.note"].hasPrefix("Записи лежат у этого места "))
-    }
 }

@@ -101,10 +101,10 @@ extension PolkaPieceSession {
     }
 
     /// The chosen place's notes from its start, after a take («Сравнить со звуком нот»): the cursor goes to the start
-    /// of what sounds and Play is pressed. Nothing while the sound waits or already plays.
-    func playPlaceFromStart() {
-        guard soundWaits == nil, player.state == .stopped, let sounds = whatSounds else { return }
-        player.apply(.place(sounds.lowerBound))
+    /// of what sounds, or to `tick`, and Play is pressed. Nothing while the sound waits or already plays.
+    func playPlaceFromStart(from tick: Double? = nil) {
+        guard soundWaits == nil, player.state == .stopped, let start = tick ?? whatSounds?.lowerBound else { return }
+        player.apply(.place(start))
         player.apply(.press, counted: false)
     }
 

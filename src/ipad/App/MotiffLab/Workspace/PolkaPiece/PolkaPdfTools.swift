@@ -107,35 +107,20 @@ private struct PolkaPdfOnly: View {
     }
 }
 
-/// What «Записать себя» of a piece that is only a PDF holds (canvas IN-46): the record card and the takes made over its pages, the newest first, with
-/// neither a place nor the notes' sound to compare them with. They are kept with the PDF, apart from those of notes read later, whose
-/// places are the notes' (`PolkaTakes.wire(pdf:)`).
+/// What «Записать себя» of a piece that is only a PDF holds (canvas IN-46): the record button, the pause of a take, and the takes, each with the page it was made
+/// over, with neither a place nor the notes' sound to begin with or to compare them with.
 struct PolkaPdfTakesContents: View {
     @ObservedObject var takes: PolkaTakes
     let text: UIText
 
     var body: some View {
-        VStack(alignment: .leading, spacing: PolkaSpace.sm) {
-            PolkaPanelHeading(title: text["polkaPiece.takes.new"])
-            PolkaTakeRecordCard(takes: takes, waits: takes.piece == nil ? text["polkaPiece.takes.shownOnly"] : nil,
-                                spoken: text["polkaPiece.takes"], text: text) {
-                Text(text["polkaPiece.takes"]).polkaText(PolkaType.label).foregroundStyle(PolkaColor.ink).accessibilityHidden(true)
-            }
-            if let problem = takes.problem { PolkaTakeProblem(problem: problem, text: text) }
+        PolkaTakesCard(takes: takes, tempo: nil, waits: takes.piece == nil ? text["polkaPiece.takes.shownOnly"] : nil,
+                       title: text["polkaPiece.takes"], detail: text["polkaPdf.tools.untilStopped"], spoken: text["polkaPiece.takes"], text: text) {
             if !takes.takes.isEmpty {
-                PolkaPanelHeading(title: text["polkaPdf.takes.heading"], count: takes.takes.count).padding(.top, PolkaSpace.xs)
-                ForEach(takes.takes) { take in
-                    PolkaTakeRow(take: take, stretch: nil, wave: takes.waves[take.id], playing: takes.playing == take.id,
-                                 waits: takes.recording ? text["polkaPiece.takes.recording"] : nil, text: text,
-                                 play: { takes.play(take) }, compare: nil, remove: { takes.remove(take) },
-                                 hearClick: { takes.hearClick($0, of: take) })
-                }
+                PolkaTakesHeading(title: text["polkaPiece.takes.all"])
+                PolkaTakeRows(takes: takes, listed: takes.takes, stretch: { PolkaTakes.stretch(of: $0, phrases: nil, beats: BarBeats(), text) },
+                              compares: false, text: text)
             }
-            PolkaTakesKept(words: text["polkaPdf.takes.note"])
         }
-        .padding(.vertical, PolkaSpace.xs)
-        .polkaToolRow()
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("ml-takes-panel")
     }
 }

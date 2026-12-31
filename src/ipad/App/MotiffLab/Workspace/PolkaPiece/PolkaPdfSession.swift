@@ -37,7 +37,9 @@ final class PolkaPdfSession: ObservableObject {
         sheet = PolkaPdfSheetLead(pdf: pdf)
         (panels, told, notes, takes) = (PolkaPanelsAway(), PolkaTold(), nil, PolkaTakes())
         stylus = PdfStylus(pdf, of: piece)
-        takes?.wire(pdf: piece)
+        takes?.wire(pdf: piece, page: { [pdf] in pdf.page })
+        takes?.tell = { [told, text] in told.show(PolkaTakes.removed($0, text)) }
+        if let takes { PolkaAwayTold.takes(takes, told, text: text).store(in: &following) }
         wireStylus()
     }
 
