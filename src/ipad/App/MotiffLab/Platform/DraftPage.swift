@@ -180,7 +180,6 @@ final class DraftPage {
     }
 
     static let listening = Duration.milliseconds(50)
-    }
 
     private static func told(_ place: RollPosition) -> [String: Any] {
         ["tick": place.tick, "playing": place.playing, "at": place.at * 1000]
@@ -205,7 +204,7 @@ enum DraftEvent: Equatable {
     static var broken: (String) -> Void = FacadeAnswer.loud
 
     enum Kind: String, CaseIterable {
-        case play, choose, open, paper, more, put, takeOut, chord, beside, stretch
+        case play, pause, choose, open, paper, more, put, takeOut, chord, beside, stretch
     }
 
     /// A try's «•••» and where it is on the sheet, for the menu to stand at it.
@@ -253,6 +252,8 @@ enum DraftEvent: Equatable {
 
     /// A row's round button, by the row's variant.
     case play(String)
+    /// The button of the row that sounds.
+    case pause
     case choose(String)
     /// «Открыть в нотах».
     case open
@@ -276,6 +277,7 @@ enum DraftEvent: Equatable {
         case (.choose, let variant?): self = .choose(variant)
         case (.put, let variant?): self = .put(variant)
         case (.takeOut, let variant?): self = .takeOut(variant)
+        case (.pause, _): self = .pause
         case (.open, _): self = .open
         case (.paper, _): self = .paper
         case (.more, _):

@@ -70,6 +70,17 @@ public class DraftInTurnFacadeTests
     }
 
     [Fact]
+    public void What_is_only_offered_takes_turns_too_and_is_not_kept()
+    {
+        (MusicCoreFacade facade, _) = Elise("\"octave\": 1");
+
+        JsonElement answer = Call(facade, "drafts.open", """{"draft": "d_0001", "variant": "offer", "inTurn": "whole", "offer": {"pattern": "leftChords"}}""");
+
+        Assert.Equal(["v_0001", "offer"], Turns(answer).Select(static turn => turn.Row));
+        Assert.Single(Call(facade, "drafts.lanes", """{"draft": "d_0001"}""").GetProperty("tries").EnumerateArray());
+    }
+
+    [Fact]
     public void What_is_written_is_not_compared_with_itself()
     {
         (MusicCoreFacade facade, _) = Elise("\"octave\": 1");

@@ -58,6 +58,10 @@ final class PolkaDraftCompareTests: XCTestCase {
         var choice = PolkaDraftChoice()
         choice.compare(in: plain)
         XCTAssertFalse(choice.comparing)
+        var heard = plain[0]
+        heard.heard = true
+        choice.compare(in: plain + [heard])
+        XCTAssertFalse(choice.comparing, "the notes of the recording beside are nothing to compare the one try with")
 
         choice.compare(with: rows[2].variant, in: rows)
         let left = Array(rows.prefix(2))

@@ -120,11 +120,9 @@ final class PolkaDraft: ObservableObject {
         turn(plays: plays, again: again) { $0.choose(variant, in: $1) }
     }
 
-    /// A row's round button: the row that sounds stops, another sounds, alone.
+    /// A row's round button: it sounds, alone.
     func play(_ variant: String) {
         PolkaSpeed.untilDrawn(PolkaSpeed.tap)
-        // Of the two compared the one whose turn it is stops them both.
-        if choice.comparing, sound.playing, sound.sounding == variant { return sound.press() }
         turn(plays: true) { choice, rows in
             choice.stop()
             choice.choose(variant, in: rows)

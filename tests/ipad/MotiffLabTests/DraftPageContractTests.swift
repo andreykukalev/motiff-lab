@@ -77,7 +77,7 @@ final class DraftPageContractTests: XCTestCase {
 
     func testEveryExampleMessageDecodesAndAnotherIsReported() throws {
         let messages = try XCTUnwrap(Self.contract()["messages"] as? [[String: Any]])
-        XCTAssertEqual(messages.map { DraftEvent($0) }, [.play("v_0001"), .choose("v_0001"), .open, .paper,
+        XCTAssertEqual(messages.map { DraftEvent($0) }, [.play("v_0001"), .pause, .choose("v_0001"), .open, .paper,
                                                       .more(.init(variant: "v_0001", button: CGRect(x: 700, y: 230, width: 44, height: 44))),
                                                       .put("v_0001"), .takeOut("v_0001"),
                                                       .chord(.init(variant: "v_0001", bar: 0, button: CGRect(x: 166, y: 322, width: 90, height: 44))),

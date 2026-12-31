@@ -16,7 +16,8 @@ export interface Around {
 
 export function headOf(row: SheetRow, play: HTMLButtonElement, around: Around, pressed: (press: SheetPress) => void): HTMLElement {
     const head = element("div", "head");
-    play.addEventListener("click", () => pressed({ play: row.variant }));
+    // What it shows is what it does, even as the turn goes to the other of two compared.
+    play.addEventListener("click", () => pressed(play.classList.contains("sounds") ? { pause: true } : { play: row.variant }));
     const name = element("button", row.own ? "name own" : "name");
     name.textContent = row.title;
     const changed = !row.written && !row.offer && !around.alone;

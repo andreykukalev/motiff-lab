@@ -60,10 +60,10 @@ export interface More {
 }
 
 /**
- * What the musician does on the sheet: plays or stops a row, chooses one, opens the place in the notes, touches the paper, asks what a try can
+ * What the musician does on the sheet: plays a row or stops what sounds, chooses one, opens the place in the notes, touches the paper, asks what a try can
  * do, touches a bar's chord, a button of the recording's row, sets its stretch, puts a try into the piece or takes it out of there.
  */
-export type SheetPress = { play: string } | { choose: string } | { open: true } | { paper: true } | { more: More } | { put: string } | { takeOut: string } | { chord: ChordAt } | { beside: string } | { stretch: Stretch };
+export type SheetPress = { play: string } | { pause: true } | { choose: string } | { open: true } | { paper: true } | { more: More } | { put: string } | { takeOut: string } | { chord: ChordAt } | { beside: string } | { stretch: Stretch };
 
 /** The row chosen and, while it is compared, the one it takes turns with (`beside`). */
 export interface Choice {

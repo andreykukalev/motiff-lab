@@ -44,9 +44,6 @@ final class PolkaDraftSound: ObservableObject {
         return ready ? nil : text["polkaPiece.soundLoading.short"]
     }
 
-    /// The row whose turn it is now, by its variant.
-    var sounding: String? { heard?.turn(at: player.tick)?.variant }
-
     /// What is `asked` for of the `place` sounds from here on, playing on if the one before played; `plays`: from its start or where it stood.
     /// Read again too when its notes changed.
     func turn(to asked: PolkaDraftChoice.Asked, of place: String, plays: Bool = false) {

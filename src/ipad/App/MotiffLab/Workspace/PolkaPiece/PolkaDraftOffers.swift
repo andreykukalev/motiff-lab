@@ -63,7 +63,10 @@ final class PolkaDraftOffers: ObservableObject {
     /// The offer heard or stopped, shown first where it is not.
     func hear(_ offer: DraftOffer) {
         guard let draft else { return }
-        guard offer != draft.offer else { return draft.play(DraftOffer.row) }
+        guard offer != draft.offer else {
+            // Its button says «Пауза» through both turns of a pair it is compared in.
+            return draft.sound.playing && draft.row?.offered == true ? draft.sound.pause() : draft.play(DraftOffer.row)
+        }
         take(offer, over: draft)
         Task { await draft.read(sounds: true, offer: offer) }
     }

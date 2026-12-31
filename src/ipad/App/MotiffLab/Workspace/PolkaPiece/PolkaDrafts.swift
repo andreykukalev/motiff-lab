@@ -181,6 +181,7 @@ final class PolkaDrafts: ObservableObject {
         opened.sheet.pressed = { [weak self, weak opened] event in
             switch event {
             case .play(let variant): opened?.play(variant)
+            case .pause: opened?.sound.pause()
             case .choose(let variant): opened?.choose(variant)
             case .open: self?.close(at: opened?.from?.inPiece)
             case .paper: opened?.panels.paperTouched()
