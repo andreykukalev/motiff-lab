@@ -19,11 +19,12 @@ internal sealed record PrintedPlace(Tick At, DnaKey? Key, TimeSignature? Meter, 
 /// <param name="Changes">In time order; what stands in one bar is one place.</param>
 internal sealed record PiecePrints(PrintedPlace Start, IReadOnlyList<PrintedPlace> Changes)
 {
-    public static PiecePrints Of(ImportedPiece piece, IReadOnlyList<Note> notes, OwnReading own)
+    /// <param name="meterNamed">The musician named the meter of a recording; else its bars are the app's reading, and no meter is stated.</param>
+    public static PiecePrints Of(ImportedPiece piece, IReadOnlyList<Note> notes, OwnReading own, bool meterNamed)
     {
         MeterMap meter = piece.Meter;
         IEnumerable<PrintedPlace> keys = KeyLane.Of(notes, meter, piece.Keys, Tick.Zero, piece.End, own).Select(static key => new PrintedPlace(key.Span.Onset, key, null, null));
-        PrintedPlace[] places = [.. keys.Concat(Meters(piece)).Concat(Tempos(piece))
+        PrintedPlace[] places = [.. keys.Concat(piece.Bars is null || meterNamed ? Meters(piece) : []).Concat(Tempos(piece))
             .GroupBy(place => Math.Max(meter.BarAt(place.At).Number, 1))
             .OrderBy(static bar => bar.Key)
             .Select(static bar => new PrintedPlace(

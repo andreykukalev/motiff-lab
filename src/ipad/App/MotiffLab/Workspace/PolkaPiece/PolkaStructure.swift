@@ -1,7 +1,7 @@
 import Combine
 import Foundation
 
-/// «Как устроена» of the open piece (brief 4.7.1, 4.7.8; canvas VP-01…VP-04, VP-10…VP-12, O-06): the one owner of what music-core says of it (`answer`),
+/// «Как устроена» of the open piece (brief 4.7.1, 4.7.8; canvas VP-01…VP-04, VP-10…VP-12, O-06): the one owner of what music-core says of it (`answer`, `count`),
 /// of the app's version of the sections (`guess`), of the bars coloured over the notes (`tint`) and of what of them sounds (`alone`). It reads while
 /// the whole piece shows, again after each change of the musician's own sections or key (`own`) and in another key. What it
 /// takes of the app's version becomes theirs, a step they can take back.
@@ -10,8 +10,9 @@ final class PolkaStructure: ObservableObject {
     /// Which bars are coloured, and which are heard.
     enum Tint: String { case new, repeats }
 
-    /// nil until it is counted.
     @Published private(set) var answer: StructureAnswer?
+    /// nil until it is counted.
+    @Published private(set) var count: StructureCount?
     /// nil while there is none.
     @Published private(set) var guess: SectionGuessAnswer?
     @Published private(set) var tint: Tint?
@@ -28,6 +29,8 @@ final class PolkaStructure: ObservableObject {
     /// The whole piece shows.
     private var shows = false
     private var reading: Task<Void, Never>?
+    /// A change is on its way: another touch of its button waits for what it made.
+    private var changing = false
     private var following: Set<AnyCancellable> = []
 
     init(piece: OpenPiece, player: Player) {
@@ -39,10 +42,12 @@ final class PolkaStructure: ObservableObject {
         alone = PolkaHeardAlone(player: player)
     }
 
-    /// Follows the musician's own sections, the key shown and the player. Once, from the session's `wire`; `told` shows a refusal in music-core's words.
-    func wire(told: @escaping (String) -> Void) {
+    /// Follows the musician's own sections, the key shown and the player. Once, from the session's `wire`; `told` shows a refusal in music-core's words, and
+    /// lets go of the way back of a version taken once another change is made.
+    func wire(told: PolkaTold) {
         alone.wire()
-        own.refused = told
+        own.refused = { [weak told] in told?.show(PolkaSessionNotice(text: $0)) }
+        own.$changes.dropFirst().sink { [weak told] _ in told?.close(offering: .undoSections) }.store(in: &following)
         own.$changes.dropFirst().map { _ in () }
             .merge(with: player.$sound.map(\.semitones).removeDuplicates().dropFirst().map { _ in () }).receive(on: DispatchQueue.main)
             .sink { [weak self] in self?.read() }.store(in: &following)
@@ -72,7 +77,7 @@ final class PolkaStructure: ObservableObject {
         if let sounding = alone.sounding { alone.press(sounding) { [] } }
     }
 
-    /// Reads it all again, the bars as they are meanwhile. Changes `answer`, `guess` and the own sections.
+    /// Reads it all again, the bars as they are meanwhile; what the notes state is told before the rest is counted. Changes `answer`, `count`, `guess` and the own sections.
     private func read() {
         guard shows else { return }
         reading?.cancel()
@@ -81,9 +86,11 @@ final class PolkaStructure: ObservableObject {
             let semitones = player.sound.semitones
             await own.read()
             guard !Task.isCancelled, let now = await core.structure(semitones: semitones), !Task.isCancelled else { return }
-            let version = now.guess ? await core.sectionGuess(semitones: semitones) : nil
-            guard !Task.isCancelled else { return }
             answer = now
+            guard let counted = await core.structureCount(), !Task.isCancelled else { return }
+            let version = counted.guess ? await core.sectionGuess(semitones: semitones) : nil
+            guard !Task.isCancelled else { return }
+            count = counted
             guess = version
         }
     }
@@ -108,25 +115,32 @@ final class PolkaStructure: ObservableObject {
 
     /// The bars `tint` colours; nil before they are counted.
     func places(of tint: Tint) -> [StructureAnswer.Stretch]? {
-        guard let novelty = answer?.novelty else { return nil }
+        guard let novelty = count?.novelty else { return nil }
         return tint == .new ? novelty.newPlaces : novelty.repeatPlaces
     }
 
     /// The key the musician says the piece is in.
     func name(_ key: StructureAnswer.NamedKey) { change(["key": ["fifths": key.fifths, "mode": key.mode]]) }
 
+    /// Whether the app's sections are there to take as they are: only while the musician has none of their own, which a whole version would run over.
+    var takesWhole: Bool { own.sections.isEmpty }
+
     /// A section of the app's version taken, with its letter for a name.
-    func take(_ section: SectionGuessAnswer.Section) { change(["section": Self.fields(section)]) }
+    func take(_ section: SectionGuessAnswer.Section) {
+        guard takesWhole else { return }
+        change(["section": Self.fields(section)])
+    }
 
     /// All of them; `taken` once they are the musician's.
     func takeAll(_ taken: @escaping () -> Void) {
-        guard let guess else { return }
+        guard takesWhole, let guess else { return }
         change(["sections": ["places": guess.sections.map(Self.fields)]], then: taken)
     }
 
     /// The edge the app's version puts elsewhere: the musician's own section goes there and keeps its name; a section they have not is taken.
     func take(_ difference: SectionGuessAnswer.Difference) {
         if let was = difference.was {
+            guard own.sections.contains(where: { $0.onset == was }) else { return }
             change(["sectionEdge": ["from": was, "to": difference.onset]])
         } else {
             change(["section": ["onset": difference.onset, "end": difference.end, "name": difference.letter]])
@@ -137,8 +151,13 @@ final class PolkaStructure: ObservableObject {
     func undo() { Task { await own.step(redo: false) } }
 
     private func change(_ fields: [String: Any], then: @escaping () -> Void = {}) {
-        guard piece.triesChange() else { return }
-        Task { if await own.edit(fields) { then() } }
+        guard !changing, piece.triesChange() else { return }
+        changing = true
+        Task {
+            let done = await own.edit(fields)
+            changing = false
+            if done { then() }
+        }
     }
 
     private static func fields(_ section: SectionGuessAnswer.Section) -> [String: Any] {

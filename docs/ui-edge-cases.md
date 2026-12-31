@@ -4967,6 +4967,8 @@ Brief 4.7.1, 4.7.8, 4.7.13; canvas VP-01 to VP-12, VP-17, O-06, B-16.
   the canvas's 41 of 106 holds with this rule only · `SectionNoveltyTests`, `StructureFacadeTests`
 - `E-struct-2` · The notes state no key, or no tempo in words · the key is a guess to agree with or to name another; the tempo is «♩ = 92», or left out ·
   VP-04; the rest self-decided · `StructureFacadeTests.What_the_notes_do_not_state_is_guessed_as_a_guess_or_left_out_until_the_musician_names_it`
+- `E-struct-13` · Notes of a recording whose meter the app worked out · no meter is stated in «В нотах» until the musician names it · nothing inferred is shown as the notes' ·
+  `StructureFacadeTests.A_recordings_meter_is_stated_only_once_the_musician_named_it`
 - `E-struct-3` · A recording with bars whose place is in doubt · «Такты не проверены» in the place of the count, and no version; «Проверить» shows the first such bar in the notes ·
   VP-03; where it leads self-decided · `StructureFacadeTests.A_recording_with_a_bar_still_in_doubt_has_no_count_and_no_version_until_it_is_checked`
 - `E-struct-4` · «Новое» or «Повторы» touched again, the other one touched, the panel closed · the colour goes off or changes, and what plays of it stops · self-decided ·
@@ -4975,13 +4977,15 @@ Brief 4.7.1, 4.7.8, 4.7.13; canvas VP-01 to VP-12, VP-17, O-06, B-16.
   a bar the section there · VP-05, VP-06; the last three self-decided · `StructureFacadeTests.A_touched_bar_starts_a_section_to_the_next_start_and_every_change_goes_back_in_one_step`
 - `E-struct-6` · An edge two sections share · one ring moves both; it stops at the nearest note between the edges beside it; a drag cancelled puts it back; near the sheet's top or bottom the sheet scrolls on ·
   VP-08; the last two self-decided · `PolkaStructureTests.testAnEdgeStaysBetweenTheOnesBesideIt`, `testAnEdgeLedMovesBothSections`
-- `E-struct-7` · An edge moved without a drag · a tap on its ring shows both addresses with ‹ and ›, a note back or forward; VoiceOver adjusts the ring · self-decided ·
+- `E-struct-7` · An edge moved without a drag · a tap on its ring shows both addresses with ‹ and ›, a note back or forward, quick touches one after another; VoiceOver adjusts the ring · self-decided ·
   `PolkaStructureTests.testTheButtonsMoveAnEdgeANote`
 - `E-struct-8` · A section taken away · its music is left with none, the ones beside it stay · self-decided, Undo brings it back · `OwnReadingTests`
+- `E-struct-12` · A name being written as another bar, a ring or the × is touched · it is kept, as by «Готово»; «Отменить» leaves it · self-decided ·
+  `PolkaStructureTests.testANameBeingWrittenIsKeptAsTheMarkingEnds`
 - `E-struct-9` · Any own section in the piece · the sections' brackets stand in the place of the phrases'; while marking and beside the app's version the other marks are not drawn ·
   VP-05, O-06 · `PolkaStructureTests.testTheSectionsAreToldAndExplained`
 - `E-struct-10` · The beginning never comes back at its pitch, or no longer music stands beside its returns · no version is offered · VP-17 · `SectionGuessTests.Without_a_return_or_without_long_music_beside_it_there_is_no_version`
-- `E-struct-11` · «Взять» · with no own sections the letter becomes the name; with own ones the edge moves and the names stay; the last difference taken, «Как устроена» comes back; «Взять все» is one step of Undo ·
+- `E-struct-11` · «Взять» · with no own sections the letter becomes the name; with own ones the edge moves and the names stay; the last difference taken, the panel says that the edges are the same; the app's sections are never laid over the musician's; «Взять все» is one step of Undo ·
   VP-10, VP-12; the rest self-decided · `StructureFacadeTests.The_whole_version_is_taken_in_one_step`, `Beside_the_musicians_sections_only_the_differences_are_told_and_taking_an_edge_keeps_their_names`
 
 ## The stylus writes at once (#1138, 24.12; canvas ST-01, brief 4.11.9)

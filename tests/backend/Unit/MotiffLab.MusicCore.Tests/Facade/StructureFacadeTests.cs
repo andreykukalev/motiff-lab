@@ -44,7 +44,7 @@ public class StructureFacadeTests
     [Fact]
     public void Fur_Elise_states_its_key_meter_and_tempo_and_41_of_its_106_bars_are_new()
     {
-        JsonElement answer = Call(Elise("ru"), "structure"), printed = answer.GetProperty("printed"), novelty = answer.GetProperty("novelty");
+        JsonElement answer = Call(Elise("ru"), "structure"), printed = answer.GetProperty("printed"), count = Call(Elise("ru"), "structure.count"), novelty = count.GetProperty("novelty");
 
         Assert.Equal(("ля минор", "notes"), (printed.GetProperty("key").GetProperty("text").GetString(), printed.GetProperty("key").GetProperty("state").GetString()));
         Assert.Equal(("3/8", "Poco moto"), (printed.GetProperty("meter").GetString(), printed.GetProperty("tempo").GetString()));
@@ -53,7 +53,7 @@ public class StructureFacadeTests
         Assert.Equal((41, 106), (novelty.GetProperty("new").GetInt32(), novelty.GetProperty("bars").GetInt32()));
         Assert.Empty(novelty.GetProperty("sections").EnumerateArray());
         Assert.Equal(JsonValueKind.Null, answer.GetProperty("unchecked").ValueKind);
-        Assert.True(answer.GetProperty("guess").GetBoolean());
+        Assert.True(count.GetProperty("guess").GetBoolean());
         // The two together are the piece's bars, none twice.
         long[] ticks = [.. new[] { "newPlaces", "repeatPlaces" }.Select(name => novelty.GetProperty(name).EnumerateArray().Sum(static run => run.GetProperty("end").GetInt64() - run.GetProperty("onset").GetInt64()))];
         Assert.Equal(Bar(106), ticks.Sum());
@@ -70,7 +70,7 @@ public class StructureFacadeTests
     public void The_new_bars_are_counted_by_the_musicians_sections_too()
     {
         // Canvas O-06, whose 13 of 24–39 is 12: the 41st new bar is 61, in «Тема».
-        JsonElement sections = Call(Marked(), "structure").GetProperty("novelty").GetProperty("sections");
+        JsonElement sections = Call(Marked(), "structure.count").GetProperty("novelty").GetProperty("sections");
 
         Assert.Equal(
             ["Тема 0.3–23 новых 14 из 24", "светлая середина 24–39 новых 12 из 16", "Тема 40–61 повтор начала", "буря 62–84 новых 14 из 23", "Тема 85–105 повтор начала"],
@@ -85,7 +85,7 @@ public class StructureFacadeTests
         // 40–61 comes back to 1–23, which no section holds; 85–105 to 40–61.
         Call(facade, "ownReading.edit", $$"""{"section": {"onset": {{Bar(40)}}, "end": {{Bar(61)}} } }""");
         Call(facade, "ownReading.edit", $$"""{"section": {"onset": {{Bar(85)}}, "end": {{Bar(106)}} } }""");
-        JsonElement sections = Call(facade, "structure").GetProperty("novelty").GetProperty("sections");
+        JsonElement sections = Call(facade, "structure.count").GetProperty("novelty").GetProperty("sections");
 
         Assert.Equal(["уже звучало раньше", "повтор: 40–60"], Texts(sections, "text"));
         Assert.Equal("повтор: такты 40–60", sections[1].GetProperty("spoken").GetString());
@@ -106,7 +106,7 @@ public class StructureFacadeTests
         Assert.Equal(("ля мажор", "2/4", "Andante grazioso"), (printed.GetProperty("key").GetProperty("text").GetString(), printed.GetProperty("meter").GetString(), printed.GetProperty("tempo").GetString()));
         Assert.Equal(["2. ля минор", "3. Adagio", "4. Allegro · 4/4"], Texts(printed.GetProperty("changes"), "address", "text"));
         Assert.Equal("Такт 2: ля минор", printed.GetProperty("changes")[0].GetProperty("spoken").GetString());
-        Assert.False(Call(facade, "structure").GetProperty("guess").GetBoolean());
+        Assert.False(Call(facade, "structure.count").GetProperty("guess").GetBoolean());
         Assert.Empty(Sections(Call(facade, "structure.guess")));
     }
 
@@ -135,17 +135,29 @@ public class StructureFacadeTests
     {
         // Canvas VP-17: both stand on the bars.
         MusicCoreFacade facade = NoteDoubtFacadeTests.OnlyFlag(CheckReason.TempoUncertain);
-        JsonElement answer = Call(facade, "structure");
+        JsonElement answer = Call(facade, "structure"), count = Call(facade, "structure.count");
 
         Assert.True(answer.GetProperty("unchecked").GetProperty("end").GetInt64() > answer.GetProperty("unchecked").GetProperty("onset").GetInt64());
-        Assert.Equal(JsonValueKind.Null, answer.GetProperty("novelty").ValueKind);
-        Assert.False(answer.GetProperty("guess").GetBoolean());
+        Assert.Equal(JsonValueKind.Null, count.GetProperty("novelty").ValueKind);
+        Assert.False(count.GetProperty("guess").GetBoolean());
         Assert.Empty(Sections(Call(facade, "structure.guess")));
 
         Call(facade, "check.resolve", """{"bar": 2}""");
         answer = Call(facade, "structure");
         Assert.Equal(JsonValueKind.Null, answer.GetProperty("unchecked").ValueKind);
-        Assert.True(answer.GetProperty("novelty").GetProperty("bars").GetInt32() > 0);
+        Assert.True(Call(facade, "structure.count").GetProperty("novelty").GetProperty("bars").GetInt32() > 0);
+    }
+
+    [Fact]
+    public void A_recordings_meter_is_stated_only_once_the_musician_named_it()
+    {
+        MusicCoreFacade facade = NoteDoubtFacadeTests.Heard();
+        JsonElement printed = Call(facade, "structure").GetProperty("printed");
+        Assert.Equal(JsonValueKind.Null, printed.GetProperty("meter").ValueKind);
+        Assert.Equal(JsonValueKind.Null, printed.GetProperty("tempo").ValueKind);
+
+        Call(facade, "sources.notes.frame", """{"id": "n_1", "reference": null, "entered": {"signature": "3/8"} }""");
+        Assert.Equal("3/8", Call(facade, "structure").GetProperty("printed").GetProperty("meter").GetString());
     }
 
     [Fact]
@@ -205,6 +217,9 @@ public class StructureFacadeTests
         // The first bar takes its pickup; the section goes on to the piece's end until another starts.
         Assert.Equal([" 0.3–105"], Texts(Call(facade, "ownReading.edit", $$"""{"sectionFrom": {{Bar(1)}}}""").GetProperty("sections"), "name", "address"));
         Assert.Equal([" 0.3–61", " 62–105"], Texts(Call(facade, "ownReading.edit", $$"""{"sectionFrom": {{Bar(62)}}}""").GetProperty("sections"), "name", "address"));
+        // Touched again, the first bar changes nothing, which the answer says.
+        JsonElement same = Call(facade, "ownReading.edit", $$"""{"sectionFrom": {{Bar(1)}}}""");
+        Assert.Equal(same.GetProperty("previous").GetRawText(), same.GetProperty("state").GetRawText());
         JsonElement cut = Call(facade, "ownReading.edit", $$"""{"sectionFrom": {{Bar(24)}}}""");
         Assert.Equal([" 0.3–23", " 24–61", " 62–105"], Texts(cut.GetProperty("sections"), "name", "address"));
         Assert.Empty(cut.GetProperty("gaveWay").EnumerateArray());

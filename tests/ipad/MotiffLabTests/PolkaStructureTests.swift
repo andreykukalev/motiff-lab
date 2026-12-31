@@ -15,11 +15,11 @@ final class PolkaStructureTests: XCTestCase {
         let first = try XCTUnwrap(FacadeAnswer.decode(StructureAnswer.self, try XCTUnwrap(kept.first).text, of: "structure"))
         XCTAssertEqual(first.printed.key?.state, .notes)
         XCTAssertEqual([first.printed.meter, first.printed.tempo], ["3/8", "Poco moto"])
-        XCTAssertEqual([first.novelty?.new, first.novelty?.bars], [41, 106])
-        XCTAssertEqual(first.novelty?.sections, [])
-        XCTAssertTrue(first.guess)
-        let marked = try XCTUnwrap(FacadeAnswer.decode(StructureAnswer.self, try XCTUnwrap(kept.last).text, of: "structure"))
-        XCTAssertEqual(marked.novelty?.sections.count, 1)
+        let counts = try FacadeAnswerFixturesTests.answers("structure", call: "structure.count")
+            .map { try XCTUnwrap(FacadeAnswer.decode(StructureCount.self, $0.text, of: "structure.count")) }
+        XCTAssertEqual([counts.first?.novelty?.new, counts.first?.novelty?.bars], [41, 106])
+        XCTAssertEqual(counts.map { $0.novelty?.sections.count }, [0, 1])
+        XCTAssertEqual(counts.first?.guess, true)
         let guess = try XCTUnwrap(FacadeAnswer.decode(SectionGuessAnswer.self, try XCTUnwrap(FacadeAnswerFixturesTests.answers("structure", call: "structure.guess").first).text, of: "structure.guess"))
         XCTAssertEqual(guess.sections.map(\.letter), ["A", "B", "A", "C", "A"])
         XCTAssertEqual(guess.sections.last?.end, 75_600)
@@ -117,7 +117,7 @@ final class PolkaStructureTests: XCTestCase {
         defer { kit.close() }
         let structure = kit.session.offers.structure, own = structure.own, marking = structure.marking
         structure.whole(shows: true)
-        await until { structure.answer != nil }
+        await until { structure.count != nil }
         XCTAssertEqual(own.sections, [])
         marking.begin()
         let second = kit.units[0].end
@@ -142,8 +142,51 @@ final class PolkaStructureTests: XCTestCase {
         structure.panel(.structure)
         XCTAssertFalse(marking.on, "a panel ends the marking")
         XCTAssertEqual(own.sections.count, 1, "and what is marked stays")
-        await until { structure.answer?.novelty?.sections.count == 1 }
-        XCTAssertEqual(structure.answer?.novelty?.sections.first?.name, "Тема")
+        await until { structure.count?.novelty?.sections.count == 1 }
+        XCTAssertEqual(structure.count?.novelty?.sections.first?.name, "Тема")
+    }
+
+    func testTheAppsVersionNeverRunsOverTheMusiciansSections() async throws {
+        let kit = try await OpenedKitSession.open()
+        defer { kit.close() }
+        let structure = kit.session.offers.structure, own = structure.own
+        structure.whole(shows: true)
+        await until { structure.count != nil }
+        XCTAssertTrue(structure.takesWhole)
+        await own.edit(["section": ["onset": 0, "end": kit.units[0].end, "name": "Тема"]])
+        XCTAssertFalse(structure.takesWhole)
+        structure.take(SectionGuessAnswer.Section(letter: "A", onset: 0, end: kit.units[0].end, address: "", addressSpoken: ""))
+        await own.edit(["sectionFrom": 0])
+        XCTAssertEqual(own.sections.map(\.name), ["Тема"])
+        await own.step(redo: false)
+        XCTAssertEqual(own.sections, [], "a change that changes nothing is no step to take back")
+    }
+
+    func testQuickTouchesOfTheButtonsGoOnFromOneAnother() async throws {
+        let kit = try await OpenedKitSession.open()
+        defer { kit.close() }
+        let own = kit.session.offers.structure.own, marking = kit.session.offers.structure.marking
+        let second = kit.units[0].end, notes = [second, second + 240, second + 480]
+        await own.edit(["sectionFrom": second])
+        marking.take(edge: second)
+        marking.move(edge: second, by: 1, over: notes)
+        marking.move(edge: second, by: 1, over: notes)
+        await until { own.sections.first?.onset == second + 480 }
+        XCTAssertEqual(marking.edge, .init(from: second + 480, to: second + 480))
+    }
+
+    func testANameBeingWrittenIsKeptAsTheMarkingEnds() async throws {
+        let kit = try await OpenedKitSession.open()
+        defer { kit.close() }
+        let own = kit.session.offers.structure.own, marking = kit.session.offers.structure.marking
+        await own.edit(["sectionFrom": 0])
+        marking.begin()
+        marking.choose(at: 0)
+        marking.startNaming()
+        marking.name = "Кода"
+        marking.end()
+        await until { own.sections.first?.name == "Кода" }
+        XCTAssertFalse(marking.on)
     }
 
     func testASecondTouchTakesTheColourOff() async throws {

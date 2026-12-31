@@ -11,14 +11,15 @@ namespace MotiffLab.MusicCore.Facade;
 
 /// <summary>
 /// «Как устроена» of the whole piece on the facade (brief 4.7.1, 4.7.8; canvas VP-01 to VP-04, VP-10 to VP-12, VP-17, O-06): what the
-/// notes state, how much is new, and the app's version of the sections. Both calls only read, and take "semitones": keys and
-/// notes are named in the key shown.
+/// notes state, how much is new, and the app's version of the sections. The calls only read; structure and structure.guess take "semitones":
+/// keys and notes are named in the key shown.
 /// </summary>
 internal static class StructureRequest
 {
     public static readonly FacadeCall<OpenPiece>[] Calls =
     [
         new("structure", static (piece, request) => Structure(piece.State, piece.InKey(request).Semitones), CallFlags.Showing | CallFlags.OpenFirst),
+        new("structure.count", static (piece, _) => Count(piece.State), CallFlags.Showing),
         new("structure.guess", static (piece, request) => Answer.Write(json => SectionGuessAnswer.Write(json, piece.State, Guess(piece.State), piece.InKey(request).Semitones)), CallFlags.Showing),
     ];
 
@@ -27,29 +28,38 @@ internal static class StructureRequest
 
     /// <summary>
     /// structure: {"printed": what the notes state (<see cref="Printed"/>), "unchecked": the first bar of a recording whose
-    /// place is still in doubt, {"onset", "end"}, or null, "novelty" (<see cref="SectionNoveltyAnswer"/>; null while a bar is unchecked, as it
-    /// is counted by bars), "guess": whether the notes ground a version of the sections (structure.guess)}.
+    /// place is still in doubt, {"onset", "end"}, or null}: what is seen before anything is counted.
     /// </summary>
-    private static string Structure(SessionPiece state, int semitones)
+    private static string Structure(SessionPiece state, int semitones) => Answer.Write(json =>
     {
-        Bar? inDoubt = Unchecked(state);
-        return Answer.Write(json =>
+        Printed(json, state, semitones);
+        if (Unchecked(state) is { } bar)
         {
-            Printed(json, state, semitones);
-            if (inDoubt is { } bar)
-            {
-                Answer.Span(json, "unchecked", bar.Span);
-                json.WriteNull("novelty");
-            }
-            else
-            {
-                json.WriteNull("unchecked");
-                SectionNoveltyAnswer.Write(json, state);
-            }
+            Answer.Span(json, "unchecked", bar.Span);
+        }
+        else
+        {
+            json.WriteNull("unchecked");
+        }
+    });
 
-            json.WriteBoolean("guess", Guess(state).Count > 0);
-        });
-    }
+    /// <summary>
+    /// structure.count: {"novelty" (<see cref="SectionNoveltyAnswer"/>; null while a bar is unchecked, as it is counted by bars), "guess": whether the
+    /// notes ground a version of the sections (structure.guess)}.
+    /// </summary>
+    private static string Count(SessionPiece state) => Answer.Write(json =>
+    {
+        if (Unchecked(state) is null)
+        {
+            SectionNoveltyAnswer.Write(json, state);
+        }
+        else
+        {
+            json.WriteNull("novelty");
+        }
+
+        json.WriteBoolean("guess", Guess(state).Count > 0);
+    });
 
     private static IReadOnlyList<GuessedSection> Guess(SessionPiece state) =>
         Unchecked(state) is null ? SectionGuess.Of(state.Notes, state.Piece.Meter, state.Piece.End) : [];
@@ -68,7 +78,7 @@ internal static class StructureRequest
     /// </summary>
     private static void Printed(Utf8JsonWriter json, SessionPiece state, int semitones)
     {
-        PiecePrints prints = PiecePrints.Of(state.Piece, state.Notes, state.Project.OwnReading);
+        PiecePrints prints = PiecePrints.Of(state.Piece, state.Notes, state.Project.OwnReading, state.Project.Transcription?.Entered?.Signature is not null);
         Words words = state.Words;
         json.WriteStartObject("printed");
         if (prints.Start.Key is { } key)

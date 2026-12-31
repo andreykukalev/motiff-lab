@@ -196,6 +196,7 @@
   "polkaPiece.structure.new": "Новое",
   "polkaPiece.structure.repeats": "Повторы",
   "polkaPiece.structure.tint.hint": "Закрасить эти такты в нотах",
+  "polkaPiece.structure.tint.none": "Таких тактов нет",
   "polkaPiece.structure.hear.new": "Послушать только новое",
   "polkaPiece.structure.hear.repeats": "Послушать только повторы",
   "polkaPiece.structure.stop": "Остановить",

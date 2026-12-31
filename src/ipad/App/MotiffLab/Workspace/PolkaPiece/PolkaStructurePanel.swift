@@ -35,7 +35,7 @@ struct PolkaStructurePanel: View {
 
     /// The new and what comes again, or that it is still counted, or what it waits for.
     @ViewBuilder private var news: some View {
-        if let novelty = structure.answer?.novelty {
+        if let novelty = structure.count?.novelty {
             PolkaNoveltyCard(novelty: novelty, structure: structure, alone: structure.alone, session: session, look: look)
         } else {
             PolkaStripeCard(ground: .missing) {
@@ -190,7 +190,7 @@ private struct PolkaPrintedCard: View {
 /// «Новое и повторы»: how many bars are new, the two that colour them in the notes, the Play of what is coloured, how it is counted, and the same of each
 /// of the musician's sections, whose row leads to it.
 private struct PolkaNoveltyCard: View {
-    let novelty: StructureAnswer.Novelty
+    let novelty: StructureCount.Novelty
     @ObservedObject var structure: PolkaStructure
     @ObservedObject var alone: PolkaHeardAlone<PolkaStructure.Tint>
     let session: PolkaPieceSession
@@ -242,7 +242,7 @@ private struct PolkaNoveltyCard: View {
         }
         .buttonStyle(PolkaChoiceRowStyle(chosen: on))
         .polkaSelected(on)
-        .accessibilityHint(text["polkaPiece.structure.tint.hint"])
+        .polkaUnavailable(structure.places(of: tint)?.isEmpty == true ? text["polkaPiece.structure.tint.none"] : nil, hint: text["polkaPiece.structure.tint.hint"])
         .accessibilityIdentifier("ml-structure-\(tint.rawValue)")
     }
 
@@ -263,7 +263,7 @@ private struct PolkaNoveltyCard: View {
         }
     }
 
-    private func section(_ section: StructureAnswer.Section) -> some View {
+    private func section(_ section: StructureCount.Section) -> some View {
         Button { look(section.onset) } label: {
             ViewThatFits(in: .horizontal) {
                 sectionRow(section, says: section.text)
@@ -282,7 +282,7 @@ private struct PolkaNoveltyCard: View {
         .accessibilityAction { look(section.onset) }
     }
 
-    private func sectionRow(_ section: StructureAnswer.Section, says: String) -> some View {
+    private func sectionRow(_ section: StructureCount.Section, says: String) -> some View {
         HStack(spacing: PolkaSpace.sm) {
             if let name = section.name { Text(name).polkaText(PolkaType.handMark.sized(PolkaMeasure.phraseName)).foregroundStyle(PolkaColor.pencil).lineLimit(1) }
             Text(section.address).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted).lineLimit(1)

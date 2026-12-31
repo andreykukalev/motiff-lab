@@ -194,6 +194,7 @@
   "polkaPiece.structure.new": "New",
   "polkaPiece.structure.repeats": "Repeats",
   "polkaPiece.structure.tint.hint": "Colour these bars in the notes",
+  "polkaPiece.structure.tint.none": "There are no such bars",
   "polkaPiece.structure.hear.new": "Hear only what is new",
   "polkaPiece.structure.hear.repeats": "Hear only what repeats",
   "polkaPiece.structure.stop": "Stop",

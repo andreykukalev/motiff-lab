@@ -15,7 +15,7 @@ struct PolkaSectionGuessPanel: View {
             VStack(alignment: .leading, spacing: PolkaSpace.md) {
                 if let guess = structure.guess {
                     card(guess)
-                    if guess.differences.isEmpty {
+                    if structure.takesWhole {
                         rows(guess.sections)
                         PolkaFlow(spacing: PolkaSpace.sm, lineSpacing: PolkaSpace.sm) {
                             Button(text["polkaPiece.sections.guess.takeAll"], action: takeAll).buttonStyle(.polka(.normal, place: .panel)).accessibilityIdentifier("ml-guess-take-all")
@@ -23,13 +23,13 @@ struct PolkaSectionGuessPanel: View {
                         }
                     } else {
                         legend
-                        differences(guess.differences)
+                        if !guess.differences.isEmpty { differences(guess.differences) }
                         away
                     }
                 }
             }
         }
-        // Nothing of it is left to take: how the piece is built, with the musician's sections.
+        // The notes ground none any more.
         .onChange(of: structure.guess == nil) { _, none in if none { panel = .structure } }
     }
 
@@ -42,15 +42,13 @@ struct PolkaSectionGuessPanel: View {
             VStack(alignment: .leading, spacing: PolkaSpace.sm) {
                 PolkaCardTitle(title: text["polkaPiece.sections.guess.title"], ground: .assumed)
                 Text(guess.headline).polkaText(PolkaType.lead).foregroundStyle(PolkaColor.ink).fixedSize(horizontal: false, vertical: true)
-                if guess.differences.isEmpty {
-                    ForEach(guess.grounds, id: \.text) { ground in
-                        HStack(alignment: .firstTextBaseline, spacing: PolkaSpace.sm) {
-                            Text(verbatim: "•").accessibilityHidden(true)
-                            Text(ground.text).fixedSize(horizontal: false, vertical: true).accessibilityLabel(ground.spoken)
-                        }
-                        .polkaText(PolkaType.caption)
-                        .foregroundStyle(PolkaColor.text2)
+                ForEach(guess.grounds, id: \.text) { ground in
+                    HStack(alignment: .firstTextBaseline, spacing: PolkaSpace.sm) {
+                        Text(verbatim: "•").accessibilityHidden(true)
+                        Text(ground.text).fixedSize(horizontal: false, vertical: true).accessibilityLabel(ground.spoken)
                     }
+                    .polkaText(PolkaType.caption)
+                    .foregroundStyle(PolkaColor.text2)
                 }
             }
             .padding(PolkaSpace.lg)

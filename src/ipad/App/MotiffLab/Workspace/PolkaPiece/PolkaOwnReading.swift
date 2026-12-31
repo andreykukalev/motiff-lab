@@ -44,6 +44,8 @@ final class PolkaOwnReading: ObservableObject {
     func edit(_ change: [String: Any]) async -> Bool {
         await inTurn { own in
             guard let answer = await own.call(.ownReadingEdit, change), let step = Self.step(answer) else { return false }
+            // It asked for what is there already: no step to take back.
+            guard (step.before as NSDictionary) != (step.after as NSDictionary) else { return true }
             own.done.append(step)
             own.undone = []
             own.take(answer)

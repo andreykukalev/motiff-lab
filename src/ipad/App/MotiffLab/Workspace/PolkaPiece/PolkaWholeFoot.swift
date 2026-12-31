@@ -21,9 +21,10 @@ struct PolkaWholeFoot: View {
 
     var body: some View {
         if marking.on {
-            line(PolkaSectionLine(marking: marking, session: session)).overlay(alignment: .top) {
+            line(PolkaSectionLine(marking: marking, own: own, session: session)).overlay(alignment: .top) {
                 Rectangle().fill(PolkaColor.hair).frame(height: PolkaSize.lineWidth)
             }
+            .polkaAboveKeyboard()
         } else if panel == nil, structure.answer != nil, own.sections.isEmpty {
             line(HStack(spacing: PolkaSpace.lg) {
                 PolkaMissingLine(words: text["polkaPiece.sections.none"])
@@ -90,6 +91,8 @@ struct PolkaSectionWays: View {
 /// The line of the marking: what to touch, or the chosen section with its name and its way out, or the name being written.
 private struct PolkaSectionLine: View {
     @ObservedObject var marking: PolkaSectionMarking
+    /// The addresses and the names are its sections', which a step back changes too.
+    @ObservedObject var own: PolkaOwnReading
     let session: PolkaPieceSession
     @FocusState private var writing: Bool
 

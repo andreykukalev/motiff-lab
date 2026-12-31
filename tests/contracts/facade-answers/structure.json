@@ -21,7 +21,13 @@
      "tempo": "Poco moto",
      "changes": []
     },
-    "unchecked": null,
+    "unchecked": null
+   }
+  },
+  {
+   "call": "structure.count",
+   "request": null,
+   "answer": {
     "novelty": {
      "new": 41,
      "bars": 106,
@@ -204,25 +210,9 @@
    }
   },
   {
-   "call": "structure",
-   "request": {
-    "semitones": 0
-   },
+   "call": "structure.count",
+   "request": null,
    "answer": {
-    "printed": {
-     "key": {
-      "name": "A minor",
-      "text": "A minor",
-      "fifths": 0,
-      "mode": "minor",
-      "state": "notes",
-      "others": []
-     },
-     "meter": "3/8",
-     "tempo": "Poco moto",
-     "changes": []
-    },
-    "unchecked": null,
     "novelty": {
      "new": 41,
      "bars": 106,

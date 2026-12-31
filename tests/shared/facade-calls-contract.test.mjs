@@ -507,7 +507,7 @@ const notWritten = {
         "ideas", "labels", "lines", "lines.numbers", "marks", "notation", "ownReading", "path", "performance", "performances", "phrases", "phrases.neighbour",
         "pieces.find", "places.compare", "playback", "playback.chords", "playback.clicks", "playback.now", "project", "project.save", "reading.anchors",
         "recording.segments", "reference.key", "resume", "rhythm.count", "rhythm.hands", "rhythm.place", "roll", "settings", "sources",
-        "sources.layers", "sources.notes.open", "sources.notes.removing", "sources.pdf", "structure", "structure.guess", "tempo", "tryFirst.rhythm", "understand"],
+        "sources.layers", "sources.notes.open", "sources.notes.removing", "sources.pdf", "structure", "structure.count", "structure.guess", "tempo", "tryFirst.rhythm", "understand"],
     // Which words the app writes about the piece, kept by the settings.
     words: ["language"],
     // The place chosen and what is tried on it: the resume point keeps the place, «Оставить» the idea.

@@ -54,10 +54,13 @@ struct PieceCore: Sendable {
         await typed("playback.now", facadeRequest(PlayNowAnswer.fields(stretch, cursor: cursor, semitones: semitones, language: language)))
     }
 
-    /// `structure` («Как устроена»): what the notes state and how much of them is new, keys named as shown, `semitones` from the written notes.
+    /// `structure` («Как устроена»): what the notes state, keys named as shown, `semitones` from the written notes.
     func structure(semitones: Int, isolation: isolated (any Actor)? = #isolation) async -> StructureAnswer? {
         await typed("structure", facadeRequest(KeyChoice.fields([:], moved: semitones))).value
     }
+
+    /// `structure.count`: how much of the piece is new.
+    func structureCount(isolation: isolated (any Actor)? = #isolation) async -> StructureCount? { await typed("structure.count", nil).value }
 
     /// `structure.guess`: the app's version of the piece's sections.
     func sectionGuess(semitones: Int, isolation: isolated (any Actor)? = #isolation) async -> SectionGuessAnswer? {

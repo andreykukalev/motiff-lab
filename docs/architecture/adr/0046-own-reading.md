@@ -49,7 +49,7 @@ question 1).
 ### 5. Facts stand on them and say so
 
 What is read from chords, a key or sections is read with the musician's where they gave one, and names each support as
-data (`FactSupport`: «ваш аккорд, 13.», «ваша тональность», «ваши разделы», «ваш темп») for the screens to draw. A value
+data (`FactSupport`: «ваш аккорд, 13.», «ваша тональность», «ваш темп») for the screens to draw. A value
 the musician gave is a fact: never «похоже», and never doubted for unchecked notes under it.
 
 - An own chord takes the place of the chords found under it (`OwnChords.Over`); a bar's chord is still the one held

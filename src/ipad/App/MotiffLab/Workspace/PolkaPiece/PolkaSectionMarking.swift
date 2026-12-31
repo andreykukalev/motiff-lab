@@ -21,6 +21,7 @@ final class PolkaSectionMarking: ObservableObject {
     @Published var name: String?
     private let own: PolkaOwnReading
     private let player: Player
+    private var moving: Task<Void, Never>?
 
     init(own: PolkaOwnReading, player: Player) { (self.own, self.player) = (own, player) }
 
@@ -39,14 +40,16 @@ final class PolkaSectionMarking: ObservableObject {
 
     func begin() { on = true }
 
-    /// The marking is over, what is marked stays.
+    /// The marking is over, what is marked stays, the name being written too.
     func end() {
+        finishNaming()
         on = false
         choose(nil)
     }
 
     /// The section `tick` is in, chosen: a touch of the line over it.
     func choose(at tick: Double) {
+        finishNaming()
         if let there = own.sections.first(where: { $0.ticks.contains(tick) }) { choose(there.onset) }
     }
 
@@ -54,6 +57,7 @@ final class PolkaSectionMarking: ObservableObject {
 
     /// A touch of the bar `ticks`: the section that starts in it is chosen, else one starts there, up to the next one's start or the piece's end.
     func touched(_ ticks: Range<Double>) {
+        finishNaming()
         if let there = own.sections.first(where: { ticks.contains($0.onset) }) { return choose(there.onset) }
         choose(nil)
         Task {
@@ -98,41 +102,59 @@ final class PolkaSectionMarking: ObservableObject {
     // MARK: - An edge
 
     /// A finger came down on the edge at `tick`, or it was touched.
-    func take(edge tick: Double) { (edge, name) = (Edge(from: tick, to: tick), nil) }
+    func take(edge tick: Double) {
+        finishNaming()
+        edge = Edge(from: tick, to: tick)
+    }
 
     /// The finger leads it to `tick`, as far as the sections beside it let it.
     func lead(to tick: Double) {
-        guard let edge, edge.led || tick != edge.from, let room = Self.room(of: edge.from, in: own.sections), room.contains(tick) else { return }
+        guard let edge, edge.led || tick != edge.from, let room = Self.room(of: edge.from, in: own.sections), room.contains(tick),
+              !(edge.led && edge.to == tick) else { return }
         self.edge = Edge(from: edge.from, to: tick, led: true)
     }
 
     /// The finger lifted: the edge stands where it was led.
     func leave() {
         guard let held = edge, held.led else { return }
-        put(held)
+        inTurn { await $0.put(held) }
     }
 
     /// The finger was taken away by the system: the edge is where it was.
     func letGo() { edge = edge.map { Edge(from: $0.from, to: $0.from) } }
 
-    /// The edge at `tick` a note earlier (-1) or later (+1) of `notes`, the piece's in its order: the button for the drag.
+    /// The edge at `tick` a note earlier (-1) or later (+1) of `notes`, the piece's in its order: the button for the drag. Touched again
+    /// while a step is made, it goes on from where that one leads.
     func move(edge tick: Double, by step: Int, over notes: [Double]) {
-        guard let to = Self.next(tick, by: step, over: notes, in: own.sections) else { return }
-        put(Edge(from: tick, to: to))
+        let held = edge?.from == tick
+        inTurn { marking in
+            guard let at = held ? marking.edge?.from : tick, let to = Self.next(at, by: step, over: notes, in: marking.own.sections) else { return }
+            await marking.put(Edge(from: at, to: to))
+        }
     }
 
-    private func put(_ moved: Edge) {
-        guard moved.to != moved.from else { return edge = Edge(from: moved.from, to: moved.from) }
+    /// One move of an edge after another, each over what the one before left.
+    private func inTurn(_ act: @escaping @MainActor (PolkaSectionMarking) async -> Void) {
+        let before = moving
+        moving = Task { [weak self] in
+            await before?.value
+            if let self { await act(self) }
+        }
+    }
+
+    private func put(_ moved: Edge) async {
+        guard moved.to != moved.from, Self.room(of: moved.from, in: own.sections) != nil else {
+            if edge?.from == moved.from { edge = Edge(from: moved.from, to: moved.from) }
+            return
+        }
         // Where it was led, until music-core has put it there.
         edge = moved
-        Task {
-            let done = await own.edit(["sectionEdge": ["from": moved.from, "to": moved.to]])
-            guard edge == moved else { return }
-            let at = done ? moved.to : moved.from
-            if chosen == moved.from { chosen = at }
-            // Led there, it is done with; the buttons go on from where it stands.
-            edge = moved.led ? nil : Edge(from: at, to: at)
-        }
+        let done = await own.edit(["sectionEdge": ["from": moved.from, "to": moved.to]])
+        guard edge == moved else { return }
+        let at = done ? moved.to : moved.from
+        if chosen == moved.from { chosen = at }
+        // Led there, it is done with; the buttons go on from where it stands.
+        edge = moved.led ? nil : Edge(from: at, to: at)
     }
 
     /// The addresses at the two sides of the edge at `tick` as it stands now; nil where there is no section.

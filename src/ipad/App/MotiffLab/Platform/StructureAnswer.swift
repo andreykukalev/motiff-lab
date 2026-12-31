@@ -1,7 +1,6 @@
 import Foundation
 
-/// `structure` («Как устроена», brief 4.7.1; music-core's `StructureRequest`): what the notes state, how much of the piece is new and
-/// whether the app has a version of its sections.
+/// `structure` («Как устроена», brief 4.7.1; music-core's `StructureRequest`): what the notes state, known before anything is counted.
 struct StructureAnswer: Decodable, Equatable, Sendable {
     /// The key at the piece's start, or the one key a guess gives the whole piece.
     struct Key: Decodable, Equatable, Sendable {
@@ -52,6 +51,13 @@ struct StructureAnswer: Decodable, Equatable, Sendable {
         var ticks: Range<Double> { onset..<max(end, onset) }
     }
 
+    let printed: Printed
+    /// The first bar of a recording whose place is still in doubt: until it is checked nothing is counted by bars.
+    let unchecked: Stretch?
+}
+
+/// `structure.count` (brief 4.7.8): how much of the piece is new, and whether the app has a version of its sections.
+struct StructureCount: Decodable, Equatable, Sendable {
     /// One of the musician's sections, and how much of it is new.
     struct Section: Decodable, Equatable, Sendable {
         let onset: Double
@@ -69,14 +75,12 @@ struct StructureAnswer: Decodable, Equatable, Sendable {
         let new: Int
         let bars: Int
         /// Every bar of the piece is in one of the two.
-        let newPlaces: [Stretch]
-        let repeatPlaces: [Stretch]
+        let newPlaces: [StructureAnswer.Stretch]
+        let repeatPlaces: [StructureAnswer.Stretch]
         let sections: [Section]
     }
 
-    let printed: Printed
-    /// The first bar of a recording whose place is still in doubt: until it is checked nothing is counted by bars.
-    let unchecked: Stretch?
+    /// nil while a bar of a recording is unchecked.
     let novelty: Novelty?
     /// Whether there is a version of the sections to show (`structure.guess`).
     let guess: Bool

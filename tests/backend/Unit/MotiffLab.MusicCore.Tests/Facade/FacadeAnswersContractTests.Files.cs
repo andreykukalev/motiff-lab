@@ -40,9 +40,10 @@ public partial class FacadeAnswersContractTests
         ["structure"] =
         [
             ("structure", """{"semitones":0}"""),
+            ("structure.count", null),
             ("structure.guess", """{"semitones":0}"""),
             ("ownReading.edit", """{"sectionFrom":0}"""),
-            ("structure", """{"semitones":0}"""),
+            ("structure.count", null),
             ("structure.guess", """{"semitones":0}"""),
             ("ownReading", null),
         ],
