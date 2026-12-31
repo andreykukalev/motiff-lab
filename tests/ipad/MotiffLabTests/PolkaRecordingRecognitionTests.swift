@@ -108,7 +108,7 @@ final class PolkaRecordingRecognitionTests: RecordingSessionTestCase {
 
     /// The screen gives way to the notes while the segment is read: the next one has the result, and it is told.
     func testAResultComesToTheNextScreenOfTheRecording() async throws {
-        let session = try await ready(), next = PolkaRecordingSession(piece: session.piece, original: session.original)
+        let session = try await ready(), next = try await ready(session.piece, original: session.original)
         var goOn = false
         let reading = RecordingReading { [chords] _, _, _, _, _ in
             while !goOn { try? await Task.sleep(for: .milliseconds(5)) }
@@ -131,6 +131,7 @@ final class PolkaRecordingRecognitionTests: RecordingSessionTestCase {
         await until { !self.told.isEmpty }
         XCTAssertNotNil(second.kept)
         XCTAssertEqual(told.count, 1)
+        next.disappeared()
         session.disappeared()
     }
 
