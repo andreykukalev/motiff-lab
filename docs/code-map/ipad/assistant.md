@@ -50,9 +50,8 @@ stands in the way, the conversations, the consent and its card. The panel that d
   consent, `assistant.context` with the musician's observations read from their file, turns), for the desk and a draft's place alike, telling `grown` what the app did and the
   parts as they are ready; cancelled, it stops the relay's request; `AssistantAsk`, what a question is asked about, said to music-core by
   `fields` with the question's words, which may name other places.
-- `AssistantDraftTalk.swift`: the assistant in a draft's place, its conversation never kept, and `accept` or `refuse` of a
-  step proposed there. `AssistantNoteDrafts.swift`: Accept, Undo and Cancel of a draft of the notes. Both wait for stage
-  6's screens.
+- `AssistantNoteDrafts.swift`: Accept, Undo and Cancel of a draft of the notes; waits for stage 6's screens.
+- `AssistantAnswerSeen.swift`: the bars of an answer in a draft, which the model counts from the place's first, as the piece numbers them (`question.seenFirst`).
 - `AssistantTurns.swift`: one question's turns, tool calls run by `assistant.call`, all under one agreement; an answer
   that breaks off keeps what was shown (`Outcome.brokenOff`, E-assistant-9).
 - `AssistantActing.swift` (0045 section 5): `AssistantActing`, what the screen of the piece gives a question so that it can
@@ -74,8 +73,8 @@ stands in the way, the conversations, the consent and its card. The panel that d
 - `AnswerLinks.swift` (2026-12-09): `AnswerLink`, what a cited fact or a term opens (a chord, a key, a place, a term), by
   `AssistantAnswer.link(of:)`; the panel shows a term's line and a fact's bars, the chord's and the key's cards wait.
 - `AssistantDraftPlace.swift` (ADR 0034 section 6): `AssistantDraftPlace` (a draft's place; `AssistantAsk.place` sends
-  `drafts.context` and runs tools by `drafts.call`), `AssistantInDraft` (the place's conversation),
-  `AssistantPlaceProposal` (a step proposed, never applied; a too-dense turn says `mentor.placeTooLarge`, a context
+  `drafts.context` and runs tools by `drafts.call`),
+  `AssistantPlaceProposal` (a step proposed, never applied; its `offer` is what the draft's sheet shows and puts, [polka-draft](polka-draft.md); a too-dense turn says `mentor.placeTooLarge`, a context
   refused `placeTooLong` or `placeUnread`).
 - `AssistantDrafts.swift`: `AssistantDraftOffer`, a draft a question's tools made, taken by `corrections.acceptDraft`
   (`CheckModel.acceptAssistantDraft`); `AssistantComparedDraft`, one the answer only compares with the notes, heard by
@@ -96,8 +95,7 @@ stands in the way, the conversations, the consent and its card. The panel that d
 `AssistantConsent`: the agreement and the list. `AssistantModelChoice`: the model chosen and the end of its key. `AssistantDesk`: the places it is about, the question on its way, what stands in the way,
 whether the account has Pro; `AssistantQuestion`: the words in the field. `AssistantConversations`: the piece's
 conversations, the one open and the one deleted last. `AssistantObservationCards`: which cards are being written and why
-the last touch of one did nothing. `AssistantReadyQuestions`: the ready questions offered now. `AssistantDraftTalk`: the place, its conversation and what is typed
-there. `AssistantStore`: the conversations kept by piece.
+the last touch of one did nothing. `AssistantReadyQuestions`: the ready questions offered now. `AssistantStore`: the conversations kept by piece.
 
 ## Baseline entries that protect it
 

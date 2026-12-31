@@ -5167,6 +5167,24 @@ Brief 4.7.12, 4.7.13; canvas B-07, B-16, P-06, BP-13, C-07.
 - `E-draft-try-6` · The name of a try is left empty · it is called by its number again · self-decided · none
 - `E-draft-try-8` · A change is chosen while nothing sounds · the try starts to sound; a new try, a name, «Вернуть к написанному» do not start it · kit, «Слышно сразу» · none
 - `E-draft-try-7` · The window is narrow · «Новая проба» is its sign alone, the name of the draft stays · self-decided · none
+## An accompaniment, the recording and the assistant in a draft (build 1.37, #1152, #1149)
+
+- `E-draft-acc-1` · A bar of the place has no chord, or one the app is not sure of · the bar is silent and its label says «тишина» or «без имени»; a touch gives it a chord · brief 4.10.25, canvas B-51 · `AccompanimentTests`, `PolkaDraftOffersTests.testAPatternShownBeforeItIsPut`
+- `E-draft-acc-2` · No chord of the place is known · «Новая проба» and the panel say why in the place of the patterns · self-decided · `DraftAccompanimentFacadeTests`
+- `E-draft-acc-3` · The panel is closed with a pattern shown and not put · the tries are back with the one chosen before; nothing was kept · canvas B-50, the rest self-decided · none
+- `E-draft-acc-4` · A chord is changed in a try that does not sound · that try is chosen and sounds with the new chord; the piece's chords stay · canvas B-52, brief 4.10.25 · `DraftAccompanimentFacadeTests`
+- `E-draft-acc-5` · The app's name of a chord is wider than its bar, in large words · it is cut at the bar's end, VoiceOver says it whole · self-decided · none
+- `E-draft-beside-1` · The recording's notes were never recognised, or none of them is this place · «Выбрать участок» shows the whole recording between its edges, which the musician then moves · self-decided, the canvas has only a found stretch · `DraftBesideFacadeTests`
+- `E-draft-beside-2` · «Ноты записи» without recognised notes · music-core's words why, the sound stays; asked for in «Взять в черновик», the draft opens with the sound and says so · self-decided until the reading can be started from here (#1156) · `DraftBesideFacadeTests`
+- `E-draft-beside-3` · The recording's sound is on another iPad · the row says so and its wave is empty; recognised notes still show and sound · self-decided · none
+- `E-draft-beside-4` · Both the recording and a try are played · the one pressed last sounds, the other stops where it is; the recording goes as fast as the draft and round with its «Повтор» · canvas DR-12, the tempo and «Повтор» self-decided · none
+- `E-draft-beside-5` · An edge is touched, not dragged · «раньше» and «позже» by a tenth of a second stand at it until it is touched again; VoiceOver moves it as a slider · self-decided: every gesture has a button · `draft-stretch.test.mjs`
+- `E-draft-ask-1` · The assistant offers something for the draft · it is on the sheet at once, marked «ещё не в черновике», silent until it is played; only «Положить пробой» makes it a try, with «Отменить» · canvas DR-14, DR-15, brief 4.14.7 · `PolkaDraftOffersTests.testTheAssistantsProposalIsAnOffer`
+- `E-draft-ask-2` · Something else of the draft changes after it was put · «Отменить» goes, as «Вернуть» of a try deleted does; the try can be deleted · self-decided · none
+- `E-draft-ask-3` · The conversation is read in the piece or over another draft · the card says in which draft it can be put · self-decided · none
+- `E-draft-ask-4` · An answer in a draft names bars · they are the piece's numbers, as over the sheet, though the assistant reads the place from its first bar; a touch takes the sound there, or closes the draft for a bar it does not have · self-decided · `PolkaDraftOffersTests.testAnAnswerInADraftNamesTheBarsOverTheNotes`
+- `E-draft-ask-5` · Something is asked of the app in the draft («повтори», «отметь») · the assistant cannot do it there: it only proposes tries · brief 4.14.7 · none
+
 ## The stack of pieces (build 1.35, brief 4.1.22; what is kept, without the screens)
 
 - `E-stack-1` · The app ends in the middle of a replacement of a stack saved nowhere · its playlist is made first, then the stack is

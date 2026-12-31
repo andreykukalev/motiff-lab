@@ -862,6 +862,14 @@
   --polka-measure-tool-draft-tile: 40px;
   --polka-measure-tool-try-menu: 304px;
   --polka-measure-tool-try-new: 404px;
+  --polka-measure-tool-style-tile: 104px;
+  --polka-measure-tool-style-gap: 10px;
+  --polka-measure-tool-style-picture-width: 104px;
+  --polka-measure-tool-style-picture-height: 42px;
+  --polka-measure-tool-style-note: 6.4px;
+  --polka-measure-tool-try-chord: 324px;
+  --polka-measure-tool-beside-step: 3.7px;
+  --polka-measure-tool-beside-round: 0.125;
   --polka-measure-draft-play: 32px;
   --polka-measure-draft-play-icon: 18px;
   --polka-measure-draft-edge: 40px;

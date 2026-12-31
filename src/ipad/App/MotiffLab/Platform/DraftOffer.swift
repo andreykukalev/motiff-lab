@@ -6,15 +6,16 @@ struct DraftOffer: Equatable, Sendable {
     /// The variant the offer's row goes by.
     static let row = "offer"
 
-    let fields: [String: JSONValue]
+    /// The fields of `drafts.try`, a JSON object.
+    let json: String
 
     /// An accompaniment by the pattern `style` on the chords of what is `written`.
     static func accompaniment(_ style: String, of written: String) -> DraftOffer {
-        DraftOffer(fields: ["variant": .string(written), "copy": .bool(true), "accompaniment": .string(style)])
+        DraftOffer(json: facadeRequest(["variant": written, "copy": true, "accompaniment": style]))
     }
 
     /// As a request takes it.
-    var foundation: [String: Any] { fields.mapValues(\.foundation) }
+    var foundation: [String: Any] { facadeObject(json) ?? [:] }
 }
 
 /// `drafts.accompaniments` (`Facade/DraftAccompanimentRequest`): the patterns a place of the draft can be given an accompaniment by, and the

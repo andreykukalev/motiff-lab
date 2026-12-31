@@ -14,6 +14,7 @@ final class PolkaDraftSheet: NSObject {
         var chosen: String?
         var position: RollPosition?
         var passage: (end: Double, once: Bool)?
+        var listening: RollPosition?
         var bare = false
     }
 
@@ -70,6 +71,13 @@ final class PolkaDraftSheet: NSObject {
         if shows { Task { await page.passage(end: end, once: once) } }
     }
 
+    /// Where the sound of the recording beside is, in ms.
+    func listen(_ moment: Int, playing: Bool) {
+        let position = RollPosition(tick: Double(moment), playing: playing, at: CACurrentMediaTime())
+        told.listening = position
+        if shows { Task { await page.listen(position) } }
+    }
+
     func bare(_ away: Bool) {
         guard away != told.bare else { return }
         told.bare = away
@@ -95,6 +103,7 @@ final class PolkaDraftSheet: NSObject {
         if let chosen = told.chosen { await page.choose(chosen) }
         if let passage = told.passage { await page.passage(end: passage.end, once: passage.once) }
         if let position = told.position { await page.position(position) }
+        if let listening = told.listening { await page.listen(listening) }
         await page.bare(told.bare)
         stands?()
     }

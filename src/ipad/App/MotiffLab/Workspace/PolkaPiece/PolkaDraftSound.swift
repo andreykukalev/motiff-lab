@@ -61,7 +61,7 @@ final class PolkaDraftSound: ObservableObject {
 
     /// The row's notes in the player, in place of those of the one before; false when they could not be read, the player as it was.
     private func take(_ next: PolkaDraftRow, of place: String) async -> Bool {
-        guard let opened = await PieceCore(piece: piece).openVariant(next.variant, of: draft, place: place).value?.piece else { return false }
+        guard let opened = await PieceCore(piece: piece).openVariant(next.variant, of: draft, place: place, offer: next.offer).value?.piece else { return false }
         if open == nil { await player.load(piece: opened) } else { await player.reload(piece: opened) }
         // The sheet went meanwhile, or its notes were not read: nobody holds this number.
         guard !closed, player.piece == opened else {
@@ -88,6 +88,12 @@ final class PolkaDraftSound: ObservableObject {
         } else {
             coming.sounds.toggle()
         }
+    }
+
+    /// Another sound takes over: this one stops where it is.
+    func pause() {
+        coming.sounds = false
+        if playing { player.apply(.press) }
     }
 
     func toggleRepeat() {

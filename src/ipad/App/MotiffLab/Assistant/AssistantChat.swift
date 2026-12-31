@@ -229,6 +229,12 @@ struct AssistantExchange: Codable, Equatable, Sendable, Identifiable {
         drafts?[index].problem = problem
     }
 
+    /// The exchange with the musician's decision on a step proposed in a draft.
+    mutating func decide(_ proposal: String, _ state: AssistantDraftOffer.Decision) {
+        guard let index = proposals?.firstIndex(where: { $0.id == proposal }) else { return }
+        proposals?[index].state = state
+    }
+
     /// The exchange with one of its observations' cards as it stands now.
     mutating func put(_ offer: AssistantObservationOffer) {
         guard let index = observations?.firstIndex(where: { $0.id == offer.id }) else { return }

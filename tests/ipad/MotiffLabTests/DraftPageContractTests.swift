@@ -37,7 +37,12 @@ final class DraftPageContractTests: XCTestCase {
                      bars: [.init(number: 9, onset: 0, end: 720, meter: [3, 8], at: 0, atEnd: 720)],
                      differences: [.init(hand: "left", onset: 0, end: 720)], title: "Try 1", own: false, detail: "left hand in chords", written: false,
                      more: "Try 1: name, new try from it, back to what is written, delete",
-                     size: "1 × 3/8", apart: false, spoken: "Try 1, left hand in chords, 1 bar, 3/8, as in the piece", play: "Play, Try 1", pause: "Pause, Try 1")],
+                     size: "1 × 3/8", apart: false, spoken: "Try 1, left hand in chords, 1 bar, 3/8, as in the piece", play: "Play, Try 1", pause: "Pause, Try 1",
+                     offer: false, asked: "", heard: false, chords: [.init(sign: "Am", silent: false, spoken: "The chord of bar 9: Am. Change")])],
+        beside: .init(title: "Recording", detail: "0:00–0:19", spoken: "Recording, 0:00–0:19", play: "Play the recording", pause: "Pause the recording", notes: false,
+                      views: .init(name: "The recording beside: sound or notes", sound: "Sound", notes: "Notes of the recording"), pro: "Pro", open: "Open the recording",
+                      pick: "", wave: [0.5, 0.25], shown: .init(from: 0, to: 24000), stretch: .init(from: 0, to: 19000),
+                      edges: .init(from: "The beginning of the stretch", to: "The end of the stretch", earlier: "Earlier", later: "Later")),
         open: "Open in the notes", text: 1
     )
 
@@ -58,6 +63,7 @@ final class DraftPageContractTests: XCTestCase {
         await page.choose("v_0001")
         await page.position(RollPosition(tick: 960, playing: true, at: 125))
         await page.passage(end: 2160, once: false)
+        await page.listen(RollPosition(tick: 1500, playing: true, at: 125))
         await page.bare(true)
 
         XCTAssertEqual(record.calls.map(\.script), DraftCommand.allCases.map { "return draft.\($0.rawValue)(argument)" }, "each function once")
@@ -70,11 +76,15 @@ final class DraftPageContractTests: XCTestCase {
     func testEveryExampleMessageDecodesAndAnotherIsReported() throws {
         let messages = try XCTUnwrap(Self.contract()["messages"] as? [[String: Any]])
         XCTAssertEqual(messages.map { DraftEvent($0) }, [.play("v_0001"), .choose("v_0001"), .open, .paper,
-                                                      .more(.init(variant: "v_0001", button: CGRect(x: 700, y: 230, width: 44, height: 44)))])
+                                                      .more(.init(variant: "v_0001", button: CGRect(x: 700, y: 230, width: 44, height: 44))),
+                                                      .chord(.init(variant: "v_0001", bar: 0, button: CGRect(x: 166, y: 322, width: 90, height: 44))),
+                                                      .beside(.play), .stretch(from: 0, to: 19000)])
         XCTAssertEqual(record.reported, [])
         XCTAssertNil(DraftEvent(["play": 1]))
         XCTAssertNil(DraftEvent(["gone": true]))
         XCTAssertNil(DraftEvent(["more": ["variant": "v_0001"]]))
-        XCTAssertEqual(record.reported.count, 3)
+        XCTAssertNil(DraftEvent(["beside": "gone"]))
+        XCTAssertNil(DraftEvent(["stretch": ["from": 0]]))
+        XCTAssertEqual(record.reported.count, 5)
     }
 }

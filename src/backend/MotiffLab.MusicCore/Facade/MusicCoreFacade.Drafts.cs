@@ -44,13 +44,7 @@ public sealed partial class MusicCoreFacade
         new("drafts.resize", static (call, fields) => DraftLengthRequest.Resize(call.Owner, fields, call.Facade.Working)),
         new("drafts.carryPlaces", static (call, fields) => DraftCarryRequest.Places(call.Owner, fields)),
         new("drafts.carry", static (call, fields) => DraftCarryRequest.Carry(call.Owner, fields)),
-        new("drafts.lanes", static (call, fields) => DraftTryRequest.Lanes(call.Owner, fields)),
-        new("drafts.notation", static (call, fields) => DraftNotationRequest.Rows(call.Owner, fields)),
-        new("drafts.try", static (call, fields) => DraftTryRequest.Change(call.Owner, fields)),
-        new("drafts.accompaniments", static (call, fields) => DraftAccompanimentRequest.Offers(call.Owner, fields)),
-        new("drafts.beside", static (call, fields) => DraftBesideRequest.Change(call.Owner, fields)),
-        new("drafts.tryOffers", static (call, fields) => DraftTryOffersRequest.Offers(call.Owner, fields)),
-        new("drafts.removeTry", static (call, fields) => DraftTryRequest.Remove(call.Owner, fields)),
+        .. DraftTryCalls.All,
         new("drafts.techniques", static (call, fields) => DraftTakeRequest.Techniques(call.Owner, fields, call.Facade.Working)),
         new("drafts.take", static (call, fields) => DraftTakeRequest.Take(call.Owner, fields)),
         new("drafts.leave", static (call, fields) => DraftTakeRequest.Leave(call.Owner, fields)),
@@ -128,7 +122,7 @@ public sealed partial class MusicCoreFacade
         string id = fields.Required("draft");
         string? variant = fields.Text("variant");
         // What is only offered, and a recording's recognised notes, are opened from the draft with them, which is not kept.
-        Draft? shown = fields.Has("offer") ? DraftTryRequest.ShownOf(owner, fields).Draft : variant == DraftBeside.Row ? DraftBesideRequest.Opened(owner, fields) : null;
+        Draft? shown = DraftTryCalls.Shown(owner, variant, fields);
         Draft? draft = shown ?? owner.Project.FindDraft(id);
         Project project = shown is null ? owner.Project : owner.Project.ChangeDraft(id, _ => shown);
         return OpenShown(

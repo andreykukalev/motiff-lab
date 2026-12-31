@@ -230,8 +230,9 @@ enum DraftEvent: Equatable {
         return sides.count == 4 ? CGRect(x: sides[0], y: sides[1], width: sides[2], height: sides[3]) : nil
     }
 
-    /// A chord or a stretch of a message; nil for one that is not of the contract.
+    /// A chord, a stretch or a press of the recording's row in a message; nil for one that is not of the contract.
     private static func placed(_ kind: Kind, _ sent: Any?) -> DraftEvent? {
+        if kind == .beside { return (sent as? String).flatMap(Beside.init).map(DraftEvent.beside) }
         guard let sent = sent as? [String: Any] else { return nil }
         func whole(_ field: String) -> Int? { (sent[field] as? NSNumber)?.intValue }
         if kind == .stretch { return whole("from").flatMap { from in whole("to").map { .stretch(from: from, to: $0) } } }
@@ -264,10 +265,7 @@ enum DraftEvent: Equatable {
         case (.more, _):
             guard let more = More(message["more"]) else { fallthrough }
             self = .more(more)
-        case (.beside, let press?):
-            guard let press = Beside(rawValue: press) else { fallthrough }
-            self = .beside(press)
-        case (.chord?, nil), (.stretch?, nil):
+        case (.chord?, _), (.stretch?, _), (.beside?, _):
             guard let kind, let placed = Self.placed(kind, message[kind.rawValue]) else { fallthrough }
             self = placed
         default:

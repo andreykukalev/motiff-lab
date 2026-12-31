@@ -118,6 +118,8 @@ const SPOKEN_BARS = new Map([
     ["polkaPiece.addBar.hint", "VoiceOver's hint of «+1 после места»"],
     ["polkaPiece.takes.from.spoken", "VoiceOver's words of «с 6.», where a take with no place begins"],
     ["polkaPiece.toolsLine.from.spoken", "VoiceOver's words of «с 6. и до конца» on a tool's card"],
+    ["polkaDraft.chord.of", "VoiceOver's words of a chord's sign over a try"],
+    ["polkaDraft.chord.change", "VoiceOver's words of a chord's sign over a try that a tap changes"],
     ["closed.differs.on", "the aria-label of the page's mark under a bar"],
     ["closed.differs.off", "the aria-label of the page's mark under a bar"],
     ["drafts.techniqueLabel", "the aria-label of the page's number of a technique"],

@@ -54,13 +54,19 @@ internal sealed record TryChange
             Octave = Octave ?? start.Octave,
             Semitones = Semitones ?? start.Semitones,
         };
-        TryAccompaniment? built = Style is { } style ? new TryAccompaniment(style, start.Accompaniment?.Chords ?? place()) : start.Accompaniment;
+        return changed with { Accompaniment = Accompanied(start.Accompaniment, changed.Semitones, key, place) };
+    }
+
+    /// <summary>The accompaniment with the pattern and the bars' chords of this change; the chords are named as the moved try sounds.</summary>
+    private TryAccompaniment? Accompanied(TryAccompaniment? held, int semitones, MusicalKey key, Func<IReadOnlyList<AccompanimentChord>> place)
+    {
+        TryAccompaniment? built = Style is { } style ? new TryAccompaniment(style, held?.Chords ?? place()) : held;
         foreach ((int bar, AccompanimentChord chord) in Chords)
         {
-            built = bar >= 0 && bar < built?.Chords.Count ? built.With(bar, chord.Moved(-changed.Semitones, key)) : throw new ArgumentException($"The try has no accompaniment with a bar {bar}.");
+            built = bar >= 0 && bar < built?.Chords.Count ? built.With(bar, chord.Moved(-semitones, key)) : throw new ArgumentException($"The try has no accompaniment with a bar {bar}.");
         }
 
-        return changed with { Accompaniment = built };
+        return built;
     }
 
     /// <summary>What is set, as drafts.try takes it.</summary>

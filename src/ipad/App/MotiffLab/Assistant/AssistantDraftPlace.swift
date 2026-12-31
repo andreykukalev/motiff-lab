@@ -18,20 +18,6 @@ struct AssistantDraftPlace: Equatable, Sendable {
     var fields: [String: JSONValue] { ["draft": .string(draft), "place": .string(place)] }
 }
 
-/// The assistant in a draft's place (v1.2 step 8; a conversation since v1.4, the plan's answer 8): the place it was opened
-/// on and its conversation there, the assistant panel's own model (`AssistantChat`), so each question goes with the ones
-/// before it. Never kept on the iPad: it goes when the assistant closes there, opens on another place, or the
-/// draft's screen goes.
-struct AssistantInDraft: Equatable {
-    var place: AssistantDraftPlace
-    var chat: AssistantChat
-    /// The question on its way, shown under the conversation until its answer joins it.
-    var asking: String?
-
-    /// The last question and what came of it.
-    var exchange: AssistantExchange? { chat.exchanges.last }
-}
-
 /// A step the assistant proposes in a draft's place (music-core's DraftProposal, the one entry of a draft tool's "drafts"):
 /// what it would take, in the engine's words, and the call that made it. Nothing is applied: «▶ После» opens the draft as
 /// it would leave it (`drafts.proposal`), and only the player's «Принять» has music-core make the same call again on the
@@ -46,6 +32,8 @@ struct AssistantPlaceProposal: Codable, Equatable, Sendable, Identifiable {
     var title: String?
     /// What it takes, written by the engine.
     var explanation: String
+    /// What `drafts.try` puts it by, and `drafts.lanes` shows it by before (build 1.37); nil for a step of an earlier version.
+    var offer: JSONValue?
     /// It changes the draft's places (a bridge put before the place), not only the place's steps.
     var structure: Bool
     var state = AssistantDraftOffer.Decision.proposed
@@ -60,7 +48,7 @@ struct AssistantPlaceProposal: Codable, Equatable, Sendable, Identifiable {
             guard let draft = entry["draft"]?.string, let place = entry["place"]?.string else { return nil }
             return AssistantPlaceProposal(
                 id: UUID().uuidString, tool: proposed.call.name, parameters: proposed.call.arguments, draft: draft, place: place,
-                title: entry["title"]?.string, explanation: entry["explanation"]?.string ?? "",
+                title: entry["title"]?.string, explanation: entry["explanation"]?.string ?? "", offer: entry["offer"],
                 structure: entry["structure"]?.isTrue ?? false
             )
         }
@@ -72,16 +60,12 @@ struct AssistantPlaceProposal: Codable, Equatable, Sendable, Identifiable {
         ["draft": draft, "place": place, "tool": tool, "parameters": parameters.foundation]
     }
 
+    /// It as the draft's sheet shows it before it is put.
+    var shown: DraftOffer? {
+        guard let offer, case .object = offer else { return nil }
+        return DraftOffer(json: offer.text)
+    }
+
     /// Its words in a toast: its title, else what it takes.
     var words: String { title ?? explanation }
-
-    /// Whether its call, made again on the draft as it is now (`drafts.call` on `piece`, the draft's piece or its view),
-    /// still proposes what this card says (its title and what it takes): not once the draft changed under it (the приём
-    /// taken, the variants aligned anew, another base), so «Принять» never keeps a step the card does not describe.
-    func proposedAgain(on piece: Int32) async -> Bool {
-        let call = AssistantToolCall(id: id, name: tool, arguments: parameters)
-        let answer = await AssistantAsker.run(call, asked: [:], place: AssistantDraftPlace(draft: draft, place: place, label: ""), piece: piece)
-        guard let now = answer["drafts"]?.items.first else { return false }
-        return now["title"]?.string == title && (now["explanation"]?.string ?? "") == explanation
-    }
 }
