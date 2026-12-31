@@ -215,8 +215,7 @@ struct PolkaRecordingCapsule: View {
         .padding(.trailing, PolkaSpace.sm)
         .frame(minWidth: PolkaRecordMeasure.capsuleWidth, minHeight: PolkaRecordMeasure.capsuleHeight)
         .fixedSize()
-        .background { Capsule().fill(PolkaColor.paper).polkaShadow(PolkaShadow.popover) }
-        .overlay { Capsule().strokeBorder(PolkaColor.line, lineWidth: PolkaSize.lineWidth).allowsHitTesting(false) }
+        .polkaSurface(.popover, in: Capsule())
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(text["polkaRecording.turns.record"])

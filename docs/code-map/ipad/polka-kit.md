@@ -90,6 +90,10 @@ every screen of the app is built from it. As part of `Platform` it uses nothing 
   moves the window. `polkaWindow(_:seen:top:screen:)` on the whole window owns where it is (`PolkaWindowPull`), draws its corners
   and shadow. Let go below `window-close` of the screen, it goes
   down and the bar's `close` is performed, else it comes back. The notes under it are the screen's to keep built. `PolkaWindowTests.swift`.
+- `PolkaSurface.swift`: the one table of what things lie on: `window`, `panel`, `popover`, `list`, each with its tone, corner, shadow, edge and
+  whether its controls are in a window's tones. `.polkaSurface(.popover)` lays a view on one (`in:` another shape). `PolkaDialogCard`, `PolkaPanel`,
+  the popover and `PolkaList` take theirs from it. Read it before any screen task: a screen never paints a surface itself, and
+  `polka-kit.test.mjs` counts the places that still do.
 - `PolkaWindowTones.swift`: the three tones of a window (`window`, `track` or `side` lying in it, `raised` what is touched). `polkaWindowTones()` says
   that a control stands in one: the segments, the cards and the choice rows draw a window's look, and a press fills with `track`
   (`PolkaControlState.window`, `pressFill`); beside the notes they stay outlined on paper. `polkaPlate` (what is read, on `track`), `polkaRaised`.

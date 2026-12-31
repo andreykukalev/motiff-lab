@@ -61,7 +61,6 @@ struct PolkaDialogCard<Content: View>: View {
     @State private var opener: Any?
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: PolkaRadius.xxl)
         ZStack {
             PolkaColor.scrim
                 .ignoresSafeArea()
@@ -69,10 +68,8 @@ struct PolkaDialogCard<Content: View>: View {
                 .accessibilityHidden(true)
             content
                 .frame(maxWidth: width)
-                .polkaWindowTones()
-                .background(PolkaColor.window, in: shape)
-                .clipShape(shape)
-                .polkaShadow(PolkaShadow.dialog)
+                .clipShape(PolkaSurface.window.shape)
+                .polkaSurface(.window)
                 .padding(PolkaSpace.xl)
                 .accessibilityElement(children: .contain)
                 .accessibilityAddTraits(.isModal)

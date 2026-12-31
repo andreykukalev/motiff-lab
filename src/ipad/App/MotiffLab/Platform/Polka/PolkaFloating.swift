@@ -132,8 +132,7 @@ struct PolkaPopoverLayer: View {
     }
 
     private var bubble: some View {
-        let shape = RoundedRectangle(cornerRadius: PolkaRadius.xl)
-        return ScrollView {
+        ScrollView {
             item.content
                 .environment(\.polkaPopoverWidth, fits.width)
                 .environment(\.polkaPopoverHeight, fits.height)
@@ -143,16 +142,14 @@ struct PolkaPopoverLayer: View {
         .scrollBounceBehavior(.basedOnSize)
         .frame(width: content.width, height: min(content.height, fits.height))
         .padding(PolkaSpace.sm)
-        // The shadow is the plate's alone: laid on the whole popover, every control in it would cast one too.
-        .background { shape.fill(PolkaColor.paper).polkaShadow(PolkaShadow.popover) }
+        .polkaSurface(.popover)
         // A hardware keyboard's Esc, by a button neither seen nor touched.
         .background {
             if item.modal { Button("", action: item.close).keyboardShortcut(.cancelAction).opacity(0).allowsHitTesting(false).accessibilityHidden(true) }
         }
-        .overlay { shape.strokeBorder(PolkaColor.line, lineWidth: PolkaSize.lineWidth) }
         .overlay(alignment: below ? .topLeading : .bottomLeading) {
             PolkaPopoverTip(up: below)
-                .fill(PolkaColor.paper)
+                .fill(PolkaSurface.popover.tone)
                 .frame(width: tip.width, height: tip.height)
                 .offset(x: source.midX - left - tip.width / 2, y: below ? -tip.height : tip.height)
                 .opacity(item.source != nil && (below || foot == tipped) ? 1 : 0)

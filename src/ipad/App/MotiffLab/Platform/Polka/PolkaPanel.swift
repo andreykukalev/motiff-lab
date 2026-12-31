@@ -64,7 +64,7 @@ struct PolkaPanel<Header: View, Row: View, Content: View, Footer: View>: View {
             }
             VStack(spacing: 0) { footer }.polkaCatches()
         }
-        .background(PolkaColor.ground)
+        .background(PolkaSurface.panel.tone)
         .overlay(alignment: .leading) {
             if edged { Rectangle().fill(PolkaColor.controlBorder).frame(width: PolkaMeasure.controlBorderWidth) }
         }

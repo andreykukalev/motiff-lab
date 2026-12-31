@@ -154,8 +154,7 @@ struct PolkaListLayer: View {
     }
 
     private var plate: some View {
-        let shape = RoundedRectangle(cornerRadius: PolkaRadius.md)
-        return ScrollView {
+        ScrollView {
             item.content
                 .frame(width: width - 2 * PolkaSpace.xs)
                 .fixedSize(horizontal: false, vertical: true)
@@ -164,8 +163,7 @@ struct PolkaListLayer: View {
         .scrollBounceBehavior(.basedOnSize)
         .frame(width: width - 2 * PolkaSpace.xs, height: shown)
         .padding(PolkaSpace.xs)
-        .background { shape.fill(PolkaColor.paper).polkaShadow(PolkaShadow.popover) }
-        .overlay { shape.strokeBorder(PolkaColor.controlBorder, lineWidth: PolkaMeasure.controlBorderWidth) }
+        .polkaSurface(.list)
         .accessibilityElement(children: .contain)
         .accessibilityAddTraits(.isModal)
         .accessibilityAction(.escape, item.close)

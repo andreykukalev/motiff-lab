@@ -245,6 +245,34 @@ test("the kit's components and the screens built of them take every value from t
     assert.ok(existsSync(new URL(`${kit}/PolkaTokens.swift`, root)));
 });
 
+// One look in every window (Andrei, 31 December): what a window, a panel, a menu and a list lie on is the table PolkaSurface.swift, so
+// nothing else takes the tones and the shadows of a surface. What still does is counted here: a count only goes down, as its place
+// moves to the table.
+test("no screen draws the ground or the shadow of a window, a panel or a menu itself", () => {
+    const app = "src/ipad/App/MotiffLab";
+    const table = `${kit}/PolkaSurface.swift`;
+    const own = {
+        [`${kit}/PolkaWindow.swift`]: 1, // a window over the notes while it is pulled down
+        [`${app}/Workspace/PolkaLibrary/PolkaLibraryScreen.swift`]: 2, // the library's own ground; its column over the list
+        [`${app}/Workspace/PolkaLibrary/PolkaSettings.swift`]: 1, // the column of the settings' sections
+        [`${app}/Workspace/PolkaLibrary/PolkaSignInWindow.swift`]: 2, // the warm half of a new account's window
+        [`${app}/Workspace/PolkaPiece/PolkaPieceLabelViews.swift`]: 1, // a label's menu in the notes
+        [`${app}/Workspace/PolkaPiece/PolkaWholeSections.swift`]: 1, // the lens over the whole piece
+        [`${app}/Workspace/PolkaRecording/PolkaRecordingKeyboard.swift`]: 1, // the ground under the keys
+        [`${app}/Workspace/PolkaShared/PolkaPiecePanelHost.swift`]: 1, // the assistant's card beside the notes
+    };
+    const made = new Set([table, ...SWIFT_TOKEN_FILES]);
+    const drawn = {};
+    for (const name of [...filesUnder(kit), ...filesUnder(`${app}/Workspace`)]) {
+        if (!name.endsWith(".swift") || made.has(name) || name.includes("/PolkaGallery")) continue;
+        const code = read(name).replace(/\/\/.*$/gm, "");
+        const count = [...code.matchAll(/PolkaColor\.(?:window|ground|side)\b|PolkaShadow\.(?:popover|dialog)\b|\.presentationBackground\b/g)].length;
+        if (count > 0) drawn[name] = count;
+    }
+    assert.deepEqual(drawn, own, "take the surface from PolkaSurface (.polkaSurface), or lower the count of what moved to it");
+    assert.match(read(table), /static let window = [^]*static let panel = [^]*static let popover = [^]*static let list = /);
+});
+
 // The kit of 21 December, revision 52 (kit rules, «Лист на пюпитре» and «Весь холст в виде «Лист на пюпитре»»): the light
 // shelf's sizes and its colour, which names the paper and so takes the paper's dark value («та же полка ночью»); the
 // place's fill at 0.12; the open strip's height; and a part of a size that names a colour (the cue's border) is that colour's variable on the page,
