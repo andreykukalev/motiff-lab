@@ -1,0 +1,830 @@
+{
+ "note": "What music-core answers these calls on the example piece. Written and checked by tests/backend/Unit/MotiffLab.MusicCore.Tests/Facade/FacadeAnswersContractTests.cs (MOTIFF_UPDATE_SNAPSHOTS=1 writes it); decoded into the iPad's typed answers by tests/ipad/MotiffLabTests/FacadeAnswerFixturesTests.swift.",
+ "fixture": "FurElise.musicxml",
+ "answers": [
+  {
+   "call": "drafts.beside",
+   "request": {
+    "device": "ipad",
+    "here": [],
+    "draft": "d_0001",
+    "original": "src_rec",
+    "now": "2026-11-20T10:50:00Z"
+   },
+   "answer": {
+    "draft": "d_0001",
+    "place": "pl_0001",
+    "dropped": [],
+    "returned": false,
+    "working": "n_1",
+    "originals": [
+     {
+      "id": "src_file",
+      "kind": "musicxml",
+      "shown": "FurElise.musicxml",
+      "fileName": "FurElise.musicxml",
+      "name": null,
+      "state": "here",
+      "removedAt": null,
+      "kept": "file",
+      "pages": null,
+      "durationMs": null,
+      "hidden": false,
+      "notes": [
+       "n_1"
+      ],
+      "pageMarks": 0
+     },
+     {
+      "id": "src_rec",
+      "kind": "audio",
+      "shown": "Live.m4a",
+      "fileName": "Live.m4a",
+      "name": null,
+      "state": "nowhere",
+      "removedAt": null,
+      "kept": "device",
+      "pages": null,
+      "durationMs": null,
+      "hidden": false,
+      "notes": [
+       "n_2"
+      ],
+      "pageMarks": 0
+     }
+    ],
+    "notes": [
+     {
+      "id": "n_1",
+      "role": "working",
+      "name": null,
+      "op": "import",
+      "engine": null,
+      "at": null,
+      "original": "src_file",
+      "state": "here",
+      "edits": 0,
+      "taken": 0,
+      "hidden": false
+     },
+     {
+      "id": "n_2",
+      "role": "other",
+      "name": null,
+      "op": "audioRecognition",
+      "engine": "transkun",
+      "at": "2026-11-20T11:00:00.0000000+00:00",
+      "original": "src_rec",
+      "state": "nowhere",
+      "edits": 0,
+      "taken": 0,
+      "hidden": false
+     }
+    ],
+    "views": [
+     {
+      "id": "n_1",
+      "kind": "notes",
+      "group": "src_file",
+      "working": true,
+      "hidden": false,
+      "op": "import"
+     },
+     {
+      "id": "n_2",
+      "kind": "notes",
+      "group": null,
+      "working": false,
+      "hidden": false,
+      "op": "audioRecognition"
+     },
+     {
+      "id": "d_0001",
+      "kind": "draft",
+      "group": null,
+      "working": false,
+      "hidden": false,
+      "op": "draft"
+     }
+    ],
+    "hidden": 0,
+    "drafts": [
+     {
+      "id": "d_0001",
+      "name": "Draft 1",
+      "caption": "from the file's notes",
+      "createdAt": "2026-11-20T10:00:00.0000000+00:00",
+      "places": 1,
+      "shelf": 0,
+      "techniques": {
+       "taken": 0,
+       "total": 0
+      }
+     }
+    ],
+    "removedNotes": []
+   }
+  },
+  {
+   "call": "drafts.lanes",
+   "request": {
+    "draft": "d_0001"
+   },
+   "answer": {
+    "draft": "d_0001",
+    "place": "pl_0001",
+    "written": {
+     "variant": "v_0001",
+     "part": "all",
+     "size": "4 × 3/8",
+     "end": 2880,
+     "bars": [
+      {
+       "number": 1,
+       "onset": 0,
+       "end": 720,
+       "meter": [
+        3,
+        8
+       ],
+       "at": 0,
+       "atEnd": 720
+      },
+      {
+       "number": 2,
+       "onset": 720,
+       "end": 1440,
+       "meter": [
+        3,
+        8
+       ],
+       "at": 720,
+       "atEnd": 1440
+      },
+      {
+       "number": 3,
+       "onset": 1440,
+       "end": 2160,
+       "meter": [
+        3,
+        8
+       ],
+       "at": 1440,
+       "atEnd": 2160
+      },
+      {
+       "number": 4,
+       "onset": 2160,
+       "end": 2880,
+       "meter": [
+        3,
+        8
+       ],
+       "at": 2160,
+       "atEnd": 2880
+      }
+     ],
+     "inPiece": {
+      "onset": 240,
+      "end": 3120
+     },
+     "reason": null
+    },
+    "recording": {
+     "original": "src_rec",
+     "show": "sound",
+     "ms": {
+      "from": 30500,
+      "to": 34500
+     },
+     "own": false,
+     "heard": true,
+     "row": null
+    },
+    "tries": [
+     {
+      "variant": "v_0001",
+      "number": 1,
+      "name": null,
+      "title": null,
+      "assistant": false,
+      "accompaniment": null,
+      "changes": "",
+      "changeable": true,
+      "change": {},
+      "removable": false,
+      "size": "4 × 3/8",
+      "end": 2880,
+      "bars": [
+       {
+        "number": 1,
+        "onset": 0,
+        "end": 720,
+        "meter": [
+         3,
+         8
+        ],
+        "at": 0,
+        "atEnd": 720
+       },
+       {
+        "number": 2,
+        "onset": 720,
+        "end": 1440,
+        "meter": [
+         3,
+         8
+        ],
+        "at": 720,
+        "atEnd": 1440
+       },
+       {
+        "number": 3,
+        "onset": 1440,
+        "end": 2160,
+        "meter": [
+         3,
+         8
+        ],
+        "at": 1440,
+        "atEnd": 2160
+       },
+       {
+        "number": 4,
+        "onset": 2160,
+        "end": 2880,
+        "meter": [
+         3,
+         8
+        ],
+        "at": 2160,
+        "atEnd": 2880
+       }
+      ],
+      "time": "same",
+      "fits": true,
+      "reason": null,
+      "sameBars": true,
+      "stands": false,
+      "differences": []
+     }
+    ],
+    "plain": true
+   }
+  },
+  {
+   "call": "drafts.beside",
+   "request": {
+    "device": "ipad",
+    "here": [],
+    "draft": "d_0001",
+    "show": "notes",
+    "now": "2026-11-20T10:51:00Z"
+   },
+   "answer": {
+    "draft": "d_0001",
+    "place": "pl_0001",
+    "dropped": [],
+    "returned": false,
+    "working": "n_1",
+    "originals": [
+     {
+      "id": "src_file",
+      "kind": "musicxml",
+      "shown": "FurElise.musicxml",
+      "fileName": "FurElise.musicxml",
+      "name": null,
+      "state": "here",
+      "removedAt": null,
+      "kept": "file",
+      "pages": null,
+      "durationMs": null,
+      "hidden": false,
+      "notes": [
+       "n_1"
+      ],
+      "pageMarks": 0
+     },
+     {
+      "id": "src_rec",
+      "kind": "audio",
+      "shown": "Live.m4a",
+      "fileName": "Live.m4a",
+      "name": null,
+      "state": "nowhere",
+      "removedAt": null,
+      "kept": "device",
+      "pages": null,
+      "durationMs": null,
+      "hidden": false,
+      "notes": [
+       "n_2"
+      ],
+      "pageMarks": 0
+     }
+    ],
+    "notes": [
+     {
+      "id": "n_1",
+      "role": "working",
+      "name": null,
+      "op": "import",
+      "engine": null,
+      "at": null,
+      "original": "src_file",
+      "state": "here",
+      "edits": 0,
+      "taken": 0,
+      "hidden": false
+     },
+     {
+      "id": "n_2",
+      "role": "other",
+      "name": null,
+      "op": "audioRecognition",
+      "engine": "transkun",
+      "at": "2026-11-20T11:00:00.0000000+00:00",
+      "original": "src_rec",
+      "state": "nowhere",
+      "edits": 0,
+      "taken": 0,
+      "hidden": false
+     }
+    ],
+    "views": [
+     {
+      "id": "n_1",
+      "kind": "notes",
+      "group": "src_file",
+      "working": true,
+      "hidden": false,
+      "op": "import"
+     },
+     {
+      "id": "n_2",
+      "kind": "notes",
+      "group": null,
+      "working": false,
+      "hidden": false,
+      "op": "audioRecognition"
+     },
+     {
+      "id": "d_0001",
+      "kind": "draft",
+      "group": null,
+      "working": false,
+      "hidden": false,
+      "op": "draft"
+     }
+    ],
+    "hidden": 0,
+    "drafts": [
+     {
+      "id": "d_0001",
+      "name": "Draft 1",
+      "caption": "from the file's notes",
+      "createdAt": "2026-11-20T10:00:00.0000000+00:00",
+      "places": 1,
+      "shelf": 0,
+      "techniques": {
+       "taken": 0,
+       "total": 0
+      }
+     }
+    ],
+    "removedNotes": []
+   }
+  },
+  {
+   "call": "drafts.lanes",
+   "request": {
+    "draft": "d_0001"
+   },
+   "answer": {
+    "draft": "d_0001",
+    "place": "pl_0001",
+    "written": {
+     "variant": "v_0001",
+     "part": "all",
+     "size": "4 × 3/8",
+     "end": 2880,
+     "bars": [
+      {
+       "number": 1,
+       "onset": 0,
+       "end": 720,
+       "meter": [
+        3,
+        8
+       ],
+       "at": 0,
+       "atEnd": 720
+      },
+      {
+       "number": 2,
+       "onset": 720,
+       "end": 1440,
+       "meter": [
+        3,
+        8
+       ],
+       "at": 720,
+       "atEnd": 1440
+      },
+      {
+       "number": 3,
+       "onset": 1440,
+       "end": 2160,
+       "meter": [
+        3,
+        8
+       ],
+       "at": 1440,
+       "atEnd": 2160
+      },
+      {
+       "number": 4,
+       "onset": 2160,
+       "end": 2880,
+       "meter": [
+        3,
+        8
+       ],
+       "at": 2160,
+       "atEnd": 2880
+      }
+     ],
+     "inPiece": {
+      "onset": 240,
+      "end": 3120
+     },
+     "reason": null
+    },
+    "recording": {
+     "original": "src_rec",
+     "show": "notes",
+     "ms": {
+      "from": 30500,
+      "to": 34500
+     },
+     "own": false,
+     "heard": true,
+     "row": {
+      "variant": "recording",
+      "size": "4/8 + 2 × 6/8",
+      "end": 3840,
+      "bars": [
+       {
+        "number": 0,
+        "onset": 0,
+        "end": 960,
+        "meter": [
+         6,
+         8
+        ]
+       },
+       {
+        "number": 1,
+        "onset": 960,
+        "end": 2400,
+        "meter": [
+         6,
+         8
+        ]
+       },
+       {
+        "number": 2,
+        "onset": 2400,
+        "end": 3840,
+        "meter": [
+         6,
+         8
+        ]
+       }
+      ],
+      "time": "own"
+     }
+    },
+    "tries": [
+     {
+      "variant": "v_0001",
+      "number": 1,
+      "name": null,
+      "title": null,
+      "assistant": false,
+      "accompaniment": null,
+      "changes": "",
+      "changeable": true,
+      "change": {},
+      "removable": false,
+      "size": "4 × 3/8",
+      "end": 2880,
+      "bars": [
+       {
+        "number": 1,
+        "onset": 0,
+        "end": 720,
+        "meter": [
+         3,
+         8
+        ],
+        "at": 0,
+        "atEnd": 720
+       },
+       {
+        "number": 2,
+        "onset": 720,
+        "end": 1440,
+        "meter": [
+         3,
+         8
+        ],
+        "at": 720,
+        "atEnd": 1440
+       },
+       {
+        "number": 3,
+        "onset": 1440,
+        "end": 2160,
+        "meter": [
+         3,
+         8
+        ],
+        "at": 1440,
+        "atEnd": 2160
+       },
+       {
+        "number": 4,
+        "onset": 2160,
+        "end": 2880,
+        "meter": [
+         3,
+         8
+        ],
+        "at": 2160,
+        "atEnd": 2880
+       }
+      ],
+      "time": "same",
+      "fits": true,
+      "reason": null,
+      "sameBars": true,
+      "stands": false,
+      "differences": []
+     }
+    ],
+    "plain": true
+   }
+  },
+  {
+   "call": "drafts.beside",
+   "request": {
+    "device": "ipad",
+    "here": [],
+    "draft": "d_0001",
+    "ms": {
+     "from": 1000,
+     "to": 9000
+    },
+    "show": "sound",
+    "now": "2026-11-20T10:52:00Z"
+   },
+   "answer": {
+    "draft": "d_0001",
+    "place": "pl_0001",
+    "dropped": [],
+    "returned": false,
+    "working": "n_1",
+    "originals": [
+     {
+      "id": "src_file",
+      "kind": "musicxml",
+      "shown": "FurElise.musicxml",
+      "fileName": "FurElise.musicxml",
+      "name": null,
+      "state": "here",
+      "removedAt": null,
+      "kept": "file",
+      "pages": null,
+      "durationMs": null,
+      "hidden": false,
+      "notes": [
+       "n_1"
+      ],
+      "pageMarks": 0
+     },
+     {
+      "id": "src_rec",
+      "kind": "audio",
+      "shown": "Live.m4a",
+      "fileName": "Live.m4a",
+      "name": null,
+      "state": "nowhere",
+      "removedAt": null,
+      "kept": "device",
+      "pages": null,
+      "durationMs": null,
+      "hidden": false,
+      "notes": [
+       "n_2"
+      ],
+      "pageMarks": 0
+     }
+    ],
+    "notes": [
+     {
+      "id": "n_1",
+      "role": "working",
+      "name": null,
+      "op": "import",
+      "engine": null,
+      "at": null,
+      "original": "src_file",
+      "state": "here",
+      "edits": 0,
+      "taken": 0,
+      "hidden": false
+     },
+     {
+      "id": "n_2",
+      "role": "other",
+      "name": null,
+      "op": "audioRecognition",
+      "engine": "transkun",
+      "at": "2026-11-20T11:00:00.0000000+00:00",
+      "original": "src_rec",
+      "state": "nowhere",
+      "edits": 0,
+      "taken": 0,
+      "hidden": false
+     }
+    ],
+    "views": [
+     {
+      "id": "n_1",
+      "kind": "notes",
+      "group": "src_file",
+      "working": true,
+      "hidden": false,
+      "op": "import"
+     },
+     {
+      "id": "n_2",
+      "kind": "notes",
+      "group": null,
+      "working": false,
+      "hidden": false,
+      "op": "audioRecognition"
+     },
+     {
+      "id": "d_0001",
+      "kind": "draft",
+      "group": null,
+      "working": false,
+      "hidden": false,
+      "op": "draft"
+     }
+    ],
+    "hidden": 0,
+    "drafts": [
+     {
+      "id": "d_0001",
+      "name": "Draft 1",
+      "caption": "from the file's notes",
+      "createdAt": "2026-11-20T10:00:00.0000000+00:00",
+      "places": 1,
+      "shelf": 0,
+      "techniques": {
+       "taken": 0,
+       "total": 0
+      }
+     }
+    ],
+    "removedNotes": []
+   }
+  },
+  {
+   "call": "drafts.beside",
+   "request": {
+    "device": "ipad",
+    "here": [],
+    "draft": "d_0001",
+    "original": null,
+    "now": "2026-11-20T10:53:00Z"
+   },
+   "answer": {
+    "draft": "d_0001",
+    "place": "pl_0001",
+    "dropped": [],
+    "returned": false,
+    "working": "n_1",
+    "originals": [
+     {
+      "id": "src_file",
+      "kind": "musicxml",
+      "shown": "FurElise.musicxml",
+      "fileName": "FurElise.musicxml",
+      "name": null,
+      "state": "here",
+      "removedAt": null,
+      "kept": "file",
+      "pages": null,
+      "durationMs": null,
+      "hidden": false,
+      "notes": [
+       "n_1"
+      ],
+      "pageMarks": 0
+     },
+     {
+      "id": "src_rec",
+      "kind": "audio",
+      "shown": "Live.m4a",
+      "fileName": "Live.m4a",
+      "name": null,
+      "state": "nowhere",
+      "removedAt": null,
+      "kept": "device",
+      "pages": null,
+      "durationMs": null,
+      "hidden": false,
+      "notes": [
+       "n_2"
+      ],
+      "pageMarks": 0
+     }
+    ],
+    "notes": [
+     {
+      "id": "n_1",
+      "role": "working",
+      "name": null,
+      "op": "import",
+      "engine": null,
+      "at": null,
+      "original": "src_file",
+      "state": "here",
+      "edits": 0,
+      "taken": 0,
+      "hidden": false
+     },
+     {
+      "id": "n_2",
+      "role": "other",
+      "name": null,
+      "op": "audioRecognition",
+      "engine": "transkun",
+      "at": "2026-11-20T11:00:00.0000000+00:00",
+      "original": "src_rec",
+      "state": "nowhere",
+      "edits": 0,
+      "taken": 0,
+      "hidden": false
+     }
+    ],
+    "views": [
+     {
+      "id": "n_1",
+      "kind": "notes",
+      "group": "src_file",
+      "working": true,
+      "hidden": false,
+      "op": "import"
+     },
+     {
+      "id": "n_2",
+      "kind": "notes",
+      "group": null,
+      "working": false,
+      "hidden": false,
+      "op": "audioRecognition"
+     },
+     {
+      "id": "d_0001",
+      "kind": "draft",
+      "group": null,
+      "working": false,
+      "hidden": false,
+      "op": "draft"
+     }
+    ],
+    "hidden": 0,
+    "drafts": [
+     {
+      "id": "d_0001",
+      "name": "Draft 1",
+      "caption": "from the file's notes",
+      "createdAt": "2026-11-20T10:00:00.0000000+00:00",
+      "places": 1,
+      "shelf": 0,
+      "techniques": {
+       "taken": 0,
+       "total": 0
+      }
+     }
+    ],
+    "removedNotes": []
+   }
+  }
+ ]
+}

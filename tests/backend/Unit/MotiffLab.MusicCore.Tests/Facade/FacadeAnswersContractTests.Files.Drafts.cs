@@ -108,11 +108,38 @@ public partial class FacadeAnswersContractTests
             ("drafts.lanes", """{"draft":"d_0001","place":"pl_0001"}"""),
             ("drafts.notation", """{"draft":"d_0001","place":"pl_0001"}"""),
             ("drafts.tryOffers", """{"draft":"d_0001","place":"pl_0001","variant":"v_0002"}"""),
+            ("drafts.open", """{"draft":"d_0001","place":"pl_0001","variant":"v_0002","inTurn":"bars"}"""),
             ("drafts.tryNote", """{"device":"ipad","here":[],"draft":"d_0001","place":"pl_0001","variant":"v_0002","edit":"change","note":"n_0003","pitch":86,"now":"2026-11-20T10:11:00Z"}"""),
             ("drafts.tryNote", """{"device":"ipad","here":[],"draft":"d_0001","place":"pl_0001","variant":"v_0002","edit":"add","onset":360,"length":120,"now":"2026-11-20T10:12:00Z"}"""),
             ("drafts.tryNote", """{"device":"ipad","here":[],"draft":"d_0001","place":"pl_0001","variant":"v_0002","edit":"undo","now":"2026-11-20T10:13:00Z"}"""),
             ("drafts.tryNotes", """{"draft":"d_0001","place":"pl_0001","variant":"v_0002"}"""),
             ("drafts.removeTry", """{"device":"ipad","here":[],"draft":"d_0001","place":"pl_0001","variant":"v_0002","now":"2026-11-20T10:15:00Z"}"""),
+        ],
+        // A try put in the piece (build 1.37, #1148): the left hand in chords over bars 1–4, what stands and its row in the
+        // draft, the try made another meter's, which takes it out, that undone, and what is written back.
+        ["drafts.standing"] =
+        [
+            ("drafts.add", """{"device":"ipad","here":[],"bars":{"first":1,"last":4},"now":"2026-11-20T10:00:00Z"}"""),
+            ("drafts.try", """{"device":"ipad","here":[],"draft":"d_0001","place":"pl_0001","pattern":"leftChords","name":"Chords","now":"2026-11-20T10:05:00Z"}"""),
+            ("drafts.putIn", """{"device":"ipad","here":[],"draft":"d_0001","place":"pl_0001","variant":"v_0002","now":"2026-11-20T10:10:00Z"}"""),
+            ("drafts.standing", "{}"),
+            ("drafts.lanes", """{"draft":"d_0001","place":"pl_0001"}"""),
+            ("drafts.try", """{"device":"ipad","here":[],"draft":"d_0001","place":"pl_0001","variant":"v_0002","meter":[6,8],"now":"2026-11-20T10:15:00Z"}"""),
+            ("drafts.undo", """{"device":"ipad","here":[],"draft":"d_0001"}"""),
+            ("drafts.takeOut", """{"device":"ipad","here":[],"draft":"d_0001","place":"pl_0001"}"""),
+            ("drafts.standing", "{}"),
+        ],
+        // «Сопровождение» of a place (build 1.37, #1152): the patterns it can be given, boogie-woogie shown before it is put,
+        // put, one of its chords another and one silent, and what the assistant proposes instead.
+        ["drafts.accompaniment"] =
+        [
+            ("drafts.add", """{"device":"ipad","here":[],"bars":{"first":1,"last":4},"now":"2026-11-20T10:00:00Z"}"""),
+            ("drafts.accompaniments", """{"draft":"d_0001"}"""),
+            ("drafts.lanes", """{"draft":"d_0001","offer":{"accompaniment":"boogie"}}"""),
+            ("drafts.try", """{"device":"ipad","here":[],"draft":"d_0001","copy":true,"accompaniment":"boogie","now":"2026-11-20T10:05:00Z"}"""),
+            ("drafts.try", """{"device":"ipad","here":[],"draft":"d_0001","variant":"v_0003","chords":[{"bar":0},{"bar":1,"step":1,"alter":0,"quality":"minor7"}],"now":"2026-11-20T10:10:00Z"}"""),
+            ("drafts.lanes", """{"draft":"d_0001"}"""),
+            ("drafts.call", """{"draft":"d_0001","place":"pl_0001","tool":"place.accompaniment","parameters":{"style":"stride","chords":null},"now":"2026-11-20T10:15:00Z"}"""),
         ],
         // A приём carried into another place (version 1.4, c-3b): bars 5–8 as a variant of the place of bars 1–4, whose
         // simplification of bar 4 is carried into a second place of bars 1–4, its приёмы there, and that undone.
@@ -134,6 +161,17 @@ public partial class FacadeAnswersContractTests
             ("drafts.addFromRecording", """{"device":"ipad","here":[],"draft":"d_0001","place":"pl_0001","now":"2026-11-20T10:50:00Z"}"""),
             ("drafts.findOnRecording", """{"draft":"d_0001","place":"pl_0001"}"""),
             ("drafts.undo", """{"device":"ipad","here":[],"draft":"d_0001"}"""),
+        ],
+        // The recording beside the draft (build 1.37, #1152): its sound under the place, the notes recognised in it, the
+        // stretch as the musician set it, and the row taken away.
+        ["drafts.beside"] =
+        [
+            ("drafts.beside", """{"device":"ipad","here":[],"draft":"d_0001","original":"src_rec","now":"2026-11-20T10:50:00Z"}"""),
+            ("drafts.lanes", """{"draft":"d_0001"}"""),
+            ("drafts.beside", """{"device":"ipad","here":[],"draft":"d_0001","show":"notes","now":"2026-11-20T10:51:00Z"}"""),
+            ("drafts.lanes", """{"draft":"d_0001"}"""),
+            ("drafts.beside", """{"device":"ipad","here":[],"draft":"d_0001","ms":{"from":1000,"to":9000},"show":"sound","now":"2026-11-20T10:52:00Z"}"""),
+            ("drafts.beside", """{"device":"ipad","here":[],"draft":"d_0001","original":null,"now":"2026-11-20T10:53:00Z"}"""),
         ],
         // «Новый черновик» (version 1.5, d-11): bars 13–16 found on the recording n_2 before a draft is made, then made with it.
         ["drafts.recording.new"] = [("drafts.findNewOnRecording", """{"bars":{"first":13,"last":16}}"""),

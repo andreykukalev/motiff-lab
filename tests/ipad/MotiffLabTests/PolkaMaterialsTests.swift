@@ -100,6 +100,59 @@ final class PolkaMaterialsTests: OwnLibraryTestCase {
         XCTAssertNil(keeper.told)
     }
 
+    /// #1156: the notes heard in the whole recording stand beside the main ones, and where nothing was heard that is told.
+    func testTheNotesHeardInARecordingAreKeptBesideTheMainOnes() async throws {
+        let (materials, _, reopening) = try await piece()
+        let take = try XCTUnwrap(materials.layers.originals.first(where: \.isRecording)), main = materials.layers.working
+        var answer = RecordingReading.Heard.failure(RecordingProblem("No network"))
+        let heard = PolkaHeardNotes(reopening: reopening, reading: RecordingReading { _, _, _, _, _ in answer })
+        var told: [PolkaSessionNotice] = []
+        heard.tell = { told.append($0) }
+        await heard.read(take.id, FrameChoice(), Account(options: nil), of: materials.piece, materials.text) { false }
+        XCTAssertEqual(told.map(\.detail), ["No network"])
+        let notes = (0..<16).map { (index: Int) -> HeardMidi.Note in (key: UInt8(60 + index % 5), from: index * 500, to: index * 500 + 450) }
+        answer = .success(HeardMidi.recording(notes, milliseconds: 8_000))
+        await heard.read(take.id, FrameChoice(), Account(options: nil), of: materials.piece, materials.text) { false }
+        await materials.read()
+        XCTAssertEqual(told.count, 2)
+        XCTAssertEqual(materials.layers.working, main, "the main notes stay")
+        XCTAssertEqual(materials.source(of: take)?.others?.original, take.id)
+    }
+
+    /// #1156: two stretches of one recording opened as notes have notes of their own, and each opened again adds none (E-rechear-11).
+    func testEachStretchOpensItsOwnNotes() async throws {
+        let (materials, keeper, _) = try await piece()
+        let take = try XCTUnwrap(materials.layers.originals.first(where: \.isRecording))
+        let session = PolkaRecordingSession(piece: materials.piece, original: take.id)
+        let store = RecordingReads(root: folder.appendingPathComponent("Reads")), recognition = PolkaRecordingRecognition(stretches: PolkaStretchReadings(store: store))
+        recognition.take(session, materials)
+        func open(_ start: Int, _ key: UInt8) async throws -> String {
+            let notes: [HeardMidi.Note] = [(key: 40, from: 0, to: 1_900), (key: key, from: 0, to: 900), (key: key + 3, from: 1_000, to: 1_900)]
+            let read = store.reads(of: take.id, in: try XCTUnwrap(materials.piece.own?.id)).first { $0.start == start }
+                ?? RecordingRead(start..<(start + 2_000), heard: HeardMidi.recording(notes, milliseconds: 2_000).request, entered: [:], key: nil)
+            materials.show(recording: take.id)
+            await recognition.open(read)
+            await recognition.openAsNotes(keeper)
+            return try XCTUnwrap(recognition.shown?.read.notes)
+        }
+        let first = try await open(0, 64), second = try await open(4_000, 67), count = materials.layers.notes.count
+        XCTAssertNotEqual(first, second)
+        let again = try await open(0, 64)
+        XCTAssertEqual(again, first)
+        XCTAssertEqual(materials.layers.notes.count, count, "nothing is added again")
+        recognition.leave()
+    }
+
+    /// #1156: a piece under the library stays there as its recording's first notes come, and opens anew once asked for (E-rechear-8).
+    func testAPieceUnderTheLibraryIsOutgrownInPlace() async throws {
+        let (materials, _, reopening) = try await piece()
+        PieceFileKeeper.shared.keep(materials.piece)
+        XCTAssertTrue(PieceFileKeeper.shared.isOwn(materials.piece.id))
+        await reopening.outgrow(materials.piece)
+        XCTAssertFalse(PieceFileKeeper.shared.isOwn(materials.piece.id))
+        XCTAssertEqual(library.piece?.id, materials.piece.id, "nothing comes to the screen by itself")
+    }
+
     func testARemovedRecordingComesBackFromItsNotice() async throws {
         let (materials, keeper, _) = try await piece()
         let take = try XCTUnwrap(materials.layers.originals.first(where: \.isRecording))

@@ -102,7 +102,7 @@ final class PolkaDraftTests: XCTestCase {
     /// A row music-core cannot open does not sound under its name: the shelf says so.
     func testARowThatCannotBeReadSaysSo() async throws {
         let sound = PolkaDraftSound(piece: -1, draft: "d_0001")
-        sound.turn(to: try XCTUnwrap(PolkaDraftRow.rows(of: try plain(), text).first), of: "pl_0001", plays: true)
+        sound.turn(to: PolkaDraftChoice.Asked(row: try XCTUnwrap(PolkaDraftRow.rows(of: try plain(), text).first)), of: "pl_0001", plays: true)
         for _ in 0..<200 where !sound.failed { try await Task.sleep(for: .milliseconds(10)) }
         XCTAssertEqual(sound.waits(text), text["polkaPiece.soundFailed"])
         XCTAssertFalse(sound.playing)

@@ -29,13 +29,20 @@ struct PolkaSessionNotice: Equatable {
         /// A draft of the piece deleted: «Вернуть» (`PolkaDrafts`).
         case putDraftBack
         case putTryBack
+        /// A try changed no longer fits the piece and left it («Проба больше не встаёт в пьесу…»): «Отменить», the change taken back (`PolkaDraftTries`).
+        case undoTry
+        /// A try put into the piece: «Открыть в нотах», where it stands.
+        case openInNotes
+        /// The assistant's offer put into the draft: «Отменить», which takes the try out again.
+        case takeOfferOut
 
         /// The words on its button.
         func title(_ text: UIText) -> String {
             switch self {
-            case .undoPhrases: text["polkaPiece.pencil.undo"]
+            case .undoPhrases, .undoTry, .takeOfferOut: text["polkaPiece.pencil.undo"]
             case .putPhraseBack, .putLabelBack, .putBookmarkBack, .putConversationBack, .bringMainBack, .bringMaterialBack, .putDrawingsBack, .putTakeBack, .putDraftBack, .putTryBack: text["polkaPiece.bringBack"]
             case .openNotes: text["polkaPdf.openNotes"]
+            case .openInNotes: text["polkaDraft.open"]
             }
         }
     }
@@ -162,5 +169,12 @@ final class PolkaTold: ObservableObject {
     /// The notice that offers `offer` taken away, if it still shows.
     func close(offering offer: PolkaSessionNotice.Offer) {
         if notice?.offer == offer { close() }
+    }
+}
+
+extension PolkaSessionNotice {
+    /// A change is in the piece but could not be written into its file.
+    static func unwritten(_ text: UIText) -> PolkaSessionNotice {
+        PolkaSessionNotice(text: text["polkaRecording.saved.told.failed"], detail: text["polkaRecording.saved.told.failed.more"])
     }
 }

@@ -95,6 +95,11 @@ struct PolkaAssistantConversation: View {
         }
     }
 
+    /// The offer made last in the open conversation, which the draft's sheet shows by itself.
+    private var newestOffer: String? {
+        exchanges.last?.proposals?.last { $0.shown != nil }?.id
+    }
+
     /// Whether a question that is over, asked in the conversation `chat`, takes the ready questions off the screen.
     static func leavesReady(_ chat: String, current: String?, standing: String?) -> Bool {
         standing != nil || current == nil || current == chat
@@ -181,6 +186,9 @@ struct PolkaAssistantConversation: View {
                 }
                 reply(exchange)
                 if exchange.id != asked?.id {
+                    ForEach((exchange.proposals ?? []).filter { $0.shown != nil }) { proposal in
+                        PolkaAssistantTryCard(proposal: proposal, newest: proposal.id == newestOffer, drafts: session.tools.drafts, conversations: conversations, text: text)
+                    }
                     ForEach(exchange.observations ?? []) { PolkaAssistantObservationCard(offer: $0, cards: observationCards, text: text) }
                 }
             }

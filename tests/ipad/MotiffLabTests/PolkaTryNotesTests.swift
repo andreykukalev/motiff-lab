@@ -8,7 +8,7 @@ final class PolkaTryNotesTests: XCTestCase {
     private typealias Placed = RollAnswer.Placed
 
     func testWhatWasChangedComesWithWhatWasWritten() throws {
-        let text = try FacadeAnswerFixturesTests.answers("drafts.tries")[10].text
+        let text = try FacadeAnswerFixturesTests.answers("drafts.tries")[11].text
         let answer = try XCTUnwrap(FacadeAnswer.decode(DraftTryNotesAnswer.self, text, of: "drafts.tryNotes"))
         XCTAssertNil(answer.reason)
         XCTAssertEqual(answer.changed, [.init(id: "n_0003", element: "n_0003", removed: false, was: .init(pitch: 88, onset: 0, length: 120, name: "E"))])

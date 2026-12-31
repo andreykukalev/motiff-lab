@@ -96,7 +96,7 @@ public static class AssistantContext
 
     /// <summary>
     /// "question": {"about": "place", "places", "draft" or "piece"; the place's own fields (<see cref="AskedPlace.Write"/>), or "places": those of
-    /// each of several}, then "title" as the library shows it and "composer", null where none is given
+    /// each of several}, and for a draft "seenFirst", the number the musician sees at the place's first bar, where it is known; then "title" as the library shows it and "composer", null where none is given
     /// (<see cref="ConsentItem.Title"/>), and "bars" (<see cref="AnswerBars.Write"/>): the piece's, or a draft's base's.
     /// </summary>
     private static void Header(Utf8JsonWriter json, ContextQuestion question)
@@ -118,6 +118,11 @@ public static class AssistantContext
             }
 
             json.WriteEndArray();
+        }
+
+        if (question.Draft?.Place.BaseVariant.From.Bars is var (first, _))
+        {
+            json.WriteNumber("seenFirst", first);
         }
 
         json.WriteEndObject();

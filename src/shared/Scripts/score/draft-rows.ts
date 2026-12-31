@@ -22,6 +22,20 @@ export function soundAt(anchors: readonly Anchor[], ends: readonly number[], tic
     return share === 1 ? { x: after.x, line: after.line } : { x: before.x + (to - before.x) * share, line: before.line };
 }
 
+/** A stretch of what sounds that one row is heard in: the row's ticks, and where they begin in the sound. One alone is one turn. */
+export interface Turn {
+    variant: string;
+    onset: number;
+    end: number;
+    at: number;
+}
+
+/** Whose turn it is at the sound's `tick`, and the tick of that row: past the last one its end. */
+export function turnAt(turns: readonly Turn[], tick: number): { variant: string; tick: number } | null {
+    const turn = turns.filter((each) => each.at <= tick).at(-1) ?? turns[0];
+    return turn === undefined ? null : { variant: turn.variant, tick: Math.min(turn.end, turn.onset + Math.max(0, tick - turn.at)) };
+}
+
 /** Which of a staff's clefs is in force where the sheet's notes begin, `edge`: the last one gone past it, else the first. */
 export function clefInForce(clefs: readonly number[], edge: number): number {
     return Math.max(0, clefs.filter((x) => x < edge).length - 1);

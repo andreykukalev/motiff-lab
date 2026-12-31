@@ -66,7 +66,7 @@ internal static class DraftTries
 
     /// <summary>
     /// «Новая проба»: a copy of the row <paramref name="row"/> with <paramref name="change"/>, at the end: a try's with its
-    /// changes and without its name, what is written as it is. The first copy in a place that has only what is written
+    /// changes and without its name and the assistant's mark, what is written as it is. The first copy in a place that has only what is written
     /// brings in the «Проба 1» already seen there too.
     /// </summary>
     /// <exception cref="KeyNotFoundException">No such place or row.</exception>
@@ -76,7 +76,7 @@ internal static class DraftTries
         DraftPlace place = PlaceOf(draft, placeId);
         DraftVariant? copied = place.Find(row) is { } variant && TryRecipe.IsTry(variant) ? variant : null;
         TryRecipe recipe = copied is not null
-            ? (TryRecipe.Of(copied) ?? throw Later(words)) with { Name = null }
+            ? (TryRecipe.Of(copied) ?? throw Later(words)) with { Name = null, Assistant = false }
             : new TryRecipe(RowOf(draft, place, row));
         if (Rows(draft, place) is [var only] && only.Id == place.Base)
         {
@@ -87,6 +87,29 @@ internal static class DraftTries
         TryRecipe changed = change(recipe);
         TryNotes.Keep(recipe, changed, words);
         return Put(draft, place, changed, at, ids, words, copied);
+    }
+
+    /// <summary>
+    /// The draft with the row <paramref name="row"/> kept in it, and its id: a «Проба 1» not changed yet comes into the draft, so
+    /// that what stands in the piece is a try, and its next change changes it there; any other row is there already.
+    /// </summary>
+    /// <exception cref="KeyNotFoundException">No such place or row.</exception>
+    public static (Draft Draft, string Try) Kept(Draft draft, string placeId, string row, DateTimeOffset at, IdSource ids, Words words)
+    {
+        DraftPlace place = PlaceOf(draft, placeId);
+        TryRow kept = Rows(draft, place).FirstOrDefault(each => each.Id == row) ?? throw new KeyNotFoundException($"The place {placeId} has no try {row}.");
+        return row == place.Base ? Put(draft, place, kept.Recipe!, at, ids, words) : (draft, row);
+    }
+
+    /// <summary>The draft with what <see cref="Copied"/> would put as a last row of the id <see cref="TryRecipe.Offer"/>: to be shown and heard, never kept.</summary>
+    /// <exception cref="KeyNotFoundException">No such place or row.</exception>
+    /// <exception cref="InvalidOperationException">As <see cref="Changed"/>.</exception>
+    public static Draft Offered(Draft draft, string placeId, string row, Func<TryRecipe, TryRecipe> change, DateTimeOffset at, IdSource ids, Words words)
+    {
+        (Draft copied, string id) = Copied(draft, placeId, row, change, at, ids, words);
+        DraftPlace place = PlaceOf(draft, placeId);
+        DraftVariant made = PlaceOf(copied, placeId).Find(id)!;
+        return draft.WithPlace(place.With([.. place.Variants, new DraftVariant(TryRecipe.Offer, made.AddedAt, made.From, made.Provenance, made.Music)], place.Base), draft.Steps);
     }
 
     /// <summary>Whether the row <paramref name="row"/> can be taken away: not what is written (nor a «Проба 1» not changed yet), nor what the steps of an older draft's journal made.</summary>
@@ -145,10 +168,10 @@ internal static class DraftTries
     public static TryLane Lane(Draft draft, DraftPlace place, TryRow row)
     {
         ArgumentNullException.ThrowIfNull(row);
-        DraftVariant? start = row.Recipe is { } recipe ? draft.Variants.FirstOrDefault(variant => variant.Id == recipe.From) : row.Variant;
         bool ownBars = row.Recipe?.Rhythm is TryRhythm.Longer or TryRhythm.Shorter or TryRhythm.OtherMeter;
-        bool remeasured = row.Recipe is { Rhythm: TryRhythm.OtherMeter } made && StartOf(draft, place, made.From) is { } from && TryFit.SameBars(from, place.BaseVariant.Music);
-        return TryLane.Of(place.BaseVariant, row.Music, accompaniment: !ownBars && start?.MadeBy(TryLane.AccompanimentParam) is not null, remeasured);
+        bool accompaniment = row.Recipe?.Accompaniment is not null;
+        bool remeasured = !accompaniment && row.Recipe is { Rhythm: TryRhythm.OtherMeter } made && StartOf(draft, place, made.From) is { } from && TryFit.SameBars(from, place.BaseVariant.Music);
+        return TryLane.Of(place.BaseVariant, row.Music, accompaniment && !ownBars, remeasured);
     }
 
     /// <summary>
@@ -159,24 +182,42 @@ internal static class DraftTries
     public static TransposedSpelling? SpellingOf(Draft draft, string variantId)
     {
         ArgumentNullException.ThrowIfNull(draft);
-        if (draft.Places.FirstOrDefault(each => each.Find(variantId) is not null) is not { } place || place.Find(variantId) is not { } variant
-            || TryRecipe.Of(variant) is not { } recipe || StartOf(draft, place, recipe.From) is not { } start
-            || (recipe.From == TryRecipe.Result && !Stands(draft, place, variant)))
+        return draft.Places.FirstOrDefault(each => each.Find(variantId) is not null) is { } place && Moved(draft, place, variantId) is { Count: > 0 } sections
+            ? Transposition.Spelling(sections)
+            : null;
+    }
+
+    /// <summary>
+    /// The sections of the row <paramref name="row"/> of the place as <see cref="SpellingOf"/> writes it, in the row's ticks from
+    /// 0: the key its notes were written in, the one they are written in now and how far they moved; none where nothing moved.
+    /// </summary>
+    public static IReadOnlyList<(Tick At, int Original, int Written, int Semitones)> Moved(Draft draft, DraftPlace place, string row)
+    {
+        IEnumerable<(Tick At, int Original, int Written, int Semitones)> sections;
+        SourceMusic music;
+        if (row == TryRecipe.Result)
         {
-            return null;
+            PlaceResult result = draft.ResultOf(place.Id);
+            (sections, music) = (result.Spelled, result.Music);
+        }
+        else if (place.Find(row) is { } variant && TryRecipe.Of(variant) is { } recipe && StartOf(draft, place, recipe.From) is { } start
+            && (recipe.From != TryRecipe.Result || Stands(draft, place, variant)))
+        {
+            music = variant.Music;
+            sections = (recipe.From == TryRecipe.Result ? draft.ResultOf(place.Id).Spelled : AsWritten(start)).Select((section, index) => section with
+            {
+                At = index < music.Keys.Count ? music.Keys[index].At : section.At,
+                Written = index < music.Keys.Count ? music.Keys[index].Fifths : Transposition.Moved(section.Written, recipe.Semitones),
+                Semitones = section.Semitones + recipe.MovedBy,
+            });
+        }
+        else
+        {
+            return [];
         }
 
-        int by = recipe.MovedBy;
-        SourceMusic music = variant.Music;
-        (Tick At, int Original, int Written, int Semitones)[] sections = [.. (recipe.From == TryRecipe.Result ? draft.ResultOf(place.Id).Spelled : AsWritten(start)).Select((section, index) => section with
-        {
-            At = index < music.Keys.Count ? music.Keys[index].At : section.At,
-            Written = index < music.Keys.Count ? music.Keys[index].Fifths : Transposition.Moved(section.Written, recipe.Semitones),
-            Semitones = section.Semitones + by,
-        })];
-        return sections.All(static section => section.Semitones == 0)
-            ? null
-            : Transposition.Spelling(Transposition.WrittenIn(sections, MusicalKey.WorkedOut(Transcribed.AreHeard(music.Notes), music.Keys, music.Notes)));
+        (Tick At, int Original, int Written, int Semitones)[] moved = [.. Transposition.WrittenIn(sections, MusicalKey.WorkedOut(Transcribed.AreHeard(music.Notes), music.Keys, music.Notes))];
+        return moved.All(static section => section.Semitones == 0) ? [] : moved;
     }
 
     private static IEnumerable<(Tick At, int Original, int Written, int Semitones)> AsWritten(SourceMusic music)
@@ -193,13 +234,13 @@ internal static class DraftTries
 
     /// <summary>The meter the notes are in already is no other meter.</summary>
     private static TryRecipe Settled(Draft draft, DraftPlace place, TryRecipe recipe) =>
-        recipe.Meter is { } meter && StartOf(draft, place, recipe.From) is { } start && start.Bars.All(bar => bar.Signature == meter) ? recipe with { Rhythm = TryRhythm.AsWritten, Meter = null } : recipe;
+        recipe.Meter is { } meter && StartOf(draft, place, recipe.From) is { } start && TryMusic.Base(start, recipe, Words.English).Bars.All(bar => bar.Signature == meter) ? recipe with { Rhythm = TryRhythm.AsWritten, Meter = null } : recipe;
 
-    /// <summary>The try of <paramref name="recipe"/>, made anew from the row it starts from; the music of <paramref name="before"/>, the try it is or copies, where nothing but the name is changed.</summary>
+    /// <summary>The try of <paramref name="recipe"/>, made anew from the row it starts from; the music of <paramref name="before"/>, the try it is or copies, where nothing but the name or the assistant's mark is changed.</summary>
     private static DraftVariant Made(Draft draft, DraftPlace place, TryRecipe recipe, string id, DateTimeOffset at, Words words, DraftVariant? before = null)
     {
         DraftSource written = place.BaseVariant.From;
-        SourceMusic music = before is not null && TryRecipe.Of(before) is { } was && was with { Name = recipe.Name } == recipe
+        SourceMusic music = before is not null && TryRecipe.Of(before) is { } was && was with { Name = recipe.Name, Assistant = recipe.Assistant } == recipe
             ? before.Music
             : TryMusic.Of(Start(draft, place, recipe, before, words), recipe, words);
         return new DraftVariant(id, at, new DraftSource(written.Notes, written.Span) { Project = written.Project, Part = written.Part }, recipe.Provenance(at), music);

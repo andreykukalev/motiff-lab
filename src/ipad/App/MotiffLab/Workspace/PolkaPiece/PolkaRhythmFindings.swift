@@ -51,6 +51,7 @@ final class PolkaRhythmFindings: ObservableObject {
         var rhythm = player.sound
         rhythm.guitar = nil
         rhythm.rhythm = true
+        rhythm.written = true
         let request = rhythm.request
         let core = PieceCore(piece: piece.id)
         alone.press(span.onset, over: Self.wholeBars(span.onset..<span.end, beats: player.barBeats)) {

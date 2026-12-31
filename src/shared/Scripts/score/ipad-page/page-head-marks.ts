@@ -174,7 +174,7 @@ function countBoxes(): Map<number, Rect[]> {
 function roomsOf(geometry: ScoreGeometry): (head: ScoreNote) => MarkRoom {
     const seen = new Map<number, Rect[]>();
     const rooms = new Map<number, Omit<MarkRoom, "staff">>();
-    const written = boxesOf(document.querySelectorAll("body > :is(.phrase-sign, .label-sign)"));
+    const written = boxesOf(document.querySelectorAll("body > :is(.phrase-sign, .label-sign, .try-plate)"));
     const counts = countBoxes();
     return (head) => {
         const bar = geometry.bars[head.bar];

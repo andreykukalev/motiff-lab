@@ -44,13 +44,7 @@ public sealed partial class MusicCoreFacade
         new("drafts.resize", static (call, fields) => DraftLengthRequest.Resize(call.Owner, fields, call.Facade.Working)),
         new("drafts.carryPlaces", static (call, fields) => DraftCarryRequest.Places(call.Owner, fields)),
         new("drafts.carry", static (call, fields) => DraftCarryRequest.Carry(call.Owner, fields)),
-        new("drafts.lanes", static (call, fields) => DraftTryRequest.Lanes(call.Owner, fields)),
-        new("drafts.notation", static (call, fields) => DraftNotationRequest.Rows(call.Owner, fields)),
-        new("drafts.try", static (call, fields) => DraftTryRequest.Change(call.Owner, fields)),
-        new("drafts.tryOffers", static (call, fields) => DraftTryOffersRequest.Offers(call.Owner, fields)),
-        new("drafts.tryNotes", static (call, fields) => DraftTryNotesRequest.Notes(call.Owner, fields)),
-        new("drafts.tryNote", static (call, fields) => DraftTryNotesRequest.Change(call.Owner, fields)),
-        new("drafts.removeTry", static (call, fields) => DraftTryRequest.Remove(call.Owner, fields)),
+        .. DraftTryCalls.All,
         new("drafts.techniques", static (call, fields) => DraftTakeRequest.Techniques(call.Owner, fields, call.Facade.Working)),
         new("drafts.take", static (call, fields) => DraftTakeRequest.Take(call.Owner, fields)),
         new("drafts.leave", static (call, fields) => DraftTakeRequest.Leave(call.Owner, fields)),
@@ -122,28 +116,12 @@ public sealed partial class MusicCoreFacade
     /// place of "draft": a приём heard as the variant has it, over an occurrence's "inVariant" ticks; "result" with "place" is what
     /// the steps made of that place alone, as drafts.lanes names its row. Notes its places moved
     /// to another key are written as the notes they were (<see cref="DraftMusic.Spelling"/>, version 1.10).
+    /// With "inTurn" (build 1.37, #1145) beside "variant": what is written and that row in turn (<see cref="DraftShown"/>).
     /// </summary>
     private string OpenDraft(int number, OpenPiece owner, Request fields)
     {
-        string id = fields.Required("draft");
-        Draft? draft = owner.Project.FindDraft(id);
-        string? variant = fields.Text("variant");
-        return OpenShown(
-            owner,
-            () => owner.Project.ViewOfDraft(id, variant, fields.Text("place")),
-            new ShownView(number, id, Draft: true),
-            draft is null ? null : variant is null ? DraftMusic.SpellingOf(draft) : DraftTries.SpellingOf(draft, variant),
-            json =>
-            {
-                if (variant is null)
-                {
-                    DraftRequest.View(json, draft!, owner.Words);
-                }
-                else
-                {
-                    json.WriteString("variant", variant);
-                }
-            });
+        DraftShown draft = DraftShown.Of(owner, fields);
+        return OpenShown(owner, draft.Piece, new ShownView(number, draft.Id, Draft: true), draft.Spelling, draft.Write);
     }
 
     /// <summary>

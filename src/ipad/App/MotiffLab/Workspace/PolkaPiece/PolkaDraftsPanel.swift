@@ -1,13 +1,16 @@
 import SwiftUI
 
 /// «Черновики пьесы» (canvas B-34, B-35; brief 4.10.10), from «Ещё»: every draft of the piece by its name with the bars it was taken from, how many
-/// tries it has and when it was made; a touch opens its sheet, «⋯» renames or deletes it. With none it says what a
+/// tries it has and when it was made; a touch opens its sheet, «⋯» renames or deletes it; under it its try that stands in the piece, with the way back. With none it says what a
 /// draft is and offers the chosen place.
 struct PolkaDraftsPanel: View {
     @ObservedObject var drafts: PolkaDrafts
+    @ObservedObject var standing: PolkaStandingTries
     @ObservedObject var selection: SelectionModel
     let text: UIText
     let layout: PolkaPiecePanelLayout
+    /// The bars a stretch of the piece is.
+    let bars: (Range<Double>) -> BarSpan?
     /// Opens «Взять в черновик».
     let take: () -> Void
     let close: () -> Void
@@ -34,6 +37,7 @@ struct PolkaDraftsPanel: View {
                     drafts.show(one.draft)
                     leave?()
                 }, rename: { drafts.naming = one.draft }, delete: { drafts.remove(one.draft) })
+                ForEach(standing.tries.filter { $0.draft == one.id }, id: \.onset) { PolkaStandingTryRow(standing: standing, one: $0, bars: bars($0.ticks), text: text) }
             }
         }
         .polkaDraftCard()

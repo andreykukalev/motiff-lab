@@ -2,7 +2,7 @@ import XCTest
 
 @testable import MotiffLab
 
-/// The musician's takes (2.0 stage 3, `Platform/TakesStore.swift`, `Workspace/PolkaPiece/PolkaTakes.swift`; brief 4.9.6;
+/// The musician's takes (2.0 stage 3, `Platform/TakesStore.swift`, `Workspace/PolkaTakes.swift`; brief 4.9.6;
 /// canvas O-03): kept on this iPad by piece and by the stretch played, read at that stretch and at every place that
 /// holds it whole, the newest first, deleted one at a time or with their piece; and how a take's row says when it was
 /// recorded. How a place's takes are grouped and captioned: PolkaTakeGroupsTests.

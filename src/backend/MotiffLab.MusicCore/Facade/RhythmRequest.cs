@@ -13,7 +13,8 @@ namespace MotiffLab.MusicCore.Facade;
 /// <summary>
 /// The rhythm of the selection for the tools of 2.0 stage 3 (brief 4.4.13, 4.4.14, 4.6.9; canvas B-42, B-43, B-45),
 /// three calls that only read: rhythm.count, the count over the notes, of the whole piece too (<see cref="BeatCount"/>); rhythm.hands, the two
-/// hands' rhythm as two lanes (the strokes <see cref="RhythmSound"/> sounds, so what is seen is what is heard);
+/// hands' rhythm as two lanes (the strokes <see cref="RhythmSound"/> sounds, so what is seen is what is heard,
+/// a try that stands in the piece too, <see cref="TriesView"/>);
 /// rhythm.place, how the place's rhythm is made (<see cref="PlaceRhythm"/>). Its own class, with its calls' list
 /// (<see cref="CallRegistry.OnPiece"/>), keeps them out of <see cref="OpenPiece"/>.
 /// </summary>
@@ -35,7 +36,7 @@ internal static class RhythmRequest
     {
         SessionPiece state = piece.State;
         TickSpan span = whole ? TickSpan.FromBounds(Tick.Zero, state.Piece.End) : piece.Selection.Required().Span;
-        IReadOnlyList<Note> counted = whole ? state.Notes : MotifAnalyzer.Chosen(state.Notes, piece.Selection.Required());
+        IReadOnlyList<Note> counted = whole ? TriesView.Notes(piece) : TriesView.Chosen(piece, piece.Selection.Required());
         PlaceCount count = BeatCount.Of(counted, state.Piece.Meter, span, state.Words, state.Piece.FreeTime);
         return Answer.Write(json =>
         {
@@ -72,8 +73,8 @@ internal static class RhythmRequest
         SessionPiece state = piece.State;
         TickSpan span = asked ?? piece.Selection.Required().Span;
         Note[] chosen = asked is null
-            ? MotifAnalyzer.Chosen(state.Notes, piece.Selection.Required())
-            : [.. state.Notes.Where(note => note.Span.Onset >= span.Onset && note.Span.Onset < span.End)];
+            ? TriesView.Chosen(piece, piece.Selection.Required())
+            : [.. TriesView.Notes(piece).Where(note => note.Span.Onset >= span.Onset && note.Span.Onset < span.End)];
         IReadOnlyList<Note> strokes = RhythmSound.Of(chosen);
         Note[] left = [.. strokes.Where(static stroke => stroke.Pitch.MidiNumber == RhythmSound.LeftPitch)];
         Note[] right = [.. strokes.Where(static stroke => stroke.Pitch.MidiNumber == RhythmSound.RightPitch)];

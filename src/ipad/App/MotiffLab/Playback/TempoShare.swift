@@ -14,13 +14,15 @@ enum TempoShare {
     /// The share a whole number of `percent` is.
     static func share(_ percent: Int) -> Double { Double(percent) / 100 }
 
+    /// The whole number of percent a share is.
+    static func percent(_ share: Double) -> Int { Int((share * 100).rounded()) }
+
     /// To hundredths, as it is written.
     static func rounded(_ share: Double) -> Double { (share * 100).rounded() / 100 }
 
     /// As it is written, «0.7», «0.72», «1.0»: to hundredths, with no zero that says nothing and a dot in every language.
     static func text(_ share: Double) -> String {
-        let hundredths = Int((share * 100).rounded())
-        let (whole, rest) = hundredths.quotientAndRemainder(dividingBy: 100)
+        let (whole, rest) = percent(share).quotientAndRemainder(dividingBy: 100)
         return rest % 10 == 0 ? "\(whole).\(rest / 10)" : "\(whole)." + (rest < 10 ? "0" : "") + String(rest)
     }
 

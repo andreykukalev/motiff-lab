@@ -1,12 +1,13 @@
 using MotiffLab.MusicCore.Assistant;
 using MotiffLab.MusicCore.Assistant.Context;
 using MotiffLab.MusicCore.Assistant.Drafts;
+using MotiffLab.MusicCore.Projects;
 
 namespace MotiffLab.MusicCore.Facade;
 
 /// <summary>
 /// The assistant's calls in a draft (decision record 0034, section 6; version 1.2, within contract 13): what a turn sends
-/// about a place, a tool run on it, and the player's «Принять» of what a tool proposed. Each names the place by "draft",
+/// about a place, a tool run on it, and the player's «Принять» of what a tool proposed; a new try it proposes is put by drafts.try with the proposal's "offer". Each names the place by "draft",
 /// "place" and, optionally, "variant" (the variant built from; else the place's first that is not its base). Nothing here
 /// talks to a model; only <see cref="Accept"/> changes the draft, and only as the player asks.
 /// </summary>
@@ -42,6 +43,7 @@ internal static class DraftAssistantRequest
     public static string Accept(OpenPiece owner, Request request)
     {
         DraftProposal proposal = Proposal(owner, request);
+        IReadOnlyList<PlaceTrial> stood = owner.Project.Tries;
         string answer = owner.Changed(request, piece => piece.ChangeDraft(proposal.After.Id, _ => proposal.After), json =>
         {
             json.WriteString("draft", proposal.After.Id);
@@ -55,7 +57,7 @@ internal static class DraftAssistantRequest
         });
         if (proposal.Structure)
         {
-            owner.Sources.KeepDraftBefore(proposal.Before, proposal.After);
+            owner.Sources.KeepDraftBefore(proposal.Before, proposal.After, [.. stood.Except(owner.Project.Tries)]);
         }
 
         return answer;
@@ -73,7 +75,7 @@ internal static class DraftAssistantRequest
     {
         try
         {
-            return DraftScope.Of(owner.Project, request.Required("draft"), request.Required("place"), request.Text("variant"), request.Now(), owner.Words, owner.Ids);
+            return DraftScope.Of(owner.Project, request.Required("draft"), request.Required("place"), request.Text("variant"), request.Now(), owner.Words, owner.Ids, place => DraftAccompanimentRequest.ChordsOf(owner, place));
         }
         catch (Exception exception) when (exception is KeyNotFoundException or ArgumentException or InvalidOperationException)
         {

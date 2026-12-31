@@ -1,5 +1,6 @@
 using System.Text.Json;
 
+using MotiffLab.MusicCore.Events;
 using MotiffLab.MusicCore.Facade;
 
 using static MotiffLab.MusicCore.Tests.Facade.FacadeCalls;
@@ -67,6 +68,37 @@ public class DraftTryNotesFacadeTests
         string prefix = Text(written.GetProperty("rows").EnumerateArray().Single(row => Text(row, "variant") == variant), "ids");
         Assert.NotEqual(octave, Text(change, "element"));
         Assert.Contains($"\"{prefix}{Text(change, "element")}", written.GetRawText().Replace("\u0022", "\"", StringComparison.Ordinal), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_note_of_an_accompaniment_is_changed_over_its_chords_and_a_chord_that_would_lose_it_is_refused()
+    {
+        MusicCoreFacade facade = Elise();
+        string variant = Text(Call(facade, "drafts.try", $$"""{ {{At}}, "copy": true, "accompaniment": "boogie" }"""), "variant");
+        Note first = Saved(facade).FindDraft("d_0001")!.Variants.Single(each => each.Id == variant).Music.Notes[0];
+
+        Edit(facade, $$""" "variant": "{{variant}}", "edit": "change", "note": "{{first.Id}}", "pitch": {{first.Pitch.MidiNumber - 1}} """);
+
+        Assert.Equal(first.Pitch.MidiNumber, Assert.Single(Notes(facade, variant).GetProperty("changed").EnumerateArray()).GetProperty("was").GetProperty("pitch").GetInt32());
+        int bar = Saved(facade).FindDraft("d_0001")!.Variants.Single(each => each.Id == variant).Music.Bars.ToList().FindIndex(each => each.Span.Contains(first.Span.Onset));
+        Assert.Equal("unavailable", Error(facade, "drafts.try", $$"""{ {{At}}, "variant": "{{variant}}", "chords": [{"bar": {{bar}}}] }"""));
+    }
+
+    [Fact]
+    public void A_try_that_stands_in_the_piece_is_there_with_its_notes_changed()
+    {
+        MusicCoreFacade facade = Elise();
+        string variant = Text(Call(facade, "drafts.putIn", $$"""{ {{At}}, "variant": "v_0001" }"""), "variant");
+        string note = DSharp(facade);
+
+        JsonElement changed = Edit(facade, $$""" "variant": "{{variant}}", "edit": "change", "note": "{{note}}", "pitch": 71 """);
+
+        Assert.False(changed.GetProperty("returned").GetBoolean());
+        Assert.Equal(variant, Text(Assert.Single(Call(facade, "drafts.standing", "{}").GetProperty("tries").EnumerateArray()), "variant"));
+        Assert.DoesNotContain(note, Ids("""{"written": false}"""));
+        Assert.Contains(note, Ids("""{"written": true}"""));
+
+        string[] Ids(string shown) => [.. Call(facade, "roll", shown).GetProperty("ids").EnumerateArray().Select(static id => id.GetString()!)];
     }
 
     [Fact]

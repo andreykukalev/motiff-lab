@@ -59,6 +59,12 @@ struct PieceCore: Sendable {
         await MusicCore.run { FacadeAnswer.decode(RecordingHintsAnswer.self, MusicCore.call(piece: 0, "recording.hints", request), of: "recording.hints") }
     }
 
+    /// `recording.bars`, on piece 0: the chord, the melody and the bass of each bar of a stretch of a recording, from the notes heard in it
+    /// that the request holds; nil for a refusal or an answer that cannot be read.
+    static func recordingBars(_ request: String, isolation: isolated (any Actor)? = #isolation) async -> RecordingBarsAnswer? {
+        await MusicCore.run { FacadeAnswer.decode(RecordingBarsAnswer.self, MusicCore.call(piece: 0, "recording.bars", request), of: "recording.bars") }
+    }
+
     /// `guitar.view`: the piece's guitar version (ADR 0038, v1.9 и-1) for the request's level, capo, strategy, display and
     /// title, worked out from its notes and never saved.
     func guitarView(_ request: String, isolation: isolated (any Actor)? = #isolation) async -> Answer<GuitarViewAnswer> {
@@ -185,19 +191,40 @@ struct PieceCore: Sendable {
     }
 
     /// `drafts.open` with "variant": that variant of the draft alone, read-only (c-4b), as a приём is heard as the variant
-    /// has it, and a row of the draft's sheet, "result" with its `place` too; the caller closes the number once heard.
-    func openVariant(_ variant: String, of draft: String, place: String? = nil, isolation: isolated (any Actor)? = #isolation) async -> Answer<DraftVariantAnswer> {
-        await typed("drafts.open", facadeRequest(["draft": draft, "variant": variant].merging(place.map { ["place": $0] } ?? [:]) { $1 }))
+    /// has it, and a row of the draft's sheet, "result" with its `place` too; the caller closes the number once heard. `inTurn` ("whole", "bars"): what is written in the place and the variant one after another.
+    /// `offer`: the row is that of a try offered.
+    func openVariant(_ variant: String, of draft: String, place: String? = nil, inTurn: String? = nil, offer: DraftOffer? = nil,
+                     isolation: isolated (any Actor)? = #isolation) async -> Answer<DraftVariantAnswer> {
+        let fields = ["variant": variant, "inTurn": inTurn].compactMapValues { $0 }
+        return await typed("drafts.open", Self.request(draft, place: place, offer: offer, fields))
     }
 
-    /// `drafts.lanes`: the rows of the draft's sheet for its place `place`, its first when nil; nothing changes.
-    func draftLanes(_ draft: String, place: String? = nil, isolation: isolated (any Actor)? = #isolation) async -> Answer<DraftLanesAnswer> {
-        await typed("drafts.lanes", facadeRequest(["draft": draft].merging(place.map { ["place": $0] } ?? [:]) { $1 }))
+    private static func request(_ draft: String, place: String?, offer: DraftOffer?, _ fields: [String: Any] = [:]) -> String {
+        var fields = fields
+        fields["draft"] = draft
+        if let place { fields["place"] = place }
+        if let offer { fields["offer"] = offer.foundation }
+        return facadeRequest(fields)
+    }
+
+    /// `drafts.lanes`: the rows of the draft's sheet for its place `place`, its first when nil, with an `offer` in the place of the tries; nothing changes.
+    func draftLanes(_ draft: String, place: String? = nil, offer: DraftOffer? = nil, isolation: isolated (any Actor)? = #isolation) async -> Answer<DraftLanesAnswer> {
+        await typed("drafts.lanes", Self.request(draft, place: place, offer: offer))
     }
 
     /// `drafts.notation`: the notes of those rows.
-    func draftNotation(_ draft: String, place: String, isolation: isolated (any Actor)? = #isolation) async -> Answer<DraftNotationAnswer> {
-        await typed("drafts.notation", facadeRequest(["draft": draft, "place": place]))
+    func draftNotation(_ draft: String, place: String, offer: DraftOffer? = nil, isolation: isolated (any Actor)? = #isolation) async -> Answer<DraftNotationAnswer> {
+        await typed("drafts.notation", Self.request(draft, place: place, offer: offer))
+    }
+
+    /// `drafts.accompaniments`: the patterns an accompaniment of the place can be built by; nothing changes.
+    func draftAccompaniments(_ draft: String, place: String, isolation: isolated (any Actor)? = #isolation) async -> Answer<DraftAccompanimentsAnswer> {
+        await typed("drafts.accompaniments", Self.request(draft, place: place, offer: nil))
+    }
+
+    /// `drafts.standing`: the tries that stand in the piece; nothing changes.
+    func standingTries(isolation: isolated (any Actor)? = #isolation) async -> Answer<StandingTriesAnswer> {
+        await typed("drafts.standing", "{}")
     }
 
     /// `drafts.tryOffers`: what «Изменить пробу» can do with the row `variant`; nothing changes.
@@ -247,9 +274,9 @@ struct PieceCore: Sendable {
     }
 
     /// `frame` (v1.8 з-5, decision record 0037): how the bars of the working notes, when heard in a recording, were
-    /// written; "frame" null for notes not heard.
-    func frame(isolation: isolated (any Actor)? = #isolation) async -> Answer<RecordingFrameAnswer> {
-        await typed("frame", nil)
+    /// written; "frame" null for notes not heard. A piece with no notes yet names the keys in `language`.
+    func frame(language: String? = nil, isolation: isolated (any Actor)? = #isolation) async -> Answer<RecordingFrameAnswer> {
+        await typed("frame", language.map { facadeRequest(["language": $0, "naming": NoteNaming.kept().rawValue]) })
     }
 
     /// `sources.notes.frame` (0037): the recording's notes ("id") written again on the frame from the Notes "reference"

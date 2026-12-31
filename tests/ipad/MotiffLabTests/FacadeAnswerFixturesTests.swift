@@ -55,6 +55,19 @@ final class FacadeAnswerFixturesTests: FacadeFixturesCase {
         XCTAssertEqual(reported, [])
     }
 
+    /// The bars of a stretch of a recording (brief 4.12): what was guessed is said to be, and what is unclear is nil.
+    func testTheRecordingsBarsDecode() throws {
+        let answers = try Self.answers("recording.bars").map { try XCTUnwrap(FacadeAnswer.decode(RecordingBarsAnswer.self, $0.1, of: "recording.bars"), "\(reported)") }
+        let first = try XCTUnwrap(answers.first)
+        XCTAssertEqual(first.signature, .init(text: "3/8", inferred: true))
+        XCTAssertEqual(first.key?.fifths, 0)
+        XCTAssertEqual(first.bars.first?.startMs, 3_000)
+        XCTAssertNil(first.bars.first?.number, "the upbeat")
+        XCTAssertNil(first.bars.first?.chord)
+        XCTAssertTrue(first.bars.contains { $0.chord != nil && $0.bass != nil })
+        XCTAssertEqual(reported, [])
+    }
+
     /// The metronome's click pattern (brief 4.4.8): the places over the piece's bars for the engine, one for one, and a
     /// bar of it for the metronome's own clock, as many places as its beats have parts.
     func testTheClickPatternDecodes() throws {

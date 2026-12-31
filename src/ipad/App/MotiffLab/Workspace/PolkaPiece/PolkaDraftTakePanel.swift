@@ -1,8 +1,8 @@
 import SwiftUI
 
 /// «Взять в черновик» (canvas B-28; brief 4.10.1), opened from its card of «Инструменты»: what of the chosen place is taken, both hands, one of
-/// them or the melody, as far as the place has them, and the draft's name, which is the place's own until the musician
-/// writes another. The button at the foot makes the draft and its sheet opens over the notes.
+/// them or the melody, as far as the place has them, whether the piece's recording lies beside (PolkaDraftTakeRecording), and the draft's name, which is the place's own
+/// until the musician writes another. The button at the foot makes the draft and its sheet opens over the notes.
 struct PolkaDraftTakePanel: View {
     @ObservedObject var drafts: PolkaDrafts
     /// The piece the place is chosen in.
@@ -20,6 +20,8 @@ struct PolkaDraftTakePanel: View {
     @State private var nothing: String?
     /// The name the musician wrote; nil while it is the place's.
     @State private var written: String?
+    @State private var recordings: [SourceLayers.Original] = []
+    @State private var beside = PolkaDraftTakeRecording.Choice()
     /// The draft is being made: a second touch makes no other.
     @State private var making = false
     @FocusState private var typing: Bool
@@ -34,6 +36,7 @@ struct PolkaDraftTakePanel: View {
             VStack(alignment: .leading, spacing: PolkaSpace.md) {
                 PolkaPanelHeading(title: text["polkaDraft.what"])
                 tiles
+                PolkaDraftTakeRecording(recordings: recordings, choice: $beside, text: text)
                 name
                 if let why = nothing ?? drafts.refused { PolkaMissingLine(words: why) }
             }
@@ -46,6 +49,10 @@ struct PolkaDraftTakePanel: View {
             .accessibilityIdentifier("ml-draft-take")
         }
         .task(id: span) { await ask() }
+        .task {
+            recordings = await drafts.recordings()
+            beside.original = recordings.first?.id ?? ""
+        }
         .onChange(of: span) { written = nil }
     }
 
@@ -94,7 +101,7 @@ struct PolkaDraftTakePanel: View {
         making = true
         let name = written.flatMap { $0.allSatisfy(\.isWhitespace) ? nil : $0 } ?? place?.name ?? ""
         Task {
-            if await drafts.take(part, of: span, named: name) { close() }
+            if await drafts.take(part, of: span, named: name, beside: beside.taken) { close() }
             making = false
         }
     }

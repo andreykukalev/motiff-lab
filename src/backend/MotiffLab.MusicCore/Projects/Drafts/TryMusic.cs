@@ -9,7 +9,7 @@ namespace MotiffLab.MusicCore.Projects.Drafts;
 
 /// <summary>
 /// The music of a try (<see cref="TryRecipe"/>): the row it starts from with every change laid over it, always in one order,
-/// so the same changes give the same notes in whatever order they were chosen: the ornaments left out, the pattern, read
+/// so the same changes give the same notes in whatever order they were chosen: the accompaniment built in its place, the ornaments left out, the pattern, read
 /// against the harmony as written, then the rhythm, the notes changed by hand, each hand on one pitch, then the octave and the key. Pure; what cannot be done there is refused in the musician's words.
 /// </summary>
 internal static class TryMusic
@@ -26,10 +26,16 @@ internal static class TryMusic
         return music with { Notes = [.. music.Notes.OrderBy(static note => note.Span.Onset).ThenBy(static note => note.Pitch.MidiNumber).ThenBy(static note => note.Id, StringComparer.Ordinal)] };
     }
 
-    /// <summary>The music the notes changed by hand are laid over: the ornaments, the pattern and the rhythm of the try.</summary>
+    /// <summary>What the changes of <paramref name="recipe"/> are laid over: the accompaniment it is built as, else the row it starts from.</summary>
+    /// <exception cref="InvalidOperationException">As <see cref="Accompaniment.Of"/>.</exception>
+    public static SourceMusic Base(SourceMusic start, TryRecipe recipe, Words words) =>
+        recipe.Accompaniment is { } accompaniment ? Accompaniment.Of(start, accompaniment, words) : start;
+
+    /// <summary>The music the notes changed by hand are laid over: the accompaniment, the ornaments, the pattern and the rhythm of the try.</summary>
     /// <exception cref="InvalidOperationException">As <see cref="Of"/>.</exception>
     internal static SourceMusic BeforeEdits(SourceMusic start, TryRecipe recipe, Words words)
     {
+        start = Base(start, recipe, words);
         SourceMusic music = recipe.Ornaments ? start : start with { Notes = TryOrnaments.Without(start, words) };
         return InRhythm(music with { Notes = Patterned(music, recipe.Pattern, words) }, recipe, words);
     }

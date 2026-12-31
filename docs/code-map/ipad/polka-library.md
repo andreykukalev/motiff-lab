@@ -25,6 +25,7 @@ L2-01…L2-10, IN-42…IN-45, B-26, B-58–B-61, B-99, B-139, B-143), built of t
   `PolkaLibraryRow`s with a sign and a grip (`sign`, `end`); `PolkaLibraryToStack.swift`: `PolkaLibraryToStack`, what the library does to the stack and tells of it (`PolkaLibraryStackNews`): the sign of any
   row, the pieces ticked, a playlist; `PolkaLibraryMakeStack.swift`: «Сделать стопкой» beside «+ Добавить» and the choice under the heading (`PolkaLibraryStackChoice`). `PolkaLibraryTelling.swift`: the
   screen's notice, its time and its way back (labels, the stack). Tests: `PolkaLibraryStackTests`.
+- `PolkaHeardNotes.swift` (#1156): `PolkaHeardNotes`, the keeper's: the notes heard in a recording, or in a stretch of it, kept in the open piece; its first notes open it again.
 - `PolkaMaterialsKeeper.swift` (#1435): `PolkaMaterialsKeeper`, the root's, what changes the materials of the open piece (names, the list of sources, a recording or notes removed and brought
   back, a PDF added), one owner of its question (`asking`), its notice (`told`) and the last thing removed; a change that gives the piece its main notes or takes them away opens it again
   (`PolkaPiece/PolkaPieceReopening.swift`: the one way the open piece opens again from its file, for the reading of its PDF and other main notes too, one opening after another, nothing written

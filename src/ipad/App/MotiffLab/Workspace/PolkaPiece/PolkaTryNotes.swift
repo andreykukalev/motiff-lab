@@ -182,11 +182,11 @@ final class PolkaTryNotes: ObservableObject {
     // MARK: - The lanes
 
     /// The row's notes on the lanes, with what was changed in them.
-    private func show(_ open: (piece: Int32, row: PolkaDraftRow, turn: Int)?) {
+    private func show(_ open: (piece: Int32, turn: Int)?) {
         guard let open else { return }
         roll.edit(edit(coming.note ?? chosen?.id), with: roll.shown.piece != open.piece)
         roll.show(open.piece, semitones: 0, hand: .both, dark: dark)
-        tellPassage(repeats: draft.sound.repeating, end: open.row.end)
+        tellPassage(repeats: draft.sound.repeating)
         tellTempo()
     }
 
@@ -219,8 +219,8 @@ final class PolkaTryNotes: ObservableObject {
 
     private func tell() { roll.edit(edit(chosen?.id)) }
 
-    private func tellPassage(repeats: Bool, end: Int? = nil) {
-        guard let end = end ?? draft.sound.open?.row.end else { return }
+    private func tellPassage(repeats: Bool) {
+        guard let end = draft.sound.heard?.end else { return }
         roll.bind(0..<Double(end), once: !repeats)
     }
 

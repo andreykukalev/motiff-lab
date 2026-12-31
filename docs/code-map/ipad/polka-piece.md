@@ -159,7 +159,7 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   escape too; `PolkaSightPages`, the page's words under the notes, which end above them, E-sight-5), `PolkaSightArrival.swift` (1.35, SP-05: the stack read at sight in a row: `PolkaPagesAtSight`, what the
   notes' and the PDF's sessions give; `PolkaSightArrival`, a piece that comes in its turn under clean paper until it stands at its first or last page; `PolkaSightUncovers`, what lay over its pages gone;
   `PolkaSightFoot`, the words at the foot with «дальше»), `PolkaPlaceWords.swift` (what the screen writes and VoiceOver says of a place by its bars, `session.placeWords`: `chosen` and `cleared` for VoiceOver alone, and the notices of an edge moved and a bar added, each with both; pure), `PolkaPieceShelf.swift` (kit «Полка „Место в центре“», PS-01…PS-08, P-01:
-  the light shelf in the kit's `PolkaShelfRows`: the sound, «Повтор» and the hands; the metronome, `PolkaShelfMetronome.swift`, on and off by
+  the light shelf in the kit's `PolkaShelfRows`: the sound, «Повтор» and the hands; the metronome, `PolkaShelfMetronome.swift` (its `PolkaShelfPlate` is «Сравнить» on the draft's shelf too), on and off by
   one touch, its settings by «^»; the place between its arrows; the way back (`PolkaPieceShelfBack`); the speed; the side; `leadBar`, the bar
   «+1 перед местом» sounds from), `PolkaPieceShelfMiddle.swift` (`PolkaPieceShelfMiddle`, the only view here that follows the cursor: the
   place, named by the own phrase or part it is over its bars («Часть 3б», «Фраза 2» / «5–8»), a named one by its name, any other
@@ -243,7 +243,7 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   `hiding`, `takes`, `chords`, `trace`, `assistant`, `answersSound` and `drafts`, wires them to the piece, the player and each other (`wire`: a take stops as the notes play,
   hidden notes end as the lanes come, the chords leave the notes while they are hidden) and ends the hiding, a take
   and the trace's showing when another view covers the notes
-  (`endForCover`, which closes the window too); the session holds no tool's state), `PolkaTakes.swift` (brief 4.9.6; O-03, TL-02; #1423: recording oneself over notes and over a PDF, `wire(piece:score:)`,
+  (`endForCover`, which closes the window too); the session holds no tool's state), `PolkaTakes.swift` (it and the `PolkaTake*` files but `PolkaTakesContents` are in `Workspace/`, for a recording's takes are the same; brief 4.9.6; O-03, TL-02; #1423: recording oneself over notes and over a PDF, `wire(piece:score:)`,
   `wire(pdf:page:)`: the one owner of what a take is of (`Spot`: the chosen place, or `open`, the playhead or the page), of the take `made` that the plaque offers, and of what went wrong;
   `toggleRecording`, `togglePause`, `stopOnPlaque`, `again`, `remove`, `leave`; pure, `shown(_:at:)`, `groups(of:at:)`, the place's own takes and those of the stretches inside it, and `newAndPrevious(of:at:)`,
   only of the place's own start and end, E-rule19-1). It drives `TakeRun` ([playback](playback.md)) and holds `PolkaTakeList.swift` (the list and its waves, over `TakesStore`, [platform](platform.md)) and

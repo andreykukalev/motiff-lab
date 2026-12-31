@@ -8,7 +8,8 @@ import type { BarFrame } from "../pencil-marks.js";
 import type { ScoreGeometry } from "../score-geometry.js";
 import type { ScoreTimeline } from "../score-timeline.js";
 import type { TickRange } from "../../selection/selection-gesture.js";
-import type { InputRules, PageMessage, PagePlayheads, PagePoint, PointerRules } from "../page-contract.js";
+import type { InputRules, PointerRules } from "../input-rules.js";
+import type { PageMessage, PagePlayheads, PagePoint } from "../page-contract.js";
 
 /** The reading line, this far below the top of the view: the pages it crosses are the ones the bar names, as on the web. */
 export const READING_LINE_PX = 72;

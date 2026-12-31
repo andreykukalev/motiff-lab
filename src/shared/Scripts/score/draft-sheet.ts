@@ -2,11 +2,18 @@
 // bar under bar, on one sheet that a finger moves sideways under names and clefs that stand. The page itself scrolls, so
 // iPadOS draws its bar and its flick. music-core gives the rows and their notes, Verovio their picture, Swift the words;
 // this lays them out, draws the frames round what differs and the line of the sound, and goes after it (draft-rows.ts).
-import { type BarPlace, type Clef, type RowNotes, type Strip, strips } from "./draft-strip.js";
-import { clefInForce, Following, roomAt, scrollFor, soundAt } from "./draft-rows.js";
+import { type BesideRow, DraftBeside } from "./draft-beside.js";
+import { type ChordAt, type ChordSign, chordBand } from "./draft-chords.js";
+import type { TryCard } from "./draft-card.js";
+import { headOf } from "./draft-head.js";
+import { element, placed } from "./draft-elements.js";
+import { clefInForce, Following, roomAt, scrollFor, soundAt, type Turn, turnAt } from "./draft-rows.js";
+import { showClef, type Stand, standing } from "./draft-stand.js";
+import type { Stretch } from "./draft-stretch.js";
+import { type BarPlace, type RowNotes, type Strip, strips } from "./draft-strip.js";
 import type { Box } from "./excerpt.js";
 
-export interface SheetRow extends RowNotes {
+export interface SheetRow extends RowNotes, TryCard {
     variant: string;
     /** Which engraving it is in; rows of the first stand under one another in time, any other goes at its own pace. */
     document: number;
@@ -16,20 +23,27 @@ export interface SheetRow extends RowNotes {
     own: boolean;
     detail: string;
     written: boolean;
-    /** What VoiceOver says of its «•••»; empty for what is written, which has none. */
+    /** What VoiceOver says of its «•••»; empty for a row that has none: what is written, one not in the draft yet, the recording's. */
     more: string;
-    size: string;
-    /** It cannot stand in the piece. */
-    apart: boolean;
     /** What VoiceOver says of the row, and of its button while it is still and while it sounds. */
     spoken: string;
     play: string;
     pause: string;
+    /** Shown before it is put into the draft, in a dashed frame. */
+    offer: boolean;
+    /** The assistant's name where it proposed the row; else empty. */
+    asked: string;
+    /** The app's guess of what a recording plays. */
+    heard: boolean;
+    /** Over its bars, one for each: the chords an accompaniment stands on; empty for any other row. */
+    chords: ChordSign[];
 }
 
 export interface Sheet {
     notes: string[];
     rows: SheetRow[];
+    /** The place in the piece's recording, under what is written; null without one. */
+    beside: BesideRow | null;
     /** «Открыть в нотах»; empty where the piece's notes no longer hold the place. */
     open: string;
     /** The row whose notes are changed by hand on the lanes under the sheet: it stands alone, in one line, without its name; empty when none is. */
@@ -47,8 +61,17 @@ export interface More {
     height: number;
 }
 
-/** What the musician does on the sheet: plays or stops a row, chooses one, opens the place in the notes, touches the paper, asks what a try can do. */
-export type SheetPress = { play: string } | { choose: string } | { open: true } | { paper: true } | { more: More };
+/**
+ * What the musician does on the sheet: plays a row or stops what sounds, chooses one, opens the place in the notes, touches the paper, asks what a try can
+ * do, touches a bar's chord, a button of the recording's row, sets its stretch, puts a try into the piece or takes it out of there.
+ */
+export type SheetPress = { play: string } | { pause: true } | { choose: string } | { open: true } | { paper: true } | { more: More } | { put: string } | { takeOut: string } | { chord: ChordAt } | { beside: string } | { stretch: Stretch };
+
+/** The row chosen and, while it is compared, the one it takes turns with (`beside`). */
+export interface Choice {
+    variant: string;
+    beside: string | null;
+}
 
 /** The kit's measures the sheet is laid out by, in pixels. */
 export interface Kit {
@@ -68,15 +91,17 @@ interface Row {
     section: HTMLElement;
     play: HTMLButtonElement;
     line: HTMLElement;
-    /** The clefs that stand at the left while the notes go under them. */
-    stand: { room: HTMLElement; signs: SVGUseElement[]; width: number };
+    stand: Stand;
 }
 
 export class DraftSheet {
     private rows: Row[] = [];
     /** One row in several lines, not one line for each. */
     private plain = false;
-    private chosen = "";
+    private choice: Choice = { variant: "", beside: null };
+    /** What sounds, one turn after another, and the row whose turn it is; empty before anything is to be heard. */
+    private turns: readonly Turn[] = [];
+    private sounding = "";
     private readonly following = new Following();
     private frame = 0;
     private wasPlaying = false;
@@ -84,8 +109,10 @@ export class DraftSheet {
     private touched = false;
     /** Where the sheet is on its way to after the sound. */
     private goingTo: number | null = null;
+    private readonly beside: DraftBeside;
 
-    constructor(private readonly root: HTMLElement, private readonly clock: Clock, private readonly kit: Kit, private readonly pressed: (press: SheetPress) => void) {
+    constructor(private readonly root: HTMLElement, private readonly clock: Clock, recording: Clock, private readonly kit: Kit, private readonly pressed: (press: SheetPress) => void) {
+        this.beside = new DraftBeside(recording, pressed);
         const now = (): number => performance.now();
         addEventListener("touchmove", () => this.byHand(), { passive: true });
         addEventListener("wheel", () => this.byHand(), { passive: true });
@@ -108,6 +135,7 @@ export class DraftSheet {
         this.touched = false;
         this.goingTo = null;
         this.root.style.setProperty("--text", String(sheet.text));
+        document.querySelector("body > .why")?.remove();
         this.plain = sheet.rows.length === 1 && sheet.editing === "";
         this.root.classList.toggle("plain", this.plain);
         this.root.classList.toggle("editing", sheet.editing !== "");
@@ -115,27 +143,49 @@ export class DraftSheet {
         this.rows = sheet.notes.flatMap((notes, document) => this.engraved(notes, sheet.rows.filter((row) => row.document === document), sheet.editing))
             .filter(({ row }) => sheet.editing === "" || row.variant === sheet.editing);
         this.rows.sort((one, other) => sheet.rows.indexOf(one.row) - sheet.rows.indexOf(other.row));
+        this.beside.show(sheet.editing === "" ? sheet.beside : null);
         this.rows.forEach((row, index) => this.lay(row, index === 0, sheet.open));
         this.root.replaceChildren(...this.rows.map((row) => row.section));
-        this.choose(this.chosen);
+        if (this.beside.section !== null) this.rows[0]?.section.after(this.beside.section);
+        this.beside.stands();
+        this.choose(this.choice);
         scrollTo(at);
         this.stand();
         this.draw();
     }
 
-    /** The row chosen, which the sound is of. */
-    choose(variant: string): void {
-        const moved = variant !== this.chosen;
-        this.chosen = variant;
+    /** The row chosen, or the two compared: any other steps back. */
+    choose(choice: Choice): void {
+        const moved = choice.variant !== this.choice.variant;
+        this.choice = choice;
         for (const { row, section } of this.rows) {
-            section.classList.toggle("chosen", row.variant === variant && this.rows.length > 1);
-            section.querySelector("button.name")?.setAttribute("aria-pressed", String(row.variant === variant));
+            const chosen = this.isChosen(row.variant);
+            section.classList.toggle("chosen", chosen && this.rows.length > 1);
+            section.classList.toggle("beside", row.variant === choice.beside);
+            section.classList.toggle("aside", choice.beside !== null && !chosen);
+            section.querySelector("button.name")?.setAttribute("aria-pressed", String(chosen));
         }
         if (moved) {
             this.goingTo = null;
             this.intoView();
         }
         this.draw();
+    }
+
+    /** What sounds from here on. */
+    take(turns: readonly Turn[]): void {
+        this.turns = turns;
+        this.draw();
+    }
+
+    /** Chosen, or compared with the row chosen. */
+    private isChosen(variant: string): boolean {
+        return variant === this.choice.variant || variant === this.choice.beside;
+    }
+
+    /** The recording's sound moved, started or stopped. */
+    listen(): void {
+        this.beside.draw();
     }
 
     /** The panels round the sheet are away, and with them what is pressed on it. */
@@ -153,11 +203,15 @@ export class DraftSheet {
     draw(): void {
         cancelAnimationFrame(this.frame);
         const { playing } = this.clock;
-        if (playing !== this.wasPlaying) {
+        const now = performance.now();
+        const turn = turnAt(this.turns, this.clock.at(now));
+        const sounding = turn?.variant ?? "";
+        if (playing !== this.wasPlaying || sounding !== this.sounding) {
             this.wasPlaying = playing;
+            this.sounding = sounding;
             for (const each of this.rows) this.button(each);
         }
-        this.sound(performance.now());
+        this.sound(turn?.tick ?? 0, now);
         if (playing) this.frame = requestAnimationFrame(() => this.draw());
     }
 
@@ -182,11 +236,13 @@ export class DraftSheet {
 
     /** The row's name, its notes under it, and what lies over them. */
     private lay(each: Row, first: boolean, open: string): void {
-        const { row, strip, section, line, stand } = each;
+        const { row, strip, section, play, line, stand } = each;
         section.dataset.variant = row.variant;
         section.setAttribute("role", "group");
         section.setAttribute("aria-label", row.spoken);
         section.classList.toggle("written", first && this.rows.length > 1);
+        section.classList.toggle("offer", row.offer);
+        section.classList.toggle("heard", row.heard);
         const notes = element("div", "notes");
         notes.setAttribute("aria-hidden", "true");
         notes.style.width = `${strip.width + 2 * this.kit.notes}px`;
@@ -195,47 +251,14 @@ export class DraftSheet {
         if (first) notes.append(this.numbers(each));
         notes.append(laid);
         laid.prepend(stand.room);
-        section.replaceChildren(element("div", "mark"), this.head(each, open), notes);
-    }
-
-    private head(each: Row, open: string): HTMLElement {
-        const { row, play } = each;
-        const head = element("div", "head");
-        const name = element("button", row.own ? "name own" : "name");
-        name.textContent = row.title;
-        const detail = element("span", row.written || this.rows.length === 1 ? "detail" : "detail changed");
-        detail.textContent = row.detail;
-        play.addEventListener("click", () => this.pressed({ play: row.variant }));
+        const head = headOf(row, play, { alone: this.rows.length === 1, open, beside: row.heard ? this.beside.ends() : [] }, this.pressed);
         this.button(each);
-        head.append(play, name, detail, element("span", "between"));
-        if (row.written) {
-            const button = element("button", "open");
-            button.textContent = open;
-            button.hidden = open === "";
-            button.addEventListener("click", () => this.pressed({ open: true }));
-            head.append(button);
-        } else {
-            const size = element("span", row.apart ? "size apart" : "size");
-            size.textContent = row.apart ? `≠ ${row.size}` : row.size;
-            head.append(size, this.more(row));
-        }
-        return head;
-    }
-
-    /** A try's «•••». */
-    private more(row: SheetRow): HTMLElement {
-        const more = element("button", "more");
-        more.setAttribute("aria-label", row.more);
-        more.addEventListener("click", () => {
-            const { left, top, width, height } = more.getBoundingClientRect();
-            this.pressed({ more: { variant: row.variant, left, top, width, height } });
-        });
-        return more;
+        section.replaceChildren(element("div", "mark"), head, ...chordBand(row, strip, this.kit.notes, this.pressed), notes);
     }
 
     /** The row's button: a pause while the row sounds. */
     private button({ row, play }: Row): void {
-        const sounds = this.clock.playing && row.variant === this.chosen;
+        const sounds = this.clock.playing && row.variant === this.sounding;
         play.classList.toggle("sounds", sounds);
         play.setAttribute("aria-label", sounds ? row.pause : row.play);
     }
@@ -258,19 +281,21 @@ export class DraftSheet {
 
     // MARK: The sound
 
-    private sound(now: number): void {
-        const chosen = this.rows.find(({ row }) => row.variant === this.chosen);
-        const tick = this.clock.at(now);
-        const at = chosen && soundAt(chosen.strip.anchors, chosen.strip.lines.map((line) => line.x + line.width), tick);
+    /** The line at the same moment of every row that keeps time with the one that sounds; of two compared, bright in that one alone. */
+    private sound(tick: number, now: number): void {
+        const sounds = this.rows.find(({ row }) => row.variant === this.sounding);
+        const at = sounds && soundAt(sounds.strip.anchors, sounds.strip.lines.map((line) => line.x + line.width), tick);
+        const compared = this.choice.beside !== null;
         for (const { row, strip, line } of this.rows) {
-            const seen = at !== null && at !== undefined && row.document === chosen?.row.document;
+            const seen = at !== null && at !== undefined && row.document === sounds?.row.document && (!compared || this.isChosen(row.variant));
             line.hidden = !seen;
             if (!seen) continue;
+            line.classList.toggle("waits", compared && row.variant !== this.sounding);
             const room = strip.lines[at.line] ?? strip.lines[0]!;
             line.style.transform = `translate(${at.x}px, ${room.y}px)`;
             line.style.height = `${room.height}px`;
         }
-        if (chosen && at && this.clock.playing) this.follow(chosen, at, tick, now);
+        if (sounds && at && this.clock.playing) this.follow(sounds, at, tick, now);
     }
 
     private follow({ row, strip, stand }: Row, at: { x: number; line: number }, tick: number, now: number): void {
@@ -307,13 +332,13 @@ export class DraftSheet {
         this.root.classList.toggle("moved", moved);
         if (!moved) return;
         for (const { strip, stand } of this.rows) {
-            strip.clefs.forEach((clefs, staff) => show(clefs, clefInForce(clefs.map((clef) => clef.x), scrollX + stand.width), stand.signs[staff]));
+            strip.clefs.forEach((clefs, staff) => showClef(clefs, clefInForce(clefs.map((clef) => clef.x), scrollX + stand.width), stand.signs[staff]));
         }
     }
 
     /** The row chosen by the shelf comes into view, between «Написано», which stands, and the sheet's foot. */
     private intoView(): void {
-        const row = this.rows.find((each) => each.row.variant === this.chosen);
+        const row = this.rows.find((each) => each.row.variant === this.choice.variant);
         if (row === undefined || row.section.classList.contains("written") || this.rows.length === 1) return;
         const { top, bottom } = row.section.getBoundingClientRect();
         const over = this.rows[0]!.section.getBoundingClientRect().height;
@@ -327,8 +352,8 @@ export class DraftSheet {
         const button = target.closest("button");
         if (button !== null && !button.matches(".name")) return;
         if (variant === undefined || this.root.classList.contains("bare")) this.pressed({ paper: true });
-        else if (variant !== this.chosen) this.pressed({ choose: variant });
-        // The name of the row chosen says that it is and does nothing.
+        else if (!this.isChosen(variant)) this.pressed({ choose: variant });
+        // The name of a row chosen says that it is and does nothing.
         else if (button === null) this.pressed({ paper: true });
     }
 }
@@ -341,49 +366,6 @@ function frames(row: SheetRow, strip: Strip, pad: number): Box[] {
         const [first, last] = [bars[0], bars.at(-1)];
         return first && last && staff ? [{ x: first.left, y: staff.y - pad, width: last.right - first.left, height: staff.height + 2 * pad }] : [];
     });
-}
-
-/** The brace, the staves' beginning and their clefs, drawn once more to stand while the notes go under them. */
-function standing(strip: Strip): Row["stand"] {
-    const room = element("div", "stand");
-    const signs = strip.clefs.map((clefs) => clefs[0]?.sign.cloneNode() as SVGUseElement);
-    const picture = strip.picture.cloneNode(false) as SVGSVGElement;
-    const within = strip.picture.querySelector("svg.definition-scale")!.cloneNode(false) as SVGSVGElement;
-    const margin = strip.picture.querySelector("g.page-margin")!.cloneNode(false) as SVGGElement;
-    const lines = strip.picture.querySelector("g.measure")!.querySelectorAll(":scope > g.staff > path");
-    margin.append(...[...strip.picture.querySelectorAll("g.system")].slice(0, 1).flatMap((system) => [...system.querySelectorAll(":scope > path, :scope > g.grpSym")])
-        .concat([...lines]).map((part) => part.cloneNode(true)), ...signs.filter(Boolean));
-    within.append(margin);
-    picture.append(within);
-    room.append(picture);
-    const width = Math.max(0, ...strip.clefs.map((clefs) => clefs[0]?.right ?? 0)) + CLEF_ROOM;
-    Object.assign(room.style, { width: `${width}px`, height: `${strip.height}px`, marginBottom: `${-strip.height}px` });
-    return { room, signs, width };
-}
-
-/** The room between a clef that stands and its shadow, in pixels. */
-const CLEF_ROOM = 6;
-
-/** The clef `index` of a staff in the place of its first one, at that one's size. */
-function show(clefs: Clef[], index: number, sign: SVGUseElement | undefined): void {
-    const [from, first] = [clefs[index]?.sign, clefs[0]?.sign];
-    if (sign === undefined || from === undefined || first === undefined || sign.getAttribute("xlink:href") === from.getAttribute("xlink:href")) return;
-    const at = (clef: SVGUseElement): string[] => clef.getAttribute("transform")!.split(/[(,)]/);
-    const [, x, , , ...scale] = at(first);
-    sign.setAttribute("xlink:href", from.getAttribute("xlink:href")!);
-    sign.setAttribute("transform", `translate(${x}, ${at(from)[2]}) scale(${scale.filter(Boolean).join(",")})`);
-}
-
-function element<Name extends keyof HTMLElementTagNameMap>(name: Name, className: string): HTMLElementTagNameMap[Name] {
-    const made = document.createElement(name);
-    made.className = className;
-    return made;
-}
-
-function placed(className: string, box: Box): HTMLElement {
-    const made = element("div", className);
-    Object.assign(made.style, { left: `${box.x}px`, top: `${box.y}px`, width: `${box.width}px`, height: `${box.height}px` });
-    return made;
 }
 
 /** In one movement, at once with «Уменьшение движения». */

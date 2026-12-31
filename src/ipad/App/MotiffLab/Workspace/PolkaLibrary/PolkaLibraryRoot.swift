@@ -77,6 +77,7 @@ struct PolkaLibraryRoot: View {
         _labels = StateObject(wrappedValue: LabelCatalogue(library: library))
         let stack = LibraryStack(library: library), facts = PolkaLibraryFacts(language: AppLanguage.current), another = PolkaAnotherPiece(library: library)
         let sound = PolkaLibrarySound()
+        mainNotes.reopening.isUnderLibrary = { sound.holds($0) }
         _stack = StateObject(wrappedValue: stack)
         _facts = StateObject(wrappedValue: facts)
         _another = StateObject(wrappedValue: another)
@@ -134,7 +135,7 @@ struct PolkaLibraryRoot: View {
         }
         // A recording added from another app to the piece that sounds under the library is shown on its screen.
         .onChange(of: intake.landing?.file) { _, file in if let file, file == library.piece?.file { sound.comeBack() } }
-        .onChange(of: materials.told) { _, told in if let told { pieceTold = (told, sound.seen) } }
+        .onChange(of: materials.told) { _, told in told.map(tells) }
         .onChange(of: another.told) { _, told in pieceTold = told.map { ($0, sound.seen) } }
         .onChange(of: windows.welcome) { _, welcome in
             if let welcome { pieceTold = (PolkaSessionNotice(text: welcome.words(UIText.of(library.language))), sound.seen) }
@@ -210,6 +211,10 @@ struct PolkaLibraryRoot: View {
         (pieceAsking, arriving) = (nil, nil)
         pieceTold = nil
         open.leave(piece)
+    }
+
+    private func tells(_ told: PolkaSessionNotice) {
+        if let shownPiece, !sound.holds(shownPiece) { pieceTold = (told, sound.seen ?? shownPiece.id) } else { sound.tells.send(told.words) }
     }
 
     /// Pieces deleted from the library; the one that lies under it is closed first, so nothing writes its file back.

@@ -19,11 +19,13 @@ struct PolkaRecordingScreen: View {
     let back: () -> Void
     /// A panel of the recording's screen: one at a time (kit rules, «Области»).
     enum Panel {
-        case bookmarks, sound, materials, hints
+        case bookmarks, sound, materials, hints, turns, recognise
     }
 
     /// The panel open, kept through a turn of the iPad.
     @State private var panel: Panel?
+    /// «Распознать»: the bars read of a stretch stand in place of the wave.
+    @StateObject private var recognition = PolkaRecordingRecognition()
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.isEnabled) private var enabled
 
@@ -40,13 +42,17 @@ struct PolkaRecordingScreen: View {
     private func remembered(_ panel: Panel) -> AnyHashable { [session.original, panel] as [AnyHashable] }
 
     var body: some View {
-        PolkaPieceFrame(panelOpen: panel != nil, leave: { panel = nil }, hasStrip: true) { _ in
-            PolkaRecordingHeader(session: session, details: details, materials: materials, panel: panel, toggle: toggle, back: back)
+        PolkaPieceFrame(panelOpen: panel != nil, leave: { panel = nil }, hasStrip: true, away: session.turns.recording) { _ in
+            PolkaRecordingHeader(session: session, details: details, materials: materials, panel: panel, toggle: toggle, recognise: recogniseStretch, ask: askEither, back: back)
         } content: { _, _ in
             VStack(spacing: 0) {
-                PolkaRecordingWaveView(session: session)
+                wave
                 PolkaRecordingKeyboard(session: session)
             }
+            // While the musician records themselves the wave stays where it is and takes no touch; it is no page, so its theme stays.
+            .allowsHitTesting(!session.turns.recording)
+            .accessibilityHidden(session.turns.recording)
+            .preference(key: PolkaThemedEnds.self, value: [.top, .bottom])
         } panel: { layout in
             switch panel {
             case .bookmarks:
@@ -57,6 +63,11 @@ struct PolkaRecordingScreen: View {
                 PolkaMaterialsPanel(materials: materials, layout: layout, close: { panel = nil }).polkaPanelLeft(remembered(.materials))
             case .hints:
                 PolkaRecordingHintsPanelHost(session: session, layout: layout, close: { panel = nil }).polkaPanelLeft(remembered(.hints))
+            case .turns:
+                PolkaRecordingTurnsPanel(session: session, layout: layout, close: { panel = nil }).polkaPanelLeft(remembered(.turns))
+            case .recognise:
+                PolkaRecordingRecognisePanel(session: session, recognition: recognition, layout: layout, stretch: recogniseStretch, close: { panel = nil })
+                    .polkaPanelLeft(remembered(.recognise))
             case nil:
                 EmptyView()
             }
@@ -65,17 +76,79 @@ struct PolkaRecordingScreen: View {
         } shelf: {
             PolkaRecordingShelf(session: session)
         } over: {
+            if session.turns.recording { PolkaRecordingCapsule(turns: session.turns, text: session.text) }
             if let entry = session.bookmarks.naming { PolkaRecordingNameField(session: session, entry: entry).id(entry.id) }
+            PolkaRecordingRecognitionWindows(session: session, recognition: recognition, materials: materials)
         }
+        .environment(\.polkaRecordingWays, ways)
         .environment(\.polkaOpensMaterials) { toggle(.materials) }
-        .background { PolkaRecordingKeys(session: session, takes: enabled && session.bookmarks.naming == nil) }
+        .background { PolkaRecordingKeys(session: session, takes: enabled && session.bookmarks.naming == nil && recognition.window == nil && !session.turns.recording) }
         .modifier(PolkaSoundsUnderLibrary(source: isWholePiece ? PolkaRecordingUnderLibrary(session) : nil))
         .modifier(PolkaRecordingHintsFollowing(session: session))
         .onChange(of: enabled) { _, seen in if !isWholePiece { PolkaRecordingUnderLibrary(session).stands(seen ? .shown : .aside) } }
-        .task { await session.appeared() }
-        .onDisappear { session.disappeared() }
-        .onChange(of: scenePhase) { _, phase in if phase == .active { session.backActive() } else { session.leftActive() } }
+        .task {
+            recognition.take(session, materials)
+            await session.appeared()
+        }
+        .onDisappear {
+            recognition.leave()
+            session.disappeared()
+        }
+        // The bars read came: they take the panel's room too.
+        .onChange(of: recognition.shown == nil) { _, none in if !none, panel == .recognise { panel = nil } }
+        .onReceive(session.turns.opens) { panel = .turns }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { session.backActive() } else { session.leftActive() }
+            // Not as iPadOS asks for the microphone, which only takes the app's activity for a moment.
+            if phase == .background { session.turns.leave() }
+        }
         .onChange(of: details?.told) { _, told in if let told { session.show(told) } }
+    }
+
+    /// The wave, or over it, where it stays as it stands, the bars read of a stretch.
+    private var wave: some View {
+        PolkaRecordingWaveView(session: session)
+            .accessibilityHidden(recognition.shown != nil)
+            .overlay {
+                if let shown = recognition.shown {
+                    PolkaRecordingReadBars(session: session, recognition: recognition, shown: shown) { ask(aboutStretch: true) }
+                }
+            }
+    }
+
+    /// «Участок» and «Вся запись» under «Распознать».
+    private var ways: (_ close: @escaping () -> Void) -> AnyView {
+        { close in
+            AnyView(PolkaRecordingWays(session: session, recognition: recognition) {
+                close()
+                recogniseStretch()
+            } whole: {
+                close()
+                recognition.window = .whole
+            }
+            .frame(width: PolkaRecordMeasure.readWayWidth))
+        }
+    }
+
+    /// The segment read before shows as it was; any other, and one whose bars show already, is asked about in the panel.
+    private func recogniseStretch() {
+        guard recognition.shown == nil, let kept = recognition.kept else { return ask(aboutStretch: true) }
+        Task {
+            await recognition.open(kept)
+            if recognition.shown == nil { ask(aboutStretch: true) }
+        }
+    }
+
+    private func askEither() {
+        if panel != .recognise { recognition.asksStretch = false }
+        toggle(.recognise)
+    }
+
+    private func ask(aboutStretch: Bool) {
+        // The whole stretch is asked about, not the bar that goes round in it, and its new bars come in place of the wave.
+        if aboutStretch, recognition.shown != nil { recognition.close() }
+        recognition.asksStretch = aboutStretch
+        if panel != .recognise { toggle(.recognise) }
     }
 
     /// «Закладки» in the top bar, or «Звук записи» or «Подсказки» in «•••»: its panel opens (its first frame is marked for the speed tests) in place of
@@ -91,10 +164,18 @@ private struct PolkaRecordingTells: View {
     let session: PolkaRecordingSession
     @ObservedObject var told: PolkaTold
 
+    /// «Вернуть» of the musician's own take deleted.
+    private var putTakeBack: PolkaAction {
+        PolkaAction(title: PolkaSessionNotice.Offer.putTakeBack.title(session.text)) {
+            told.close()
+            session.turns.takes.putBack()
+        }
+    }
+
     var body: some View {
         if let shown = told.notice {
             PolkaOnLine(clears: PolkaNotice.shownFor != nil) {
-                PolkaPieceTold(notice: shown, text: session.text, bringBack: session.bringBack)
+                PolkaPieceTold(notice: shown, text: session.text, bringBack: session.bringBack, offer: shown.offer == .putTakeBack ? putTakeBack : nil)
             }
         }
     }
@@ -109,17 +190,21 @@ struct PolkaRecordingHeader: View {
     @ObservedObject var materials: PolkaPieceMaterials
     let panel: PolkaRecordingScreen.Panel?
     let toggle: (PolkaRecordingScreen.Panel) -> Void
+    /// «Распознать участок».
+    let recognise: () -> Void
+    /// «Распознать» of a narrow window, whose panel has the two ways.
+    let ask: () -> Void
     let back: () -> Void
 
     var body: some View {
         let text = session.text
         PolkaPieceTopBar(title: details?.title ?? session.piece.title, composer: Self.line(length: session.player.length, composer: details?.composer),
-                         pair: materials.paired ? PolkaSourcePair(materials: materials) : nil,
+                         pair: materials.paired ? PolkaSourcePair(materials: materials, asking: panel == .recognise, ask: ask) : nil,
                          way: .library(PolkaAction(title: text["polkaPiece.library"], perform: back))) {
             PolkaReadOnlySign(piece: session.piece, text: text)
             PolkaBookmarksButton(text: text, open: panel == .bookmarks) { toggle(.bookmarks) }
             PolkaReadOnlySign(piece: session.piece, text: text, inPencilPlace: true)
-            PolkaRecordingMore(session: session, details: details?.open, toggle: toggle)
+            PolkaRecordingMore(session: session, materials: materials, details: details?.open, toggle: toggle, recognise: recognise)
         }
     }
 

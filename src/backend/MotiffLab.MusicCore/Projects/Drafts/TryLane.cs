@@ -33,14 +33,11 @@ internal sealed record LaneDifference(Hand Hand, TickSpan Span);
 /// </summary>
 internal sealed record TryLane(LaneTime Time, IReadOnlyList<LaneBar> Bars, IReadOnlyList<LaneDifference> Differences)
 {
-    /// <summary>The param in the provenance of an accompaniment built over the place's chords, one bar of its pattern a bar of the place: the pattern's name.</summary>
-    public const string AccompanimentParam = "accompaniment";
-
     /// <summary>The written row itself, its bars numbered as in the piece.</summary>
     public static TryLane OfWritten(DraftVariant written) => new(LaneTime.Same, Lined(LaneTime.Same, written, written.Music), []);
 
     /// <summary>The row <paramref name="music"/> of the place of <paramref name="written"/>.</summary>
-    /// <param name="accompaniment">Whether it was built bar for bar over the place's chords (<see cref="AccompanimentParam"/>).</param>
+    /// <param name="accompaniment">Whether it was built bar for bar over the place's chords (<see cref="TryAccompaniment"/>).</param>
     /// <param name="remeasured">Whether it is a try in another meter of a row with the written bars.</param>
     public static TryLane Of(DraftVariant written, SourceMusic music, bool accompaniment, bool remeasured)
     {
