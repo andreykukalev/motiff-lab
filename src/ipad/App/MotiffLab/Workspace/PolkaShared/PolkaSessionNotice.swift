@@ -22,6 +22,8 @@ struct PolkaSessionNotice: Equatable {
         case bringMainBack
         /// A material of the piece removed: «Вернуть» (`PolkaMaterialsKeeping`), on whichever screen of the piece it is told.
         case bringMaterialBack
+        /// A take deleted («Дубль 3 удалён»): «Вернуть», which puts it back in the list.
+        case putTakeBack
         /// The drawings of a page rubbed out at once: «Вернуть» (behavior.md, 4.11.9).
         case putDrawingsBack
         /// A draft of the piece deleted: «Вернуть» (`PolkaDrafts`).
@@ -32,7 +34,7 @@ struct PolkaSessionNotice: Equatable {
         func title(_ text: UIText) -> String {
             switch self {
             case .undoPhrases: text["polkaPiece.pencil.undo"]
-            case .putPhraseBack, .putLabelBack, .putBookmarkBack, .putConversationBack, .bringMainBack, .bringMaterialBack, .putDrawingsBack, .putDraftBack, .putTryBack: text["polkaPiece.bringBack"]
+            case .putPhraseBack, .putLabelBack, .putBookmarkBack, .putConversationBack, .bringMainBack, .bringMaterialBack, .putDrawingsBack, .putTakeBack, .putDraftBack, .putTryBack: text["polkaPiece.bringBack"]
             case .openNotes: text["polkaPdf.openNotes"]
             }
         }

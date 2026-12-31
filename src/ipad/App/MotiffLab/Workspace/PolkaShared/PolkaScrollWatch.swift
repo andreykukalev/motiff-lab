@@ -1,8 +1,9 @@
 import Combine
 import UIKit
 
-/// How far a sheet is scrolled down, for the strip at its right edge (PolkaScrollStrip): it follows the scroll view of the notes or of a
-/// PDF, tells it only while the sheet moves and `scrollbar-linger` after, and moves it as the strip is led. The one owner of that.
+/// How far a sheet is scrolled down, for the strip at its right edge (PolkaScrollStrip): it follows the scroll view of the notes, of a
+/// PDF or of a recording's wave, tells it only while the sheet moves and `scrollbar-linger` after, or, where the strip `stays`, always,
+/// and moves it as the strip is led. The one owner of that.
 @MainActor
 final class PolkaScrollWatch: ObservableObject {
     /// The part of the sheet in view, in the scroll view's points from its top, and how long the whole is.
@@ -11,6 +12,8 @@ final class PolkaScrollWatch: ObservableObject {
         var length: Double
     }
 
+    /// The strip never goes (a recording's; canvas ZV-01).
+    let stays: Bool
     /// Nil at rest, and for a sheet with nowhere to go.
     @Published private(set) var place: Place?
     /// The strip was taken: the sheet is led as by a finger on the sheet itself.
@@ -20,12 +23,18 @@ final class PolkaScrollWatch: ObservableObject {
     private var rests: Task<Void, Never>?
     private var held = false
 
+    init(stays: Bool = false) {
+        self.stays = stays
+    }
+
     /// Follows `scroll` from now on; its own indicator goes, the strip stands in its place.
     func watch(_ scroll: UIScrollView?) {
         guard let scroll, scroll !== self.scroll else { return }
         self.scroll = scroll
         scroll.showsVerticalScrollIndicator = false
-        following = scroll.publisher(for: \.contentOffset).map(\.y).removeDuplicates().dropFirst().sink { [weak self] _ in self?.moved() }
+        let moves = scroll.publisher(for: \.contentOffset).map(\.y).removeDuplicates().dropFirst()
+        let grows = scroll.publisher(for: \.contentSize).map(\.height).removeDuplicates().filter { [stays] _ in stays }
+        following = moves.merge(with: grows).sink { [weak self] _ in self?.moved() }
     }
 
     /// The finger took the strip (`held`) or let it go: it stays under the finger however long that rests. Changes when `place` goes.
@@ -36,9 +45,9 @@ final class PolkaScrollWatch: ObservableObject {
     }
 
     /// The sheet with its view's top at `top`. Scrolls it.
-    func go(to top: Double) {
+    func go(to top: Double, animated: Bool = false) {
         guard let scroll else { return }
-        scroll.setContentOffset(CGPoint(x: scroll.contentOffset.x, y: CGFloat(top) - scroll.adjustedContentInset.top), animated: false)
+        scroll.setContentOffset(CGPoint(x: scroll.contentOffset.x, y: CGFloat(top) - scroll.adjustedContentInset.top), animated: animated)
     }
 
     private func moved() {
@@ -61,7 +70,7 @@ final class PolkaScrollWatch: ObservableObject {
 
     private func linger() {
         rests?.cancel()
-        guard !held else { return }
+        guard !held, !stays else { return }
         rests = Task { [weak self] in
             try? await Task.sleep(for: .seconds(PolkaBehavior.scrollbarLinger))
             if !Task.isCancelled { self?.place = nil }

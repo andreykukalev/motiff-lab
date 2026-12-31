@@ -241,6 +241,8 @@ export interface PageCommands {
     arriveLines(place?: unknown): boolean;
     /** «По страницам»: `by` views forward (1) or back (-1), or the view shown again whole (0); true when the page moved. */
     turn(turned: { by: number }): boolean;
+    /** «По страницам»: the piece's first screen, or its last (page-ends.ts). */
+    showEnd(end: { last: boolean }): void;
     /** Concert mode (0036 section 4): only the pages and the player's marks (page-concert.ts). */
     concert(chosen: { on: boolean }): void;
     /** The eye of the top bar (page-notes-only.ts): only the notes, the handwriting and the musician's own digits. */
@@ -298,7 +300,8 @@ export interface NoteText {
 
 /** Each message the page posts, by its kind (its one key), and what that key carries: the app's PageEvent.Kind. */
 export interface PageEvents {
-    pages: PagesInView;
+    /** `end`: a turn forward has nowhere to go (page-ends.ts). */
+    pages: PagesInView & { end: boolean };
     /** The bars were laid out, by `show`, a new width, size or room: `frames` tells where they are now. After the marks placed on them. */
     laid: true;
     /** Where Swift's selection menu goes, in window pixels; null for none. */

@@ -2,5 +2,6 @@
   "folderImport.awayTitle": "PDF не на этом iPad",
   "folderImport.folderLostLine": "iOS больше не пускает Motiff Lab в папку «{0}». Выберите папку в «Файлах» снова или добавьте её пьесы копией на iPad.",
   "folderImport.missingLine": "Возможно, папку переорганизовали.",
-  "folderImport.missingTitle": "Файл не найден"
+  "folderImport.missingTitle": "Файл не найден",
+  "library.stack.name": "Стопка {0}"
 }

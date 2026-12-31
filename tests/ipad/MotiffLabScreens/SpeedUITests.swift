@@ -198,12 +198,12 @@ final class SpeedUITests: XCTestCase {
 
     // MARK: - The recording's screen
 
-    /// The recording opened from the library until Play can answer (`open-piece`), then «Библиотека», not timed.
+    /// The recording opened from the library until Play can answer (`open-piece`), then another piece and «Библиотека», not timed.
     func testRecordingOpen() throws {
         try session(.landscapeLeft, Self.recording) { walk in
             let line = walk.button(beginning: "Этюд на слух")
             try walk.openRecording()
-            try walk.press(walk.button("Библиотека"), "«Библиотека»")
+            try walk.leaveForAnother()
             try walk.need(line, "the recording's line in the library", timeout: 10)
             Speed.signposts([SpeedMark(action: "open-piece.recording", signpost: "open-piece", budget: .openPiece)], in: self, timeout: 30, act: {
                 line.tap()
@@ -211,7 +211,7 @@ final class SpeedUITests: XCTestCase {
                 walk.probe().map { $0.screen == "recording" && $0.ready } ?? false
             }, back: {
                 if let probe = walk.probe() { print("SPEED-PHASES open-piece.recording \(probe["phases"] ?? "-") stall=\(probe["stall"] ?? "-")") }
-                walk.button("Библиотека").tap()
+                try? walk.leaveForAnother()
                 _ = line.waitForExistence(timeout: 10)
                 walk.pause(0.5)
             })
@@ -248,70 +248,64 @@ final class SpeedUITests: XCTestCase {
         }
     }
 
-    /// «Звук записи» opened by the shelf's «Звук» until its first frame (`panel.first-frame`) with its content, then
+    /// «Звук записи» opened from «•••» until its first frame (`panel.first-frame`) with its content, then
     /// closed, not timed.
     func testRecordingSoundPanel() throws {
         try recording { walk in
-            recordingPanel(walk, "panel.recording-sound", open: "ml-recording-sound", foot: walk.button("Вернуть как в записи"))
+            recordingPanel(walk, "panel.recording-sound", open: "ml-recording-sound", foot: walk.app.switches["Бас на октаву выше"], inMore: true)
         }
     }
 
-    /// «Отрезки записи» opened by the shelf's «Отрезки», the same way.
+    /// «Закладки» opened by the top bar's button, the same way.
     func testRecordingSegmentsPanel() throws {
         try recording { walk in
-            recordingPanel(walk, "panel.recording-segments", open: "ml-recording-segments", foot: walk.element(id: "ml-segments-save"))
+            recordingPanel(walk, "panel.recording-segments", open: "ml-bookmarks", foot: walk.element(id: "ml-bookmarks-none"))
         }
     }
 
     /// A panel of the recording's screen opened by its shelf button until its first frame with `foot`, the control at
     /// its foot, then closed, not timed.
-    private func recordingPanel(_ walk: Walk, _ action: String, open id: String, foot: XCUIElement) {
+    private func recordingPanel(_ walk: Walk, _ action: String, open id: String, foot: XCUIElement, inMore: Bool = false) {
         let open = walk.element(id: id)
         let close = walk.button("Закрыть панель")
+        let more = { if inMore { walk.button(beginning: "Ещё").tap() } }
+        more()
         Speed.signposts([SpeedMark(action: action, signpost: "panel.first-frame", budget: .panel)], in: self, act: {
             open.tap()
         }, until: { foot.exists }, back: {
             close.tap()
+            defer { more() }
             _ = Speed.wait(since: Speed.now()) { !foot.exists }
             walk.pause(0.5)
         })
     }
 
-    /// A touch of a saved segment in «Отрезки записи» until the recording's player plays it (`play.sound`, as Play), then
-    /// Pause, not timed. The segment is drawn by a held finger and saved with no name first.
+    /// Play of a segment a finger drew until the recording's player plays it (`play.sound`), then Pause, not timed.
     func testRecordingSegmentPlay() throws {
         try recording { walk in
-            let row = try walk.need(walk.waveRow(), "the wave's first row")
-            row.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.4))
-                .press(forDuration: 1, thenDragTo: row.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4)))
-            try walk.until("a segment drawn") { $0.span("sel") != nil }
-            try walk.press(walk.element(id: "ml-recording-segments"), "«Отрезки»")
-            try walk.press(walk.element(id: "ml-segments-save"), "«Сохранить выделенное как отрезок»")
-            try walk.press(walk.button("Сохранить отрезок"), "«Сохранить отрезок»")
-            try walk.until("the segment saved") { $0["kept"] == "1/0" }
-            let saved = walk.button(beginning: "Открыть отрезок")
+            _ = try walk.drawSegment()
+            let play = walk.button("Слушать участок")
             let pause = walk.button("Пауза")
+            try walk.need(play, "Play of the segment")
             Speed.signposts([SpeedMark(action: "play.sound.segment", signpost: "play.sound", budget: .play)], in: self, act: {
-                saved.tap()
+                play.tap()
             }, until: { pause.exists }, back: {
                 pause.tap()
-                _ = walk.button("Слушать место").waitForExistence(timeout: 10)
+                _ = play.waitForExistence(timeout: 10)
                 walk.pause(0.5)
             })
         }
     }
 
-    /// A step of the wave closer by «Растянуть запись» until the row drawn close is on the screen (`zoom`), then «Вся
-    /// запись», not timed.
+    /// A step of the wave closer by ⌘+ until its rows are drawn (`zoom`), then ⌘−, not timed.
     func testRecordingZoom() throws {
         try recording { walk in
-            let closer = walk.button("Растянуть запись")
-            let all = walk.wholeRecording()
+            let row = walk.probe()?.int("row")
             Speed.signposts([SpeedMark(action: "zoom.step", signpost: "zoom", budget: .tap)], in: self, act: {
-                closer.tap()
-            }, until: { all.exists }, back: {
-                all.tap()
-                _ = Speed.wait(since: Speed.now()) { !all.exists }
+                walk.app.typeKey("+", modifierFlags: .command)
+            }, until: { walk.probe()?.int("row") != row }, back: {
+                walk.app.typeKey("-", modifierFlags: .command)
+                _ = Speed.wait(since: Speed.now()) { walk.probe()?.int("row") == row }
                 walk.pause(0.5)
             })
             Speed.gap("zoom.pinch", .scroll, "two fingers over the wave are no scroll view: no hitch marks; the iPad's own check")

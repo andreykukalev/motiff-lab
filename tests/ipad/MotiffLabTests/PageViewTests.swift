@@ -166,9 +166,10 @@ final class PageViewTests: XCTestCase {
         let score = ScoreController()
         let page = RecordingScorePage()
         var asked: [(command: PageCommand, argument: Any?)] = []
-        page.called = { command, argument in asked.append((command, argument)) }
+        // «Вид страницы» itself is told in its own time.
+        page.called = { command, argument in if command != .pageView { asked.append((command, argument)) } }
         score.scorePage = page
-        score.rendered = true
+        score.shown = true
         let place = ViewAnchor(key: 3840, fraction: 0.25)
         score.showPageView(PageViewSettings.Shown(turning: .pages, size: .page))
         await score.showPlace(place, zoom: 1, left: 0)

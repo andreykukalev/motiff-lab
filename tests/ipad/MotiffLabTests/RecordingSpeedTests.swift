@@ -2,15 +2,22 @@ import XCTest
 
 @testable import MotiffLab
 
-/// A recording's speed, in percent of its own (canvas R-05; `RecordingSpeed`): the slider and the steps of − and +; and how a
-/// held − or + steps, a recording's and the notes' alike (`PolkaHold`).
+/// A recording's speed, in percent of its own (`RecordingSpeed`), a slider's grid, the steps of − and +, and how a held − or + steps
+/// (`PolkaHold`).
 @MainActor
 final class RecordingSpeedTests: XCTestCase {
-    /// A recording's speed (canvas R-05): its slider, 25 to 150 % by 5 %, sets the value of
-    /// its grid nearest the finger, held within its range; with no step it takes every whole value.
+    /// Kit rules, «Скорость» of a recording (test 55): five speeds, the recording's own among them, each written as the button shows it.
+    func testARecordingHasFiveSpeeds() {
+        XCTAssertEqual(RecordingSpeed.choices.map { TempoShare.text(TempoShare.share($0)) }, ["0.25", "0.5", "0.75", "1.0", "1.25"])
+        XCTAssertTrue(RecordingSpeed.choices.contains(RecordingSpeed.own))
+        XCTAssertTrue(RecordingSpeed.choices.allSatisfy(RecordingSpeed.range.contains))
+    }
+
+    /// A slider of 25 to 150 by 5 sets the value of its grid nearest the finger, held within its range; with no step it takes every
+    /// whole value.
     func testTheSliderSetsTheValueOfItsGridUnderTheFingerWithinItsRange() {
         let range = RecordingSpeed.range
-        let step = PolkaTempoMeasure.recordingStep
+        let step = 5
         XCTAssertEqual(PolkaSlider.value(at: 0, in: range, step: step), 25)
         XCTAssertEqual(PolkaSlider.value(at: 1, in: range, step: step), 150)
         XCTAssertEqual(PolkaSlider.value(at: 0.36, in: range, step: step), 70)
@@ -27,7 +34,7 @@ final class RecordingSpeedTests: XCTestCase {
     /// on the multiples of 5 (anchored at 0), the range's ends stops too, so no step or slide lands on 68 % (E-speed-1).
     func testTheSpeedsGridStaysOnFivesFromALowerLimitOffIt() {
         let range = 63...150
-        let step = PolkaTempoMeasure.recordingStep
+        let step = 5
         XCTAssertEqual(range.stepped(from: 63, by: step, up: true), 65)
         XCTAssertEqual(range.stepped(from: 65, by: step, up: true), 70)
         XCTAssertEqual(range.stepped(from: 65, by: step, up: false), 63, "down to the limit itself")
@@ -36,7 +43,7 @@ final class RecordingSpeedTests: XCTestCase {
         XCTAssertEqual(PolkaSlider.value(at: 0.04, in: range, step: step), 65, "66.48 is nearer 65 than 70")
         XCTAssertEqual(PolkaSlider.value(at: 0.5, in: range, step: step), 105, "106.5 is nearer 105")
         XCTAssertEqual(PolkaSlider.value(at: 1, in: range, step: step), 150)
-        let ticks = PolkaSlider.ticks(in: range, step: step, marks: RecordingSpeed.sliderMarks)
+        let ticks = PolkaSlider.ticks(in: range, step: step, marks: 25)
         XCTAssertEqual(ticks.first?.value, 65)
         XCTAssertTrue(ticks.allSatisfy { $0.value % step == 0 })
         XCTAssertEqual(ticks.filter(\.long).map(\.value), [75, 100, 125, 150])
@@ -46,8 +53,7 @@ final class RecordingSpeedTests: XCTestCase {
     /// at 25 and 150; a value between (a tempo typed, the ramp's step, an older file) stays until a step moves it.
     func testAStepOfTheSpeedGoesToTheNextFivePercentInItsDirectionWithinTheRange() {
         let range = RecordingSpeed.range
-        let step = PolkaTempoMeasure.recordingStep
-        XCTAssertEqual(step, 5)
+        let step = 5
         XCTAssertEqual(range.stepped(from: 70, by: step, up: false), 65)
         XCTAssertEqual(range.stepped(from: 70, by: step, up: true), 75)
         XCTAssertEqual(range.stepped(from: 69, by: step, up: false), 65)
@@ -117,10 +123,10 @@ final class RecordingSpeedTests: XCTestCase {
         XCTAssertTrue(press.lifted(), "a slide off's step does not eat the next tap")
     }
 
-    /// The speed's slider draws R-05's ticks (`size.slider`): one every 5 % from 25 to 150, the long ones with their
+    /// A slider draws its ticks (`size.slider`): one every 5 from 25 to 150, the long ones with their
     /// numbers at 25, 50, … 150.
     func testTheSlidersTicksStandEveryStepAndTheLongOnesEveryTwentyFive() {
-        let ticks = PolkaSlider.ticks(in: RecordingSpeed.range, step: PolkaTempoMeasure.recordingStep, marks: RecordingSpeed.sliderMarks)
+        let ticks = PolkaSlider.ticks(in: RecordingSpeed.range, step: 5, marks: 25)
         XCTAssertEqual(ticks.count, 26)
         XCTAssertEqual(ticks.first?.value, 25)
         XCTAssertEqual(ticks.last?.value, 150)

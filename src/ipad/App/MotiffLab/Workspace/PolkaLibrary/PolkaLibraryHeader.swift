@@ -35,17 +35,18 @@ struct PolkaLibraryFilters: View {
 }
 
 /// The order of the pieces (brief 4.1.5): by title (the letters and the index), by composer (groups) or by the date opened
-/// (today, this week, earlier).
+/// (today, this week, earlier); inside a playlist also its own order, the first there.
 struct PolkaLibraryOrder: View {
     @Binding var sort: LibrarySort
+    let ofPlaylist: Bool
     let text: UIText
 
-    private static let offered: [LibrarySort] = [.title, .composer, .recent]
+    private var offered: [LibrarySort] { (ofPlaylist ? [.own] : []) + [.title, .composer, .recent] }
 
     var body: some View {
         PolkaOvalMenu(caption: text["polkaLibrary.order"], value: text["polkaLibrary.order." + sort.rawValue], icon: .sort) {
             Picker(text["polkaLibrary.order"], selection: $sort) {
-                ForEach(Self.offered, id: \.self) { Text(text["polkaLibrary.order." + $0.rawValue]).tag($0) }
+                ForEach(offered, id: \.self) { Text(text["polkaLibrary.order." + $0.rawValue]).tag($0) }
             }
         }
     }

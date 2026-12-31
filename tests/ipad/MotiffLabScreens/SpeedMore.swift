@@ -40,13 +40,22 @@ extension SpeedUITests {
             }, back: {
                 walk.button("Закрыть").tap()
                 _ = Speed.wait(since: Speed.now()) { !whole.exists }
-                walk.button("Библиотека").tap()
-                let again = walk.button(beginning: "Продолжить")
-                _ = again.waitForExistence(timeout: 10)
-                again.tap()
+                try? walk.leaveForAnother()
+                try? walk.press(walk.button(beginning: "Für Elise"), "Für Elise in the library", timeout: 10)
                 _ = Speed.wait(since: Speed.now(), timeout: 30, until: ready)
                 walk.pause(1)
             })
         }
+    }
+}
+
+extension Walk {
+    /// From a piece's screen to the library with that piece closed, so that it opens anew: «Менуэт соль мажор» was opened in its place.
+    func leaveForAnother() throws {
+        try press(button("Библиотека"), "«Библиотека»")
+        try press(button(beginning: "Все пьесы"), "«Все пьесы»", timeout: 10)
+        try press(button(beginning: "Менуэт соль мажор"), "another piece", timeout: 10)
+        try until("the other piece", timeout: 30) { $0.screen == "score" && $0.ready }
+        try press(button("Библиотека"), "«Библиотека» again")
     }
 }

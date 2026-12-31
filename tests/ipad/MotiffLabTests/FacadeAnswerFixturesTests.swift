@@ -42,6 +42,19 @@ final class FacadeAnswerFixturesTests: FacadeFixturesCase {
         XCTAssertEqual(reported, [])
     }
 
+    /// The hints to a stretch of a recording (brief 4.13.11): each decodes, and one with nothing to say is nil.
+    func testTheRecordingsHintsDecode() throws {
+        let answers = try Self.answers("recording.hints").map { try XCTUnwrap(FacadeAnswer.decode(RecordingHintsAnswer.self, $0.1, of: "recording.hints"), "\(reported)") }
+        XCTAssertEqual(answers.count, 3)
+        XCTAssertEqual(answers[0].names.count, 12)
+        XCTAssertEqual(answers[0].home?.home, 9)
+        XCTAssertEqual(answers[0].bass?.places.map(\.startMs), [0, 2_000], "the bass the musician named is theirs")
+        XCTAssertEqual(answers[1].home?.choices.filter(\.chosen).map(\.home), [0])
+        XCTAssertNil(answers[2].region)
+        XCTAssertNil(answers[2].bass)
+        XCTAssertEqual(reported, [])
+    }
+
     /// The metronome's click pattern (brief 4.4.8): the places over the piece's bars for the engine, one for one, and a
     /// bar of it for the metronome's own clock, as many places as its beats have parts.
     func testTheClickPatternDecodes() throws {

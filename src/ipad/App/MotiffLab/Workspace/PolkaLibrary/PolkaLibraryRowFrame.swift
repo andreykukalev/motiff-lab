@@ -10,13 +10,15 @@ struct PolkaLibraryRowPlace: Equatable {
 /// A row's frame: `size.library-row` high at least, on the white sheet of its group, a line under it from the title's edge
 /// to the sheet's; the piece opened last on `band`, a ticked one on `surface-selected`, the one under the finger on
 /// `surface-2`. The row's button holds `content`; `side` («⋯», «Добавить») stands beside it, a button of its own, so
-/// VoiceOver reads the row as a group of the two (kit rules, «Доступность»), and `foot` under both. A piece of the app's own is a row of the same
+/// VoiceOver reads the row as a group of the two (kit rules, «Доступность»), and `foot` under both. The stack's sign (`sign`) leads
+/// the row, a button of its own too, and the title starts where its zone ends. A piece of the app's own is a row of the same
 /// frame (PolkaLibraryStarters).
 struct PolkaLibraryRowFrame<Content: View, Side: View, Foot: View>: View {
     let place: PolkaLibraryRowPlace
     var chosen: Bool?
     var open = false
     var height = PolkaSize.libraryRow
+    var sign: PolkaStackSign?
     /// The button's name for VoiceOver («Название, композитор») and its description.
     let spoken: String
     var described = ""
@@ -33,14 +35,17 @@ struct PolkaLibraryRowFrame<Content: View, Side: View, Foot: View>: View {
         let shape = UnevenRoundedRectangle(topLeadingRadius: top, bottomLeadingRadius: bottom, bottomTrailingRadius: bottom, topTrailingRadius: top)
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 0) {
+                sign
                 button
                 side().padding(.trailing, PolkaSpace.xxs)
             }
+            // The sign is as high as the row its words make.
+            .fixedSize(horizontal: false, vertical: true)
             foot()
         }
         .background(tint, in: shape)
         .background(PolkaColor.paper, in: shape)
-        .overlay(alignment: .bottom) { if !place.last { PolkaRule().padding(.leading, PolkaSpace.lg) } }
+        .overlay(alignment: .bottom) { if !place.last { PolkaRule().padding(.leading, sign == nil ? PolkaSpace.lg : PolkaSize.stackSign) } }
         .accessibilityElement(children: .contain)
     }
 
@@ -51,7 +56,7 @@ struct PolkaLibraryRowFrame<Content: View, Side: View, Foot: View>: View {
                 content()
             }
             .padding(.vertical, PolkaSpace.xs)
-            .padding(.leading, PolkaSpace.lg)
+            .padding(.leading, sign == nil ? PolkaSpace.lg : 0)
             .frame(maxWidth: .infinity, minHeight: height, alignment: .leading)
             // As high as its words are: offered less, a stack cuts the second line of the title.
             .fixedSize(horizontal: false, vertical: true)

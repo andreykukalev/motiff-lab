@@ -54,9 +54,16 @@ final class PolkaOpeningUITests: XCTestCase {
             try walk.press(walk.button("70 %"), "the preset «70 %»")
             walk.outside()
 
+            // From the library the piece comes back as it stands, with nothing asked; opened anew with the app, it asks.
             try walk.press(walk.button("Библиотека"), "«Библиотека»")
             try walk.press(walk.button("Продолжить: К Элизе"), "«Продолжить» on «Недавние»", timeout: 10)
-            try walk.need(walk.element(id: "ml-begin-go-on"), "the shelf asks where to begin", timeout: 20)
+            try walk.see("the piece as it was left for the library") {
+                hand.isSelected && walk.tempo().value as? String == "70 %" && !walk.element(id: "ml-begin-go-on").exists
+            }
+            try walk.press(walk.button("Библиотека"), "«Библиотека» again")
+            try walk.need(walk.button("Продолжить: К Элизе"), "the library", timeout: 10)
+            walk.launch([])
+            try walk.need(walk.element(id: "ml-begin-go-on"), "the shelf asks where to begin", timeout: 40)
             try walk.until("the place back, silent", timeout: 20) {
                 $0.ready && $0.span("sel") == WorkedPiece.second && !$0.on("playing")
             }

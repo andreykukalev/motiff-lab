@@ -47,6 +47,38 @@ final class ConcertModeTests: XCTestCase {
         XCTAssertFalse(model.concert, "closed in the normal view: as it was")
     }
 
+    /// Instruction of 30 December, part 11: the next piece of the stack is read at sight too, unless the mode was left as it opened.
+    func testSightReadingGoesOnToTheNextOfTheStack() {
+        let model = PageViewModel(defaults: freshDefaults())
+        model.nextAtSight = true
+        model.pieceClosed()
+        XCTAssertTrue(model.concert)
+        model.choose(concert: false)
+        model.pieceClosed()
+        XCTAssertFalse(model.concert, "left as the piece opened")
+    }
+
+    /// A turn the page answers it could not make, from a tap, a swipe, a key or a pedal (`turn`), is told as one past the piece's end.
+    func testATurnPastTheEndsIsTold() async {
+        let score = ScoreController()
+        let page = RecordingScorePage()
+        score.scorePage = page
+        score.shown = true
+        score.showPageView(PageViewSettings.Shown(turning: .pages, size: .page))
+        var past: [Int] = []
+        score.tellsPast { past.append($0) }
+        page.answer = true
+        score.turn(1)
+        _ = await settled { false }
+        XCTAssertEqual(past, [], "it turned")
+        page.answer = false
+        score.turn(1)
+        _ = await settled { past.count == 1 }
+        (score.webView as? TurningWebView)?.pageKeys.turned(-1)
+        _ = await settled { past.count == 2 }
+        XCTAssertEqual(past, [1, -1])
+    }
+
     /// The page is told concert mode, so it shows only the pages and the player's marks (page-concert.ts).
     func testTheScorePageIsToldConcertMode() async {
         let score = ScoreController()

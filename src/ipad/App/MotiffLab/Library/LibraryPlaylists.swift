@@ -73,7 +73,8 @@ extension LibraryModel {
         picked = LibraryGroup.of(playlist, entries)
     }
 
-    private func edit(_ call: PieceCore.NoPiece, _ fields: [String: Any]) async -> PlaylistsEdit {
+    /// One edit of the playlists file, and the library's playlists after it (the stack's too, `LibraryStack`).
+    func edit(_ call: PieceCore.NoPiece, _ fields: [String: Any]) async -> PlaylistsEdit {
         guard playlistsEditable else { return .failed }
         let change = await playlistsRecord.edit(call, fields)
         if case .failed = change { showProblem(.playlistsFailed) }

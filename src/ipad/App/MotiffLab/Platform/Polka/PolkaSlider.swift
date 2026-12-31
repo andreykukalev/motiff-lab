@@ -112,17 +112,18 @@ struct PolkaSlider: View {
     }
 }
 
-/// A slider's track, `ink` up to its thumb `at` points along it, in `paper` framed in `ink`; with `mark`, a line in `edge` across it
+/// A slider's track, `ink` from `from`, its start, to its thumb `at` points along it, in `paper` framed in `ink`; with `mark`, a line in `edge` across it
 /// that far along, under the thumb.
 struct PolkaSliderTrack: View {
     let at: CGFloat
+    var from: CGFloat = 0
     var mark: CGFloat?
 
     var body: some View {
         let thumb = PolkaSize.sliderThumb
         ZStack(alignment: .leading) {
             Capsule().fill(PolkaColor.hair).frame(height: PolkaSize.sliderTrack).padding(.horizontal, thumb / 2)
-            Capsule().fill(PolkaColor.ink).frame(width: at, height: PolkaSize.sliderTrack).offset(x: thumb / 2)
+            Capsule().fill(PolkaColor.ink).frame(width: abs(at - from), height: PolkaSize.sliderTrack).offset(x: thumb / 2 + min(at, from))
             if let mark {
                 Capsule().fill(PolkaColor.edge).frame(width: PolkaTempoMeasure.mark, height: PolkaTempoMeasure.markHeight)
                     .offset(x: (thumb - PolkaTempoMeasure.mark) / 2 + mark)

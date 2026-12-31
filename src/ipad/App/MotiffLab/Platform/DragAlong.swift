@@ -8,7 +8,8 @@ import UIKit
 /// `.cancelled`. A first movement across (more up or down than to the side, `along`) is not this gesture's: inside a
 /// scroll view it scrolls as ever. From iPadOS 18 UIKit's pan, which a scroll view's pan waits for and which fails at
 /// once for a movement across; on iPadOS 17, where a view takes no UIKit recognizer, SwiftUI's drag beside the scroll
-/// view's (`DragAlongSequence`), which leaves a movement across alone. Only the gesture: what it does is the caller's.
+/// view's (`DragAlongSequence`), which leaves a movement across alone. Where the finger came down on something to be taken
+/// (`takes`), any first movement is this gesture's. Only the gesture: what it does is the caller's.
 enum DragAlong {
     enum Phase: Sendable {
         case began, moved, ended, cancelled
@@ -21,31 +22,37 @@ enum DragAlong {
 }
 
 extension View {
-    /// `act` is called with each phase of a finger moved along this view.
+    /// `act` is called with each phase of a finger moved along this view, or any way from where it `takes` something.
     @ViewBuilder
-    func onDragAlong(_ act: @escaping (DragAlong.Phase, CGPoint) -> Void) -> some View {
+    func onDragAlong(takes: @escaping (CGPoint) -> Bool = { _ in false }, _ act: @escaping (DragAlong.Phase, CGPoint) -> Void) -> some View {
         if #available(iOS 18.0, *) {
-            gesture(DragAlongRecognizer(act: act))
+            gesture(DragAlongRecognizer(takes: takes, act: act))
         } else {
-            modifier(DragAlongSequence(act: act))
+            modifier(DragAlongSequence(takes: takes, act: act))
         }
     }
 }
 
 @available(iOS 18.0, *)
 private struct DragAlongRecognizer: UIGestureRecognizerRepresentable {
+    let takes: (CGPoint) -> Bool
     let act: (DragAlong.Phase, CGPoint) -> Void
 
     func makeCoordinator(converter: CoordinateSpaceConverter) -> Coordinator {
-        Coordinator()
+        Coordinator(converter)
     }
 
     func makeUIGestureRecognizer(context: Context) -> UIPanGestureRecognizer {
         let pan = UIPanGestureRecognizer()
+        context.coordinator.takes = takes
         // One finger: two are the wave's pinch, which must not also draw (E-reccursor-13).
         pan.maximumNumberOfTouches = 1
         pan.delegate = context.coordinator
         return pan
+    }
+
+    func updateUIGestureRecognizer(_ recognizer: UIPanGestureRecognizer, context: Context) {
+        context.coordinator.takes = takes
     }
 
     func handleUIGestureRecognizerAction(_ recognizer: UIPanGestureRecognizer, context: Context) {
@@ -64,11 +71,20 @@ private struct DragAlongRecognizer: UIGestureRecognizerRepresentable {
     }
 
     final class Coordinator: NSObject, UIGestureRecognizerDelegate {
-        /// A first movement across is the scroll view's: the pan fails.
+        var takes: (CGPoint) -> Bool = { _ in false }
+        private let converter: CoordinateSpaceConverter
+
+        init(_ converter: CoordinateSpaceConverter) {
+            self.converter = converter
+        }
+
+        /// A first movement across is the scroll view's: the pan fails, unless it began on what is taken.
         func gestureRecognizerShouldBegin(_ recognizer: UIGestureRecognizer) -> Bool {
             guard let pan = recognizer as? UIPanGestureRecognizer else { return true }
             let moved = pan.translation(in: pan.view)
-            return DragAlong.along(CGSize(width: moved.x, height: moved.y))
+            if DragAlong.along(CGSize(width: moved.x, height: moved.y)) { return true }
+            let place = converter.localLocation
+            return takes(CGPoint(x: place.x - moved.x, y: place.y - moved.y))
         }
 
         /// A scroll view's pan waits for this one to fail, so a movement along is never taken for a scroll.
@@ -84,6 +100,7 @@ private struct DragAlongRecognizer: UIGestureRecognizerRepresentable {
 /// with no `onEnded` is the cancellation. A view taken off the screen under the finger may tell nothing more, so a
 /// caller that keeps something open from `.began` closes it at the next `.began` too.
 private struct DragAlongSequence: ViewModifier {
+    let takes: (CGPoint) -> Bool
     let act: (DragAlong.Phase, CGPoint) -> Void
     /// Where the finger is; nil with none. SwiftUI puts it back to nil when the gesture ends or is taken away.
     @GestureState private var finger: CGPoint?
@@ -98,7 +115,7 @@ private struct DragAlongSequence: ViewModifier {
                     .updating($finger) { drag, finger, _ in finger = drag.location }
                     .onChanged { drag in
                         if decided == nil {
-                            decided = DragAlong.along(drag.translation)
+                            decided = DragAlong.along(drag.translation) || takes(drag.startLocation)
                             if decided == true { act(.began, drag.startLocation) }
                         }
                         if decided == true { act(.moved, drag.location) }

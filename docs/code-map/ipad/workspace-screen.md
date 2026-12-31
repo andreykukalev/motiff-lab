@@ -27,22 +27,24 @@ screen of today is [polka-piece](polka-piece.md), the library [polka-library](po
   piece's end, `startPhrase` for «С фразы N», and `ScoreController.select(_:)`, which selects and reveals. The piece
   screen's arrows to the neighbouring own phrases use `select(_:)` (`PolkaPhraseArrows`); `steps` stays as the kept layer
   (SEL-06's baseline test). Tests: `ShelfTests`.
-- `NotesPicture.swift` (v1.12): the notes' last picture, shown by `NotesPictureView` over the page while the live page
-  is drawn under it (`ScoreController.holdPicture`, `keepPicture`); it waits for the PDF's view to return (stage 6).
+- `SheetPicture.swift` (1.35, in place of v1.12's `NotesPicture`): a picture of the score's page, packed, and whether it is still what the
+  page would show (its size, «Вид страницы», the instrument and key, the settings).
+- The pieces of the stack made ready (1.35, brief part 11): `PiecesAhead.swift` (`PiecesAhead`, made by `PolkaOpenPieces`, in the
+  environment; `loading`, the pieces whose PDF is on its way to this iPad, for their rows; at most 8 pieces of 64 MB together opened in
+  music-core 3 s after the last change, `take`n by the library's opening through `HeldPieces.ahead`) and `FirstSheets.swift` (their first
+  sheets drawn one by one on one page under the app's view, in the room the notes had last, `PolkaNotesRoom`).
 - `RecordingWave.swift`: a recording's levels (`RecordingSound.levels(of:every:)`) with their `window` in milliseconds:
   100 by default, `fine` (20) for the recording's screen of 2.0 stage 2. `read(_:every:kept:)` reads them off the main
   thread through `RecordingLevelsCache`; `columns(_:)` draws the whole recording, `columns(_:from:to:)` any stretch of
   time, both as shares of the loudest level of all; `moment`, `share`. The recording's screen draws them
-  ([polka-recording](polka-recording.md)), laid out in rows by `RecordingWaveRows.swift` (seconds a row from the kit's
-  width of a second, a moment's row and place, a touch's moment, a segment's part of a row, the time labels; whole
-  milliseconds, no view); `RecordingMarkPresses.swift` drops a press of «Отсюда» or «Досюда» that follows another at
-  once; `RecordingWaveZoom.swift`, `RecordingSoundChoices.swift` and `RecordingWorkKeeper.swift` are that screen's
-  rules of the wave drawn close and of the sound kept (named in its map); `RecordingSeed.swift` (Debug) makes the
+  ([polka-recording](polka-recording.md)), laid out in rows by `RecordingWaveRows.swift`
+  and as a sheet that scrolls by `RecordingWaveLayout.swift` (no view); `RecordingSoundChoices.swift` and `RecordingWorkKeeper.swift` are that
+  screen's rules of the sound kept (named in its map); `RecordingSeed.swift` (Debug) makes the
   walk's recordings for `-ml-screens-recording` and `-ml-screens-materials`, `WorkedPieceSeed.swift` (Debug) its piece
   with phrases of one's own for `-ml-screens-worked` and `WorkedTakesSeed.swift` (Debug) that piece's recordings of
   oneself for `-ml-screens-takes`. `RecordingLevelsCache.swift`: the levels kept in the app's Caches (`RecordingLevels/`), one file for a
   sound and a window, good only for the file they were read from (its size and date); never beside the sound, whose
-  folder `OriginalSounds.file` lists. Tests: `RecordingWaveTests`, `RecordingWaveRowsTests`, `RecordingWaveZoomTests`.
+  folder `OriginalSounds.file` lists. Tests: `RecordingWaveTests`, `RecordingWaveRowsTests`, `RecordingWaveLayoutTests`.
 
 ## The contract others may rely on
 
@@ -55,4 +57,4 @@ The sync's findings (`LibrarySync`), the intro's offers shown (`UserDefaults`), 
 ## Baseline entries that protect it
 
 None in the UX baseline since the cutover. Tests: `ClosedNotesTests`, `ShelfTests`, `PieceIntroTests`,
-`NotesPictureTests`, `RecordingWaveTests`.
+`SheetPictureTests`, `HeldPiecesTests` (`PiecesAhead`), `RecordingWaveTests`.

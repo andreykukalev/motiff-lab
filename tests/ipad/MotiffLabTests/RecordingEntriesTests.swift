@@ -29,7 +29,7 @@ final class RecordingEntriesTests: XCTestCase {
         XCTAssertEqual(work(length: nil, []).segmentCount, 0)
     }
 
-    /// The row of «Отрезки» that is open: the saved segment whose ends are the loop's. One saved where the recording
+    /// The bookmark chosen: the one whose ends are the loop's. One saved where the recording
     /// was known longer plays up to the sound this iPad has, and is still that row (0042, decision 5).
     func testTheSavedSegmentInTheLoopIsTheOneWithItsEnds() {
         let kept = work(length: 4_000, [entry("a", 500), entry("b", 1_000, 3_000), entry("c", 3_000, 9_000)])

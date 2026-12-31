@@ -31,15 +31,22 @@ struct PolkaLibraryRoot: View {
     /// The assistant's one consent, for «Настройки» and every piece's assistant: withdrawn in one, it is withdrawn in all.
     @StateObject private var consent = AssistantConsent()
     /// The pieces' key, meter, tempo and where they stopped, read as their lines show (kept while a piece is open).
-    @StateObject private var facts = PolkaLibraryFacts(language: AppLanguage.current)
+    @StateObject private var facts: PolkaLibraryFacts
+    /// Another piece opened from a piece's screen, and the list under its title, which opens it.
+    @StateObject private var another: PolkaAnotherPiece
+    @State private var pieceList: PolkaPieceList
     /// «Сделать основными» of other notes of the piece on the screen, which opens it again.
     @StateObject private var mainNotes: PolkaMainNotes
     /// What changes the materials of the piece on the screen, and asks about them over it.
     @StateObject private var materials: PolkaMaterialsKeeper
-    /// The sound of the piece left for the library while it plays.
-    @StateObject private var sound = PolkaLibrarySound()
+    /// The open piece under the library, its sound and what of a take shows there.
+    @StateObject private var sound: PolkaLibrarySound
     /// The labels of приёмы across the library, for the library's «Метки приёмов» and every piece's screen.
     @StateObject private var labels: LabelCatalogue
+    /// The pieces worked on now, for the library and every piece's screen.
+    @StateObject private var stack: LibraryStack
+    /// The pieces open besides the one on the screen, and those made ready.
+    @StateObject private var open: PolkaOpenPieces
     /// What comes from outside (a recording's file shared or opened with the app, a video's sound): its dialogs
     /// stand over whichever screen is on, and the piece it was added to opens on the recording.
     @ObservedObject private var intake = PolkaIntake.shared
@@ -48,7 +55,7 @@ struct PolkaLibraryRoot: View {
     @State private var launched = false
     @State private var pieceAsking: PieceAsking?
     /// What the library tells over the piece screen: its piece would not be deleted.
-    @State private var pieceTold: PolkaSessionNotice?
+    @State private var pieceTold: (what: PolkaSessionNotice, on: Int32?)?
     /// The piece being opened from a label and how (at a place walked along, or two places side by side), handed to
     /// its screen as it is made; nil once the piece is left, and for a piece opened any other way.
     @State private var arriving: PolkaLabelArriving?
@@ -68,6 +75,14 @@ struct PolkaLibraryRoot: View {
         _mainNotes = StateObject(wrappedValue: mainNotes)
         _materials = StateObject(wrappedValue: PolkaMaterialsKeeper(library: library, mainNotes: mainNotes))
         _labels = StateObject(wrappedValue: LabelCatalogue(library: library))
+        let stack = LibraryStack(library: library), facts = PolkaLibraryFacts(language: AppLanguage.current), another = PolkaAnotherPiece(library: library)
+        let sound = PolkaLibrarySound()
+        _stack = StateObject(wrappedValue: stack)
+        _facts = StateObject(wrappedValue: facts)
+        _another = StateObject(wrappedValue: another)
+        _pieceList = State(initialValue: PolkaPieceList(text: another.text) { AnyView(PolkaStackList(stack: stack, facts: facts, another: another, close: $0)) })
+        _sound = StateObject(wrappedValue: sound)
+        _open = StateObject(wrappedValue: PolkaOpenPieces(library: library, stack: stack, sound: sound))
     }
 
     var body: some View {
@@ -75,8 +90,7 @@ struct PolkaLibraryRoot: View {
             if !launched {
                 PolkaColor.paper.ignoresSafeArea()
             } else {
-                // The library keeps its place in the list as the piece that sounds under it ends and its screen goes.
-                if let piece = shownPiece { screen(of: piece) }
+                PolkaOpenScreens(held: library.held, shown: shownPiece) { screen(of: $0, aside: $1) }
                 if let away = awayShown {
                     awayScreen(away)
                 } else if shownPiece == nil || sound.holds(shownPiece) {
@@ -86,12 +100,18 @@ struct PolkaLibraryRoot: View {
         }
         .environment(\.librarySound, sound)
         .environment(\.polkaMainNotes, mainNotes)
+        .environment(\.polkaPieceList, pieceList)
+        .environment(\.polkaSightInTurn, open.sight)
         .onChange(of: shownPiece?.id) { _, _ in sound.opened(shownPiece) }
+        // Another piece asked for, its PDF away: what sounds or is recorded under the library stops, as before any other piece (E-takes-19).
+        .onChange(of: awayShown?.id) { _, away in if away != nil { open.givesWay() } }
         .modifier(PolkaAccountWindowsHost(windows: windows, library: library))
         .environmentObject(windows)
         // The account's window and «Настройки» say what is saved online, and these save it now (PolkaAccountPage).
         .environmentObject(sync)
         .environmentObject(consent)
+        .environmentObject(stack)
+        .environmentObject(open.ahead)
         .modifier(PolkaMaterialsHost(keeper: materials, library: library))
         .modifier(PolkaIntakeHost(intake: intake, library: library))
         .modifier(PolkaPdfChecksHost(checks: browser.checks, readings: browser.readings, away: library.away, isResting: !launched || library.opening || (shownPiece != nil && !sound.holds(shownPiece))))
@@ -114,9 +134,10 @@ struct PolkaLibraryRoot: View {
         }
         // A recording added from another app to the piece that sounds under the library is shown on its screen.
         .onChange(of: intake.landing?.file) { _, file in if let file, file == library.piece?.file { sound.comeBack() } }
-        .onChange(of: materials.told) { _, told in if let told { pieceTold = told } }
+        .onChange(of: materials.told) { _, told in if let told { pieceTold = (told, sound.seen) } }
+        .onChange(of: another.told) { _, told in pieceTold = told.map { ($0, sound.seen) } }
         .onChange(of: windows.welcome) { _, welcome in
-            if let welcome { pieceTold = PolkaSessionNotice(text: welcome.words(UIText.of(library.language))) }
+            if let welcome { pieceTold = (PolkaSessionNotice(text: welcome.words(UIText.of(library.language))), sound.seen) }
         }
         .onChange(of: [account.player, account.accountId]) { _, _ in Task { await refreshOnline() } }
         .onChange(of: phase) { _, now in if now == .active { Task { await refreshOnline() } } }
@@ -125,9 +146,8 @@ struct PolkaLibraryRoot: View {
 
     // MARK: - The screens
 
-    /// The piece whose screen is built: on the screen, or under the library while it sounds. While several files are
-    /// being added none is.
-    private var shownPiece: OpenPiece? { adding.several ? nil : library.piece }
+    /// The piece on the screen, or under the library. While several files are being added none of theirs shows its screen.
+    private var shownPiece: OpenPiece? { adding.several && library.piece?.id != adding.before ? nil : library.piece }
 
     /// The piece whose PDF is not on this iPad, over the library alone.
     private var awayShown: AwayPrompt? {
@@ -135,21 +155,21 @@ struct PolkaLibraryRoot: View {
         return away
     }
 
-    /// A piece's screen, by what the piece is; out of sight and of reach while the library stands over it.
-    private func screen(of piece: OpenPiece) -> some View {
-        let behind = sound.holds(piece)
+    /// A piece's screen, by what the piece is; out of sight and of reach while the library stands over it, or another piece's (`aside`).
+    private func screen(of piece: OpenPiece, aside: Bool) -> some View {
+        let behind = aside || sound.holds(piece)
         // The screen keeps its shape under a dialog's keyboard, the library's here as its own (PolkaPieceFrame).
         return ZStack {
             Group {
                 if piece.recording != nil {
-                    PolkaRecordingScreen(piece: piece, details: details(of: entry(of: piece))) { leave(piece) }
+                    PolkaRecordingScreen(piece: piece, details: details(of: entry(of: piece), on: piece)) { leave(piece) }
                 } else if piece.isDocument {
-                    PolkaPdfScreen(piece: piece, notes: notes(of: piece), details: details(of: entry(of: piece)),
+                    PolkaPdfScreen(piece: piece, notes: notes(of: piece, covered: behind), details: details(of: entry(of: piece), on: piece),
                                    landing: landing(of: piece), landed: { landed(piece) }, settings: { windows.openSettings() },
                                    saved: saved) { leave(piece) }
                 } else {
-                    PolkaPieceScreen(piece: piece, panel: Self.samplePanel, details: details(of: entry(of: piece)), links: links(of: piece),
-                                     assistant: PolkaAssistantLinks(consent: consent, open: openFromAssistant),
+                    PolkaPieceScreen(piece: piece, panel: Self.samplePanel, details: details(of: entry(of: piece), on: piece), links: links(of: piece),
+                                     assistant: PolkaAssistantLinks(consent: consent, open: openFromAssistant), asks: piece.file.map { stack.holds($0) } != true,
                                      landing: landing(of: piece), landed: { landed(piece) }, saved: saved) { leave(piece) }
                         // Its card read as it opens, so «Сведения о пьесе» has its key, metre and tempo, a
                         // piece whose line the library never showed too.
@@ -157,7 +177,7 @@ struct PolkaLibraryRoot: View {
                 }
             }
             .modifier(PolkaRemembersPanels()).id(piece.id)
-            pieceDialogs(of: entry(of: piece), open: piece.id) { deleteOpen(piece, $0) }.environmentObject(facts)
+            if !aside { pieceDialogs(of: entry(of: piece), open: piece.id) { deleteOpen(piece, $0) }.environmentObject(facts) }
         }
         .modifier(PolkaReadOnlyHost(piece: piece, behind: behind))
         .opacity(behind ? 0 : 1)
@@ -185,21 +205,14 @@ struct PolkaLibraryRoot: View {
             .environmentObject(facts)
     }
 
-    /// «Библиотека»: a piece that sounds stays open under it and sounds on, its changes in its file and its row read
-    /// again; any other is left.
+    /// «Библиотека», over the piece as it stands; how it was opened from a label is over.
     private func leave(_ piece: OpenPiece) {
-        guard sound.stays(piece) else { return library.piece = nil }
-        pieceAsking = nil
+        (pieceAsking, arriving) = (nil, nil)
         pieceTold = nil
-        Task {
-            await sound.keepAll()
-            if let file = piece.file { saved(file) }
-            await library.reload()
-            await refreshOnline()
-        }
+        open.leave(piece)
     }
 
-    /// Pieces deleted from the library; the one that sounds under it is closed first, so nothing writes its file back.
+    /// Pieces deleted from the library; the one that lies under it is closed first, so nothing writes its file back.
     private func delete(_ files: [URL]) {
         Task {
             if let open = library.piece?.file, files.contains(open) { await library.closeOpen() }
@@ -207,19 +220,15 @@ struct PolkaLibraryRoot: View {
         }
     }
 
-    /// The launch: the library read (after the walk's `-ml-screens-reset` has cleared it and `-ml-screens-copies` filled
-    /// it, `-ml-screens-recording` or `-ml-screens-materials` put a recording in it, `-ml-screens-pdf-notes` a piece with
-    /// a PDF, `-ml-screens-pdf-away` one whose PDF is not here and `-ml-screens-worked` a piece worked at), then the piece opened last.
+    /// The launch: the library read, with what the walk puts in it (`PolkaWalkForgets.seed`), then the piece opened last.
     private func launch() async {
-        sound.ended = { if library.piece?.id == $0 { library.piece = nil } }
-        #if DEBUG
-        if ScreensHook.active {
-            await ScreensHook.start()
-            await RecordingSeed.make(language: UIText.current.language)
-            await PdfSeed.makeWithNotes(language: UIText.current.language)
-            await PdfSeed.makeAway()
-            await WorkedPieceSeed.make(language: UIText.current.language)
+        open.saved = saved
+        open.left = {
+            await library.reload()
+            await refreshOnline()
         }
+        #if DEBUG
+        await PolkaWalkForgets.seed()
         #endif
         await library.reload()
         // One that does not open leaves the library, which tells of a piece as it is touched, not at the launch.
@@ -262,9 +271,9 @@ struct PolkaLibraryRoot: View {
     }
 
     /// The reading of the notes of a piece that is only a PDF, for its screen.
-    private func notes(of piece: OpenPiece) -> PolkaPdfNotes? {
+    private func notes(of piece: OpenPiece, covered: Bool) -> PolkaPdfNotes? {
         readings.reading(of: piece).map { reading in
-            PolkaPdfNotes(reading: reading, covered: pieceAsking != nil || windows.isOpen) { readings.show(piece, onNotes: $0, by: mainNotes.reopening) }
+            PolkaPdfNotes(reading: reading, covered: pieceAsking != nil || windows.isOpen || covered) { readings.show(piece, onNotes: $0, by: mainNotes.reopening) }
         }
     }
 
@@ -279,9 +288,9 @@ struct PolkaLibraryRoot: View {
         library.entries.first { $0.url == file }
     }
 
-    private func details(of entry: LibraryEntry?) -> PolkaPieceDetails? {
-        entry.map {
-            PolkaPieceDetails(title: $0.title, composer: $0.composer, told: pieceTold) {
+    private func details(of entry: LibraryEntry?, on piece: OpenPiece? = nil) -> PolkaPieceDetails? {
+        entry.map { // What is told is for the piece in view then alone.
+            PolkaPieceDetails(title: $0.title, composer: $0.composer, told: piece == nil || piece?.id == pieceTold?.on ? pieceTold?.what : nil) {
                 pieceAsking = .details
             }
         }
@@ -321,7 +330,7 @@ struct PolkaLibraryRoot: View {
 
     private func tellNotDeleted() {
         library.showProblem(nil)
-        pieceTold = PolkaLibraryNotice(.notDeleted, UIText.of(library.language)).told
+        pieceTold = (PolkaLibraryNotice(.notDeleted, UIText.of(library.language)).told, sound.seen)
     }
 
     // MARK: - The piece whose PDF is not on this iPad
@@ -371,14 +380,7 @@ struct PolkaLibraryRoot: View {
         guard let file = labels.file(of: arrival.walk.place.project) else { return }
         arriving = PolkaLabelArriving(file: file, arrival: arrival)
         PolkaSpeed.beginOpening()
-        Task {
-            library.showProblem(nil)
-            await library.openProject(file)
-            library.away = nil
-            guard library.piece?.file != file, let problem = library.failure else { return }
-            library.showProblem(nil)
-            pieceTold = PolkaLibraryNotice(.notOpened(PolkaNotAdded.reason(problem, nil)), UIText.of(library.language)).told
-        }
+        Task { await another.openFile(file, entry(of: file)?.title ?? "") }
     }
 
     private func refreshOnline() async {

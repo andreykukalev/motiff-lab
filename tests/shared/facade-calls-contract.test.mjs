@@ -530,7 +530,7 @@ test("every call that changes an open piece is written to its file after it, or 
 });
 
 /** How a piece is shown and heard while it is open: these changes go with it when a later build saved its file. */
-const heldWithTheOpening = ["corrections.layer", "lines.read", "lines.set", "path.step", "recording.sound.reset", "recording.sound.set", "resume.save", "settings.override",
+const heldWithTheOpening = ["corrections.layer", "lines.read", "lines.set", "path.step", "recording.sound.set", "resume.save", "settings.override",
     "sources.held", "sources.view.hide", "tempo.set"];
 
 test("every change of the musician's work the app makes is refused on a piece a later build saved, or goes with its opening", () => {
