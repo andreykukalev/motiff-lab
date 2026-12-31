@@ -151,7 +151,9 @@ screen that had it first; a part every app could use and that knows nothing of a
 - `PolkaSourceSwitch.swift`: `PolkaSourcePair`, «PDF | Ноты» of the open source in every piece's top bar (`ml-source-pdf`, `ml-source-recording`, `ml-source-notes`; the arrow
   `ml-sources`), `PolkaSourceNotesTab`, its second button («Ноты», «Распознать», «Ноты: 3 из 5»), `PolkaSourceButton`, the one button of a narrow window, `PolkaSourcePlate`.
   `PolkaSourceList.swift`: the list of sources (`ml-source-row-pdf`, `-recording`, `-notes`), from the arrow and, with the two sides over it, from the one button.
-  `PolkaPdfNotesProgress.swift`: how far the reading is, in words and as a ring.
+  `PolkaPdfNotesProgress.swift`: how far the reading is, in words and as a ring, a recording's too. `polkaRecordingWays` in the environment is what a recording's «Распознать» opens.
+- `PolkaNotesReadings.swift`: `PolkaNotesReadings` (`materials.readings`), the notes being read of the piece's PDF and recordings, `stop(_:)`, and `closesStretch`, while the bars
+  of a stretch cover the wave. `RecordingReading.swift`: `RecordingReading.shared`, the one recording or stretch with the scan server: `read(_:account:text:keep:)`, `progress`, `stop`.
 - «Материалы пьесы» (B-76, B-124; #1435): `PolkaMaterialsPanel.swift`, `PolkaMaterialsPanel` over `PolkaPieceMaterials`, with a menu on each row; `PolkaMaterialCard.swift`,
   the cards of `SourceLayers` and the words of their rows (`line(of:)`, `name(of:)`, `mayRemove`); `PolkaRemovedNotes.swift`, the notes deleted, each with «Вернуть»;
   `PolkaMaterialsKeeping.swift`, the port what changes the materials stands behind (`EnvironmentValues.polkaMaterialsKeeper`: `PolkaMaterialsKeeper`,

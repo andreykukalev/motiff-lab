@@ -17,6 +17,7 @@ L2-01…L2-10, IN-42…IN-45, B-26, B-58–B-61, B-99, B-139, B-143), built of t
   and its deleting (`deleteOpen`: the piece discarded first, `PieceFileKeeper.discard`, so no save writes its file back;
   its screen leaves once the file has gone, or says that it would not go); under `-ml-screens` it runs
   `ScreensHook.start()` first (the walk's reset and copies, [`../ipad.md`](../ipad.md)).
+- `PolkaHeardNotes.swift` (#1156): `PolkaHeardNotes`, the keeper's: the notes heard in a recording, or in a stretch of it, kept in the open piece; its first notes open it again.
 - `PolkaMaterialsKeeper.swift` (#1435): `PolkaMaterialsKeeper`, the root's, what changes the materials of the open piece (names, the list of sources, a recording or notes removed and brought
   back, a PDF added), one owner of its question (`asking`), its notice (`told`) and the last thing removed; a change that gives the piece its main notes or takes them away opens it again
   (`PolkaPiece/PolkaPieceReopening.swift`: the one way the open piece opens again from its file, for the reading of its PDF and other main notes too, one opening after another, nothing written

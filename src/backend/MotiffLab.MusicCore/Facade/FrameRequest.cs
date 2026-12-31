@@ -1,5 +1,6 @@
 using System.Text.Json;
 
+using MotiffLab.MusicCore.Analysis;
 using MotiffLab.MusicCore.Events;
 using MotiffLab.MusicCore.Import;
 using MotiffLab.MusicCore.Import.Transcription;
@@ -19,6 +20,10 @@ namespace MotiffLab.MusicCore.Facade;
 /// </summary>
 internal static class FrameRequest
 {
+    /// <summary>The twenty-four keys a musician names, the fewest signs first.</summary>
+    private static readonly MusicalKey[] s_keys =
+        [.. new[] { 0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6 }.SelectMany(static fifths => new[] { new MusicalKey(fifths, KeyMode.Major), new MusicalKey(fifths, KeyMode.Minor) })];
+
     /// <summary>
     /// The notes heard written as the request asks, with the grid they are written on: on the frame from the piece's Notes
     /// "reference" names, else on the bars found from the playing ("tempo", "starts", "hint"), what the player "entered"
@@ -171,10 +176,11 @@ internal static class FrameRequest
     /// <summary>
     /// What the frame call answers beside "frame", also before Notes are heard in a recording, for «Опора ▾» and what the
     /// player may enter: "offered" (as the frame's) and "signatures" (the metres a grid offers, [{"signature": "3/4", as
-    /// "entered" takes it, "sixteenths": its bar in 16ths, which an entered pickup stays shorter than}]). Also on a piece
+    /// "entered" takes it, "sixteenths": its bar in 16ths, which an entered pickup stays shorter than}]) and "keys" (the keys
+    /// recording.bars takes, by fifths from none, each signature's major and minor: [{"fifths", "mode", "name"}]). Also on a piece
     /// with no notes yet (<see cref="OpenDocument"/>), there with "frame" null.
     /// </summary>
-    public static void Choices(Utf8JsonWriter json, Project project)
+    public static void Choices(Utf8JsonWriter json, Project project, Words words)
     {
         Offered(json, project, PieceViews.Of(project, HoldingDevice.Ipad));
         json.WriteStartArray("signatures");
@@ -183,6 +189,17 @@ internal static class FrameRequest
             json.WriteStartObject();
             json.WriteString("signature", signature.ToString());
             json.WriteNumber("sixteenths", signature.BarSixteenths);
+            json.WriteEndObject();
+        }
+
+        json.WriteEndArray();
+        json.WriteStartArray("keys");
+        foreach (MusicalKey key in s_keys)
+        {
+            json.WriteStartObject();
+            json.WriteNumber("fifths", key.Fifths);
+            json.WriteString("mode", key.Mode == KeyMode.Minor ? "minor" : "major");
+            json.WriteString("name", key.NameIn(words));
             json.WriteEndObject();
         }
 

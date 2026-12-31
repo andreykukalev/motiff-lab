@@ -238,7 +238,7 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   `findings`, `hiding`, `takes`, `chords`, `trace`, `assistant` and `answersSound`, wires them to the piece, the player and each other (`wire`: a take stops as the notes play,
   hidden notes end as the lanes come, the chords leave the notes while they are hidden) and ends the hiding, a take
   and the trace's showing when another view covers the notes
-  (`endForCover`, which closes the window too); the session holds no tool's state), `PolkaTakes.swift` (brief 4.9.6; O-03, TL-02; #1423: recording oneself over notes and over a PDF, `wire(piece:score:)`,
+  (`endForCover`, which closes the window too); the session holds no tool's state), `PolkaTakes.swift` (it and the `PolkaTake*` files but `PolkaTakesContents` are in `Workspace/`, for a recording's takes are the same; brief 4.9.6; O-03, TL-02; #1423: recording oneself over notes and over a PDF, `wire(piece:score:)`,
   `wire(pdf:page:)`: the one owner of what a take is of (`Spot`: the chosen place, or `open`, the playhead or the page), of the take `made` that the plaque offers, and of what went wrong;
   `toggleRecording`, `togglePause`, `stopOnPlaque`, `again`, `remove`, `leave`; pure, `shown(_:at:)`, `groups(of:at:)`, the place's own takes and those of the stretches inside it, and `newAndPrevious(of:at:)`,
   only of the place's own start and end, E-rule19-1). It drives `TakeRun` ([playback](playback.md)) and holds `PolkaTakeList.swift` (the list and its waves, over `TakesStore`, [platform](platform.md)) and

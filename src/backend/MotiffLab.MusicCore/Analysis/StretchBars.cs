@@ -35,14 +35,20 @@ internal static class StretchBars
         }
 
         return [.. starts.Select((start, index) =>
-        {
-            long end = index + 1 < starts.Length ? starts[index + 1] : endMs;
-            HeardKey[] struck = [.. notes.Where(note => (index == 0 || note.StartMs >= start - RecordingHints.ChordEdgeMs)
-                && note.StartMs < (index + 1 < starts.Length ? end - RecordingHints.ChordEdgeMs : end))];
-            int? bass = struck.Where(static note => note.Key <= RecordingHints.HighestBass).Select(static note => (int?)note.Key).Min();
-            int? number = bars is null || (upbeat && index == 0) ? null : index + (upbeat ? 0 : 1);
-            return new StretchBar(number, start, end, bass is null ? null : RecordingHints.ChordOf(struck), MelodyOf(struck, bass, end), bass);
-        })];
+            BarOf(notes, bars is null || (upbeat && index == 0) ? null : index + (upbeat ? 0 : 1),
+                index == 0 ? null : start, start, index + 1 < starts.Length ? starts[index + 1] : null, endMs))];
+    }
+
+    /// <summary>The bar from <paramref name="start"/>. A note struck a little before a bar line (<see cref="RecordingHints.ChordEdgeMs"/>) is the next bar's; the
+    /// stretch's own ends have no such edge: <paramref name="opens"/> is null in its first bar, <paramref name="next"/> in its last.</summary>
+    private static StretchBar BarOf(HeardKey[] notes, int? number, long? opens, long start, long? next, long endMs)
+    {
+        long from = opens - RecordingHints.ChordEdgeMs ?? long.MinValue;
+        long before = next - RecordingHints.ChordEdgeMs ?? endMs;
+        long end = next ?? endMs;
+        HeardKey[] struck = [.. notes.Where(note => note.StartMs >= from && note.StartMs < before)];
+        int? bass = struck.Where(static note => note.Key <= RecordingHints.HighestBass).Select(static note => (int?)note.Key).Min();
+        return new StretchBar(number, start, end, bass is null ? null : RecordingHints.ChordOf(struck), MelodyOf(struck, bass, end), bass);
     }
 
     /// <summary>The longest of the notes no higher one sounds over as they are struck, the higher of two as long.</summary>

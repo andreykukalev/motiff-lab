@@ -34,7 +34,7 @@ internal sealed partial class OpenPiece
             new("frame", static (piece, request) => Answer.Write(json =>
             {
                 FrameRequest.Write(json, piece.Project, request.Text("id") ?? piece.Project.NotesId, piece.Words);
-                FrameRequest.Choices(json, piece.Project);
+                FrameRequest.Choices(json, piece.Project, piece.Words);
             }), CallFlags.Showing),
         ];
     }

@@ -73,6 +73,14 @@ a piece with notes ([polka-piece](polka-piece.md), `PolkaPieceMaterials`). On th
 - `PolkaRecordingHintsPanel.swift`: «Подсказки» (ZV-18 to ZV-24, brief 4.13.11): the rows, the segment under the title, the footnote that a hint may be
   wrong, `PolkaRecordingHintsFollowing` (tells the model the segment, the pitch and the named places as they change). `PolkaRecordingHintMarks.swift`: what
   the open hint marks: `PolkaPianoSigns` over the keys, `PolkaRecordingOverRow` over a row of the wave (the flags, or the basses' tags, `PolkaRecordingBassTags`).
+- «Запись и вы» (ZV-27, ZV-28; #1156): `PolkaRecordingTurns.swift`, `PolkaRecordingTurns` (`session.turns`): whose turn it is of the segment and the musician's
+  take (`turn`), `record`, `stop`, `hear(from:)`, `press`, `end`, `leave`; the takes are `PolkaTakes` with a list of this recording's own
+  (`TakesStore.recording(_:of:)`), a segment's are those that share half of it (`takes(_:of:)`). `PolkaRecordingTurnsPanel.swift`: the panel and the capsule while recording.
+- «Распознать» (ZV-38, B-119, B-153, B-154; #1156): `PolkaRecordingRecognition.swift`, `PolkaRecordingRecognition`, the screen's: what the musician knows
+  (`entry`, `key`), `send` (only the segment), the result (`shown`, its bars worked out by `PieceCore.recordingBars` each time) with the bar that goes round
+  (`choose`), `correct`, `openAsNotes`, `sendWhole`; it covers the wave and closes with `readings.closesStretch`. The views: `PolkaRecordingRecognise.swift`
+  (the two ways, the panel), `PolkaRecordingWholeDialog.swift`, `PolkaRecordingReadBars.swift` (the row, the cards), `PolkaRecordingRecognitionWindows.swift`.
+  The sending is `RecordingReading`'s ([polka-shared](polka-shared.md)), a result's keeping `RecordingReads`' ([platform](platform.md)).
 - `PolkaRecordingShelf.swift`: the bar: Play, «Цикл», the arrows, `PolkaRecordingRegion` (the segment with its flag and cross) in the middle of the screen,
   the speed; one row from `PolkaRecordMeasure.wide`, else two. `PolkaRecordingButton.swift`: its button (`lit`, `unavailable`).
 - `PolkaSpeedControl.swift`: the bar's speed, «0.75×», and its popover of five (ZV-37, `RecordingSpeed.choices`); the speed is the caller's binding, and so is
@@ -99,7 +107,7 @@ a piece with notes ([polka-piece](polka-piece.md), `PolkaPieceMaterials`). On th
   again (the part of `appeared` that opens the sound and reads the wave); no second piece.
 - The accessibility ids: `ml-wave`, `ml-recording-hint`, `ml-map`, `ml-shelf`, `ml-recording-play`, `-loop`, `-speed`, `ml-region`, `ml-region-flag`,
   `ml-region-clear`, `ml-bookmarks`, `ml-recording-sound`, `ml-panel`, `ml-sound-read-only`, `ml-sound-as-recorded`, `ml-bookmarks-row`,
-  `ml-bookmarks-none`, `ml-bookmarks-unread`, `ml-recording-bookmark`, `ml-signs-flag`, `ml-signs-clear`, `ml-signs-sound`, `ml-sound-plate`, `ml-sound-previous`, `ml-sound-again`, `ml-sound-next`, `ml-sound-close`, `ml-sound-label`, `ml-recording-name`, `ml-speed-<percent>`; the probe names the screen `recording` with ` at= length= sel= loop=
+  `ml-bookmarks-none`, `ml-bookmarks-unread`, `ml-recording-bookmark`, `ml-signs-flag`, `ml-signs-clear`, `ml-signs-sound`, `ml-sound-plate`, `ml-sound-previous`, `ml-sound-again`, `ml-sound-next`, `ml-sound-close`, `ml-sound-label`, `ml-recording-name`, `ml-speed-<percent>`, `ml-turns-*`, `ml-recognise-*`, `ml-read-*`; the probe names the screen `recording` with ` at= length= sel= loop=
   playing= tempo= wave= row= from= pitch= eq= bass= keys= kept= sounds= one=` (`row` the ms of a row, `from` the first that shows).
 - The words: `polkaRecording.*` in `Workspace/Words/Workspace.{en,ru}.json`.
 
@@ -139,4 +147,4 @@ brought back, the flag, the piece opened again; landscape and portrait). Speed:
 `SpeedUITests.testRecordingOpen`, `testRecordingPlay`, `testRecordingTap`, `testRecordingSoundPanel`, `testRecordingSegmentsPanel`, `testRecordingSegmentPlay`,
 `testRecordingZoom`, `testNotesToRecording`, `testRecordingToNotes`. Tests: `MotiffLabTests/RecordingWaveRowsTests.swift`,
 `RecordingWaveLayoutTests.swift`, `PolkaRecordingSheetTests.swift`, `RecordingTimesTests.swift`, `PolkaRecordingSessionTests.swift`, `PolkaRecordingBookmarksTests.swift`, `PolkaRecordingTouchTests.swift` (the gesture's rules, the drawing, the cursor and the edges dragged), `RecordingEntriesTests.swift` (both on `RecordingSessionTestCase.swift`),
-`PolkaPieceMaterialsTests.swift`, `RecordingPlayerTests.swift` (why the sound stopped). Edge cases: `docs/ui-edge-cases.md`, `E-recscreen-*`, `E-recwave-*`, `E-recsaved-*`, `E-reccursor-*`, `E-recmark-*`, `E-onesound-*`.
+`PolkaRecordingTurnsTests.swift`, `PolkaRecordingRecognitionTests.swift` (with `HeardMidi.swift`, what a server would answer), `PolkaPieceMaterialsTests.swift`, `RecordingPlayerTests.swift` (why the sound stopped). Edge cases: `docs/ui-edge-cases.md`, `E-recscreen-*`, `E-recwave-*`, `E-recsaved-*`, `E-reccursor-*`, `E-recmark-*`, `E-onesound-*`, `E-recyou-*`, `E-rechear-*`.

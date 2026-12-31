@@ -259,10 +259,11 @@ final class LibraryModel: ObservableObject {
         shelve()
         guard let id, !summaries.values.contains(where: { $0.id == id }) else { return }
         // What only this iPad keeps of a piece no file here holds any more goes with it (brief 4.9.6, 4.14.5).
-        let (takes, conversations) = (TakesStore.standard, ConversationFiles.standard)
+        let (takes, conversations, reads) = (TakesStore.standard, ConversationFiles.standard, RecordingReads.standard)
         Task.detached(priority: .utility) {
             await TakesDesk.shared.run { takes.removeAll(of: id) }
             conversations.removeAll(of: id)
+            reads.removeAll(of: id)
         }
         guard playlistNames[id] != nil else { return }
         let forgotten = await playlistsRecord.edit(.playlistsForget, ["pieces": [id]])

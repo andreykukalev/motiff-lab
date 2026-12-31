@@ -74,7 +74,7 @@ extension SourcesController {
         guard let projectId, let url = OriginalSounds.file(project: projectId, original: original.id) else {
             return .failure(Refusal(words: text["sources.sheet.soundNotHere"]))
         }
-        switch await RecordingHearing.hear(url, account: account, text: text, progress: progress) {
+        switch await RecordingHearing.hear(url, account: account, text: text, progress: { progress($0.words(text)) }) {
         case .failure(let problem):
             return .failure(Refusal(words: problem.message))
         case .success(let heard):

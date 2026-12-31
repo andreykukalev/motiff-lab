@@ -122,12 +122,40 @@ final class PolkaPieceMaterialsTests: XCTestCase {
         XCTAssertFalse(materials.sources.contains(where: \.main))
         materials.show(recording: "a")
         XCTAssertEqual(materials.open?.id, "a")
-        XCTAssertEqual(materials.notes(of: materials.sources[1]), .away)
-        XCTAssertNotNil(materials.why(materials.sources[1]), "why its notes cannot be read")
+        XCTAssertEqual(materials.notes(of: materials.sources[1]), .none, "«Распознать»")
+        XCTAssertNil(materials.why(materials.sources[1]))
         materials.showNotes()
         XCTAssertEqual(materials.shown, "a", "there are no notes")
         materials.choose(materials.sources[0])
         XCTAssertEqual(materials.on, .pdf)
+    }
+
+    /// #1156: a recording is read whichever side of the piece shows, and one whose sound is elsewhere cannot be.
+    func testARecordingsNotesAreFollowedWhileTheyAreRead() async throws {
+        let sounds = FileManager.default.temporaryDirectory.appendingPathComponent("Heard-\(UUID().uuidString)", isDirectory: true)
+        let folder = OriginalSounds.folder(project: "p", in: sounds)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: sounds) }
+        try Data([1]).write(to: folder.appendingPathComponent("a.wav"))
+        let hearing = RecordingReading(sounds: sounds) { _, _, _, _, progress in
+            progress(.hearing(done: 1, count: 4, again: false))
+            try? await Task.sleep(for: .seconds(30))
+            return .failure(RecordingProblem(""))
+        }
+        let piece = OpenPiece(id: 9_000_012, title: "Heard", pages: [], timemap: "", isDocument: false, own: try summary(originals: ["a": "audio"]))
+        let materials = PolkaPieceMaterials(piece: piece, hearing: hearing)
+        materials.take(layers([original("a"), original("b", state: "onAnotherDevice")]))
+        let (here, away) = (materials.sources[1], materials.sources[2])
+        XCTAssertEqual(materials.notes(of: here), .none)
+        XCTAssertEqual(materials.notes(of: away), .away)
+        XCTAssertNotNil(materials.why(away))
+        let task = Task { await hearing.read(.init(project: "p", original: "a"), account: Account(options: nil), text: materials.text) { _ in } }
+        await until { materials.notes(of: here) == .reading(page: 1, count: 4) }
+        XCTAssertEqual(materials.notes(of: here), .reading(page: 1, count: 4))
+        XCTAssertEqual(materials.notes(of: away), .away, "not this one")
+        materials.readings.stop(here)?()
+        XCTAssertEqual(materials.notes(of: here), .none)
+        await task.value
     }
 
     /// #1438: the pair's second button through the reading of a PDF's notes, and the notes that come while the recording is on.
@@ -142,18 +170,18 @@ final class PolkaPieceMaterialsTests: XCTestCase {
         materials.opensRead = { opened += 1 }
         let pdf = materials.sources[0]
         XCTAssertEqual(materials.notes(of: pdf), .none)
-        XCTAssertNil(materials.stopReading)
+        XCTAssertNil(materials.readings.stop(materials.sources[0]))
 
         reading.stage = .queued
         XCTAssertEqual(told, 1, "the pair is drawn anew with the reading")
         XCTAssertEqual(materials.notes(of: pdf), .queued)
-        XCTAssertNotNil(materials.stopReading, "taken out of the queue")
+        XCTAssertNotNil(materials.readings.stop(materials.sources[0]), "taken out of the queue")
         reading.stage = .reading(page: 3, count: 5, stoppable: true)
         XCTAssertEqual(materials.notes(of: pdf), .reading(page: 3, count: 5))
-        materials.stopReading?()
+        materials.readings.stop(materials.sources[0])?()
         XCTAssertEqual(reading.stops, 1)
         reading.stage = .reading(page: 5, count: 5, stoppable: false)
-        XCTAssertNil(materials.stopReading, "every page is read")
+        XCTAssertNil(materials.readings.stop(materials.sources[0]), "every page is read")
         reading.stage = .refused
         XCTAssertEqual(materials.notes(of: pdf), .refused)
 

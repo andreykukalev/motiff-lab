@@ -63,10 +63,11 @@ final class PolkaPieceMaterials: ObservableObject {
         case refused
         /// Asked for: behind another piece's, or being read.
         case queued
+        /// The page of a PDF, or how many parts of a recording are heard, of how many.
         case reading(page: Int, count: Int)
         /// Notes that are not the main ones: they open to be looked at.
         case others
-        /// They cannot be read in this version, or there is nowhere to keep them (`why`).
+        /// They cannot be read in this version, there is nowhere to keep them, or a recording's sound is not on this iPad (`why`).
         case away
 
         /// Asked for and not there yet.
@@ -82,8 +83,8 @@ final class PolkaPieceMaterials: ObservableObject {
     /// Which bars the pages of the PDF kept in the piece have, roughly; nil for a piece with no PDF beside its notes.
     let pages: PageMap?
     let text = UIText.current
-    /// The reading of the notes of a piece that is only a PDF; nil for any other piece, and where they could not be kept.
-    private let reading: (any PolkaNotesReading)?
+    /// The notes being read of its PDF and its recordings, and the bars read of a stretch.
+    let readings: PolkaNotesReadings
     /// The piece is only a PDF, and that is not on this iPad: its screen shows nothing else of the piece.
     private let absent: Bool
     /// What music-core lists of the piece, as read last; until then, what its own summary says.
@@ -103,7 +104,7 @@ final class PolkaPieceMaterials: ObservableObject {
     var doubtful: () -> Int = { 0 }
     /// The PDF is on its way over the notes, or they back from it.
     private var switching = false
-    private var following: AnyCancellable?
+    private var following: Set<AnyCancellable> = []
 
     /// The recording on the screen, its id among the originals; nil while it shows none.
     var shown: String? {
@@ -111,9 +112,9 @@ final class PolkaPieceMaterials: ObservableObject {
     }
 
     /// `on`: what the piece opens on; a piece without notes on its one source.
-    init(piece: OpenPiece, on: Source = .notes, reading: (any PolkaNotesReading)? = nil) {
+    init(piece: OpenPiece, on: Source = .notes, reading: (any PolkaNotesReading)? = nil, hearing: RecordingReading? = nil) {
         self.piece = piece
-        self.reading = reading
+        readings = PolkaNotesReadings(pdf: reading, recordings: hearing, project: piece.own?.id)
         absent = false
         pages = piece.own.flatMap { $0.hasNotes && $0.document ? PageMap(starts: $0.documentPages) : nil }
         layers = SourceLayers(expected: piece.own)
@@ -124,7 +125,8 @@ final class PolkaPieceMaterials: ObservableObject {
         } else {
             self.on = on == .pdf && pages == nil ? .notes : on
         }
-        following = reading?.objectWillChange.sink { [weak self] _ in self?.objectWillChange.send() }
+        readings.objectWillChange.sink { [weak self] _ in self?.objectWillChange.send() }.store(in: &following)
+        readings.ended.sink { [weak self] in Task { await self?.read() } }.store(in: &following)
     }
 
     /// The piece's sources in the list's order, worked out from `layers`; of a piece whose PDF is not on this iPad only that.
@@ -137,7 +139,8 @@ final class PolkaPieceMaterials: ObservableObject {
     /// Those of a piece that is only a PDF which is not on this iPad.
     init(absent summary: PieceSummary, title: String) {
         piece = OpenPiece(id: 0, title: title, pages: [], timemap: "", isDocument: true, own: summary)
-        (reading, pages, absent, on) = (nil, nil, true, .pdf)
+        readings = PolkaNotesReadings(project: summary.id)
+        (pages, absent, on) = (nil, true, .pdf)
         layers = SourceLayers(expected: summary)
     }
 
@@ -168,7 +171,7 @@ final class PolkaPieceMaterials: ObservableObject {
     }
 
     /// The side of the pair that is chosen: the notes', from the touch on it.
-    var onNotes: Bool { (coming ?? on).isNotes }
+    var onNotes: Bool { (coming ?? on).isNotes || readings.closesStretch != nil }
 
     /// The pair stands in the top bar, but for a piece that is only the notes of a file: there is nothing to choose.
     var paired: Bool {
@@ -178,29 +181,13 @@ final class PolkaPieceMaterials: ObservableObject {
     func notes(of source: PolkaPieceSource) -> Notes {
         if source.main { return .main }
         if source.others != nil { return .others }
-        guard piece.isDocument, source.kind != .recording, let reading else { return .away }
-        switch reading.stage {
-        case .ready: return .ready
-        case .reading(let page, let count, _): return .reading(page: page, count: count)
-        case .refused: return .refused
-        case .queued: return .queued
-        case .none: return .none
-        }
-    }
-
-    /// Stops the reading of the notes; nil once there is nothing left to stop.
-    var stopReading: (() -> Void)? {
-        guard let reading else { return nil }
-        switch reading.stage {
-        case .queued, .reading(_, _, true): return { reading.stop() }
-        case .none, .refused, .reading, .ready: return nil
-        }
+        return source.kind == .recording || piece.isDocument ? readings.notes(of: source) : .away
     }
 
     /// Why the notes of `source` neither open nor can be read now; nil where they do.
     func why(_ source: PolkaPieceSource) -> String? {
         switch notes(of: source) {
-        case .away where source.kind == .recording: text["polkaPiece.source.recording.why"]
+        case .away where source.kind == .recording: text["polkaRecording.missing.short"]
         case .away where absent: text["polkaPiece.source.absent.why"]
         case .away: text[piece.isDocument ? "polkaPiece.source.unkept.why" : "polkaPiece.source.pdf.why"]
         case .main, .ready, .none, .refused, .queued, .reading, .others: nil
@@ -219,8 +206,9 @@ final class PolkaPieceMaterials: ObservableObject {
         }
     }
 
-    /// The open source itself, from its notes.
+    /// The open source itself, from its notes or from the bars read of a stretch.
     func showOriginal() {
+        if let closesStretch = readings.closesStretch { return closesStretch() }
         guard on.isNotes, let open else { return }
         show(open)
     }
@@ -302,7 +290,7 @@ final class PolkaPieceMaterials: ObservableObject {
     func showNotes() {
         guard on != .notes, !switching else { return }
         if piece.isDocument {
-            if reading?.stage == .ready { opensRead() }
+            if readings.pdfIsRead { opensRead() }
             return
         }
         if case .recording = on {
@@ -384,6 +372,7 @@ final class PolkaPieceMaterials: ObservableObject {
         case .none, .away: return text["polkaPiece.source.state.none"]
         case .refused: return text["polkaPiece.source.state.refused"]
         case .queued: return text["polkaPiece.source.state.queued"]
+        case .reading(_, 1): return text["polkaPiece.source.state.reading.whole"]
         case .reading(let page, let count): return text.format("polkaPiece.source.state.reading", String(page), String(count))
         }
     }

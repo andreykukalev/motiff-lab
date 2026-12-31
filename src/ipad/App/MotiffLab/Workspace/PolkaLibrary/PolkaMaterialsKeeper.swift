@@ -27,10 +27,13 @@ final class PolkaMaterialsKeeper: ObservableObject, PolkaMaterialsKeeping {
     private var removed: (id: String, notes: Bool, materials: PolkaPieceMaterials)?
     /// The main notes removed last: the pen's steps kept are of them (`PolkaPieceReopening.reopen`).
     private var mainRemoved: String?
+    private let heard: PolkaHeardNotes
     private var text: UIText { UIText.of(library.language) }
 
     init(library: LibraryModel, mainNotes: PolkaMainNotes, intake: PolkaIntake = .shared) {
         (self.library, self.mainNotes, self.intake) = (library, mainNotes, intake)
+        heard = PolkaHeardNotes(reopening: mainNotes.reopening)
+        heard.tell = { [weak self] in self?.told = $0 }
     }
 
     // MARK: - What the panel asks for
@@ -90,6 +93,18 @@ final class PolkaMaterialsKeeper: ObservableObject, PolkaMaterialsKeeping {
         Task { await changeNotes(.sourcesNotesRestore, id, in: materials, told: PolkaSessionNotice(text: text["polkaMaterials.notes.back"])) }
     }
 
+    func recognise(_ recording: String, _ choice: FrameChoice, _ account: Account, in materials: PolkaPieceMaterials) {
+        guard materials.piece.triesChange() else { return }
+        Task { await heard.read(recording, choice, account, of: materials.piece, text) { materials.shown == recording } }
+    }
+
+    func keep(heard fields: [String: Any], of recording: String, in materials: PolkaPieceMaterials) async -> String? {
+        guard materials.piece.triesChange() else { return nil }
+        let kept = await heard.keep(fields, of: recording, in: materials.piece, text)
+        await materials.read()
+        return kept
+    }
+
     // MARK: - What the musician answers
 
     func close() {
@@ -100,9 +115,10 @@ final class PolkaMaterialsKeeper: ObservableObject, PolkaMaterialsKeeping {
         picking = nil
     }
 
-    /// Another piece, or none, is on the screen: nothing of the one before is asked or brought back.
+    /// Another piece, or none, is on the screen: nothing of the one before is asked, brought back or read.
     func forget() {
         (asking, picking, removed) = (nil, nil, nil)
+        heard.leave()
     }
 
     /// `name` for the original or the notes `id`; blank, the name of its file is shown again.
@@ -169,9 +185,7 @@ final class PolkaMaterialsKeeper: ObservableObject, PolkaMaterialsKeeping {
         return false
     }
 
-    private var unwritten: PolkaSessionNotice {
-        PolkaSessionNotice(text: text["polkaRecording.saved.told.failed"], detail: text["polkaRecording.saved.told.failed.more"])
-    }
+    private var unwritten: PolkaSessionNotice { .unwritten(text) }
 
     /// One change of the piece's notes by music-core, `told` with what followed into them; false, told why, where it was refused or could
     /// not be written. Where the piece has main notes from then on, or none any more, it opens again from its file. The piece may have opened

@@ -5103,3 +5103,34 @@ Brief 4.7.12, 4.7.13; canvas B-07, B-16, P-06, BP-13, C-07.
   playlists yet there is only the field · self-decided
 - `E-form-13` · What is typed as a video's link is no such link (the test build) · nothing is said while it is typed; the field is refused, with
   the line under it, once the typing ends, and a failed download is said the same way · self-decided, as `E-form-3`
+
+## A recording and the musician by turns, «Запись и вы» (build 1.36, #1156; ZV-27, ZV-28, instruction part 10)
+
+- `E-recyou-1` · A take is begun while the recording sounds · the recording stops first and is silent until «Стоп»; no count is given · instruction,
+  part 10 · `PolkaRecordingTurnsTests.swift`
+- `E-recyou-2` · «Стоп» · the panel opens and the segment and the take go round by turns at once; a call, or the app left, keeps the take and starts nothing ·
+  self-decided · `PolkaRecordingTurnsTests.swift`
+- `E-recyou-3` · «Цикл» is off · the two go round until stopped, «Цикл» shows lit, a touch of it stops them, and it is off again after · self-decided
+- `E-recyou-4` · The wave is touched, another segment chosen, the library opened or the take deleted while the two sound · they end · self-decided ·
+  `PolkaRecordingTurnsTests.swift`
+- `E-recyou-5` · The segment's edges are moved a little after a take · the take stays with a segment that shares at least half of it; with no segment
+  every take of the recording is listed with its own · self-decided · `PolkaRecordingTurnsTests.swift`
+
+## «Распознать» of a recording: a segment or all of it (build 1.36, #1156; ZV-38, B-119, B-153, B-154, brief 4.12)
+
+- `E-rechear-1` · «Распознать» with no segment · only «Вся запись» · ZV-38
+- `E-rechear-2` · A segment read before is asked for again · its result opens as it was, the musician's chords in it, and nothing is sent; «Распознать заново»
+  asks anew · self-decided · `PolkaRecordingRecognitionTests.swift`
+- `E-rechear-3` · Another recording or segment is being read · it goes on, and the new one is refused in words; nothing waits in a queue · self-decided ·
+  `RecordingReadingTests.swift`
+- `E-rechear-4` · The panel was closed while the segment is read · the wave stays, and a line says that the segment is ready and where it is · self-decided ·
+  `PolkaRecordingRecognitionTests.swift`
+- `E-rechear-5` · The segment changes while its bars show (a bookmark, the cross) · the wave comes back with the new one · self-decided ·
+  `PolkaRecordingRecognitionTests.swift`
+- `E-rechear-6` · No beat is heard · the cards go from bass to bass without numbers, and that is said · self-decided · `StretchBarsTests.cs`
+- `E-rechear-7` · Nothing is heard under a bar · no chord is named there · B-154 · `StretchBarsTests.cs`
+- `E-rechear-8` · The whole recording is read while the musician is elsewhere in the piece or in the library · its notes are kept and told; a piece that had
+  none opens again, on the recording if that is on the screen. Another piece opened stops the reading · self-decided · `PolkaMaterialsTests.swift`
+- `E-rechear-9` · The recording's sound is on another iPad · «Распознать» is pale and says so · self-decided · `PolkaPieceMaterialsTests.swift`
+- `E-rechear-10` · No server, no account or no Pro · said in the panel and the window before anything is sent, with «Войти» where that is it · brief 4.12
+- `E-rechear-11` · «Открыть как ноты» twice · the notes kept the first time show, no second copy · self-decided
