@@ -80,11 +80,11 @@ final class PolkaDraftOffers: ObservableObject {
     /// The try the assistant's next question is about: the one chosen, or chosen before the offer shown; nil on what is written.
     var asked: String? { shown == nil ? draft?.built : built }
 
-    /// Nothing is offered any more: the tries are back, the one chosen before among them. What is written does not come back into a pair being
-    /// compared: that would end the comparison, which goes on with the last try.
+    /// Nothing is offered any more: the tries are back, the one chosen before among them. What is written or the recording's notes, on the sheet
+    /// all along, do not come back into a pair being compared: that would end the comparison, which goes on with the last try.
     func clear() {
         guard let draft, shown != nil else { return }
-        let back = draft.choice.comparing && before == draft.from?.written ? nil : before
+        let back = draft.choice.comparing && draft.rows.contains { $0.variant == before } ? nil : before
         rest()
         Task { await draft.read(choosing: back) }
     }
