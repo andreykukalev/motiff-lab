@@ -23,7 +23,7 @@ struct PlayerSound: Equatable {
 
     /// The same key within the octave `playback` can move the notes by.
     static func withinAnOctave(_ semitones: Int) -> Int {
-        abs(semitones) > 12 ? semitones - 12 * semitones.signum() : semitones
+        abs(semitones) > 12 ? semitones % 12 : semitones
     }
 
     /// Whether the piece sounds whole, as written or in the key shown: both hands, their pitches, no chords' round, no

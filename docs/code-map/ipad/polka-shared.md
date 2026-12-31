@@ -77,7 +77,7 @@ screen that had it first; a part every app could use and that knows nothing of a
   or always (`stays`, a recording's), and the one owner of where the scroll view stands; `PolkaScrollThumb`, its arithmetic. Tests: `PolkaMapTests`.
 - `PolkaNotesExcerpt.swift`: bars of the piece engraved on their own: `PolkaNotesExcerpt` (`request`: `notation` with
   `bars`, `staff: top` for a row's start, the key shown; `options`, the Reference's layout at its own scales; `engrave`
-  in `MusicCore.run`; `page`, the HTML the view loads from `Web/` with `excerpt.css` and `excerpt.js`), `PolkaNotesExcerptView` (a transparent web view that takes no touch and is hidden from
+  in `MusicCore.run`; `page`, the HTML the view loads from `Web/` with `excerpt.css`), `PolkaNotesExcerptView` (a transparent web view that takes no touch and is hidden from
   VoiceOver, loaded again only when its page changes; live only for two places of a label in different pieces), `PolkaEngravedBars` (a
   place engraved as it comes, across the width it has).
 - `PolkaExcerptImages.swift`: a list's starts in notes as pictures (docs/performance.md): `PolkaExcerptImages`, owned by

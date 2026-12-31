@@ -6,7 +6,7 @@ import { CompareSheet } from "../score/compare-sheet.js";
 const kit = getComputedStyle(document.documentElement);
 const measure = (name) => parseFloat(kit.getPropertyValue(`--polka-${name}`));
 const sheet = new CompareSheet(document.getElementById("sheet"), {
-    side: () => parseFloat(getComputedStyle(document.querySelector("main")).marginLeft),
+    side: () => parseFloat(getComputedStyle(document.querySelector("main")).paddingLeft),
     tile: measure("measure-compare-tile"),
     tileHeight: measure("measure-compare-tile-height"),
     gap: measure("space-sm"),
@@ -19,8 +19,8 @@ function post(message) {
 }
 
 /** Both rows, engraved as one line, and what differs (compare-sheet.ts, `Compared`). */
-function show({ notes, rows, bars, differences, folds, text }) {
-    sheet.show({ notes, rows, bars, differences, folds, text });
+function show({ notes, compared, rows, bars, differences, folds, text }) {
+    sheet.show({ notes, compared, rows, bars, differences, folds, text });
 }
 
 /** What sounds: a row or a difference by its index; null: not that. */

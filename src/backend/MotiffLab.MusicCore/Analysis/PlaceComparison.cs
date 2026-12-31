@@ -20,7 +20,7 @@ public enum PlacesAre
 }
 
 /// <summary>A bar of a compared place: its number, what of it lies in the place, and whether it is the pickup.</summary>
-/// <param name="Upbeat">The part of a bar a place starts with, less than half of it.</param>
+/// <param name="Upbeat">The part of a bar a place starts with, half of it or less.</param>
 /// <param name="Before">The upbeat the other place starts with, found just before this place: shown, but not of the place.</param>
 public readonly record struct PlaceBar(int Number, TickSpan Span, bool Upbeat, bool Before)
 {
@@ -75,14 +75,14 @@ public sealed class PlaceComparison
 
     /// <summary>
     /// The runs of same bars that may be shown folded where the places do not fit whole, each its first and last pair by index
-    /// (canvas F-21): all but the bar beside a difference, which stays before the eyes. None where nothing differs.
+    /// (canvas F-21): all but the bar beside a difference, which stays before the eyes, and those a note that differs is held into. None where nothing differs.
     /// </summary>
     public IEnumerable<(int From, int To)> Folds
     {
         get
         {
             int from = 0;
-            foreach (int differs in Differences.Count == 0 ? [] : Enumerable.Range(0, Bars.Count + 1).Where(index => index == Bars.Count || !Bars[index].Same))
+            foreach (int differs in Differences.Count == 0 ? [] : Enumerable.Range(0, Bars.Count + 1).Where(index => index == Bars.Count || !Bars[index].Same || Differences.Any(difference => HeldInto(difference, Bars[index]))))
             {
                 (int first, int last) = (from == 0 ? 0 : from + 1, differs == Bars.Count ? differs - 1 : differs - 2);
                 if (last - first + 1 >= FoldedAtLeast)
@@ -93,6 +93,14 @@ public sealed class PlaceComparison
                 from = differs + 1;
             }
         }
+    }
+
+    /// <summary>Whether a note of <paramref name="difference"/> that starts before <paramref name="bar"/> still sounds in it.</summary>
+    private static bool HeldInto(PlaceDifference difference, ComparedBar bar)
+    {
+        return Into(difference.First, bar.First) || Into(difference.Second, bar.Second);
+
+        static bool Into(IReadOnlyList<Note> notes, PlaceBar? bar) => bar is { } own && notes.Any(note => note.Span.Onset < own.Span.Onset && note.Span.End > own.Span.Onset);
     }
 
     /// <summary>The comparison of <paramref name="first"/> and <paramref name="second"/>, never in another key when <paramref name="asWritten"/>.</summary>

@@ -40,6 +40,8 @@ export interface Fold {
 export interface Compared {
     /** Both rows engraved as one line. */
     notes: string;
+    /** What is common and what differs is marked: not where little is common or the meters differ. */
+    compared: boolean;
     rows: ComparedRow[];
     /** The bars' numbers over each row, a pair each; empty for a row that has no bar there. */
     bars: { first: string; second: string }[];
@@ -96,7 +98,8 @@ export class CompareSheet {
     private sounding: Sounding = { row: null, difference: null };
 
     constructor(private readonly root: HTMLElement, private readonly kit: CompareKit, private readonly pressed: (press: ComparePress) => void) {
-        root.addEventListener("click", (event) => this.click(event.target as Element));
+        // The paper is all round the rows.
+        root.parentElement!.addEventListener("click", (event) => this.click(event));
         addEventListener("resize", () => this.arrange(false));
     }
 
@@ -106,7 +109,7 @@ export class CompareSheet {
         if (addresses(sheet) !== addresses(this.sheet)) this.opened.clear();
         this.sheet = sheet;
         this.root.style.setProperty("--text", String(sheet.text));
-        this.root.classList.toggle("plain", sheet.differences.length === 0);
+        this.root.classList.toggle("plain", !sheet.compared);
         this.root.replaceChildren();
         const found = this.engraved(sheet);
         this.rows = found.map((strip, index) => this.row(strip, index));
@@ -289,9 +292,17 @@ export class CompareSheet {
 
     // MARK: Touches
 
-    private click(target: Element): void {
-        const button = target.closest("button");
-        if (button === null || this.root.classList.contains("bare")) return this.pressed({ paper: true });
+    /** Whether a touch is on a row's notes, between their lines and signs too. */
+    private onNotes({ clientX, clientY }: MouseEvent): boolean {
+        return this.rows.some(({ strip }) => {
+            const { left, right, top, bottom } = strip.picture.getBoundingClientRect();
+            return clientX >= left && clientX <= right && clientY >= top && clientY <= bottom;
+        });
+    }
+
+    private click(event: MouseEvent): void {
+        const button = (event.target as Element).closest("button");
+        if (button === null) return this.onNotes(event) ? undefined : this.pressed({ paper: true });
         const row = this.rows.findIndex(({ play }) => play === button);
         if (row >= 0) return this.pressed(this.sounding.row === row ? { pause: true } : { play: row });
         const difference = this.frames.indexOf(button);
@@ -332,7 +343,8 @@ function marked(engraving: SVGSVGElement, measures: SVGGraphicsElement[], differ
     const staves = Math.max(...measures.map((measure) => measure.querySelectorAll(":scope > g.staff").length));
     const lone = bars.some((measure) => measure.querySelectorAll(":scope > g.staff").length < staves);
     if (lone) for (const layer of bars.flatMap((measure) => [...measure.querySelectorAll(":scope > g.staff > g.layer")])) layer.classList.add("ink");
-    const boxes = lone ? [] : [...inked].map((note) => note.getBoundingClientRect());
+    // A note held on differs in the bars after it too; the frame is round the bar it begins in.
+    const boxes = lone ? [] : [...inked].filter((note) => bars.some((measure) => measure.contains(note))).map((note) => note.getBoundingClientRect());
     return boxes.length === 0
         ? { left: columns[difference.from]!.left, right: columns[difference.to]!.right }
         : { left: Math.min(...boxes.map((box) => box.left)) - origin, right: Math.max(...boxes.map((box) => box.right)) - origin };

@@ -66,6 +66,22 @@ final class PolkaHeardAloneTests: XCTestCase {
         XCTAssertNil(heard.sounding)
     }
 
+    /// The screen it is of goes as it is stopped: the piece's repeat comes back all the same.
+    func testStoppedAndLetGoItStillPutsThePieceBack() async throws {
+        let player = try await loaded()
+        let place = try bar(6, player).lowerBound..<bar(7, player).upperBound
+        player.apply(.select(place, .new))
+        player.apply(.cycle)
+        try await wait("the repeat") { player.loop == place }
+        var heard: PolkaHeardAlone<String>? = PolkaHeardAlone(player: player)
+        heard?.wire()
+        heard?.press("one", over: 0..<960) { [self] in [[note(0)]] }
+        try await wait("it sounds") { player.hearingAlone }
+        heard?.stop()
+        heard = nil
+        try await wait("the repeat again") { player.loop == place }
+    }
+
     /// What stands beside the button goes: the sound stops, and no pass follows.
     func testStoppedItGoesToNoOtherPass() async {
         let player = Player()

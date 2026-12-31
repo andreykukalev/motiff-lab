@@ -13,7 +13,7 @@ final class PolkaComparisonTests: XCTestCase {
     })
 
     /// Bars 1–4 beside 5–8: bar 3 differs from 7, and bar 8 has nothing opposite; every quarter sounds.
-    private func comparison(_ differences: String? = nil, notes: [PlaybackNote]? = nil) throws -> PolkaComparison {
+    private func comparison(_ differences: String? = nil, notes: [PlaybackNote]? = nil, are: String = "differing") throws -> PolkaComparison {
         let marked = differences ?? """
         {"from": 2, "to": 2, "lines": ["E → D"], "spoken": "E, во второй D", "first": {"notes": ["r0_a"], "hear": {"onset": 1920, "end": 5760}},
          "second": {"notes": ["r1_b"], "hear": {"onset": 9600, "end": 13440}}},
@@ -21,7 +21,7 @@ final class PolkaComparisonTests: XCTestCase {
          "second": {"notes": ["r1_c"], "hear": {"onset": 11520, "end": 15360}}}
         """
         let answer = """
-        {"are": "differing", "semitones": 0, "line": "Отличаются: 3. и 7.", "spoken": "Отличаются: такт 3 и такт 7",
+        {"are": "\(are)", "semitones": 0, "line": "Отличаются: 3. и 7.", "spoken": "Отличаются: такт 3 и такт 7",
          "bars": [{"first": 1, "second": 5, "same": true}, {"first": 2, "second": 6, "same": true}, {"first": 3, "second": 7, "same": false}, {"first": null, "second": 8, "same": false}],
          "folds": [{"from": 0, "to": 1, "first": {"onset": 0, "end": 3840}, "second": {"onset": 7680, "end": 11520}}], "differences": [\(marked)], "document": "<mei/>"}
         """
@@ -64,11 +64,18 @@ final class PolkaComparisonTests: XCTestCase {
         XCTAssertEqual(shown.differences[0], .init(from: 2, to: 2, lines: ["E → D"], spoken: "Отличие, такт 3, такт 7: E, во второй D. Сыграть", notes: ["r0_a", "r1_b"]))
         XCTAssertEqual(shown.folds, [.init(from: 0, to: 1, first: "1–2", second: "5–6", word: "одинаково", spoken: "такты 1–2 и такты 5–6: одинаково. Показать")])
         XCTAssertEqual(shown.text, 1.2)
+        XCTAssertTrue(shown.compared)
+    }
+
+    /// Too little in common, or other meters: the page is told that nothing is marked, so that it is not all grey as the same is.
+    func testThePageIsToldWhenNothingIsMarked() throws {
+        let shown = try ["same", "littleInCommon", "otherMeter"].map { try comparison("", are: $0).shown("<svg/>", beats: beats, size: 1, russian).compared }
+        XCTAssertEqual(shown, [true, false, false])
     }
 
     /// Notes heard in the first place's key stay within the octave they can be moved by.
     func testTheSecondPlaceIsHeardWithinAnOctave() {
-        XCTAssertEqual([-5, 12, 14, -17].map(PlayerSound.withinAnOctave), [-5, 12, 2, -5])
+        XCTAssertEqual([-5, 12, 14, -17, 25, 26, -36].map(PlayerSound.withinAnOctave), [-5, 12, 2, -5, 1, 2, 0])
     }
 
     /// Few notes are spread over the page, twice as far as they stand at most; many stay as they are.

@@ -55,8 +55,8 @@ final class PolkaHeardAlone<ID: Equatable>: ObservableObject {
                     return
                 }
                 let pass = started
-                // Looked at once the player has its new state.
-                Task { [weak self] in self?.ended(pass) }
+                // Looked at once the player has its new state; it stays till then, or the repeat and the cursor would not come back.
+                Task { self.ended(pass) }
             }
             .store(in: &following)
     }

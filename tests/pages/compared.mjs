@@ -10,15 +10,24 @@ const LOOKS = [
     { place: "near", room: { width: 1194, height: 660 }, text: 1, folded: 0 },
     { place: "end", room: { width: 1194, height: 660 }, text: 1, folded: 0 },
     { place: "end", room: { width: 834, height: 950 }, text: 1, folded: 1 },
+    { place: "same", room: { width: 834, height: 950 }, text: 1, folded: 0 },
+    { place: "little", room: { width: 834, height: 950 }, text: 1, folded: 0 },
+    { place: "held", room: { width: 834, height: 950 }, text: 1, folded: 0 },
     { place: "lone", room: { width: 375, height: 950 }, text: 1.6, folded: 0 },
 ];
+
+/** «near» as the same note for note, as too little in common, and with a note that differs held into the bar after it. */
+const unmarked = (are) => ({ ...places.near, answer: { ...places.near.answer, are, differences: [], folds: [] } });
+places.same = unmarked("same");
+places.little = unmarked("littleInCommon");
+places.held = { answer: { ...places.near.answer, differences: places.near.answer.differences.slice(0, 1) }, notes: places.near.notes.replace('id="r1_n_0051"', 'id="r1_n_0048-held"') };
 
 /** What music-core answers of two places as the app tells the page (PolkaCompareSheet). */
 export function shownOf({ answer, notes }, text) {
     const number = (bar) => (bar === null ? "" : `${bar}.`);
     const address = ({ from, to }, side) => `${answer.bars[from][side]}–${answer.bars[to][side]}`;
     return {
-        notes, text,
+        notes, text, compared: answer.are === "same" || answer.are === "differing",
         rows: [0, 1].map((index) => ({ number: String(index + 1), name: index === 0 ? "тема" : "", address: index === 0 ? "0.3–4.2" : "4.3–8", spoken: `Фраза ${index + 1}`, play: "Играть", pause: "Пауза" })),
         bars: answer.bars.map((bar) => ({ first: number(bar.first), second: number(bar.second) })),
         differences: answer.differences.map(({ from, to, lines, spoken, first, second }) => ({ from, to, lines, spoken, notes: [...first.notes, ...second.notes] })),
@@ -35,11 +44,28 @@ export async function comparedFaults(browser, open) {
         if (process.env.COMPARED_SHOT) {
             await page.screenshot({ path: `${process.env.COMPARED_SHOT}-${place}-${room.width}.png`, fullPage: true });
         }
-        found.push(...await page.evaluate(unfolding, folded));
+        found.push(...await touches(page, place, room), ...await page.evaluate(unfolding, folded));
         await page.close();
         return found.map((fault) => `${place}, ${room.width} × ${room.height}: ${fault}`);
     }));
     return faults.flat();
+}
+
+/** A finger on the notes does nothing; beside the rows and under them it is on the paper. */
+async function touches(page, place, room) {
+    const notes = await page.evaluate(() => {
+        window.told = [];
+        const { left, top, width, height } = document.querySelector(".notes > svg").getBoundingClientRect();
+        return { left, y: top + height / 2, right: left + width };
+    });
+    if (place === "same") {
+        await page.touchscreen.tap((notes.left + notes.right) / 2, notes.y);
+    }
+    const onNotes = await page.evaluate(() => window.told.splice(0).length);
+    await page.touchscreen.tap(4, notes.y);
+    await page.touchscreen.tap(room.width / 2, room.height - 8);
+    const posted = await page.evaluate(() => JSON.stringify(window.told.splice(0)));
+    return [...(onNotes > 0 ? ["a touch of the notes is taken for the paper"] : []), ...(posted === '[{"paper":true},{"paper":true}]' ? [] : [`the paper's touches posted ${posted}`])];
 }
 
 /** In the page: where the frames, the words and the notes stand. */
@@ -65,10 +91,11 @@ async function standing({ sheet, folded }) {
     for (const note of [...document.querySelectorAll(".notes g.notehead")].filter(seen)) {
         const differs = getComputedStyle(note).fill === ink;
         const framed = frames.some((frame) => box(note).left >= box(frame).left && box(note).right <= box(frame).right && box(note).top >= box(frame).top && box(note).bottom <= box(frame).bottom);
-        if (differs && !framed) {
+        // A note held on differs outside its frame, which is round the bar it begins in.
+        if (sheet.compared && differs && !framed && !note.closest("g.note").id.endsWith("-held")) {
             wrong.push(`${note.closest("g.note").id} differs outside every frame`);
         }
-        if (differs !== sheet.differences.some(({ from, to, notes }) => notes.some((id) => note.closest("g.note").id.startsWith(id)) || sheet.bars.slice(from, to + 1).some((bar) => bar.first === "" || bar.second === "") && [...Array(to - from + 1).keys()].some((at) => note.closest(`g.measure[data-bar="${from + at}"]`)))) {
+        if (differs !== (!sheet.compared || sheet.differences.some(({ from, to, notes }) => notes.some((id) => note.closest("g.note").id.startsWith(id)) || sheet.bars.slice(from, to + 1).some((bar) => bar.first === "" || bar.second === "") && [...Array(to - from + 1).keys()].some((at) => note.closest(`g.measure[data-bar="${from + at}"]`))))) {
             wrong.push(`${note.closest("g.note").id} has the colour of ${differs ? "what differs" : "what is common"}`);
         }
     }
@@ -104,15 +131,16 @@ async function standing({ sheet, folded }) {
 async function unfolding(folded) {
     const wrong = [];
     const press = (selector) => document.querySelector(selector)?.click();
+    const framed = document.querySelector(".differs") !== null;
     press(".differs");
     window.compare.sound({ row: null, difference: 0 });
     press(".differs");
     press(".play");
     window.compare.bare(true);
-    press("main");
+    document.querySelector("main").dispatchEvent(new MouseEvent("click", { bubbles: true, clientX: 2, clientY: 2 }));
     window.compare.bare(false);
     const posted = JSON.stringify(window.told);
-    if (posted !== JSON.stringify([{ difference: 0 }, { pause: true }, { play: 0 }, { paper: true }])) {
+    if (posted !== JSON.stringify([...(framed ? [{ difference: 0 }, { pause: true }] : []), { play: 0 }, { paper: true }])) {
         wrong.push(`the touches posted ${posted}`);
     }
     if (folded > 0) {

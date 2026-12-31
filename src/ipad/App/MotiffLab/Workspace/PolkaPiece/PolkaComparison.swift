@@ -60,6 +60,7 @@ struct PolkaComparison {
         let number = { (bar: Int?) in bar.map { BarSpan($0, $0).text } ?? "" }
         return CompareShown(
             notes: notes,
+            compared: answer.are == .same || answer.are == .differing,
             rows: places.map { place in
                 let spoken = place.spoken(text)
                 return .init(number: place.own?.number ?? "", name: place.own?.name ?? "", address: place.address?.text ?? "", spoken: spoken,

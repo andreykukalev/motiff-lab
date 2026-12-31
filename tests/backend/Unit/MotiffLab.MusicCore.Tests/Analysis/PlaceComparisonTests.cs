@@ -116,6 +116,18 @@ public class PlaceComparisonTests
     }
 
     [Fact]
+    public void A_bar_a_differing_note_is_held_into_does_not_fold()
+    {
+        // Ten bars twice, and a low note from the third bar through the sixth, C in the first and D in the second.
+        Note[] notes = [.. Quarters(string.Concat(Enumerable.Repeat("cdef", 20))), N("low", 36, 2 * Bar, 4 * Bar), N("other", 38, 12 * Bar, 4 * Bar)];
+
+        PlaceComparison compared = PlaceComparison.Of(notes, MeterMap.Default, Place(0, 10 * Bar), Place(10 * Bar, 20 * Bar));
+
+        Assert.Equal([(2, 2, "36", "38")], Differences(compared));
+        Assert.Equal([(7, 9)], compared.Folds);
+    }
+
+    [Fact]
     public void An_upbeat_stands_beside_an_upbeat_cut_from_a_whole_bar()
     {
         // A piece with a quarter's pickup: bar 0 and the last quarter of bar 2 are the same upbeat.

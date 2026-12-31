@@ -73,7 +73,7 @@ public class ComparisonWordsTests
         static TickSpan BarOf(int bar) => new(new Tick((bar - 1) * Bar), Bar);
 
         Assert.Equal("То же на кварту выше", Said(notes, BarOf(1), BarOf(2)).Line);
-        Assert.Equal("То же на октаву ниже, отличается только конец: 1. и 3.", Said(notes, BarOf(1), BarOf(3)).Line);
+        Assert.Equal("То же на октаву ниже, отличается: 1. и 3.", Said(notes, BarOf(1), BarOf(3)).Line);
         Assert.Equal("The same a fourth higher", Said(notes, BarOf(1), BarOf(2), words: Words.English).Line);
     }
 

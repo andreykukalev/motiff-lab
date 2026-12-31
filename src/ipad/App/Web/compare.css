@@ -1,8 +1,9 @@
 /* Two places of a piece one under the other (Scripts/score/compare-sheet.ts; kit «Полка», «Сравнение»; canvas F-07, F-19…F-24):
    the page's white in both themes. What is common is grey, what differs is ink in one frame round both rows. */
 html, body { margin: 0; min-height: 100vh; background: var(--polka-color-page); color: var(--polka-color-ink); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-text-size-adjust: none; }
-main { --text: 1; position: relative; margin: 0 var(--polka-measure-compare-side); padding-right: 0; }
-@media (max-width: 1000px) { main { margin: 0 var(--polka-measure-compare-side-narrow); } }
+main { box-sizing: border-box; width: max-content; min-width: 100%; min-height: 100vh; padding: 0 var(--polka-measure-compare-side); }
+@media (max-width: 1000px) { main { padding: 0 var(--polka-measure-compare-side-narrow); } }
+#sheet { --text: 1; position: relative; }
 button { margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; -webkit-tap-highlight-color: transparent; }
 button:focus-visible { outline: var(--polka-measure-focus-ring) solid var(--polka-color-app); }
 [hidden] { display: none !important; }

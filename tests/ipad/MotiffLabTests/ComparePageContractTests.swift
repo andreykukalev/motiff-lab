@@ -31,6 +31,7 @@ final class ComparePageContractTests: XCTestCase {
 
     private static let places = CompareShown(
         notes: "<svg></svg>",
+        compared: true,
         rows: [.init(number: "1", name: "theme", address: "0–4", spoken: "Phrase 1, theme, pickup to bar 4", play: "Listen: Phrase 1", pause: "Pause"),
                .init(number: "2", name: "", address: "4–8", spoken: "Phrase 2, bars 4–8", play: "Listen: Phrase 2", pause: "Pause")],
         bars: [.init(first: "0.", second: ""), .init(first: "1.", second: "5.")],

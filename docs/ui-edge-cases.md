@@ -5370,7 +5370,7 @@ Brief 4.7.12, 4.7.13; canvas B-07, B-16, P-06, BP-13, C-07.
 ## Two places compared, «Сыграть отличия» (build 1.38, #1454; F-07, F-19…F-24, B-21, brief 4.3.18, 4.6.8)
 
 - `E-beside-1` · One place has a bar more · the bars are aligned by what they hold; the bar stands opposite empty room inside one frame, and its words say in which
-  it is alone; its difference plays only where it is · F-22 · `PlaceComparisonTests.cs`, `PolkaComparisonTests.swift`
+  it is alone; its difference sounds in both places, from the bar before to the bar after, so that it is heard where it is missing · F-22 · `PlaceComparisonTests.cs`, `PolkaComparisonTests.swift`
 - `E-beside-2` · The same notes are in the other hand · the same · self-decided · `PlaceComparisonTests.cs`
 - `E-beside-3` · Too little is the same, or the meters differ · both in full, no frame and no grey; the line says that the differences are not marked, and the button is
   «Сыграть обе подряд» · F-23 · `ComparisonWordsTests.cs`, `PolkaComparisonTests.swift`
@@ -5378,7 +5378,7 @@ Brief 4.7.12, 4.7.13; canvas B-07, B-16, P-06, BP-13, C-07.
 - `E-beside-5` · The second is the first in another key · it is shown and its differences sound in the first's key, and its own Play, the piece's, sounds as in the piece; «Как написано» leaves it
   in its key, and «В одной тональности» goes back · F-21; the way back self-decided · `PlacesCompareFacadeTests.cs`
 - `E-beside-6` · The interval is over an octave · the notes move by the same key within the octave the sound can be moved by · self-decided · `PolkaComparisonTests.swift`
-- `E-beside-7` · All does not fit the width at 0.8 of the usual size · runs of three same bars or more fold, one same bar staying beside each difference; still too wide, it scrolls sideways.
+- `E-beside-7` · All does not fit the width at 0.8 of the usual size · runs of three same bars or more fold, one same bar staying beside each difference, and never a bar that a differing note is held into; still too wide, it scrolls sideways.
   Unfolded bars fold again only as the two are opened anew · F-24; self-decided · `compare-layout.test.mjs`, `compared.mjs`
 - `E-beside-8` · Short places · the line of notes is spread to the width, at most twice as wide as it stands · self-decided · `PolkaComparisonTests.swift`
 - `E-beside-9` · More than three differences · the line names three, «и ещё 2»; more than six notes in one · six, then «…»; every frame has its words · self-decided · `ComparisonWordsTests.cs`
@@ -5387,5 +5387,7 @@ Brief 4.7.12, 4.7.13; canvas B-07, B-16, P-06, BP-13, C-07.
 - `E-beside-12` · A place's Play while the differences sound, or the × · they stop first, the piece's repeat, speed and hands as they were · self-decided ·
   `PolkaHeardAloneTests.swift`
 - `E-beside-13` · The two cannot be compared or engraved · «Не получилось сравнить эти места.», the × and the shelf as ever · self-decided · read in the code
+- `E-beside-15` · A note that differs is held over the bar line · it is black in the bars after too, which nothing calls the same in a tile; the frame is round the bar it begins in ·
+  self-decided · `PlaceComparisonTests.cs`, `compared.mjs`
 - `E-beside-14` · An answer of the assistant names two places · «Показать рядом» under it, and by words any two places of the piece; a place that is no phrase makes the plate «Два места» ·
   B-21 · `PolkaAssistantActsTests.swift`

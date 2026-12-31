@@ -46,6 +46,8 @@ struct CompareShown: Encodable, Equatable, Sendable {
     }
 
     let notes: String
+    /// What is common and what differs is marked; false where the two have too little in common, or other meters.
+    let compared: Bool
     let rows: [Row]
     let bars: [Bar]
     let differences: [Difference]

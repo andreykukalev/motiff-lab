@@ -44,7 +44,7 @@ internal sealed class ComparisonWords(PlaceComparison comparison, Words words, F
     {
         IReadOnlyList<PlaceDifference> all = comparison.Differences;
         bool toTheEnd = all[^1].To == comparison.Bars.Count - 1 && Beside(all[^1]);
-        if (all.Count == 1 && toTheEnd)
+        if (all.Count == 1 && toTheEnd && all[0].From > 0)
         {
             return words.T("only the end differs: ", "отличается только конец: ") + Pair(all[0], text);
         }

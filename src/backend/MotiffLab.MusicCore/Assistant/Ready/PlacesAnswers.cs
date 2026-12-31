@@ -61,6 +61,11 @@ internal sealed class PlacesAnswers
     /// <summary>How many of the bars that stand beside each other hold the same notes, and that the second place is the first in another key.</summary>
     private string Lead(PlaceComparison compared, int same, int pairs)
     {
+        if (compared.Are == PlacesAre.OtherMeter)
+        {
+            return _words.T("The two places are in different meters, so their bars are not compared.", "Размер в этих двух местах разный, поэтому такты не сравниваются.");
+        }
+
         string lead = same > 0 && same == pairs
             ? _words.T("Bar by bar the notes are the same.", "Такт за тактом ноты одинаковые.")
             : same == 0

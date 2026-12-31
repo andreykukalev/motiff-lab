@@ -25,7 +25,7 @@ struct PolkaPieceCompare: View {
     }
 
     var body: some View {
-        let looks = PolkaComparisonModel.Looks(places: places.map { PolkaPlaceBeside($0, in: session) }, semitones: session.score.keyModel.shown,
+        let looks = PolkaComparisonModel.Looks(places: places.map { PolkaPlaceBeside($0, in: session) }, notes: session.score.renders.engravings, semitones: session.score.keyModel.shown,
                                                written: model.written, width: width, size: scale)
         PolkaPanelsReader(panels: session.tools.panels) { away in
             VStack(spacing: 0) {

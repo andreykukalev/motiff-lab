@@ -9,6 +9,8 @@ final class PolkaComparisonModel: ObservableObject {
     /// What it is all drawn for.
     struct Looks: Equatable {
         let places: [PolkaPlaceBeside]
+        /// The notes' version (`RenderQueue.engravings`).
+        let notes: Int
         /// The key the notes are shown in, from the written one.
         let semitones: Int
         let written: Bool
@@ -42,7 +44,7 @@ final class PolkaComparisonModel: ObservableObject {
     func show(_ looks: Looks) async {
         guard looks.width > 0, looks.places.count == 2, let piece = session.score.piece?.id else { return }
         var comparison = self.comparison
-        if comparison == nil || read?.places != looks.places || read?.semitones != looks.semitones || read?.written != looks.written {
+        if comparison == nil || read?.places != looks.places || read?.notes != looks.notes || read?.semitones != looks.semitones || read?.written != looks.written {
             comparison = await compare(looks, piece: piece)
         }
         var notes: String?
