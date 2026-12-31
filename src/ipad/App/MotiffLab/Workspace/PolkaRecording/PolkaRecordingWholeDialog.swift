@@ -42,7 +42,7 @@ struct PolkaRecordingWholeDialog: View {
                     .accessibilityIdentifier("ml-recognise-send-whole")
             }
         }
-        .task { await recognition.look() }
+        .task { await recognition.look(account) }
         .onAppear { tempo = recognition.entry.quarterNotesPerMinute.map(String.init) ?? "" }
     }
 

@@ -56,9 +56,11 @@ final class PolkaRecordingRecognition: ObservableObject, PolkaStretchShowing {
         return .init(project: project, original: original)
     }
 
-    /// What music-core offers, as the panel or the window opens.
-    func look() async {
-        guard offer == nil, let session else { return }
+    /// What music-core offers, as the panel or the window opens; the scan server wakes meanwhile.
+    func look(_ account: Account) async {
+        guard let session else { return }
+        Transcriber.wake(ScanServer.hosted(account), maySend: RecordingChooser.blocker(account, session.text) == nil, session: account.session)
+        guard offer == nil else { return }
         offer = await PieceCore(piece: session.piece.id).frame(language: session.text.language).value
     }
 

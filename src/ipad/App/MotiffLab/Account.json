@@ -10,7 +10,7 @@
   "Environments": {
     "Default": "main",
     "Test": {
-      "Api": "https://ca-motifflab-api-dev.wonderfuldesert-8895dc81.polandcentral.azurecontainerapps.io",
+      "Api": "https://app-motifflab-api-dev.azurewebsites.net",
       "Scan": "https://ca-motifflab-scan-dev.mangoriver-63cd885f.polandcentral.azurecontainerapps.io"
     }
   }

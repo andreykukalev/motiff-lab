@@ -61,12 +61,12 @@ enum TestLibrary {
     }
 
     /// Whether the player's copies may be deleted online: only in Test, and only when Test's API is develop's own
-    /// (`ca-motifflab-api-dev.…`, not Main's address), so nothing in the players' database is ever asked to go.
+    /// (`app-motifflab-api-dev.…`, not Main's address), so nothing in the players' database is ever asked to go.
     static func deletesOnline(_ setup: EnvironmentSetup?, in environment: ServerEnvironment) -> Bool {
         guard environment == .test, let setup, let test = setup.test,
               let host = URL(string: test.api)?.host?.lowercased(), host != URL(string: setup.main.api)?.host?.lowercased()
         else { return false }
-        return host.hasPrefix("ca-motifflab-api-dev.")
+        return host.hasPrefix("app-motifflab-api-dev.")
     }
 
     /// Settings shows the clear only while the iPad works in Test, in a build that knows Test.
