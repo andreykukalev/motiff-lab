@@ -53,7 +53,10 @@ struct PolkaDraftScreen: View {
             switch panel {
             case .metronome:
                 PolkaPiecePanelHost(layout: layout, title: text["polkaPiece.metronome"], icon: .metro, row: PolkaMetronomeWith(text: text),
-                                    text: text, close: { panel = nil }) { PolkaMetronomePanel(text: text) }
+                                    text: text, close: { panel = nil }) {
+                    PolkaMetronomePanel(text: text)
+                } footer: {
+                }
             case .change, .rhythm: PolkaTryChangePanel(layout: layout, tries: drafts.tries, draft: draft, text: text, panel: $panel)
             case nil: EmptyView()
             }
