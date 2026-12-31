@@ -54,11 +54,13 @@ final class RecordingReading: ObservableObject {
         (self.asked, keeping) = (nil, false)
     }
 
-    /// What was sent is let go, and nothing comes of it.
-    func stop() {
-        guard let running else { return }
+    /// What was sent is let go, and nothing comes of it; false where nothing was left to stop.
+    @discardableResult
+    func stop() -> Bool {
+        guard let running else { return false }
         running.cancel()
         (self.running, asked) = (nil, nil)
+        return true
     }
 
     /// How far the reading of this recording is, in parts; nil where it is not read now.

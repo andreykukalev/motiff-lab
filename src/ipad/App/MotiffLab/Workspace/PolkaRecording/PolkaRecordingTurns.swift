@@ -18,6 +18,8 @@ final class PolkaRecordingTurns: ObservableObject {
     @Published private var chosen: String?
     /// The screen's panel is to open: a take was made, or something went wrong.
     let opens = PassthroughSubject<Void, Never>()
+    /// The take being made is to sound with the recording once it is kept; not after the app left meanwhile.
+    private var goesOn = false
     /// «Цикл» as the musician has it, put back after the two.
     private var cycle = false
     private let player: RecordingPlayer
@@ -102,6 +104,7 @@ final class PolkaRecordingTurns: ObservableObject {
         guard recordWaits == nil, !recording else { return }
         sounds.close()
         end()
+        goesOn = true
         takes.toggleRecording()
     }
 
@@ -116,7 +119,7 @@ final class PolkaRecordingTurns: ObservableObject {
         guard takes.made?.take.id == take.id else { return }
         takes.closeMade()
         chosen = nil
-        hear(from: .recording)
+        if goesOn { hear(from: .recording) }
     }
 
     /// A call took the microphone: the take ends there and is kept, and nothing sounds by itself after it.
@@ -198,6 +201,7 @@ final class PolkaRecordingTurns: ObservableObject {
 
     /// The screen went or the app left it: a take on is kept, and nothing sounds on.
     func leave() {
+        goesOn = false
         stopSounding()
         takes.leave()
     }

@@ -13,6 +13,9 @@ internal sealed record StretchBar(int? Number, long StartMs, long EndMs, ChordLa
 /// </summary>
 internal static class StretchBars
 {
+    /// <summary>A bar line closer than this to the one before or to the stretch's end makes no bar: the player repeats nothing shorter.</summary>
+    private const long LeastMs = 100;
+
     /// <summary>The bars of the stretch from <paramref name="startMs"/> to <paramref name="endMs"/>.</summary>
     /// <param name="heard">The notes heard in it, in any order.</param>
     /// <param name="bars">Where each bar starts, in order; null where no beat was found, and the stretch goes from bass to bass.</param>
@@ -25,11 +28,11 @@ internal static class StretchBars
         }
 
         long[] found = [.. bars ?? [.. RecordingHints.Of(notes, startMs, endMs, [], null).Bass.Select(static bass => bass.StartMs)]];
-        long[] starts = [startMs, .. found.Where(start => start > startMs && start < endMs)];
+        long[] starts = [startMs, .. found.Where(start => start > startMs && start <= endMs - LeastMs)];
 
         // What sounds before the first bar line is its upbeat: a bar of its own, without a number, unless nothing is struck there.
         bool upbeat = starts.Length > 1 && found[0] > startMs;
-        if (upbeat && !notes.Any(note => note.StartMs < starts[1] - RecordingHints.ChordEdgeMs))
+        if (upbeat && (starts[1] - startMs < LeastMs || !notes.Any(note => note.StartMs < starts[1] - RecordingHints.ChordEdgeMs)))
         {
             (starts, upbeat) = (starts[1..], false);
         }

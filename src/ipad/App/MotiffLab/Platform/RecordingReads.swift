@@ -27,6 +27,19 @@ struct RecordingRead: Codable, Equatable, Sendable {
         self.heard = (try? JSONSerialization.data(withJSONObject: fields)) ?? Data()
     }
 
+    /// The musician's `own` chords of the reading before, each on the bar of this one that starts nearest to its own; the others, which are
+    /// answered, are kept too, for a reading that has their bar again.
+    mutating func carry(_ own: [Int: String], onto bars: [RecordingBarsAnswer.Bar]) -> [(key: Int, value: String)] {
+        chords = [:]
+        var homeless: [(key: Int, value: String)] = []
+        for chord in own.sorted(by: { $0.key < $1.key }) {
+            let bar = bars.min { abs($0.startMs - chord.key) < abs($1.startMs - chord.key) }
+            if let bar, 2 * abs(bar.startMs - chord.key) < bar.stretch.count, chords[bar.startMs] == nil { chords[bar.startMs] = chord.value } else { homeless.append(chord) }
+        }
+        for chord in homeless where chords[chord.key] == nil { chords[chord.key] = chord.value }
+        return homeless
+    }
+
     /// The fields of `heard`.
     var fields: [String: Any] { (try? JSONSerialization.jsonObject(with: heard)) as? [String: Any] ?? [:] }
 
@@ -34,6 +47,7 @@ struct RecordingRead: Codable, Equatable, Sendable {
     func request(language: String) -> String {
         var fields = fields
         fields["language"] = language
+        fields["naming"] = NoteNaming.kept().rawValue
         if let key { fields["key"] = key.fields }
         return facadeRequest(fields)
     }

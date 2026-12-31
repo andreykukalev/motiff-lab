@@ -9,10 +9,11 @@ final class PolkaRecordingRecognitionTests: RecordingSessionTestCase {
     private let account = Account(options: nil)
     private var root: URL!
     private var sent: [Range<Int>?] = []
+    private var told: [PolkaSessionNotice] = []
 
     override func setUp() async throws {
         root = FileManager.default.temporaryDirectory.appendingPathComponent("Reads-\(UUID().uuidString)", isDirectory: true)
-        sent = []
+        (sent, told) = ([], [])
     }
 
     override func tearDown() async throws { try? FileManager.default.removeItem(at: root) }
@@ -28,7 +29,9 @@ final class PolkaRecordingRecognitionTests: RecordingSessionTestCase {
             self?.sent.append(stretch)
             return heard
         }
-        let recognition = PolkaRecordingRecognition(reading: reading, store: RecordingReads(root: root))
+        let stretches = PolkaStretchReadings(reading: reading, store: RecordingReads(root: root))
+        stretches.tell = { [weak self] in self?.told.append($0) }
+        let recognition = PolkaRecordingRecognition(stretches: stretches)
         let materials = PolkaPieceMaterials(piece: session.piece, hearing: reading)
         recognition.take(session, materials)
         return (recognition, materials)
@@ -103,6 +106,45 @@ final class PolkaRecordingRecognitionTests: RecordingSessionTestCase {
         session.disappeared()
     }
 
+    /// The screen gives way to the notes while the segment is read: the next one has the result, and it is told.
+    func testAResultComesToTheNextScreenOfTheRecording() async throws {
+        let session = try await ready(), next = PolkaRecordingSession(piece: session.piece, original: session.original)
+        var goOn = false
+        let reading = RecordingReading { [chords] _, _, _, _, _ in
+            while !goOn { try? await Task.sleep(for: .milliseconds(5)) }
+            return .success(chords)
+        }
+        let stretches = PolkaStretchReadings(reading: reading, store: RecordingReads(root: root))
+        stretches.tell = { [weak self] in self?.told.append($0) }
+        let materials = PolkaPieceMaterials(piece: session.piece, hearing: reading)
+        let first = PolkaRecordingRecognition(stretches: stretches), second = PolkaRecordingRecognition(stretches: stretches)
+        first.take(session, materials)
+        first.panelOpen = true
+        session.player.hold(segment: RecordingSegment(start: 1_000, end: 3_000))
+        first.send(account)
+        await until { reading.asked != nil }
+        first.panelOpen = false
+        second.take(next, materials)
+        next.player.hold(segment: RecordingSegment(start: 1_000, end: 3_000))
+        XCTAssertNil(second.kept)
+        goOn = true
+        await until { !self.told.isEmpty }
+        XCTAssertNotNil(second.kept)
+        XCTAssertEqual(told.count, 1)
+        session.disappeared()
+    }
+
+    /// Read again, the bars have the musician's chords; one whose bar is gone is told, never lost.
+    func testTheMusiciansChordsGoOverToTheNextReading() {
+        func bar(_ start: Int, _ end: Int) -> RecordingBarsAnswer.Bar {
+            RecordingBarsAnswer.Bar(number: nil, startMs: start, endMs: end, chord: nil, melody: nil, bass: nil)
+        }
+        var read = RecordingRead(0..<4_000, heard: [:], entered: [:], key: nil)
+        let homeless = read.carry([0: "Em", 1_050: "Am", 1_900: "D7", 3_000: "G"], onto: [bar(0, 1_000), bar(1_000, 3_000), bar(3_000, 4_000)])
+        XCTAssertEqual(homeless.map(\.value), ["D7"])
+        XCTAssertEqual(read.chords, [0: "Em", 1_000: "Am", 1_900: "D7", 3_000: "G"])
+    }
+
     func testAFailureIsSaidInThePanelOrOnTheLine() async throws {
         let session = try await ready()
         let (recognition, _) = open(session, .failure(RecordingProblem("No network")))
@@ -111,12 +153,12 @@ final class PolkaRecordingRecognitionTests: RecordingSessionTestCase {
         recognition.send(account)
         await until { recognition.problem != nil }
         XCTAssertEqual(recognition.problem, "No network")
-        XCTAssertNil(session.notice)
+        XCTAssertEqual(told, [])
         recognition.panelOpen = false
         recognition.send(account)
         XCTAssertNil(recognition.problem, "asked again")
-        await until { session.notice != nil }
-        XCTAssertEqual(session.notice?.detail, "No network")
+        await until { !self.told.isEmpty }
+        XCTAssertEqual(told.map(\.detail), ["No network"])
         XCTAssertNil(recognition.kept)
         session.disappeared()
     }

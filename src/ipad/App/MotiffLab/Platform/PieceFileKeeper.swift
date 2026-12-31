@@ -84,6 +84,13 @@ final class PieceFileKeeper {
         return FileStamp(file) == stamp
     }
 
+    /// The piece's file has what its open screens cannot follow (its first notes): nothing more of it is written, and asked for again it
+    /// opens anew (`isOwn`).
+    func outgrown(_ piece: Int32) {
+        guard let file = files.removeValue(forKey: piece), stamps[piece] == nil else { return }
+        stamps[piece] = FileStamp(file)
+    }
+
     /// The piece is closed: nothing of it is kept here any more.
     func closed(_ piece: Int32) {
         (files[piece], stamps[piece], keepers[piece]) = (nil, nil, nil)

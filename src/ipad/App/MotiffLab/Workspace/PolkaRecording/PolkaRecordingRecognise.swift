@@ -95,6 +95,7 @@ struct PolkaRecordingRecognisePanel: View {
             if asks, !going, session.wholeSegment != nil { foot }
         }
         .task { await recognition.look() }
+        .onChange(of: session.wholeSegment) { _, now in recognition.segmentChanged(to: now) }
         .onAppear { recognition.panelOpen = true }
         .onDisappear { recognition.panelOpen = false }
     }

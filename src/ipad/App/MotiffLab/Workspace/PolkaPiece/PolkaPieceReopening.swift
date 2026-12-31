@@ -16,6 +16,8 @@ final class PolkaPieceReopening {
     let library: LibraryModel
     /// The main notes of the piece on the screen, which keep where the musician is; nil for a piece without notes.
     weak var notes: PolkaPieceSession?
+    /// Whether the piece lies under the library, where only the musician brings a screen back; the root's.
+    var isUnderLibrary: (OpenPiece) -> Bool = { _ in false }
     private var again: Again?
     /// The openings one after another, for two may meet: the musician brings notes back just as those read from the PDF show.
     private let turns = InkQueue()
@@ -93,6 +95,23 @@ final class PolkaPieceReopening {
         if library.piece?.id == piece.id { library.piece = nil }
         if library.piece == nil { again = nil }
         return library.piece != nil
+    }
+
+    /// The same for a piece under the library: its screen stays there, sounding or not, and opens anew once it is asked for.
+    func outgrow(_ piece: OpenPiece) async {
+        PieceFileKeeper.shared.outgrown(piece.id)
+        await library.reload()
+    }
+
+    /// Runs `change` with the file of `piece` its own: under the library in silence that is anyone's to write (HeldPieces). False where
+    /// somebody has written it since.
+    func holding(_ piece: OpenPiece, _ change: () async -> Bool) async -> Bool {
+        let held = library.held
+        guard held.inUse(piece) == nil else { return await change() }
+        guard held.takes(piece) else { return false }
+        let done = await change()
+        _ = await held.frees(piece) { isUnderLibrary(piece) }
+        return done
     }
 
     private func notes(of piece: OpenPiece) -> PolkaPieceSession? {

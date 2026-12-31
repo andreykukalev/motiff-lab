@@ -41,6 +41,14 @@ public class StretchBarsTests
     }
 
     [Fact]
+    public void A_scrap_at_either_end_is_no_bar()
+    {
+        IReadOnlyList<StretchBar> bars = StretchBars.Of([new(76, 0, 60, 80), .. s_two.Select(static note => note with { StartMs = note.StartMs + 60, EndMs = note.EndMs + 60 })],
+            [60, 1060, 2060], 0, 2100);
+        Assert.Equal([(1, 60L, 1060L), (2, 1060, 2100)], bars.Select(static bar => (bar.Number!.Value, bar.StartMs, bar.EndMs)));
+    }
+
+    [Fact]
     public void What_is_unclear_is_left_out()
     {
         StretchBar bar = Assert.Single(StretchBars.Of([new(45, 0, 900, 80), new(46, 100, 900, 80), new(47, 200, 900, 80)], [0], 0, 1000));

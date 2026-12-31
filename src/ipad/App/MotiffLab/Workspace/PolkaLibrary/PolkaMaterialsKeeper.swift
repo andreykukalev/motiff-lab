@@ -34,6 +34,7 @@ final class PolkaMaterialsKeeper: ObservableObject, PolkaMaterialsKeeping {
         (self.library, self.mainNotes, self.intake) = (library, mainNotes, intake)
         heard = PolkaHeardNotes(reopening: mainNotes.reopening)
         heard.tell = { [weak self] in self?.told = $0 }
+        PolkaStretchReadings.shared.tell = { [weak self] in self?.told = $0 }
     }
 
     // MARK: - What the panel asks for
@@ -118,7 +119,7 @@ final class PolkaMaterialsKeeper: ObservableObject, PolkaMaterialsKeeping {
     /// Another piece, or none, is on the screen: nothing of the one before is asked, brought back or read.
     func forget() {
         (asking, picking, removed) = (nil, nil, nil)
-        heard.leave()
+        heard.leave(text)
     }
 
     /// `name` for the original or the notes `id`; blank, the name of its file is shown again.

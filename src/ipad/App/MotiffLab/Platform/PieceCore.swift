@@ -235,7 +235,7 @@ struct PieceCore: Sendable {
     /// `frame` (v1.8 з-5, decision record 0037): how the bars of the working notes, when heard in a recording, were
     /// written; "frame" null for notes not heard. A piece with no notes yet names the keys in `language`.
     func frame(language: String? = nil, isolation: isolated (any Actor)? = #isolation) async -> Answer<RecordingFrameAnswer> {
-        await typed("frame", language.map { facadeRequest(["language": $0]) })
+        await typed("frame", language.map { facadeRequest(["language": $0, "naming": NoteNaming.kept().rawValue]) })
     }
 
     /// `sources.notes.frame` (0037): the recording's notes ("id") written again on the frame from the Notes "reference"

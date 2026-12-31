@@ -5277,8 +5277,15 @@ Brief 4.7.12, 4.7.13; canvas B-07, B-16, P-06, BP-13, C-07.
   `PolkaRecordingRecognitionTests.swift`
 - `E-rechear-6` · No beat is heard · the cards go from bass to bass without numbers, and that is said · self-decided · `StretchBarsTests.cs`
 - `E-rechear-7` · Nothing is heard under a bar · no chord is named there · B-154 · `StretchBarsTests.cs`
-- `E-rechear-8` · The whole recording is read while the musician is elsewhere in the piece or in the library · its notes are kept and told; a piece that had
-  none opens again, on the recording if that is on the screen. Another piece opened stops the reading · self-decided · `PolkaMaterialsTests.swift`
+- `E-rechear-8` · The whole recording is read while the musician is elsewhere in the piece or in the library · its notes are kept and told there; a piece that had
+  none opens again, on the recording if that is on the screen, and one under the library stays there and opens on its notes once asked for. Another piece opened
+  stops the reading, and that is told · self-decided · `PolkaMaterialsTests.swift`
 - `E-rechear-9` · The recording's sound is on another iPad · «Распознать» is pale and says so · self-decided · `PolkaPieceMaterialsTests.swift`
 - `E-rechear-10` · No server, no account or no Pro · said in the panel and the window before anything is sent, with «Войти» where that is it · brief 4.12
 - `E-rechear-11` · «Открыть как ноты» twice · the notes kept the first time show, no second copy · self-decided
+- `E-rechear-12` · A segment is read again · the musician's chords go to the bars that start nearest to theirs; those with no such bar are named in the notice and
+  kept · brief 4.12.5, 4.12.9 · `PolkaRecordingRecognitionTests.swift`
+- `E-rechear-13` · «Распознать заново» while one bar goes round · the whole segment is asked about · self-decided
+- `E-rechear-14` · The segment's end is a moment past a bar line · the scrap is no bar of its own · self-decided · `StretchBarsTests.cs`
+- `E-rechear-15` · The recording's screen is left while a segment is read · the result is kept and told on the screen that is on · self-decided ·
+  `PolkaRecordingRecognitionTests.swift`

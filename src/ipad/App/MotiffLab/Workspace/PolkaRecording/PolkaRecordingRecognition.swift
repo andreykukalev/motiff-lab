@@ -5,7 +5,7 @@ import Foundation
 /// notes into the piece. Nothing is sent before the button that says what is. The screen owns it and opens its panel and its windows; the
 /// whole recording's notes are kept by the library (`PolkaMaterialsKeeping`), for the piece may open again with them.
 @MainActor
-final class PolkaRecordingRecognition: ObservableObject {
+final class PolkaRecordingRecognition: ObservableObject, PolkaStretchShowing {
     struct Shown {
         var read: RecordingRead
         let answer: RecordingBarsAnswer
@@ -30,24 +30,24 @@ final class PolkaRecordingRecognition: ObservableObject {
     @Published var window: Window?
     /// The panel is on the screen, so what comes of the reading shows at once.
     var panelOpen = false
-    let reading: RecordingReading
-    private let store: RecordingReads
-    private var reads: [RecordingRead] = []
+    var reading: RecordingReading { stretches.reading }
+    private let stretches: PolkaStretchReadings
+    @Published private var reads: [RecordingRead] = []
     private weak var session: PolkaRecordingSession?
     private weak var materials: PolkaPieceMaterials?
     /// «Цикл» as the musician had it before a bar went round.
     private var cycle: Bool?
 
-    init(reading: RecordingReading? = nil, store: RecordingReads = .standard) {
-        self.reading = reading ?? .shared
-        self.store = store
+    init(stretches: PolkaStretchReadings? = nil) {
+        self.stretches = stretches ?? .shared
     }
 
     /// The screen's recording, once.
     func take(_ session: PolkaRecordingSession, _ materials: PolkaPieceMaterials) {
         guard self.session == nil else { return }
         (self.session, self.materials) = (session, materials)
-        if let asked { reads = store.reads(of: asked.original, in: asked.project) }
+        stretches.screen = self
+        if let asked { reads = stretches.reads(of: asked) }
     }
 
     /// The recording to ask for, all of it; nil for a piece that is in no library.
@@ -75,46 +75,28 @@ final class PolkaRecordingRecognition: ObservableObject {
         asked.stretch = stretch
         problem = nil
         let (entered, key) = (FrameEntry(signature: entry.signature).fields, key)
-        Task {
-            await reading.read(asked, account: account, text: session.text) { heard in
-                switch heard {
-                case .failure(let why): fails(why.message)
-                case .success(let heard): await took(RecordingRead(stretch, heard: heard.request, entered: entered, key: key))
-                }
-            }
-        }
+        Task { [stretches] in await stretches.send(asked, entered: entered, key: key, account: account, text: session.text) }
     }
 
-    private func took(_ read: RecordingRead) async {
-        guard let session else { return }
-        let unkept = !keep(read)
-        guard panelOpen else {
-            let text = session.text
-            return session.show(PolkaSessionNotice(text: text.format("polkaRecording.read.stretch.ready", session.span(from: read.start, to: read.end)),
-                                                   detail: text[unkept ? "polkaRecording.read.unkept" : "polkaRecording.read.stretch.ready.more"]))
-        }
-        await open(read)
-        if unkept { session.show(PolkaSessionNotice(text: session.text["polkaRecording.read.unkept"])) }
+    func came(_ read: RecordingRead?, of asked: RecordingReading.Asked, why: String?) -> Bool {
+        guard let mine = self.asked, mine.project == asked.project, mine.original == asked.original else { return false }
+        if read != nil { reads = stretches.reads(of: mine) }
+        guard panelOpen else { return false }
+        if let read { Task { await open(read) } } else { problem = why }
+        return true
     }
 
-    /// In the panel while it is open, else on the map's line.
-    private func fails(_ why: String) {
-        if panelOpen { return problem = why }
-        guard let session else { return }
-        session.show(PolkaSessionNotice(text: session.text["polkaRecording.read.failed"], detail: why))
-    }
-
-    /// On this iPad, and at hand while the screen is open even where the disk refuses it: false then.
-    private func keep(_ read: RecordingRead) -> Bool {
-        reads = reads.filter { $0.stretch != read.stretch } + [read]
-        guard let asked else { return false }
-        return (try? store.keep(read, of: asked.original, in: asked.project)) != nil
+    private func keep(_ read: RecordingRead) {
+        guard let asked, let session else { return }
+        let kept = stretches.keep(read, of: asked)
+        reads = stretches.reads(of: asked)
+        if !kept { session.show(PolkaSessionNotice(text: session.text["polkaRecording.read.unkept"])) }
     }
 
     /// The bars of `read` in place of the wave, its stretch the segment.
     func open(_ read: RecordingRead) async {
         guard let session, let answer = await PieceCore.recordingBars(read.request(language: session.text.language)), !answer.bars.isEmpty else {
-            return fails(session?.text["polkaRecording.read.stretch.nothing"] ?? "")
+            return problem = session?.text["polkaRecording.read.stretch.nothing"]
         }
         problem = nil
         // The recording was left meanwhile, and its result waits for the next time.
@@ -130,6 +112,8 @@ final class PolkaRecordingRecognition: ObservableObject {
     func choose(_ bar: RecordingBarsAnswer.Bar) {
         guard let session, shown != nil else { return }
         if shown?.bar == bar { return wholeAgain() }
+        // The two of «Запись и вы» hold «Цикл» off while they sound: they end first.
+        session.turns.end()
         shown?.bar = bar
         if cycle == nil { cycle = session.player.cycle }
         session.player.hold(segment: RecordingSegment(start: bar.stretch.lowerBound, end: bar.stretch.upperBound))
@@ -149,6 +133,7 @@ final class PolkaRecordingRecognition: ObservableObject {
 
     /// The segment is another one than these bars', chosen among the bookmarks or taken off: the wave shows it.
     func segmentChanged(to segment: Range<Int>?) {
+        problem = nil
         guard let shown, segment != (shown.bar?.stretch ?? shown.read.stretch) else { return }
         leave()
     }
@@ -177,10 +162,10 @@ final class PolkaRecordingRecognition: ObservableObject {
     /// The chosen bar's chord by the musician; empty, what was read is back.
     func correct(_ chord: String) {
         window = nil
-        guard let bar = shown?.bar, var read = shown?.read, let session else { return }
+        guard let bar = shown?.bar, var read = shown?.read else { return }
         read.chords[bar.startMs] = chord.isEmpty ? nil : chord
         shown?.read = read
-        if !keep(read) { session.show(PolkaSessionNotice(text: session.text["polkaRecording.read.unkept"])) }
+        keep(read)
     }
 
     // MARK: - Notes in the piece
@@ -191,18 +176,19 @@ final class PolkaRecordingRecognition: ObservableObject {
         if read.notes == nil || !has(read.notes) {
             guard let id = await keeper.keep(heard: read.fields, of: asked.original, in: materials) else { return }
             read.notes = id
-            _ = keep(read)
+            keep(read)
             if shown?.read.stretch == read.stretch { shown?.read.notes = id }
         }
         // A piece that had no notes has opened again on these.
-        guard !materials.piece.isDocument, let source = materials.sources.first(where: { $0.id == asked.original }) else { return }
-        materials.showNotes(of: source)
+        guard !materials.piece.isDocument, materials.piece.recording == nil, let id = read.notes else { return }
+        // Only the last notes made of a recording are its own side: any before stand among the sources by themselves.
+        if materials.layers.working == id { return materials.showNotes() }
+        if let source = materials.sources.first(where: { $0.others?.id == id }) { materials.showNotes(of: source) }
     }
 
-    /// The recording's notes in the piece are those of `id`.
+    /// The notes `id` are in the piece still.
     private func has(_ id: String?) -> Bool {
-        guard let id, let materials, let asked, let source = materials.sources.first(where: { $0.id == asked.original }) else { return false }
-        return source.main ? materials.layers.working == id : source.others?.id == id
+        materials?.layers.notes.contains { $0.id == id } ?? false
     }
 
     /// The whole recording, once the window's button said what is sent.

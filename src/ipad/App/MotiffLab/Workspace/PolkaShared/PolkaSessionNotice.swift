@@ -44,6 +44,8 @@ struct PolkaSessionNotice: Equatable {
     /// «Такты числами»), or what explains it, which the line has no room for; nil: the line as shown.
     var spoken: String?
     var bringsBack = false
+    /// All it says, for the library's line.
+    var line: String { [text, detail].compactMap { $0 }.joined(separator: ". ") }
     /// The way back's words where they are not «Вернуть»: what it takes back («Убрать 9.», for VoiceOver `backSpoken`,
     /// «Убрать такт 9»), a recording's segment's own key for the same word (kit rules, «Запись: отрезок, курсор,
     /// скорость»; «Вернуть» since 21.12).

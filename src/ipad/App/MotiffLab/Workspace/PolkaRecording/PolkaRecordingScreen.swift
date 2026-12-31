@@ -130,9 +130,9 @@ struct PolkaRecordingScreen: View {
         }
     }
 
-    /// The segment read before shows as it was; any other is asked about in the panel.
+    /// The segment read before shows as it was; any other, and one whose bars show already, is asked about in the panel.
     private func recogniseStretch() {
-        guard let kept = recognition.kept else { return ask(aboutStretch: true) }
+        guard recognition.shown == nil, let kept = recognition.kept else { return ask(aboutStretch: true) }
         Task {
             await recognition.open(kept)
             if recognition.shown == nil { ask(aboutStretch: true) }
@@ -145,6 +145,8 @@ struct PolkaRecordingScreen: View {
     }
 
     private func ask(aboutStretch: Bool) {
+        // The whole stretch is asked about, not the bar that goes round in it, and its new bars come in place of the wave.
+        if aboutStretch, recognition.shown != nil { recognition.close() }
         recognition.asksStretch = aboutStretch
         if panel != .recognise { toggle(.recognise) }
     }

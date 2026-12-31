@@ -39,13 +39,16 @@ final class PolkaHeardNotes {
         return await keep(of: recording, in: piece, onRecording: { false }, text) { _ in .init(fields: fields, dropped: nil, toast: text["polkaRecording.read.stretch.kept"]) }
     }
 
-    /// The piece is left: what is read of it is let go.
-    func leave() { reading.stop() }
+    /// Another piece is open, or none: what is read of the one before is let go, and that is told.
+    func leave(_ text: UIText) {
+        if reading.stop() { tell(PolkaSessionNotice(text: text["polkaRecording.read.stopped"], detail: text["polkaRecording.read.stopped.more"])) }
+    }
 
     private func keep(of recording: String, in piece: OpenPiece, onRecording: @escaping () -> Bool, _ text: UIText,
                       recognised: @escaping @MainActor (SourcesController) async -> SourcesController.Recognised) async -> String? {
-        var id: String?
-        _ = await reopening.inTurn(piece) { [self] open in
+        var id: String?, isOpen = false
+        _ = await reopening.inTurn(piece) { [self] open in await reopening.holding(open) {
+            isOpen = true
             let sources = SourcesController(piece: open.id, file: open.file)
             guard await sources.refresh() else { return refused(open, PolkaSessionNotice(text: text["polkaMaterials.failed"])) }
             await reopening.rest(open)
@@ -57,8 +60,13 @@ final class PolkaHeardNotes {
             id = sources.fresh
             let written = await reopening.isKept(open)
             let done = written ? PolkaSessionNotice(text: sources.toast?.text ?? text["polkaRecording.read.done"]) : .unwritten(text)
-            guard first else {
+            guard first, written || !reopening.isUnderLibrary(open) else {
                 reopening.goOn(open)
+                tell(done)
+                return written
+            }
+            if reopening.isUnderLibrary(open) {
+                await reopening.outgrow(open)
                 tell(done)
                 return written
             }
@@ -66,7 +74,8 @@ final class PolkaHeardNotes {
             let opened = await reopening.reopen(open, on: stays ? .recording(recording) : .again(at: nil, told: done))
             if opened, stays { tell(done) }
             return opened
-        }
+        } }
+        if !isOpen { tell(PolkaSessionNotice(text: text["polkaRecording.read.failed"], detail: text["polkaMaterials.failed"])) }
         return id
     }
 

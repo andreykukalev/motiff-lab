@@ -30,7 +30,7 @@ struct PolkaRecordingWholeDialog: View {
                 } else {
                     recording
                 }
-                PolkaRecordingCaution(words: text["polkaRecording.read.caution"])
+                PolkaRecordingCaution(words: text["polkaRecording.read.caution.whole"])
                 PolkaRecordingBlocked(text: text)
             }
             .foregroundStyle(PolkaColor.ink)
