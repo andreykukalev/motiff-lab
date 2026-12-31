@@ -22,10 +22,14 @@ extension PolkaPieceScreen {
         /// «Взять в черновик» (PolkaDraftTakePanel, B-28) and «Черновики пьесы» of «Ещё» (PolkaDraftsPanel, B-34).
         case takeDraft
         case drafts
+        /// «Имя или заметка» of the chosen place (PolkaNamingPanel, B-06).
+        case naming
         /// «Ассистент» (PolkaAssistantPanel, B-24, B-04).
         case assistant
         /// «Материалы пьесы» (PolkaMaterialsPanel, B-76, B-124).
         case materials
+        /// A note in words, open in the marks (PolkaNotePanel, B-67).
+        case note
         case sample(String)
 
         /// Whether it opens over the piece's PDF too (PS-12); the others are of what only the notes show or sound.
@@ -93,9 +97,9 @@ extension PolkaPieceScreen.Panel {
     /// what opens by itself, the cards and the metronome, which has its own button on the shelf.
     var stepBack: Self? {
         switch self {
-        case .rhythmFacts, .takeDraft: .tools
+        case .rhythmFacts, .takeDraft, .naming: .tools
         case .playNow: .structure
-        case .place, .bookmarks, .contents, .phrases, .tools, .metronome, .drafts, .assistant, .materials, .structure, .byChords, .sample: nil
+        case .place, .bookmarks, .contents, .phrases, .tools, .metronome, .drafts, .assistant, .materials, .structure, .byChords, .note, .sample: nil
         }
     }
 
@@ -117,8 +121,8 @@ extension PolkaPieceScreen.Panel {
     /// What it holds is of the chosen place, so another place begins it anew; the others are of the piece.
     var isAboutPlace: Bool {
         switch self {
-        case .place, .rhythmFacts, .takeDraft: true
-        case .bookmarks, .contents, .phrases, .tools, .metronome, .drafts, .assistant, .materials, .structure, .playNow, .byChords, .sample: false
+        case .place, .rhythmFacts, .takeDraft, .naming: true
+        case .bookmarks, .contents, .phrases, .tools, .metronome, .drafts, .assistant, .materials, .structure, .playNow, .byChords, .note, .sample: false
         }
     }
 }

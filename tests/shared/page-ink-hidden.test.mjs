@@ -4,6 +4,7 @@
 //   dotnet build src/shared && node --test tests/shared
 
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 
 test("the page is told the ink hidden and shown again", async () => {
@@ -15,4 +16,10 @@ test("the page is told the ink hidden and shown again", async () => {
     inkHidden({ on: false });
     assert.ok(!attributes.has("data-ink-hidden"));
     delete globalThis.document;
+});
+
+test("what goes with it: the strokes, the shaded bars, the margin notes' signs and the open one's frame (KEY-05)", async () => {
+    const css = await readFile(new URL("../../src/ipad/App/Web/score.css", import.meta.url), "utf8");
+    const hidden = css.split("\n").filter((rule) => /^body:is\([^)]*\[data-ink-hidden\]/.test(rule) && rule.includes("display: none")).join("\n");
+    for (const sign of ["#ink", ".ink", ".hl", "button.marker", ".note-frame"]) assert.ok(hidden.includes(sign), sign);
 });

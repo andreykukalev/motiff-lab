@@ -445,7 +445,7 @@ internal sealed partial class OpenPiece
             "guitar" => GuitarNotes(request, view),
             "rhythm" => RhythmSound.Of(TriesView.Shown(this, request).Notes),
             "draft" => view.Moved(InPlace(AssistantRequest.Draft(request, Assistant).Variation)),
-            "chords" => ChordRound.Strokes(ChordRoundRequest.Bars(State, view, request)),
+            "chords" => ChordRoundRequest.Notes(State, view, request),
             "now" => PlayNowRequest.Notes(State, view, request),
             _ => throw FacadeException.BadRequest("\"of\" is \"piece\", \"heard\", \"inPlace\", \"version\", \"guitar\", \"rhythm\", \"chords\", \"now\" or \"draft\"."),
         };

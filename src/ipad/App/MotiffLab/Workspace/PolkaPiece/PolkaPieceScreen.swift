@@ -218,7 +218,7 @@ struct PolkaPieceScreen: View {
                 .onChange(of: panelBeside, initial: true) { _, now in
                     guard now != besidePanel else { return }
                     besidePanel = now
-                    showPageView()
+                    pageView.show()
                 }
         } panel: { layout in panels(layout) } strip: {
             PolkaPieceFoot(session: session, links: links, popover: panel == .place, labelling: labelling, ask: ask)
@@ -251,17 +251,18 @@ struct PolkaPieceScreen: View {
         .modifier(PolkaToolsGoOn(session: session, cards: cards, open: $open, notesSeen: materials.on == .notes && !atSight, away: away))
         .modifier(PolkaPlayNowFollows(session: session, whole: beside.shown == .whole, open: $open))
         .modifier(PolkaAssistantMarking(session: session, open: $open))
+        .modifier(PolkaNoteOpens(session: session, open: $open))
         // Its panel closed, no bars of an answer stay ringed; the answer itself is written to its end (E-assistant-15).
         .onChange(of: open.kept == .assistant) { _, open in if !open { PolkaPieceAssistant(session).clearShown() } }
-        .onChange(of: pageViews.settings) { _, _ in showPageView() }
-        .onChange(of: falling) { _, _ in showPageView() }
+        .onChange(of: pageViews.settings) { _, _ in pageView.show() }
+        .onChange(of: falling) { _, _ in pageView.show() }
         // Two places side by side, the whole piece and sight-reading take the notes' whole room.
         .onChange(of: comparing || sight) { _, on in if on { session.tools.window.leave() } }
         .onChange(of: colorScheme, initial: true) { _, scheme in session.tools.window.falling.dark = scheme == .dark }
         .onChange(of: pageViews.concert && enabled, initial: true) { _, on in
             guard materials.on != .pdf else { return }
             session.score.showConcert(on)
-            showPageView()
+            pageView.show()
             if on { PolkaPieceAssistant(session).clearShown() }
         }
     }
@@ -376,24 +377,15 @@ struct PolkaPieceScreen: View {
     /// Back to the notes from a panel's window, by its × or pull or by what shows something in them.
     private func leavePanel() { open.leave() }
 
-    /// The iPad turned (or the screen first laid out): the page gets the view for the new shape; the notes keep their
-    /// place (the page's own `keepView`), the place chosen and the panel theirs, as this screen's state.
+    /// The iPad turned, or the screen first laid out; the place chosen and the panel stay, as this screen's state.
     private func turned(_ now: Bool) {
         let first = landscape == nil
         landscape = now
-        guard !first else {
-            showPageView()
-            return
-        }
-        let state = PolkaSpeed.begin(PolkaSpeed.rotation)
-        showPageView()
-        Task {
-            await session.score.sendPageViewNow()
-            PolkaSpeed.end(PolkaSpeed.rotation, state)
-        }
+        if first { pageView.show() } else { pageView.turned() }
     }
 
-    private func showPageView() {
-        session.showPageView(landscape: landscape ?? true, beside: besidePanel, atSight: atSight)
+    /// The view the page is told, as the screen stands now.
+    private var pageView: PolkaPiecePageView {
+        PolkaPiecePageView(session: session, landscape: landscape ?? true, beside: besidePanel, atSight: atSight)
     }
 }

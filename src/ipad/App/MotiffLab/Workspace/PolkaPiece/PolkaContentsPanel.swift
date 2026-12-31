@@ -86,11 +86,12 @@ private struct PolkaContentsMargins: View {
     @Environment(\.polkaPanelLeave) private var leave
 
     var body: some View {
-        let notes = marks.marks.notes
+        let notes = marks.marks.numbered()
         if !notes.isEmpty { PolkaContentsHeading(title: session.text["polkaPiece.contents.notes"]) }
-        ForEach(notes) { note in
-            let address = session.player.barBeats.address(of: note.onset..<max(note.end, note.onset), bars: note.firstBar...max(note.lastBar, note.firstBar))
-            PolkaContentsRow(number: String(marks.marks.number(of: note)), name: note.text, detail: address.text,
+        ForEach(notes) { entry in
+            let note = entry.note
+            let address = session.player.barBeats.address(of: note.span, bars: note.firstBar...max(note.lastBar, note.firstBar))
+            PolkaContentsRow(number: String(entry.number), name: note.text, detail: address.text,
                              spoken: [note.text, note.addressSpoken].joined(separator: ", ")) {
                 Task { await session.score.reveal(note.onset) }
                 leave?()

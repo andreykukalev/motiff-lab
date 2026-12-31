@@ -63,6 +63,19 @@ struct PolkaPencil {
         score.penModel.stopDrawing()
     }
 
+    /// «Заметка» of the capsule (ST-13): a note in words over the place the musician chose, or the bar with the cursor where none is. The
+    /// note's panel puts the pencil away (PolkaNoteOpens).
+    func note() {
+        guard let ticks = noteTicks else { return }
+        PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame)
+        score.startNote(over: ticks)
+    }
+
+    private var noteTicks: Range<Double>? {
+        if let chosen = score.selectionModel.chosen { return chosen.onset..<chosen.end }
+        return session.player.barNumber(at: session.player.tick).flatMap { session.player.barBeats.span(bars: $0...$0) }
+    }
+
     /// «Отменить» of the capsule: the last digit while the fingers' tool is on (B-93), the last stroke, rubbing or fill while a
     /// drawing one is, else the last edit of the phrases.
     func undo(_ tool: PolkaPencilTool) {

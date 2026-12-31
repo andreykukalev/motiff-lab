@@ -51,9 +51,9 @@
   a sign, the live style; the hand beside the stylus, `hand`; the steps: `back`, `forward`, `showStep`, the journal opened; tests: `ScoreStylusTests`); `SheetStylus.swift` (what the stylus does on both sheets, the notes and a PDF: the steps, the Pencil's gestures, the hand), `PdfStylus.swift` and `PdfPen.swift` (it and the pen on
   a PDF's pages, with their own steps; tests: `PdfStylusTests`); `StylusMargin.swift` (`ScoreStylus.margin`: when «назад», «вперёд»
   and the eraser's sign show, on which margin and how high; drawn by `PolkaPiece/PolkaStylusMargin`; tests: `StylusMarginTests`);
-  `StylusLead.swift` (`ScoreStylus.lead`: the fill, an edge's ring or a label's word led in place of a stroke, by the page's `lead`) and
+  `StylusLead.swift` (`ScoreStylus.lead`: the fill, a new place, an edge's ring or a label's word led in place of a stroke, by the page's `lead`) and
   `PlaceRings.swift` (`ScoreStylus.rings`: when the rings show; the one writer of `ScoreController.placeHandles`); tests: `StylusLeadTests`;
-  `StylusPalette.swift` (`ScoreStylus.palette`: the palette at the tip, what opens and closes it, what its arcs hold and do to the pen),
+  `StylusPalette.swift` (`ScoreStylus.palette`: the palette at the tip, what opens and closes it, what its arcs hold and do to the pen; its «Заметка» is `ScoreStylus.note`),
   `PaletteArc.swift` (where its arcs stand, pure) and `StylusHint.swift` (`ScoreStylus.hint`: the one hint of it), drawn by
   `PolkaPiece/PolkaStylusPalette` and `PolkaStylusWords`; the hand chosen in «Настройки» is `Platform/WritingHand`; tests: `StylusPaletteTests`, `ScorePaletteTests`, `PaletteArcTests`;
   `PalmTouches.swift` (`ScoreStylus.palm`: every event of the page asks it first, `takes`; the place a touch chose and the sheet it moved, put back

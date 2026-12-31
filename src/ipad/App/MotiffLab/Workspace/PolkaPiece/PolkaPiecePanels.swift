@@ -43,7 +43,7 @@ struct PolkaPiecePanels: View {
         case .tools:
             PolkaToolsPanel(session: session, cards: cards, layout: layout, leads: PolkaToolsLeads(
                 overPdf: overPdf, toNotes: { if overPdf { materials.showNotes() } }, fall: fall,
-                facts: { panel = .rhythmFacts }, draft: { panel = .takeDraft }, close: { panel = nil }))
+                facts: { panel = .rhythmFacts }, draft: { panel = .takeDraft }, naming: { panel = .naming }, close: { panel = nil }))
         case .metronome:
             PolkaPiecePanelHost(layout: layout, title: text["polkaPiece.metronome"], icon: .metro, row: PolkaMetronomeWith(text: text),
                                 text: text, close: { panel = nil }) {
@@ -82,11 +82,23 @@ struct PolkaPiecePanels: View {
         case .drafts:
             PolkaDraftsPanel(drafts: session.tools.drafts, standing: session.tools.drafts.standing, selection: selection, text: text, layout: layout,
                              bars: { session.player.barBeats.address(of: $0) }, take: { panel = .takeDraft }, close: { panel = nil })
+        case .naming:
+            PolkaPiecePanelHost(layout: layout, title: text["polkaPiece.nameOrNote"], icon: .pencil, place: place, text: text,
+                                close: { panel = nil }) {
+                PolkaNamingPanel(session: session, name: ask) {
+                    guard session.piece.triesChange() else { return }
+                    // The way in again is the tools' cards.
+                    panel = .tools
+                    session.score.startNote(over: $0)
+                }
+            }
         case .assistant:
             PolkaAssistantPanel(session: session, layout: layout, open: { assistant?.open($0) }, details: details?.open, rename: { ask(.conversation($0)) },
                                 close: { panel = nil })
         case .materials:
             PolkaMaterialsPanel(materials: materials, layout: layout, close: { panel = nil })
+        case .note:
+            PolkaNotePanel(session: session, layout: layout)
         case .sample(let title):
             PolkaPiecePanelHost(layout: layout, title: title, icon: nil, text: text,
                                 close: { panel = nil }) {

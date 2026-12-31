@@ -2,7 +2,7 @@ import SwiftUI
 
 /// What the marks need of the score they are drawn on (ADR 0031 section 3, v1.6 i-10b), as `PenScore`, `CheckScore`
 /// and `SourcesScore`: the page and the piece, whether the pages are drawn and the Pen is on, whether the
-/// Check drawer is open (handed in as a value), a passage selected, a tick brought into view, the versions drawn again with the layers, and the problem line. ScoreController, the
+/// Check drawer is open (handed in as a value), a tick brought into view, the versions drawn again with the layers, and the problem line. ScoreController, the
 /// composition root, is it.
 @MainActor
 protocol MarksScore: AnyObject {
@@ -14,8 +14,6 @@ protocol MarksScore: AnyObject {
     var shown: Bool { get }
     /// Whether the Check drawer is open: its flags show then even with extra information off (`CheckModel.drawerOpen`).
     var checkDrawerOpen: Bool { get }
-    /// A passage selected through music-core, as a tap selects it.
-    func selectPassage(from start: Double, to end: Double) async
     /// The page scrolled smoothly to where a tick is.
     func reveal(_ tick: Double) async
     /// The versions drawn again: their markers follow the kinds of extra information shown.
@@ -23,24 +21,14 @@ protocol MarksScore: AnyObject {
 }
 
 /// The player's marks on the score (ADR 0031 section 3, S6): the margin notes, highlights and inked bars as music-core
-/// answered the last mark call, the note being written, the layers of marks hidden and the piece's own settings they are
+/// answered the last mark call, the layers of marks hidden and the piece's own settings they are
 /// kept in, whether the phrases' marks show on this device, and where the bookmarks' flags stand. It owns this state and the
-/// rules of its own that need only the selection (SelectionModel, which it reads): the layers and the kinds of extra
+/// rules of its own: the layers and the kinds of extra
 /// information a piece has, and reading and keeping the piece's settings through music-core. Since v1.6 i-10b it changes a
-/// mark and draws music-core's answer, draws the bookmarks' flags, goes to a note and sends what the page hides, through the score it is given
+/// mark and draws music-core's answer, draws the bookmarks' flags and sends what the page hides, through the score it is given
 /// (`MarksScore`), as CheckModel does; the views observe this model.
 @MainActor
 final class MarksModel: ObservableObject {
-    /// A margin note being written: a new one (no id) or one already kept, over its bars.
-    struct NoteDraft: Equatable {
-        var id: String?
-        var onset: Double
-        var end: Double
-        var firstBar: Int
-        var lastBar: Int
-        var text: String
-    }
-
     /// The layers of the player's marks (0018 section 5), which show as before.
     static let layers = ["ink", "notes", "analysis"]
     /// Extra information (testing item 33): what the app adds over the notes, off by default behind the ⓘ button, each
@@ -57,8 +45,6 @@ final class MarksModel: ObservableObject {
     @Published private(set) var markCount = 0
     /// The margin notes, highlights and inked bars, as music-core answered the last mark call.
     @Published private(set) var marks = MarksShelf()
-    /// The note being written over the selection, or opened from its marker or the Notes tab; nil while none is.
-    @Published var noteDraft: NoteDraft?
     /// The layers of marks hidden on the page (0018 section 5), kept with the piece as `layers.*` settings.
     @Published private(set) var hiddenLayers: Set<String> = []
     /// «Фразы» off in the list of extra information: the phrases' marks are not drawn, on this device.
@@ -75,18 +61,19 @@ final class MarksModel: ObservableObject {
     private var flags: [Double] = []
     private var placeNames: [PlaceNameSign] = []
 
+    /// The note in words that is open.
+    let desk = NoteDesk()
     /// The score the marks are drawn on, set by the root once it is made.
     weak var score: MarksScore?
-    private let selection: SelectionModel
     /// The settings in force for a piece with these overrides of its own: the device's, the piece's over them.
     private let resolved: @MainActor ([String: String]) -> [String: String]
     /// The words of the labels the page draws beside the marks.
     private let text = UIText.current
 
     /// `resolved`: the device's settings with a piece's own over them (DeviceSettings.resolved).
-    init(selection: SelectionModel, resolved: @escaping @MainActor ([String: String]) -> [String: String]) {
-        self.selection = selection
+    init(resolved: @escaping @MainActor ([String: String]) -> [String: String]) {
         self.resolved = resolved
+        desk.marks = self
     }
 
     /// Draws the marks music-core answered (`marks`, `ink.add`, `ink.remove`, a note or a highlight changed), and keeps
@@ -96,13 +83,27 @@ final class MarksModel: ObservableObject {
         let ink = object["ink"] as? [Any] ?? []
         let shelf = MarksShelf(object: object)
         markCount = ink.count
+        desk.marksChange(from: marks, to: shelf)
         marks = shelf
         await score?.scorePage.send(.draw, ["marks": ink])
-        let notes: [[String: Any]] = shelf.notes.map { note in
-            let label = text.format("margin.markerLabel", String(shelf.number(of: note)), note.addressSpoken, MarksShelf.firstWords(note.text))
-            return ["id": note.id, "tick": note.onset, "number": shelf.number(of: note), "label": label]
+        await drawNotes()
+    }
+
+    /// Another note is open, or none: their signs and the frame of the open one are drawn again.
+    func notesChanged() {
+        guard score?.shown == true else { return }
+        Task { await drawNotes() }
+    }
+
+    /// The notes' signs, a new note's among them, and the highlights.
+    private func drawNotes() async {
+        let open = desk.draft
+        let notes: [[String: Any]] = marks.numbered(with: open).map { entry in
+            let note = entry.note
+            return ["id": note.id, "tick": note.onset, "end": note.end, "number": entry.number, "open": open.map { $0.id ?? "" } == note.id,
+             "label": entry.spoken(text)]
         }
-        let highlights: [[String: Any]] = shelf.highlights.map { ["id": $0.id, "start": $0.onset, "end": $0.end, "ink": $0.colour] }
+        let highlights: [[String: Any]] = marks.highlights.map { ["id": $0.id, "start": $0.onset, "end": $0.end, "ink": $0.colour] }
         await score?.scorePage.send(.notes, ["notes": notes, "highlights": highlights])
     }
 
@@ -124,52 +125,6 @@ final class MarksModel: ObservableObject {
     /// The marks music-core answers a change with; nil where it refused it.
     private static func taken(_ answer: String) -> [String: Any]? {
         facadeObject(answer).flatMap { $0["error"] == nil ? $0 : nil }
-    }
-
-    // MARK: - Margin notes
-
-    /// Starts a note over the selection.
-    func startNote() {
-        guard let selection = selection.selection else { return }
-        noteDraft = NoteDraft(id: nil, onset: selection.onset, end: selection.end, firstBar: selection.firstBar, lastBar: selection.lastBar, text: "")
-    }
-
-    /// Opens a note to read or change: its bars are selected and the card shows its words.
-    func openNote(_ id: String) {
-        guard let score, let note = marks.notes.first(where: { $0.id == id }) else { return }
-        let draft = NoteDraft(id: id, onset: note.onset, end: note.end, firstBar: note.firstBar, lastBar: note.lastBar, text: note.text)
-        Task {
-            if selection.selection?.onset != note.onset || selection.selection?.end != note.end {
-                await score.selectPassage(from: note.onset, to: note.end)
-                await score.reveal(note.onset)
-            }
-            noteDraft = draft
-        }
-    }
-
-    /// Done on the note card: a new note is kept when it has words; a kept one changes, or goes when emptied.
-    func saveNote() {
-        guard let draft = noteDraft, let piece = score?.pieceId else { return }
-        noteDraft = nil
-        let words = draft.text.trimmingCharacters(in: .whitespacesAndNewlines)
-        Task {
-            if let id = draft.id {
-                if words.isEmpty {
-                    await changeMarks(piece, .noteRemove, ["id": id])
-                } else {
-                    await changeMarks(piece, .noteChange, ["id": id, "text": words])
-                }
-            } else if !words.isEmpty {
-                let span = ["onset": Int(draft.onset), "end": Int(draft.end)]
-                await changeMarks(piece, .noteAdd, ["span": span, "text": words, "now": ISO8601DateFormatter().string(from: Date())])
-            }
-        }
-    }
-
-    func deleteNote(_ id: String) {
-        guard let piece = score?.pieceId else { return }
-        noteDraft = nil
-        Task { await changeMarks(piece, .noteRemove, ["id": id]) }
     }
 
     // MARK: - Bookmarks

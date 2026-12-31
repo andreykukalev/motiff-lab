@@ -1,4 +1,5 @@
 using MotiffLab.MusicCore.Analysis;
+using MotiffLab.MusicCore.Events;
 using MotiffLab.MusicCore.Facade.Sessions;
 using MotiffLab.MusicCore.Time;
 
@@ -17,6 +18,9 @@ internal static class ChordRoundRequest
     /// <summary>The round's bars over the request's "span" {onset, end} (else `badRequest`), in the key of <paramref name="view"/>.</summary>
     public static IReadOnlyList<ChordRoundBar> Bars(SessionPiece state, KeyView view, Request request) =>
         ChordRound.Of(HarmonyOf(state, view), state.Piece.Meter, Span(request), request.Text("language") is { } language ? Words.For(language) : state.Words);
+
+    /// <summary>The strokes of those bars, which playback's "of": "chords" sounds.</summary>
+    public static IReadOnlyList<Note> Notes(SessionPiece state, KeyView view, Request request) => ChordRound.Strokes(Bars(state, view, request));
 
     /// <summary>The request's "span" {onset, end}, else `badRequest`.</summary>
     public static TickSpan Span(Request request) => request.Span("span") ?? throw FacadeException.BadRequest("The request needs \"span\".");

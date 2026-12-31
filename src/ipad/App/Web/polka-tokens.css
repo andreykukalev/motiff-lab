@@ -793,6 +793,13 @@
   --polka-measure-carry-address: 28px;
   --polka-measure-carry-address-radius: 8px;
   --polka-measure-carry-address-gap: 20px;
+  --polka-measure-margin-sign: 26px;
+  --polka-measure-margin-sign-line: 2px;
+  --polka-measure-margin-frame-radius: 8px;
+  --polka-measure-margin-number: 28px;
+  --polka-measure-margin-field: 130px;
+  --polka-measure-margin-text: 16px;
+  --polka-measure-margin-row: 46px;
   --polka-measure-divide-left: 13px;
   --polka-measure-divide-gap: 10px;
   --polka-measure-divide-inset: 14px;

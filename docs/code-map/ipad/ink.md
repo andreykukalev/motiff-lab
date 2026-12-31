@@ -4,7 +4,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Ink`.
 
 ## Files
 
-`InkGeometry`, `InkGesture`, `InkHover`, `InkInput`, `InkJournal`, `InkQueue`, `InkSteps`, `InkStray`, `InputRules`, `InteractionMode`, `LabelStep`, `LastStroke`, `LiveInkView`, `PdfInk`, `PenModel`, `PenState`,
+`InkGeometry`, `InkGesture`, `InkHover`, `InkInput`, `InkJournal`, `InkSteps`, `InkStray`, `InputRules`, `InteractionMode`, `LabelStep`, `LastStroke`, `LiveInkView`, `PdfInk`, `PenModel`, `PenState`,
 `PenSteps`, `PenTools`, `PencilGestures`, `SheetStill`, `StylusHand` (`.swift`).
 
 - `PenModel.swift` (S6, ADR 0031 section 3, v0.10 d-4): `PenModel`, the score's pen (a `PenHolder`, as `Workspace/PdfPen`
@@ -19,10 +19,10 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Ink`.
   view's edge; `lean`, the hand's), the scroll view's pan and pinch (let go while the stylus writes and for `stylus-palm` after, `SheetStill.swift`) and the
   stroke drawn live (`LiveInkView.swift`, the eraser's ring too); `InkStray.swift` hears for the same gesture a stroke that comes down on the sheet inside a bar button's near-touch zone
   (`PolkaCatchField.missed`), `InkHover.swift` shows where the stylus over the glass would write (the dot or the ring of `LiveInkView`);
-  `PencilGestures.swift`: the Pencil's double tap and squeeze as the iPad's settings ask, with the tip and the barrel (`PencilPose`); `InkQueue.swift`: the
-  ink's changes one after another. The fill of bars (#1303) is no tool: `PenState.filling` lies over the tool in hand for one movement, which
+  `PencilGestures.swift`: the Pencil's double tap and squeeze as the iPad's settings ask, with the tip and the barrel (`PencilPose`); `Platform/InkQueue.swift`: the
+  ink's changes one after another, and a note's in words (`NoteDesk`). The fill of bars (#1303) is no tool: `PenState.filling` lies over the tool in hand for one movement, which
   `Workspace/StylusLead` leads on the page (`lead`, `what: "fill"`) in a `BarFill`: a `HighlightInk` (Platform) or taking it off. While the
-  capsule's fill is on it lasts until another tool (`PenHolder.fingerOn`, `draw(with:)`, `stopDrawing`).
+  capsule's fill is on it lasts until another tool (`PenHolder.fingerOn`, `draw(with:)`, `stopDrawing`). «Место» (#1305) lies over both the same way for one movement: `PenState.placing`, `PenHolder.takePlace`.
 - `StylusHand.swift`: what the hand did on the sheet in the half second before the stylus, put back as it comes (`did`), and
   whether a touch of the sheet is the palm's now (`rests`). Who acts on the sheet's touches asks it: `Workspace/PalmTouches`
   (the place, the scroll and the pinch), `PolkaPiece/PolkaPalm` (the cursor held), the piece's session (a tap) and tools (the paper).

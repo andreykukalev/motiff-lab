@@ -45,6 +45,12 @@ extension PenHolder {
         if !fingerOn { fingerOn = true }
     }
 
+    /// The next movement chooses a place; a fill that waited for it instead goes, the capsule's stays for after.
+    func takePlace() {
+        if !fingerOn { pen.endFill() }
+        pen.place()
+    }
+
     /// The capsule's tools are put away: a finger writes no more, and the fill with it.
     func stopDrawing() {
         guard fingerOn else { return }

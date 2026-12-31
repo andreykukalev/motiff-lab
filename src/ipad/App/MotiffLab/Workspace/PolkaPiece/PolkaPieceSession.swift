@@ -99,6 +99,8 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
     func wire() {
         PieceFileKeeper.shared.keep(piece, with: score.stylus)
         PieceFileKeeper.shared.keep(piece, with: offers.asLeft.point)
+        PieceFileKeeper.shared.keep(piece, with: score.marksModel.desk)
+        score.marksModel.desk.tell = { [told, text] in told.show(PolkaSessionNotice.of($0, text)) }
         score.placeTapped = { [weak self] beat in self?.placeTapped(beat) }
         score.playheadGestured = { [weak self] gesture in self.map { PolkaPalm($0).leads(gesture) } }
         score.stylus.palm.cursorStands = { [weak self] place in self.map { PolkaPalm($0).cursorStands(before: place) } ?? { _ in } }
