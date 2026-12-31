@@ -146,6 +146,15 @@ final class PolkaPanelLayoutTests: XCTestCase {
         for panel in [PolkaPieceScreen.Panel.place, .phrases, .bookmarks, .contents, .tools, .metronome, .assistant] { XCTAssertNil(panel.stepBack, "\(panel)") }
     }
 
+    /// E-note-14: a note begun from «Имя или заметка» leaves the tools at their cards.
+    func testAfterANoteBegunFromTheToolsTheyOpenAtTheCards() {
+        var open = PolkaOpenPanel(.tools)
+        for panel in [PolkaPieceScreen.Panel.naming, .tools, .note] { open.shown = panel }
+        XCTAssertFalse(open.shows(.tools))
+        open.press(.tools)
+        XCTAssertEqual(open.shown, .tools)
+    }
+
     /// «Переход ничего не отменяет»: a sign framed and a take go on in the list and at the metronome.
     func testWhatAToolDoesGoesOnInTheirList() {
         for panel in [PolkaPieceScreen.Panel.tools, .metronome] { XCTAssertTrue(panel.isAmongTools, "\(panel)") }

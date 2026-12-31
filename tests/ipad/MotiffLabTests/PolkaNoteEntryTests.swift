@@ -46,5 +46,8 @@ final class PolkaNoteEntryTests: XCTestCase {
         XCTAssertTrue(session.score.keyModel.choose(3))
         PolkaPencil(session).note()
         XCTAssertNil(session.score.marksModel.desk.draft)
+        XCTAssertTrue(session.score.keyModel.choose(0), "«Как написано»")
+        PolkaPencil(session).note()
+        XCTAssertNotNil(session.score.marksModel.desk.draft)
     }
 }

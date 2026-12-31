@@ -155,6 +155,21 @@ final class NoteDeskTests: XCTestCase {
         XCTAssertEqual(notes.map(\.text), ["Левая тише"])
     }
 
+    /// Spaces typed over a rubbed-out note are no words of its own.
+    func testANoteRubbedOutThroughSpacesComesBackWhole() async throws {
+        await written("Левая тише", over: bar)
+        desk.open(try XCTUnwrap(notes.first?.id))
+        await until(5) { self.desk.draft != nil }
+        for typed in ["", " ", ""] { desk.write(typed) }
+        desk.close()
+        await desk.keepLast()
+        XCTAssertEqual(notes, [])
+        XCTAssertEqual(told, [.removed])
+        desk.putBack()
+        await desk.keepLast()
+        XCTAssertEqual(notes.map(\.text), ["Левая тише"])
+    }
+
     /// While the piece opens again (#1496) the open note is kept and closed, and nothing new is taken that would be in no file.
     func testNothingIsTakenWhileThePieceOpensAgain() async throws {
         desk.start(over: bar)

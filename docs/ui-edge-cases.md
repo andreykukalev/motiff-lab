@@ -5311,6 +5311,6 @@ Brief 4.7.12, 4.7.13; canvas B-07, B-16, P-06, BP-13, C-07.
 - `E-note-10` · The app ends while a note is written · what was typed up to a second before is in the piece · every change is kept at once · `NoteDeskTests`
 - `E-note-11` · A note begun while the piece opens again (#1496) · none is; the open one is kept and closed · as the pen's rest · `NoteDeskTests`
 - `E-note-12` · «Заметка» of the pencil's capsule with no place chosen, or with a line a tool took · over the bar with the cursor · as the stylus' palette takes the bar under it; self-decided · `PolkaNoteEntryTests`
-- `E-note-13` · «Имя или заметка» with no place chosen · takes the line with the cursor, as the other tools do, and its panel follows the cursor · canvas IN-32 · `PolkaToolCardsTests`
-- `E-note-14` · A note begun from «Имя или заметка» · «Инструменты» opens on its cards after it, not on that panel · self-decided
-- `E-note-15` · «Имя или заметка» in another key · a name is given, «Заметка» waits with the pen's reason · KEY-05 · `PolkaNoteEntryTests`
+- `E-note-13` · «Имя или заметка» with no place chosen · takes the line with the cursor, as the other tools do, once nothing sounds, and its panel follows the cursor; the place taken off, the panel offers one by its button · canvas IN-32, E-toolsline-2, E-toolsline-5 · `PolkaToolCardsTests`
+- `E-note-14` · A note begun from «Имя или заметка» · «Инструменты» opens on its cards after it, not on that panel · self-decided · `PolkaPanelLayoutTests`
+- `E-note-15` · «Имя или заметка» in another key · a name is given, «Заметка» waits with the pen's reason under it, in the capsule too · KEY-05 · `PolkaNoteEntryTests` (the capsule)

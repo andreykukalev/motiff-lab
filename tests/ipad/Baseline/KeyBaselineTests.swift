@@ -98,7 +98,7 @@ final class KeyBaselineTests: XCTestCase {
         XCTAssertNil(OtherView.of(file, own: pdfOnly, in: [:]), "no Notes: no button")
     }
 
-    /// KEY-05: in another key the Pen is refused and goes off with the line why, the ink and the margin notes hidden and no note begun; the roll's note editor is
+    /// KEY-05: in another key the Pen is refused and goes off with the line why, the ink and the margin notes hidden; the roll's note editor is
     /// refused with its line; both come back with «Как написано»; turning the Pen off is never refused.
     func testKEY05ThePenAndTheNoteEditorAreRefusedInAnotherKeyWithTheLineWhy() {
         let score = ScoreController()
@@ -112,8 +112,6 @@ final class KeyBaselineTests: XCTestCase {
         XCTAssertTrue(score.penRefused(true))
         XCTAssertFalse(score.penModel.penOn, "the Pen goes off")
         XCTAssertFalse(score.penRefused(false), "turning it off is never refused")
-        score.startNote(over: 0..<480)
-        XCTAssertNil(score.marksModel.desk.draft, "no note is begun")
         XCTAssertEqual(score.noteEditRefusal, "key.noEdit")
         XCTAssertEqual(russian["key.noPen"], "Пометки пером — в оригинальной тональности или в сохранённом черновике.")
         XCTAssertEqual(russian["key.noEdit"], "Ноты правятся в оригинальной тональности: верните «Как написано».")

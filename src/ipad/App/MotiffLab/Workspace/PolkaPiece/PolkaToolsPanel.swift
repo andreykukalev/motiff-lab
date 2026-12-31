@@ -119,7 +119,8 @@ struct PolkaToolsPanel: View {
             Task { if await line.take() { hide() } }
         case .naming:
             leads.toNotes()
-            Task { if await line.take() { leads.naming() } }
+            // Its line is taken there (PolkaToolsCardsFollow), once nothing sounds.
+            leads.naming()
         case .takes, .rhythm, .chords, .reading:
             if leads.overPdf {
                 leads.toNotes()

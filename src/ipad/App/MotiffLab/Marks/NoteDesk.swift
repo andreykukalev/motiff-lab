@@ -13,7 +13,13 @@ final class NoteDesk: ObservableObject, PieceWorkKeeping {
         fileprivate(set) var id: String?
         let span: Range<Double>
         fileprivate(set) var text: String {
-            didSet { full = text.count < oldValue.count ? full ?? oldValue : nil }
+            didSet {
+                if text.count < oldValue.count {
+                    full = full ?? oldValue
+                } else if text != oldValue, !words.isEmpty {
+                    full = nil
+                }
+            }
         }
         /// The words before they began to be rubbed out; nil while they are not. An emptied note comes back with them, whatever was kept meanwhile.
         fileprivate private(set) var full: String?
@@ -163,7 +169,8 @@ final class NoteDesk: ObservableObject, PieceWorkKeeping {
         if let kept = kept(note) {
             guard await change(.noteRemove, ["id": kept.id]) else { return tell(.refused) }
             gone = kept
-            if let full = note.full { gone.text = full.trimmingCharacters(in: .whitespacesAndNewlines) }
+            let full = note.full?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            if !full.isEmpty { gone.text = full }
         }
         if !note.words.isEmpty { gone.text = note.words }
         guard !gone.text.isEmpty else { return }
