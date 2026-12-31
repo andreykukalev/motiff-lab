@@ -263,6 +263,8 @@ public class RecordingFrameFacadeTests
         Assert.Equal(
             [("2/4", 8), ("3/4", 12), ("4/4", 16), ("3/8", 6), ("6/8", 12)],
             before.GetProperty("signatures").EnumerateArray().Select(signature => (signature.GetProperty("signature").GetString(), signature.GetProperty("sixteenths").GetInt32())));
+        JsonElement[] keys = [.. before.GetProperty("keys").EnumerateArray()];
+        Assert.Equal((24, "A minor"), (keys.Length, keys[1].GetProperty("name").GetString()));
 
         (MusicCoreFacade facade, _) = Heard("");
         JsonElement after = Call(facade, "frame", """{"id": "n_2"}""");

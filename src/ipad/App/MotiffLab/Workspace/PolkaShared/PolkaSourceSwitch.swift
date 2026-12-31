@@ -94,7 +94,7 @@ private struct PolkaSourceWord: View {
 
 /// The notes of the open source: «Ноты», open where they are; «Распознать» while there are none, amber with its panel open, pale but
 /// pressed all the same where they cannot be got, to say why; or how far their reading is, with what may be done meanwhile
-/// and «Остановить» behind it (PD-16).
+/// and «Остановить» behind it (PD-16). A recording's «Распознать» opens the two ways its screen gives (`polkaRecordingWays`, ZV-38).
 struct PolkaSourceNotesTab: View {
     @ObservedObject var materials: PolkaPieceMaterials
     let source: PolkaPieceSource
@@ -102,6 +102,7 @@ struct PolkaSourceNotesTab: View {
     let ask: () -> Void
     let inset: CGFloat
     @State private var open = false
+    @Environment(\.polkaRecordingWays) private var ways
 
     var body: some View {
         let notes = materials.notes(of: source)
@@ -113,16 +114,11 @@ struct PolkaSourceNotesTab: View {
             .accessibilityHint(materials.why(source) ?? "")
             .accessibilityIdentifier("ml-source-notes")
             .polkaPopover(isPresented: $open) {
-                Group {
-                    if let progress = PolkaPdfNotesProgress(materials, source) {
-                        progress
-                    } else if let why = materials.why(source) {
-                        Text(why).polkaText(PolkaType.body).fixedSize(horizontal: false, vertical: true)
-                    }
+                if notes == .none, let ways {
+                    ways { open = false }
+                } else {
+                    said
                 }
-                .foregroundStyle(PolkaColor.ink)
-                .padding(PolkaSpace.sm)
-                .frame(width: PolkaPdfMeasure.notesPopover, alignment: .leading)
             }
             // Read to the end, or stopped: there is nothing more to tell.
             .onChange(of: notes) { before, now in
@@ -131,9 +127,25 @@ struct PolkaSourceNotesTab: View {
             }
     }
 
+    /// How far the notes are, or why there are none.
+    private var said: some View {
+        Group {
+            if let progress = PolkaPdfNotesProgress(materials, source) {
+                progress
+            } else if let why = materials.why(source) {
+                Text(why).polkaText(PolkaType.body).fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .foregroundStyle(PolkaColor.ink)
+        .padding(PolkaSpace.sm)
+        .frame(width: PolkaPdfMeasure.notesPopover, alignment: .leading)
+    }
+
     private func press(_ notes: PolkaPieceMaterials.Notes) {
         switch notes {
         case .main, .ready, .others: materials.showNotes(of: source)
+        case .none where materials.readings.closesStretch != nil: break
+        case .none where ways != nil: open = true
         case .none, .refused: ask()
         case .queued, .reading, .away: open = true
         }
@@ -146,7 +158,7 @@ struct PolkaSourceNotesTab: View {
             case .main, .ready, .others:
                 PolkaSourceWord(text["polkaPiece.materials.notes"])
             case .none:
-                PolkaSourceWord(text["polkaPiece.source.recognise"])
+                PolkaSourceWord(text[materials.readings.closesStretch == nil ? "polkaPiece.source.recognise" : "polkaPiece.materials.notes"])
             case .refused, .away:
                 PolkaSourceWord(text["polkaPiece.source.recognise"]).foregroundStyle(PolkaColor.nodata)
             case .queued:
@@ -154,7 +166,7 @@ struct PolkaSourceNotesTab: View {
             case .reading(let page, let count):
                 HStack(spacing: PolkaSpace.sm) {
                     PolkaPdfNotesRing(done: Double(page) / Double(max(count, 1)))
-                    PolkaSourceWord(text.format("polkaPdf.notes.progress", String(page), String(count)))
+                    PolkaSourceWord(count > 1 ? text.format("polkaPdf.notes.progress", String(page), String(count)) : text["polkaRecording.read.tab"])
                 }
             }
         }
@@ -165,11 +177,25 @@ struct PolkaSourceNotesTab: View {
         let text = materials.text
         switch notes {
         case .main, .ready, .others: return text["polkaPiece.materials.notes"]
+        case .none where materials.readings.closesStretch != nil: return text["polkaPiece.materials.notes"]
         case .none, .away: return text["polkaPdf.notes.get"]
         case .refused: return text["polkaPiece.source.recognise.refused"]
         case .queued: return text["polkaPdf.notes.queued.spoken"]
+        case .reading where source.kind == .recording: return materials.readings.words(text)
         case .reading(let page, let count): return text.format("polkaPdf.notes.progress.spoken", String(page), String(count))
         }
+    }
+}
+
+private struct PolkaRecordingWaysKey: EnvironmentKey {
+    static let defaultValue: ((_ close: @escaping () -> Void) -> AnyView)? = nil
+}
+
+extension EnvironmentValues {
+    /// «Участок» and «Вся запись» of the recording on the screen, for its «Распознать»; nil on any other screen.
+    var polkaRecordingWays: ((_ close: @escaping () -> Void) -> AnyView)? {
+        get { self[PolkaRecordingWaysKey.self] }
+        set { self[PolkaRecordingWaysKey.self] = newValue }
     }
 }
 

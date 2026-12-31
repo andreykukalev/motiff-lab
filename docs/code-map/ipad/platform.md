@@ -34,6 +34,8 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
   `FacadeAnswer.broken`): the one port to each page (0031 steps 2, 12).
 - `NoteNaming.swift`: `NoteNaming` («Как называть ноты»: letters or syllables, over `DeviceSettings`; `kept` before the settings
   are read, `changes`).
+- `RecordingReads.swift`: `RecordingRead`, a stretch of a recording as the scan server heard it with the musician's own chords, and `RecordingReads`, where they are kept
+  on this iPad only (`RecordingReads/<environment>/<piece>/<recording>.json`, gone with the piece); `RecordingBarsAnswer.swift`: `recording.bars`, their bars.
 - Typed answers, naming no feature type: `RecordingFrameAnswer.swift` (`RecordingFrameAnswer`: `frame` with its "offered" and "signatures"; `RecordingFrameWritten`: `sources.notes.frame`; v1.8 з-6), `PieceAnswers.swift` (`SelectionAnswer`,
   `PlaybackAnswer`,
   `RhythmCountAnswer`, `RhythmHandsAnswer` and `RhythmPlaceAnswer` (`RhythmAnswers.swift`, 2.0 stage 3: `rhythm.count`, `rhythm.hands`, `rhythm.place`), `RollAnswer`, `SourceLayersAnswer`, `CorrectionsAnswer`, `EditsLayerAnswer`, `PerformanceAnswer`, `PerformancesAnswer`,

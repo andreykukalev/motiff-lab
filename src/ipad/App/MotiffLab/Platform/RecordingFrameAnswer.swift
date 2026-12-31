@@ -11,6 +11,8 @@ struct RecordingFrameAnswer: Decodable, Sendable {
     let offered: [Offered]
     /// The metres the player may enter, each with its bar in 16ths.
     let signatures: [Signature]
+    /// The keys the musician may name for a stretch of a recording (`recording.bars`).
+    let keys: [Key]
 
     /// Notes of the piece that can be the frame: not a version, not heard in a recording.
     struct Offered: Decodable, Equatable, Identifiable, Sendable {
@@ -24,6 +26,16 @@ struct RecordingFrameAnswer: Decodable, Sendable {
         let signature: String
         let sixteenths: Int
     }
+
+    /// A key as "key" takes it, and its name in the player's language.
+    struct Key: Codable, Hashable, Sendable {
+        let fifths: Int
+        let mode: String
+        let name: String
+
+        var fields: [String: Any] { ["fifths": fifths, "mode": mode] }
+    }
+
     struct Frame: Decodable, Equatable, Sendable {
         /// The Notes the frame was taken from, as the player knew them; `removed` once they are no longer in the piece.
         struct Reference: Decodable, Equatable, Sendable {
@@ -55,7 +67,7 @@ struct RecordingFrameAnswer: Decodable, Sendable {
         let entered: Entered?
     }
 
-    private enum CodingKeys: String, CodingKey { case frame, offered, signatures }
+    private enum CodingKeys: String, CodingKey { case frame, offered, signatures, keys }
 
     /// "frame" is written always, null or not: a missing one is a broken answer, as a missing "offered" or "signatures".
     init(from decoder: Decoder) throws {
@@ -63,6 +75,7 @@ struct RecordingFrameAnswer: Decodable, Sendable {
         frame = try fields.decode(Frame?.self, forKey: .frame)
         offered = try fields.decode([Offered].self, forKey: .offered)
         signatures = try fields.decode([Signature].self, forKey: .signatures)
+        keys = try fields.decodeIfPresent([Key].self, forKey: .keys) ?? []
     }
 }
 

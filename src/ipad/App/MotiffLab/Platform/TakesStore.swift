@@ -18,11 +18,13 @@ struct Take: Codable, Equatable, Identifiable, Sendable {
     var number: Int?
     /// The PDF's page it was played over, from 1, 0 where that was not kept; nil for a take of the notes.
     var page: Int?
+    /// The segment of a recording it was played after, in milliseconds of that recording; nil for a take of the notes or a PDF.
+    var moments: Range<Int>?
 
     /// Whether it lies whole inside `place` (Andrei's answer 1 of 22.12; kit rules 108, «Записи себя»): never one with no end, of which
     /// nobody knows how far it goes.
     func lies(within place: Range<Int>) -> Bool {
-        page == nil && end > onset && place.lowerBound <= onset && end <= place.upperBound
+        page == nil && moments == nil && end > onset && place.lowerBound <= onset && end <= place.upperBound
     }
 }
 
@@ -56,6 +58,10 @@ struct TakesStore: Sendable {
 
     /// Where the takes made over the PDF of `piece` were kept apart until 1.34; they join the piece's as it is opened (`tidy`).
     static func pdf(_ piece: String) -> String { piece + ".pdf" }
+
+    /// Where the takes made beside one recording of `piece` are kept: a list of their own, which the notes' takes do not hold.
+    static func recording(_ original: String, of piece: String) -> String { piece + recordings + original }
+    private static let recordings = ".recording."
 
     func folder(of piece: String) -> URL {
         root.appendingPathComponent(OriginalSounds.safe(piece), isDirectory: true)
@@ -164,9 +170,13 @@ struct TakesStore: Sendable {
         try? write(kept, of: piece)
     }
 
-    /// Every take of a piece that was deleted goes with it.
+    /// Every take of a piece that was deleted goes with it, those made beside its recordings too.
     func removeAll(of piece: String) {
-        for kept in [piece, Self.pdf(piece)] { try? FileManager.default.removeItem(at: folder(of: kept)) }
+        let beside = OriginalSounds.safe(piece + Self.recordings)
+        let folders = (try? FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: nil)) ?? []
+        for folder in [folder(of: piece), folder(of: Self.pdf(piece))] + folders.filter({ $0.lastPathComponent.hasPrefix(beside) }) {
+            try? FileManager.default.removeItem(at: folder)
+        }
     }
 
     // MARK: - As the piece is opened

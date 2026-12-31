@@ -13,11 +13,11 @@ struct RecordingSound: Sendable {
 
     var milliseconds: Int64 { Int64((Double(samples.count) * 1000 / Self.sampleRate).rounded()) }
 
-    /// The sound of an audio or video file, all of it or its first `most` milliseconds; nil when it has none the iPad can read.
-    static func read(_ url: URL, most: Int64? = nil) -> RecordingSound? {
+    /// The sound of an audio or video file, all of it or, from `start`, its next `most` milliseconds; nil when it has none the iPad can read.
+    static func read(_ url: URL, from start: Int = 0, most: Int64? = nil) -> RecordingSound? {
         let wanted = most.map { Int(Double($0) / 1000 * sampleRate) } ?? Int.max
         var samples: [Int16] = []
-        let read = decode(url, to: format, wanted: wanted, length: { samples.reserveCapacity(min(wanted, $0)) }, each: { samples.append(contentsOf: $0) })
+        let read = decode(url, to: format, from: Double(start) / 1000, wanted: wanted, length: { samples.reserveCapacity(min(wanted, $0)) }, each: { samples.append(contentsOf: $0) })
         return read && !samples.isEmpty ? RecordingSound(samples: Array(samples.prefix(wanted))) : nil
     }
 
@@ -252,11 +252,28 @@ struct HeardRecording: Sendable {
 /// server several at once (PartHearing), and the notes heard in each kept for music-core to join.
 @MainActor
 enum RecordingHearing {
-    /// The notes heard in the recording, or why there are none. `progress` tells what is happening.
-    static func hear(_ url: URL, account: Account, text: UIText, progress: (String) -> Void) async -> Result<HeardRecording, RecordingProblem> {
-        progress(text["transcribe.decoding"])
+    /// What is happening to a recording being heard.
+    enum Step: Equatable, Sendable {
+        /// Its sound is read on the iPad.
+        case decoding
+        /// Its parts are with the server: so many heard of so many, one of them asked for `again`.
+        case hearing(done: Int, count: Int, again: Bool)
+
+        func words(_ text: UIText) -> String {
+            switch self {
+            case .decoding: text["transcribe.decoding"]
+            case .hearing(_, 1, _): text["transcribe.busy"]
+            case .hearing(let done, let count, let again): text.format(again ? "transcribe.retrying" : "transcribe.progress", String(done), String(count))
+            }
+        }
+    }
+
+    /// The notes heard in the recording, or in a `stretch` of it in milliseconds, of which nothing else is read or sent; or why there are
+    /// none. `progress` tells what is happening.
+    static func hear(_ url: URL, stretch: Range<Int>? = nil, account: Account, text: UIText, progress: (Step) -> Void) async -> Result<HeardRecording, RecordingProblem> {
+        progress(.decoding)
         let lent = url.startAccessingSecurityScopedResource()
-        let sound = await Task.detached { RecordingSound.read(url) }.value
+        let sound = await Task.detached { RecordingSound.read(url, from: stretch?.lowerBound ?? 0, most: stretch.map { Int64($0.count) }) }.value
         if lent { url.stopAccessingSecurityScopedResource() }
         guard let sound, sound.milliseconds > 0 else { return .failure(RecordingProblem(text["transcribe.empty"])) }
         let milliseconds = sound.milliseconds
@@ -267,7 +284,7 @@ enum RecordingHearing {
             let wav = await Task.detached { sound.wav(from: part.sendFrom, to: part.sendTo) }.value
             return await Transcriber.hear(wav, account: account, text: text)
         }, progress: { done, total, retrying in
-            progress(total == 1 ? text["transcribe.busy"] : text.format(retrying ? "transcribe.retrying" : "transcribe.progress", String(done), String(total)))
+            progress(.hearing(done: done, count: total, again: retrying))
         })
         if let why = heard.failure { return .failure(RecordingProblem(why)) }
         guard !heard.parts.isEmpty else { return .failure(RecordingProblem(text["transcribe.failed"] + " " + text["transcribe.notHeardTip"])) }

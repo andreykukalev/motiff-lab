@@ -37,6 +37,10 @@ protocol PolkaMaterialsKeeping: AnyObject {
     func bringBack()
     /// «Вернуть» of notes removed at any time, from the panel.
     func bringBack(_ notes: SourceLayers.RemovedNotes, in materials: PolkaPieceMaterials)
+    /// The whole recording read by the scan server, the way `choice` says, and its notes kept in the piece.
+    func recognise(_ recording: String, _ choice: FrameChoice, _ account: Account, in materials: PolkaPieceMaterials)
+    /// The notes of a stretch read before, `heard` as the facade takes them, kept as the recording's: their id; nil where they were not, which is told.
+    func keep(heard: [String: Any], of recording: String, in materials: PolkaPieceMaterials) async -> String?
 }
 
 private struct PolkaMaterialsKeeperKey: EnvironmentKey {

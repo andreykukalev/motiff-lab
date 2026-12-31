@@ -231,4 +231,64 @@ enum PolkaRecordMeasure {
     static let soundAgainWidth: CGFloat = 36
     /// canvas ZV-13: крестик плашки одного звука 56×60
     static let soundCross: CGFloat = 56
+    /// canvas ZV-28: строки «Запись» и «Вы» не ниже 74
+    static let turnsRow: CGFloat = 74
+    /// canvas ZV-28: строки «Запись» и «Вы», поля сверху и снизу 6
+    static let turnsInset: CGFloat = 6
+    /// canvas ZV-28: «Запись» и «Вы» 17/700
+    static let turnsName: CGFloat = 17
+    /// canvas ZV-28: длина участка и день записи 14
+    static let turnsDetail: CGFloat = 14
+    /// canvas ZV-28: строка, которая сейчас звучит; цвета нет в tokens.json
+    static let turnsSounding = Color(polka: PolkaColorPair(light: PolkaRGBA(0xF8ECD4), dark: PolkaRGBA(0x3A3226)))
+    /// canvas ZV-27: капсула записи 250×92
+    static let capsuleWidth: CGFloat = 250
+    /// canvas ZV-27: капсула записи 250×92
+    static let capsuleHeight: CGFloat = 92
+    /// canvas ZV-27: капсула записи в 34 от низа экрана
+    static let capsuleFoot: CGFloat = 34
+    /// canvas ZV-27: капсула записи, поле слева 28
+    static let capsuleLead: CGFloat = 28
+    /// canvas ZV-27: время записи 28/700
+    static let capsuleTime: CGFloat = 28
+    /// canvas ZV-27: круглая кнопка «Стоп» 76
+    static let capsuleButton: CGFloat = 76
+    /// canvas ZV-27: квадрат «Стоп» 26
+    static let capsuleStop: CGFloat = 26
+    /// canvas ZV-38: меню «Распознать» шириной 300
+    static let readWayWidth: CGFloat = 300
+    /// canvas ZV-38: строка меню не ниже 68
+    static let readWayRow: CGFloat = 68
+    /// canvas ZV-38: «Участок» и «Вся запись» 17/600
+    static let readWayName: CGFloat = 17
+    /// canvas ZV-38: время под названием 15
+    static let readWayDetail: CGFloat = 15
+    /// canvas B-153: полоса у «примерно» шириной 3
+    static let readCautionBar: CGFloat = 3
+    /// canvas B-153: «примерно», скругление 6
+    static let readCautionRadius: CGFloat = 6
+    /// canvas B-154: карточка такта шириной 133
+    static let readCard: CGFloat = 133
+    /// canvas B-154: между карточками тактов 8
+    static let readCardGap: CGFloat = 8
+    /// canvas B-154: поля карточки такта 10
+    static let readCardInset: CGFloat = 10
+    /// canvas B-154: имя аккорда высотой 34
+    static let readChordHeight: CGFloat = 34
+    /// canvas B-154: имя аккорда 17/700
+    static let readChord: CGFloat = 17
+    /// canvas B-154: «без имени» 13,5/600
+    static let readChordNone: CGFloat = 13.5
+    /// canvas B-154: имя аккорда, скругление 8
+    static let readChordRadius: CGFloat = 8
+    /// canvas B-154: «мелодия B», «бас E» 13,5
+    static let readNote: CGFloat = 13.5
+    /// canvas B-154: номер такта 12,5/600
+    static let readNumber: CGFloat = 12.5
+    /// canvas B-154: волна участка одной строкой
+    static let readWave: CGFloat = 84
+    /// canvas B-119: окно «Распознать ноты из записи»
+    static let readDialog: CGFloat = 620
+    /// canvas B-153: «примерно», фон; цвета нет в tokens.json
+    static let readCautionGround = Color(polka: PolkaColorPair(light: PolkaRGBA(0xFBF6EC), dark: PolkaRGBA(0x2E281C)))
 }
