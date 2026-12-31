@@ -1,17 +1,16 @@
-// The clefs in force at the left of the draft's sheet (kit «Полка», «Дорожки»; canvas DR-23): drawn once more from a row's own
-// picture, they stand while its notes go under them. draft-sheet.ts says which clef is in force.
+// The clefs that stand at the left of a row of the draft's sheet while its notes go under them (kit «Полка», «Дорожки»).
 import { element } from "./draft-elements.js";
 import type { Clef, Strip } from "./draft-strip.js";
 
-/** The clefs that stand at the left while the notes go under them. */
-export interface Standing {
+/** What stands over a row's notes at the left. */
+export interface Stand {
     room: HTMLElement;
     signs: SVGUseElement[];
     width: number;
 }
 
 /** The brace, the staves' beginning and their clefs, drawn once more to stand while the notes go under them. */
-export function standing(strip: Strip): Standing {
+export function standing(strip: Strip): Stand {
     const room = element("div", "stand");
     const signs = strip.clefs.map((clefs) => clefs[0]?.sign.cloneNode() as SVGUseElement);
     const picture = strip.picture.cloneNode(false) as SVGSVGElement;
@@ -32,7 +31,7 @@ export function standing(strip: Strip): Standing {
 const CLEF_ROOM = 6;
 
 /** The clef `index` of a staff in the place of its first one, at that one's size. */
-export function show(clefs: Clef[], index: number, sign: SVGUseElement | undefined): void {
+export function showClef(clefs: Clef[], index: number, sign: SVGUseElement | undefined): void {
     const [from, first] = [clefs[index]?.sign, clefs[0]?.sign];
     if (sign === undefined || from === undefined || first === undefined || sign.getAttribute("xlink:href") === from.getAttribute("xlink:href")) return;
     const at = (clef: SVGUseElement): string[] => clef.getAttribute("transform")!.split(/[(,)]/);

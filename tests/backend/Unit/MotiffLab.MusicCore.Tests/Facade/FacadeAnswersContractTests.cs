@@ -59,6 +59,7 @@ public partial class FacadeAnswersContractTests
         ["document.marks"] = ("Nocturne.pdf", _ => PdfWithABookmark()),
         ["drafts.techniques.heard"] = (Piece, WithAHeardVariant),
         ["drafts.recording"] = (Piece, data => Saved(WithARecording(data))),
+        ["drafts.beside"] = (Piece, data => Saved(WithARecording(data))),
         ["drafts.recording.new"] = (Piece, data => Saved(WithARecording(data))),
     };
 

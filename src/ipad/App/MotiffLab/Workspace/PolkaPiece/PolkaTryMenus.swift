@@ -13,18 +13,21 @@ struct PolkaNewTryLabel: View {
     }
 }
 
-/// What «Новая проба» opens (canvas B-32): the sheet's rows, each to be copied into a new try.
+/// What «Новая проба» opens (canvas B-32): the sheet's rows, each to be copied into a new try, and the accompaniments of the place.
 struct PolkaNewTryList: View {
     let tries: PolkaDraftTries
+    let offers: PolkaDraftOffers
     @ObservedObject var draft: PolkaDraft
     let text: UIText
+    /// Opens «Сопровождение».
+    let accompany: () -> Void
     let close: () -> Void
     @Environment(\.polkaPopoverWidth) private var room
 
     var body: some View {
         VStack(alignment: .leading, spacing: PolkaSpace.sm) {
             PolkaMoreHeading(words: text["polkaDraft.new.copy"])
-            PolkaTryCard(items: draft.rows, id: \.variant) { row in
+            PolkaTryCard(items: draft.rows.filter(\.kept), id: \.variant) { row in
                 Button {
                     close()
                     tries.copy(row.variant)
@@ -42,8 +45,13 @@ struct PolkaNewTryList: View {
                 .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md))
                 .accessibilityLabel(text.format("polkaDraft.new.of", row.title))
             }
+            PolkaAccompanimentTiles(offers: offers, text: text) {
+                close()
+                accompany()
+            }
         }
         .frame(width: min(PolkaToolMeasure.tryNew, room ?? .infinity))
+        .task { await offers.read() }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("ml-draft-copies")
     }

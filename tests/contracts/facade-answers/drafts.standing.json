@@ -345,11 +345,15 @@
      },
      "reason": null
     },
+    "recording": null,
     "tries": [
      {
       "variant": "v_0002",
       "number": 1,
       "name": "Chords",
+      "title": null,
+      "assistant": false,
+      "accompaniment": null,
       "changes": "left hand in chords",
       "changeable": true,
       "change": {

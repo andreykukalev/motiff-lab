@@ -13,7 +13,8 @@ final class PolkaDraft: ObservableObject {
     /// The row chosen, or the two compared.
     @Published private(set) var choice = PolkaDraftChoice()
     /// The bars it was taken from, and where it is in the piece's notes now: nil when they no longer hold it. Nil before it is read.
-    @Published private(set) var from: (bars: BarSpan, inPiece: DraftLanesAnswer.Span?)?
+    /// `written`: the variant that is what is written there.
+    @Published private(set) var from: (bars: BarSpan, inPiece: DraftLanesAnswer.Span?, written: String)?
     /// The draft's places when it has more than one, and the one shown.
     @Published private(set) var places: [DraftViewAnswer.Place] = []
     @Published private(set) var place: String?
@@ -27,6 +28,8 @@ final class PolkaDraft: ObservableObject {
     private let text: UIText
     private let notes: PolkaDraftNotes
     var sheet: PolkaDraftSheet { notes.sheet }
+    /// The piece's recording under what is written.
+    var beside: PolkaDraftBeside { notes.beside }
     var bars: BarSpan? { from?.bars }
     private var following: Set<AnyCancellable> = []
     /// Which reading is the last: what an earlier one still brings is nobody's.
@@ -39,7 +42,7 @@ final class PolkaDraft: ObservableObject {
         self.text = text
         sound = PolkaDraftSound(piece: piece, draft: draft.id)
         let sheet = PolkaDraftSheet(), player = sound.player
-        notes = PolkaDraftNotes(sheet: sheet, text: text)
+        notes = PolkaDraftNotes(sheet: sheet, text: text, beside: PolkaDraftBeside(sheet: sheet, under: sound, text: text))
         player.$tick.combineLatest(player.$state).sink { tick, state in sheet.position(tick, playing: state == .playing) }.store(in: &following)
         sound.$heard.combineLatest(sound.$repeating).sink { heard, on in if let heard { sheet.passage(heard, once: !on) } }.store(in: &following)
         panels.$away.sink { away in sheet.bare(away) }.store(in: &following)
@@ -51,6 +54,14 @@ final class PolkaDraft: ObservableObject {
     /// The row chosen; the try while it is compared.
     var row: PolkaDraftRow? { rows.first { $0.variant == chosen } }
 
+    /// The row chosen where it is a try of the draft, which the assistant can change; nil on any other.
+    var built: String? { row.flatMap { $0.kept && $0.number != nil && $0.variant != from?.written && $0.variant != Self.made ? $0.variant : nil } }
+    /// The row of what an older draft's steps made, no variant of the place.
+    private static let made = "result"
+
+    /// What the sheet shows and the draft does not have yet.
+    var offer: DraftOffer? { rows.lazy.compactMap(\.offer).first }
+
     /// The row `by` rows under the chosen one; nil past an end.
     func neighbour(_ by: Int) -> PolkaDraftRow? {
         guard let at = rows.firstIndex(where: { $0.variant == chosen }), rows.indices.contains(at + by) else { return nil }
@@ -58,22 +69,24 @@ final class PolkaDraft: ObservableObject {
     }
 
     /// Reads the draft's rows and their notes and shows them; the row chosen stays while it is there, else the last try
-    /// is. `wanted`: another place of the draft, or a row to choose; `sounds`: it is heard at once, as a change is.
-    func read(place wanted: String? = nil, choosing variant: String? = nil, sounds: Bool = false) async {
+    /// is. `wanted`: another place of the draft, or a row to choose; `sounds`: it is heard at once, as a change is; `offer`: shown in the place of the
+    /// tries and chosen, until the next reading without it.
+    func read(place wanted: String? = nil, choosing variant: String? = nil, sounds: Bool = false, offer: DraftOffer? = nil) async {
         reading += 1
         let mine = reading
         let core = PieceCore(piece: piece)
-        let lanes = await core.draftLanes(id, place: wanted ?? place)
+        let lanes = await core.draftLanes(id, place: wanted ?? place, offer: offer)
         guard let read = lanes.value else { return fails(lanes.message, mine) }
-        let notation = await core.draftNotation(id, place: read.place)
+        let notation = await core.draftNotation(id, place: read.place, offer: offer)
         guard let written = notation.value else { return fails(notation.message, mine) }
         guard mine == reading else { return }
-        (rows, place) = (PolkaDraftRow.rows(of: read, text), read.place)
-        from = (PolkaDraftPlace.bars(of: read.written), read.written.inPiece)
+        let fresh = offer != nil && offer != self.offer
+        (rows, place) = (PolkaDraftRow.rows(of: read, offer: offer, text), read.place)
+        from = (PolkaDraftPlace.bars(of: read.written), read.written.inPiece, read.written.variant)
         let shows = await notes.show(PolkaDraftNotes.Read(lanes: read, notes: written, rows: rows))
         guard mine == reading else { return }
         problem = shows ? nil : text["polkaDraft.unread"]
-        choose([variant, chosen].compactMap { $0 }.first { one in rows.contains { $0.variant == one } } ?? rows.last?.variant, plays: sounds, again: true)
+        choose([fresh ? DraftOffer.row : nil, variant, chosen].compactMap { $0 }.first { one in rows.contains { $0.variant == one } } ?? rows.last?.variant, plays: sounds, again: true)
     }
 
     private func fails(_ message: String?, _ mine: Int) {
@@ -142,9 +155,33 @@ final class PolkaDraft: ObservableObject {
         if asked != was || again || sound.failed { sound.turn(to: asked, of: place, plays: plays) } else { sound.press() }
     }
 
+    /// The sound goes to the bar the piece numbers `number`, chosen by its words; false when the place has none. A row at a pace of its own
+    /// counts its own bars, so there it goes to where it stood.
+    func seek(bar number: Int) -> Bool {
+        guard let numbered = rows.first(where: { $0.variant == from?.written }) ?? row, let bar = numbered.bars.first(where: { $0.number == number }) else { return false }
+        let onset = bar.at ?? bar.onset
+        if let row, let here = row.bars.first(where: { bar in bar.at.map { $0 <= onset } == true && bar.atEnd.map { onset < $0 } == true }) {
+            sound.seek(to: Double(here.onset), of: row)
+        }
+        return true
+    }
+
+    /// Nothing of the draft sounds, for something else is about to.
+    func pause() {
+        sound.pause()
+        beside.pause()
+    }
+
+    /// Out of sight, and back.
+    func rests(_ on: Bool) {
+        sound.player.rests(on)
+        beside.rests(on)
+    }
+
     /// The sheet goes: the sound stops.
     func close() {
         following = []
+        beside.close()
         sound.close()
     }
 }

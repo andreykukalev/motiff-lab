@@ -5,17 +5,19 @@ import { SoundClock } from "../roll/fall-clock.js";
 import { DraftSheet } from "../score/draft-sheet.js";
 
 const clock = new SoundClock();
+/** The recording's sound beside the draft, its ticks milliseconds. */
+const recording = new SoundClock();
 const kit = getComputedStyle(document.documentElement);
 const measure = (name) => parseFloat(kit.getPropertyValue(`--polka-measure-draft-${name}`));
-const sheet = new DraftSheet(document.getElementById("sheet"), clock, { notes: measure("notes"), framePad: measure("frame-pad") }, post);
+const sheet = new DraftSheet(document.getElementById("sheet"), clock, recording, { notes: measure("notes"), framePad: measure("frame-pad") }, post);
 
 function post(message) {
     window.webkit?.messageHandlers?.draft?.postMessage(message);
 }
 
 /** The rows and their engraved notes (draft-sheet.ts, `Sheet`). */
-function show({ notes, rows, open, text }) {
-    sheet.show({ notes, rows, open, text });
+function show({ notes, rows, beside, open, text }) {
+    sheet.show({ notes, rows, beside, open, text });
 }
 
 /** The row chosen and the one it is compared with, null: by their variants. */
@@ -42,10 +44,16 @@ function passage({ end, once, turns, now }) {
     sheet.take(turns);
 }
 
+/** Where the recording's sound is: { tick, playing, at }, `tick` in ms of the recording. */
+function listen({ tick, playing, at }) {
+    recording.hear({ tick, playing, at }, performance.now());
+    sheet.listen();
+}
+
 /** Whether the panels round the sheet are away. */
 function bare(away) {
     sheet.bare(away);
 }
 
-window.draft = { show, choose, position, passage, bare };
+window.draft = { show, choose, position, passage, listen, bare };
 post("ready");

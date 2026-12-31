@@ -30,6 +30,10 @@ final class PolkaDrafts: ObservableObject {
     let tries: PolkaDraftTries
     /// Which of the drafts' tries stand in the piece.
     let standing: PolkaStandingTries
+    /// What is shown on its sheet and not put there yet.
+    let offers: PolkaDraftOffers
+    /// «Открыть запись»: the screen of a recording of the piece, over the notes; set by the piece's screen.
+    var opensRecording: ((String) -> Void)?
 
     private let text: UIText
     private let sources: SourcesController
@@ -45,6 +49,7 @@ final class PolkaDrafts: ObservableObject {
         sources = SourcesController(piece: piece.id, file: piece.file)
         standing = PolkaStandingTries(piece: piece, sources: sources, text: text)
         tries = PolkaDraftTries(piece: piece, sources: sources, standing: standing, told: told, text: text)
+        offers = PolkaDraftOffers(piece: piece.id, tries: tries)
     }
 
     /// The screen the drafts are of. Once, from the session's `wire`.
@@ -116,8 +121,9 @@ final class PolkaDrafts: ObservableObject {
     // MARK: - The sheet
 
     /// «Взять в черновик»: the notes of `span` that `part` names go into a new draft named `name` (music-core's own name when empty),
-    /// whose sheet opens with a way back. False, with why in `refused`, when music-core refused it.
-    func take(_ part: String, of span: Range<Double>, named name: String) async -> Bool {
+    /// whose sheet opens with a way back; `beside`: a recording of the piece and what of it stands there, its sound where its notes are not known.
+    /// False, with why in `refused`, when music-core refused it.
+    func take(_ part: String, of span: Range<Double>, named name: String, beside: (original: String, show: String)? = nil) async -> Bool {
         guard session?.piece.triesChange() == true else { return false }
         let choice = DraftChoice(part: part, into: .new, way: DraftChoice.Way(drop: .place))
         guard let id = await sources.createDraft(choice, span: span, from: sources.piece), let made = sources.layers.draft(id) else {
@@ -125,11 +131,29 @@ final class PolkaDrafts: ObservableObject {
             return false
         }
         await sources.renameDraft(made, to: name)
+        let lacks = await put(beside, in: id)
         refused = nil
         guard let draft = sources.layers.draft(id) else { return false }
         show(draft)
-        told.show(PolkaSessionNotice(text: text.format("polkaDraft.made", draft.name), bringsBack: true, backTitle: text["polkaPiece.pencil.undo"]))
+        told.show(PolkaSessionNotice(text: text.format("polkaDraft.made", draft.name), detail: lacks, bringsBack: true, backTitle: text["polkaPiece.pencil.undo"]))
         return true
+    }
+
+    /// The piece's recordings whose sound is on this iPad.
+    func recordings() async -> [SourceLayers.Original] {
+        await sources.refresh()
+        return sources.layers.originals.filter { $0.isRecording && $0.isHere }
+    }
+
+    /// The recording beside a draft just made; why only its sound is there, in words, when its notes were asked for.
+    private func put(_ beside: (original: String, show: String)?, in draft: String) async -> String? {
+        guard let beside else { return nil }
+        func change(_ show: String) async -> Bool {
+            await sources.change(.draftsBeside, ["draft": draft, "original": beside.original, "show": show, "now": SourcesController.now()]) != nil
+        }
+        guard await !change(beside.show) else { return nil }
+        let why = sources.status
+        return await change(DraftEvent.Beside.sound.rawValue) ? why : nil
     }
 
     /// The draft of a try that stands in the piece, at that try.
@@ -163,10 +187,22 @@ final class PolkaDrafts: ObservableObject {
             case .more(let more): self?.tries.menu = more
             case .put(let variant): self?.tries.putIn(variant)
             case .takeOut(let variant): self?.tries.takeOut(variant)
+            case .chord(let chord): self?.offers.chord = chord
+            case .beside(let press): opened?.beside.press(press)
+            case .stretch(let from, let to): opened?.beside.move(from: from, to: to)
             }
         }
+        opened.beside.ways = PolkaDraftBeside.Ways(
+            file: { [own = session.piece.own?.id] original in own.flatMap { OriginalSounds.file(project: $0, original: original) } },
+            change: { [weak self] in self?.tries.beside($0) { self?.offers.shown } },
+            open: { [weak self] in
+                self?.close()
+                self?.opensRecording?($0)
+            },
+            hush: { [weak session] in if session?.player.hearingAlone == true { session?.player.stopAlone() } },
+            say: { [weak self] in self?.told.show(PolkaSessionNotice(text: $0)) })
         session.coverNotes(.draft)
-        tries.draft = opened
+        (tries.draft, offers.draft) = (opened, opened)
         open = opened
         Task { await opened.read(place: one?.place, choosing: one?.variant) }
     }
@@ -178,6 +214,7 @@ final class PolkaDrafts: ObservableObject {
         let run = PolkaViewCrossing.shared.begin(in: score.webView.window)
         closed.close()
         tries.end()
+        offers.end()
         told.close()
         open = nil
         session.coverNotes(nil)
@@ -206,6 +243,7 @@ final class PolkaDrafts: ObservableObject {
     func leave() {
         open?.close()
         tries.end()
+        offers.end()
         open = nil
     }
 }

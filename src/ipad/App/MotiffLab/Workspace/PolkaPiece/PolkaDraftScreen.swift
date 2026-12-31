@@ -2,17 +2,21 @@ import SwiftUI
 
 /// The sheet of a draft over the piece (canvas B-11, B-29, DR-21…DR-23; brief 4.10): a window from the screen's top edge that its bar pulls
 /// down, in the piece screen's one frame (PolkaPieceFrame): what draft it is and of what, its rows of notes
-/// (PolkaDraftSheet), the shelf, and its panels: the metronome's and «Изменить пробу» (PolkaTryChangePanel). A touch of the paper puts all but the notes away. It
+/// (PolkaDraftSheet), the shelf, and its panels: the metronome's, «Изменить пробу» (PolkaTryChangePanel), «Сопровождение» (PolkaAccompanimentPanel) and the assistant's, here about the draft's place. A touch of the paper puts all but the notes away. It
 /// only places; the rows, the sound and the panels are the draft's (PolkaDraft).
 struct PolkaDraftScreen: View {
     let drafts: PolkaDrafts
     @ObservedObject var draft: PolkaDraft
+    let session: PolkaPieceSession
     /// The piece's title.
     let piece: String
+    let assistant: PolkaAssistantLinks?
     let text: UIText
     /// Opens «Черновики пьесы» once the sheet is closed.
     let list: () -> Void
     @State private var panel: Panel?
+    /// The conversation with the assistant whose name is asked.
+    @State private var naming: AssistantChat?
     /// How much larger than usual the words are read.
     @ScaledMetric(relativeTo: .body) private var scale: Double = 1
 
@@ -21,8 +25,10 @@ struct PolkaDraftScreen: View {
         case metronome
         /// «Изменить пробу», and its «Ритм пробы».
         case change, rhythm
+        /// These two show on the sheet what is not in the draft yet.
+        case accompaniment, assistant
 
-        var changesTry: Bool { self != .metronome }
+        var changesTry: Bool { self == .change || self == .rhythm }
     }
 
     var body: some View {
@@ -32,13 +38,22 @@ struct PolkaDraftScreen: View {
                 .polkaWholeWindow(true, seen: true, top: safe.top, screen: safe.top + proxy.size.height + safe.bottom) { EmptyView() }
         }
         .accessibilityAction(.escape, close)
+        // What a panel offered goes with it.
+        .onChange(of: panel) { was, now in
+            if was == .assistant { PolkaPieceAssistant(session).clearShown() }
+            // A pattern tapped in «Новая проба» is shown as its panel opens.
+            if was != now, now != .accompaniment { drafts.offers.clear() }
+        }
+        .overlay {
+            if let naming { PolkaPieceDialogView(dialog: .conversation(naming), session: session) { self.naming = nil } }
+        }
     }
 
     private func close() { drafts.close() }
 
     private func screen(away: Bool) -> some View {
         PolkaPieceFrame(panelOpen: panel != nil, leave: { panel = nil }, away: away, bringBack: draft.panels.bringBack) { _ in
-            PolkaDraftBar(drafts: drafts, draft: draft, piece: piece, text: text, list: list, close: close).polkaAway(away, slides: true)
+            PolkaDraftBar(drafts: drafts, draft: draft, piece: piece, text: text, panel: $panel, list: list, close: close).polkaAway(away, slides: true)
         } content: { _, _ in
             ZStack {
                 PolkaColor.page
@@ -46,9 +61,10 @@ struct PolkaDraftScreen: View {
                     .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { draft.looks(text: scale, width: $0) }
                     .onChange(of: scale) { draft.looks(text: scale) }
                     .overlay(alignment: .topLeading) { PolkaTryMenu(tries: drafts.tries, draft: draft, text: text) }
+                    .overlay(alignment: .topLeading) { PolkaTryChord(offers: drafts.offers, text: text) }
                 if let problem = draft.problem { PolkaMissingLine(words: problem).padding(PolkaSpace.xl).polkaOnPage() }
             }
-            .overlay(alignment: .bottom) { PolkaDraftTells(drafts: drafts, told: drafts.told, text: text) }
+            .overlay(alignment: .bottom) { PolkaDraftTells(drafts: drafts, told: drafts.told, session: session, text: text) }
         } panel: { layout in
             switch panel {
             case .metronome:
@@ -58,6 +74,9 @@ struct PolkaDraftScreen: View {
                 } footer: {
                 }
             case .change, .rhythm: PolkaTryChangePanel(layout: layout, tries: drafts.tries, draft: draft, text: text, panel: $panel)
+            case .accompaniment: PolkaAccompanimentPanel(layout: layout, offers: drafts.offers, draft: draft, text: text, close: { panel = nil })
+            case .assistant:
+                PolkaAssistantPanel(session: session, layout: layout, open: { assistant?.open($0) }, details: nil, rename: { naming = $0 }, close: { panel = nil })
             case nil: EmptyView()
             }
         } strip: {
@@ -74,6 +93,7 @@ private struct PolkaDraftBar: View {
     @ObservedObject var draft: PolkaDraft
     let piece: String
     let text: UIText
+    @Binding var panel: PolkaDraftScreen.Panel?
     let list: () -> Void
     let close: () -> Void
     @State private var newOpen = false
@@ -110,10 +130,15 @@ private struct PolkaDraftBar: View {
                 PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame)
                 newOpen = true
             } label: { new }
-                .buttonStyle(.polka(newOpen ? .main : .normal, place: .panel))
+                .buttonStyle(.polka(newOpen || panel == .accompaniment ? .main : .normal, place: .panel))
                 .accessibilityLabel(text["polkaDraft.new"])
                 .accessibilityIdentifier("ml-draft-new")
-                .polkaPopover(isPresented: $newOpen) { PolkaNewTryList(tries: drafts.tries, draft: draft, text: text) { newOpen = false } }
+                .polkaPopover(isPresented: $newOpen) {
+                    PolkaNewTryList(tries: drafts.tries, offers: drafts.offers, draft: draft, text: text, accompany: {
+                        PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame)
+                        panel = .accompaniment
+                    }, close: { newOpen = false })
+                }
         }
     }
 
@@ -156,25 +181,28 @@ private struct PolkaDraftBar: View {
     }
 }
 
-/// What the sheet tells, on a line over its shelf: that the draft was made, with «Отменить»; that a try sounds in the piece, with «Открыть в нотах».
+/// What the sheet tells, on a line over its shelf: that the draft was made, with «Отменить»; that a try sounds in the piece, with «Открыть в нотах»; and what else has a way back here.
 private struct PolkaDraftTells: View {
     let drafts: PolkaDrafts
     @ObservedObject var told: PolkaTold
+    let session: PolkaPieceSession
     let text: UIText
 
     var body: some View {
         if let shown = told.notice {
-            PolkaOnLine { PolkaPieceTold(notice: shown, text: text, bringBack: drafts.undoMade,
-                                          offer: shown.offer.flatMap(action)) }
+            PolkaOnLine { PolkaPieceTold(notice: shown, text: text, bringBack: drafts.undoMade, offer: shown.offer.flatMap(wayBack)) }
         }
     }
 
-    private func action(_ offer: PolkaSessionNotice.Offer) -> PolkaAction? {
-        switch offer {
-        case .putTryBack, .undoTry: PolkaAction(title: offer.title(text), perform: drafts.tries.putBack)
-        case .openInNotes: PolkaAction(title: offer.title(text)) { drafts.close(at: drafts.open?.from?.inPiece) }
+    private func wayBack(_ offer: PolkaSessionNotice.Offer) -> PolkaAction? {
+        let perform: (() -> Void)? = switch offer {
+        case .putTryBack, .undoTry: drafts.tries.putBack
+        case .takeOfferOut: drafts.tries.takeOfferOut
+        case .openInNotes: { drafts.close(at: drafts.open?.from?.inPiece) }
+        case .putConversationBack: { PolkaPieceAssistant(session).putConversationBack() }
         default: nil
         }
+        return perform.map { PolkaAction(title: offer.title(text), perform: $0) }
     }
 }
 
@@ -184,10 +212,14 @@ struct PolkaDraftOver: ViewModifier {
     @ObservedObject private var drafts: PolkaDrafts
     /// The piece's title as the library has it.
     let title: String?
+    let assistant: PolkaAssistantLinks?
+    let materials: PolkaPieceMaterials
     @Binding var panel: PolkaPieceScreen.Panel?
 
-    init(session: PolkaPieceSession, title: String?, panel: Binding<PolkaPieceScreen.Panel?>) {
+    init(session: PolkaPieceSession, title: String?, assistant: PolkaAssistantLinks?, materials: PolkaPieceMaterials, panel: Binding<PolkaPieceScreen.Panel?>) {
         self.session = session
+        self.assistant = assistant
+        self.materials = materials
         drafts = session.tools.drafts
         self.title = title
         _panel = panel
@@ -202,7 +234,7 @@ struct PolkaDraftOver: ViewModifier {
                 .allowsHitTesting(drafts.open == nil)
                 .accessibilityHidden(drafts.open != nil)
             if let open = drafts.open {
-                PolkaDraftScreen(drafts: drafts, draft: open, piece: title ?? session.piece.title, text: text, list: list).id(open.id)
+                PolkaDraftScreen(drafts: drafts, draft: open, session: session, piece: title ?? session.piece.title, assistant: assistant, text: text, list: list).id(open.id)
             }
             if let named = drafts.naming {
                 PolkaNameDialog(title: text["polkaDraft.rename"], field: text["polkaDraft.name"], action: text["polkaDraft.rename.save"], text: text, initial: named.name,
@@ -210,6 +242,7 @@ struct PolkaDraftOver: ViewModifier {
             }
             PolkaTryNaming(tries: drafts.tries, text: text)
         }
+        .onAppear { drafts.opensRecording = { [weak materials] in materials?.show(recording: $0) } }
     }
 
     private func list() {

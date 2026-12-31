@@ -33,11 +33,13 @@ struct PolkaSessionNotice: Equatable {
         case undoTry
         /// A try put into the piece: «Открыть в нотах», where it stands.
         case openInNotes
+        /// The assistant's offer put into the draft: «Отменить», which takes the try out again.
+        case takeOfferOut
 
         /// The words on its button.
         func title(_ text: UIText) -> String {
             switch self {
-            case .undoPhrases, .undoTry: text["polkaPiece.pencil.undo"]
+            case .undoPhrases, .undoTry, .takeOfferOut: text["polkaPiece.pencil.undo"]
             case .putPhraseBack, .putLabelBack, .putBookmarkBack, .putConversationBack, .bringMainBack, .bringMaterialBack, .putDrawingsBack, .putTakeBack, .putDraftBack, .putTryBack: text["polkaPiece.bringBack"]
             case .openNotes: text["polkaPdf.openNotes"]
             case .openInNotes: text["polkaDraft.open"]

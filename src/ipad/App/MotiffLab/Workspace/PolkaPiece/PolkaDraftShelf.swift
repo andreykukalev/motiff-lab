@@ -2,7 +2,7 @@ import SwiftUI
 
 /// The shelf of a draft's sheet (canvas DR-21, DR-22; brief 4.10.6), by the notes' layout (PolkaShelfRows) and of its controls: the sound,
 /// «Повтор», the hands and the metronome; in the middle the row that sounds between the arrows to the rows over and under
-/// it, whose frame opens the list of the rows, or the two compared; then «Сравнить», the tempo and «Изменить пробу». It observes the sound's few states, not its position.
+/// it, whose frame opens the list of the rows, or the two compared; then «Сравнить», the tempo, «Изменить пробу» and the assistant. It observes the sound's few states, not its position.
 struct PolkaDraftShelf: View {
     @ObservedObject var draft: PolkaDraft
     @ObservedObject private var sound: PolkaDraftSound
@@ -56,14 +56,24 @@ struct PolkaDraftShelf: View {
             PolkaPieceTempo(text: text, tempo: sound.player.tempo, session: nil, unavailable: waits, open: $tempoOpen)
         } edge: {
             let open = panel?.changesTry == true
-            PolkaShelfIconButton(icon: .swap, title: text["polkaDraft.change"], selected: open, unavailable: draft.row == nil ? text["polkaPiece.soundLoading.short"] : nil,
+            PolkaShelfIconButton(icon: .swap, title: text["polkaDraft.change"], selected: open, unavailable: unchangeable,
                                  size: CGSize(width: PolkaShelfMeasure.edgeWidth, height: PolkaSize.reach), iconSize: PolkaMeasure.iconShelfQuiet, quiet: true) {
                 press(.change, open: open)
             }
             .accessibilityIdentifier("ml-draft-change")
-            // The assistant's place (#1149).
-            Color.clear.frame(width: PolkaShelfMeasure.edgeWidth, height: 0).accessibilityHidden(true)
+            let asks = panel == .assistant
+            PolkaShelfIconButton(icon: .ask, title: text["polkaPiece.assistant"], selected: asks,
+                                 size: CGSize(width: PolkaShelfMeasure.edgeWidth, height: PolkaSize.reach), iconSize: PolkaMeasure.iconShelfQuiet, quiet: true) {
+                press(.assistant, open: asks)
+            }
+            .accessibilityIdentifier("ml-draft-assistant")
         }
+    }
+
+    /// Why the row chosen cannot be changed: it is not there yet, or it is no try of the draft.
+    private var unchangeable: String? {
+        guard let row = draft.row else { return text["polkaPiece.soundLoading.short"] }
+        return row.heard ? text["polkaDraft.change.heard"] : row.offered ? text["polkaDraft.change.offered"] : nil
     }
 
     private var playTitle: String {
@@ -102,10 +112,12 @@ struct PolkaDraftShelf: View {
         }
     }
 
-    /// The row's name over its bars; a try the musician named keeps its number there, «проба 2 · 9–23».
+    /// The row's name over its bars; a try the musician named keeps its number there, «проба 2 · 9–23», and so does an accompaniment, over the
+    /// size it is in, «проба 3 · 8 × 4/4».
     static func place(of row: PolkaDraftRow, bars: BarSpan?, _ text: UIText) -> PolkaPlaceBlock.Place {
-        let bars = bars?.text ?? ""
-        guard row.own, let number = row.number else { return .bars(name: row.title, bars: bars) }
+        let bars = row.accompaniment == nil ? bars?.text ?? "" : row.size
+        guard row.kept, let number = row.number, row.own || row.accompaniment != nil else { return .bars(name: row.title, bars: bars) }
+        guard row.own else { return .bars(name: row.title, bars: text.format("polkaDraft.numbered", String(number), bars)) }
         return .phrase(name: row.title, bars: text.format("polkaDraft.numbered", String(number), bars))
     }
 }

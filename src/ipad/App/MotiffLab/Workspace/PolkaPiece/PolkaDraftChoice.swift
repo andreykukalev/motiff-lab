@@ -16,9 +16,9 @@ struct PolkaDraftChoice: Equatable, Sendable {
     /// The try compared last.
     private var compared: String?
 
-    /// The tries what is written can be compared with, from the top; none while the one try is as written, a sheet of one row.
+    /// The tries what is written can be compared with, from the top; none while the one try is as written, which there is nothing to compare with.
     static func tries(of rows: [PolkaDraftRow]) -> [PolkaDraftRow] {
-        rows.count > 1 ? rows.filter { $0.number != nil } : []
+        rows.contains { $0.number == nil && !$0.heard } ? rows.filter { $0.number != nil } : []
     }
 
     /// The try a comparison is with, or would be: the one compared last, else the row chosen, else the last one.

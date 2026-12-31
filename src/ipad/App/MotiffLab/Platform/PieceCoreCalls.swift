@@ -81,6 +81,7 @@ extension PieceCore {
         case draftsRemoveTry = "drafts.removeTry"
         case draftsPutIn = "drafts.putIn"
         case draftsTakeOut = "drafts.takeOut"
+        case draftsBeside = "drafts.beside"
         case draftsTake = "drafts.take"
         case draftsLeave = "drafts.leave"
         case draftsTakeFrom = "drafts.takeFrom"

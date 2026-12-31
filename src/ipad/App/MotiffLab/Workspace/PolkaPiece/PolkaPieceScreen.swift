@@ -104,7 +104,7 @@ struct PolkaPieceScreen: View {
         .modifier(PolkaSoundsUnderLibrary(source: PolkaPieceUnderLibrary(session)))
         .modifier(PolkaPieceLands(session: session, materials: materials, landing: landing, landed: landed))
         .environment(\.polkaOpensMaterials) { opens(.materials) }
-        .modifier(PolkaDraftOver(session: session, title: details?.title, panel: $open.shown))
+        .modifier(PolkaDraftOver(session: session, title: details?.title, assistant: assistant, materials: materials, panel: $open.shown))
         .modifier(PolkaSightUncovers(materials: materials) { beside.leave(in: session) })
         .onChange(of: materials.on, initial: true) { was, on in covers(on, after: was) }
     }

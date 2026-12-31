@@ -15,7 +15,8 @@ struct PolkaAssistantLinks {
 
 /// The open piece's assistant with the piece's own words and notes (brief 4.14; canvas B-24): what a question is asked
 /// about, as the panel says it and as music-core takes it, the way it is sent, the places an answer names shown in the
-/// notes, and a conversation deleted with its way back. It holds no state: the question and what stands in its way are
+/// notes, and a conversation deleted with its way back. While a draft is open on its sheet, the assistant is about the draft's place, and what
+/// it names shows there. It holds no state: the question and what stands in its way are
 /// `AssistantDesk`'s, the conversations `AssistantConversations`', both the piece's tools' (PolkaPieceTools).
 @MainActor
 struct PolkaPieceAssistant {
@@ -28,11 +29,25 @@ struct PolkaPieceAssistant {
     private var assistant: AssistantController { session.tools.assistant }
     private var selection: ScoreSelection? { session.score.selectionModel.selection }
 
-    /// The places the next question is about; none when it is about the whole piece.
-    var places: [PolkaAttachedPlace] { PolkaAskedPlaces(session).places }
+    /// The draft on its sheet, which the assistant is about then.
+    private var draft: PolkaDraft? { session.tools.drafts.open }
+
+    /// The place of the open draft as a question's chip names it: «Тема 1–8 · черновик»; nil while none is open.
+    var draftPlace: PolkaPanelPlace? {
+        guard let draft, let bars = draft.bars else { return nil }
+        let words = session.text["polkaDraft.asked.draft"]
+        return PolkaPanelPlace(name: draft.name == bars.text ? "" : draft.name, handwritten: false, bars: "\(bars.text) · \(words)", barsSpoken: "\(bars.words(session.text)), \(words)")
+    }
+
+    /// The places the next question is about, a draft's place where it stands in the piece; none when it is about the whole piece.
+    var places: [PolkaAttachedPlace] {
+        guard let draft else { return PolkaAskedPlaces(session).places }
+        return draft.from?.inPiece.map { [PolkaAskedPlaces(session).place(Double($0.onset)..<Double($0.end))] } ?? []
+    }
 
     /// What the next question is about, in the words an exchange keeps: «тема, такты 1–8; такты 13–16», «Вся пьеса».
     var about: String {
+        if let draftPlace { return draftPlace.said }
         let places = places
         return places.isEmpty ? session.text["polkaPiece.assistant.aboutPiece"] : places.map(\.shown.said).joined(separator: Self.between)
     }
@@ -47,6 +62,7 @@ struct PolkaPieceAssistant {
     /// The field's words while nothing is written in it: the name the musician gave the one place, or that it is this place, these
     /// places or the piece; `more` in a conversation begun.
     func prompt(more: Bool) -> String {
+        if draft != nil { return session.text[more ? "polkaPiece.assistant.field.more" : "polkaPiece.assistant.field.place"] }
         if more { return session.text["polkaPiece.assistant.field.more"] }
         let places = places
         guard let first = places.first else { return session.text["polkaPiece.assistant.field.piece"] }
@@ -69,7 +85,7 @@ struct PolkaPieceAssistant {
 
     /// The ready questions of what the next question is about.
     func readReady() async {
-        await assistant.ready.read(session.piece.id, about: assistant.desk.places.attached, scope: about)
+        await assistant.ready.read(session.piece.id, about: places.map(\.ticks), scope: about)
     }
 
     /// The ready question `id` answered in the open conversation, read anew first, for the notes may have changed under the
@@ -89,8 +105,10 @@ struct PolkaPieceAssistant {
 
     /// Sends the question in the field, with time asked for its answer should the app leave the screen meanwhile.
     func send(through relay: AssistantRelay) {
-        let ask = AssistantAsk(piece: session.piece.id, places: assistant.desk.places.attached, scope: about,
-                               language: session.text.language, relay: relay, acts: session.tools.acts)
+        let within = draft.flatMap { draft in draft.place.map { AssistantDraftPlace(draft: draft.id, place: $0, variant: session.tools.drafts.offers.asked, label: about) } }
+        // In a draft the app does nothing of the piece at the assistant's word.
+        let ask = AssistantAsk(piece: session.piece.id, places: places.map(\.ticks), scope: about,
+                               language: session.text.language, relay: relay, place: within, acts: within == nil ? session.tools.acts : nil)
         session.tools.acts.session = session
         let desk = assistant.desk
         BackgroundTime.run { await desk.send(about: ask) }
@@ -104,7 +122,12 @@ struct PolkaPieceAssistant {
     }
 
     /// A place of those an answer lists, brought into view, all of them ringed.
+    /// While a draft is open its sheet goes there; to a place it does not have the draft gives way.
     func show(_ place: BarSpan, among places: [BarSpan]) {
+        if let draft {
+            if draft.seek(bar: place.bars.lowerBound) { return }
+            session.tools.drafts.close()
+        }
         session.sheet.eye.open()
         mark([place] + places.filter { $0 != place }, scroll: true)
         uncoverNotes()
@@ -141,6 +164,7 @@ struct PolkaPieceAssistant {
     /// piece's PDF, which is never played, the notes show again.
     func hear(_ id: String, _ place: AssistantAnswer.Place, against draft: AssistantComparedDraft?) {
         guard let span = place.address.flatMap(session.player.barBeats.ticks(of:)) else { return }
+        self.draft?.pause()
         let semitones = session.player.sound.semitones
         let core = PieceCore(piece: session.piece.id)
         session.tools.acts.toNotes()
@@ -162,6 +186,7 @@ struct PolkaPieceAssistant {
         let spans = places.compactMap(\.address).compactMap(session.player.barBeats.ticks(of:))
         let request = PlayerSound(semitones: session.player.sound.semitones).request
         let core = PieceCore(piece: session.piece.id)
+        draft?.pause()
         session.tools.acts.toNotes()
         session.tools.answersSound.press(id) {
             guard let written = await core.playback(request).value else { return [] }
@@ -191,12 +216,14 @@ struct PolkaPieceAssistant {
         let open = chat.id == assistant.conversations.currentId
         assistant.conversations.delete(chat.id)
         if open { begin() }
-        session.show(PolkaSessionNotice(text: session.text["polkaPiece.assistant.chats.deleted"], offer: .putConversationBack))
+        let told = PolkaSessionNotice(text: session.text["polkaPiece.assistant.chats.deleted"], offer: .putConversationBack)
+        if draft == nil { session.show(told) } else { session.tools.drafts.told.show(told) }
     }
 
     /// «Вернуть» of a conversation deleted.
     func putConversationBack() {
         session.closeNotice()
+        session.tools.drafts.told.close(offering: .putConversationBack)
         assistant.conversations.putBack()
     }
 }

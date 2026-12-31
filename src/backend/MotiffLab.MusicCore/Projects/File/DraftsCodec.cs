@@ -79,7 +79,7 @@ internal static class DraftsCodec
     }
 
     /// <summary>The fields of a draft this build reads; a file's others are kept (version 18).</summary>
-    private static readonly HashSet<string> s_draftFields = new(StringComparer.Ordinal) { "id", "name", "createdAt", "places", "shelf", "next", "steps", "guitar" };
+    private static readonly HashSet<string> s_draftFields = new(StringComparer.Ordinal) { "id", "name", "createdAt", "places", "shelf", "next", "steps", "guitar", "recording" };
 
     /// <param name="unknown">The fields of the draft this build did not know when it read it, written back after the others.</param>
     private static void WriteDraft(Utf8JsonWriter json, Draft draft, IReadOnlyList<UnknownField>? unknown = null)
@@ -120,34 +120,15 @@ internal static class DraftsCodec
         json.WriteEndArray();
         if (draft.Guitar is { } guitar)
         {
-            WriteGuitar(json, guitar);
+            DraftGuitarCodec.Write(json, guitar);
+        }
+
+        if (draft.Beside is { } beside)
+        {
+            DraftBesideCodec.Write(json, beside);
         }
 
         WriteUnknownFields(json, unknown ?? []);
-        json.WriteEndObject();
-    }
-
-    /// <summary>"guitar" of a guitar draft (version 21): the instrument, the capo, the version asked for and each note's place as the engine chose it.</summary>
-    private static void WriteGuitar(Utf8JsonWriter json, DraftGuitar guitar)
-    {
-        json.WriteStartObject("guitar");
-        JsonWrite.Numbers(json, "tuning", guitar.Instrument.Strings);
-        json.WriteNumber("frets", guitar.Instrument.Frets);
-        json.WriteNumber("capo", guitar.Capo);
-        json.WriteBoolean("capoChosen", guitar.CapoChosen);
-        json.WriteString("level", JsonWrite.Name(guitar.Level));
-        json.WriteString("strategy", JsonWrite.Name(guitar.Strategy));
-        json.WriteStartArray("positions");
-        foreach (GuitarPlace place in guitar.Positions)
-        {
-            json.WriteStartObject();
-            json.WriteString("note", place.Note);
-            json.WriteNumber("string", place.Position.String);
-            json.WriteNumber("fret", place.Position.Fret);
-            json.WriteEndObject();
-        }
-
-        json.WriteEndArray();
         json.WriteEndObject();
     }
 
@@ -300,30 +281,17 @@ internal static class DraftsCodec
             List<DraftPlace> places = [.. Elements(Property(draft, "places", JsonValueKind.Array), What).Select(ReadPlace)];
             List<DraftVariant> shelf = [.. Elements(Property(draft, "shelf", JsonValueKind.Array), What).Select(ReadVariant)];
             List<DraftStep> steps = [.. Elements(Property(draft, "steps", JsonValueKind.Array), What).Select(ReadStep)];
-            DraftGuitar? guitar = draft.TryGetProperty("guitar", out JsonElement held) ? ReadGuitar(Expected(held, JsonValueKind.Object)) : null;
+            DraftGuitar? guitar = draft.TryGetProperty("guitar", out JsonElement held) ? DraftGuitarCodec.Read(Expected(held, JsonValueKind.Object)) : null;
+            DraftBeside? beside = draft.TryGetProperty("recording", out JsonElement lies) ? DraftBesideCodec.Read(Expected(lies, JsonValueKind.Object)) : null;
             // «Другая струна» places a note of a guitar draft: in any other draft it is damage.
             return guitar is null && steps.Any(static step => step is DraftString)
                 ? throw Damaged(What)
-                : new Draft(Text(draft, "id"), Text(draft, "name"), JsonRead.Time(draft, "createdAt"), places, shelf, steps, Integer(draft, "next")) { Guitar = guitar };
+                : new Draft(Text(draft, "id"), Text(draft, "name"), JsonRead.Time(draft, "createdAt"), places, shelf, steps, Integer(draft, "next")) { Guitar = guitar, Beside = beside };
         }
         catch (Exception exception) when (exception is ArgumentException or FormatException or InvalidOperationException or OverflowException)
         {
             throw Damaged(What);
         }
-    }
-
-    private static DraftGuitar ReadGuitar(JsonElement guitar)
-    {
-        int[] tuning = [.. Elements(Property(guitar, "tuning", JsonValueKind.Array), What).Select(static pitch => pitch.ValueKind == JsonValueKind.Number && pitch.TryGetInt32(out int midi) ? midi : throw Damaged(What))];
-        GuitarPlace[] positions = [.. Elements(Property(guitar, "positions", JsonValueKind.Array), What)
-            .Select(static place => new GuitarPlace(Text(Expected(place, JsonValueKind.Object), "note"), new FretPosition(Integer(place, "string"), Integer(place, "fret"))))];
-        return new DraftGuitar(
-            new GuitarInstrument(tuning, Integer(guitar, "frets")),
-            Integer(guitar, "capo"),
-            Boolean(guitar, "capoChosen"),
-            LowerName<GuitarLevel>(guitar, "level"),
-            LowerName<FingeringStrategy>(guitar, "strategy"),
-            positions);
     }
 
     private static DraftPlace ReadPlace(JsonElement place)

@@ -222,7 +222,7 @@ struct PolkaTryCard<Item, ID: Hashable, Row: View>: View {
 
 /// One change of several: its circle, its name, in a word what it does at the row's end, and under the one chosen what it did. What the notes
 /// cannot take is pale, with why under its name.
-private struct PolkaTryChoice: View {
+struct PolkaTryChoice: View {
     let title: String
     let chosen: Bool
     let reason: String?

@@ -67,7 +67,7 @@ final class PolkaDraftSound: ObservableObject {
     /// The notes asked for in the player, in place of those before; false when they could not be read, the player as it was.
     private func take(_ asked: PolkaDraftChoice.Asked, of place: String) async -> Bool {
         let inTurn = asked.beside == nil ? nil : asked.turns.rawValue
-        guard let answer = await PieceCore(piece: piece).openVariant(asked.row.variant, of: draft, place: place, inTurn: inTurn).value else { return false }
+        guard let answer = await PieceCore(piece: piece).openVariant(asked.row.variant, of: draft, place: place, inTurn: inTurn, offer: asked.row.offer).value else { return false }
         let opened = answer.piece, next = PolkaDraftHeard(asked, turns: answer.turns)
         if open == nil {
             await player.load(piece: opened)
@@ -103,6 +103,17 @@ final class PolkaDraftSound: ObservableObject {
         } else {
             coming.sounds.toggle()
         }
+    }
+
+    /// On to the tick `own` of the `row`, in its turn when two are compared; where it is not heard it stays.
+    func seek(to own: Double, of row: PolkaDraftRow) {
+        if let at = heard?.place(own, of: row) { player.apply(.seekInLoop(at)) }
+    }
+
+    /// Another sound takes over: this one stops where it is.
+    func pause() {
+        coming.sounds = false
+        if playing { player.apply(.press) }
     }
 
     func toggleRepeat() {

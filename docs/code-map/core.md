@@ -99,7 +99,10 @@ through the facade; the API references it.
   variant's provenance), `TryMusic` (its notes, over one type a kind of change: `TryBass`, `TryOrnaments`, `TryPairs` (dotted, swing, even), `TryShift`,
   `TryRhythmOnly`), `TryBars` (its bars), `TryLane` (bar under bar and what differs), `TryFit` (whether it can
   stand in the piece, the sizes in words) and `TryLabels`, sent by `Facade/DraftTryRequest`; what «Изменить пробу» can do
-  with a row (1.37), `TryOffers` and the chosen rhythm in words `TryExplained`, sent by `Facade/DraftTryOffersRequest`; the tries put in the piece (1.37, #1148), `StandingTries`, put in, taken out and told of by `Facade/StandingTriesRequest`, and the piece as it is read and heard with them `Facade/TriesView` (analysis reads `OpenPiece.Notes`, the written notes); their notes for the draft's sheet are
+  with a row (1.37), `TryOffers` and the chosen rhythm in words `TryExplained`, sent by `Facade/DraftTryOffersRequest`; the tries put in the piece (1.37, #1148), `StandingTries`, put in, taken out and told of by `Facade/StandingTriesRequest`, and the piece as it is read and heard with them `Facade/TriesView` (analysis reads `OpenPiece.Notes`, the written notes);
+  an accompaniment (1.37), `Accompaniment` (the patterns' notes on a bar's chord), `TryAccompaniment` (the pattern and the bars' chords in the recipe) and
+  `PlaceChords` (the chords a place has), sent by `Facade/DraftAccompanimentRequest`; the recording beside a draft, `DraftBeside`, written by `File/DraftBesideCodec`,
+  sent by `Facade/DraftBesideRequest`; the calls on tries are listed in `Facade/DraftTryCalls`; their notes for the draft's sheet are
   `DraftInTurn` (1.37: what is written and a row as one score, turn by turn, over `DraftMusic.Joined`), opened by `Facade/DraftShown` (all that drafts.open shows), and
   `Notation/RowsNotation` (the rows lined up in one MEI, a row at its own pace in one apart), sent by `Facade/DraftNotationRequest`;
   the guitar draft (v1.9 я-2, 0038 section 8): `GuitarDraft` (`Start`, `Of`: its version with the draft's places over

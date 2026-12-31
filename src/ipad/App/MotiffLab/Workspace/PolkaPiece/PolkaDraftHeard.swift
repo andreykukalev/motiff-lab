@@ -38,7 +38,7 @@ struct PolkaDraftHeard: Equatable, Sendable {
     }
 
     /// Where the tick `own` of a row is heard.
-    private func place(_ own: Double, of row: PolkaDraftRow) -> Double? {
+    func place(_ own: Double, of row: PolkaDraftRow) -> Double? {
         turns.last { $0.variant == row.variant && Double($0.onset) <= own }.map { Double($0.at) + own - Double($0.onset) }
     }
 }

@@ -16,6 +16,9 @@ const page = read("src/ipad/App/Web/draft.js");
 const sheet = read("src/shared/Scripts/score/draft-sheet.ts");
 const card = read("src/shared/Scripts/score/draft-card.ts");
 const strip = read("src/shared/Scripts/score/draft-strip.ts");
+const chords = read("src/shared/Scripts/score/draft-chords.ts");
+const beside = read("src/shared/Scripts/score/draft-beside.ts");
+const stretch = read("src/shared/Scripts/score/draft-stretch.ts");
 
 const sorted = (list) => [...list].sort();
 
@@ -32,7 +35,7 @@ test("the page offers exactly the functions the app's DraftCommand names, each w
 });
 
 test("an example has exactly the fields its function reads", () => {
-    for (const name of ["show", "choose", "position", "passage"]) {
+    for (const name of ["show", "choose", "position", "passage", "listen"]) {
         const top = readPaths(page, name).filter((path) => path !== "" && !path.includes("."));
         assert.deepEqual(sorted(top), sorted(Object.keys(contract.arguments[name])), name);
     }
@@ -42,6 +45,8 @@ test("the sheet shown and its rows have exactly the fields the sheet names", () 
     const { show } = contract.arguments;
     assert.deepEqual(sorted(Object.keys(show)), sorted(fieldsOf(sheet, "Sheet")));
     assert.deepEqual(sorted(Object.keys(show.rows[0])), sorted([...fieldsOf(sheet, "SheetRow"), ...fieldsOf(card, "TryCard"), ...fieldsOf(strip, "RowNotes")]));
+    assert.deepEqual(sorted(Object.keys(show.rows[0].chords[0])), sorted(fieldsOf(chords, "ChordSign")));
+    assert.deepEqual(sorted(Object.keys(show.beside)), sorted(fieldsOf(beside, "BesideRow")));
 });
 
 test("the rows chosen and the turns told have exactly the fields the sheet names", () => {
@@ -52,10 +57,12 @@ test("the rows chosen and the turns told have exactly the fields the sheet names
 
 test("the messages are exactly what a press on the sheet is", () => {
     const press = /export type SheetPress = ([^;]+(?:; [^;]+)*);\n/.exec(sheet)[1];
-    const kinds = [...press.matchAll(/\{ (\w+): (\w+) \}/g)].map(([, kind, type]) => [kind, { string: "string", true: "boolean", More: "object" }[type]]);
+    const kinds = [...press.matchAll(/\{ (\w+): (\w+) \}/g)].map(([, kind, type]) => [kind, { string: "string", true: "boolean" }[type] ?? "object"]);
     assert.deepEqual(sorted(kinds.map(([kind]) => kind)), sorted(contract.events));
     assert.deepEqual(contract.messages.map((message) => [Object.keys(message)[0], typeof Object.values(message)[0]]), kinds);
-    assert.deepEqual(sorted(Object.keys(contract.messages.find((message) => message.more).more)), sorted(fieldsOf(sheet, "More")));
+    for (const [kind, source, type] of [["more", sheet, "More"], ["chord", chords, "ChordAt"], ["stretch", stretch, "Stretch"]]) {
+        assert.deepEqual(sorted(Object.keys(contract.messages.find((message) => message[kind])[kind])), sorted(fieldsOf(source, type)));
+    }
 });
 
 test("only DraftPage builds a call of the draft's page", () => {
