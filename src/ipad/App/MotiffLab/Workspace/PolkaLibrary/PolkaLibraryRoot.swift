@@ -214,7 +214,7 @@ struct PolkaLibraryRoot: View {
     }
 
     private func tells(_ told: PolkaSessionNotice) {
-        if let shownPiece, !sound.holds(shownPiece) { pieceTold = (told, sound.seen ?? shownPiece.id) } else { sound.tells.send(told.line) }
+        if let shownPiece, !sound.holds(shownPiece) { pieceTold = (told, sound.seen ?? shownPiece.id) } else { sound.tells.send(told.words) }
     }
 
     /// Pieces deleted from the library; the one that lies under it is closed first, so nothing writes its file back.

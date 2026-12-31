@@ -134,6 +134,23 @@ final class PolkaRecordingRecognitionTests: RecordingSessionTestCase {
         session.disappeared()
     }
 
+    /// A piece of the stack comes back with its screen as it stood, another's having been made since: what it asks for comes to it.
+    func testAResultComesToTheScreenThatAskedAfterAnotherWasMade() async throws {
+        let session = try await ready()
+        let reading = RecordingReading { [chords] _, _, _, _, _ in .success(chords) }
+        let stretches = PolkaStretchReadings(reading: reading, store: RecordingReads(root: root))
+        let materials = PolkaPieceMaterials(piece: session.piece, hearing: reading)
+        let mine = PolkaRecordingRecognition(stretches: stretches), others = PolkaRecordingRecognition(stretches: stretches)
+        mine.take(session, materials)
+        others.take(PolkaRecordingSession(piece: session.piece, original: "another"), materials)
+        session.player.hold(segment: RecordingSegment(start: 1_000, end: 3_000))
+        mine.panelOpen = true
+        mine.send(account)
+        await until { mine.shown != nil }
+        XCTAssertNotNil(mine.shown)
+        session.disappeared()
+    }
+
     /// Read again, the bars have the musician's chords; one whose bar is gone is told, never lost.
     func testTheMusiciansChordsGoOverToTheNextReading() {
         func bar(_ start: Int, _ end: Int) -> RecordingBarsAnswer.Bar {

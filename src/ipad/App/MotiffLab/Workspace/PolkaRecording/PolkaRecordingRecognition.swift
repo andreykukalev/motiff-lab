@@ -74,6 +74,8 @@ final class PolkaRecordingRecognition: ObservableObject, PolkaStretchShowing {
         guard var asked, let session, let stretch = session.wholeSegment else { return }
         asked.stretch = stretch
         problem = nil
+        // A piece of the stack comes back with its screen as it was, after another one's was the last to be made.
+        stretches.screen = self
         let (entered, key) = (FrameEntry(signature: entry.signature).fields, key)
         Task { [stretches] in await stretches.send(asked, entered: entered, key: key, account: account, text: session.text) }
     }
