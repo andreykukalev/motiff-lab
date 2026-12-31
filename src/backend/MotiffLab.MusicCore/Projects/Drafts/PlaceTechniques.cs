@@ -85,7 +85,7 @@ internal static class PlaceTechniques
         for (int index = 0; index < place.Variants.Count; index++)
         {
             DraftVariant variant = place.Variants[index];
-            if (variant.Id == place.Base)
+            if (variant.Id == place.Base || TryRecipe.IsTry(variant))
             {
                 continue;
             }

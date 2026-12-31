@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// «Ещё» at the top bar's end (canvas B-102; kit rules, «Семь правок», 23.12), in its groups. «Эта пьеса»: «Материалы
-/// пьесы» (PolkaMaterialsRow); «Оглавление» (PolkaContentsPanel), «Фразы» and «Вся пьеса»; «Записи себя» (the card of «Записать себя»,
+/// пьесы» (PolkaMaterialsRow); «Оглавление» (PolkaContentsPanel), «Фразы» and «Вся пьеса»; «Черновики» (PolkaDraftsPanel); «Записи себя» (the card of «Записать себя»,
 /// O-03) and «Сведения о пьесе». «Как читать»: the pages turned one at a time or the piece as one scroll, under that
 /// choice «Размер» (Andrei, 2026-12-17: a page whole or across the width, in landscape two side by side too, kept for
 /// each shape of the screen; the canvas does not draw the row) and «Полстраницы вперёд» (brief 4.2.4: off until turned
@@ -9,8 +9,8 @@ import SwiftUI
 /// панели» (brief 4.2.16, without its touch of the paper), «Игра с листа», once the musician has worked somewhere in the
 /// piece «Где вы работали» (brief 4.3.16: the trace of the work shows in the notes only on request; PolkaWorkTrace), «Убрать след работы» while it shows, the switch of the one observation at
 /// a first opening (PolkaObservationSwitch; brief 4.7.11), and «Что делает касание»
-/// (brief 4.2.15); the canvas draws neither, so they stand last. A row whose screen is a later stage's is not shown: the
-/// drafts, what shows in the notes, another key. The account and «Настройки» stand
+/// (brief 4.2.15); the canvas draws neither, so they stand last. A row whose screen is a later stage's is not shown:
+/// what shows in the notes, another key. The account and «Настройки» stand
 /// under both groups (PolkaMoreFoot, AC-01), and open over the piece. Every choice is its owner's: PageViewModel, the piece's lines; this only shows and asks them. As B-102 draws it: the two
 /// groups side by side, in a narrow window one under the other; a hair rule over every row, the names in one column and
 /// the choices in the other, and at a row that opens something its sign in a round tile and an arrow (answer 5 of 18.12):
@@ -148,6 +148,7 @@ struct PolkaPieceMorePiece: View {
         if let whole {
             PolkaMoreRow(title: text["polkaPiece.whole"], sign: .icon(.whole), close: close, action: whole).accessibilityIdentifier("ml-more-whole")
         }
+        if contents != nil { PolkaDraftsRow(text: text, close: close) }
         if let takes { PolkaMoreRow(title: text["polkaPiece.more.takes"], sign: .icon(.mic), close: close, action: takes) }
         if let details { PolkaMoreRow(title: text["polkaLibrary.details"], sign: .icon(.info), close: close, action: details) }
     }

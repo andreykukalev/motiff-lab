@@ -99,6 +99,8 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
     func wire() {
         PieceFileKeeper.shared.keep(piece, with: score.stylus)
         PieceFileKeeper.shared.keep(piece, with: offers.asLeft.point)
+        PieceFileKeeper.shared.keep(piece, with: score.marksModel.desk)
+        score.marksModel.desk.tell = { [told, text] in told.show(PolkaSessionNotice.of($0, text)) }
         score.placeTapped = { [weak self] beat in self?.placeTapped(beat) }
         score.playheadGestured = { [weak self] gesture in self.map { PolkaPalm($0).leads(gesture) } }
         score.stylus.palm.cursorStands = { [weak self] place in self.map { PolkaPalm($0).cursorStands(before: place) } ?? { _ in } }
@@ -125,6 +127,7 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
         phrases.wire(told: told)
         labels.wire()
         offers.wire(host: self, tools: tools)
+        tools.drafts.wire(self)
         offers.line.sounding = { [weak self] in self?.sounding($0) ?? $0 }
         wayBack.leadBar = { [weak self] in self?.leadBar == true }
         wayBack.corners.follow(wayBack, panels: tools.panels)

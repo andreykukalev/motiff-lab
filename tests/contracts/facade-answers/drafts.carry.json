@@ -306,6 +306,7 @@
     "place": "pl_0002",
     "variant": "v_0004",
     "dropped": [],
+    "returned": false,
     "bars": [
      1,
      2,

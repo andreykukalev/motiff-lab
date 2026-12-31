@@ -53,6 +53,8 @@ final class StylusPaletteTests: XCTestCase {
         XCTAssertNil(palette.open)
         palette.squeezed(at: tip)
         XCTAssertTrue(palette.takes(.placeMark(960..<1920)), "a place's name under the finger is not chosen")
+        palette.squeezed(at: tip)
+        XCTAssertTrue(palette.takes(.noteMarker("n")), "nor a note's sign opened")
         XCTAssertNil(palette.open)
         palette.squeezed(at: tip)
         palette.sheetChanged()
@@ -128,6 +130,65 @@ final class StylusPaletteTests: XCTestCase {
         XCTAssertEqual(led, ["fill down blue", "fill up blue", "fill down blue", "fill cancel "])
     }
 
+    /// «Место» (ST-10): over what is in hand, the eraser too, for one movement; a tool taken or its × calls it off.
+    func testThePlaceIsChosenByOneMovementAndTheToolStays() {
+        let score = made(), palette = score.stylus.palette, pen = score.penModel, lead = score.stylus.lead
+        var led: [String] = []
+        page.called = { command, argument in
+            guard command == .lead, let told = argument as? [String: Any] else { return }
+            led.append("\(told["what"] ?? "") \(told["step"] ?? "")")
+        }
+        pen.pen.choose(.eraser)
+        palette.squeezed(at: tip)
+        palette.press(.place)
+        XCTAssertNil(palette.open)
+        XCTAssertTrue(pen.pen.placing)
+        palette.squeezed(at: tip)
+        XCTAssertTrue(palette.isChosen(.place))
+        XCTAssertFalse(palette.isChosen(.eraser))
+        XCTAssertEqual(palette.choices, [])
+        palette.close()
+        XCTAssertTrue(lead.takes(CGPoint(x: 5, y: 5)), "from anywhere")
+        lead.came(to: CGPoint(x: 5, y: 5))
+        lead.left(at: CGPoint(x: 90, y: 5), lifted: true)
+        XCTAssertFalse(score.stylus.takes(.chosen(["led": true], start: 0, end: 480)))
+        XCTAssertFalse(pen.pen.placing)
+        XCTAssertEqual(pen.tool, .eraser, "in hand as before")
+        pen.pen.place()
+        lead.came(to: CGPoint(x: 5, y: 5))
+        pen.pen.endPlacing()
+        lead.left(at: CGPoint(x: 90, y: 5), lifted: true)
+        XCTAssertEqual(led, ["place down", "place up", "place down", "place cancel"])
+        pen.pen.place()
+        palette.squeezed(at: tip)
+        palette.press(.pencil)
+        XCTAssertFalse(pen.pen.placing, "a tool in its place")
+        XCTAssertEqual(palette.choices, ScoreController.Ink.allCases.map(StylusPalette.Choice.ink), "its first touch")
+    }
+
+    func testAPlaceTakesTheWaitingFillAwayButNotTheCapsules() {
+        let pen = made().penModel
+        pen.pen.fill()
+        pen.takePlace()
+        XCTAssertNil(pen.pen.filling)
+        pen.draw(with: .fill)
+        pen.takePlace()
+        XCTAssertEqual(pen.pen.inHand, .fill)
+        pen.pen.endPlacing()
+        XCTAssertEqual(pen.pen.filling, .lay(.pink), "the capsule goes on filling")
+    }
+
+    /// «Заметка» asks for the bar under the tip, a point it takes from the palette's opening.
+    func testTheNoteIsAskedAtTheTip() {
+        let palette = made().stylus.palette
+        var asked: [CGPoint?] = []
+        palette.note = { asked.append($0) }
+        palette.squeezed(at: tip)
+        palette.press(.note)
+        XCTAssertNil(palette.open)
+        XCTAssertEqual(asked, [tip.at])
+    }
+
     func testTheHintComesOnceAfterTheVeryFirstStrokeUnlessThePaletteIsKnown() async throws {
         let defaults = try XCTUnwrap(UserDefaults(suiteName: "StylusHintTests"))
         defaults.removePersistentDomain(forName: "StylusHintTests")
@@ -155,7 +216,7 @@ final class StylusPaletteTests: XCTestCase {
     /// Every button and colour has its words in both languages, and each step its telling.
     func testAllOfItIsNamed() {
         let kinds = InkStep.Kind.allCases.flatMap { ["back.\($0.rawValue)", "again.\($0.rawValue)"] }
-        let keys = StylusPalette.Item.allCases.map { $0 == .eraser ? "rubber" : $0.rawValue } + ScoreController.Ink.allCases.map { "ink.\($0.rawValue)" }
+        let keys = StylusPalette.Item.allCases.map { $0 == .eraser ? "rubber" : $0.rawValue } + ["lead", "lead.close", "place.close"] + ScoreController.Ink.allCases.map { "ink.\($0.rawValue)" }
             + (MarkerInk.allCases.map(\.rawValue) + HighlightInk.allCases.map(\.rawValue) + ["none"]).map { "light.\($0)" }
             + PenSizes.pen.indices.map { "width.\($0)" } + StylusHint.Way.allCases.map { "hint.\($0.rawValue)" } + kinds.map { "told.\($0)" }
         for language in ["ru", "en"] {

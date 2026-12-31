@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// A button of a capsule in the top bar, the pencil's (PolkaPencilCapsule) or the sections' (PolkaSectionsCapsule): drawn 44×40 in a touch target of 44, on:
+/// A button of a capsule in the top bar, the pencil's (PolkaPencilCapsule) or the sections' (PolkaWholeHeader): drawn 44×40 in a touch target of 44, on:
 /// `paper` in an `edge` frame.
 struct PolkaCapsuleButton: View {
     let icon: PolkaIconName

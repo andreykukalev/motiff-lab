@@ -7,7 +7,7 @@ import WebKit
 /// ручки и такты отдельные элементы») the notes are one element, «Ноты» (`PolkaSheetElement`), whose actions do what the
 /// gestures do; the bars in view are elements of their own over their bars, each chosen or made the sound's start by its actions; the musician's
 /// phrases are buttons over the bar each starts in («Фраза 2, такты 5–8»), the chosen phrase's parts beside its own, which
-/// choose them as a tap on a number or a letter does, and the named places beside them (PolkaPlaceNameElements); the labelled places are buttons beside them, with their menu's
+/// choose them as a tap on a number or a letter does, and the named places and the notes in words beside them (PolkaPlaceNameElements, PolkaNoteElements); the labelled places are buttons beside them, with their menu's
 /// actions (PolkaPieceLabelElements); while the pencil's boundary tool is on, the boundaries stand in
 /// their place, each taken away by its action or moved a bar at a time, a bar's action sets one before it, and at the
 /// piece's last barline a button sets the one that closes the last phrase while the piece is unmarked there; the place's two
@@ -109,6 +109,8 @@ struct PolkaPieceNotes: View {
             } else {
                 ForEach(spokenPhrases) { phrase in spoken(phrase) }
                 PolkaPlaceNameElements(bookmarks: session.phrases.bookmarks, kept: session.phrases.bookmarks.kept, bar: bar(holding:))
+                PolkaStandingTryElements(drafts: session.tools.drafts, standing: session.tools.drafts.standing, text: text, bar: bar(holding:))
+                PolkaNoteElements(session: session, marks: score.marksModel, bar: bar(holding:))
                 PolkaPieceLabelElements(session: session, labels: session.labels, signs: score.labelSigns, all: allLabelPlaces)
             }
             if let place = selection.selection {
@@ -138,6 +140,11 @@ struct PolkaPieceNotes: View {
             .modifier(PolkaHidingBar(hiding: session.tools.hiding, bar: bar.number, ticks: session.player.barBeats.span(bars: bar.number...bar.number),
                                      text: text))
             .modifier(PolkaLabelMoveBar(signs: score.labelSigns, bar: bar.id, text: text))
+            .accessibilityActions {
+                if score.penRefusal == nil {
+                    Button(text["polkaPiece.note.here"]) { session.player.barBeats.span(bars: bar.number...bar.number).map(score.startNote) }
+                }
+            }
         if signs.tool, bar.id > 0 {
             element.accessibilityAction(named: text["polkaPiece.pencil.boundary.here"]) { session.phrases.editBoundary(.set(bar.id)) }
         } else if let page = doubts.page(ofBar: bar.number) {

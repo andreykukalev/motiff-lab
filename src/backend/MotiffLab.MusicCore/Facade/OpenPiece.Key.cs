@@ -19,6 +19,9 @@ internal sealed record KeyView(int Semitones, IReadOnlyList<Note> Notes, IReadOn
     /// <summary>Other notes the call shows or plays with the piece's (a variation, an ossia, another version), moved as far.</summary>
     public IEnumerable<Note> Moved(IEnumerable<Note> notes) => Transposition.Moved(notes, Semitones);
 
+    /// <summary>Whether they are others than <paramref name="notes"/>, the piece's as written.</summary>
+    public bool AreNot(IReadOnlyList<Note> notes) => !Notes.SequenceEqual(notes);
+
     /// <summary>The musician's own reading, moved as far, its chords on the letters the notes are written on.</summary>
     public OwnReading Moved(OwnReading own) => own.Moved(Semitones, Spelling);
 

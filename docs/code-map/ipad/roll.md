@@ -9,6 +9,8 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Roll`: `RollC
   of the scale (`step`) and what comes back (`zoom`, `playheadMoved`, `playheadGestured`, `blankTapped`, `keyPressed`, `spacePressed`).
   A load that failed and showed nothing is `failed`; `retry` asks again (`RollLoadTests`). `notes` are those shown, for
   what sounds at a place (`RollAnswer.sounding(at:)`, `Platform/RollPage.swift`).
+- `RollController.edit(_:with:)` (B-31): the notes of a try edited, a new payload and what is edited told in one go; `Platform/RollEdit.swift`: `RollEdit`,
+  its `Asked` (`RollEvent.edit`) and `RollAnswer.Placed`, a note where it stands. Who edits: `PolkaTryNotes` ([`polka-draft.md`](polka-draft.md)).
 - `RollRhythmStrip.swift` (B-42): the two hands' rhythm in the lanes' place (`RhythmHandsAnswer`, `RollPage.rhythm`); it
   owns what the strip shows (`show`) and tells the page at once and again on each load (`loaded`).
 - `RollHolder.swift`: `ScoreRollView` and its `RollHolder`, the web view on the screen, filling it at every layout.

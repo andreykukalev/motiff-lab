@@ -141,6 +141,11 @@ final class AssistantConversations: ObservableObject {
         }
     }
 
+    /// The musician's decision on what was proposed in a draft.
+    func decide(proposal: String, _ state: AssistantDraftOffer.Decision) {
+        changeEach { $0.decide(proposal, state) }
+    }
+
     /// The card of an observation as it is kept now; nil once its conversation is gone.
     func observation(_ id: String) -> AssistantObservationOffer? {
         chats.flatMap(\.exchanges).flatMap { $0.observations ?? [] }.first { $0.id == id }

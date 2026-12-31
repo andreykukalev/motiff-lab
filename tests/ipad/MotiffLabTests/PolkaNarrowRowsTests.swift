@@ -72,7 +72,7 @@ final class PolkaNarrowRowsTests: XCTestCase {
         for text in [ru, UIText.of("en")] {
             for tools in [PolkaPencilCapsule.onNotes(writing: .pencil), PolkaPencilCapsule.onPages] {
                 let step = PolkaCapsuleSteps.Step(can: false) {}
-                let pencil = PolkaPencilCapsule(text: text, tools: tools, chosen: tools[0], choose: { _ in }, undo: step, redo: step, done: {})
+                let pencil = PolkaPencilCapsule(text: text, tools: tools, chosen: tools[0], choose: { _ in }, note: {}, undo: step, redo: step, done: {})
                 XCTAssertLessThanOrEqual(OfferedSize.of(pencil.capsule(named: false, tight: true, led: true), width: room).width, room)
                 XCTAssertGreaterThan(room, 3 * PolkaSize.touchMin + PolkaSpace.xl, "some of the tools is in view")
             }

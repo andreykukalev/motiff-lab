@@ -13,7 +13,7 @@ enum RollEvent {
 
     /// The keys of the page's messages; the contract's list.
     enum Kind: String, CaseIterable {
-        case zoom, space, seek, blank, drag, key
+        case zoom, space, seek, blank, drag, key, pick, change
     }
 
     case zoom(RollZoom)
@@ -26,6 +26,8 @@ enum RollEvent {
     case drag([String: Any])
     /// A key of the keyboard pressed or let go.
     case key(pitch: Int, down: Bool)
+    /// What the finger asks of the notes changed by hand.
+    case edit(RollEdit.Asked)
 
     /// The events of one message; what does not decode, and a message with no kind of the contract's, is reported.
     static func events(in message: [String: Any]) -> [RollEvent] {
@@ -46,7 +48,15 @@ enum RollEvent {
         case .blank: .blank
         case .drag: fields.isEmpty ? nil : .drag(fields)
         case .key: (fields["pitch"] as? NSNumber).flatMap { pitch in (fields["down"] as? Bool).map { .key(pitch: pitch.intValue, down: $0) } }
+        case .pick: fields.isEmpty ? nil : .edit(.pick(fields["id"] as? String))
+        case .change: change(fields).map { .edit(.change($0)) }
         }
+    }
+
+    private static func change(_ fields: [String: Any]) -> RollAnswer.Placed? {
+        func number(_ name: String) -> Int? { (fields[name] as? NSNumber)?.intValue }
+        guard let id = fields["id"] as? String, let pitch = number("pitch"), let onset = number("onset"), let length = number("length") else { return nil }
+        return RollAnswer.Placed(id: id, pitch: pitch, onset: onset, length: length)
     }
 }
 

@@ -10,7 +10,7 @@ import UIKit
 final class PdfStylus: SheetStylus {
     let hand = StylusHand()
     let margin = StylusMargin()
-    let palette = StylusPalette(items: StylusPalette.Item.allCases.filter { $0 != .fill })
+    let palette = StylusPalette(items: StylusPalette.Item.onPdf)
     let hint = StylusHint()
     /// The pages' pen.
     let writes: PdfPen

@@ -196,6 +196,7 @@
     "place": "pl_0001",
     "variant": "v_0002",
     "dropped": [],
+    "returned": false,
     "working": "n_1",
     "originals": [
      {
@@ -467,6 +468,7 @@
     "place": "pl_0001",
     "variant": "v_0002",
     "dropped": [],
+    "returned": false,
     "working": "n_1",
     "originals": [
      {

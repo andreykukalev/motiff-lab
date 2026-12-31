@@ -47,6 +47,9 @@ internal sealed class RhythmReshape : VariationOperation<RhythmReshapeParameters
 {
     public const string OperationId = "V1";
 
+    /// <summary>The share of <see cref="LongShort"/> that makes a pair dotted.</summary>
+    internal const int DottedShare = 2;
+
     private const long EighthTicks = CanonicalTime.TicksPerQuarter / 2;
 
     private const long SixteenthTicks = CanonicalTime.TicksPerQuarter / 4;
@@ -92,12 +95,10 @@ internal sealed class RhythmReshape : VariationOperation<RhythmReshapeParameters
         Dictionary<string, TickSpan> spans = parameters.Kind switch
         {
             RhythmReshapeKind.Syncopate => Syncopate(notes, context),
-            RhythmReshapeKind.Dotted => Dot(notes, context.Beats),
+            RhythmReshapeKind.Dotted => LongShort(notes, context.Beats, DottedShare),
             _ => notes.ToDictionary(static note => note.Id, note => Reshape(note.Span, context.Span.Onset.Value, parameters), StringComparer.Ordinal),
         };
-        return notes.Select(note => spans.TryGetValue(note.Id, out TickSpan span) && span != note.Span
-            ? note with { Span = span, Attribution = Attribution.UserEdited }
-            : note);
+        return Respanned(notes, spans);
     }
 
     /// <summary>The beats Syncopate anticipates, each with how far: half a beat of the bar it is in.</summary>
@@ -183,24 +184,34 @@ internal sealed class RhythmReshape : VariationOperation<RhythmReshapeParameters
         return pairs;
     }
 
+    /// <summary>The notes with each pair of <see cref="Pairs"/> long–short: dotted (3:1) with a <paramref name="share"/> of 2, swung (2:1) with one of 3.</summary>
+    /// <param name="share">The second note comes later by the pair's distance over this.</param>
+    internal static IEnumerable<Note> InPairs(IReadOnlyList<Note> notes, MeterMap meter, int share) => Respanned(notes, LongShort(notes, meter, share));
+
+    private static IEnumerable<Note> Respanned(IReadOnlyList<Note> notes, Dictionary<string, TickSpan> spans) =>
+        notes.Select(note => spans.TryGetValue(note.Id, out TickSpan span) && span != note.Span
+            ? note with { Span = span, Attribution = Attribution.UserEdited }
+            : note);
+
     /// <summary>
-    /// Each pair becomes long–short: the first note's notes sound half the length longer, and the
-    /// second's start half the length later and last at most that half, so a note played detached
-    /// keeps its gap and every result stays on the grid when its source was.
+    /// Each pair becomes long–short: the first note's notes sound longer by the length over <paramref name="share"/>, and the
+    /// second's start that much later and last at most to the pair's end, so a note played detached
+    /// keeps its gap and every dotted result stays on the grid when its source was.
     /// </summary>
-    private static Dictionary<string, TickSpan> Dot(IReadOnlyList<Note> notes, MeterMap meter)
+    private static Dictionary<string, TickSpan> LongShort(IReadOnlyList<Note> notes, MeterMap meter, int share)
     {
         var spans = new Dictionary<string, TickSpan>(StringComparer.Ordinal);
         foreach ((Note[] first, Note[] second, long length) in Pairs(notes, meter))
         {
+            long later = length / share;
             foreach (Note note in first)
             {
-                spans[note.Id] = new TickSpan(note.Span.Onset, note.Span.Duration + (length / 2));
+                spans[note.Id] = new TickSpan(note.Span.Onset, note.Span.Duration + later);
             }
 
             foreach (Note note in second)
             {
-                spans[note.Id] = new TickSpan(note.Span.Onset.Offset(length / 2), Math.Min(note.Span.Duration, length / 2));
+                spans[note.Id] = new TickSpan(note.Span.Onset.Offset(later), Math.Min(note.Span.Duration, length - later));
             }
         }
 

@@ -187,7 +187,8 @@
     "context": {
      "version": 4,
      "question": {
-      "about": "draft"
+      "about": "draft",
+      "seenFirst": 1
      },
      "title": "Für Elise",
      "composer": "Ludwig van Beethoven",

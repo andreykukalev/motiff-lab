@@ -175,7 +175,7 @@ internal sealed class CorrectionsSession
     /// </summary>
     public NoteEditLog? Add(SessionPiece piece, int pitch, long onset, long length, int? velocity, int? track, Hand? hand, out string? added)
     {
-        Note? near = piece.Notes.OrderBy(note => Math.Abs(note.Span.Onset.Value - onset) + (Math.Abs(note.Pitch.MidiNumber - pitch) * CanonicalTime.TicksPerQuarter)).FirstOrDefault();
+        Note? near = NoteEditLog.NearestTo(piece.Notes, pitch, onset);
         int loud = velocity ?? near?.Velocity ?? 80;
         int on = track ?? near?.Track ?? 0;
         Hand? played = hand ?? (near?.Hand is null ? null : pitch < 60 ? Hand.Left : Hand.Right);

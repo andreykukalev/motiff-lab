@@ -123,7 +123,7 @@ struct PolkaPdfAwayScreen: View {
         } metronome: {
             PolkaShelfMetronome(text: text, settingsOpen: metronome, settings: pressMetronome)
         } middle: {
-            PolkaShelfMiddle(pages: true) {
+            PolkaShelfMiddle(whole: true) {
                 PolkaShelfArrow(way: .back, title: text["polkaPdf.back"], why: text["polkaPdf.nowhere"], printed: true) {}
             } place: {
                 VStack(spacing: PolkaSpace.xs) {

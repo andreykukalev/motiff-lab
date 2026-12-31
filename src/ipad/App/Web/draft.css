@@ -1,0 +1,129 @@
+/* The draft's sheet (Scripts/score/draft-sheet.ts; kit «Полка», «Дорожки»; canvas B-11, B-29, DR-21…DR-23): the page's
+   white in both themes. The page scrolls; the names, the buttons and the clefs in force stand at its left, «Написано» at its top. */
+html, body { margin: 0; background: var(--polka-color-page); color: var(--polka-color-ink); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-text-size-adjust: none; }
+main { --text: 1; min-height: 100vh; padding-bottom: var(--polka-space-lg); box-sizing: border-box; width: max-content; min-width: 100%; }
+button { margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; -webkit-tap-highlight-color: transparent; }
+button:focus-visible { outline: var(--polka-measure-focus-ring) solid var(--polka-color-app); border-radius: var(--polka-radius-sm); }
+.engraving { position: absolute; visibility: hidden; }
+
+/* `--under` is the row's ground, opaque: the clefs that stand and «Написано» cover the notes that go under them. */
+.row { --under: var(--polka-color-page); position: relative; background: var(--under); }
+.row.chosen { --under: linear-gradient(var(--polka-color-band), var(--polka-color-band)), var(--polka-color-page); }
+/* Of two compared what is written is lighter than the try; every other row steps back. */
+.row.chosen.beside { --beside: color-mix(in srgb, var(--polka-color-band) var(--polka-measure-draft-beside), transparent); --under: linear-gradient(var(--beside), var(--beside)), var(--polka-color-page); }
+.row.aside > :is(.head, .notes) { opacity: var(--polka-measure-draft-aside); }
+.mark { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+.chosen > .mark::before { content: ""; position: sticky; left: 0; display: block; width: var(--polka-measure-draft-chosen); height: 100%; background: var(--polka-color-edge); }
+.heard > .mark::before { content: ""; position: sticky; left: 0; display: block; width: var(--polka-measure-draft-chosen); height: 100%; background: repeating-linear-gradient(var(--polka-color-app) 0 var(--polka-space-sm), transparent var(--polka-space-sm) var(--polka-space-md)); }
+.row.written { position: sticky; top: 0; z-index: 5; }
+/* Not in the draft yet: a dashed frame round the row as it is seen, and no ground of the row chosen. */
+.row.offer { --under: var(--polka-color-page); padding-bottom: var(--polka-space-sm); }
+.offer > .mark::before { content: ""; position: sticky; left: var(--polka-measure-draft-offer); display: block; box-sizing: border-box; width: calc(100vw - 2 * var(--polka-measure-draft-offer)); height: 100%; border: var(--polka-measure-draft-frame) dashed var(--polka-color-control-border); border-radius: var(--polka-radius-lg); background: none; }
+
+.head { position: sticky; left: 0; z-index: 3; box-sizing: border-box; display: flex; align-items: center; gap: calc(var(--polka-space-sm) * var(--text)); width: 100vw; height: calc(var(--polka-size-draft-row-head) * var(--text)); padding: 0 var(--polka-space-xl) 0 var(--polka-measure-draft-edge); white-space: nowrap; }
+.play { position: relative; flex: none; width: var(--polka-size-touch-min); height: var(--polka-size-touch-min); }
+.play::before { content: ""; position: absolute; inset: calc((var(--polka-size-touch-min) - var(--polka-measure-draft-play)) / 2); border-radius: 50%; background: var(--polka-color-ink); }
+.play::after { content: ""; position: absolute; inset: calc((var(--polka-size-touch-min) - var(--polka-measure-draft-play-icon)) / 2); background: var(--polka-color-page); -webkit-mask: var(--polka-icon-play) center / contain no-repeat; mask: var(--polka-icon-play) center / contain no-repeat; }
+.play.sounds::after { -webkit-mask-image: var(--polka-icon-pause); mask-image: var(--polka-icon-pause); }
+.name { min-width: 0; height: var(--polka-size-touch-min); overflow: hidden; text-overflow: ellipsis; font: var(--polka-type-lead); font-size: calc(var(--polka-measure-draft-name) * var(--text)); font-weight: 700; }
+.name.own { color: var(--polka-color-pencil); font: var(--polka-type-hand-place); font-size: calc(var(--polka-measure-draft-hand) * var(--text)); }
+.detail { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--polka-color-text-muted); font: var(--polka-type-page-number); font-size: calc(1em * var(--text)); }
+.detail.changed { color: var(--polka-color-app); font: var(--polka-type-preset); }
+.between { flex: 1; }
+/* The size of what is only offered. */
+.offer .size { flex: none; font: var(--polka-type-label); font-variant-numeric: tabular-nums; }
+.offer .size.apart { padding: var(--polka-space-sm); border: var(--polka-measure-draft-frame) dashed var(--polka-color-nodata); border-radius: var(--polka-radius-md); color: var(--polka-color-text-muted); }
+/* A try's card (canvas B-38, B-39): its size and «поставить» in one frame; dashed and pale where it does not stand in the piece; filled where it does, with the way back. */
+.card { flex: none; box-sizing: border-box; display: flex; height: var(--polka-measure-draft-card); border: var(--polka-measure-draft-frame) solid var(--polka-color-ink); border-radius: var(--polka-radius-md); background: var(--polka-color-page); font: var(--polka-type-label); font-variant-numeric: tabular-nums; }
+.card > * { position: relative; display: flex; align-items: center; }
+.card > button::after { content: ""; position: absolute; inset: calc((var(--polka-measure-draft-card) - var(--polka-size-touch-min)) / 2 - var(--polka-measure-draft-frame)) 0; }
+.card .size { padding: 0 var(--polka-measure-try-end); }
+.put::before, .back::before { content: ""; box-sizing: border-box; flex: none; background: currentColor; -webkit-mask: var(--polka-icon-insert) center / var(--polka-measure-draft-card-icon) no-repeat; mask: var(--polka-icon-insert) center / var(--polka-measure-draft-card-icon) no-repeat; }
+.put::before { order: 1; width: var(--polka-measure-draft-card-cell); height: 100%; }
+.put .size { align-self: stretch; display: flex; align-items: center; border-right: var(--polka-measure-draft-frame) solid var(--polka-color-hair); }
+.card.apart { border: var(--polka-measure-draft-frame) dashed var(--polka-color-nodata); background: var(--polka-color-surface-3); color: var(--polka-color-text-muted); }
+.card.apart .size { border-right: var(--polka-measure-draft-frame) dashed var(--polka-color-nodata); }
+.card.apart .size::before { content: "≠"; margin-right: var(--polka-space-sm); font-size: var(--polka-measure-draft-card-not); font-weight: 700; }
+.apart .put::before { background: var(--polka-color-nodata); }
+.card.stands { border-color: var(--polka-color-trial); background: var(--polka-color-trial); color: var(--polka-color-page); }
+.stands .put::before { order: 0; width: var(--polka-measure-try-icon); margin-left: var(--polka-measure-try-start); -webkit-mask-size: var(--polka-measure-try-icon); mask-size: var(--polka-measure-try-icon); }
+.stands .size { padding-left: var(--polka-measure-try-gap); border: 0; font-weight: 700; }
+.back { justify-content: center; box-sizing: border-box; width: var(--polka-measure-try-back); border-left: var(--polka-measure-try-line) solid var(--polka-measure-try-line-color); }
+.back::before { width: var(--polka-measure-try-icon); height: var(--polka-measure-try-icon); -webkit-mask: var(--polka-icon-undo) center / contain no-repeat; mask: var(--polka-icon-undo) center / contain no-repeat; }
+/* Why a try does not stand in the piece, in one phrase over its card (canvas B-38). */
+.why { position: absolute; z-index: 6; box-sizing: border-box; width: min(calc(var(--polka-measure-draft-why) + 2 * var(--polka-space-sm)), 100vw); padding: calc(var(--polka-measure-draft-why-tip) + var(--polka-space-lg)) calc(var(--polka-space-lg) + var(--polka-space-sm)); color: var(--polka-color-on-ledge); font: var(--polka-type-body); font-size: var(--polka-measure-draft-why-text); font-weight: 500; pointer-events: none; }
+.why::before { content: ""; position: absolute; z-index: -1; inset: var(--polka-measure-draft-why-tip) var(--polka-space-sm); border-radius: var(--polka-radius-lg); background: var(--polka-color-ledge); }
+.why::after { content: ""; position: absolute; z-index: -1; left: calc(var(--tip) - var(--polka-measure-draft-why-tip)); bottom: 0; border: var(--polka-measure-draft-why-tip) solid transparent; border-bottom: 0; border-top-color: var(--polka-color-ledge); }
+.why.under::after { top: 0; bottom: auto; border: var(--polka-measure-draft-why-tip) solid transparent; border-top: 0; border-bottom-color: var(--polka-color-ledge); }
+.open { flex: none; display: inline-flex; align-items: center; height: var(--polka-size-touch-min); font: var(--polka-type-label-sm); }
+.open[hidden] { display: none; }
+.open::after { content: ""; width: 1em; height: 1em; margin-left: var(--polka-space-xs); background: currentColor; -webkit-mask: var(--polka-icon-right) center / contain no-repeat; mask: var(--polka-icon-right) center / contain no-repeat; }
+.more { position: relative; flex: none; width: var(--polka-size-touch-min); height: var(--polka-size-touch-min); }
+.more::before { content: ""; position: absolute; inset: calc((var(--polka-size-touch-min) - var(--polka-measure-draft-play-icon)) / 2); background: currentColor; -webkit-mask: var(--polka-icon-more) center / contain no-repeat; mask: var(--polka-icon-more) center / contain no-repeat; }
+
+/* The assistant's sign before its name. */
+.asked { flex: none; display: inline-flex; align-items: center; gap: var(--polka-space-sm); height: var(--polka-size-touch-min); color: var(--polka-color-text-muted); font: var(--polka-type-label-sm); font-size: calc(1em * var(--text)); }
+.asked::before { content: ""; width: var(--polka-measure-draft-asked); height: var(--polka-measure-draft-asked); border-radius: 50%; background: var(--polka-icon-ask) center / var(--polka-measure-draft-asked-icon) no-repeat, var(--polka-color-brass); }
+
+/* An accompaniment's chords, each where its bar begins: the app's guess, dashed; in a try a button to change it. */
+.chords { position: relative; z-index: 1; height: calc(var(--polka-measure-draft-chords) * var(--text)); }
+.chord { position: absolute; top: 0; display: flex; align-items: center; height: var(--polka-measure-draft-chord); }
+button.chord { top: calc((var(--polka-measure-draft-chord) - var(--polka-size-touch-min)) / 2); min-width: var(--polka-size-touch-min); height: var(--polka-size-touch-min); }
+.sign { box-sizing: border-box; display: flex; align-items: center; gap: var(--polka-space-xs); height: calc(var(--polka-measure-draft-chord) * var(--text)); padding: 0 var(--polka-space-sm); border: var(--polka-measure-draft-frame) dashed var(--polka-color-app); border-radius: var(--polka-measure-draft-chord-radius); background: var(--polka-color-page); color: var(--polka-color-app); font: var(--polka-type-label); font-size: calc(var(--polka-measure-draft-chord-sign) * var(--text)); font-weight: 700; min-width: 0; overflow: hidden; white-space: nowrap; }
+.silent > .sign { border: var(--polka-measure-draft-frame) solid var(--polka-color-control-border); color: var(--polka-color-text-muted); font-size: calc(var(--polka-measure-draft-chord-silent) * var(--text)); font-weight: 500; }
+button.chord > .sign::after { content: ""; flex: none; width: var(--polka-measure-draft-chord-arrow); height: var(--polka-measure-draft-chord-arrow); background: currentColor; -webkit-mask: var(--polka-icon-down) center / contain no-repeat; mask: var(--polka-icon-down) center / contain no-repeat; }
+.bare button.chord { pointer-events: none; }
+
+/* The place in the recording: its wave as wide as the sheet is seen, between the edges set. */
+.beside { width: 100vw; position: sticky; left: 0; padding-bottom: var(--polka-space-lg); }
+.beside .name { height: auto; }
+/* Nothing to play yet: the name stays where the others are. */
+.beside .play[hidden] { display: block; visibility: hidden; }
+.views { flex: none; display: flex; border-radius: var(--polka-radius-md); background: linear-gradient(var(--polka-color-surface-3), var(--polka-color-surface-3)) center / 100% var(--polka-measure-draft-view) no-repeat; }
+.view { position: relative; display: flex; align-items: center; justify-content: center; gap: var(--polka-space-sm); min-width: var(--polka-size-touch-min); height: var(--polka-size-touch-min); padding: 0 var(--polka-space-md); }
+.view::before { content: ""; width: var(--polka-measure-draft-view-icon); height: var(--polka-measure-draft-view-icon); background: currentColor; -webkit-mask: var(--polka-icon-wave) center / contain no-repeat; mask: var(--polka-icon-wave) center / contain no-repeat; }
+.view.noted::before { -webkit-mask-image: var(--polka-icon-note); mask-image: var(--polka-icon-note); }
+.view[aria-pressed="true"]::after { content: ""; position: absolute; inset: calc((var(--polka-size-touch-min) - var(--polka-measure-draft-view)) / 2) 0; border: var(--polka-measure-selected-border) solid var(--polka-color-ink); border-radius: var(--polka-radius-md); }
+.pro { padding: var(--polka-space-xs) var(--polka-space-sm); border: var(--polka-measure-draft-frame) solid var(--polka-color-brass-text); border-radius: var(--polka-radius-sm); color: var(--polka-color-brass-text); font: var(--polka-type-shelf-label); }
+.wave { position: relative; height: var(--polka-measure-draft-wave); margin: 0 var(--polka-space-xl) 0 var(--polka-measure-draft-notes); }
+.wave > svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.wave path { fill: none; stroke: var(--polka-measure-draft-wave-colour); stroke-width: var(--polka-measure-draft-wave-stroke); stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.wave .sound { left: 0; height: 100%; margin-left: calc(var(--polka-measure-sound-line) / -2); }
+.outside { position: absolute; top: 0; bottom: 0; background: var(--under); opacity: var(--polka-measure-draft-outside); pointer-events: none; }
+.outside:first-of-type { left: 0; }
+.outside ~ .outside { right: 0; }
+.edge { position: absolute; top: calc(-1 * var(--polka-space-sm)); bottom: calc(-1 * var(--polka-space-sm)); width: var(--polka-size-touch-min); margin-left: calc(var(--polka-size-touch-min) / -2); touch-action: none; }
+.edge::before { content: ""; position: absolute; top: 0; bottom: 0; left: calc((var(--polka-size-touch-min) - var(--polka-measure-draft-wave-edge)) / 2); width: var(--polka-measure-draft-wave-edge); border-radius: var(--polka-measure-draft-wave-edge); background: var(--polka-color-edge); }
+.nudge { position: absolute; top: 50%; display: flex; margin: 0 var(--polka-size-touch-min); transform: translateY(-50%); border: var(--polka-measure-draft-frame) solid var(--polka-color-control-border); border-radius: var(--polka-radius-md); background: var(--polka-color-page); }
+.nudge[hidden] { display: none; }
+.nudge > button { width: var(--polka-size-touch-min); height: var(--polka-size-touch-min); background: linear-gradient(currentColor, currentColor); -webkit-mask: var(--polka-icon-left) center / var(--polka-measure-draft-play-icon) no-repeat; mask: var(--polka-icon-left) center / var(--polka-measure-draft-play-icon) no-repeat; }
+.nudge > .later { -webkit-mask-image: var(--polka-icon-right); mask-image: var(--polka-icon-right); }
+.pick { height: var(--polka-size-control); padding: 0 var(--polka-space-lg); border: var(--polka-measure-draft-frame) solid var(--polka-color-control-border); border-radius: var(--polka-radius-md); font: var(--polka-type-label); font-size: calc(1em * var(--text)); }
+
+.notes { position: relative; padding-bottom: var(--polka-space-sm); }
+.numbers { position: relative; height: var(--polka-measure-draft-numbers); }
+.number { position: absolute; color: var(--polka-color-text-muted); font: var(--polka-type-shelf-label); font-variant-numeric: tabular-nums; }
+.strip { position: relative; }
+.strip > svg { display: block; margin-left: var(--polka-measure-draft-notes); overflow: visible; }
+.strip svg.definition-scale { color: var(--polka-color-ink); fill: var(--polka-color-ink); overflow: visible; }
+/* The numbers of bars are the sheet's own, over the line of notes. */
+.engraving g.mNum, .strip g.mNum { display: none; }
+.differs, .edited, .sound { position: absolute; pointer-events: none; }
+.differs { box-sizing: border-box; margin-left: var(--polka-measure-draft-notes); border: var(--polka-measure-draft-frame) solid var(--polka-color-app); border-radius: var(--polka-measure-draft-frame-radius); }
+.edited { margin: calc(-1 * var(--polka-measure-draft-edited-pad)) 0 0 calc(var(--polka-measure-draft-notes) - var(--polka-measure-draft-edited-pad)); padding: var(--polka-measure-draft-edited-pad); box-sizing: content-box; border: var(--polka-measure-draft-frame) solid var(--polka-color-pencil); border-radius: 50%; background: color-mix(in srgb, var(--polka-color-pencil) 22%, transparent); }
+.sound { left: calc(var(--polka-measure-draft-notes) - var(--polka-measure-sound-line) / 2); top: 0; width: var(--polka-measure-sound-line); background: var(--polka-color-playhead); will-change: transform; }
+.sound.waits { opacity: var(--polka-measure-draft-waits); }
+
+/* The clefs in force stand over the notes with a shadow while the sheet is moved. */
+.stand { position: sticky; left: 0; z-index: 2; box-sizing: content-box; padding-left: var(--polka-measure-draft-notes); overflow: hidden; background: var(--under); box-shadow: var(--polka-measure-draft-clef-shadow) 0 var(--polka-measure-draft-clef-shadow) calc(-1 * var(--polka-space-sm)) var(--polka-measure-draft-clef-shade); visibility: hidden; pointer-events: none; }
+.cover { position: sticky; left: 0; z-index: 1; height: 100%; box-sizing: content-box; padding-left: var(--polka-measure-draft-notes); background: var(--under); visibility: hidden; }
+.moved :is(.stand, .cover) { visibility: visible; }
+.stand > svg { display: block; overflow: visible; }
+
+/* While the notes are changed on the lanes the row stands alone, and the screen's own bar has its name (B-31). */
+.editing :is(.head, .differs, .chords) { display: none; }
+.editing, .editing .notes { padding-bottom: 0; }
+
+/* With the panels away the notes, the names and what differs stay; nothing is pressed (BP-04). */
+.bare :is(.play, .open, .more, .views, .edge, .nudge, .pick) { visibility: hidden; }
+.bare .card { pointer-events: none; }

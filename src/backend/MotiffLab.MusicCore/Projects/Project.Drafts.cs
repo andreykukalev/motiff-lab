@@ -29,15 +29,21 @@ public sealed partial record Project
     /// The draft <paramref name="id"/> as a piece only to be shown («вкладка черновика»): its score is the places' results in
     /// order (<see cref="DraftMusic"/>), as an assembly applied over its own MIDI, so it is engraved and played, each place in
     /// its own meter, key and tempo; with <paramref name="variant"/>, that variant's own music alone, from 0, so a приём is
-    /// heard as the variant has it («как в нотах»). The piece itself does not change.
+    /// heard as the variant has it («как в нотах»); with <see cref="TryRecipe.Result"/> for it, what the steps made of the place
+    /// <paramref name="place"/> alone, from 0 too. The piece itself does not change.
     /// </summary>
-    /// <exception cref="KeyNotFoundException">The piece has no draft with the id, or the draft no such variant.</exception>
+    /// <exception cref="KeyNotFoundException">The piece has no draft with the id, or the draft no such variant or place.</exception>
     /// <exception cref="InvalidOperationException">The draft has no notes to show: no place yet, or its places' steps took every note out.</exception>
-    public Project ViewOfDraft(string id, string? variant = null)
+    public Project ViewOfDraft(string id, string? variant = null, string? place = null)
     {
         Draft draft = FindDraft(id) ?? throw new KeyNotFoundException($"There is no draft {id}.");
-        SourceMusic music = variant is null ? DraftMusic.Of(draft).Music
-            : (draft.Variants.FirstOrDefault(each => each.Id == variant) ?? throw new KeyNotFoundException($"The draft has no variant {variant}.")).Music;
+        return ViewOf(draft, variant is null ? DraftMusic.Of(draft).Music : DraftMusic.OfRow(draft, variant, place));
+    }
+
+    /// <summary>The music <paramref name="music"/> of the draft <paramref name="draft"/> as a piece only to be shown and heard, as <see cref="ViewOfDraft"/> says.</summary>
+    /// <exception cref="InvalidOperationException">It has no notes.</exception>
+    internal Project ViewOf(Draft draft, SourceMusic music)
+    {
         if (music.Notes.Count == 0)
         {
             throw new InvalidOperationException($"The draft {draft.Name} has no notes to show yet: add a fragment to it first.");
@@ -57,22 +63,25 @@ public sealed partial record Project
             : this with { Drafts = [.. Drafts, draft] };
     }
 
-    /// <summary>The piece with the draft <paramref name="id"/> changed by <paramref name="change"/>; nothing else changes.</summary>
+    /// <summary>
+    /// The piece with the draft <paramref name="id"/> changed by <paramref name="change"/>; nothing else changes, but a try of it
+    /// standing in the piece that can no longer stand there leaves it (<see cref="StandingTries.Kept"/>).
+    /// </summary>
     /// <exception cref="KeyNotFoundException">The piece has no draft with the id.</exception>
     public Project ChangeDraft(string id, Func<Draft, Draft> change)
     {
         ArgumentNullException.ThrowIfNull(change);
         Draft draft = FindDraft(id) ?? throw new KeyNotFoundException($"There is no draft {id}.");
         Draft changed = change(draft);
-        return changed.Id == id ? this with { Drafts = [.. Drafts.Select(each => each.Id == id ? changed : each)] } : throw new ArgumentException("A draft keeps its id.", nameof(change));
+        return changed.Id == id ? this with { Drafts = [.. Drafts.Select(each => each.Id == id ? changed : each)], Tries = StandingTries.Kept(Tries, changed) } : throw new ArgumentException("A draft keeps its id.", nameof(change));
     }
 
     /// <summary>
-    /// The piece without the draft <paramref name="id"/>: only the draft goes (decision record 0034, section 1), and its id
-    /// leaves the views hidden from the switch.
+    /// The piece without the draft <paramref name="id"/>: only the draft goes (decision record 0034, section 1), with its tries
+    /// standing in the piece, and its id leaves the views hidden from the switch.
     /// </summary>
     /// <exception cref="KeyNotFoundException">The piece has no draft with the id.</exception>
     public Project WithoutDraft(string id) =>
         FindDraft(id) is null ? throw new KeyNotFoundException($"There is no draft {id}.")
-            : this with { Drafts = [.. Drafts.Where(draft => draft.Id != id)], HiddenViews = [.. HiddenViews.Where(view => view != id)] };
+            : WithoutTries(trial => trial.Named()?.Draft == id) with { Drafts = [.. Drafts.Where(draft => draft.Id != id)], HiddenViews = [.. HiddenViews.Where(view => view != id)] };
 }

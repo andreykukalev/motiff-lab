@@ -52,10 +52,10 @@ final class PdfStylusTests: XCTestCase {
         await session.stylus.writes.keepLast()
     }
 
-    func testTheStylusWritesOnAnOpenPageAloneAndItsPaletteHasNoFill() async throws {
+    func testTheStylusWritesOnAnOpenPageAloneAndItsPaletteHasOnlyWhatWrites() async throws {
         let session = try await session(), stylus = session.stylus
         XCTAssertEqual(session.pdf.ink.gesture.allowedTouchTypes, [NSNumber(value: UITouch.TouchType.pencil.rawValue)])
-        XCTAssertFalse(stylus.palette.items.contains(.fill))
+        XCTAssertEqual(stylus.palette.items, [.back, .pencil, .marker, .eraser], "no bars to fill, choose or write about")
         try await write(session)
         XCTAssertEqual(session.pdf.strokes.map(\.page), [1])
         XCTAssertTrue(stylus.canGoBack)

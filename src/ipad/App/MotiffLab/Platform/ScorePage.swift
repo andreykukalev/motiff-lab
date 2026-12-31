@@ -13,9 +13,9 @@ enum PageCommand: String, CaseIterable {
     case show, layout, anchor, rub, rubEnd, input, draw, frames, inView, select, menuSize, menuMoved
     case menuClosed, pen, beats, inset, highlight, bookmarks, clearLeft, outline, excerptPicture, showPage, showTick
     case firstTickOn, placeAt, lineAt, standAt, reveal, showStep, notes, checks, performance, phraseMarks, labelMarks, moveLabel, lead, layers, playing, returnToPlayhead
-    case mode, playheads, writing, pressSign, freeSpot, markForgotten, pageView, leave, arrive, arriveLines, turn, showEnd, concert, notesOnly, guitar, fingering, inkHidden, closed, count, differs
+    case mode, playheads, writing, pressSign, freeSpot, barAt, markForgotten, pageView, leave, arrive, arriveLines, turn, showEnd, concert, notesOnly, guitar, fingering, inkHidden, closed, count, differs
     case noteNames, signs, signFrame, placeOffer, wayBack, showStretch, byHand, wholeLine, onlyWholeLines
-    case chords, trace, asked, wholePicture, strokeShown, pagesInk, touched
+    case chords, trace, asked, tries, wholePicture, strokeShown, pagesInk, touched
 }
 
 /// Calls the page's functions. `run` waits for the answer; `post` does not (the playhead, many times a second).
@@ -95,7 +95,7 @@ enum PageEvent {
         case pages, laid, sheet, menu, chosen, cleared, picked, zoomSelection, bar
         case noteMarker, handles, playheadAway, checkFlag, unreadPage, differBar, performanceBar, phraseMark, partMark, placeMark, labelMark, labelSpots, labelMoved
         case phraseBoundary, phraseMoved
-        case place, heads, drag, blank, wayBack, eyeOpened, edgeTouched
+        case place, heads, drag, blank, wayBack, standingTry, eyeOpened, edgeTouched
         case coloured, tabNote, chordName, finger, sign, markMoved, markAway, ahead
     }
 
@@ -153,6 +153,8 @@ enum PageEvent {
     case blank
     /// A corner of the place left touched, on the paper while the panels are away (page-way-back.ts).
     case wayBack
+    /// The plate of a try that stands in the piece touched, by where the try starts; `back`, its button that puts back what is written (page-tries.ts).
+    case standingTry(at: Double, back: Bool)
     /// A gesture that chooses a place opened the eye of the top bar (page-notes-only.ts).
     case eyeOpened
     /// A finger touched an edge of the place, or an edge is moved now (4.11.9).
@@ -199,7 +201,7 @@ enum PageEvent {
     }
 
     private static func event(_ kind: Kind, _ message: [String: Any]) -> PageEvent? {
-        selectionEvent(kind, message[kind.rawValue]) ?? tapEvent(kind, message[kind.rawValue]) ?? labelEvent(kind, message[kind.rawValue])
+        selectionEvent(kind, message[kind.rawValue]) ?? tapEvent(kind, message[kind.rawValue]) ?? placeEvent(kind, message[kind.rawValue]) ?? labelEvent(kind, message[kind.rawValue])
             ?? markEvent(kind, message[kind.rawValue], message) ?? guitarEvent(kind, message[kind.rawValue], message) ?? plainEvent(kind)
     }
 
@@ -257,7 +259,7 @@ enum PageEvent {
     }
 
     /// A mark on the score tapped that names what it marks: a margin note, a Check flag, a phrase's number,
-    /// a part's letter, a place's name, or a tap of the pencil's boundary tool.
+    /// a part's letter, or a tap of the pencil's boundary tool.
     private static func tapEvent(_ kind: Kind, _ value: Any?) -> PageEvent? {
         switch kind {
         case .noteMarker:
@@ -273,9 +275,6 @@ enum PageEvent {
         case .partMark:
             guard let fields = value as? [String: Any], let phrase = number(fields["phrase"]), let part = number(fields["part"]) else { return nil }
             return .partMark(phrase: Int(phrase), part: Int(part))
-        case .placeMark:
-            guard let fields = value as? [String: Any], let onset = number(fields["onset"]), let end = number(fields["end"]), end > onset else { return nil }
-            return .placeMark(onset..<end)
         case .sign:
             guard let fields = value as? [String: Any], let index = number(fields["index"]), let tick = number(fields["tick"]) else { return nil }
             return .sign(Int(index), tick: tick)
@@ -286,6 +285,14 @@ enum PageEvent {
         default:
             return nil
         }
+    }
+
+    /// The sign of a place that is no phrase, by its span, or the plate of a try that stands in the piece, by its start.
+    private static func placeEvent(_ kind: Kind, _ value: Any?) -> PageEvent? {
+        guard let fields = value as? [String: Any], let onset = number(fields["onset"]) else { return nil }
+        if kind == .standingTry { return (fields["back"] as? Bool).map { .standingTry(at: onset, back: $0) } }
+        guard kind == .placeMark, let end = number(fields["end"]), end > onset else { return nil }
+        return .placeMark(onset..<end)
     }
 
     /// The signs of the labels of приёмы: one tapped, where they are drawn, and a place led elsewhere.

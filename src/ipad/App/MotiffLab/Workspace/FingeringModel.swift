@@ -13,7 +13,7 @@ final class FingeringModel: ObservableObject {
     /// format change, the 1.10 plan) nor on notes only shown over the piece; in another key the player's
     /// fingers belong to the written notes, so the draft in this key is saved first (the plan's decision 5).
     enum Keeping: Equatable, Sendable {
-        case keeps, draft, shownOnly, otherKey
+        case keeps, draft, shownOnly, otherKey, tried
 
         /// The line that says why they are not; nil where they are.
         var why: String? {
@@ -22,6 +22,7 @@ final class FingeringModel: ObservableObject {
             case .draft: "fingering.inDraft"
             case .shownOnly: "fingering.onlyShown"
             case .otherKey: "fingering.otherKey"
+            case .tried: "polkaTry.inPlace"
             }
         }
     }

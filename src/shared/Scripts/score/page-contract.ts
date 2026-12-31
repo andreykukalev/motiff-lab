@@ -8,9 +8,10 @@ import type { NumberedBar } from "./bar-numerals.js";
 import type { ChordLegend } from "./chord-legend.js";
 import type { BoundaryTap } from "./phrase-signs.js";
 import type { BarFrame, InkPoint, MarkColour, MarkTool, PencilMark } from "./pencil-marks.js";
+import type { InputRules } from "./input-rules.js";
 import type { Rect } from "./page-reader.js";
-import type { PageLabelMark, PagePhraseMark, PagePlaceName } from "./page-sign-marks.js";
-import type { PageCountMark, PageDifferBar, PageDoubt, PageRoundChord, PageUnread } from "./page-tool-marks.js";
+import type { PageLabelMark, PageNote, PagePhraseMark, PagePlaceName } from "./page-sign-marks.js";
+import type { PageCountMark, PageDifferBar, PageDoubt, PageRoundChord, PageTry, PageUnread } from "./page-tool-marks.js";
 import type { Grip } from "./playheads.js";
 import type { TimemapEntry } from "./score-timeline.js";
 import type { FootLine } from "./cut-line.js";
@@ -52,28 +53,6 @@ export interface PagesInView {
     count: number;
 }
 
-/** Who does what with one pointer (InputRules.swift, #479 item 18). */
-export interface PointerRules {
-    /** `touch`: the kit «Полка»'s gesture table (2.0's piece screen, selection-places.ts `PlaceRule`). */
-    select?: "now" | "longPress" | "touch" | "none";
-    tap: boolean;
-    handles?: boolean;
-    hold?: boolean;
-}
-
-/**
- * The rules for a finger ("touch") and the Pencil ("pen"), the place rule, and whether the iPad is used with a
- * stylus («Только Apple Pencil», INK-01: then the stylus in Select selects on the black line).
- */
-export interface InputRules {
-    touch?: PointerRules;
-    pen?: PointerRules;
-    places?: boolean;
-    stylus?: boolean;
-    /** Whether the place's edges show their rings; false only while the app hides them (kit «Лист на пюпитре»: the place's panel closed). */
-    placeHandles?: boolean;
-}
-
 /**
  * The selection Swift shows: its span, what a screen reader says for each handle, its hand, the notes picked, and the
  * own phrase it is or is a part of, whose parts' letters show (kit «Полка», «Части фразы»).
@@ -98,14 +77,6 @@ export interface PagePlayheads {
 
 /** The bar before the place while it sounds: its stretch and the words under it («такт до места»). */
 export interface PageLeadBar extends TickRange {
-    label: string;
-}
-
-/** A margin note at the bar it starts in, numbered in score order. */
-export interface PageNote {
-    id: string;
-    tick: number;
-    number: number;
     label: string;
 }
 
@@ -214,8 +185,8 @@ export interface PageCommands {
     labelMarks(given: { labels?: PageLabelMark[] }): number;
     /** «Перенести» asks for a labelled place's new start: the next tap on the notes posts `labelMoved` (page-label-carry.ts), and `to`, the tick of a bar, does at once; null asks no longer. */
     moveLabel(place: (TickRange & { to?: number }) | null | undefined): void;
-    /** What the stylus leads where it writes, an edge of the place by its ring, a label's word or the fill of bars in a `colour` ("none" takes it off; page-lead.ts); whether it has something. */
-    lead(led: PagePoint & { what: "edge" | "label" | "fill"; step: LeadStep; colour?: string }): boolean;
+    /** What the stylus leads where it writes, an edge of the place by its ring, a label's word, the fill of bars in a `colour` ("none" takes it off) or a new place from anywhere (page-lead.ts); whether it has something. */
+    lead(led: PagePoint & { what: "edge" | "label" | "fill" | "place"; step: LeadStep; colour?: string }): boolean;
     performance(version: { markers?: PageMarker[]; unheard?: string[]; artefacts?: string[]; taken?: number[] }): number;
     layers(given: { hidden?: string[] }): string[];
     playing(position: { tick: number; playing: boolean; follow?: boolean; auto?: boolean }): number | null;
@@ -225,6 +196,8 @@ export interface PageCommands {
     writing(stroke: { on: boolean }): void;
     /** The stylus lifted where it came down: a sign, or a note that waits for its digit, is pressed there as by a finger (page-stylus.ts); whether one was. */
     pressSign(at: PagePoint): boolean;
+    /** The bar at a point, or the nearest to it («Заметка» of the stylus' palette; page-stylus.ts); null with no notes. */
+    barAt(at: PagePoint): TickRange | null;
     /** A finger touched the page here, by the kit's limit for a slip (Swift's SheetTouch): a tap, if it has not been one yet and no gesture took it (page-touch.ts); `held`, of the notes and never of the empty paper. */
     touched(at: PagePoint & { held: boolean }): void;
     /** The first of the boxes that stands over no margin note's sign (page-stylus.ts); 0 when each does. */
@@ -284,6 +257,9 @@ export interface PageCommands {
     /** The places a question to the assistant is about (canvas NT-14, page-asked.ts), filled as the chosen place is; none takes
      * them away. Answers how many bands it drew. */
     asked(shown: { places?: TickRange[] }): number;
+    /** The tries that stand in the notes shown (brief 4.10.24, page-tries.ts): a plate at the start of each and a dashed line
+     * round its bars; none takes them away. Answers how many plates it drew. */
+    tries(shown: { tries?: PageTry[] }): number;
 }
 
 /** A sign of the open place: its kind (music-core's) and the tick of the bar it is first drawn in; none for one each line starts with. */
@@ -351,6 +327,8 @@ export interface PageEvents {
     drag: DragMessage;
     blank: true;
     wayBack: true;
+    /** The plate of a try that stands in the piece touched, by where the try starts: `back`, its button that puts back what is written. */
+    standingTry: { onset: number; back: boolean };
     /** A gesture that chooses a place opened the eye (page-notes-only.ts). */
     eyeOpened: true;
     coloured: TickRange;

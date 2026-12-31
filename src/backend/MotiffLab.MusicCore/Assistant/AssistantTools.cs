@@ -99,7 +99,7 @@ internal static class AssistantTools
     public static IReadOnlyList<AssistantTool> All => s_all ??= [.. ReadingTools.All(), .. VariationTools.All(), .. NoteTools.All(), .. TieTools.All(), .. Repairs.RepairTools.All(), .. Actions.AppActions.All(), .. Actions.MarkActions.All(), .. Actions.ObservationActions.All()];
 
     /// <summary>The tools of a draft's place (decision record 0034, section 6), which run only on a piece in a draft (<see cref="AssistantPiece.Draft"/>).</summary>
-    public static IReadOnlyList<AssistantTool> InDraft => s_inDraft ??= [.. Drafts.DraftTools.All()];
+    public static IReadOnlyList<AssistantTool> InDraft => s_inDraft ??= [.. Drafts.DraftTools.All(), .. Drafts.TryTools.All()];
 
     private static IReadOnlyList<AssistantTool>? s_all;
 

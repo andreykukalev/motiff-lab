@@ -11,6 +11,7 @@ struct PolkaPieceMap: View {
     @ObservedObject var doubts: ScoreDoubts
     @ObservedObject var bookmarks: ContentsController
     @ObservedObject var wayBack: PolkaWayBack
+    @ObservedObject var standing: PolkaStandingTries
 
     init(session: PolkaPieceSession) {
         self.session = session
@@ -19,6 +20,7 @@ struct PolkaPieceMap: View {
         doubts = session.score.doubts
         bookmarks = session.phrases.bookmarks.kept
         wayBack = session.wayBack
+        standing = session.tools.drafts.standing
     }
 
     var body: some View {
@@ -36,6 +38,7 @@ struct PolkaPieceMap: View {
         what.inset = what.hand ? PolkaMapMeasure.phraseInset : PolkaMapMeasure.pageInset
         what.place = selection.selection.map { $0.onset..<$0.end }
         what.left = wayBack.leads?.place?.ticks
+        what.tries = standing.tries.map(\.ticks)
         what.flags = bookmarks.shelf?.bookmarks.map(\.onset) ?? []
         what.bars = Self.bars(session.player.barBeats.bars, phrases: what.hand ? units : [])
         return what
@@ -116,6 +119,7 @@ private struct PolkaPieceMapFrame: View {
             ? text.format("polkaPdf.page", PolkaPdfSession.numbers(first: pages.first, last: pages.last))
             : bars.map { BarSpan(bars: $0).text } ?? ""
         let value = Self.value(bars: bars, piece: session.pieceBars, place: place?.address(in: beats), text: text)
+            + PolkaStandingTries.where(what.tries, phrases: session.score.selectionModel.phrases?.units ?? [], beats: beats, text: text)
         return PolkaMapWords(name: text["polkaPiece.strip"], value: (value + (pages.count > 0 ? [session.pagesInView] : [])).joined(separator: ". "), plate: plate)
     }
 

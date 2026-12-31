@@ -90,7 +90,7 @@ final class PolkaReadOnlyTests: XCTestCase {
     func testAMarkNotTakenAwayIsDrawnAgain() async throws {
         let piece = try await opened()
         let score = Score(piece.id)
-        let model = MarksModel(selection: SelectionModel()) { $0 }
+        let model = MarksModel { $0 }
         model.score = score
         let taken = await model.changeMarks(piece.id, .inkRemove, ["ids": ["s1"]])
         XCTAssertFalse(taken)
@@ -151,7 +151,6 @@ final class PolkaReadOnlyTests: XCTestCase {
 
         init(_ piece: Int32) { pieceId = piece }
 
-        func selectPassage(from start: Double, to end: Double) async {}
         func reveal(_ tick: Double) async {}
         func drawVersions() async {}
     }

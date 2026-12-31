@@ -60,10 +60,10 @@ internal sealed partial class OpenPiece
     /// <summary>
     /// <c>reading.anchors</c> (brief 4.5.9; canvas IN-28): the notes of the passage as <c>fingering.suggest</c> takes one
     /// ("span", "bars" or "phrase"), but with none the whole piece's whatever is selected, named in the key "semitones"
-    /// shows, the reference notes told.
+    /// shows, the reference notes told; those of the tries that stand in the piece with them, as they are what is read.
     /// </summary>
     private string ReadingAnchors(Request request) =>
-        ReadingRequest.Anchors(InKey(request), NamedPassage(request) ?? TickSpan.FromBounds(Tick.Zero, Piece.End), Piece.Meter, Words.Notes);
+        ReadingRequest.Anchors(TriesView.Shown(this, request), NamedPassage(request) ?? TickSpan.FromBounds(Tick.Zero, Piece.End), Piece.Meter, Words.Notes);
 
     /// <summary>The passage a request names ("span", "bars" or "phrase"), else the selection's.</summary>
     private TickSpan Passage(Request request) => NamedPassage(request) ?? Selection.Required().Span;

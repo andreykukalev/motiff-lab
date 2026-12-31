@@ -26,15 +26,27 @@ struct PolkaSessionNotice: Equatable {
         case bringMaterialBack
         /// A take deleted («Дубль 3 удалён»): «Вернуть», which puts it back in the list.
         case putTakeBack
+        /// A note in words deleted («Заметка удалена»): «Вернуть», which puts it back where it was.
+        case putNoteBack
         /// The drawings of a page rubbed out at once: «Вернуть» (behavior.md, 4.11.9).
         case putDrawingsBack
+        /// A draft of the piece deleted: «Вернуть» (`PolkaDrafts`).
+        case putDraftBack
+        case putTryBack
+        /// A try changed no longer fits the piece and left it («Проба больше не встаёт в пьесу…»): «Отменить», the change taken back (`PolkaDraftTries`).
+        case undoTry
+        /// A try put into the piece: «Открыть в нотах», where it stands.
+        case openInNotes
+        /// The assistant's offer put into the draft: «Отменить», which takes the try out again.
+        case takeOfferOut
 
         /// The words on its button.
         func title(_ text: UIText) -> String {
             switch self {
-            case .undoPhrases, .undoSections: text["polkaPiece.pencil.undo"]
-            case .putPhraseBack, .putLabelBack, .putBookmarkBack, .putConversationBack, .bringMainBack, .bringMaterialBack, .putDrawingsBack, .putTakeBack: text["polkaPiece.bringBack"]
+            case .undoPhrases, .undoSections, .undoTry, .takeOfferOut: text["polkaPiece.pencil.undo"]
+            case .putPhraseBack, .putLabelBack, .putBookmarkBack, .putConversationBack, .bringMainBack, .bringMaterialBack, .putDrawingsBack, .putTakeBack, .putNoteBack, .putDraftBack, .putTryBack: text["polkaPiece.bringBack"]
             case .openNotes: text["polkaPdf.openNotes"]
+            case .openInNotes: text["polkaDraft.open"]
             }
         }
     }

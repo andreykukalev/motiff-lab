@@ -117,7 +117,7 @@ internal static class DraftTakeRequest
     /// <summary>
     /// Undo in a draft: its last change goes. A change of its structure made while the piece is open (drafts.place,
     /// drafts.base: <see cref="Sessions.SourcesSession.TakeDraftBefore"/>) puts the draft back as it was, the steps that change dropped with
-    /// it, and answers "structure": true; else its last step goes, with the steps accepted with it. Answers the sources with
+    /// it, a try that change took out of the piece standing in it again, and answers "structure": true; else its last step goes, with the steps accepted with it. Answers the sources with
     /// "draft", "undone" (the steps' numbers that went, none for a change of structure) and "structure".
     /// </summary>
     public static string Undo(OpenPiece owner, Request request)
@@ -125,26 +125,30 @@ internal static class DraftTakeRequest
         string id = request.Required("draft");
         IReadOnlyList<int> undone = [];
         bool structure = false;
+        IReadOnlyList<PlaceTrial> back = [];
         return owner.Changed(
             request,
-            piece => piece.ChangeDraft(id, each =>
+            piece => Standing(piece.ChangeDraft(id, each =>
             {
                 if (owner.Sources.TakeDraftBefore(each) is { } before)
                 {
-                    structure = true;
-                    return before;
+                    (structure, back) = (true, before.Left);
+                    return before.Draft;
                 }
 
                 Draft changed = each.Undone();
                 undone = [.. each.Steps.Select(static step => step.Number).Except(changed.Steps.Select(static step => step.Number))];
                 return changed;
-            }),
+            })),
             json =>
             {
                 json.WriteString("draft", id);
                 JsonWrite.Numbers(json, "undone", undone);
                 json.WriteBoolean("structure", structure);
             });
+
+        // Where another try was put meanwhile, that one stays.
+        Project Standing(Project piece) => piece.WithTries([.. back.Where(trial => !piece.Tries.Any(each => each.Span.Overlaps(trial.Span)))]);
     }
 
     /// <summary>

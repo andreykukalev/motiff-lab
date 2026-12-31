@@ -76,7 +76,7 @@ internal static class NotationPlan
         if (printed is not null && !asHeard)
         {
             staves = [.. staves.Select(staff => printed.WithClefs(staff, written))];
-            staves.ForEach(staff => (staff.Printed, staff.AsPrinted) = PrintedBars.Plan(staff, written, printed));
+            staves.ForEach(staff => (staff.Printed, staff.AsPrinted) = printed.ClefsOnly ? ([], []) : PrintedBars.Plan(staff, written, printed));
         }
 
         // A note written as printed is written exactly as the score writes it, so it is not approximated.

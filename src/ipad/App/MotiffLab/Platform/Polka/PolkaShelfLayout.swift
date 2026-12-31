@@ -10,6 +10,8 @@ import SwiftUI
 struct PolkaShelfRows<Left: View, Click: View, Middle: View, Back: View, Speed: View, Edge: View>: View {
     /// Nothing here ever sounds (PolkaShelfLayout.alone).
     var alone = false
+    /// A draft's sheet (PolkaShelfLayout.draft).
+    var draft = false
     @ViewBuilder let left: () -> Left
     @ViewBuilder let metronome: () -> Click
     @ViewBuilder let middle: () -> Middle
@@ -18,7 +20,7 @@ struct PolkaShelfRows<Left: View, Click: View, Middle: View, Back: View, Speed: 
     @ViewBuilder let edge: () -> Edge
 
     var body: some View {
-        PolkaShelfLayout(alone: alone) {
+        PolkaShelfLayout(alone: alone, draft: draft) {
             HStack(spacing: 0) { left() }.frame(maxWidth: .infinity)
             HStack(spacing: 0) { metronome() }.frame(maxWidth: .infinity)
             middle()
@@ -59,6 +61,10 @@ struct PolkaShelfLayout: Layout {
     struct Sizes {
         var middle: (CGFloat?) -> CGSize
         var speed: (CGFloat?) -> CGSize
+        /// The way back, and in its place on a draft's sheet «Сравнить» with its «^».
+        var back = target(PolkaSize.backButton)
+        /// Three buttons, of which a PDF alone has the middle one; two on a draft's sheet.
+        var edge = target(PolkaShelfMeasure.edgeWidth + 2 * another)
     }
 
     /// The shelf's size and each group's frame in it.
@@ -79,9 +85,8 @@ struct PolkaShelfLayout: Layout {
         target(2 * PolkaSize.reach + PolkaShelfMeasure.hands + 2 * between)
     }
 
-    private static let back = target(PolkaSize.backButton)
-    /// Three buttons, of which a PDF alone has the middle one.
-    private static let edge = target(PolkaShelfMeasure.edgeWidth + 2 * (PolkaShelfMeasure.edgeGap + PolkaShelfMeasure.edgeWidth))
+    /// One more button at the edge.
+    private static let another = PolkaShelfMeasure.edgeGap + PolkaShelfMeasure.edgeWidth
 
     private static func target(_ width: CGFloat) -> CGSize { CGSize(width: width, height: PolkaSize.reach) }
 
@@ -89,6 +94,9 @@ struct PolkaShelfLayout: Layout {
     /// out: upright the metronome, its tempo and the pages are one row (PS-16), and in a third of the screen the metronome, its tempo
     /// and «Инструменты» are one row under the pages (PD-10).
     var alone = false
+    /// A draft's sheet (B-11, DR-04): «Сравнить», which is always there, stands where the way back does and is wider, and at the edge are two
+    /// buttons, so its one row is laid from its two ends, the middle as near the screen's as they leave it.
+    var draft = false
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         plan(width: proposal.width, subviews: subviews)?.size ?? .zero
@@ -110,20 +118,28 @@ struct PolkaShelfLayout: Layout {
         }
         let sizes = Sizes(middle: { size(.middle, $0) }, speed: { size(.speed, $0) })
         // With nothing in it the way back's group is as wide as nothing.
-        return Self.plan(width: width, sizes: sizes, alone: alone, hasBack: size(.back, nil).width > 0)
+        return Self.plan(width: width, sizes: sizes, alone: alone, hasBack: size(.back, nil).width > 0, draft: draft)
     }
 
     /// The plan for a shelf `width` wide, or as wide as one row needs (nil).
-    static func plan(width: CGFloat?, sizes: Sizes, alone: Bool = false, hasBack: Bool = false) -> Plan {
+    static func plan(width: CGFloat?, sizes: Sizes, alone: Bool = false, hasBack: Bool = false, draft: Bool = false) -> Plan {
+        var sizes = sizes
+        if draft { (sizes.back, sizes.edge) = (target(PolkaShelfMeasure.compare), target(PolkaShelfMeasure.edgeWidth + another)) }
         let middle = sizes.middle(nil)
         let speed = sizes.speed(nil)
-        let needed = max(oneRow(middle: middle, speed: speed), PolkaSize.shelfOneRow)
+        let needed = max(oneRow(middle: middle, sizes: sizes, speed: speed), PolkaSize.shelfOneRow)
         let width = width.flatMap { $0.isFinite ? $0 : nil } ?? needed
-        if width >= needed { return inOneRow(width: width, sizes: sizes, speed: speed, hasBack: hasBack) }
+        if draft {
+            if width >= PolkaSize.shelfOneRow, let plan = inOneRowOfDraft(width: width, sizes: sizes, speed: speed) { return plan }
+        } else if width >= needed {
+            return inOneRow(width: width, sizes: sizes, speed: speed, hasBack: hasBack)
+        }
         if alone, let plan = inOneRowAlone(width: width, sizes: sizes, speed: speed) { return plan }
         // The middle as wide as the way back and the edge leave it, the place itself never narrower.
-        let beside = sizes.middle(min(middle.width, width - 2 * gap - back.width - edge.width))
-        if beside.width >= middle.width - givenToBack, twoRows(middle: beside, speed: speed) <= width { return inTwoRows(width: width, middle: beside, speed: speed) }
+        let beside = sizes.middle(min(middle.width, width - 2 * gap - sizes.back.width - sizes.edge.width))
+        if beside.width >= middle.width - givenToBack, twoRows(middle: beside, sizes: sizes, speed: speed) <= width {
+            return inTwoRows(width: width, middle: beside, sizes: sizes, speed: speed)
+        }
         return inMoreRows(width: width, usual: middle, sizes: sizes, alone: alone)
     }
 
@@ -137,9 +153,9 @@ struct PolkaShelfLayout: Layout {
     private static func sounding(_ between: CGFloat) -> CGFloat { left(between).width + between + PolkaShelfMeasure.metronome }
 
     /// How wide one row is: the middle and twice its wider side, with the least between the targets.
-    private static func oneRow(middle: CGSize, speed: CGSize) -> CGFloat {
+    private static func oneRow(middle: CGSize, sizes: Sizes, speed: CGSize) -> CGFloat {
         let before = sounding(gap) + 2 * gap
-        let after = PolkaShelfMeasure.tempoFrom + speed.width + edge.width + 2 * gap
+        let after = PolkaShelfMeasure.tempoFrom + speed.width + sizes.edge.width + 2 * gap
         return 2 * max(before, after) + middle.width
     }
 
@@ -148,7 +164,7 @@ struct PolkaShelfLayout: Layout {
         let place = (width - whole.width) / 2
         let between = PolkaSpace.md + sounding(PolkaShelfMeasure.gap) <= place ? PolkaShelfMeasure.gap : gap
         let margin = min(PolkaSpace.md, place - sounding(between))
-        let left = left(between)
+        let left = left(between), edge = sizes.edge, back = sizes.back
         let end = place + whole.width
         let middle = hasBack ? sizes.middle(whole.width - givenToBack) : whole
         let tempo = end + PolkaShelfMeasure.tempoFrom
@@ -161,10 +177,31 @@ struct PolkaShelfLayout: Layout {
         return Plan(rows: [Row(sizes: groups)], width: width, least: PolkaSize.shelf)
     }
 
+    /// One row of a draft's sheet: what sounds and the metronome from the left, the speed after «Сравнить», the edge from the right; the least
+    /// margins and gaps where the usual leave the place no room; nil where these do not either.
+    private static func inOneRowOfDraft(width: CGFloat, sizes: Sizes, speed: CGSize) -> Plan? {
+        let whole = sizes.middle(nil)
+        let (back, edge) = (sizes.back, sizes.edge)
+        for (margin, between) in [(PolkaSpace.md, PolkaShelfMeasure.gap), (gap, gap)] {
+            let from = margin + sounding(between) + gap
+            let to = width - margin - edge.width - gap - speed.width - gap - back.width - gap
+            guard to - from >= whole.width - givenToBack else { continue }
+            let middle = sizes.middle(min(whole.width, to - from))
+            let place = min(max((width - middle.width) / 2, from), to - middle.width)
+            let compare = place + middle.width + gap, tempo = compare + back.width + gap
+            let left = left(between)
+            return Plan(rows: [Row(sizes: [(.left, margin, left), (.metronome, margin + left.width + between, target(PolkaShelfMeasure.metronome)),
+                                           (.middle, place, middle), (.back, compare, back), (.speed, tempo, speed),
+                                           (.edge, width - margin - edge.width, edge)])], width: width, least: PolkaSize.shelf)
+        }
+        return nil
+    }
+
     /// One row of a PDF alone upright (PS-16): the metronome and its tempo at the left, the pages as near the screen's middle as these
     /// leave them, and «Инструменты», in the middle of the edge, where two rows have it; the metronome narrow and at the least margin
     /// where it does not fit otherwise (a mini upright), and then the arrows by the pages too; nil where that does not either.
     private static func inOneRowAlone(width: CGFloat, sizes: Sizes, speed: CGSize) -> Plan? {
+        let edge = sizes.edge
         let tools = width - gap - (edge.width + PolkaShelfMeasure.edgeWidth) / 2
         for (margin, click) in [(PolkaSpace.md, target(PolkaShelfMeasure.metronome)), (gap, narrow.metronome)] {
             let tempo = margin + click.width + gap
@@ -185,20 +222,21 @@ struct PolkaShelfLayout: Layout {
     private static let narrowWidth = narrow.left.width + gap + narrow.metronome.width
 
     /// How wide the upper of two rows is with the way back at the middle's right.
-    private static func above(_ middle: CGSize) -> CGFloat {
-        gap + middle.width + gap + back.width + gap + edge.width + gap
+    private static func above(_ middle: CGSize, _ sizes: Sizes) -> CGFloat {
+        gap + middle.width + gap + sizes.back.width + gap + sizes.edge.width + gap
     }
 
     /// How wide two rows are, the way back at the middle's left, where it needs the least.
-    private static func twoRows(middle: CGSize, speed: CGSize) -> CGFloat {
-        max(middle.width + back.width + edge.width, narrowWidth + speed.width) + 2 * gap
+    private static func twoRows(middle: CGSize, sizes: Sizes, speed: CGSize) -> CGFloat {
+        max(middle.width + sizes.back.width + sizes.edge.width, narrowWidth + speed.width) + 2 * gap
     }
 
-    private static func inTwoRows(width: CGFloat, middle: CGSize, speed: CGSize) -> Plan {
+    private static func inTwoRows(width: CGFloat, middle: CGSize, sizes: Sizes, speed: CGSize) -> Plan {
+        let (back, edge) = (sizes.back, sizes.edge)
         let side = width - gap - edge.width
         let centred = (width - middle.width) / 2
         // In the middle of the screen, or as near it as what stands beside it leaves it.
-        let onTheRight = above(middle) <= width
+        let onTheRight = above(middle, sizes) <= width
         let place = onTheRight ? min(centred, side - 2 * gap - back.width - middle.width) : max(min(centred, side - middle.width), gap + back.width)
         let upper = Row(sizes: [(.middle, place, middle), (.back, onTheRight ? place + middle.width + gap : gap, back), (.edge, side, edge)])
         // The canvas's `xxl` from the sides (P-01) where that leaves a target's room between the two, else the least (NE-09).
@@ -211,6 +249,7 @@ struct PolkaShelfLayout: Layout {
     }
 
     private static func inMoreRows(width: CGFloat, usual: CGSize, sizes: Sizes, alone: Bool) -> Plan {
+        let (back, edge) = (sizes.back, sizes.edge)
         let room = width - 2 * gap
         let middle = usual.width <= room ? usual : sizes.middle(room)
         let first = Row(sizes: [(.middle, (width - middle.width) / 2, middle)])

@@ -9,6 +9,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
 
 ## Files
 
+- `InkQueue.swift`: changes of a piece one after another, `settled` once the last has ended (the pen's, a note in words').
 - `Settled.swift`: `settled`, a wait of a second at most for what another part tells a moment after it was asked.
 - `DragAlong.swift` (v2.0 stage 2, Andrei 18.12; was `HoldThenDrag`): `View.onDragAlong`, one gesture whose first
   movement decides: along the view it acts, across it the scroll view scrolls; reported as `DragAlong.Phase` with its
@@ -185,7 +186,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
   facade's answers by `FacadeAnswersContractTests`.
 - `PageCommand`, `PageEvent` are `tests/contracts/score-page.json` (`score-page-contract.test.mjs`,
   `ScorePageContractTests`); `RollCommand`, `RollEvent` are `roll-page.json` (`roll-page-contract.test.mjs`,
-  `RollPageContractTests`); no other file builds a roll call.
+  `RollPageContractTests`); `DraftCommand`, `DraftEvent` are `draft-page.json` ([polka-draft](polka-draft.md)); no other file builds a roll's or a draft's call.
 - Every `language:` sent to music-core or the assistant is `text.language`.
 - music-core's calls run in the order `MusicCore.run` is reached: an async helper around it that would hop off the
   caller's actor first takes `isolation: isolated (any Actor)? = #isolation` (as `PieceCore`

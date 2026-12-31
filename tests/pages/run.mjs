@@ -7,7 +7,7 @@
 // Beside them it touches the empty paper round the pages in the app's narrow windows (paper.mjs) and the notes with a finger that slips (slipped-touch.mjs), looks that the phrases'
 // words keep off the endings' figures (endings.mjs), the bookmarks' flags off those words (flags.mjs), a label under its bar's number and the systems moved apart for both (sign-rows.mjs), the names of places among them and «Разделить здесь» at the cursor (place-names.mjs), leads a label's word and an edge of the place (label-carry.mjs), and the marks at noteheads and the round's chords off all round them (head-marks.mjs,
 // round-chords.mjs), that the reading help names every note and finds every sign (reading-help.mjs), counts the lines it is asked for (count-where.mjs), puts a panel beside the notes (panel-beside.mjs) and the notes on other lines (new-lines.mjs), going there smoothly (lines-motion.mjs), turns, goes to a place and changes the view on the way (travel.mjs), leads the sheet by hand while they play (by-hand.mjs), looks that a piece read at sight comes at either end (ends.mjs), that the cursor's head is off the tempo (cursor-head.mjs), looks that the places the app shows
-// are to be seen (shown-places.mjs), that the sheet over the falling notes is across the room (window-sheet.mjs), that the musician's strokes are (ink.mjs), that the stylus shades whole bars (bar-fill.mjs) and that the picture of the whole piece has the pages' lines
+// are to be seen (shown-places.mjs), that the sheet over the falling notes is across the room (window-sheet.mjs), that the musician's strokes are (ink.mjs), that the stylus shades whole bars (bar-fill.mjs), that the notes in words stand on the margin and a new place is led (margin-notes.mjs) and that the picture of the whole piece has the pages' lines
 // in its columns and hides what the pages hide (whole-piece.mjs).
 // --show prints what each expectation saw (all the messages, the marks it names), to write a scenario from what the page does.
 // The browser is Playwright's Chromium, or with PAGES_CHANNEL=chrome the Chrome installed on the machine (CI). Meanwhile
@@ -23,6 +23,7 @@ import { besideFaults } from "./panel-beside.mjs";
 import { countWhereFaults } from "./count-where.mjs";
 import { cursorHeadFaults } from "./cursor-head.mjs";
 import { fillFaults } from "./bar-fill.mjs";
+import { marginNoteFaults } from "./margin-notes.mjs";
 import { inkFaults } from "./ink.mjs";
 import { newLineFaults } from "./new-lines.mjs";
 import { lineMotionFaults } from "./lines-motion.mjs";
@@ -32,6 +33,7 @@ import { endingFaults } from "./endings.mjs";
 import { flagFaults } from "./flags.mjs";
 import { signRowFaults } from "./sign-rows.mjs";
 import { placeNameFaults } from "./place-names.mjs";
+import { tryFaults } from "./tries.mjs";
 import { carryFaults } from "./label-carry.mjs";
 import { headMarkFaults } from "./head-marks.mjs";
 import { readingHelpFaults } from "./reading-help.mjs";
@@ -217,6 +219,7 @@ try {
         { says: "a phrase's words keep off an ending's figure (E-repeats-1) · endings.mjs", faults: endingFaults },
         { says: "a bookmark's flag stands at its place, by the phrase's number or alone (NT-02) · flags.mjs", faults: flagFaults },
         { says: "over one bar the label is nearest to the notes and the phrase's number over it, the systems moved apart for them (#1253) · sign-rows.mjs", faults: signRowFaults },
+        { says: "a try that stands in the piece has its plate and its dashed line, and touches of the plate reach Swift (#1148) · tries.mjs", faults: tryFaults },
         { says: "a named place stands by its name between the label and the number and a touch chooses it, and the tool divides a phrase at the cursor (#1433, #1446) · place-names.mjs", faults: placeNameFaults },
         { says: "a label's word held is led to other bars, or within its own, and an edge of the place by its ring (#1434, #1302) · label-carry.mjs", faults: carryFaults },
         { says: "names and digits at noteheads keep clear of notes, signs and each other (E-fingers-23, 25) · head-marks.mjs", faults: headMarkFaults },
@@ -226,6 +229,7 @@ try {
         { says: "the places the app shows are framed on the notes and the first is on the screen (E-beginning-5, E-links-3) · shown-places.mjs", faults: shownPlaceFaults },
         { says: "the musician's strokes are to be seen on the notes in the kit's colours, and not where they are hidden (E-stylus-24) · ink.mjs", faults: inkFaults },
         { says: "the stylus shades the bars it is led over whole, a tap one bar, and they are to be seen (E-stylus-34) · bar-fill.mjs", faults: fillFaults },
+        { says: "a note in words stands left of its system and brace, over no notes, a place is led from anywhere (B-67, ST-10) · margin-notes.mjs", faults: marginNoteFaults },
         { says: "the picture of the whole piece has the notes' own lines whole in their columns, and leaves out the hidden notes and nothing else (E-whole-1, E-whole-7) · whole-piece.mjs", faults: wholePieceFaults },
         { says: "the sheet over the falling notes is one page across the room, and a last page alone stands in the middle (E-large-15, E-large-27) · window-sheet.mjs", faults: windowSheetFaults },
     ];

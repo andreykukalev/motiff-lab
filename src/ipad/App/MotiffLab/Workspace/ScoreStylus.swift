@@ -54,6 +54,7 @@ final class ScoreStylus: SheetStylus {
         palette.follow(self)
         palette.follow(score.webView.scrollView)
         palette.unchoose = { [weak score] in Task { await score?.showSelection() } }
+        palette.note = { [weak self] tip in Task { await self?.note(at: tip) } }
         if !Self.used { score.penModel.pen.writeOnChoosing() }
         score.penModel.steps.stepped = { [weak self] in self?.stepped($0, $1) }
         margin.clear = { [weak self] in await self?.clear(of: $0) ?? 0 }
@@ -92,7 +93,12 @@ final class ScoreStylus: SheetStylus {
     /// brings the rings, though not under a resting palm; and what the palm did.
     func takes(_ event: PageEvent) -> Bool {
         if !hand.rests, palette.takes(event) { return true }
-        guard case .edgeTouched = event else { return palm.takes(event) }
+        guard case .edgeTouched = event else {
+            if palm.takes(event) { return true }
+            // «Место» is for one movement: after it the stylus does what it did.
+            if case .chosen = event, score?.penModel.pen.placing == true { score?.penModel.pen.endPlacing() }
+            return false
+        }
         if !hand.rests || lead.what != nil { rings.come() }
         return true
     }
@@ -149,6 +155,16 @@ final class ScoreStylus: SheetStylus {
         }
         guard let free = try? await score.scorePage.call(.freeSpot, ["spots": spots]) else { return 0 }
         return (free as? NSNumber)?.intValue ?? 0
+    }
+
+    /// «Заметка» of the palette: a note over the bar under the tip, a point of the web view, else over the one in its middle.
+    func note(at tip: CGPoint?) async {
+        guard let score, score.shown, let piece = score.piece?.id else { return }
+        let web = score.webView
+        let at = web.pagePoint(tip ?? CGPoint(x: web.bounds.midX, y: web.bounds.midY))
+        guard let bar = (try? await score.scorePage.call(.barAt, at)) as? [String: Double], let start = bar["start"], let end = bar["end"],
+              score.piece?.id == piece else { return }
+        score.startNote(over: start..<end)
     }
 
     // MARK: - What the stylus does on the sheet

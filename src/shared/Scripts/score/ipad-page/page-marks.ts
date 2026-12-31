@@ -1,20 +1,18 @@
-// The player's marks over the bars on the iPad's score page: margin notes as numbered amber markers at the top right of
-// their first bar, and highlights as translucent bands in an ink behind the staves (`notes`), cut where they start and end
+// The player's marks over the bars on the iPad's score page: the margin notes by their signs
+// (page-margin-notes.ts), and highlights as translucent bands in an ink behind the staves (`notes`), cut where they start and end
 // inside a bar; a tap on a marker gives the note to Swift (page-taps.ts). Each layer of marks can be hidden for a clean
 // page (`layers`).
 import type { Rect } from "../page-reader.js";
 import type { Run, ScoreGeometry } from "../score-geometry.js";
 import type { ScoreTimeline } from "../score-timeline.js";
-import type { PageCommands, PageHighlight, PageNote } from "../page-contract.js";
+import type { PageCommands, PageHighlight } from "../page-contract.js";
+import type { PageNote } from "../page-sign-marks.js";
 import { state } from "./page-state.js";
 import { selection } from "./page-selection.js";
-import { type MarkFlag, placePerformance, placeTaken } from "./page-versions.js";
+import { placeMarginNotes } from "./page-margin-notes.js";
+import { placePerformance, placeTaken } from "./page-versions.js";
 import { standsFor } from "./page-guitar.js";
 import { placePhrases } from "./page-phrases.js";
-
-/** A margin note's marker sits this far right of the bar's top right corner and this far above it, as on the web. */
-export const NOTE_OFFSET_X = 4;
-const NOTE_OFFSET_Y = 22;
 
 /**
  * The layers of marks that can be hidden: the pencil, notes and highlights, the analysis (rings), Check and the
@@ -26,8 +24,7 @@ let notesShown: PageNote[] = [];
 let highlightsShown: PageHighlight[] = [];
 
 /**
- * The margin notes, each { id, tick, number, label }, as amber markers numbered in score order at the top right of the
- * bar they start in, side by side on one bar; and the highlights, each { id, start, end, ink }, as bands behind the
+ * The margin notes, each { id, tick, end, number, label, open }, by their signs at the left of their first bar's system; and the highlights, each { id, start, end, ink }, as bands behind the
  * staves of their bars in "pink", "amber", "forest", "blue" or "violet" (a file of an earlier app's has "carmine" and "ochre" too).
  */
 export function notes({ notes, highlights }: Parameters<PageCommands["notes"]>[0]): number {
@@ -80,7 +77,7 @@ export function highlightBand(run: Rect, className: string): HTMLElement {
 
 /** Draws the marks over the bars again where the bars are now: a version's taken bars, highlights, notes, labels. */
 export function placeNotes(): void {
-    for (const old of document.querySelectorAll("body > .marker, body > .hl, body > .perf-marker, body > .taken-bar")) {
+    for (const old of document.querySelectorAll("body > .hl, body > .perf-marker, body > .taken-bar")) {
         old.remove();
     }
     const geometry = state.geometry;
@@ -93,33 +90,8 @@ export function placeNotes(): void {
             highlightBand(run, `hl ink-${highlight.ink}`).dataset.highlight = highlight.id;
         }
     }
-    const flags: MarkFlag[] = [];
-    placeMarkers(geometry, flags);
-    placePerformance(geometry, flags);
-}
-
-/** The margin notes' markers, side by side at the bar's top right; each joins the flags. */
-function placeMarkers(geometry: ScoreGeometry, flags: MarkFlag[]): void {
-    const onBar = new Map<number, number>();
-    for (const note of notesShown) {
-        const place = geometry.flag(note.tick);
-        if (place === undefined) {
-            continue;
-        }
-        const bar = geometry.barAt(note.tick)?.tick ?? note.tick;
-        const index = onBar.get(bar) ?? 0;
-        onBar.set(bar, index + 1);
-        const marker = document.createElement("button");
-        marker.type = "button";
-        marker.className = "marker";
-        marker.dataset.note = note.id;
-        marker.textContent = String(note.number);
-        marker.setAttribute("aria-label", note.label);
-        marker.style.left = `${place.x - NOTE_OFFSET_X - 24 - index * 28}px`;
-        marker.style.top = `${place.y - NOTE_OFFSET_Y}px`;
-        document.body.append(marker);
-        flags.push({ left: place.x - NOTE_OFFSET_X - 24 - index * 28, top: place.y - NOTE_OFFSET_Y, system: geometry.barAt(note.tick)?.system ?? -1 });
-    }
+    placeMarginNotes(geometry, notesShown);
+    placePerformance(geometry);
 }
 
 /**

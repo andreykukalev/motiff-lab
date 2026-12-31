@@ -52,8 +52,10 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
 - `page-label-carry.ts` (#1434): a label's word led over the notes, by a held finger (`listenLabelCarry`), by the stylus
   (`takeLabel`, `leadLabel`, `dropLabel`) or by a tap once «Перенести» asks (`moveLabel`, `labelTap`); posts `labelMoved` and changes no
   label. Where the word would go: `../label-carry.ts` (`barUnderWord`, `carriedPlace`). `page-lead.ts`: the command `lead`, the app's
-  stylus on a word or an edge's ring (`PlaceLayer.lead`). Both scroll at the view's ends by `../edge-scroll.ts`. Tests:
+  stylus on a word or an edge's ring, or a new place from anywhere (`what: "place"`; `PlaceLayer.lead`). Both scroll at the view's ends by `../edge-scroll.ts`. Tests:
   `tests/shared/label-carry.test.mjs`, `tests/pages/label-carry.mjs`.
+- `page-tries.ts` (#1148; canvas B-38…B-40): the tries that stand in the piece: the dashed line round their bars and the plate with its two buttons, placed after every other
+  sign (`page-phrases.ts`) and clear of the commas and what is printed. Tests: `page-tries`, `tests/pages/tries.mjs`.
 - `page-labels.ts` (2.0 PR 8, «Метки приёмов» on the sheet): the signs of the labels of приёмы over the notes
   (`labelMarks`, each { onset, end, text, label, sign? }: one with a `sign` stands where it was led), never engraved: above the start of each labelled place the kit's
   `mtag` (the generated `--polka-icon-mtag` of `polka-tokens.css`, a mask in `score.css`) and the musician's words by hand in pencil, no frame and no fill (`span.label-sign`), placed by
@@ -134,7 +136,9 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
   sight-reading or over the notes hidden (`closing`, told by `page-closed.ts`); engraves nothing. With `top` («Начало страницы», TL-03) each
   page's first line and from each of the `changes` to its line's end; in «Лентой» the top line on the screen, which `showTopSystem`
   follows as the notes scroll: all are laid, the other lines' unseen (`data-waiting`). Tests: `page-count`, `tests/pages/count-where.mjs`.
-- `page-marks.ts`: margin notes and highlights (`notes`), `layers`, `tint`, highlight bands.
+- `page-margin-notes.ts` (B-67, #1305): the notes in words by their signs left of their system, and the open one's bars in a frame, drawn
+  by `page-marks.ts`. Tests: `tests/pages/margin-notes.mjs`.
+- `page-marks.ts`: the notes in words and highlights (`notes`), `layers`, `tint`, highlight bands.
 - `page-checks.ts` (canvas PD-18, #1133): `checks`, what a PDF's reading left in doubt, as Swift's `ScoreDoubts` sends it.
   `page-doubts.ts` draws the doubtful bars over the notes (`drawDoubts`, by `layout` and after the phrases' and labels'
   signs, which a bar's number keeps clear of; `tapOnDoubt` posts `checkFlag`). `page-unread.ts` lays the pages not read among the
@@ -165,7 +169,7 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
 - `page-sounding.ts`: `playing` (notes sounding, following), `writing` (the stylus on the sheet: the page stands, and for the
   kit's two seconds after), the hand-scroll listener.
 - `page-stylus.ts` (ST-01): `pressSign`, the sign under a stylus lifted where it came down; `freeSpot`, the first box clear of
-  the margin's signs. `page-palm.ts`: `listenPalm`, before
+  the margin's signs; `barAt`, the bar under the tip. `page-palm.ts`: `listenPalm`, before
   every other listener of the page, and `quietHand` (from `writing`): no touch of the hand is heard beside the stylus. Tests:
   `tests/shared/page-stylus.test.mjs`, `page-palm.test.mjs`.
 - `page-taps.ts`: `mode`, `input`, `pen`; the click on the page (marks, bars, the beat under the modes); the click after a

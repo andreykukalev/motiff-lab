@@ -44,11 +44,11 @@ final class PolkaNotesOnly: ObservableObject {
                 selection.$phraseSteps.map(\.done.count).removeDuplicates().dropFirst().map { _ in () }.eraseToAnyPublisher()]
     }
 
-    /// The pencil's tools that work by the app's marks, the stylus' fill, and a note picked for a finger's digit.
+    /// The pencil's tools that work by the app's marks, what the stylus' next movement does, and a note picked for a finger's digit.
     private static func pencil(_ score: ScoreController) -> [Shows] {
         let fingers = score.fingering.model
-        return [begins(score.phraseSigns.$tool.removeDuplicates()), begins(score.penModel.$pen.map { $0.filling != nil }.removeDuplicates()), begins(fingers.$taking.map { $0 == .tool }.removeDuplicates()),
-                begins(fingers.$picked.map { $0 != nil })]
+        return [begins(score.phraseSigns.$tool.removeDuplicates()), begins(score.penModel.$pen.map { $0.filling != nil || $0.placing }.removeDuplicates()), begins(fingers.$taking.map { $0 == .tool }.removeDuplicates()),
+                begins(fingers.$picked.map { $0 != nil }), begins(score.marksModel.desk.$draft.map { $0 != nil }.removeDuplicates())]
     }
 
     /// What the musician asked a tool to show in the notes.

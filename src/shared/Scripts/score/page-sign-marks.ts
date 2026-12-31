@@ -42,3 +42,13 @@ export interface PagePlaceName {
     name: string;
     label: string;
 }
+
+/** A margin note over its bars, numbered in score order; `open`, its words are open beside the notes. */
+export interface PageNote {
+    id: string;
+    tick: number;
+    end: number;
+    number: number;
+    label: string;
+    open?: boolean;
+}

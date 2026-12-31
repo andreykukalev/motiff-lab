@@ -137,11 +137,11 @@ final class Player: ObservableObject {
             sounding = sound
             renderer.send(.timeline(score.timeline))
             renderer.send(.rate(tempo.share))
-            read(score)
-            self.piece = piece
+            read(score, of: piece)
             renderer.send(.source(id: "piece", notes: score.notes))
             renderer.send(.activeSources(["piece"]))
             ready = true
+            soundFailed = false
             pieceKey = key
             if stand == .rests { audio.pause() } else { goOn() }
             // Another instrument, or other notes, were chosen while the sound loaded: they sound from now on.
@@ -407,19 +407,30 @@ final class Player: ObservableObject {
         setLoop(nil)
     }
 
-    /// The piece's notes again after they changed, as when bars of another version are taken into the score or restored
-    /// (0022): the timeline and the notes are sent anew, and whatever plays or loops carries on.
-    func reload(piece: Int32) async {
-        let answer = await PieceCore(piece: piece).playback(notesRequest)
+    /// Other notes in place of the piece's, as another row's of the draft's sheet: what plays plays on over the selection and from the tick
+    /// `onward` says, asked as they give way, `tick` still the old ones'. The engine gets all of it at once: never the new notes at the old place.
+    /// With nil of `onward` the notes are of the same music, as a try put into the piece: the place and what goes round stay.
+    func reload(piece: Int32, onward: () -> (selection: Range<Double>, tick: Double)? = { nil }) async {
+        let asked = notesRequest
+        let answer = await PieceCore(piece: piece).playback(asked)
         guard let score = answer.value.map(PlaybackScore.init) else { return }
-        read(score)
-        send(.timeline(score.timeline))
-        send(.source(id: Self.pieceSource, notes: score.notes))
+        let next = onward()
+        read(score, of: piece)
+        renderer?.together {
+            send(.timeline(score.timeline))
+            send(.source(id: Self.pieceSource, notes: score.notes))
+            guard let next else { return }
+            hold(selection: next.selection)
+            if abs(next.tick - tick) >= 1 { apply(.seekInLoop(next.tick)) }
+        }
+        if let next { (last, tick) = (nil, next.tick) }
         Metronome.shared.pieceChanged(self)
+        if asked != notesRequest { await applyNotes() }
     }
 
-    /// Keeps what the views and the metronome read of the piece from music-core's `score`.
-    private func read(_ score: PlaybackScore) {
+    /// Keeps what the views and the metronome read of the `piece` from music-core's `score` of it.
+    private func read(_ score: PlaybackScore, of piece: Int32) {
+        self.piece = piece
         tempo.reading = score.tempo
         noteStarts = Set(score.notes.map(\.onset))
         timeline = score.timeline
@@ -432,8 +443,8 @@ final class Player: ObservableObject {
         guard let piece else { return }
         let chosen = notesRequest
         let answer = await PieceCore(piece: piece).playback(chosen)
-        // Another choice came while music-core answered: the newer one sends its own notes.
-        guard chosen == notesRequest, let score = answer.value.map(PlaybackScore.init) else { return }
+        // Another choice, or other notes, came while music-core answered: the newer one sends its own notes.
+        guard chosen == notesRequest, piece == self.piece, let score = answer.value.map(PlaybackScore.init) else { return }
         send(.source(id: Self.pieceSource, notes: score.notes))
     }
 

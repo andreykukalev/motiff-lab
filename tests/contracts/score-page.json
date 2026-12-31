@@ -55,6 +55,7 @@
     "pressSign",
     "touched",
     "freeSpot",
+    "barAt",
     "markForgotten",
     "pageView",
     "leave",
@@ -75,7 +76,8 @@
     "signFrame",
     "chords",
     "trace",
-    "asked"
+    "asked",
+    "tries"
   ],
   "events": [
     "pages",
@@ -108,6 +110,7 @@
     "drag",
     "blank",
     "wayBack",
+    "standingTry",
     "eyeOpened",
     "coloured",
     "tabNote",

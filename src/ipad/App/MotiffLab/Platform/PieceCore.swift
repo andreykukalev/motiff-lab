@@ -208,9 +208,50 @@ struct PieceCore: Sendable {
     }
 
     /// `drafts.open` with "variant": that variant of the draft alone, read-only (c-4b), as a приём is heard as the variant
-    /// has it; the caller closes the number once heard.
-    func openVariant(_ variant: String, of draft: String, isolation: isolated (any Actor)? = #isolation) async -> Answer<DraftVariantAnswer> {
-        await typed("drafts.open", facadeRequest(["draft": draft, "variant": variant]))
+    /// has it, and a row of the draft's sheet, "result" with its `place` too; the caller closes the number once heard. `inTurn` ("whole", "bars"): what is written in the place and the variant one after another.
+    /// `offer`: the row is that of a try offered.
+    func openVariant(_ variant: String, of draft: String, place: String? = nil, inTurn: String? = nil, offer: DraftOffer? = nil,
+                     isolation: isolated (any Actor)? = #isolation) async -> Answer<DraftVariantAnswer> {
+        let fields = ["variant": variant, "inTurn": inTurn].compactMapValues { $0 }
+        return await typed("drafts.open", Self.request(draft, place: place, offer: offer, fields))
+    }
+
+    private static func request(_ draft: String, place: String?, offer: DraftOffer?, _ fields: [String: Any] = [:]) -> String {
+        var fields = fields
+        fields["draft"] = draft
+        if let place { fields["place"] = place }
+        if let offer { fields["offer"] = offer.foundation }
+        return facadeRequest(fields)
+    }
+
+    /// `drafts.lanes`: the rows of the draft's sheet for its place `place`, its first when nil, with an `offer` in the place of the tries; nothing changes.
+    func draftLanes(_ draft: String, place: String? = nil, offer: DraftOffer? = nil, isolation: isolated (any Actor)? = #isolation) async -> Answer<DraftLanesAnswer> {
+        await typed("drafts.lanes", Self.request(draft, place: place, offer: offer))
+    }
+
+    /// `drafts.notation`: the notes of those rows.
+    func draftNotation(_ draft: String, place: String, offer: DraftOffer? = nil, isolation: isolated (any Actor)? = #isolation) async -> Answer<DraftNotationAnswer> {
+        await typed("drafts.notation", Self.request(draft, place: place, offer: offer))
+    }
+
+    /// `drafts.accompaniments`: the patterns an accompaniment of the place can be built by; nothing changes.
+    func draftAccompaniments(_ draft: String, place: String, isolation: isolated (any Actor)? = #isolation) async -> Answer<DraftAccompanimentsAnswer> {
+        await typed("drafts.accompaniments", Self.request(draft, place: place, offer: nil))
+    }
+
+    /// `drafts.standing`: the tries that stand in the piece; nothing changes.
+    func standingTries(isolation: isolated (any Actor)? = #isolation) async -> Answer<StandingTriesAnswer> {
+        await typed("drafts.standing", "{}")
+    }
+
+    /// `drafts.tryOffers`: what «Изменить пробу» can do with the row `variant`; nothing changes.
+    func draftTryOffers(_ draft: String, place: String, variant: String, isolation: isolated (any Actor)? = #isolation) async -> Answer<DraftTryOffersAnswer> {
+        await typed("drafts.tryOffers", facadeRequest(["draft": draft, "place": place, "variant": variant]))
+    }
+
+    /// `drafts.tryNotes`: what the musician changed by hand in the row `variant`, note by note; nothing changes.
+    func draftTryNotes(_ draft: String, place: String, variant: String, isolation: isolated (any Actor)? = #isolation) async -> Answer<DraftTryNotesAnswer> {
+        await typed("drafts.tryNotes", facadeRequest(["draft": draft, "place": place, "variant": variant]))
     }
 
     /// `drafts.proposal` (v1.2, the assistant in a draft): the draft as the assistant's proposal would leave it (`fields`:

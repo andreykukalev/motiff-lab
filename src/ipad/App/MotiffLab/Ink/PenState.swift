@@ -54,6 +54,8 @@ struct PenState: Equatable {
     /// The next movement fills bars, or takes their colour off; nil while the stylus does what its tool does. The tool stays in
     /// hand under it, and nothing keeps it: a piece opens writing. While the capsule's fill is on, every movement does.
     private(set) var filling: BarFill?
+    /// The next movement chooses a place («Место» of the palette, ST-10), over whatever is in hand, which stays as it was.
+    private(set) var placing = false
 
     init(
         active: ActiveTool = .pencil, previous: ActiveTool = .eraser,
@@ -90,7 +92,7 @@ struct PenState: Equatable {
         case .pencil: choose(.pencil)
         case .marker: choose(.marker)
         case .eraser: choose(.eraser)
-        case .fill: if filling == nil { fill() }
+        case .fill: if filling == nil { fill() } else { placing = false }
         }
     }
 
@@ -116,7 +118,7 @@ struct PenState: Equatable {
     /// A tool chosen: it becomes the one tool, and the one it replaces is the way back. Each keeps its settings. The next
     /// movement is its own, not the fill's.
     mutating func choose(_ tool: ActiveTool) {
-        filling = nil
+        endFill()
         guard tool != active else { return }
         previous = active
         active = tool
@@ -163,11 +165,23 @@ struct PenState: Equatable {
         writeOnChoosing()
         if case .lay(let ink) = fill { fillInk = ink }
         filling = fill ?? .lay(fillInk)
+        placing = false
     }
 
     /// The movement is over, or is not wanted: the stylus does again what it did before.
     mutating func endFill() {
         filling = nil
+        placing = false
+    }
+
+    /// The next movement chooses a place.
+    mutating func place() {
+        placing = true
+    }
+
+    /// The place is chosen, or not wanted: what was in hand goes on, the eraser too.
+    mutating func endPlacing() {
+        placing = false
     }
 
     private static func valid(_ width: Int) -> Int {
@@ -178,7 +192,7 @@ struct PenState: Equatable {
 /// The pen's state kept on the device and shared by the score and a PDF's pages (#479 item 11): PDF | Notes and opening
 /// a piece again keep the tool and the settings the player chose instead of going back to graphite. The tool is kept
 /// as before UX-06 ("pen.graphite" and the other inks, "highlighter" or "eraser"), so an iPad updated keeps its pen. The fill
-/// waiting for its movement is not kept.
+/// or the place waiting for its movement is not kept.
 enum PenMemory {
     static let toolKey = "motiff.pen.tool"
     static let previousKey = "motiff.pen.previous"

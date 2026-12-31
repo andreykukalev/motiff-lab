@@ -26,6 +26,7 @@ import { openRooms } from "./page-rooms.js";
 import { forgetSignRooms, signsNeedRoom } from "./page-sign-room.js";
 import { placeAsked } from "./page-asked.js";
 import { placeTrace } from "./page-trace.js";
+import { placeTries } from "./page-tries.js";
 import { keepView, turningPages } from "./page-turning.js";
 import { atEnd } from "./page-ends.js";
 import { forgetGone, keepTop, laidOut, newRoom, noteTop } from "./page-top.js";
@@ -106,6 +107,7 @@ export function layout(): LaidOut {
     drawDiffers();
     placeTrace();
     placeAsked();
+    placeTries();
     placeRings();
     placeHeadPick();
     placeSignFrame();

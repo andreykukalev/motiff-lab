@@ -21,7 +21,7 @@ struct PolkaLanes: View {
             PolkaRule(colour: PolkaColor.hair)
             top
             PolkaRule(colour: PolkaColor.hair)
-            if roll.failed { failure } else { lanes }
+            if roll.failed { PolkaLanesFailure(roll: roll, text: text) } else { lanes }
         }
         .background(PolkaColor.paper)
         .preference(key: PolkaThemedEnds.self, value: .bottom)
@@ -46,18 +46,6 @@ struct PolkaLanes: View {
             }
     }
 
-    private var failure: some View {
-        VStack(spacing: PolkaSpace.md) {
-            Text(text["polkaPiece.lanes.failed"]).polkaText(PolkaType.body).foregroundStyle(PolkaColor.ink)
-                .multilineTextAlignment(.center)
-            Button(text["polkaPiece.lanes.retry"]) { roll.reload() }
-                .buttonStyle(PolkaButtonStyle(kind: .normal))
-                .accessibilityIdentifier("ml-lanes-retry")
-        }
-        .padding(PolkaSpace.lg)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-    }
-
     /// The row over the lanes: the colours at the left and the scale at the right; under each other where one row is too
     /// narrow (a third of the screen, a large text).
     private var top: some View {
@@ -72,12 +60,7 @@ struct PolkaLanes: View {
                 zoom
             }
         }
-        .padding(.leading, PolkaSpace.xl)
-        .padding(.trailing, PolkaSpace.lg)
-        .padding(.vertical, PolkaSpace.xs)
-        .frame(maxWidth: .infinity, minHeight: PolkaSize.zoomRow, alignment: .leading)
-        .polkaCatches()
-        .overlay { if panels.away { PolkaCleanPaper(touched: panels.bringBack) } }
+        .polkaLanesRow(panels)
     }
 
     private var legend: some View { PolkaLanesLegend(shown: shown, window: window, half: half, text: text) }
@@ -85,6 +68,36 @@ struct PolkaLanes: View {
     @ViewBuilder
     private var zoom: some View {
         if !roll.failed { PolkaLanesZoom(shown: shown, roll: roll, half: half, text: text).polkaAway(panels.away) }
+    }
+}
+
+extension View {
+    /// The row over the lanes, which with the panels away is clean paper to a touch.
+    @MainActor func polkaLanesRow(_ panels: PolkaPanelsAway) -> some View {
+        padding(.leading, PolkaSpace.xl)
+            .padding(.trailing, PolkaSpace.lg)
+            .padding(.vertical, PolkaSpace.xs)
+            .frame(maxWidth: .infinity, minHeight: PolkaSize.zoomRow, alignment: .leading)
+            .polkaCatches()
+            .overlay { if panels.away { PolkaCleanPaper(touched: panels.bringBack) } }
+    }
+}
+
+/// In the lanes' place when their notes could not be loaded: that it is so, and a way to try again.
+struct PolkaLanesFailure: View {
+    let roll: RollController
+    let text: UIText
+
+    var body: some View {
+        VStack(spacing: PolkaSpace.md) {
+            Text(text["polkaPiece.lanes.failed"]).polkaText(PolkaType.body).foregroundStyle(PolkaColor.ink)
+                .multilineTextAlignment(.center)
+            Button(text["polkaPiece.lanes.retry"]) { roll.reload() }
+                .buttonStyle(PolkaButtonStyle(kind: .normal))
+                .accessibilityIdentifier("ml-lanes-retry")
+        }
+        .padding(PolkaSpace.lg)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
 

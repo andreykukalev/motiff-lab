@@ -314,18 +314,19 @@ internal sealed partial class OpenPiece
     /// another version by its id, as the comparison layer over the whole piece or above an excerpt (0022, sections 4 and 5).
     /// "semitones" (version 1.10) writes all of it in another key (<see cref="InKey"/>), and "key" says which.
     /// "staff": "top" writes the piece's top staff alone (<see cref="NotationRequest.TopStaff"/>).
-    /// The whole piece breaks where each line and page it keeps begins (<see cref="NotationStyle.Lines"/>).
+    /// The whole piece breaks where each line and page it keeps begins (<see cref="NotationStyle.Lines"/>). The piece is with the
+    /// tries that stand in it; "written": true leaves them out (<see cref="TriesView"/>).
     /// </summary>
     private string Notation(Request request)
     {
         string of = request.Text("of") ?? "piece";
-        KeyView view = InKey(request);
+        KeyView view = of == "piece" ? TriesView.Shown(this, request) : InKey(request);
         NotationStyle asked = NotationStyle.Of(request, Project, Piece, () => Selection.Required().Span);
         (NotationOssia[] ossias, PerformanceLayerNotes?[] layers) = Ossias(request, asked.Heard, asked.Readable, view);
         NotationStyle style = asked with { Ossias = ossias };
         GeneratedNotation notation = of switch
         {
-            "piece" => PieceNotation.Whole(Piece, view, style, Project.ChangesNotes),
+            "piece" => PieceNotation.Whole(Piece, view, style, Project.ChangesNotes || view.AreNot(Notes)),
             "variation" => PieceNotation.Of(Piece, view, [.. view.Moved(InPlace(Selection.Shown()))], style),
             _ => throw FacadeException.BadRequest("\"of\" is \"piece\" or \"variation\"."),
         };
@@ -406,13 +407,13 @@ internal sealed partial class OpenPiece
 
     /// <summary>
     /// The piano roll's data (0018 section 4, within contract 4): the notes and bars packed as the roll reads them, and the
-    /// names it writes, spelled for the keys the score is written in, as <see cref="Words.Notes"/> names notes; "semitones" (version 1.10) the notes in another key, named as the score writes them.
+    /// names it writes, spelled for the keys the score is written in, as <see cref="Words.Notes"/> names notes; "semitones" (version 1.10) the notes in another key, named as the score writes them. With the tries that stand in the piece (<see cref="TriesView"/>).
     /// </summary>
     private string Roll(Request request)
     {
-        KeyView view = InKey(request);
+        KeyView view = TriesView.Shown(this, request);
         PlaybackScore score = PlaybackScore.FromPiece(Piece);
-        if (Project.ChangesNotes || view.Semitones != 0)
+        if (Project.ChangesNotes || view.AreNot(Notes))
         {
             score = score.WithNotes(view.Notes);
         }
@@ -427,7 +428,8 @@ internal sealed partial class OpenPiece
     /// "of": "guitar", see <see cref="GuitarNotes"/>), the rhythm without pitch ("of": "rhythm", <see cref="RhythmSound"/>) or the
     /// chords' round of "span" ("of": "chords", <see cref="ChordRound"/>), its bass or chords one a bar ("of": "now", <see cref="PlayNowRequest"/>),
     /// with "hands" ("right" or "left", #328 within contract 12) only that hand's notes, as the web app plays a hand
-    /// alone; "semitones" (version 1.10) whatever plays in another key (<see cref="InKey"/>). The request's words and the
+    /// alone; "semitones" (version 1.10) whatever plays in another key (<see cref="InKey"/>). The piece and its rhythm sound with the tries
+    /// that stand in it; "written": true leaves them out (<see cref="TriesView"/>). The request's words and the
     /// answer: <see cref="PlaybackRequest"/>.
     /// </summary>
     private string Playback(Request request)
@@ -436,14 +438,14 @@ internal sealed partial class OpenPiece
         KeyView view = InKey(request);
         IEnumerable<Note>? notes = (request.Text("of") ?? "piece") switch
         {
-            "piece" => Project.ChangesNotes || hand is not null || view.Semitones != 0 ? view.Notes : null,
+            "piece" => TriesView.Shown(this, request) is var shown && (Project.ChangesNotes || hand is not null || shown.AreNot(Notes)) ? shown.Notes : null,
             "heard" => view.Moved(Selection.Variation().Heard),
             "inPlace" => view.Moved(InPlace(Selection.Shown())),
             "version" => view.Moved(PerformancesSession.Layer(State, Printed, Performance(request), artefacts: false).Notes),
             "guitar" => GuitarNotes(request, view),
-            "rhythm" => RhythmSound.Of(view.Notes),
+            "rhythm" => RhythmSound.Of(TriesView.Shown(this, request).Notes),
             "draft" => view.Moved(InPlace(AssistantRequest.Draft(request, Assistant).Variation)),
-            "chords" => ChordRound.Strokes(ChordRoundRequest.Bars(State, view, request)),
+            "chords" => ChordRoundRequest.Notes(State, view, request),
             "now" => PlayNowRequest.Notes(State, view, request),
             _ => throw FacadeException.BadRequest("\"of\" is \"piece\", \"heard\", \"inPlace\", \"version\", \"guitar\", \"rhythm\", \"chords\", \"now\" or \"draft\"."),
         };

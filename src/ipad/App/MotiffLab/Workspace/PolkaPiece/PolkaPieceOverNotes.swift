@@ -176,17 +176,24 @@ struct PolkaPieceTells: View {
         case .putBookmarkBack: return PolkaAction(title: title, perform: session.phrases.bookmarks.putBack)
         case .putConversationBack: return PolkaAction(title: title, perform: PolkaPieceAssistant(session).putConversationBack)
         case .putDrawingsBack: return PolkaAction(title: title) { (pdfSteps ?? session.score.stylus).back() }
+        case .putDraftBack: return PolkaAction(title: title, perform: session.tools.drafts.putBack)
         case .putTakeBack:
             return PolkaAction(title: title) {
                 told.close()
                 session.tools.takes.putBack()
+            }
+        case .putNoteBack:
+            return PolkaAction(title: title) {
+                told.close()
+                session.score.marksModel.desk.putBack()
             }
         case .bringMainBack:
             return PolkaAction(title: title) {
                 told.close()
                 mainNotes?.bringBack(from: session)
             }
-        case .bringMaterialBack: return nil
+        // A draft's try is put back or taken out on its own sheet (PolkaDraftTells).
+        case .bringMaterialBack, .putTryBack, .undoTry, .openInNotes, .takeOfferOut: return nil
         case .openNotes:
             return PolkaAction(title: title) {
                 told.close()
