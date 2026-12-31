@@ -71,7 +71,6 @@ final class PolkaHeardAloneTests: XCTestCase {
         let player = try await loaded()
         let place = try bar(6, player).lowerBound..<bar(7, player).upperBound
         player.apply(.select(place, .new))
-        player.apply(.cycle)
         try await wait("the repeat") { player.loop == place }
         var heard: PolkaHeardAlone<String>? = PolkaHeardAlone(player: player)
         heard?.wire()
