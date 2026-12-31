@@ -146,7 +146,6 @@ struct DraftNotationAnswer: Decodable, Equatable, Sendable {
         let document: Int
         /// What the ids of its notes begin with.
         let ids: String
-        let staves: Int
         /// The id of what draws each bar's right line.
         let lines: [String]
         let onsets: [DraftOnset]

@@ -41,7 +41,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
   `PlaybackAnswer`,
   `RhythmCountAnswer`, `RhythmHandsAnswer` and `RhythmPlaceAnswer` (`RhythmAnswers.swift`, 2.0 stage 3: `rhythm.count`, `rhythm.hands`, `rhythm.place`), `RollAnswer`, `SourceLayersAnswer`, `CorrectionsAnswer`, `EditsLayerAnswer`, `PerformanceAnswer`, `PerformancesAnswer`,
   `VersionHead`), `LinesAnswer.swift` (`LinesAnswer`, `LinesNumbersAnswer`, [the lines](workspace-lines.md)), `PhraseAnswers.swift` (the musician's own phrases and two places side by side:
-  `PhrasesAnswer`, `PhraseState`, `PhraseNeighbourAnswer`, `PlacesCompareAnswer`), `GuitarAnswer.swift` (`GuitarViewAnswer`, `guitar.view`, v1.9 и-1),
+  `PhrasesAnswer`, `PhraseState`, `PhraseNeighbourAnswer`, `PlacesCompareAnswer`), `ComparePage.swift` (what the app calls on `Web/compare.html` and hears from it), `CompareEngraver.swift` (two places engraved on one line for the page's width, over `DraftEngraver`), `GuitarAnswer.swift` (`GuitarViewAnswer`, `guitar.view`, v1.9 и-1),
   `GuitarChoice.swift` (the piece's «Инструмент» choice kept on the device, `motiff.guitar.<id>`, its Pro part, and
   `GuitarPlay`, what of it sounds), `DraftAnswers.swift` (the drafts' answers), `IdeasAnswer.swift` (`ideas`, `idea.keep`, v1.6 i-18), `FormSection.swift` (Piece DNA's lane, the Contents, the
   letters), `CheckPageEntry.swift` (a scan's page as `check` counts it, v1.6 i-8), `VersionEntry.swift` (a version as

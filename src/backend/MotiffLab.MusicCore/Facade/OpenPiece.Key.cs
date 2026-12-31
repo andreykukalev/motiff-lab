@@ -58,9 +58,10 @@ internal sealed partial class OpenPiece
     };
 
     /// <summary>The piece's notes in the key the request's "semitones" asks for (<see cref="KeyView"/>).</summary>
-    internal KeyView InKey(Request request)
+    internal KeyView InKey(Request request) => InKey(SemitonesOf(request));
+
+    internal KeyView InKey(int semitones)
     {
-        int semitones = SemitonesOf(request);
         IReadOnlyList<KeyChange> written = [.. NotationKeys(Transcribed.IsHeard(Piece))];
         if (semitones == 0)
         {

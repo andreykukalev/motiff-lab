@@ -9,7 +9,6 @@
         {
           "variant": "v_0001",
           "document": 0,
-          "staves": 2,
           "lines": ["r0-bar-1"],
           "onsets": [[0, "r0-n_0001"]],
           "bars": [{ "number": 9, "onset": 0, "end": 720 }],

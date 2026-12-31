@@ -126,6 +126,8 @@ private struct PolkaAnswerActionRow: View {
     let action: AssistantAnswer.Action
     let compared: [AssistantComparedDraft]
     let ask: ((String) -> Void)?
+    /// From a window back to the notes.
+    @Environment(\.polkaPanelLeave) private var leave
 
     var body: some View {
         switch action {
@@ -135,12 +137,24 @@ private struct PolkaAnswerActionRow: View {
             if let kept = compared.first(where: { $0.draft == draft }) { row(label, spoken: label) { hear(bars, against: kept) } }
         case let .playAll(label, places):
             row(label, spoken: label) { PolkaPieceAssistant(session).hear(id, places) }
+            if places.count == 2 { sideBySide(places) }
         case let .ask(label, question):
             if let ask {
                 VStack(spacing: 0) {
                     PolkaRule()
                     PolkaAssistantActionButton(title: label, icon: .search, chevron: true) { ask(question) }
                 }
+            }
+        }
+    }
+
+    /// Two places an answer is about can be seen one under the other (canvas B-21).
+    private func sideBySide(_ places: [AssistantAnswer.Place]) -> some View {
+        VStack(spacing: 0) {
+            PolkaRule()
+            PolkaAssistantActionButton(title: session.text["polkaPiece.compare.show.none"], icon: .swap, chevron: true) {
+                PolkaPieceAssistant(session).showBeside(places)
+                leave?()
             }
         }
     }

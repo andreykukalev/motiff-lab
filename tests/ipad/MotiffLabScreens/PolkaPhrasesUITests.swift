@@ -85,14 +85,14 @@ final class PolkaPhrasesUITests: XCTestCase {
             try piece.pressInPanel("Фраза 4")
             walk.shot("compare-3-marked")
             try walk.press(walk.button("Показать рядом 1 и 4"), "«Показать рядом 1 и 4»")
-            try walk.need(walk.said("Где расходятся"), "music-core's fact of the two", timeout: 10)
+            try walk.need(walk.element(id: "ml-compare-line"), "what music-core says of the two", timeout: 10)
             walk.shot("compare-4-beside", settle: 2)
-            try walk.press(walk.button("Слушать фразу 4"), "Play of the theme's return", timeout: 30)
+            try walk.press(walk.button(beginning: "Слушать: Фраза 4"), "Play of the theme's return", timeout: 30)
             try walk.until("the return sounds and is the place", timeout: 10) { $0.on("playing") && $0.span("sel") == WorkedPiece.themeAgain }
             try besideAlone(walk)
             try piece.pause()
             try walk.press(walk.button("Закрыть"), "the ×")
-            try walk.see("the notes again") { !walk.button("Слушать фразу 4").exists }
+            try walk.see("the notes again") { !walk.element(id: "ml-compare-line").exists }
         }
     }
 
@@ -101,12 +101,10 @@ final class PolkaPhrasesUITests: XCTestCase {
     private func besideAlone(_ walk: Walk) throws {
         let paper = SheetPaper(walk: walk), beside = walk.element(id: "ml-compare").frame
         let margin = paper.point(beside.minX + SheetPaper.edge, beside.midY)
-        let name = try walk.need(walk.said("Фраза 1"), "the first phrase's name").frame
-        let play = try walk.need(walk.button("Слушать фразу 1"), "the first phrase's Play").frame
-        paper.point(beside.midX, name.maxY + 60).tap()
+        let play = try walk.need(walk.button(beginning: "Слушать: Фраза 1"), "the first phrase's Play").frame
+        paper.point(beside.midX, play.maxY + 60).tap()
         try paper.stay(away: false, after: "a touch of its notes")
         try paper.hide(margin)
-        try walk.need(walk.said("Фраза 1"), "the first phrase's name")
         try walk.until("the return sounds on") { $0.on("playing") && $0.span("sel") == WorkedPiece.themeAgain }
         walk.shot("compare-5-alone")
         // Where a Play was is paper: put away, it stays in the tree.

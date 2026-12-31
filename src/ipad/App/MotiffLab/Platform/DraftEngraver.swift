@@ -5,7 +5,7 @@ import Foundation
 /// `width`, while there is nothing to compare. The page's CSS sets the size, so all go by one scale.
 enum DraftEngraver {
     /// How many of Verovio's units a point of the screen is on the page (`scale` 50: draft-strip.ts).
-    private static let units = 2.0
+    static let units = 2.0
     /// The page's room beside the notes on either side (`draft-notes` of its CSS).
     static let side = 2 * PolkaSpace.lg
 
@@ -20,7 +20,12 @@ enum DraftEngraver {
 
     /// The documents as SVG; nil when one could not be laid out.
     static func engrave(_ documents: [String], plain: Bool, width: CGFloat) async -> [String]? {
-        guard let data = try? JSONSerialization.data(withJSONObject: options(plain: plain, width: width)) else { return nil }
+        await engrave(documents, options: options(plain: plain, width: width))
+    }
+
+    /// The same with Verovio's `options` given.
+    static func engrave(_ documents: [String], options: [String: Any]) async -> [String]? {
+        guard let data = try? JSONSerialization.data(withJSONObject: options) else { return nil }
         let options = String(decoding: data, as: UTF8.self)
         return await MusicCore.run {
             let drawn = documents.compactMap { Engraver.strip(of: $0, options: options) }

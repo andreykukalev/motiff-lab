@@ -33,7 +33,7 @@ final class DraftPageContractTests: XCTestCase {
     /// The contract's sheet.
     private static let sheet = DraftSheetShown(
         notes: ["<svg></svg>"],
-        rows: [.init(variant: "v_0001", document: 0, staves: 2, lines: ["r0-bar-1"], onsets: [DraftOnset(tick: 0, note: "r0-n_0001")],
+        rows: [.init(variant: "v_0001", document: 0, lines: ["r0-bar-1"], onsets: [DraftOnset(tick: 0, note: "r0-n_0001")],
                      bars: [.init(number: 9, onset: 0, end: 720, meter: [3, 8], at: 0, atEnd: 720)],
                      edited: ["r0-n_0001"], differences: [.init(hand: "left", onset: 0, end: 720)], title: "Try 1", own: false, detail: "left hand in chords", written: false,
                      more: "Try 1: name, new try from it, back to what is written, delete",

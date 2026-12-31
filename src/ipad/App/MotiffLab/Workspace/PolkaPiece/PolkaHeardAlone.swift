@@ -9,6 +9,8 @@ import Foundation
 final class PolkaHeardAlone<ID: Equatable>: ObservableObject {
     /// What sounds now; nil while nothing does.
     @Published private(set) var sounding: ID?
+    /// Which of its passes that is.
+    @Published private(set) var pass = 0
 
     /// Bars and the notes heard over them.
     struct Pass {
@@ -53,8 +55,8 @@ final class PolkaHeardAlone<ID: Equatable>: ObservableObject {
                     return
                 }
                 let pass = started
-                // Looked at once the player has its new state.
-                Task { [weak self] in self?.ended(pass) }
+                // Looked at once the player has its new state; it stays till then, or the repeat and the cursor would not come back.
+                Task { self.ended(pass) }
             }
             .store(in: &following)
     }
@@ -67,11 +69,7 @@ final class PolkaHeardAlone<ID: Equatable>: ObservableObject {
 
     /// The same with bars of its own for each pass («Послушать все места подряд»).
     func press(_ id: ID, passes: @escaping @MainActor () async -> [Pass]) {
-        if sounding == id {
-            later = []
-            player.stopAlone()
-            return
-        }
+        if sounding == id { return stop() }
         guard asking != id else { return }
         asking = id
         Task {
@@ -80,12 +78,19 @@ final class PolkaHeardAlone<ID: Equatable>: ObservableObject {
             guard asking == id else { return }
             asking = nil
             guard let first = read.first, !read.contains(where: \.notes.isEmpty) else { return }
-            sounding = id
+            (sounding, pass) = (id, 0)
             // Another Play's sound takes over where it stands: the piece stood as it did before that one.
             before = player.alone?.before ?? player.model
             later = Array(read.dropFirst())
             sound(first)
         }
+    }
+
+    /// What sounds or was pressed here stops. Stops the sound.
+    func stop() {
+        asking = nil
+        later = []
+        if sounding != nil { player.stopAlone() }
     }
 
     /// What was pressed is no longer there: notes still being read will not sound.
@@ -108,6 +113,7 @@ final class PolkaHeardAlone<ID: Equatable>: ObservableObject {
         guard sounding != nil, pass == started else { return }
         if let next = later.first, !player.hearingAlone, player.state == .stopped, abs(player.tick - bars.lowerBound) < 1 {
             later.removeFirst()
+            self.pass += 1
             sound(next)
             return
         }

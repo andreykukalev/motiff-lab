@@ -1,4 +1,5 @@
 using MotiffLab.MusicCore.Analysis;
+using MotiffLab.MusicCore.Assembly;
 using MotiffLab.MusicCore.Assistant.Answers;
 using MotiffLab.MusicCore.Assistant.Context;
 using MotiffLab.MusicCore.Time;
@@ -36,29 +37,43 @@ internal sealed class PlacesAnswers
     /// <summary>«Чем различаются ноты?»: how many bars hold the same notes, and beside each other the stretches that do not.</summary>
     private ReadyAnswer NotesAnswer(TickSpan first, TickSpan second)
     {
-        IReadOnlyList<ComparedBar> bars = PlaceComparison.Of(_reading.Piece.Notes, _reading.Piece.Meter, first, second);
-        ComparedBar[] pairs = [.. bars.Where(static bar => bar is { First: not null, Second: not null })];
+        PlaceComparison compared = PlaceComparison.Of(_reading.Piece.Notes, _reading.Piece.Meter, first, second);
+        ComparedBar[] pairs = [.. compared.Bars.Where(static bar => bar is { First.Before: false, Second.Before: false })];
         int same = pairs.Count(static bar => bar.Same);
-        string lead = same == pairs.Length
-            ? _words.T("Bar by bar the notes are the same.", "Такт за тактом ноты одинаковые.")
-            : same == 0
-                ? _words.T("The two places have no bar with the same notes.", "Одинаковых по нотам тактов в этих двух местах нет.")
-                : _words.T($"The notes are the same in {same} of {pairs.Length} bars.", $"Одинаковых тактов {same} из {pairs.Length}.");
 
         // Where hardly anything is common, all of it would be listed: that is said instead (brief 4.6.8).
-        (ComparedBar From, ComparedBar To)[] other = same * 4 < pairs.Length ? [] : [.. Runs(pairs)];
-        int longer = bars.Count - pairs.Length;
+        (ComparedBar From, ComparedBar To)[] other = compared.Are is PlacesAre.LittleInCommon or PlacesAre.OtherMeter ? [] : [.. Runs(pairs)];
+        ComparedBar[] lone = [.. compared.Bars.Where(static bar => bar.First is null || bar.Second is null)];
         return new ReadyAnswer("places.notes", _words.T("How do the notes differ?", "Чем различаются ноты?"), ReadyReading.Answer(
-            lead,
+            Lead(compared, same, pairs.Length),
             [
                 same < pairs.Length && other.Length == 0 && same > 0 ? _words.T("They have little in common, so there is nothing to lay side by side.", "Общего мало, поэтому сравнивать такт за тактом нечего.") : null,
                 other.Length > 0 ? _words.T("Other notes are here:", "Другие ноты здесь:") : null,
                 other.Length > 0 ? Table(other.Take(MostRows)) : null,
                 other.Length > MostRows ? _words.T($"The first {MostRows} here.", $"Здесь первые {MostRows}.") : null,
-                longer > 0 ? Longer(longer, first: bars[^1].First is not null) : null,
+                lone.Count(static bar => bar.First is not null) is var more and > 0 ? Longer(more, first: true) : null,
+                lone.Count(static bar => bar.Second is not null) is var others and > 0 ? Longer(others, first: false) : null,
                 _reading.Doubt(_reading.Piece.Notes.Where(note => first.Contains(note.Span.Onset) || second.Contains(note.Span.Onset)).Select(static note => note.Id)),
             ],
             Hear));
+    }
+
+    /// <summary>How many of the bars that stand beside each other hold the same notes, and that the second place is the first in another key.</summary>
+    private string Lead(PlaceComparison compared, int same, int pairs)
+    {
+        if (compared.Are == PlacesAre.OtherMeter)
+        {
+            return _words.T("The two places are in different meters, so their bars are not compared.", "Размер в этих двух местах разный, поэтому такты не сравниваются.");
+        }
+
+        string lead = same > 0 && same == pairs
+            ? _words.T("Bar by bar the notes are the same.", "Такт за тактом ноты одинаковые.")
+            : same == 0
+                ? _words.T("The two places have no bar with the same notes.", "Одинаковых по нотам тактов в этих двух местах нет.")
+                : _words.T($"The notes are the same in {same} of {pairs} bars.", $"Одинаковых тактов {same} из {pairs}.");
+        return compared.Semitones == 0
+            ? lead
+            : ComparisonWords.Moved(compared.Semitones, _words) + (compared.Are == PlacesAre.Same ? "." : _words.T(", with differences: ", ", с отличиями: ") + char.ToLowerInvariant(lead[0]) + lead[1..]);
     }
 
     /// <summary>The pairs with other notes that follow one another, together.</summary>
@@ -85,7 +100,7 @@ internal sealed class PlacesAnswers
     /// <summary>The stretches beside each other, a column a place, under its name.</summary>
     private AnswerTable Table(IEnumerable<(ComparedBar From, ComparedBar To)> runs) => new(
         [.. _places.Select((place, index) => NameOf(place, index))],
-        [.. runs.Select(run => (IReadOnlyList<IReadOnlyList<AnswerInline>>)[[_reading.Link(run.From.First!.Value, run.To.First!.Value)], [_reading.Link(run.From.Second!.Value, run.To.Second!.Value)]])]);
+        [.. runs.Select(run => (IReadOnlyList<IReadOnlyList<AnswerInline>>)[[_reading.Link(run.From.First!.Value.Number, run.To.First!.Value.Number)], [_reading.Link(run.From.Second!.Value.Number, run.To.Second!.Value.Number)]])]);
 
     private string Longer(int bars, bool first)
     {

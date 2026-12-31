@@ -5,7 +5,7 @@
 // lines of its playback score and the roll's payload, asked as the app asks for them (Engraver.engrave; Player.load,
 // whose beats ScoreScreen sends the score page; RollController.load).
 //   dotnet run tests/pages/fixture.cs -- <file.musicxml> <title>
-// prints {"mei": …, "beats": […], "roll": …} as JSON. fixture.mjs engraves the MEI with the app's A4 options
+// prints {"mei": …, "beats": […], "roll": …, "compared": …} as JSON, "compared" three pairs of places (places.compare). fixture.mjs engraves the MEI with the app's A4 options
 // and writes the fixtures the page scenarios open (tests/contracts/page-scenarios/README.md).
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -21,4 +21,6 @@ JsonNode notation = JsonNode.Parse(facade.Call(piece, "notation", JsonSerializer
 JsonNode playback = JsonNode.Parse(facade.Call(piece, "playback"))!;
 JsonNode roll = JsonNode.Parse(facade.Call(piece, "roll"))!;
 var beats = new JsonArray([.. playback["beats"]!.AsArray().Select(beat => JsonValue.Create(beat!["at"]!.GetValue<double>()))]);
-Console.WriteLine(new JsonObject { ["mei"] = notation["mei"]?.GetValue<string>(), ["beats"] = beats, ["roll"] = roll }.ToJsonString());
+JsonNode Compared(int first, int firstEnd, int second, int secondEnd) => JsonNode.Parse(facade.Call(piece, "places.compare", JsonSerializer.Serialize(new { first = new { onset = first, end = firstEnd }, second = new { onset = second, end = secondEnd } })))!;
+var compared = new JsonObject { ["near"] = Compared(0, 2880, 2880, 5760), ["end"] = Compared(240, 5760, 10800, 16560), ["lone"] = Compared(240, 2400, 3120, 4560) };
+Console.WriteLine(new JsonObject { ["mei"] = notation["mei"]?.GetValue<string>(), ["beats"] = beats, ["roll"] = roll, ["compared"] = compared }.ToJsonString());

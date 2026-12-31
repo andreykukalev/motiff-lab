@@ -15,7 +15,7 @@ internal sealed record NotationRow(string Mei, IReadOnlyList<RowBar> Bars);
 internal readonly record struct RowBar(TimeSignature Signature, long Ticks, TickSpan At);
 
 /// <summary>A row as written with the others.</summary>
-/// <param name="IdPrefix">What its elements' ids begin with; the ids of its own notation follow.</param>
+/// <param name="IdPrefix">What its elements' ids begin with, its staves' too; the ids of its own notation follow.</param>
 /// <param name="Staves">How many staves it has.</param>
 /// <param name="Lines">For each bar, the id of the element at its right end: a bar line of its own, or the measure that ends there.</param>
 internal sealed record WrittenRow(string IdPrefix, int Staves, IReadOnlyList<string> Lines);
@@ -145,17 +145,18 @@ internal static class RowsNotation
                 _lines[bar] = bar == bars[^1] ? measure : $"{_prefix}line-{MeiWriter.Number(bar)}";
             }
 
-            XElement[] staves = [.. Enumerable.Range(1, Staves).Select(staff => new XElement(s_mei + "staff", new XAttribute("n", _above + staff), Layers(bars, staff)))];
+            XElement[] staves = [.. Enumerable.Range(1, Staves).Select(staff => new XElement(s_mei + "staff", new XAttribute(s_id, $"{_prefix}staff{MeiWriter.Number(staff)}-{measure}"), new XAttribute("n", _above + staff), Layers(bars, staff, _row.Bars[bars[0]].At.Onset.Value - from)))];
             return (staves, [.. bars.SelectMany(bar => _measures[bar].Elements(s_mei + "tie"))]);
         }
 
-        private IEnumerable<XElement> Layers(int[] bars, int staff)
+        /// <param name="late">How long after the measure its first bar begins: a shorter upbeat ends with the longer.</param>
+        private IEnumerable<XElement> Layers(int[] bars, int staff, long late)
         {
             var written = bars.ToDictionary(static bar => bar, bar => _measures[bar].Elements(s_mei + "staff").Single(each => (int)each.Attribute("n")! == staff).Elements(s_mei + "layer").ToDictionary(static layer => (int)layer.Attribute("n")!));
             int first = written.Values.SelectMany(static layers => layers.Keys).DefaultIfEmpty(1).Min();
             foreach (int number in written.Values.SelectMany(static layers => layers.Keys).Distinct().Order())
             {
-                var layer = new XElement(s_mei + "layer", new XAttribute("n", number));
+                var layer = new XElement(s_mei + "layer", new XAttribute("n", number), late > 0 ? Values(bars[0], late, "space") : null);
                 foreach (int bar in bars)
                 {
                     if (bar != bars[0])
@@ -165,7 +166,7 @@ internal static class RowsNotation
                         layer.Add(Signatures(bar));
                     }
 
-                    layer.Add(written[bar].TryGetValue(number, out XElement? own) ? Filled(own, bar, bars.Length > 1) : Values(bar, "space"));
+                    layer.Add(written[bar].TryGetValue(number, out XElement? own) ? Filled(own, bar, bars.Length > 1) : Values(bar, _row.Bars[bar].Ticks, "space"));
                 }
 
                 yield return layer;
@@ -174,12 +175,12 @@ internal static class RowsNotation
 
         /// <summary>A layer's elements; the rest of a whole bar as rests of its length where the measure holds more bars than it.</summary>
         private IEnumerable<XElement> Filled(XElement layer, int bar, bool several) =>
-            layer.Elements().SelectMany(element => several && element.Name == s_mei + "mRest" ? Values(bar, "rest") : [element]);
+            layer.Elements().SelectMany(element => several && element.Name == s_mei + "mRest" ? Values(bar, _row.Bars[bar].Ticks, "rest") : [element]);
 
-        private IEnumerable<XElement> Values(int bar, string name)
+        private IEnumerable<XElement> Values(int bar, long ticks, string name)
         {
-            RowBar whole = _row.Bars[bar];
-            return BarValues.Decompose(0, whole.Ticks, new ValueGrid(0, FeltPulse.Ticks(whole.Signature), BarValues.Middle(whole.Signature))).Select(value =>
+            TimeSignature signature = _row.Bars[bar].Signature;
+            return BarValues.Decompose(0, ticks, new ValueGrid(0, FeltPulse.Ticks(signature), BarValues.Middle(signature))).Select(value =>
                 new XElement(s_mei + name, new XAttribute("dur", value.Dur), value.Dots > 0 ? new XAttribute("dots", value.Dots) : null));
         }
 

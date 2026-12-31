@@ -64,6 +64,8 @@ struct PolkaLabelPair: Equatable, Sendable {
     let order: LabelOrder
     let places: [LabelPlaceRef]
     var chosen: Int
+    /// The chosen one plays as soon as it can: its Play opened it.
+    var plays = false
 
     var walk: PolkaLabelWalk { PolkaLabelWalk(label: label, order: order, place: places[chosen]) }
 }

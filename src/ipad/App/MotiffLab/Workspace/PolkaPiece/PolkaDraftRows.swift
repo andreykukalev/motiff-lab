@@ -142,7 +142,7 @@ struct PolkaDraftRow: Equatable, Sendable, Identifiable {
     func shown(_ notes: DraftNotationAnswer.Row, edited: [String], _ text: UIText) -> DraftSheetShown.Row {
         // The assistant's offer goes by whose it is until it has a name.
         let named = !(offered && assistant && accompaniment == nil)
-        return DraftSheetShown.Row(variant: variant, document: notes.document, staves: notes.staves, lines: notes.lines, onsets: notes.onsets, bars: bars,
+        return DraftSheetShown.Row(variant: variant, document: notes.document, lines: notes.lines, onsets: notes.onsets, bars: bars,
                             edited: edited.map { notes.ids + $0 }, differences: differences, title: named ? title : "", own: own, detail: detail, written: number == nil && !heard, more: more(text), size: stands ? text["polkaTry.here"] : size,
                             apart: apart, why: why, stands: stands, card: card(text), back: stands ? text.format("polkaTry.back.spoken", said) : "", spoken: spoken,
                             play: text.format("polkaDraft.play", title), pause: text.format("polkaDraft.pause", title),

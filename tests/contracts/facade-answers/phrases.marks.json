@@ -1319,6 +1319,10 @@
     }
    },
    "answer": {
+    "are": "differing",
+    "semitones": 0,
+    "line": "Differ: 3. and 7., 4. and 8.",
+    "spoken": "Differ: bar 3 and bar 7, bar 4 and bar 8",
     "bars": [
      {
       "first": 0,
@@ -1346,7 +1350,63 @@
       "same": false
      }
     ],
-    "same": 3
+    "folds": [],
+    "differences": [
+     {
+      "from": 3,
+      "to": 3,
+      "lines": [
+       "G♯ → C"
+      ],
+      "spoken": "G♯, in the second C",
+      "first": {
+       "notes": [
+        "r0_n_0021"
+       ],
+       "hear": {
+        "onset": 960,
+        "end": 2400
+       }
+      },
+      "second": {
+       "notes": [
+        "r1_n_0048"
+       ],
+       "hear": {
+        "onset": 3840,
+        "end": 5280
+       }
+      }
+     },
+     {
+      "from": 4,
+      "to": 4,
+      "lines": [
+       "C, E → A"
+      ],
+      "spoken": "C, E, in the second A",
+      "first": {
+       "notes": [
+        "r0_n_0024",
+        "r0_n_0027"
+       ],
+       "hear": {
+        "onset": 1680,
+        "end": 2880
+       }
+      },
+      "second": {
+       "notes": [
+        "r1_n_0051"
+       ],
+       "hear": {
+        "onset": 4560,
+        "end": 5760
+       }
+      }
+     }
+    ],
+    "document": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><mei meiversion=\"5.1\" xmlns=\"http://www.music-encoding.org/ns/mei\"><meiHead><fileDesc><titleStmt><title>Generated notation</title></titleStmt><pubStmt /></fileDesc></meiHead><music><body><mdiv><score><scoreDef><staffGrp><staffGrp><staffGrp symbol=\"brace\" bar.thru=\"true\"><staffDef n=\"1\" lines=\"5\" clef.shape=\"G\" clef.line=\"2\" meter.count=\"3\" meter.unit=\"8\" keysig=\"0\" /><staffDef n=\"2\" lines=\"5\" clef.shape=\"F\" clef.line=\"4\" meter.count=\"3\" meter.unit=\"8\" keysig=\"0\" /></staffGrp></staffGrp><staffGrp><staffGrp symbol=\"brace\" bar.thru=\"true\"><staffDef n=\"3\" lines=\"5\" clef.shape=\"G\" clef.line=\"2\" meter.count=\"3\" meter.unit=\"8\" keysig=\"0\" /><staffDef n=\"4\" lines=\"5\" clef.shape=\"F\" clef.line=\"4\" meter.count=\"3\" meter.unit=\"8\" keysig=\"0\" /></staffGrp></staffGrp></staffGrp></scoreDef><section><measure xml:id=\"m0\" n=\"1\" metcon=\"false\"><staff xml:id=\"r0_staff1-m0\" n=\"1\"><layer n=\"1\"><beam><note xml:id=\"r0_n_0001\" dur=\"16\" pname=\"e\" oct=\"5\" /><note xml:id=\"r0_n_0002\" dur=\"16\" pname=\"d\" oct=\"5\" accid=\"s\" /></beam></layer></staff><staff xml:id=\"r0_staff2-m0\" n=\"2\"><layer n=\"1\"><rest dur=\"8\" /></layer></staff><staff xml:id=\"r1_staff1-m0\" n=\"3\"><layer n=\"1\"><beam><note xml:id=\"r1_n_0028\" dur=\"16\" pname=\"e\" oct=\"5\" /><note xml:id=\"r1_n_0029\" dur=\"16\" pname=\"d\" oct=\"5\" accid=\"s\" /></beam></layer></staff><staff xml:id=\"r1_staff2-m0\" n=\"4\"><layer n=\"1\"><rest dur=\"8\" /></layer></staff></measure><measure xml:id=\"m1\" n=\"2\" metcon=\"false\"><staff xml:id=\"r0_staff1-m1\" n=\"1\"><layer n=\"1\"><beam><note xml:id=\"r0_n_0003\" dur=\"16\" pname=\"e\" oct=\"5\" /><note xml:id=\"r0_n_0004\" dur=\"16\" pname=\"d\" oct=\"5\" accid=\"s\" /><note xml:id=\"r0_n_0005\" dur=\"16\" pname=\"e\" oct=\"5\" /><note xml:id=\"r0_n_0006\" dur=\"16\" pname=\"b\" oct=\"4\" /><note xml:id=\"r0_n_0007\" dur=\"16\" pname=\"d\" oct=\"5\" accid=\"n\" /><note xml:id=\"r0_n_0008\" dur=\"16\" pname=\"c\" oct=\"5\" /></beam></layer></staff><staff xml:id=\"r0_staff2-m1\" n=\"2\"><layer n=\"1\"><mRest /></layer></staff><staff xml:id=\"r1_staff1-m1\" n=\"3\"><layer n=\"1\"><beam><note xml:id=\"r1_n_0030\" dur=\"16\" pname=\"e\" oct=\"5\" /><note xml:id=\"r1_n_0031\" dur=\"16\" pname=\"d\" oct=\"5\" accid=\"s\" /><note xml:id=\"r1_n_0032\" dur=\"16\" pname=\"e\" oct=\"5\" /><note xml:id=\"r1_n_0033\" dur=\"16\" pname=\"b\" oct=\"4\" /><note xml:id=\"r1_n_0034\" dur=\"16\" pname=\"d\" oct=\"5\" accid=\"n\" /><note xml:id=\"r1_n_0035\" dur=\"16\" pname=\"c\" oct=\"5\" /></beam></layer></staff><staff xml:id=\"r1_staff2-m1\" n=\"4\"><layer n=\"1\"><mRest /></layer></staff></measure><measure xml:id=\"m2\" n=\"3\" metcon=\"false\"><staff xml:id=\"r0_staff1-m2\" n=\"1\"><layer n=\"1\"><note xml:id=\"r0_n_0010\" dur=\"8\" pname=\"a\" oct=\"4\" /><rest dur=\"16\" /><beam><note xml:id=\"r0_n_0013\" dur=\"16\" pname=\"c\" oct=\"4\" /><note xml:id=\"r0_n_0014\" dur=\"16\" pname=\"e\" oct=\"4\" /><note xml:id=\"r0_n_0015\" dur=\"16\" pname=\"a\" oct=\"4\" /></beam></layer></staff><staff xml:id=\"r0_staff2-m2\" n=\"2\"><layer n=\"1\"><beam><note xml:id=\"r0_n_0009\" dur=\"16\" pname=\"a\" oct=\"2\" /><note xml:id=\"r0_n_0011\" dur=\"16\" pname=\"e\" oct=\"3\" /><note xml:id=\"r0_n_0012\" dur=\"16\" pname=\"a\" oct=\"3\" /></beam><rest dur=\"16\" dots=\"1\" /><rest dur=\"16\" dots=\"1\" /></layer></staff><staff xml:id=\"r1_staff1-m2\" n=\"3\"><layer n=\"1\"><note xml:id=\"r1_n_0037\" dur=\"8\" pname=\"a\" oct=\"4\" /><rest dur=\"16\" /><beam><note xml:id=\"r1_n_0040\" dur=\"16\" pname=\"c\" oct=\"4\" /><note xml:id=\"r1_n_0041\" dur=\"16\" pname=\"e\" oct=\"4\" /><note xml:id=\"r1_n_0042\" dur=\"16\" pname=\"a\" oct=\"4\" /></beam></layer></staff><staff xml:id=\"r1_staff2-m2\" n=\"4\"><layer n=\"1\"><beam><note xml:id=\"r1_n_0036\" dur=\"16\" pname=\"a\" oct=\"2\" /><note xml:id=\"r1_n_0038\" dur=\"16\" pname=\"e\" oct=\"3\" /><note xml:id=\"r1_n_0039\" dur=\"16\" pname=\"a\" oct=\"3\" /></beam><rest dur=\"16\" dots=\"1\" /><rest dur=\"16\" dots=\"1\" /></layer></staff></measure><measure xml:id=\"m3\" n=\"4\" metcon=\"false\"><staff xml:id=\"r0_staff1-m3\" n=\"1\"><layer n=\"1\"><note xml:id=\"r0_n_0017\" dur=\"8\" pname=\"b\" oct=\"4\" /><rest dur=\"16\" /><beam><note xml:id=\"r0_n_0020\" dur=\"16\" pname=\"e\" oct=\"4\" /><note xml:id=\"r0_n_0021\" dur=\"16\" pname=\"g\" oct=\"4\" accid=\"s\" /><note xml:id=\"r0_n_0022\" dur=\"16\" pname=\"b\" oct=\"4\" /></beam></layer></staff><staff xml:id=\"r0_staff2-m3\" n=\"2\"><layer n=\"1\"><beam><note xml:id=\"r0_n_0016\" dur=\"16\" pname=\"e\" oct=\"2\" /><note xml:id=\"r0_n_0018\" dur=\"16\" pname=\"e\" oct=\"3\" /><note xml:id=\"r0_n_0019\" dur=\"16\" pname=\"g\" oct=\"3\" accid=\"s\" /></beam><rest dur=\"16\" dots=\"1\" /><rest dur=\"16\" dots=\"1\" /></layer></staff><staff xml:id=\"r1_staff1-m3\" n=\"3\"><layer n=\"1\"><note xml:id=\"r1_n_0044\" dur=\"8\" pname=\"b\" oct=\"4\" /><rest dur=\"16\" /><beam><note xml:id=\"r1_n_0047\" dur=\"16\" pname=\"e\" oct=\"4\" /><note xml:id=\"r1_n_0048\" dur=\"16\" pname=\"c\" oct=\"5\" /><note xml:id=\"r1_n_0049\" dur=\"16\" pname=\"b\" oct=\"4\" /></beam></layer></staff><staff xml:id=\"r1_staff2-m3\" n=\"4\"><layer n=\"1\"><beam><note xml:id=\"r1_n_0043\" dur=\"16\" pname=\"e\" oct=\"2\" /><note xml:id=\"r1_n_0045\" dur=\"16\" pname=\"e\" oct=\"3\" /><note xml:id=\"r1_n_0046\" dur=\"16\" pname=\"g\" oct=\"3\" accid=\"s\" /></beam><rest dur=\"16\" dots=\"1\" /><rest dur=\"16\" dots=\"1\" /></layer></staff></measure><measure xml:id=\"m4\" n=\"5\" metcon=\"false\"><staff xml:id=\"r0_staff1-m4\" n=\"1\"><layer n=\"1\"><note xml:id=\"r0_n_0024\" dur=\"8\" pname=\"c\" oct=\"5\" /><rest dur=\"16\" /><note xml:id=\"r0_n_0027\" dur=\"16\" pname=\"e\" oct=\"4\" /><rest dur=\"8\" /></layer></staff><staff xml:id=\"r0_staff2-m4\" n=\"2\"><layer n=\"1\"><beam><note xml:id=\"r0_n_0023\" dur=\"16\" pname=\"a\" oct=\"2\" /><note xml:id=\"r0_n_0025\" dur=\"16\" pname=\"e\" oct=\"3\" /><note xml:id=\"r0_n_0026\" dur=\"16\" pname=\"a\" oct=\"3\" /></beam><rest dur=\"16\" dots=\"1\" /><rest dur=\"16\" dots=\"1\" /></layer></staff><staff xml:id=\"r1_staff1-m4\" n=\"3\"><layer n=\"1\"><note xml:id=\"r1_n_0051\" dur=\"4\" pname=\"a\" oct=\"4\" /><rest dur=\"8\" /></layer></staff><staff xml:id=\"r1_staff2-m4\" n=\"4\"><layer n=\"1\"><beam><note xml:id=\"r1_n_0050\" dur=\"16\" pname=\"a\" oct=\"2\" /><note xml:id=\"r1_n_0052\" dur=\"16\" pname=\"e\" oct=\"3\" /><note xml:id=\"r1_n_0053\" dur=\"16\" pname=\"a\" oct=\"3\" /></beam><rest dur=\"16\" dots=\"1\" /><rest dur=\"16\" dots=\"1\" /></layer></staff></measure></section></score></mdiv></body></music></mei>"
    }
   },
   {

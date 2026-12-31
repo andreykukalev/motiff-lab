@@ -12,11 +12,6 @@ change to the engraving options (`score-page.ts`) fails the run's fixture check 
 
 ## Geometry
 
-- `excerpt.ts` (2.0, «Фразы»): bars engraved on their own in a small view of the iPad (`Web/excerpt.css`, `excerpt.js`;
-  `PolkaNotesExcerptView`): `framedBars` (the bars the page names, `data-framed`), `frames` (one frame per run of
-  neighbouring bars on a system, as high as the system), `frameBars` (draws them into the SVG). A row's start as a picture is the score page's
-  (`ipad-page/page-pictures.ts`).
-  Tests: `excerpt.test.mjs`.
 - `page-reader.ts` (W3.13): one engraved page read from Verovio's SVG text in page units (`readPage`: a `PageReader`
   walk, a reader per `g.system`, `g.measure`, `g.staff`, `g.note`; `placedMatrix`), the page types and
   `Rect`, `FING` (a fingering digit's id, `page-fingering.ts`). Parser:
@@ -52,6 +47,14 @@ change to the engraving options (`score-page.ts`) fails the run's fixture check 
   its notes are edited, in one line without its name, and `RowNotes.edited`, the notes a hand put, circled;
   `draft-card.ts`: a try's card, which puts it into the piece, says why it cannot, or takes it out (#1148); `draft-elements.ts`: what they make elements with. Tests:
   `draft-rows.test.mjs`. The app's side: [`ipad/polka-draft.md`](ipad/polka-draft.md).
+
+## Two places compared (`Web/compare.html`, 1.38)
+
+- `compare-layout.ts` (DOM-free): the size of the notes that fits the width (0.8 to 1.25), and which same bars stay beside a difference when the rest fold;
+  `compare-opening.ts`: what is cut out of the engraving for a tile and how far the rest goes; `compare-sheet.ts`: `CompareSheet`, both rows (`strips` of
+  `draft-strip.ts`), the same in grey, one frame round both rows for a difference with its words between them, the names and Plays, the tiles; its messages are `ComparePress`.
+  Tests: `compare-layout.test.mjs`, `compare-page-contract.test.mjs` (over `tests/contracts/compare-page.json`), in a browser `tests/pages/compared.mjs`.
+  The app's side: [`ipad/polka-piece.md`](ipad/polka-piece.md) (`PolkaPieceCompare`).
 
 ## Turning the pages
 

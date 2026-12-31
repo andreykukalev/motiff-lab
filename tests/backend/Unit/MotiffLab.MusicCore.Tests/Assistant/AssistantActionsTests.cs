@@ -171,13 +171,14 @@ public class AssistantActionsTests
     }
 
     [Fact]
-    public void Only_two_of_the_musicians_own_places_stand_side_by_side()
+    public void Two_places_of_the_piece_stand_side_by_side_whosever_they_are()
     {
         AssistantPiece piece = Piece();
 
         JsonElement both = Done(piece, "app.sideBySide", $$"""{"one": {{InPhrase(1, "a")}}, "other": {{InPhrase(2)}}}""");
         Assert.Equal((1, 9), (both.GetProperty("one").GetProperty("from").GetInt32(), both.GetProperty("other").GetProperty("from").GetInt32()));
-        Assert.Contains("own phrases", Refused(piece, "app.sideBySide", $$"""{"one": {{InBars(2, 3)}}, "other": {{InPhrase(2)}}}"""), StringComparison.Ordinal);
+        JsonElement bars = Done(piece, "app.sideBySide", $$"""{"one": {{InBars(2, 3)}}, "other": {{InPhrase(2)}}}""");
+        Assert.False(bars.GetProperty("one").TryGetProperty("phrase", out _));
         Assert.Contains("the same", Refused(piece, "app.sideBySide", $$"""{"one": {{InBars(9, 16)}}, "other": {{InPhrase(2)}}}"""), StringComparison.Ordinal);
         Assert.Contains("no phrase 5", Refused(piece, "app.sideBySide", $$"""{"one": {{InPhrase(1)}}, "other": {{InPhrase(5)}}}"""), StringComparison.Ordinal);
     }

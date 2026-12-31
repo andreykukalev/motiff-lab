@@ -64,7 +64,7 @@ internal static class DraftNotationRequest
         {
             json.WriteStartArray();
             json.WriteNumberValue(chord.Key.Value);
-            json.WriteStringValue(laid.IdPrefix + MeiWriter.ElementId(chord.First().Id, 0));
+            json.WriteStringValue(WrittenRows.ElementOf(chord.First(), laid));
             json.WriteEndArray();
         }
 
@@ -87,7 +87,6 @@ internal static class DraftNotationRequest
     {
         (_, SourceMusic music, TryLane lane) = row;
         bool heard = Transcribed.AreHeard(music.Notes);
-        MeterMap meter = music.Meter;
         var bars = new List<RowBar>(lane.Bars.Count);
         foreach (LaneBar bar in lane.Bars)
         {
@@ -97,10 +96,6 @@ internal static class DraftNotationRequest
             bars.Add(new RowBar(bar.Bar.Signature, bar.Bar.Span.Duration, at));
         }
 
-        string mei = NotationGenerator.Generate(
-            music.Notes, meter, OpenPiece.NotationKeys(heard, music.Keys, music.Notes), music.End, asHeard: heard,
-            bars: new BarRange(meter.FirstBarNumber, meter.FirstBarNumber + bars.Count - 1), spelling: DraftTries.SpellingOf(draft, row.Id),
-            printed: clefs, recording: heard).Mei;
-        return new NotationRow(mei, bars);
+        return WrittenRows.Of(music, OpenPiece.NotationKeys(heard, music.Keys, music.Notes), bars, DraftTries.SpellingOf(draft, row.Id), clefs);
     }
 }

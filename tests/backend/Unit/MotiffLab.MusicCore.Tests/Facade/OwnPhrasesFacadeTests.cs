@@ -346,31 +346,6 @@ public class OwnPhrasesFacadeTests
         Assert.Equal([.. divided.GetProperty("phrases")[0].GetProperty("parts").EnumerateArray().Select(static part => part.GetProperty("letter").GetString()!)], Letters(divided, 0)[..2]);
     }
 
-    /// <summary>
-    /// «Две фразы рядом» (brief 4.3.18): the example's theme and its return, each from its upbeat, bar by bar. The pickup
-    /// stands beside the upbeat that ends bar 4, and only the two bars the phrases end with hold other notes.
-    /// </summary>
-    [Fact]
-    public void Two_places_are_compared_bar_by_bar_and_only_the_bars_with_other_notes_differ()
-    {
-        JsonElement compared = Call(_facade, "places.compare", """{"first": {"onset": 0, "end": 2880}, "second": {"onset": 2880, "end": 5760}}""");
-
-        (int? First, int? Second, bool Same)[] bars = [.. compared.GetProperty("bars").EnumerateArray().Select(static bar =>
-            ((int?)bar.GetProperty("first").GetInt32(), (int?)bar.GetProperty("second").GetInt32(), bar.GetProperty("same").GetBoolean()))];
-        Assert.Equal([(0, 4, true), (1, 5, true), (2, 6, true), (3, 7, false), (4, 8, false)], bars);
-        Assert.Equal(3, compared.GetProperty("same").GetInt32());
-
-        // A place beside itself is the same throughout; the longer place's last bars have no partner.
-        JsonElement itself = Call(_facade, "places.compare", """{"first": {"onset": 240, "end": 1680}, "second": {"onset": 240, "end": 1680}}""");
-        Assert.All(itself.GetProperty("bars").EnumerateArray(), static bar => Assert.True(bar.GetProperty("same").GetBoolean()));
-        JsonElement longer = Call(_facade, "places.compare", """{"first": {"onset": 240, "end": 960}, "second": {"onset": 240, "end": 1680}}""");
-        Assert.Equal(JsonValueKind.Null, longer.GetProperty("bars")[1].GetProperty("first").ValueKind);
-        Assert.False(longer.GetProperty("bars")[1].GetProperty("same").GetBoolean());
-
-        Assert.Equal("badRequest", Error(_facade, "places.compare", """{"first": {"onset": 0, "end": 2880}}"""));
-        Assert.Equal("badRequest", Error(_facade, "places.compare", $$"""{"first": {"onset": 0, "end": 2880}, "second": {"onset": 0, "end": {{End + 720}} } }"""));
-    }
-
     /// <summary>The start of a phrase as a small line of notes (brief 4.3.18): the excerpt's top staff alone, with its clef and metre.</summary>
     [Fact]
     public void Notation_writes_the_top_staff_alone_when_asked()

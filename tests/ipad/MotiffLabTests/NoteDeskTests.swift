@@ -79,6 +79,8 @@ final class NoteDeskTests: XCTestCase {
 
     func testAnEmptiedAndADeletedNoteComeBackWhereTheyWere() async throws {
         await written("Первая", over: bar)
+        // Notes on one bar keep the order of the milliseconds they were written in, and no hand writes two in one.
+        try await Task.sleep(for: .milliseconds(5))
         await written("Вторая", over: bar)
         let first = try XCTUnwrap(notes.first)
         desk.open(first.id)

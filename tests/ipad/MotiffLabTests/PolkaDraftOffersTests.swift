@@ -14,7 +14,7 @@ final class PolkaDraftOffersTests: XCTestCase {
     }
 
     private func shown(_ row: PolkaDraftRow) -> DraftSheetShown.Row {
-        row.shown(DraftNotationAnswer.Row(variant: row.variant, document: 0, ids: "", staves: 2, lines: [], onsets: []), edited: [], text)
+        row.shown(DraftNotationAnswer.Row(variant: row.variant, document: 0, ids: "", lines: [], onsets: []), edited: [], text)
     }
 
     func testAPatternShownBeforeItIsPut() throws {

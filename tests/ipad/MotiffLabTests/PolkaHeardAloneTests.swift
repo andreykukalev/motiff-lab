@@ -53,15 +53,45 @@ final class PolkaHeardAloneTests: XCTestCase {
         let notes = [note(0), note(480), note(1920)]
         let passes = [PolkaHeardAlone<String>.Pass(0..<960, of: notes), PolkaHeardAlone<String>.Pass(1920..<2880, of: notes)]
         XCTAssertEqual(passes.map(\.notes.count), [2, 1])
+        XCTAssertEqual(heard.pass, 0)
         heard.press("all") { passes }
         await settle { heard.sounding != nil }
         player.setLoop(nil)
         await settle { player.hearingAlone }
         XCTAssertTrue(player.hearingAlone, "the second place follows")
         XCTAssertEqual(heard.sounding, "all")
+        XCTAssertEqual(heard.pass, 1)
         player.setLoop(nil)
         await settle { heard.sounding == nil }
         XCTAssertNil(heard.sounding)
+    }
+
+    /// The screen it is of goes as it is stopped: the piece's repeat comes back all the same.
+    func testStoppedAndLetGoItStillPutsThePieceBack() async throws {
+        let player = try await loaded()
+        let place = try bar(6, player).lowerBound..<bar(7, player).upperBound
+        player.apply(.select(place, .new))
+        try await wait("the repeat") { player.loop == place }
+        var heard: PolkaHeardAlone<String>? = PolkaHeardAlone(player: player)
+        heard?.wire()
+        heard?.press("one", over: 0..<960) { [self] in [[note(0)]] }
+        try await wait("it sounds") { player.hearingAlone }
+        heard?.stop()
+        heard = nil
+        try await wait("the repeat again") { player.loop == place }
+    }
+
+    /// What stands beside the button goes: the sound stops, and no pass follows.
+    func testStoppedItGoesToNoOtherPass() async {
+        let player = Player()
+        let heard = PolkaHeardAlone<String>(player: player)
+        heard.wire()
+        heard.press("both", over: 0..<960) { [self] in [[note(0, 64)], [note(0, 62)]] }
+        await settle { heard.sounding != nil }
+        heard.stop()
+        await settle { heard.sounding == nil }
+        XCTAssertNil(heard.sounding)
+        XCTAssertFalse(player.hearingAlone)
     }
 
     func testAPlayWithNothingToHearOrGoneMeanwhileStartsNothing() async {

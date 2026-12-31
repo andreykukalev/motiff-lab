@@ -46,7 +46,7 @@ internal static class AppActions
             static (_, parameters) => ToolResult.Acting(new(json => json.WriteString("hand", parameters.GetProperty("hand").GetString()!.ToLowerInvariant()))));
         yield return Act(
             "app.sideBySide",
-            "Puts two of the musician's own phrases or parts side by side in the notes.",
+            "Puts two places of the piece side by side in the notes, what differs marked.",
             ToolSchema.Object(("one", ActionPlace.Schema, "The one."), ("other", ActionPlace.Schema, "The other.")),
             SideBySide);
     }
@@ -82,11 +82,6 @@ internal static class AppActions
         if (one is null || other is null)
         {
             return ToolResult.Refused((oneRefused ?? otherRefused)!);
-        }
-
-        if (one.Own is null || other.Own is null)
-        {
-            return ToolResult.Refused(piece.Words.T("Only the musician's own phrases and parts stand side by side.", "Рядом встают только фразы и части, которые отметил музыкант."));
         }
 
         return one.Span == other.Span

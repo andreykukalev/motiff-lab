@@ -155,7 +155,7 @@ struct PolkaActWords {
         case .setTempo(let tempo): return tempo.map { text.format("polkaPiece.assistant.done.tempo", $0) }
         case .setRepeat(let on): return same(text[on ? "polkaPiece.assistant.done.repeat.on" : "polkaPiece.assistant.done.repeat.off"])
         case .setHands(let hands): return same(text.format("polkaPiece.assistant.done.hands", text["polkaPiece.assistant.done.hand.\(hands.rawValue)"]))
-        case .besideEachOther(let title): return same(title)
+        case .besideEachOther(let title): return same(text.format("polkaPiece.compare.done", title))
         case let .labelled(name, place): return place.words.map { text.format("polkaPiece.assistant.done.label", name, $0) }
         case let .bookmarked(name, place):
             return place.words.map { place in name.map { text.format("polkaPiece.assistant.done.bookmark.named", $0, place) } ?? text.format("polkaPiece.assistant.done.bookmark", place) }

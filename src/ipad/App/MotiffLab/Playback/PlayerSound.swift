@@ -23,6 +23,11 @@ struct PlayerSound: Equatable {
     /// What is written sounds, whatever try stands in the piece in its place (`drafts.standing`): what is compared with it or found in it.
     var written = false
 
+    /// The same key within the octave `playback` can move the notes by.
+    static func withinAnOctave(_ semitones: Int) -> Int {
+        abs(semitones) > 12 ? semitones % 12 : semitones
+    }
+
     /// Whether the piece sounds whole, as written or in the key shown: both hands, their pitches, no chords' round, no
     /// guitar version. An equality with the sound a piece starts with, so any part this type gets later is left out by
     /// itself. Only what is heard so is the musician listening to the place (the work's trace, brief 4.3.16; review

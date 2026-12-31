@@ -67,6 +67,7 @@ struct PolkaPieceTopBar<Trailing: View>: View {
         PolkaTopBarRow(leading: leading) {
             HStack(spacing: PolkaSpace.sm) {
                 if case .library(let library) = way { PolkaLibraryButton(library: library, worded: width >= PolkaSize.libraryWordMin) }
+                if case .back(let back) = way { PolkaPanelBackButton(back: back).padding(.leading, PolkaSpace.sm) }
                 if let pair, holds, middle == nil || !upright { inset(pair) }
             }
             .dynamicTypeSize(...DynamicTypeSize.accessibility1)
@@ -192,6 +193,8 @@ struct PolkaBarPlace: View {
 enum PolkaTopBarWay {
     /// To the library, by the books at the left: on the notes, a PDF and a recording, and nowhere else.
     case library(PolkaAction)
+    /// By «‹ К списку» at the left: two places of a label of different pieces, back to the list they were chosen in.
+    case back(PolkaPanelBack)
     /// By the × at the right: what stands in the notes' place closes, and the notes are seen.
     case close(PolkaAction)
     /// By the × of what stands in the title's place (the sections' capsule): the bar has none of its own.

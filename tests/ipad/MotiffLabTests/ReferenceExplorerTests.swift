@@ -108,12 +108,12 @@ final class ReferenceExplorerTests: XCTestCase {
     }
 
     func testANotationsSizeComesFromItsViewBox() throws {
-        let size = try XCTUnwrap(ReferenceEngraving.viewBox(#"<svg width="10px" viewBox="0 0 900 300"><svg viewBox="0 0 1 1"/></svg>"#))
+        let size = try XCTUnwrap(Engraver.viewBox(#"<svg width="10px" viewBox="0 0 900 300"><svg viewBox="0 0 1 1"/></svg>"#))
         let engraving = ReferenceEngraving(svg: "", width: size.width, height: size.height)
 
         XCTAssertEqual(size.width, 900)
         XCTAssertEqual(engraving.height(at: 450, stretch: true), 150)
         XCTAssertEqual(engraving.height(at: 1800, stretch: false), 300)
-        XCTAssertNil(ReferenceEngraving.viewBox("<svg/>"))
+        XCTAssertNil(Engraver.viewBox("<svg/>"))
     }
 }

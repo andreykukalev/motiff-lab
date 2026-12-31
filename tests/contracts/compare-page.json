@@ -1,0 +1,92 @@
+{
+  "note": "Two places one under the other (Web/compare.js over Scripts/score/compare-sheet.ts) as the iPad app sees them: the functions of window.compare, the app's CompareCommand; the kinds of the messages the page posts, the app's CompareEvent.Kind (its first message, the string \"ready\", is no event); an example of each function's argument, with exactly the fields of compare-sheet.ts's Compared and its parts, and of each message. No function answers anything. Checked by tests/shared/compare-page-contract.test.mjs and tests/ipad/MotiffLabTests/ComparePageContractTests.swift.",
+  "commands": [
+    "show",
+    "sound",
+    "bare"
+  ],
+  "events": [
+    "play",
+    "difference",
+    "pause",
+    "paper"
+  ],
+  "arguments": {
+    "show": {
+      "notes": "<svg></svg>",
+      "compared": true,
+      "rows": [
+        {
+          "number": "1",
+          "name": "theme",
+          "address": "0–4",
+          "spoken": "Phrase 1, theme, pickup to bar 4",
+          "play": "Listen: Phrase 1",
+          "pause": "Pause"
+        },
+        {
+          "number": "2",
+          "name": "",
+          "address": "4–8",
+          "spoken": "Phrase 2, bars 4–8",
+          "play": "Listen: Phrase 2",
+          "pause": "Pause"
+        }
+      ],
+      "bars": [
+        {
+          "first": "0.",
+          "second": ""
+        },
+        {
+          "first": "1.",
+          "second": "5."
+        }
+      ],
+      "differences": [
+        {
+          "from": 1,
+          "to": 1,
+          "lines": [
+            "E → D"
+          ],
+          "spoken": "Difference, bar 1, bar 5: E, in the second D. Play",
+          "notes": [
+            "r0_n_0021",
+            "r1_n_0048"
+          ]
+        }
+      ],
+      "folds": [
+        {
+          "from": 2,
+          "to": 4,
+          "first": "2–4",
+          "second": "6–8",
+          "word": "the same",
+          "spoken": "bars 2–4 and bars 6–8: the same. Unfold"
+        }
+      ],
+      "text": 1.5
+    },
+    "sound": {
+      "row": null,
+      "difference": 0
+    },
+    "bare": true
+  },
+  "messages": [
+    {
+      "play": 1
+    },
+    {
+      "difference": 0
+    },
+    {
+      "pause": true
+    },
+    {
+      "paper": true
+    }
+  ]
+}

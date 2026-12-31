@@ -167,7 +167,10 @@ public class ReadyAnswersTests
 
         Assert.Equal("Такт за тактом ноты одинаковые.", Lead(Of(AskedOf(score, (1, 2), (3, 4)), "places.notes")));
         Assert.Contains("«3–5» длиннее на 1 такт.", Of(AskedOf(score, (1, 2), (3, 5)), "places.notes").Text, StringComparison.Ordinal);
-        Assert.Equal("Одинаковых по нотам тактов в этих двух местах нет.", Lead(Of(AskedOf(score, (1, 1), (5, 5)), "places.notes")));
+        Assert.Equal("То же на квинту выше.", Lead(Of(AskedOf(score, (1, 1), (5, 5)), "places.notes")));
+        Assert.Equal("Одинаковых по нотам тактов в этих двух местах нет.", Lead(Of(AskedOf(Score(Bar("D"), Bar("?")), (1, 1), (2, 2)), "places.notes")));
+        ImportedPiece meters = score with { Meter = new MeterMap([new MeterChange(Tick.Zero, TimeSignature.CommonTime), new MeterChange(new Tick(2 * 1920), new TimeSignature(2, 2))]) };
+        Assert.Equal("Размер в этих двух местах разный, поэтому такты не сравниваются.", Lead(Of(AskedOf(meters, (1, 2), (3, 4)), "places.notes")));
     }
 
     [Fact]

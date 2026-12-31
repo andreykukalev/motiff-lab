@@ -185,9 +185,15 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   (`choose`) and «Назвать» (the screen's `Dialog.name`, the panel stays), part rows behind a `line` stripe, with no
   phrases «Своих фраз нет» and the pencil; `PolkaPhrasesFooter`, «Две фразы рядом», then «Показать рядом 2 и 5» and
   «Отмена»; `PolkaPhrasesPanelHost`, the kit's panel with «9 фраз · такты 1–39»),
-  `PolkaPieceCompare.swift` (F-07: the two marked places in the shared `PolkaPlacesCompare` over the notes' place,
-  the screen's `PolkaPlacesBeside`; `header`, the top bar with the ×, the one way back, and the plate «Фразы 2 и 5 рядом»;
-  Play of a place is `PolkaPiecePhrases.listen`: it becomes the place and plays),
+  `PolkaPieceCompare.swift` (F-07, F-19…F-24, B-21; #1454: any two places of the piece compared, over the notes' place, the screen's
+  `PolkaPlacesBeside`: the line over the notes with «Сыграть отличия» and «Как написано», the page, and under it «К 3. ›» «К 7. ›»; `header`,
+  the top bar with the ×, the one way back, and the plate «Фразы 2 и 5»; `PolkaPanelsAction`),
+  `PolkaPlaceBeside.swift` (pure: a place that stands so, what it is of the musician's phrases, its bars, the `title` of two),
+  `PolkaComparison.swift` (pure: music-core's `places.compare` with the notes to hear it by: `steps(of:)`, what each button plays, `shown`, what the
+  page is told), `PolkaComparisonModel.swift` (the one owner of what was read, of «Как написано», of what sounds of the two, by `PolkaHeardAlone`, and of
+  the difference heard last), `PolkaCompareSheet.swift` (the page `Web/compare.html` as the app holds it, told again when it loads);
+  tests `PolkaComparisonTests.swift`, `ComparePageContractTests.swift`,
+  `PolkaSheetPage.swift` (the web view of a sheet of rows, this one's and the draft's: `loaded`, `lost`, `said`, and `PolkaSheetView`, which puts it on the screen),
   `PolkaWholePiece.swift` («Вся пьеса», B-07, B-16, P-06; `PolkaPlacesBeside.Shown.whole`, shown by «Вся
   пьеса» in «Ещё» through `showWhole`: the view over the notes' place, a touch of a bar and of the margin
   (`PolkaPieceTools.paperTouched`), the sound's line, which alone follows the player, and the bars for VoiceOver),
@@ -223,8 +229,10 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   `PolkaPieceLabelViews.swift` (
   `PolkaPieceLabelPicker`, the popover `PolkaLabelPicker` of the chosen place, from the place's panel, with what is told of the labels (`PolkaSessionNotice.ofLabels`) over its title; `PolkaPieceLabelMenu`, the sign's menu
   beside it, `origin`: «Все места «…»», «Ещё метка этому месту», «Перенести», «Снять метку с этого места»),
-  `PolkaPieceLabelCompare.swift` (T-05: two places of a label in the shared `PolkaPlacesCompare`, the screen's `PolkaPlacesBeside`;
-  the other piece's bars through `LabelNotes`; `header` with the ×, «К списку» being the piece's line's),
+  `PolkaPieceLabelCompare.swift` (T-05: two places of a label in different pieces, each under its piece's title with Play and «Открыть в пьесе»,
+  nothing said of how they are alike; the other piece's bars through `LabelNotes`, its Play opens it with the same two (`PolkaPlacesBeside.listen`,
+  `playArrived`); `header` with «‹ К списку»; `PolkaLabelledPlaces`, the view of plain values; two places of one piece are
+  `PolkaPieceCompare`'s; tests `PolkaLabelledPlacesTests.swift`),
   `PolkaPencilHint.swift` (B-01, kit of 22.12: «фразы ставят карандашом» with an arrow to the pencil and its ×, at most
   once for a piece with no phrases, `ViewStates.pencilHintSeen`, and never again in any piece after its × or the
   musician's first own boundary, the device's `ViewStates.pencilHintOver`: `shows`, `PolkaPiecePhrases.offerPencilHint`,
@@ -448,7 +456,7 @@ Canvas B-23; brief 4.2.1, 4.13.4, 4.13.5 (#1444). A piece's phrases, bookmarks, 
 ## The contract others may rely on
 
 - The panels go and come back by `PolkaPieceTools.panels` alone ([polka-shared](polka-shared.md), `PolkaPanelsAway`): a
-  touch of the empty paper, which the notes' page tells and in the window «Падающие ноты» the lanes' (`blankTapped` of either), or two places side by side (`PolkaPlacesCompare.paper`), not while a finger writes with a pencil's
+  touch of the empty paper, which the notes' page tells and in the window «Падающие ноты» the lanes' (`blankTapped` of either), or two places side by side (the compared places' page tells it, `PolkaLabelledPlaces.paper`), not while a finger writes with a pencil's
   tool (`PolkaPencil.takesPaper`) and only once what lies on top is closed (`PolkaPanelsFollow` names it, BP-01), or
   `hide` («Ещё», the sheet's action of `PolkaSheetElement`, the notes' one element for VoiceOver and Switch Control); Esc and Cmd+. bring them back (`PolkaPieceSession.leaving`, asked by `TurningWebView`).
   `PolkaAwayFoot` is what stands at the foot of the screen meanwhile, over the notes and over a PDF: what is told now

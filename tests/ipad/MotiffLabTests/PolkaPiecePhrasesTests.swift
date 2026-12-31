@@ -4,7 +4,7 @@ import XCTest
 
 /// The musician's phrases on the piece screen (kit rules, «Знак своей фразы» and «Части фразы»; canvas F-01…F-13;
 /// brief 4.3.9, 4.3.14, 4.3.19): how a phrase or a part is named (PhrasePlace), what an edit takes with it, the
-/// rows of «Фразы» and two of them side by side (PolkaPhraseMap, PolkaPlacesCompare), and the pencil's first-open line.
+/// rows of «Фразы» and two of them side by side (PolkaPhraseMap, PolkaPlaceBeside), and the pencil's first-open line.
 @MainActor
 final class PolkaPiecePhrasesTests: XCTestCase {
     private let russian = UIText(language: "ru")
@@ -114,36 +114,34 @@ final class PolkaPiecePhrasesTests: XCTestCase {
         XCTAssertEqual(marked.map(\.number), ["1", "2а"], "the third in place of the first marked")
         XCTAssertEqual(PolkaPhraseMap.marked(marked, touching: rows[0]).map(\.number), ["2а"], "a marked one is unmarked")
         XCTAssertEqual(PolkaPhraseMap.pair([rows[2], rows[1]])?.map(\.number), ["2", "2а"])
-        XCTAssertEqual(PolkaPieceCompare.title([rows[0], rows[4]], text: russian), "Фразы 1 и 3 рядом")
-        XCTAssertEqual(PolkaPieceCompare.title([rows[0], rows[3]], text: russian), "1 и 2б рядом")
-        let shown = PolkaPieceCompare.shown(rows[3], beats: beats, text: russian)
-        XCTAssertEqual(shown, PolkaComparedPlace(number: "2б", title: "Часть 2б", ticks: 11520..<15360, address: BarSpan(7, 8), listen: "Слушать часть 2б"))
     }
 
-    /// The bars of two places that differ, by each place's own numbers: those whose notes are other, those with no
-    /// partner, and which bars of each excerpt are framed.
-    func testTheBarsThatDifferAreNamedAndFramedInEachPlace() {
-        let answer = PlacesCompareAnswer(bars: [.init(first: 5, second: 20, same: true), .init(first: 6, second: 21, same: false),
-                                                .init(first: 7, second: 22, same: true), .init(first: nil, second: 23, same: false)], same: 2)
-        XCTAssertEqual(answer.other(second: false), [6])
-        XCTAssertEqual(answer.other(second: true), [21])
-        XCTAssertEqual(answer.alone(second: false), [])
-        XCTAssertEqual(answer.alone(second: true), [23])
-        XCTAssertEqual(answer.framed(second: false, from: 5), [1])
-        XCTAssertEqual(answer.framed(second: true, from: 20), [1, 3])
+    /// Side by side they are called by their numbers, two parts by theirs, and any other place of the piece makes it «Два места».
+    func testTwoPlacesAreCalledByWhatTheyAre() throws {
+        let phrases = try phrases()
+        func title(_ places: Range<Double>...) -> String {
+            PolkaPlaceBeside.title(places.map { PolkaPlaceBeside($0, phrases: phrases, beats: beats) }, russian)
+        }
+        XCTAssertEqual(title(0..<7680, 15360..<19200), "Фразы 1 и 3")
+        XCTAssertEqual(title(7680..<11520, 11520..<15360), "Части 2а и 2б")
+        XCTAssertEqual(title(0..<7680, 11520..<15360), "1 и 2б")
+        XCTAssertEqual(title(0..<7680, 1920..<3840), "Два места")
+        let part = PolkaPlaceBeside(11520..<15360, phrases: phrases, beats: beats)
+        XCTAssertEqual(part.address, BarSpan(7, 8))
+        XCTAssertEqual(part.spoken(russian), "Часть 2б, такты 7–8")
+        XCTAssertEqual(PolkaPlaceBeside(1920..<3840, phrases: phrases, beats: beats).spoken(russian), "такт 2")
     }
 
     /// The bars engraved on their own: a row's start asks for the top staff, a place beside another for every staff,
-    /// both in the key shown; the page names the bars to frame, and no theme: the notes are drawn as on the
-    /// white page (#1284).
-    func testAnExcerptAsksForItsBarsAndItsPageNamesTheFramedOnes() {
+    /// both in the key shown; the page names no theme: the notes are drawn as on the white page (#1284).
+    func testAnExcerptAsksForItsBars() {
         XCTAssertEqual(PolkaNotesExcerpt.request(bars: 5...6, layout: .start, semitones: 0), #"{"bars":{"first":5,"last":6},"staff":"top"}"#)
         XCTAssertEqual(PolkaNotesExcerpt.request(bars: 5...8, layout: .across(width: 600), semitones: -2), #"{"bars":{"first":5,"last":8},"semitones":-2,"written":true}"#,
                        "what is written, whatever try stands there (E-try-in-piece-10)")
         let excerpt = PolkaNotesExcerpt(svg: "<svg/>", width: 300, height: 60)
         XCTAssertEqual(excerpt.height(at: 600), 120)
-        XCTAssertTrue(excerpt.page(framed: [1, 3]).contains(#"<body data-framed="1,3"><svg/></body>"#))
-        XCTAssertTrue(excerpt.page(framed: []).hasPrefix("<!doctype html><html><head>"))
+        XCTAssertTrue(excerpt.page.hasPrefix("<!doctype html><html><head>"))
+        XCTAssertTrue(excerpt.page.hasSuffix("<body><svg/></body></html>"))
     }
 
     /// The pencil's first-open line: at most once for a piece with no phrases, never before the phrases are read, and
