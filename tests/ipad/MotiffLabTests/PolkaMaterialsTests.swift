@@ -100,6 +100,25 @@ final class PolkaMaterialsTests: OwnLibraryTestCase {
         XCTAssertNil(keeper.told)
     }
 
+    /// #1156: the notes heard in the whole recording stand beside the main ones, and where nothing was heard that is told.
+    func testTheNotesHeardInARecordingAreKeptBesideTheMainOnes() async throws {
+        let (materials, _, reopening) = try await piece()
+        let take = try XCTUnwrap(materials.layers.originals.first(where: \.isRecording)), main = materials.layers.working
+        var answer = RecordingReading.Heard.failure(RecordingProblem("No network"))
+        let heard = PolkaHeardNotes(reopening: reopening, reading: RecordingReading { _, _, _, _, _ in answer })
+        var told: [PolkaSessionNotice] = []
+        heard.tell = { told.append($0) }
+        await heard.read(take.id, FrameChoice(), Account(options: nil), of: materials.piece, materials.text) { false }
+        XCTAssertEqual(told.map(\.detail), ["No network"])
+        let notes = (0..<16).map { (index: Int) -> HeardMidi.Note in (key: UInt8(60 + index % 5), from: index * 500, to: index * 500 + 450) }
+        answer = .success(HeardMidi.recording(notes, milliseconds: 8_000))
+        await heard.read(take.id, FrameChoice(), Account(options: nil), of: materials.piece, materials.text) { false }
+        await materials.read()
+        XCTAssertEqual(told.count, 2)
+        XCTAssertEqual(materials.layers.working, main, "the main notes stay")
+        XCTAssertEqual(materials.source(of: take)?.others?.original, take.id)
+    }
+
     func testARemovedRecordingComesBackFromItsNotice() async throws {
         let (materials, keeper, _) = try await piece()
         let take = try XCTUnwrap(materials.layers.originals.first(where: \.isRecording))

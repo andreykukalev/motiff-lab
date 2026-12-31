@@ -202,7 +202,7 @@ final class PolkaRecordingTurns: ObservableObject {
         takes.leave()
     }
 
-    private func halted(_ halt: RecordingPlayer.Halt) {
+    private func halted(_ halt: RecordingHalt) {
         guard turn == .recording, player.halt == halt else { return }
         if halt == .ended { hear(from: .you) } else { end() }
     }
