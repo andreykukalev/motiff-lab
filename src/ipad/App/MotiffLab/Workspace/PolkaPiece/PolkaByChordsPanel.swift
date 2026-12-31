@@ -8,6 +8,7 @@ struct PolkaByChordsPanel: View {
     @ObservedObject private var now: PolkaPlayNow
     @ObservedObject private var line: PolkaToolsLine
     @ObservedObject private var chords: PolkaChordRound
+    @ObservedObject private var standing: PolkaStandingTries
     let layout: PolkaPiecePanelLayout
     let close: () -> Void
 
@@ -16,6 +17,7 @@ struct PolkaByChordsPanel: View {
         now = session.offers.playNow
         line = session.offers.line
         chords = session.tools.chords
+        standing = session.tools.drafts.standing
         self.layout = layout
         self.close = close
     }
@@ -26,6 +28,7 @@ struct PolkaByChordsPanel: View {
         PolkaPiecePanelHost(layout: layout, title: text["polkaPiece.byChords"], icon: .chord, place: now.place?.row(in: session), text: text, close: close) {
             VStack(alignment: .leading, spacing: PolkaSpace.md) {
                 if now.place == nil { PolkaNoPlaceLine(session: session) }
+                if let place = now.place, let tried = standing.over(place.ticks) { PolkaTryStandsLine(standing: standing, one: tried, text: text) }
                 if let index = chords.now, chords.bars.indices.contains(index) {
                     sounding(chords.bars[index], next: chords.next.flatMap { chords.bars.indices.contains($0) ? chords.bars[$0] : nil })
                 }

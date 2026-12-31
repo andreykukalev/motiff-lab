@@ -140,11 +140,21 @@ async function rotationFaults(page) {
     for (const view of [WIDTH, PAGE, SCROLL]) {
         for (const line of [1, 4, 8]) {
             await stands(page, view, line);
+            // Watched from the page itself: on a busy machine the notes have come there before the test asks.
+            await page.evaluate(() => {
+                window.turned = new Promise((done) => window.addEventListener("resize", () => {
+                    const began = performance.now();
+                    const look = () => {
+                        const moves = document.getElementById("moving") !== null;
+                        if (!moves && performance.now() - began < 1000) return requestAnimationFrame(look);
+                        const box = document.querySelector("body > .ph-black").getBoundingClientRect();
+                        done({ moves, top: box.top, bottom: box.bottom, left: box.left, room: [window.innerWidth, window.innerHeight] });
+                    };
+                    requestAnimationFrame(look);
+                }, { once: true }));
+            });
             await page.setViewportSize({ width: room.height, height: room.width });
-            const seen = await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => {
-                const box = document.querySelector("body > .ph-black").getBoundingClientRect();
-                done({ moves: document.getElementById("moving") !== null, top: box.top, bottom: box.bottom, left: box.left, room: [window.innerWidth, window.innerHeight] });
-            })));
+            const seen = await page.evaluate(() => window.turned);
             const says = `turned, ${view.turning} ${view.size}, line ${line}`;
             if (seen.top < 0 || seen.bottom > seen.room[1] || seen.left < 0 || seen.left > seen.room[0]) faults.push(`${says}: the cursor is at ${JSON.stringify(seen)}`);
             if (!seen.moves) faults.push(`${says}: nothing moves`);
