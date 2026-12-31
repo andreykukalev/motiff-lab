@@ -52,7 +52,8 @@ final class PolkaComparisonModel: ObservableObject {
         guard !Task.isCancelled else { return }
         failed = notes == nil
         guard let comparison, let notes else { return }
-        if read?.written != looks.written || read?.places != looks.places {
+        // What was heard is of the differences that stood before.
+        if comparison.answer.differences != self.comparison?.answer.differences || read?.places != looks.places {
             heard.stop()
             met = nil
         }

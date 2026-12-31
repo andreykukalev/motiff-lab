@@ -23,7 +23,8 @@ enum CompareEngraver {
         let natural = DraftEngraver.options(plain: false, width: 0)
         guard let svg = await DraftEngraver.engrave([document], options: natural)?.first else { return nil }
         guard let size = Engraver.viewBox(svg), let wide = wide(natural: size.width, room: room(in: width)) else { return svg }
-        let spread = natural.merging(["breaks": "line", "adjustPageWidth": false, "pageWidth": Int(wide * DraftEngraver.units), "minLastJustification": 0]) { $1 }
+        // A unit more than the notes need: at their very width Verovio begins another line.
+        let spread = natural.merging(["breaks": "auto", "adjustPageWidth": false, "pageWidth": Int(wide * DraftEngraver.units) + 1, "minLastJustification": 0]) { $1 }
         return await DraftEngraver.engrave([document], options: spread)?.first
     }
 }
