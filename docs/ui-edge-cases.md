@@ -868,7 +868,7 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   phrases and the bookmarks stay (the notes keep their ids), the page lands where it was, the roll and «Гриф» follow ·
   hands and voices changed mid-play (#328, E-guitar) · v1.10 key-ipad; `KeyViewTests`
 - `E-key-2` · the Pen on a moved view · refused with «Пометки пером — в оригинальной тональности или в сохранённом
-  черновике»; the strokes hidden, not deleted, and back with «Как написано»; highlights and margin notes stay (bars do not
+  черновике»; the strokes hidden, not deleted, and back with «Как написано», and the notes in words with them (behavior 4.11.5; 1.38); highlights stay (bars do not
   move); one rule with the guitar's (`ScoreController.penRefusal`, page `inkHidden`) · E-guitar Pen · v1.10; `KeyViewTests`,
   `page-ink-hidden`
 - `E-key-3` · a draft's view · no «Тональность» row (the draft keeps its own key; music-core refuses semitones there); on a
@@ -5289,3 +5289,24 @@ Brief 4.7.12, 4.7.13; canvas B-07, B-16, P-06, BP-13, C-07.
 - `E-rechear-14` · The segment's end is a moment past a bar line · the scrap is no bar of its own · self-decided · `StretchBarsTests.cs`
 - `E-rechear-15` · The recording's screen is left while a segment is read · the result is kept and told on the screen that is on · self-decided ·
   `PolkaRecordingRecognitionTests.swift`
+
+## «Место» and «Заметка» of the stylus' palette (build 1.38, #1305; ST-05, ST-10, B-67, brief 4.11.5, 4.11.9)
+
+- `E-stylus-57` · «Место» · one movement chooses a new place, from inside the old one, its edge or a notehead too; a touch without a movement takes the
+  bar; on the margin it chooses nothing and still waits. The tool in hand, the eraser too, stays · ST-10; the margin self-decided · `StylusPaletteTests`,
+  `selection-place-layer.test.mjs`, `tests/pages/margin-notes.mjs`
+- `E-stylus-58` · What else ends «Место» · its ×, another tool or colour, «Заметка», a place a finger chose meanwhile; taken while a fill waits it takes the fill's
+  place, but the capsule's fill goes on after it · self-decided · `StylusPaletteTests`
+- `E-stylus-59` · «Заметка» with the tip's place not known (a squeeze away from the glass before any stroke) · the bar in the middle of the notes · self-decided · `NoteDeskTests`
+- `E-note-1` · A note left in any way («Готово», ×, another panel or note, the piece closed) · kept as it is; the app left with it open keeps its words, and the panel
+  stays · «пустая заметка не сохраняется», the rest self-decided · `NoteDeskTests`
+- `E-note-2` · A kept note emptied · goes as it is left, not while it is typed in; «Вернуть» brings the words it had before they were rubbed out, its bars and its number back · B-67 · `NoteDeskTests`
+- `E-note-3` · «Удалить» of a note not kept yet · its words come back by «Вернуть» too; with no words nothing is told · self-decided · `NoteDeskTests`
+- `E-note-4` · A note's sign touched · its panel opens, the place in work stays, its bars are framed; the pencil's tool is put away · B-67; the place self-decided · `NoteDeskTests`
+- `E-note-5` · Several notes by one system · their signs one under another from the staff's top, a touch target apart, in the order of the notes · «одна за другой» · `tests/pages/margin-notes.mjs`
+- `E-note-6` · The system's brace · the signs stand left of it; with a narrow margin a sign stands at the paper's edge, over the brace rather than cut · self-decided
+- `E-note-7` · The notes hidden in «Видно в нотах» · opening or beginning one shows them again · as the pen's hidden strokes · `NoteDeskTests`
+- `E-note-8` · A piece opened only to read · the words are there to read; a new note and «Удалить» are refused by the piece's own words · as every change
+- `E-note-9` · A note opened with the panels put away, or the open one's sign touched · the panels come back with it · as what opens from the notes
+- `E-note-10` · The app ends while a note is written · what was typed up to a second before is in the piece · every change is kept at once · `NoteDeskTests`
+- `E-note-11` · A note begun while the piece opens again (#1496) · none is; the open one is kept and closed · as the pen's rest · `NoteDeskTests`

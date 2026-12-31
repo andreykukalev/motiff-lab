@@ -250,6 +250,7 @@ struct PolkaPieceScreen: View {
         }
         .modifier(PolkaToolsGoOn(session: session, cards: cards, open: $open, notesSeen: materials.on == .notes && !atSight, away: away))
         .modifier(PolkaAssistantMarking(session: session, open: $open))
+        .modifier(PolkaNoteOpens(session: session, open: $open))
         // Its panel closed, no bars of an answer stay ringed; the answer itself is written to its end (E-assistant-15).
         .onChange(of: open.kept == .assistant) { _, open in if !open { PolkaPieceAssistant(session).clearShown() } }
         .onChange(of: pageViews.settings) { _, _ in showPageView() }

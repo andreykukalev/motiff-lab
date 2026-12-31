@@ -110,8 +110,14 @@ private struct PolkaPaletteBand: View {
 }
 
 private extension StylusPalette.Item {
-    /// The tool it takes; nil for «назад».
-    var hand: PenState.Hand? { PenState.Hand(rawValue: rawValue) }
-    var icon: PolkaIconName { hand?.icon ?? .undo }
-    var words: String { hand?.words ?? "polkaPiece.stylus.back" }
+    /// The tool it takes; nil for what takes none.
+    private var hand: PenState.Hand? { PenState.Hand(rawValue: rawValue) }
+    var icon: PolkaIconName {
+        switch self {
+        case .place: .place
+        case .note: .note
+        default: hand?.icon ?? .undo
+        }
+    }
+    var words: String { hand?.words ?? "polkaPiece.stylus.\(rawValue)" }
 }

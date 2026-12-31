@@ -18,6 +18,8 @@ extension PolkaPieceScreen {
         case assistant
         /// «Материалы пьесы» (PolkaMaterialsPanel, B-76, B-124).
         case materials
+        /// A note in words, open in the marks (PolkaNotePanel, B-67).
+        case note
         case sample(String)
 
         /// Whether it opens over the piece's PDF too (PS-12); the others are of what only the notes show or sound.
@@ -86,7 +88,7 @@ extension PolkaPieceScreen.Panel {
     var stepBack: Self? {
         switch self {
         case .rhythmFacts: .tools
-        case .place, .bookmarks, .contents, .phrases, .tools, .metronome, .assistant, .materials, .sample: nil
+        case .place, .bookmarks, .contents, .phrases, .tools, .metronome, .assistant, .materials, .note, .sample: nil
         }
     }
 
@@ -100,7 +102,7 @@ extension PolkaPieceScreen.Panel {
     var isAboutPlace: Bool {
         switch self {
         case .place, .rhythmFacts: true
-        case .bookmarks, .contents, .phrases, .tools, .metronome, .assistant, .materials, .sample: false
+        case .bookmarks, .contents, .phrases, .tools, .metronome, .assistant, .materials, .note, .sample: false
         }
     }
 }

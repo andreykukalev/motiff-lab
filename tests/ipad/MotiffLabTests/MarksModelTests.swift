@@ -3,8 +3,7 @@ import XCTest
 @testable import MotiffLab
 
 /// MarksModel (S6, ADR 0031 section 3): the layers hidden are the piece's own choice, else the device's; the phrases'
-/// marks hidden are the device's; extra information shows a kind only while it is on; the kinds a piece has; the highlight over the selection; a note starts over the
-/// selection. Since v1.6 i-10b against a fake score (`MarksScore`): the marks music-core answered and the bookmarks' flags are
+/// marks hidden are the device's; extra information shows a kind only while it is on; the kinds a piece has; the highlight over the selection. Since v1.6 i-10b against a fake score (`MarksScore`): the marks music-core answered and the bookmarks' flags are
 /// drawn, and the page hides Check unless its drawer or extra information shows it. What ScoreController did before the
 /// move, rule for rule.
 @MainActor
@@ -33,13 +32,7 @@ final class MarksModelTests: XCTestCase {
         var pieceId: Int32? = 0
         var shown = true
         var checkDrawerOpen = false
-        /// The selection a passage selected gives.
-        weak var selection: SelectionModel?
         private(set) var versionsDrawn = 0
-
-        func selectPassage(from start: Double, to end: Double) async {
-            selection?.answered(ScoreSelection(onset: start, end: end, firstBar: 1, lastBar: 1))
-        }
 
         func reveal(_ tick: Double) async {}
 
@@ -48,24 +41,21 @@ final class MarksModelTests: XCTestCase {
         }
     }
 
-    private let bars = ScoreSelection(onset: 0, end: 1920, firstBar: 1, lastBar: 2)
     private var score: FakeScore!
 
     override func setUp() async throws {
         score = FakeScore()
     }
 
-    /// A model over a selection and the fake score, with the device's settings `device` (a piece's own choices over them).
-    private func made(device: [String: String] = [:]) -> (MarksModel, SelectionModel) {
-        let selection = SelectionModel()
-        let model = MarksModel(selection: selection) { overrides in device.merging(overrides) { _, own in own } }
+    /// A model over the fake score, with the device's settings `device` (a piece's own choices over them).
+    private func made(device: [String: String] = [:]) -> MarksModel {
+        let model = MarksModel { overrides in device.merging(overrides) { _, own in own } }
         model.score = score
-        score.selection = selection
-        return (model, selection)
+        return model
     }
 
     func testTheLayersHiddenAreThePiecesOwnChoiceElseTheDevices() {
-        let (model, _) = made(device: ["layers.ink": "off", "layers.notes": "on"])
+        let model = made(device: ["layers.ink": "off", "layers.notes": "on"])
         model.deviceSettingsChanged()
         XCTAssertEqual(model.hiddenLayers, ["ink"], "the device's")
         model.showLayers(["ink"], true)
@@ -79,7 +69,7 @@ final class MarksModelTests: XCTestCase {
     }
 
     func testAKindOfExtraInformationShowsOnlyWhileExtraInformationIsOn() {
-        let (model, _) = made(device: ["layers.extra": "on", "layers.check": "on"])
+        let model = made(device: ["layers.extra": "on", "layers.check": "on"])
         model.deviceSettingsChanged()
         XCTAssertTrue(model.extraShown("check"))
         model.showLayers(["extra"], false)
@@ -98,12 +88,12 @@ final class MarksModelTests: XCTestCase {
         UserDefaults.standard.removeObject(forKey: MarksModel.phraseMarksHiddenKey)
         UserDefaults.standard.set(true, forKey: "motiff.phrases.hidden")
         defer { UserDefaults.standard.removeObject(forKey: "motiff.phrases.hidden") }
-        XCTAssertFalse(made().0.phraseMarksHidden, "shown by default, whatever the Phrases menu kept")
-        made().0.showPhraseMarks(false)
-        XCTAssertTrue(made().0.phraseMarksHidden, "the next screen finds them hidden")
-        made().0.showPhraseMarks(true)
-        XCTAssertFalse(made().0.phraseMarksHidden)
-        XCTAssertEqual(made().0.hiddenLayers, [], "no layer of the piece changes")
+        XCTAssertFalse(made().phraseMarksHidden, "shown by default, whatever the Phrases menu kept")
+        made().showPhraseMarks(false)
+        XCTAssertTrue(made().phraseMarksHidden, "the next screen finds them hidden")
+        made().showPhraseMarks(true)
+        XCTAssertFalse(made().phraseMarksHidden)
+        XCTAssertEqual(made().hiddenLayers, [], "no layer of the piece changes")
     }
 
     /// «Аппликатура» among the player's marks (v1.10): shown by default, hidden it stays hidden on this device for every
@@ -112,16 +102,16 @@ final class MarksModelTests: XCTestCase {
         let before = UserDefaults.standard.object(forKey: MarksModel.fingeringHiddenKey)
         defer { UserDefaults.standard.set(before, forKey: MarksModel.fingeringHiddenKey) }
         UserDefaults.standard.removeObject(forKey: MarksModel.fingeringHiddenKey)
-        XCTAssertFalse(made().0.fingeringHidden, "shown by default")
-        let (model, _) = made()
+        XCTAssertFalse(made().fingeringHidden, "shown by default")
+        let model = made()
         model.showFingering(false)
-        XCTAssertTrue(made().0.fingeringHidden, "the next screen finds it hidden")
+        XCTAssertTrue(made().fingeringHidden, "the next screen finds it hidden")
         let sent = score.page.sent.count
         await model.applyLayers()
         let hidden = score.page.sent.dropFirst(sent).compactMap { ($0.argument as? [String: Any])?["hidden"] as? [String] }
         XCTAssertTrue(hidden.last?.contains("fingering") ?? false)
         model.showFingering(true)
-        XCTAssertFalse(made().0.fingeringHidden)
+        XCTAssertFalse(made().fingeringHidden)
         XCTAssertEqual(model.hiddenLayers, [], "no layer of the piece changes")
     }
 
@@ -131,7 +121,7 @@ final class MarksModelTests: XCTestCase {
         let before = UserDefaults.standard.object(forKey: MarksModel.fingeringHiddenKey)
         defer { UserDefaults.standard.set(before, forKey: MarksModel.fingeringHiddenKey) }
         UserDefaults.standard.removeObject(forKey: MarksModel.fingeringHiddenKey)
-        let (model, _) = made()
+        let model = made()
         func pageHidesFingering() async -> Bool {
             let sent = score.page.sent.count
             await model.applyLayers()
@@ -158,7 +148,7 @@ final class MarksModelTests: XCTestCase {
     }
 
     func testTheMarksShownAreWhatMusicCoreAnswered() async {
-        let (model, _) = made()
+        let model = made()
         let highlights: [[String: Any]] = [
             ["id": "h1", "span": ["onset": 0, "end": 1920], "colour": "amber"],
             ["id": "h2", "span": ["onset": 0, "end": 960], "colour": "forest"],
@@ -175,7 +165,7 @@ final class MarksModelTests: XCTestCase {
     }
 
     func testThePageHidesCheckUnlessItsDrawerOrExtraInformationShowsIt() async {
-        let (model, _) = made(device: ["layers.extra": "off", "layers.ink": "off"])
+        let model = made(device: ["layers.extra": "off", "layers.ink": "off"])
         model.deviceSettingsChanged()
         await until { self.score.versionsDrawn == 1 }
         XCTAssertEqual(score.versionsDrawn, 1, "the device's settings followed: the versions drawn again")
@@ -193,7 +183,7 @@ final class MarksModelTests: XCTestCase {
 
     /// Andrei, 23.12, item 4: a place inside a bar is named with its beats by VoiceOver too, as music-core says it.
     func testAMarginNoteIsSaidByItsAddress() async throws {
-        let (model, _) = made()
+        let model = made()
         let note: [String: Any] = ["id": "n1", "text": "Тише", "span": ["onset": 2880, "end": 5760], "bars": ["first": 4, "last": 8],
                                    "address": "4.3–8", "addressSpoken": "с такта 4, доли 3, по такт 8", "createdAt": "2026-12-23T10:00:00Z"]
         await model.draw(facadeRequest(["ink": [Any](), "notes": [note], "highlights": [Any]()]))
@@ -203,7 +193,7 @@ final class MarksModelTests: XCTestCase {
 
     /// The flags are signs of where the places in the bookmarks start (#1440): the page gets the ticks alone, and none as the last is taken out.
     func testTheBookmarksFlagsStandWhereTheirPlacesStart() async throws {
-        let (model, _) = made()
+        let model = made()
         func shelf(_ onsets: [Int]) throws -> BookmarkShelf {
             let bookmarks: [[String: Any]] = onsets.map { ["id": "b\($0)", "title": "Theme", "span": ["onset": $0, "end": $0 + 480], "bars": ["first": 1, "last": 1]] }
             return try XCTUnwrap(BookmarkShelf(answer: facadeRequest(["categories": [Any](), "bookmarks": bookmarks])))
@@ -217,14 +207,5 @@ final class MarksModelTests: XCTestCase {
         model.showBookmarks(try shelf([]))
         await until { drawn()?.isEmpty == true }
         XCTAssertEqual(drawn(), [])
-    }
-
-    func testANoteStartsOverTheSelection() {
-        let (model, selection) = made()
-        model.startNote()
-        XCTAssertNil(model.noteDraft, "no selection, no note")
-        selection.answered(bars)
-        model.startNote()
-        XCTAssertEqual(model.noteDraft, MarksModel.NoteDraft(id: nil, onset: 0, end: 1920, firstBar: 1, lastBar: 2, text: ""))
     }
 }

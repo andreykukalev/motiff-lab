@@ -9,6 +9,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
 
 ## Files
 
+- `InkQueue.swift`: changes of a piece one after another, `settled` once the last has ended (the pen's, a note in words').
 - `Settled.swift`: `settled`, a wait of a second at most for what another part tells a moment after it was asked.
 - `DragAlong.swift` (v2.0 stage 2, Andrei 18.12; was `HoldThenDrag`): `View.onDragAlong`, one gesture whose first
   movement decides: along the view it acts, across it the scroll view scrolls; reported as `DragAlong.Phase` with its

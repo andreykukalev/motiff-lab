@@ -55,6 +55,7 @@
     "pressSign",
     "touched",
     "freeSpot",
+    "barAt",
     "markForgotten",
     "pageView",
     "leave",

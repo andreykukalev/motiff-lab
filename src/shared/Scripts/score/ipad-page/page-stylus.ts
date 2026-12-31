@@ -1,9 +1,9 @@
 // The stylus where it writes (canvas ST-01; design/polka/behavior.ru.md, 4.11.9): its touches are Swift's (InkInput), which the
 // page never hears. One lifted where it came down leaves a dot, but on a sign it presses the sign, as a finger does: Swift
-// asks here (`pressSign`), and where on the margin «назад» stands clear of the signs there (`freeSpot`).
+// asks here (`pressSign`), where on the margin «назад» stands clear of the signs there (`freeSpot`), and which bar is under the tip (`barAt`).
 import { token } from "../../layout/tokens.js";
-import type { PageCommands, PagePoint } from "../page-contract.js";
-import { windowShift } from "./page-state.js";
+import type { PageCommands, PagePoint, TickRange } from "../page-contract.js";
+import { state, windowShift } from "./page-state.js";
 import { tapOnFinger, tapOnMark } from "./page-taps.js";
 
 /** The signs the stylus presses: a phrase's number, a part's letter, a place's name, a label's words and a note's sign. */
@@ -44,6 +44,12 @@ export function freeSpot({ spots }: Parameters<PageCommands["freeSpot"]>[0]): nu
     const free = spots.findIndex((spot) => !signs.some((box) => box.left < spot.right + by.x && box.right > spot.left + by.x
         && box.top < spot.bottom + by.y && box.bottom > spot.top + by.y));
     return Math.max(free, 0);
+}
+
+/** The bar at a point of the document, else the nearest to it. */
+export function barAt({ x, y }: PagePoint): TickRange | null {
+    const bar = state.geometry?.barNear(x, y);
+    return bar !== undefined && Number.isFinite(bar.end) ? { start: bar.tick, end: bar.end } : null;
 }
 
 /** Whether a point is on a box, taken `least` wide and high about its middle where it is smaller; on none that does not show. */

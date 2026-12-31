@@ -6,7 +6,7 @@ import { test } from "node:test";
 
 import { Element, module, page, posted } from "./page-stand-in.mjs";
 
-const { freeSpot, pressSign } = await module("page-stylus");
+const { barAt, freeSpot, pressSign } = await module("page-stylus");
 const { playing, writing } = await module("page-sounding");
 const { state } = await module("page-state");
 
@@ -129,4 +129,15 @@ test("«назад» takes the first of the places on the margin that stands ove
     assert.equal(freeSpot({ spots: [spot(200), spot(20)] }), 0);
     assert.equal(freeSpot({ spots: [spot(50), spot(20), spot(90)] }), 2, "over the note's sign, over its top edge, then clear under it");
     assert.equal(freeSpot({ spots: [spot(50), spot(40)] }), 0, "a sign at each: where it always stands");
+});
+
+test("the bar under the tip is the nearest one; none with no notes or an end not known", () => {
+    const { geometry } = state;
+    state.geometry = { barNear: (x) => (x < 100 ? { tick: 0, end: 240 } : x < 200 ? { tick: 240, end: Infinity } : undefined) };
+    assert.deepEqual(barAt({ x: 5, y: 5 }), { start: 0, end: 240 });
+    assert.equal(barAt({ x: 150, y: 5 }), null);
+    assert.equal(barAt({ x: 300, y: 5 }), null);
+    state.geometry = null;
+    assert.equal(barAt({ x: 5, y: 5 }), null);
+    state.geometry = geometry;
 });

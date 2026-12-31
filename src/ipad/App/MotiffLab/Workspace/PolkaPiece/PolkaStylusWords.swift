@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// What the stylus is told in words over its sheet: «Проведите по нотам» while the fill waits for its movement, with × that calls it
-/// off (canvas ST-10), but not in the pencil's capsule, whose row has both, and the hint of the very first stroke beside the margin's «назад» (ST-17).
+/// What the stylus is told in words over its sheet: «Проведите по нотам» while the fill or a new place waits for its
+/// movement, with × that calls it off (canvas ST-10), though not a fill of the pencil's capsule, whose row has both, and the hint of the very first stroke beside the margin's «назад» (ST-17).
 struct PolkaStylusWords<Pen: PenHolder>: View {
     let text: UIText
     @ObservedObject var pen: Pen
@@ -11,7 +11,7 @@ struct PolkaStylusWords<Pen: PenHolder>: View {
     var body: some View {
         GeometryReader { proxy in
             ZStack {
-                if pen.penOn, !pen.fingerOn, pen.pen.filling != nil {
+                if pen.penOn, placing || !pen.fingerOn && pen.pen.filling != nil {
                     lead.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
                 }
                 if let way = hint.shows, let across = margin.beside {
@@ -28,15 +28,17 @@ struct PolkaStylusWords<Pen: PenHolder>: View {
         .polkaOnPage()
     }
 
+    private var placing: Bool { pen.pen.placing }
+
     private var lead: some View {
         HStack(spacing: PolkaSpace.sm) {
             Text(text["polkaPiece.stylus.lead"]).polkaText(PolkaType.tempoShare.sized(PolkaType.answerLead.size)).foregroundStyle(PolkaColor.ink)
                 .frame(maxWidth: .infinity, alignment: .leading)
-            Button { pen.pen.endFill() } label: {
+            Button { if placing { pen.pen.endPlacing() } else { pen.pen.endFill() } } label: {
                 PolkaIcon(.x, size: PolkaMeasure.iconMedium).frame(width: PolkaSize.touchMin, height: PolkaSize.touchMin)
             }
             .buttonStyle(PolkaPressStyle(cornerRadius: PolkaSize.touchMin / 2))
-            .accessibilityLabel(text["polkaPiece.stylus.lead.close"])
+            .accessibilityLabel(text[placing ? "polkaPiece.stylus.place.close" : "polkaPiece.stylus.lead.close"])
             .accessibilityIdentifier("ml-stylus-lead-close")
         }
         .padding(.leading, PolkaStylusMeasure.pillLeading)

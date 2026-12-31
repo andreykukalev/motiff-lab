@@ -68,6 +68,8 @@ struct PolkaPiecePanels: View {
                                 close: { panel = nil })
         case .materials:
             PolkaMaterialsPanel(materials: materials, layout: layout, close: { panel = nil })
+        case .note:
+            PolkaNotePanel(session: session, layout: layout)
         case .sample(let title):
             PolkaPiecePanelHost(layout: layout, title: title, icon: nil, text: text,
                                 close: { panel = nil }) {

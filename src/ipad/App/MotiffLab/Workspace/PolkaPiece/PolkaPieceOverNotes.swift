@@ -176,6 +176,11 @@ struct PolkaPieceTells: View {
                 told.close()
                 session.tools.takes.putBack()
             }
+        case .putNoteBack:
+            return PolkaAction(title: title) {
+                told.close()
+                session.score.marksModel.desk.putBack()
+            }
         case .bringMainBack:
             return PolkaAction(title: title) {
                 told.close()

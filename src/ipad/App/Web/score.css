@@ -426,7 +426,16 @@ button.check-flag::before { content: ""; position: absolute; left: 50%; bottom: 
 .ring { position: absolute; z-index: 1; box-sizing: border-box; border: var(--polka-measure-shown-place-line) dashed var(--polka-color-app); border-radius: var(--polka-radius-xs); pointer-events: none; }
 
 /* Not in stage 1: the old marks the score modules still draw, hidden until their stage. */
-:is(#menu-place, .playhead, .play-bar, .sel-beat, button.sel-handle, button.marker, button.perf-marker, div.taken-bar) { display: none; }
+:is(#menu-place, .playhead, .play-bar, .sel-beat, button.sel-handle, button.perf-marker, div.taken-bar) { display: none; }
+
+/* A note in words (canvas B-67; page-margin-notes.ts): its number in a pencil ring on the paper left of the system, filled while it is
+   open beside the notes, in a touch target about it; the bars of the open one in a dashed frame. Not with the notes hidden in
+   «Видно в нотах», on notes that are not the written ones, nor while sight-reading or with the eye closed. */
+button.marker { position: absolute; z-index: 2; box-sizing: border-box; width: var(--polka-measure-margin-sign); height: var(--polka-measure-margin-sign); margin: 0; padding: 0; border: var(--polka-measure-margin-sign-line) solid var(--polka-color-pencil); border-radius: 50%; background: var(--polka-color-page); color: var(--polka-color-pencil); font: var(--polka-type-app-label); text-align: center; -webkit-tap-highlight-color: transparent; }
+button.marker.open { background: var(--polka-color-pencil); color: var(--polka-color-page); }
+button.marker::after { content: ""; position: absolute; inset: calc((100% - var(--h-touch)) / 2); border-radius: 50%; }
+.note-frame { position: absolute; z-index: 1; box-sizing: border-box; border: var(--polka-measure-margin-sign-line) dashed var(--polka-color-pencil); border-radius: var(--polka-measure-margin-frame-radius); pointer-events: none; }
+body:is(.hide-notes, [data-ink-hidden], [data-concert], [data-notes-only]) :is(button.marker, .note-frame) { display: none; }
 
 /* «Счёт над нотами» (brief 4.4.14, canvas B-43; page-count.ts): the count over the top staff of the place, the app's
    layer in the names' type and as large as they are (page-help-type.ts), never engraved; a mark stands over its tick, its foot a small space above the staff. */
