@@ -21,21 +21,22 @@ final class StackVideoUITests: XCTestCase {
         }
     }
 
-    /// Four pieces, the playlist «Концерт» of two of them, and three on a stack saved nowhere.
+    /// Four pieces (the library takes «Пьеса с PDF» for its copy of Für Elise, whose notes it has), the playlist
+    /// «Концерт» of two of them, and three on a stack saved nowhere.
     private func prepare(_ walk: Walk) throws {
-        for piece in ["Für Elise", "Менуэт", "Прелюдия"] {
+        for piece in ["Менуэт", "Прелюдия", "Старинная"] {
             try walk.press(walk.button(beginning: "Классика, "), "«Классика»", timeout: 20)
             try walk.press(walk.button(beginning: piece), "«\(piece)» of «Классика»")
             try walk.press(walk.button("Библиотека"), "«Библиотека»", timeout: 30)
         }
-        try put(["Менуэт", "Прелюдия"], walk)
+        try put(["Прелюдия", "Старинная"], walk)
         try walk.press(walk.button("Сохранить плейлистом"), "«Сохранить плейлистом»")
         let name = walk.app.textFields.matching(NSPredicate(format: "value BEGINSWITH %@", "Стопка ")).firstMatch
         try walk.need(name, "the new playlist's name").coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
         name.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 30) + "Концерт\n")
         try walk.need(walk.button(beginning: "Концерт, "), "the playlist «Концерт»")
         try walk.press(walk.button("Убрать все"), "«Убрать все»")
-        try put(["Für Elise", "Пьеса с PDF", "Менуэт"], walk)
+        try put(["Менуэт", "Прелюдия", "Пьеса с PDF"], walk)
     }
 
     /// The pieces put on the stack by their signs in «Все пьесы», then «Стопка».
@@ -50,14 +51,14 @@ final class StackVideoUITests: XCTestCase {
     private func pieceToPiece(_ walk: Walk) throws {
         say("scene 1")
         walk.pause(2)
-        try open("Für Elise", walk)
+        try open("Менуэт", walk)
         let from = try WorkedPiece.spot(of: 5, at: 0.12, walk), to = try WorkedPiece.spot(of: 6, at: 0.9, walk)
         say("touch \(from.screenPoint.x) \(from.screenPoint.y)")
         from.press(forDuration: 1, thenDragTo: to)
         let chosen = try walk.until("bars chosen") { $0.span("sel") != nil }.span("sel")
         walk.pause(2)
+        try go(to: "Прелюдия", walk)
         try go(to: "Менуэт", walk)
-        try go(to: "Für Elise", walk)
         try walk.until("the bars chosen as they were left") { $0.span("sel") == chosen }
         walk.pause(1.5)
     }
