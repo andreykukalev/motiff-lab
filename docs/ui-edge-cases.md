@@ -411,6 +411,8 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   skips them · PD-21, 1.31, #1429 · `PdfNotesQueueTests.testThePanelNamesThePagesAndTheReason`
 - `E-pdf-60` · «Прочитать ноты» pressed in a piece while others wait in the library's queue · it is read next, after the one being
   read; meanwhile the pair and the panel say «В очереди», with «Остановить» · self-decided, 1.31
+- `E-pdf-61` · Long strokes on a PDF rubbed into hundreds of pieces · the app goes on answering: a page has two marks for PDFKit at most, the pen's
+  and the marker's under it, and only the one that changed is drawn again · Andrei, 31.12, build 1.38 · `PdfMarksTests`
 - `E-pdf-15` · «Спрятать панели» while a PDF's pages are still read or cannot be · not offered: no page is there whose
   touch would bring them back · kit rules, «Скрыть панели» (the next touch returns everything) ·
   `PolkaPdfTests.testThePanelsStayWhileThereAreNoPagesToTouch`
@@ -2971,17 +2973,16 @@ IN-45): `Workspace/PolkaLibrary/PolkaLibraryRow`, `PolkaLibraryCardFacts`, `Polk
   in the file never takes the field, and «Сохранить» with the title untouched keeps the player's · #1377 ·
   `PolkaLibraryDetailsTests`
 - `E-polka-library-14` · A piece left for the library while it sounds · its screen stays open under the library, and the
-  strip at the foot says «Звучит»; paused there, or heard to its end, it stays there in silence as any other (E-aside-1). A tap on its row, on «К
+  strip at the foot says «Звучит»; paused there, or heard to its end, it stays there in silence as any other (E-aside-1). The strip with «К нотам» stands
+  for as long as a piece is open, its row in view or not (Andrei, 31.12, against behavior.ru.md, «Полоса открытой пьесы внизу»). A tap on its row, on «К
   нотам» or on its piece in «Классика» brings the same screen back; another piece opened takes its
   place, and one closed by the library (a label edited, it deleted) no longer says «Звучит» · kit rules,
   «Открытая пьеса»; a piece that is only its recording too · 1.31, #1426, mended in 1.32, amended in 1.35 · `PolkaLibrarySoundTests`
 - `E-polka-library-15` · What changes the file of the piece that sounds under the library · «Сведения о пьесе» and the tags
   are written through the open piece; deleting it, and renaming or deleting a label, close it first (its sound stops)
   with every change in its file · nothing the musician did is lost or written back · self-decided, 1.31
-- `E-polka-library-16` · The strip and the row of the piece opened last · the row counts as in view when its middle is
-  above the strip's room, whether the strip stands there or not, so the two never take turns; in «Метки приёмов» and
-  «Мои наблюдения» the strip always stands, and what they show ends above it · self-decided, 1.31 ·
-  `PolkaLibrarySoundTests.testTheOpenPiecesRowIsInViewWhileAnyOfItsRowsIs`
+- `E-polka-library-16` · The strip and the row of the piece opened last · both show: the strip stands in every section while a piece is open, and what
+  each section shows ends above it · Andrei, 31.12 (E-polka-library-14) · `PolkaLibrarySoundTests.testTheStripStandsWhileThePieceIsStillToo`
 - `E-polka-library-17` · A recording or a PDF beside a piece's notes, or a recording shown over them, left for the library ·
   only what the piece's own screen plays goes on; the recording or the other notes stop where they are and stand there as the piece comes back · self-decided, 1.31, amended in 1.35
 - `E-polka-library-18` · The PDFs being checked while a piece is opened or on the screen · the check rests, a PDF half read

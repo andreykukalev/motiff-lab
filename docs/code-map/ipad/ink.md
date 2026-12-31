@@ -34,7 +34,8 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Ink`.
   piece that comes back from behind another writes its own there again (`goOn`). Tests: `InkJournalTests`, `SelectionHistoryTests`.
 - `PenSteps.swift`: `PenSteps`, a pen's steps on one sheet: the history, its journal while the piece is open and who is told of each; what a step does to the marks is the pen's.
 - `InkGeometry.swift`: `InkSplit`, the eraser's cut of a stroke on a PDF's page, at the ring's very edge, as `Scripts/score/eraser.ts` cuts on the notes.
-- `PdfInk.swift`: `DocumentStroke`, a stroke on a PDF's page, `PageEraser`, a press of the eraser there, and `InkMark`, how PDFKit draws the strokes.
+- `PdfInk.swift`: `DocumentStroke`, a stroke on a PDF's page, `PageEraser`, a press of the eraser there, and `InkMark`, how PDFKit draws the strokes: two
+  annotations a page at most (E-pdf-61), changed by `put` alone; never one a stroke, for each is a layer drawn on the main thread. Test: `PdfMarksTests`.
 
 ## The contract others may rely on
 
