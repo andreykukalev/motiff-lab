@@ -28,9 +28,16 @@ struct DraftSheetShown: Encodable, Equatable, Sendable {
         let written: Bool
         /// What VoiceOver says of its «•••»; empty for what is written, which has none.
         let more: String
+        /// The words of its card: its size, or that it stands in the piece.
         let size: String
-        /// It cannot stand in the piece.
+        /// It cannot stand in the piece; `why`, in one phrase.
         let apart: Bool
+        let why: String
+        /// It stands in the piece now.
+        let stands: Bool
+        /// What VoiceOver says of the card, and of its button that puts back what is written; empty where there is none.
+        let card: String
+        let back: String
         let spoken: String
         let play: String
         let pause: String
@@ -97,7 +104,7 @@ enum DraftEvent: Equatable {
     static var broken: (String) -> Void = FacadeAnswer.loud
 
     enum Kind: String, CaseIterable {
-        case play, choose, open, paper, more
+        case play, choose, open, paper, more, put, takeOut
     }
 
     /// A try's «•••» and where it is on the sheet, for the menu to stand at it.
@@ -126,6 +133,9 @@ enum DraftEvent: Equatable {
     /// The chosen row, or the empty paper, touched.
     case paper
     case more(More)
+    /// A try's card touched: the try, by its variant, is to stand in the piece, or to go from there.
+    case put(String)
+    case takeOut(String)
 
     /// The event of a message; one that is not of the contract is reported.
     init?(_ message: [String: Any]) {
@@ -134,6 +144,8 @@ enum DraftEvent: Equatable {
         switch (kind, variant) {
         case (.play, let variant?): self = .play(variant)
         case (.choose, let variant?): self = .choose(variant)
+        case (.put, let variant?): self = .put(variant)
+        case (.takeOut, let variant?): self = .takeOut(variant)
         case (.open, _): self = .open
         case (.paper, _): self = .paper
         case (.more, _):

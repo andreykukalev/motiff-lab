@@ -51,6 +51,12 @@ function measuresOf(pages: Iterable<HTMLElement>): Map<string, Element> {
     return new Map([...pages].flatMap((page) => [...page.querySelectorAll("g.measure")]).map((measure) => [measure.id, measure]));
 }
 
+/** Which signs of the engraving the pages in view have and where: notes that differ in one differ here, the same ones engraved again do not. */
+export function drawnInView(): string {
+    return [...pagesInView().values()].flatMap((page) => [...page.querySelectorAll("use")])
+        .map((sign) => `${sign.getAttribute("xlink:href")?.split("-")[0]} ${sign.getAttribute("transform")}`).join();
+}
+
 /** The notes as they are shown now, themselves. The cursor is in no picture: it moves by itself. */
 export function sheetNow(): Sheet {
     const pages = pagesInView();

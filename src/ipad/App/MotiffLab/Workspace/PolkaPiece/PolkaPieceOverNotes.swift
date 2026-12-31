@@ -183,7 +183,7 @@ struct PolkaPieceTells: View {
                 mainNotes?.bringBack(from: session)
             }
         // A draft's try is put back on its own sheet (PolkaDraftTells).
-        case .bringMaterialBack, .putTryBack: return nil
+        case .bringMaterialBack, .putTryBack, .undoTry, .openInNotes: return nil
         case .openNotes:
             return PolkaAction(title: title) {
                 told.close()

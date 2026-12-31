@@ -122,7 +122,7 @@ async function linesFaults(page, paper, room, view, usual, few) {
     return faults;
 }
 
-/** The same lines with other room between them take the panels' time, and notes that stand as they stood do not move at all. */
+/** The same lines with other room between them take the panels' time, and notes that stand as they stood do not move at all; another note in their place comes over the one before (a try put in the piece, #1148). */
 async function sameLinesFaults(page, paper, usual, closer) {
     const faults = [];
     await stands(page, usual, { turning: "pages", size: "width" }, 3);
@@ -131,6 +131,15 @@ async function sameLinesFaults(page, paper, usual, closer) {
     await stands(page, usual, { turning: "pages", size: "width" }, 3);
     const still = await leaves(page, usual);
     if (still.lasts !== null) faults.push(`the same notes move, for ${still.lasts} ms`);
+    const lower = await page.evaluate(({ pages, timemap }) => ({ timemap, pages: pages.map((page) => {
+        const drawn = new DOMParser().parseFromString(page, "image/svg+xml");
+        const head = drawn.querySelectorAll("g.measure")[14]?.querySelector("g.notehead use");
+        head?.setAttribute("transform", head.getAttribute("transform").replace(/, (\d+)/u, (_, y) => `, ${Number(y) + 90}`));
+        return new XMLSerializer().serializeToString(drawn);
+    }) }), usual);
+    await stands(page, usual, { turning: "pages", size: "width" }, 3);
+    const written = await page.screenshot();
+    faults.push(...(await wayFaults(page, paper, written, await leaves(page, lower), { ms: 360, holds: true })).map((fault) => `another note in one's place: ${fault}`));
     return faults.map((fault) => `the same lines: ${fault}`);
 }
 

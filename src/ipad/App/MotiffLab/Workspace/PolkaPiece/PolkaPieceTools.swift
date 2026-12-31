@@ -92,6 +92,7 @@ final class PolkaPieceTools {
         score.paperTapped = { [weak self] touched in
             switch touched {
             case .wayBack: goBack()
+            case let .standingTry(onset, back): self?.drafts.plateTouched(at: onset, back: back)
             case .eyeOpened: eyeOpened()
             default: self?.paperTouched()
             }

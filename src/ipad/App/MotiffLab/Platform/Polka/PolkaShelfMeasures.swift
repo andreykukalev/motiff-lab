@@ -57,4 +57,6 @@ enum PolkaShelfMeasure {
     static let countWidth: CGFloat = 72
     /// canvas PS-09: «в минуту» 14/500
     static let countCaption: CGFloat = 14
+    /// canvas B-39: точка у «стоит проба» под именем места 9
+    static let tryDot: CGFloat = 9
 }

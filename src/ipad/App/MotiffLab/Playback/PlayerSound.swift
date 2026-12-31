@@ -18,6 +18,8 @@ struct PlayerSound: Equatable {
     var semitones = 0
     /// Which of the guitar version's lines sounds (the pill's «Голоса»).
     var voices = GuitarVoices.all
+    /// What is written sounds, whatever try stands in the piece in its place (`drafts.standing`): what is compared with it or found in it.
+    var written = false
 
     /// Whether the piece sounds whole, as written or in the key shown: both hands, their pitches, no chords' round, no
     /// guitar version. An equality with the sound a piece starts with, so any part this type gets later is left out by
@@ -36,9 +38,10 @@ struct PlayerSound: Equatable {
         if let chords {
             return facadeRequest(KeyChoice.fields(["of": "chords", "span": ChordRoundAnswer.span(chords)], moved: semitones))
         }
-        guard semitones != 0 || rhythm else { return Player.handsRequest(hands) }
+        guard semitones != 0 || rhythm || written else { return Player.handsRequest(hands) }
         var fields: [String: Any] = hands == .both ? [:] : ["hands": hands.rawValue]
         if rhythm { fields["of"] = "rhythm" }
+        if written { fields["written"] = true }
         return facadeRequest(KeyChoice.fields(fields, moved: semitones))
     }
 }

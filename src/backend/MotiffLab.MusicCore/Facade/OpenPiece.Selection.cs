@@ -49,9 +49,14 @@ internal sealed partial class OpenPiece
         {
             // "picked": true (v0.6.2, #601, the iPad's selection by the place of the touch): one note or more, within the bars.
             selection = request.Bool("picked") == true
-                ? MotifSelector.SelectPicked(Notes, Piece.Meter, request.Texts("notes"))
+                ? MotifSelector.SelectPicked(Notes.Concat(TriesView.Notes(this)), Piece.Meter, request.Texts("notes"))
                 : MotifSelector.SelectNotes(Notes, Piece.Meter, request.Texts("notes"));
             kind = MotifSelectionKind.Notes;
+            if (selection.NoteIds.Except(Notes.Select(static note => note.Id)).Any())
+            {
+                // A note only a try that stands in the piece has is none of the piece's own: its bars are chosen.
+                (selection, kind) = (MotifSelector.Select(Notes, Piece.Meter, MotifSelector.Bars(Piece.Meter, selection.FirstBar, selection.LastBar, Piece.End), filter), MotifSelectionKind.Range);
+            }
         }
         else if (request.Span("span") is { } span)
         {
@@ -83,9 +88,9 @@ internal sealed partial class OpenPiece
         return Answer.Write(json => SelectionAnswer(json, selection));
     }
 
-    /// <summary>The selection as select, idea.open and the summary answer it: its passage, the key in force there and its bars.</summary>
+    /// <summary>The selection as select, idea.open and the summary answer it: its passage, the notes the score shows in it, the key in force there and its bars.</summary>
     private void SelectionAnswer(Utf8JsonWriter json, MotifSelection selection) =>
-        Answer.Selection(json, "selection", selection, KeySignature.InForce(Piece.Keys, selection.Span.Onset), Piece.Meter);
+        Answer.Selection(json, "selection", TriesView.Selected(this, selection), KeySignature.InForce(Piece.Keys, selection.Span.Onset), Piece.Meter);
 
     /// <summary>
     /// understand: what was understood about the selection, the signs drawn in its bars (v1.16), where else its harmony is

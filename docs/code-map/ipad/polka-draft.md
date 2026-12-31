@@ -21,6 +21,11 @@ piece taken into a draft, its sheet of rows over the notes, the list of the piec
 - `PolkaDraftScreen.swift`: the window over the piece in `PolkaPieceFrame`, its bar and notices; `PolkaDraftOver`, the modifier of `PolkaPieceScreen` that shows it and the dialog of the name.
 - `PolkaDraftTries.swift` (#1147; canvas B-30, B-32, B-33, B-46): what is done with the open draft's tries, one change after another
   (`drafts.try`, `drafts.removeTry`), what the panel offers for the row chosen (`offers`, from `drafts.tryOffers`, `Platform/DraftTryOffersAnswer.swift`) and the way back of a try deleted.
+- `PolkaStandingTries.swift` (#1148; canvas B-34, B-38…B-40): `PolkaDrafts.standing`, the one owner of which tries stand in the piece in the place of what is written
+  (`drafts.standing`, `Platform/StandingTriesAnswer.swift`), read again after every change of a draft; another one there and the notes and their sound are those of now
+  (`follow`). `over(_:)` says whether one stands in a place: the map, the shelf's middle, the list, the chords, the fingers and the hints on
+  hidden notes ask it (`tried`). `takeOut`, the way back; `leave` and `putBack` for a draft deleted. Putting one in is `PolkaDraftTries.putIn`.
+- `PolkaStandingTryViews.swift`: the plates' elements for VoiceOver, the strip under a draft of the list, «На месте стоит ваша проба» of «Аккорды» and «Аппликатура».
 - `PolkaTryChangePanel.swift`: «Изменить пробу» and its «Ритм пробы», the panels `.change` and `.rhythm` of the sheet; `PolkaTryCard`, rows in one card.
 - `PolkaTryMenus.swift`: «Новая проба» of the bar and its list, a try's «•••» at the button the page draws (`DraftEvent.more`), the dialog of its name.
 - `PolkaDraftShelf.swift`: the shelf, by `PolkaShelfRows`, and the list of rows its middle opens.
@@ -33,8 +38,10 @@ piece taken into a draft, its sheet of rows over the notes, the list of the piec
 - A change of a try goes only through `PolkaDraftTries`: a new kind is a field of `drafts.try` with its words, `polkaDraft.pattern.…` or `polkaDraft.rhythm.…` for a pattern or a rhythm.
 - The page's functions and messages are `tests/contracts/draft-page.json` (`draft-page-contract.test.mjs`, `DraftPageContractTests`); no other file builds a
   call of it.
-- Nothing here changes the piece or its notes. «Поставить в пьесу» is another part's (#1148).
+- The piece's written notes never change: a try stands over them in the file (`workspace.tries`), one over the same bars, and only by the musician's hand. What compares
+  with what is written or finds something in it asks music-core with `written` (`PlayerSound.written`, `PolkaNotesExcerpt`).
+- Without a try that stands nothing outside the draft speaks of drafts.
 - One player sounds: the notes' stops as the sheet comes (`coverNotes(.draft)`); the tempo's share goes to the sheet and back.
 - The accessibility ids: `ml-more-drafts`, `ml-draft-take`, `ml-draft`, `ml-draft-bar`, `ml-draft-play`, `ml-draft-rows`, `ml-draft-change`, `ml-draft-new`, `ml-draft-copies`, `ml-try-…` (a change or an item of the menu).
 
-Tests: `PolkaDraftTests`, `DraftPageContractTests`; `tests/shared/draft-rows.test.mjs`; `DraftNotationFacadeTests`.
+Tests: `PolkaDraftTests`, `DraftPageContractTests`; `tests/shared/draft-rows.test.mjs`; `DraftNotationFacadeTests`; of a try in the piece `PolkaStandingTriesTests`, `StandingTriesFacadeTests`, `tests/shared/page-tries.test.mjs`, `tests/pages/tries.mjs`.

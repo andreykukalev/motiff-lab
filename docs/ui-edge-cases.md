@@ -5167,6 +5167,26 @@ Brief 4.7.12, 4.7.13; canvas B-07, B-16, P-06, BP-13, C-07.
 - `E-draft-try-6` · The name of a try is left empty · it is called by its number again · self-decided · none
 - `E-draft-try-8` · A change is chosen while nothing sounds · the try starts to sound; a new try, a name, «Вернуть к написанному» do not start it · kit, «Слышно сразу» · none
 - `E-draft-try-7` · The window is narrow · «Новая проба» is its sign alone, the name of the draft stays · self-decided · none
+## A try put into the piece (build 1.37, #1148)
+
+- `E-try-in-piece-1` · The eye closed, sight-reading · the plate and the dashed line stay: the notes there are not those written · instruction of 30 December, part 3; sight-reading
+  self-decided · `tests/pages/tries.mjs`
+- `E-try-in-piece-2` · A try of another length · its card says why at a touch, in music-core's words, over the sheet; gone with the next touch or as the sheet moves · part 3; the
+  way it goes self-decided
+- `E-try-in-piece-3` · Another try put over the same bars, of another draft too · it stands there in place of the first, which stays in its draft · «на одних тактах одна проба» ·
+  `StandingTriesFacadeTests`
+- `E-try-in-piece-4` · A try that stands is changed · the piece has it as it is now at once; no longer of the bars' length, it leaves the piece and a line says so with «Отменить», which takes the
+  change back and puts it there again · part 3 · `StandingTriesFacadeTests`
+- `E-try-in-piece-5` · The try, its place or its draft deleted · what is written is back at once; «Вернуть» puts it there again · part 3 · `PolkaStandingTriesTests`, `StandingTriesFacadeTests`
+- `E-try-in-piece-6` · A place with a try is chosen for «Аккорды» or «Аппликатура» · neither is offered, for both are read from what is written: «На месте стоит ваша проба» and the way
+  back · part 3 · `PolkaStandingTriesTests`
+- `E-try-in-piece-7` · Its notes hidden · they are the try's, and of the hints only which hand plays is offered; hidden as it is put in or taken out, the notes that come are hidden too · self-decided
+- `E-try-in-piece-8` · A plate that would lie on a phrase's number, a name, a comma, a label or something printed · it stands right of what is at the place's start and rises over the rest; past the
+  line's end it moves back into it · part 3; the rest self-decided · `tests/pages/tries.mjs`
+- `E-try-in-piece-9` · A try over two phrases, or in no phrase · the map names its bars, «Такты 2–5: стоит проба», in place of the phrase · self-decided · `PolkaStandingTriesTests`
+- `E-try-in-piece-10` · The assistant's comparison, the rhythm of a place, the bars shown beside another place · of what is written, whatever try stands there · self-decided ·
+  `StandingTriesFacadeTests`
+
 ## The stack of pieces (build 1.35, brief 4.1.22; what is kept, without the screens)
 
 - `E-stack-1` · The app ends in the middle of a replacement of a stack saved nowhere · its playlist is made first, then the stack is

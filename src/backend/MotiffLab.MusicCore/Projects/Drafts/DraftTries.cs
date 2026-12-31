@@ -86,6 +86,18 @@ internal static class DraftTries
         return Put(draft, place, change(recipe), at, ids, words, copied);
     }
 
+    /// <summary>
+    /// The draft with the row <paramref name="row"/> kept in it, and its id: a «Проба 1» not changed yet comes into the draft, so
+    /// that what stands in the piece is a try, and its next change changes it there; any other row is there already.
+    /// </summary>
+    /// <exception cref="KeyNotFoundException">No such place or row.</exception>
+    public static (Draft Draft, string Try) Kept(Draft draft, string placeId, string row, DateTimeOffset at, IdSource ids, Words words)
+    {
+        DraftPlace place = PlaceOf(draft, placeId);
+        TryRow kept = Rows(draft, place).FirstOrDefault(each => each.Id == row) ?? throw new KeyNotFoundException($"The place {placeId} has no try {row}.");
+        return row == place.Base ? Put(draft, place, kept.Recipe!, at, ids, words) : (draft, row);
+    }
+
     /// <summary>Whether the row <paramref name="row"/> can be taken away: not what is written (nor a «Проба 1» not changed yet), nor what the steps of an older draft's journal made.</summary>
     public static bool IsRemovable(DraftPlace place, string row) => row != TryRecipe.Result && row != place.Base;
 
@@ -156,24 +168,42 @@ internal static class DraftTries
     public static TransposedSpelling? SpellingOf(Draft draft, string variantId)
     {
         ArgumentNullException.ThrowIfNull(draft);
-        if (draft.Places.FirstOrDefault(each => each.Find(variantId) is not null) is not { } place || place.Find(variantId) is not { } variant
-            || TryRecipe.Of(variant) is not { } recipe || StartOf(draft, place, recipe.From) is not { } start
-            || (recipe.From == TryRecipe.Result && !Stands(draft, place, variant)))
+        return draft.Places.FirstOrDefault(each => each.Find(variantId) is not null) is { } place && Moved(draft, place, variantId) is { Count: > 0 } sections
+            ? Transposition.Spelling(sections)
+            : null;
+    }
+
+    /// <summary>
+    /// The sections of the row <paramref name="row"/> of the place as <see cref="SpellingOf"/> writes it, in the row's ticks from
+    /// 0: the key its notes were written in, the one they are written in now and how far they moved; none where nothing moved.
+    /// </summary>
+    public static IReadOnlyList<(Tick At, int Original, int Written, int Semitones)> Moved(Draft draft, DraftPlace place, string row)
+    {
+        IEnumerable<(Tick At, int Original, int Written, int Semitones)> sections;
+        SourceMusic music;
+        if (row == TryRecipe.Result)
         {
-            return null;
+            PlaceResult result = draft.ResultOf(place.Id);
+            (sections, music) = (result.Spelled, result.Music);
+        }
+        else if (place.Find(row) is { } variant && TryRecipe.Of(variant) is { } recipe && StartOf(draft, place, recipe.From) is { } start
+            && (recipe.From != TryRecipe.Result || Stands(draft, place, variant)))
+        {
+            music = variant.Music;
+            sections = (recipe.From == TryRecipe.Result ? draft.ResultOf(place.Id).Spelled : AsWritten(start)).Select((section, index) => section with
+            {
+                At = index < music.Keys.Count ? music.Keys[index].At : section.At,
+                Written = index < music.Keys.Count ? music.Keys[index].Fifths : Transposition.Moved(section.Written, recipe.Semitones),
+                Semitones = section.Semitones + (12 * recipe.Octave) + recipe.Semitones,
+            });
+        }
+        else
+        {
+            return [];
         }
 
-        int by = (12 * recipe.Octave) + recipe.Semitones;
-        SourceMusic music = variant.Music;
-        (Tick At, int Original, int Written, int Semitones)[] sections = [.. (recipe.From == TryRecipe.Result ? draft.ResultOf(place.Id).Spelled : AsWritten(start)).Select((section, index) => section with
-        {
-            At = index < music.Keys.Count ? music.Keys[index].At : section.At,
-            Written = index < music.Keys.Count ? music.Keys[index].Fifths : Transposition.Moved(section.Written, recipe.Semitones),
-            Semitones = section.Semitones + by,
-        })];
-        return sections.All(static section => section.Semitones == 0)
-            ? null
-            : Transposition.Spelling(Transposition.WrittenIn(sections, MusicalKey.WorkedOut(Transcribed.AreHeard(music.Notes), music.Keys, music.Notes)));
+        (Tick At, int Original, int Written, int Semitones)[] moved = [.. Transposition.WrittenIn(sections, MusicalKey.WorkedOut(Transcribed.AreHeard(music.Notes), music.Keys, music.Notes))];
+        return moved.All(static section => section.Semitones == 0) ? [] : moved;
     }
 
     private static IEnumerable<(Tick At, int Original, int Written, int Semitones)> AsWritten(SourceMusic music)

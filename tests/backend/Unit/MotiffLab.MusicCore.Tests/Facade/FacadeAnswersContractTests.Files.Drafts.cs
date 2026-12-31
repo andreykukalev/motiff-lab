@@ -110,6 +110,20 @@ public partial class FacadeAnswersContractTests
             ("drafts.tryOffers", """{"draft":"d_0001","place":"pl_0001","variant":"v_0002"}"""),
             ("drafts.removeTry", """{"device":"ipad","here":[],"draft":"d_0001","place":"pl_0001","variant":"v_0002","now":"2026-11-20T10:15:00Z"}"""),
         ],
+        // A try put in the piece (build 1.37, #1148): the left hand in chords over bars 1–4, what stands and its row in the
+        // draft, the try made another meter's, which takes it out, that undone, and what is written back.
+        ["drafts.standing"] =
+        [
+            ("drafts.add", """{"device":"ipad","here":[],"bars":{"first":1,"last":4},"now":"2026-11-20T10:00:00Z"}"""),
+            ("drafts.try", """{"device":"ipad","here":[],"draft":"d_0001","place":"pl_0001","pattern":"leftChords","name":"Chords","now":"2026-11-20T10:05:00Z"}"""),
+            ("drafts.putIn", """{"device":"ipad","here":[],"draft":"d_0001","place":"pl_0001","variant":"v_0002","now":"2026-11-20T10:10:00Z"}"""),
+            ("drafts.standing", "{}"),
+            ("drafts.lanes", """{"draft":"d_0001","place":"pl_0001"}"""),
+            ("drafts.try", """{"device":"ipad","here":[],"draft":"d_0001","place":"pl_0001","variant":"v_0002","meter":[6,8],"now":"2026-11-20T10:15:00Z"}"""),
+            ("drafts.undo", """{"device":"ipad","here":[],"draft":"d_0001"}"""),
+            ("drafts.takeOut", """{"device":"ipad","here":[],"draft":"d_0001","place":"pl_0001"}"""),
+            ("drafts.standing", "{}"),
+        ],
         // A приём carried into another place (version 1.4, c-3b): bars 5–8 as a variant of the place of bars 1–4, whose
         // simplification of bar 4 is carried into a second place of bars 1–4, its приёмы there, and that undone.
         ["drafts.carry"] =

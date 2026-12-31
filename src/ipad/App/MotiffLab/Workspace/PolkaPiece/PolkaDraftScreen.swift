@@ -156,7 +156,7 @@ private struct PolkaDraftBar: View {
     }
 }
 
-/// What the sheet tells, on a line over its shelf: that the draft was made, with «Отменить».
+/// What the sheet tells, on a line over its shelf: that the draft was made, with «Отменить»; that a try sounds in the piece, with «Открыть в нотах».
 private struct PolkaDraftTells: View {
     let drafts: PolkaDrafts
     @ObservedObject var told: PolkaTold
@@ -165,7 +165,15 @@ private struct PolkaDraftTells: View {
     var body: some View {
         if let shown = told.notice {
             PolkaOnLine { PolkaPieceTold(notice: shown, text: text, bringBack: drafts.undoMade,
-                                          offer: shown.offer == .putTryBack ? PolkaAction(title: PolkaSessionNotice.Offer.putTryBack.title(text), perform: drafts.tries.putBack) : nil) }
+                                          offer: shown.offer.flatMap(action)) }
+        }
+    }
+
+    private func action(_ offer: PolkaSessionNotice.Offer) -> PolkaAction? {
+        switch offer {
+        case .putTryBack, .undoTry: PolkaAction(title: offer.title(text), perform: drafts.tries.putBack)
+        case .openInNotes: PolkaAction(title: offer.title(text)) { drafts.close(at: drafts.open?.from?.inPiece) }
+        default: nil
         }
     }
 }

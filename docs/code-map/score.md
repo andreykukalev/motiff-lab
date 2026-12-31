@@ -48,7 +48,8 @@ change to the engraving options (`score-page.ts`) fails the run's fixture check 
 
 - `draft-rows.ts` (DOM-free): where the sound stands (`soundAt`), the clef in force at the left edge, `Following` the sound and a hand;
   `draft-strip.ts`: `strips`, the rows measured in the engraved SVG and cut out of it, the clefs that stand still; `draft-sheet.ts`:
-  `DraftSheet`, the rows, their names and buttons, the frames of what differs, the line of the sound, one scroll for all. Tests:
+  `DraftSheet`, the rows, their names and buttons, the frames of what differs, the line of the sound, one scroll for all;
+  `draft-card.ts`: a try's card, which puts it into the piece, says why it cannot, or takes it out (#1148). Tests:
   `draft-rows.test.mjs`. The app's side: [`ipad/polka-draft.md`](ipad/polka-draft.md).
 
 ## Turning the pages

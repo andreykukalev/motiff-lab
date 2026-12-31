@@ -74,6 +74,8 @@ struct DraftLanesAnswer: Decodable, Equatable, Sendable {
         let fits: Bool
         /// Why it cannot stand in the piece, in words.
         let reason: String?
+        /// It stands there now.
+        let stands: Bool
         let differences: [Difference]
     }
 

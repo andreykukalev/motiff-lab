@@ -4,7 +4,7 @@ import SwiftUI
 /// «Показывать в нотах» draws music-core's fingering for its notes, printed, only at the points of the way chosen and around the
 /// digits the musician wrote, which it never changes; under it the ways to choose from, one where both draw the same. A touch
 /// of a note in the notes opens the 1–5 row here (PolkaFingerDigits): the digit is the musician's own, in pencil, and the
-/// suggested ones fit it. The digits follow the place and stay in the notes as the panel closes (`ScoreFingering`).
+/// suggested ones fit it. Where a try stands in the place there are neither (PolkaTryStandsLine). The digits follow the place and stay in the notes as the panel closes (`ScoreFingering`).
 struct PolkaFingersHelp: View {
     let session: PolkaPieceSession
     @ObservedObject var selection: SelectionModel
@@ -12,6 +12,7 @@ struct PolkaFingersHelp: View {
     @ObservedObject var reading: ReadingHelpModel
     /// The musician's own digits, which the marks have.
     @ObservedObject var marks: MarksModel
+    @ObservedObject var standing: PolkaStandingTries
     /// Of the panel the card scrolls in: a note touched brings the row of digits into view.
     let scroll: ScrollViewProxy
     private static let digits = "the digits"
@@ -22,6 +23,7 @@ struct PolkaFingersHelp: View {
         fingering = session.score.fingering.model
         reading = session.score.reading.model
         marks = session.score.marksModel
+        standing = session.tools.drafts.standing
         self.scroll = scroll
     }
 
@@ -31,6 +33,8 @@ struct PolkaFingersHelp: View {
     var body: some View {
         if selection.selection == nil {
             PolkaNoPlaceLine(session: session).polkaToolRow()
+        } else if let place = selection.selection, let tried = standing.over(place.onset..<place.end) {
+            PolkaTryStandsLine(standing: standing, one: tried, text: text).polkaToolRow()
         } else {
             PolkaToggle(title: text["polkaPiece.fingers.show"], detail: text["polkaPiece.fingers.show.detail"],
                         isOn: Binding(get: { reading.fingersOn }, set: { score.reading.showFingers($0) }))

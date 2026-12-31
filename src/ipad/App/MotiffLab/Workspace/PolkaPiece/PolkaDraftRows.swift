@@ -16,8 +16,13 @@ struct PolkaDraftRow: Equatable, Sendable, Identifiable {
     let end: Int
     let bars: [DraftLanesAnswer.Bar]
     let differences: [DraftLanesAnswer.Difference]
-    /// It cannot stand in the piece.
+    /// It cannot stand in the piece; `why`, in music-core's words.
     let apart: Bool
+    var why = ""
+    /// It stands there now.
+    var stands = false
+    /// The try as words name it: «проба 1», «проба «тяжёлый бас»».
+    var said = ""
     /// «Проба 1, левая рука аккордами, 8 тактов, 3/8, как в пьесе».
     let spoken: String
 
@@ -63,9 +68,10 @@ struct PolkaDraftRow: Equatable, Sendable, Identifiable {
     private static func row(of one: DraftLanesAnswer.Try, _ text: UIText) -> PolkaDraftRow {
         let title = one.name ?? text.format("polkaDraft.try", String(one.number))
         let detail = one.changes.isEmpty ? text["polkaDraft.unchanged"] : one.changes
-        let stands = one.fits ? text["polkaDraft.fits"] : one.reason ?? text["polkaDraft.apart"]
+        let stands = one.stands ? text["polkaTry.stands"] : one.fits ? text["polkaDraft.fits"] : one.reason ?? text["polkaDraft.apart"]
         return PolkaDraftRow(variant: one.variant, number: one.number, title: title, own: one.name != nil, detail: detail, size: one.size, end: one.end, bars: one.bars,
-                             differences: one.differences, apart: !one.fits,
+                             differences: one.differences, apart: !one.fits, why: one.fits ? "" : one.reason ?? text["polkaDraft.apart"], stands: one.stands,
+                             said: PolkaStandingTries.words(number: one.number, name: one.name, text),
                              spoken: [title, detail, text.count("polkaDraft.bars", one.bars.count), meters(one.bars), stands].joined(separator: ", "),
                              changeable: one.changeable, changed: !one.changes.isEmpty || one.change?.octave != nil, removable: one.removable)
     }
@@ -89,10 +95,17 @@ struct PolkaDraftRow: Equatable, Sendable, Identifiable {
         actions.isEmpty ? "" : text.format("polkaDraft.try.more", title, actions.map { text["polkaDraft.try.\($0.rawValue).spoken"] }.joined(separator: ", "))
     }
 
+    /// What VoiceOver says of its card: that it stands in the piece, or what a touch does.
+    private func card(_ text: UIText) -> String {
+        if number == nil { return "" }
+        return stands ? text["polkaTry.stands.here"] : text.format(apart ? "polkaTry.apart.spoken" : "polkaTry.put.spoken", said, size)
+    }
+
     /// The row on the sheet, with where its notes are.
     func shown(_ notes: DraftNotationAnswer.Row, _ text: UIText) -> DraftSheetShown.Row {
         DraftSheetShown.Row(variant: variant, document: notes.document, staves: notes.staves, lines: notes.lines, onsets: notes.onsets, bars: bars,
-                            differences: differences, title: title, own: own, detail: detail, written: number == nil, more: more(text), size: size, apart: apart, spoken: spoken,
+                            differences: differences, title: title, own: own, detail: detail, written: number == nil, more: more(text), size: stands ? text["polkaTry.here"] : size,
+                            apart: apart, why: why, stands: stands, card: card(text), back: stands ? text.format("polkaTry.back.spoken", said) : "", spoken: spoken,
                             play: text.format("polkaDraft.play", title), pause: text.format("polkaDraft.pause", title))
     }
 }

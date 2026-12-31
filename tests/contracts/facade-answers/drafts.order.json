@@ -190,6 +190,7 @@
     "draft": "d_0001",
     "place": "pl_0002",
     "dropped": [],
+    "returned": false,
     "working": "n_1",
     "originals": [
      {

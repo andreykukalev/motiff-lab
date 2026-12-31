@@ -213,6 +213,7 @@
       "time": "same",
       "fits": true,
       "reason": null,
+      "stands": false,
       "differences": []
      }
     ],
@@ -235,6 +236,7 @@
     "place": "pl_0001",
     "variant": "v_0002",
     "dropped": [],
+    "returned": false,
     "working": "n_1",
     "originals": [
      {
@@ -323,6 +325,7 @@
     "place": "pl_0001",
     "variant": "v_0003",
     "dropped": [],
+    "returned": false,
     "working": "n_1",
     "originals": [
      {
@@ -523,6 +526,7 @@
       "time": "same",
       "fits": true,
       "reason": null,
+      "stands": false,
       "differences": [
        {
         "hand": "right",
@@ -625,6 +629,7 @@
       "time": "own",
       "fits": false,
       "reason": "The piece has 4 × 3/8 here. This try is heard and played in the draft; it will not stand in the piece.",
+      "stands": false,
       "differences": []
      }
     ],
@@ -1128,6 +1133,7 @@
     "place": "pl_0001",
     "variant": "v_0002",
     "dropped": [],
+    "returned": false,
     "working": "n_1",
     "originals": [
      {
