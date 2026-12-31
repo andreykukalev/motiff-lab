@@ -166,6 +166,11 @@ struct PolkaPieceTells: View {
         let title = offer.title(text)
         switch offer {
         case .undoPhrases: return PolkaAction(title: title, perform: session.phrases.undoEdit)
+        case .undoSections:
+            return PolkaAction(title: title) {
+                told.close()
+                session.offers.structure.undo()
+            }
         case .putPhraseBack: return PolkaAction(title: title, perform: session.phrases.putPhraseBack)
         case .putLabelBack: return PolkaAction(title: title, perform: session.labels.putBack)
         case .putBookmarkBack: return PolkaAction(title: title, perform: session.phrases.bookmarks.putBack)

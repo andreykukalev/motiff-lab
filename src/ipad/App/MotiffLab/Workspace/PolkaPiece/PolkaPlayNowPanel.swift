@@ -1,20 +1,5 @@
 import SwiftUI
 
-/// «Как устроена» of the whole piece (canvas VP-13, B-16): what opens from it.
-struct PolkaStructurePanel: View {
-    let layout: PolkaPiecePanelLayout
-    let text: UIText
-    let playNow: () -> Void
-    let close: () -> Void
-
-    var body: some View {
-        PolkaPiecePanelHost(layout: layout, title: text["polkaPiece.structure"], icon: .whole, text: text, close: close) {
-            PolkaMoreItem(title: text["polkaPiece.playNow"], sign: .icon(.keys), close: {}, action: playNow)
-                .accessibilityIdentifier("ml-play-now")
-        }
-    }
-}
-
 /// «Сыграть сразу» (canvas VP-14, B-113; brief 4.7.9): the place, the chords it seems to be built on, and a card each for the bass of
 /// three kinds, the chords and the beginning of the melody, whose Play goes round; and whether the app plays the melody meanwhile. Where the
 /// chords are not read surely, or a try stands in the place, only the melody is there, and a line says so. PolkaPlayNow owns it all; `byChords` opens «Играть по
@@ -129,32 +114,12 @@ struct PolkaPlayNowPanel: View {
                         PolkaTitleAndDetail(title: title, detail: detail)
                         Spacer(minLength: 0)
                     }
-                    PolkaPlayNowButton(sounding: sounding, name: text.format(sounding ? "polkaPiece.playNow.stop" : "polkaPiece.playNow.play", title), press: press)
+                    PolkaRoundPlay(sounding: sounding, name: text.format(sounding ? "polkaPiece.playNow.stop" : "polkaPiece.playNow.play", title), press: press)
                         .polkaUnavailable(session.soundWaits)
                         .accessibilityIdentifier("ml-play-now-\(part.rawValue)")
                 }
             }
         }
-    }
-}
-
-/// The round Play of a part, Pause while it sounds.
-private struct PolkaPlayNowButton: View {
-    let sounding: Bool
-    let name: String
-    let press: () -> Void
-    @Environment(\.isEnabled) private var enabled
-
-    var body: some View {
-        Button(action: press) {
-            PolkaIcon(sounding ? .pause : .play, size: PolkaMeasure.iconLarge)
-                .foregroundStyle(PolkaColor.paper)
-                .frame(width: PolkaMeasure.wholePiecePlay, height: PolkaMeasure.wholePiecePlay)
-                .background(enabled ? PolkaColor.ink : PolkaColor.nodata, in: Circle())
-        }
-        .buttonStyle(PolkaPressStyle(cornerRadius: PolkaMeasure.wholePiecePlay / 2))
-        .accessibilityLabel(name)
-        .help(name)
     }
 }
 

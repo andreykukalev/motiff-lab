@@ -224,7 +224,7 @@ final class PieceEdits: @unchecked Sendable {
     /// file when the step is whole. tests/shared/facade-calls-contract.test.mjs has every call the app sends in one of
     /// the two.
     static let calls: Set<String> = [
-        "phrases.edit", "labels.edit", "resume.save", "path.step", "tempo.set", "lines.set", "lines.read", "settings.override",
+        "phrases.edit", "labels.edit", "ownReading.edit", "resume.save", "path.step", "tempo.set", "lines.set", "lines.read", "settings.override",
         "fingering.set", "fingering.remove", "ink.add", "ink.remove", "document.ink.add", "document.ink.remove", "highlight.add", "highlight.remove",
         "note.add", "note.change", "note.remove", "bookmark.add", "bookmark.change", "bookmark.remove",
         "check.resolve", "check.mark", "check.unmark", "idea.keep", "project.metadata",

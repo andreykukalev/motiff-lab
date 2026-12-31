@@ -63,8 +63,6 @@ internal sealed class OwnSupports(OwnReading own, int? tempo, MeterMap meter, Wo
         return new FactSupport(SupportKind.Chord, Said(_shown), Said(_spoken), chord);
     }
 
-    /// <summary>«ваши разделы»: what is counted by the musician's sections.</summary>
-    public static FactSupport Sections(Words words) => Whole(SupportKind.Sections, words.T("your sections", "ваши разделы"));
 
     private static FactSupport Whole(SupportKind kind, string text) => new(kind, text, text, null);
 }

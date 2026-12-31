@@ -147,6 +147,30 @@ internal sealed record OwnReading
     /// <summary><paramref name="section"/> marked on its place; an older one there gives way.</summary>
     public OwnReading WithSection(OwnSection section) => this with { Sections = OwnPlaces.With(Sections, section) };
 
+    /// <summary>A section started at <paramref name="at"/>, up to the next start or the piece's <paramref name="end"/>; the one it starts in ends there. One that starts there already stays.</summary>
+    public OwnReading WithSectionFrom(Tick at, Tick end) => Sections.Any(section => section.Span.Onset == at)
+        ? this
+        : WithSection(new OwnSection(TickSpan.FromBounds(at, Sections.FirstOrDefault(section => section.Span.Onset > at)?.Span.Onset ?? end), null));
+
+    /// <summary>
+    /// The edge of a section moved from <paramref name="from"/> to <paramref name="to"/>, with the one that ends or starts there too; null where no
+    /// section has an edge there, or it would leave one of them empty or go over another, or past the piece's <paramref name="end"/>.
+    /// </summary>
+    public OwnReading? WithEdge(Tick from, Tick to, Tick end)
+    {
+        OwnSection? before = Sections.FirstOrDefault(section => section.Span.End == from), after = Sections.FirstOrDefault(section => section.Span.Onset == from);
+        OwnSection[] others = [.. Sections.Where(section => section != before && section != after)];
+        bool fits = to <= end && (before is not null || after is not null)
+            && (before is null || to > before.Span.Onset) && (after is null || to < after.Span.End)
+            && !others.Any(section => section.Span.Overlaps(TickSpan.FromBounds(from < to ? from : to, from < to ? to : from)));
+        return !fits ? null : this with
+        {
+            Sections = OwnPlaces.InOrder([.. others,
+                .. before is null ? (OwnSection[])[] : [before.On(TickSpan.FromBounds(before.Span.Onset, to))],
+                .. after is null ? (OwnSection[])[] : [after.On(TickSpan.FromBounds(to, after.Span.End))]]),
+        };
+    }
+
     /// <summary>Without <paramref name="section"/>.</summary>
     public OwnReading WithoutSection(OwnSection section) => this with { Sections = [.. Sections.Where(each => each != section)] };
 

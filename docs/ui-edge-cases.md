@@ -4610,12 +4610,12 @@ Format: id · the case · what the app does · source · tests.
   back · the whole piece is the last thing said · `OwnReadingTests`
 - `E-own-3` · «Вернуть как было» after the reading changed again, here or by another iPad · refused, nothing is lost · as for
   labels and phrases · `OwnReadingFacadeTests`
-- `E-own-4` · One section, or none · nothing is counted as new or repeated · there is nothing to compare ·
-  `OwnReadingFactsFacadeTests`
+- `E-own-4` · One section, or none · the piece's new bars are counted all the same, and one section's too · the count is the
+  piece's own (O-06, VP-01) · `StructureFacadeTests`
 - `E-own-5` · A section that repeats music no section holds, or one without a name · «уже звучало раньше»; «повтор: 40–61» ·
-  only what the musician marked is named · `OwnReadingFactsFacadeTests`
-- `E-own-6` · A section that starts inside a bar · its bars are those that start in it; a pickup before the first section
-  is not music before it · a bar is counted once · `SectionNoveltyTests`
+  only what the musician marked is named · `StructureFacadeTests`
+- `E-own-6` · A section that starts inside a bar · its bars are those that start in it
+  · a bar is counted once · `SectionNoveltyTests`
 - `E-own-7` · A section in which no note starts · «без нот», counted neither as new nor as a repeat · `SectionNoveltyTests`
 - `E-own-8` · Other Notes made the working ones lack a bar with an own chord, key or section · it lies over those of its
   bars that are there; with none there, or no room, it waits with the Notes it was set on and is looked for again each
@@ -4896,7 +4896,7 @@ Brief 4.7.12, 4.7.13; canvas B-07, B-16, P-06, BP-13, C-07.
   `PolkaWholePieceTests.testAPhraseHasItsNameItsNumberOrNothingByTheRoom`
 - `E-whole-3` · A phrase or a place that starts or ends inside a bar · its bracket and its band start and end at the note
   there · as in the notes, E-edge-1 · `PolkaWholePieceTests.testAStretchInsideABarStartsAndEndsAtItsNotes`
-- `E-whole-4` · What the marks mean · only the marks that are in the piece; with none, «Своих фраз нет.» alone · B-07, B-16 ·
+- `E-whole-4` · What the marks mean · only the marks that are in the piece, nothing where there are none; the line over the shelf says that there are no sections · B-07, B-16 ·
   `PolkaWholePieceTests.testTheLegendExplainsOnlyWhatIsThere`
 - `E-whole-5` · A bar touched · it becomes the place, in place of the one there was, with the way back on the shelf as for any new place,
   and the notes come back at it; what plays stops, by the × too; a touch up to 8 pt over or under a line's
@@ -4960,6 +4960,36 @@ Brief 4.7.6, 4.7.9; canvas VP-14, B-113, B-112.
   `PolkaPlayNowTests.testTheWordsOfTheChords`
 - `E-now-9` · A try stands in the place · as E-try-in-piece-6: no chords and no basses, «На месте стоит ваша проба» and the way back in their place, and the melody, which is the
   try's; put in or taken out under the open panel, the panel follows · behavior.ru.md, line 218 · `StandingTriesFacadeTests`, `PolkaPlayNowTests.testWhereATryStandsOnlyTheMelodyIsOffered`
+
+## «Как устроена», the musician's sections and the app's version (31 December, #1127, #1128)
+
+Brief 4.7.1, 4.7.8, 4.7.13; canvas VP-01 to VP-12, VP-17, O-06, B-16.
+
+- `E-struct-1` · A bar with the melody of an earlier one at another pitch · a repeat, and «Как посчитано» says so; a bar of one note moved is new ·
+  the canvas's 41 of 106 holds with this rule only · `SectionNoveltyTests`, `StructureFacadeTests`
+- `E-struct-2` · The notes state no key, or no tempo in words · the key is a guess to agree with or to name another; the tempo is «♩ = 92», or left out ·
+  VP-04; the rest self-decided · `StructureFacadeTests.What_the_notes_do_not_state_is_guessed_as_a_guess_or_left_out_until_the_musician_names_it`
+- `E-struct-13` · Notes of a recording whose meter the app worked out · no meter is stated in «В нотах» until the musician names it · nothing inferred is shown as the notes' ·
+  `StructureFacadeTests.A_recordings_meter_is_stated_only_once_the_musician_named_it`
+- `E-struct-14` · A try stands in the piece · the count and the version are of what is written, and a line says so · as the chords and the fingers, which say it too · none (words)
+- `E-struct-3` · A recording with bars whose place is in doubt · «Такты не проверены» in the place of the count, and no version; «Проверить» shows the first such bar in the notes ·
+  VP-03; where it leads self-decided · `StructureFacadeTests.A_recording_with_a_bar_still_in_doubt_has_no_count_and_no_version_until_it_is_checked`
+- `E-struct-4` · «Новое» or «Повторы» touched again, the other one touched, the panel closed · the colour goes off or changes, and what plays of it stops · self-decided ·
+  `PolkaStructureTests.testASecondTouchTakesTheColourOff`
+- `E-struct-5` · A bar touched while marking · a section starts there, up to the next start or the end; the first full bar takes the pickup; a bar where one starts chooses it, and the line over
+  a bar the section there · VP-05, VP-06; the last three self-decided · `StructureFacadeTests.A_touched_bar_starts_a_section_to_the_next_start_and_every_change_goes_back_in_one_step`
+- `E-struct-6` · An edge two sections share · one ring moves both; it stops at the nearest note between the edges beside it; a drag cancelled puts it back; near the sheet's top or bottom the sheet scrolls on ·
+  VP-08; the last two self-decided · `PolkaStructureTests.testAnEdgeStaysBetweenTheOnesBesideIt`, `testAnEdgeLedMovesBothSections`
+- `E-struct-7` · An edge moved without a drag · a tap on its ring shows both addresses with ‹ and ›, a note back or forward, quick touches one after another; VoiceOver adjusts the ring · self-decided ·
+  `PolkaStructureTests.testTheButtonsMoveAnEdgeANote`
+- `E-struct-8` · A section taken away · its music is left with none, the ones beside it stay · self-decided, Undo brings it back · `OwnReadingTests`
+- `E-struct-12` · A name being written as another bar, a ring or the × is touched · it is kept, as by «Готово»; «Отменить» leaves it · self-decided ·
+  `PolkaStructureTests.testANameBeingWrittenIsKeptAsTheMarkingEnds`
+- `E-struct-9` · Any own section in the piece · the sections' brackets stand in the place of the phrases'; while marking and beside the app's version the other marks are not drawn ·
+  VP-05, O-06 · `PolkaStructureTests.testTheSectionsAreToldAndExplained`
+- `E-struct-10` · The beginning never comes back at its pitch, or no longer music stands beside its returns · no version is offered · VP-17 · `SectionGuessTests.Without_a_return_or_without_long_music_beside_it_there_is_no_version`
+- `E-struct-11` · «Взять» · with no own sections the letter becomes the name; with own ones the edge moves and the names stay; the last difference taken, the panel says that the edges are the same; the app's sections are never laid over the musician's; «Взять все» is one step of Undo ·
+  VP-10, VP-12; the rest self-decided · `StructureFacadeTests.The_whole_version_is_taken_in_one_step`, `Beside_the_musicians_sections_only_the_differences_are_told_and_taking_an_edge_keeps_their_names`
 
 ## The stylus writes at once (#1138, 24.12; canvas ST-01, brief 4.11.9)
 

@@ -217,4 +217,38 @@ enum PolkaMeasure {
     static let wholePieceColumnsUpright: Int = 2
     /// canvas VP-14, B-113: круглая кнопка «Сыграть» у баса, аккордов и начала мелодии 52
     static let wholePiecePlay: CGFloat = 52
+    /// canvas VP-06…VP-09: кружок на границе своего раздела 18, цель касания 44
+    static let wholeBoundaryRing: CGFloat = 18
+    /// kit rules, «Вся пьеса»: лупа 380×186
+    static let wholeLensWidth: CGFloat = 380
+    /// kit rules, «Вся пьеса»: лупа 380×186
+    static let wholeLensHeight: CGFloat = 186
+    /// kit rules, «Вся пьеса»: увеличение 2,35
+    static let wholeLensZoom: CGFloat = 2.35
+    /// canvas B-07, VP-06: линия своего раздела 1.7
+    static let wholeSectionLine: CGFloat = 1.7
+    /// canvas VP-06: линия выбранного раздела 2.6
+    static let wholeSectionLineChosen: CGFloat = 2.6
+    /// canvas VP-06: такты выбранного раздела закрашены карандашом 9 %
+    static let wholeSectionChosen: CGFloat = 0.09
+    /// canvas VP-02, O-06: «Новое» и «Повторы» закрашивают такты цветом приложения 16 %
+    static let wholeNewTint: CGFloat = 0.16
+    /// canvas VP-10, VP-11: линия варианта приложения 2.2
+    static let wholeGuessLine: CGFloat = 2.2
+    /// canvas VP-10: плашка с буквой раздела 18 высотой, скругление 6
+    static let wholeGuessPlate: CGFloat = 18
+    /// canvas VP-10: плашка с буквой в строке панели 28×28
+    static let wholeGuessLetter: CGFloat = 28
+    /// canvas VP-03: флажок перемены над тактом 23 высотой
+    static let wholeChangeFlag: CGFloat = 23
+    /// canvas VP-03: линия флажка перемены 2
+    static let wholeChangeLine: CGFloat = 2
+    /// canvas VP-03: столбец номеров тактов в списке перемен 38
+    static let wholeChangeBar: CGFloat = 38
+    /// canvas VP-02: образец закраски у «Новое» и «Повторы» 18×18, скругление 4
+    static let wholeTintSwatch: CGFloat = 18
+    /// canvas VP-07: поле имени раздела 250 шириной
+    static let wholeNameField: CGFloat = 250
+    /// canvas B-16, VP-05…VP-09: строка над полкой 68
+    static let wholeFoot: CGFloat = 68
 }
