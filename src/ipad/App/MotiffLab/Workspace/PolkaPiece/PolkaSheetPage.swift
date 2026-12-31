@@ -1,3 +1,4 @@
+import SwiftUI
 import WebKit
 
 /// The web view of a sheet of rows of notes: the page `name`.html of the app, which says "ready" once its script runs, the first time and
