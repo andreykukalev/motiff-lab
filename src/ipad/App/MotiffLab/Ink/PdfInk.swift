@@ -210,7 +210,7 @@ final class InkMark: PDFAnnotation {
         if InkProbe.clips { context.clip(to: bounds) }
         InkPaint.fill(outlines, alpha: layerAlpha, grain: grain, in: context)
         context.restoreGState()
-        InkProbe.drew(DispatchTime.now().uptimeNanoseconds - began, context.boundingBoxOfClipPath)
+        InkProbe.drew(DispatchTime.now().uptimeNanoseconds - began, context.boundingBoxOfClipPath, context.ctm.a)
     }
 
     /// Of the marks `have` on the page, those that go, and the new ones that come, for the `strokes` to show.
@@ -231,10 +231,15 @@ enum InkProbe {
     nonisolated(unsafe) private static var most: UInt64 = 0
     nonisolated(unsafe) private static var onMain = 0
     nonisolated(unsafe) private static var clip = CGRect.zero
+    nonisolated(unsafe) private static var scales: Set<String> = []
+    @MainActor static weak var library: LibraryModel?
+    @MainActor static var leave: (OpenPiece) -> Void = { _ in }
+    nonisolated(unsafe) static var opensNotes = false
     private static let lock = NSLock()
 
-    static func drew(_ time: UInt64, _ box: CGRect) {
+    static func drew(_ time: UInt64, _ box: CGRect, _ scale: CGFloat) {
         lock.lock()
+        if scales.count < 12 { scales.insert("\(Thread.isMainThread ? "main" : "tile") \(String(format: "%.2f", scale))") }
         count += 1
         total += time
         if time > most { (most, clip) = (time, box) }
@@ -245,9 +250,9 @@ enum InkProbe {
     static func take() -> String {
         lock.lock()
         defer {
-            (count, total, most, onMain) = (0, 0, 0, 0)
+            (count, total, most, onMain, scales) = (0, 0, 0, 0, [])
             lock.unlock()
         }
-        return "draws \(count) (main \(onMain)), all \(total / 1_000_000) ms, most \(most / 1_000_000) ms in \(Int(clip.width))x\(Int(clip.height))"
+        return "draws \(count) (main \(onMain)), all \(total / 1_000_000) ms, most \(most / 1_000_000) ms in \(Int(clip.width))x\(Int(clip.height)), ctm \(scales.sorted())"
     }
 }

@@ -226,14 +226,78 @@ final class PdfFreezeProbeTests: XCTestCase {
         return got == KERN_SUCCESS ? Int(info.phys_footprint >> 20) : -1
     }
 
-    func testTheMainThreadWhileLongStrokesAreRubbedOut() async throws {
-        let page = CGSize(width: 595, height: 842)
-        for zoom in [1.0, 2.5] {
-            try await probe("AS IT IS x\(zoom)", page, strokes: 30, zoom: zoom)
-            try await probe("DIFFERS x\(zoom)", page, strokes: 30, zoom: zoom, differs: true)
-            try await probe("ONE x\(zoom)", page, strokes: 30, zoom: zoom, one: true)
+    /// The whole app: a PDF of photographs opened from the library beside «Распознать ноты», drawn on, rubbed, left for the library, back.
+    func testTheAppItselfDrawnOnAndLeft() async throws {
+        InkProbe.opensNotes = true
+        defer { InkProbe.opensNotes = false }
+        for _ in 0..<100 where InkProbe.library == nil { try await Task.sleep(for: .milliseconds(100)) }
+        let library = try XCTUnwrap(InkProbe.library)
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let picked = folder.appendingPathComponent("Two Trees probe.pdf")
+        try photos(CGSize(width: 595, height: 842)).write(to: picked)
+        let watch = MainWatch()
+        watch.start()
+        defer { watch.stop() }
+        func say(_ what: String) {
+            let (gaps, stacks) = watch.take()
+            print("PROBE-LINE \(what), \(memory()): \(gaps); \(InkProbe.take())")
+            stacks.prefix(2).forEach { print("PROBE-STACK \($0)") }
+            fflush(stdout)
         }
-        print("PROBE-BEGIN\n" + report.joined(separator: "\n") + "\nPROBE-END")
+        await library.open(.success(picked))
+        let piece = try XCTUnwrap(library.piece), file = try XCTUnwrap(piece.file)
+        try await Task.sleep(for: .seconds(3))
+        say("opened")
+        for round in 0..<4 {
+            let pdf = try XCTUnwrap(ScreensProbe.pdf), view = try XCTUnwrap(pdf.view as? BarPdfView)
+            let stylus = try XCTUnwrap(view.pageKeys.steps.keeper as? PdfStylus)
+            print("PROBE-LINE round \(round): view \(view.bounds.size), window \(view.window?.bounds.size ?? .zero), scale \(view.scaleFactor), white \(view.white), beside \(view.pair.beside), open \(stylus.writes.penOn)")
+            stylus.writes.draw(with: .pencil)
+            if round == 2 { view.scaleFactor *= 2.5 }
+            try await Task.sleep(for: .milliseconds(500))
+            say("round \(round) pencil taken")
+            let on = try XCTUnwrap(view.currentPage), box = view.convert(on.bounds(for: .cropBox), from: on)
+            for stroke in 0..<10 {
+                let points = (0..<1_000).map { index -> InkSample in
+                    let across = 0.5 + 0.35 * sin(Double(index) / 40), down = 0.2 + 0.03 * Double(stroke) + 0.15 * Double(index) / 1_000
+                    return InkSample(CGPoint(x: box.minX + across * box.width, y: box.minY + down * box.height), pressure: 0.5)
+                }
+                pdf.ink.hold(true, pencil: true)
+                let style = try XCTUnwrap(stylus.writes.liveStyle(at: points[0].point))
+                for end in stride(from: 100, through: 1_000, by: 100) {
+                    pdf.ink.live.show(Array(points.prefix(end)), style: style)
+                    try await Task.sleep(for: .milliseconds(8))
+                }
+                pdf.ink.live.finish()
+                pdf.ink.ended(points)
+                pdf.ink.hold(false, pencil: true)
+                try await Task.sleep(for: .milliseconds(100))
+            }
+            say("round \(round) drawn, strokes \(pdf.strokes.count), white \(view.white), scale \(view.scaleFactor)")
+            stylus.writes.draw(with: .eraser)
+            pdf.ink.hold(true, pencil: true)
+            var gone: [InkSample] = []
+            for move in 0..<100 {
+                let at = CGPoint(x: box.minX + (0.2 + 0.006 * Double(move)) * box.width, y: box.minY + (0.4 + 0.05 * sin(Double(move) / 4)) * box.height)
+                gone.append(InkSample(at))
+                pdf.ink.rubbed([at], 6, false, gone)
+                try await Task.sleep(for: .milliseconds(8))
+            }
+            if round != 3 {
+                pdf.ink.rubbed([], 6, true, gone)
+                pdf.ink.hold(false, pencil: true)
+            }
+            say("round \(round) rubbed, strokes \(pdf.strokes.count), white \(view.white), scale \(view.scaleFactor)")
+            InkProbe.leave(piece)
+            try await Task.sleep(for: .seconds(4))
+            say("round \(round) left for the library")
+            await library.openProject(file)
+            try await Task.sleep(for: .seconds(2))
+            say("round \(round) back, strokes \(ScreensProbe.pdf?.strokes.count ?? -1)")
+        }
+        await library.closeOpen()
+        try? FileManager.default.removeItem(at: file)
         XCTFail("PROBE is over")
     }
 }
