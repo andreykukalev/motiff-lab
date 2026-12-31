@@ -875,6 +875,22 @@
   --polka-measure-draft-chosen: 5px;
   --polka-measure-draft-clef-shadow: 12px;
   --polka-measure-draft-clef-shade: rgba(30,24,10,0.28);
+  --polka-measure-draft-chords: 36px;
+  --polka-measure-draft-chord: 32px;
+  --polka-measure-draft-chord-radius: 9px;
+  --polka-measure-draft-chord-sign: 16px;
+  --polka-measure-draft-chord-silent: 13.5px;
+  --polka-measure-draft-chord-arrow: 13px;
+  --polka-measure-draft-offer: 10px;
+  --polka-measure-draft-asked: 24px;
+  --polka-measure-draft-asked-icon: 14px;
+  --polka-measure-draft-wave: 110px;
+  --polka-measure-draft-wave-stroke: 2.3px;
+  --polka-measure-draft-wave-colour: #6F695C;
+  --polka-measure-draft-wave-edge: 5px;
+  --polka-measure-draft-view: 40px;
+  --polka-measure-draft-view-icon: 21px;
+  --polka-measure-draft-outside: 0.6;
   --polka-measure-record-eq: 96px;
   --polka-measure-record-view: 58px;
   --polka-measure-record-arrows: 512px;
@@ -974,8 +990,13 @@
   --polka-icon-hand: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000000%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M9%2011V5.5a1.5%201.5%200%200%201%203%200V11%22%3E%3C%2Fpath%3E%3Cpath%20d%3D%22M12%2010.5V4a1.5%201.5%200%200%201%203%200v7%22%3E%3C%2Fpath%3E%3Cpath%20d%3D%22M15%2010.5V6a1.5%201.5%200%200%201%203%200v7.5c0%204-2.6%207-6.5%207-2.6%200-4-1.2-5.4-3.3L4%2013.2a1.5%201.5%200%200%201%202.4-1.8L9%2014%22%3E%3C%2Fpath%3E%3C%2Fsvg%3E");
   --polka-icon-play: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000000%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M7%204.5v15l12.5-7.5z%22%20fill%3D%22%23000000%22%20stroke%3D%22none%22%3E%3C%2Fpath%3E%3C%2Fsvg%3E");
   --polka-icon-pause: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000000%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M7%205v14M17%205v14%22%20stroke-width%3D%223.2%22%3E%3C%2Fpath%3E%3C%2Fsvg%3E");
+  --polka-icon-left: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000000%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M15%205l-7%207%207%207%22%3E%3C%2Fpath%3E%3C%2Fsvg%3E");
   --polka-icon-right: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000000%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M9%205l7%207-7%207%22%3E%3C%2Fpath%3E%3C%2Fsvg%3E");
+  --polka-icon-down: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000000%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M5.5%209l6.5%206.5L18.5%209%22%3E%3C%2Fpath%3E%3C%2Fsvg%3E");
   --polka-icon-more: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000000%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%225%22%20cy%3D%2212%22%20r%3D%221.4%22%20fill%3D%22%23000000%22%3E%3C%2Fcircle%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%221.4%22%20fill%3D%22%23000000%22%3E%3C%2Fcircle%3E%3Ccircle%20cx%3D%2219%22%20cy%3D%2212%22%20r%3D%221.4%22%20fill%3D%22%23000000%22%3E%3C%2Fcircle%3E%3C%2Fsvg%3E");
+  --polka-icon-ask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000000%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M20.5%2011.6a8.2%208.2%200%200%201-12%207.2L3.5%2020.5l1.7-5a8.2%208.2%200%201%201%2015.3-3.9z%22%3E%3C%2Fpath%3E%3C%2Fsvg%3E");
+  --polka-icon-note: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000000%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M9.500%2017.500V5.500l9-2v12%22%3E%3C%2Fpath%3E%3Cellipse%20cx%3D%227%22%20cy%3D%2217.500%22%20rx%3D%222.600%22%20ry%3D%222%22%3E%3C%2Fellipse%3E%3Cellipse%20cx%3D%2216%22%20cy%3D%2215.500%22%20rx%3D%222.600%22%20ry%3D%222%22%3E%3C%2Fellipse%3E%3C%2Fsvg%3E");
+  --polka-icon-wave: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000000%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%2012h1.500M7%208v8M10.500%205v14M14%209v6M17.500%206.500v11M21%2011v2%22%3E%3C%2Fpath%3E%3C%2Fsvg%3E");
   --polka-icon-bookmark-on: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000000%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M18%2020.5l-6-4.3-6%204.3V5.2A1.7%201.7%200%200%201%207.7%203.5h8.6A1.7%201.7%200%200%201%2018%205.2z%22%20fill%3D%22%23000000%22%2F%3E%3C%2Fsvg%3E");
   --polka-icon-split: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000000%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%204v16%22%2F%3E%3Cpath%20d%3D%22M8%208l-4%204%204%204%22%2F%3E%3Cpath%20d%3D%22M16%208l4%204-4%204%22%2F%3E%3C%2Fsvg%3E");
 }

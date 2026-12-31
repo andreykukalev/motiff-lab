@@ -1,7 +1,7 @@
 {
-  "note": "The draft's sheet (Web/draft.js over Scripts/score/draft-sheet.ts) as the iPad app sees it: the functions of window.draft, the app's DraftCommand; the kinds of the messages the page posts, the app's DraftEvent.Kind (its first message, the string \"ready\", is no event); an example of each function's argument, with exactly the fields of draft-sheet.ts's Sheet and SheetRow, and of each message. No function answers anything. Checked by tests/shared/draft-page-contract.test.mjs and tests/ipad/MotiffLabTests/DraftPageContractTests.swift.",
-  "commands": ["show", "choose", "position", "passage", "bare"],
-  "events": ["play", "choose", "open", "paper", "more"],
+  "note": "The draft's sheet (Web/draft.js over Scripts/score/draft-sheet.ts) as the iPad app sees it: the functions of window.draft, the app's DraftCommand; the kinds of the messages the page posts, the app's DraftEvent.Kind (its first message, the string \"ready\", is no event); an example of each function's argument, with exactly the fields of draft-sheet.ts's Sheet and SheetRow, draft-beside.ts's BesideRow and draft-chords.ts's ChordSign, and of each message. No function answers anything. Checked by tests/shared/draft-page-contract.test.mjs and tests/ipad/MotiffLabTests/DraftPageContractTests.swift.",
+  "commands": ["show", "choose", "position", "passage", "listen", "bare"],
+  "events": ["play", "choose", "open", "paper", "more", "chord", "beside", "stretch"],
   "arguments": {
     "show": {
       "notes": ["<svg></svg>"],
@@ -23,16 +23,46 @@
           "apart": false,
           "spoken": "Try 1, left hand in chords, 1 bar, 3/8, as in the piece",
           "play": "Play, Try 1",
-          "pause": "Pause, Try 1"
+          "pause": "Pause, Try 1",
+          "offer": false,
+          "asked": "",
+          "heard": false,
+          "chords": [{ "sign": "Am", "silent": false, "spoken": "The chord of bar 9: Am. Change" }]
         }
       ],
+      "beside": {
+        "title": "Recording",
+        "detail": "0:00–0:19",
+        "spoken": "Recording, 0:00–0:19",
+        "play": "Play the recording",
+        "pause": "Pause the recording",
+        "notes": false,
+        "views": { "name": "The recording beside: sound or notes", "sound": "Sound", "notes": "Notes of the recording" },
+        "pro": "Pro",
+        "open": "Open the recording",
+        "pick": "",
+        "wave": [0.5, 0.25],
+        "shown": { "from": 0, "to": 24000 },
+        "stretch": { "from": 0, "to": 19000 },
+        "edges": { "from": "The beginning of the stretch", "to": "The end of the stretch", "earlier": "Earlier", "later": "Later" }
+      },
       "open": "Open in the notes",
       "text": 1
     },
     "choose": "v_0001",
     "position": { "tick": 960, "playing": true, "at": 125000 },
     "passage": { "end": 2160, "once": false },
+    "listen": { "tick": 1500, "playing": true, "at": 125000 },
     "bare": true
   },
-  "messages": [{ "play": "v_0001" }, { "choose": "v_0001" }, { "open": true }, { "paper": true }, { "more": { "variant": "v_0001", "left": 700, "top": 230, "width": 44, "height": 44 } }]
+  "messages": [
+    { "play": "v_0001" },
+    { "choose": "v_0001" },
+    { "open": true },
+    { "paper": true },
+    { "more": { "variant": "v_0001", "left": 700, "top": 230, "width": 44, "height": 44 } },
+    { "chord": { "variant": "v_0001", "bar": 0, "left": 166, "top": 322, "width": 90, "height": 44 } },
+    { "beside": "play" },
+    { "stretch": { "from": 0, "to": 19000 } }
+  ]
 }
