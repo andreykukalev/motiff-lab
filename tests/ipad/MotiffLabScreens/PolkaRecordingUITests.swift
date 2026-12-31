@@ -60,7 +60,7 @@ final class PolkaRecordingUITests: XCTestCase {
         walk.shot("recording-open")
 
         let row = try walk.need(walk.waveRow(), "the wave's first row")
-        row.coordinate(withNormalizedOffset: CGVector(dx: 0.25, dy: 0.4)).tap()
+        row.coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: 0.4)).tap()
         try walk.until("the sound where the wave was touched") { ($0.int("at") ?? 0) > 1_000 && !$0.on("playing") }
     }
 
@@ -128,10 +128,10 @@ final class PolkaRecordingUITests: XCTestCase {
         try walk.until("the bass an octave up") { $0.int("bass") == 1 }
         walk.shot("recording-sound")
         // Each stepper is one adjustable element (PolkaTempo), its + at its right.
-        let semitones = try walk.need(walk.element("Высота"), "the semitones")
+        let semitones = try walk.need(walk.element("Высота, полутоны"), "the semitones")
         semitones.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
         try walk.until("a semitone up") { $0["pitch"] == "1/0" }
-        let cents = try walk.need(walk.element("Подстройка"), "the cents")
+        let cents = try walk.need(walk.element("Подстройка, центы"), "the cents")
         cents.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.5)).tap()
         try walk.until("a cent down") { $0["pitch"] == "1/-1" }
         panel.swipeDown()
