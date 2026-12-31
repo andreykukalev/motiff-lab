@@ -297,7 +297,7 @@ extension PdfController {
         // At once: no picture of where they were goes on over them.
         pages?.way.stop()
         pages?.pair.turnedByHand()
-        pages?.showView(last ? pageCount : 1, fraction: last ? 1 : 0)
+        pages?.showView(last ? pages?.document?.pageCount ?? 1 : 1, fraction: last ? 1 : 0)
     }
 
     /// Opens the view that begins with `page`, chosen by the musician; never while a stroke is being written, as a turn.

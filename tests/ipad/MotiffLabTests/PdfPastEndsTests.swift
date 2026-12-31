@@ -8,13 +8,14 @@ import XCTest
 final class PdfPastEndsTests: XCTestCase {
     private func shown() throws -> (PdfController, BarPdfView, UIWindow) {
         let pdf = PdfController()
-        let frame = CGRect(x: 0, y: 0, width: 820, height: 1050)
-        let view = BarPdfView(frame: frame)
+        // In the app's scene: without one no pass of UIKit's lays the pages out, and they never come to rest.
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let window = UIWindow(windowScene: scene)
+        let view = BarPdfView(frame: window.bounds)
         view.apply(PageViewSettings.Shown(turning: .pages, size: .page))
         view.document = try XCTUnwrap(PDFDocument(data: ScanSupport.scannedPdf(pages: 3)))
         pdf.view = view
         pdf.attachTurns(to: view)
-        let window = UIWindow(frame: frame)
         window.addSubview(view)
         window.isHidden = false
         return (pdf, view, window)
