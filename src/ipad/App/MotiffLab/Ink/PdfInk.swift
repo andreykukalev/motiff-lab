@@ -157,35 +157,44 @@ struct PageEraser {
 }
 
 /// Strokes drawn by PDFKit with their page, kept only in memory: the PDF is never written back, the strokes live in the
-/// project. Each is InkOutline's shape, as the stroke looked while it was written (#479 item 7). A pen stroke is one mark
-/// in its ink, with its pressure and the pencil's grain, tiled from the page's top left corner as the stroke written was.
-/// All the highlighter's strokes on a page are one mark, a single layer: drawn opaque together, each in its colour, then laid on
-/// the page once at the highlighter's alpha, so where strokes overlap the colour is as light as anywhere else (#479 item 9).
+/// project. Each is InkOutline's shape, as the stroke looked while it was written (#479 item 7). A page has two marks at most,
+/// however many strokes: PDFKit gives every annotation a layer of its own, drawn on the main thread, and an eraser leaves
+/// hundreds of pieces, which held the app (E-pdf-61). All the pen's strokes are one, each in its ink with its pressure, through
+/// the pencil's grain, tiled from the page's top left corner as the stroke written was. All the highlighter's are the other, under
+/// it: drawn opaque together, each in its colour, then laid on the page once at the highlighter's alpha, so where strokes overlap
+/// the colour is as light as anywhere else (#479 item 9).
 final class InkMark: PDFAnnotation {
     private var outlines: [InkPaint.Outline] = []
+    /// Whose outlines they are, by the strokes' ids, in the same order.
+    private var ids: [String] = []
     /// The alpha the layer is laid at: 1 for the pen, the highlighter's for its layer.
     private var layerAlpha: CGFloat = 1
     private var grain: (origin: CGPoint, tile: CGFloat)?
 
-    /// The marks a page's strokes are drawn as: each pen stroke on its own, the highlighter's strokes as one layer.
-    static func marks(_ strokes: [DocumentStroke], on page: PDFPage) -> [InkMark] {
-        let highlights = strokes.filter { $0.tool == "highlighter" }
-        let pens = strokes.filter { $0.tool != "highlighter" }.map { InkMark([$0], on: page) }
-        return highlights.isEmpty ? pens : [InkMark(highlights, on: page)] + pens
+    /// Draws `strokes` on the page in place of those it shows: a mark whose strokes are the same stays as it is.
+    static func put(_ strokes: [DocumentStroke], on page: PDFPage) {
+        let marks = page.annotations.compactMap { $0 as? InkMark }
+        let layers = [strokes.filter { $0.tool == "highlighter" }, strokes.filter { $0.tool != "highlighter" }].filter { !$0.isEmpty }
+        // An annotation added lies over the others, so all from the first that differs go on again in their order.
+        let same = zip(marks, layers).prefix { mark, layer in mark.ids == layer.map(\.id) }.count
+        let outlines = Dictionary(marks.flatMap { zip($0.ids, $0.outlines) }) { first, _ in first }
+        marks.dropFirst(same).forEach(page.removeAnnotation)
+        layers.dropFirst(same).forEach { page.addAnnotation(InkMark($0, on: page, known: outlines)) }
     }
 
-    /// The strokes as one mark, all of the first one's tool, each in its colour.
-    init(_ strokes: [DocumentStroke], on page: PDFPage) {
+    /// The strokes as one mark, all of the first one's tool, each in its colour; `known`: the outlines there are already, by id.
+    private init(_ strokes: [DocumentStroke], on page: PDFPage, known: [String: InkPaint.Outline]) {
         let box = page.bounds(for: .cropBox)
         let highlighter = strokes.first?.tool == "highlighter"
         // The page is paper in both appearances, so the inks are the daylight ones.
         let outlines = strokes.map { stroke in
-            InkPaint.Outline(path: InkOutline.path(stroke.samples(in: box), radius: stroke.radius(in: box), followsPressure: !highlighter),
+            known[stroke.id] ?? InkPaint.Outline(path: InkOutline.path(stroke.samples(in: box), radius: stroke.radius(in: box), followsPressure: !highlighter),
                              colour: (highlighter ? InkPaint.marker(stroke.colour) : InkPaint.pen(stroke.colour)).uiColor.cgColor)
         }
         let bounds = outlines.reduce(CGRect.null) { $0.union($1.path.boundingBoxOfPath) }.insetBy(dx: -2, dy: -2)
         super.init(bounds: bounds.isNull ? .zero : bounds, forType: .square, withProperties: nil)
         self.outlines = outlines
+        ids = strokes.map(\.id)
         if highlighter {
             layerAlpha = PenSizes.highlighterAlpha
         } else {

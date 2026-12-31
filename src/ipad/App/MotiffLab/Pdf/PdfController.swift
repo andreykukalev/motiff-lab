@@ -215,12 +215,10 @@ final class PdfController: NSObject, ObservableObject {
         defer { markedPages = now }
         for number in markedPages.union(now) where (1...document.pageCount).contains(number) {
             guard let page = document.page(at: number - 1) else { continue }
-            for annotation in page.annotations where annotation is BookmarkTab || annotation is InkMark {
+            for annotation in page.annotations where annotation is BookmarkTab {
                 page.removeAnnotation(annotation)
             }
-            for mark in InkMark.marks(inked[number] ?? [], on: page) {
-                page.addAnnotation(mark)
-            }
+            InkMark.put(inked[number] ?? [], on: page)
             if marked.contains(number) {
                 page.addAnnotation(BookmarkTab(on: page))
             }
@@ -232,12 +230,7 @@ final class PdfController: NSObject, ObservableObject {
     /// One page's strokes drawn again, `number` from 1, as the eraser moves over it.
     func markInk(on number: Int) {
         guard let page = document?.page(at: number - 1) else { return }
-        for annotation in page.annotations where annotation is InkMark {
-            page.removeAnnotation(annotation)
-        }
-        for mark in InkMark.marks(shown(strokes).filter { $0.page == number }, on: page) {
-            page.addAnnotation(mark)
-        }
+        InkMark.put(shown(strokes).filter { $0.page == number }, on: page)
         view?.annotationsChanged(on: page)
     }
 
