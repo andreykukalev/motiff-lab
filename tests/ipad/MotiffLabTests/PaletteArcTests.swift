@@ -6,7 +6,7 @@ import XCTest
 /// Where the palette's arcs stand round the stylus' tip (PaletteArc; canvas ST-05, ST-14, ST-21).
 final class PaletteArcTests: XCTestCase {
     private let size = CGSize(width: 1194, height: 640)
-    private let most = PaletteArc.Most(outer: 5, inner: 6)
+    private let most = PaletteArc.Most(outer: StylusPalette.Item.allCases.count, inner: 6)
 
     func testItStandsOnTheSideWithoutTheBarrel() {
         let tip = CGPoint(x: 600, y: 320)
@@ -23,7 +23,7 @@ final class PaletteArcTests: XCTestCase {
             for y in stride(from: 0, through: size.height, by: 80) {
                 for barrel in stride(from: CGFloat(0), to: 360, by: 30) {
                     let arc = PaletteArc(tip: CGPoint(x: x, y: y), barrel: barrel, leftHand: false, in: size, most: most)
-                    for (ring, count) in [(PaletteArc.Ring.outer, 5), (.inner, 6)] {
+                    for (ring, count) in [(PaletteArc.Ring.outer, most.outer), (.inner, 6)] {
                         for index in 0..<count {
                             let spot = arc.spot(index, of: count, on: ring), half = ring.button / 2
                             XCTAssertTrue(sheet.contains(CGRect(x: spot.x - half, y: spot.y - half, width: ring.button, height: ring.button)), "\(x) \(y) \(barrel)")

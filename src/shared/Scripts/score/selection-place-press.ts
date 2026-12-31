@@ -2,11 +2,35 @@
 // of the place's edges, on an edge's line, inside the place, on the notes beside it or on the page's margin. It measures the
 // marks as they are drawn and changes nothing; the rule of the places is selection/selection-places.ts.
 
-import type { ScoreGeometry } from "./score-geometry.js";
+import type { ScoreBar, ScoreGeometry } from "./score-geometry.js";
 import { bandBoxes, onMusic } from "./selection-boxes.js";
 import { edgeRings } from "./selection-place-draw.js";
 import type { TickRange } from "../selection/selection-gesture.js";
-import { type Place, type PlaceRule, onEdgeHandle, placeAt } from "../selection/selection-places.js";
+import { type Place, type PlaceGesture, type PlaceRule, onEdgeHandle, placeAt } from "../selection/selection-places.js";
+
+/** A press the layer follows, from where it landed to its end. */
+export interface PlaceDrag {
+    pointerId: number;
+    pointerType: string;
+    /** Where the press began, in content pixels and in the window, and where the pointer is now in the window. */
+    x: number;
+    y: number;
+    pressY: number;
+    clientX: number;
+    clientY: number;
+    gesture: PlaceGesture;
+    /** How far it may move and still be a tap or a hold: `tapSlop` under the kit's `touch` rule. */
+    slop: number;
+    id: string;
+    selection: TickRange | null;
+    pressTick: number;
+    bar: ScoreBar | undefined;
+    /** It chooses a new place wherever it begins, the old one's edges and inside too (`lead`). */
+    anew: boolean;
+    /** What the gesture would select now; null while it shows nothing new. */
+    preview: TickRange | null;
+    timer: number;
+}
 
 /** What the owner of the place says of its edges' rings and of what is on the notes (`PlaceHost`). */
 export interface PressHost {

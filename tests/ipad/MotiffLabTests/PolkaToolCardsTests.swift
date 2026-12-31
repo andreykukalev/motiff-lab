@@ -12,13 +12,13 @@ final class PolkaToolCardsTests: XCTestCase {
         let store = try XCTUnwrap(UserDefaults(suiteName: "PolkaToolCardsTests"))
         store.removePersistentDomain(forName: "PolkaToolCardsTests")
         let order = PolkaToolOrder(store: store)
-        XCTAssertEqual(order.tools, [.falling, .hide, .takes, .rhythm, .chords, .reading, .draft], "as on the canvas")
-        order.keep([.reading, .draft, .falling, .hide, .takes, .rhythm, .chords])
-        XCTAssertEqual(PolkaToolOrder(store: store).tools, [.reading, .draft, .falling, .hide, .takes, .rhythm, .chords])
+        XCTAssertEqual(order.tools, [.falling, .hide, .takes, .rhythm, .chords, .reading, .draft, .naming], "as on the canvas")
+        order.keep([.reading, .draft, .naming, .falling, .hide, .takes, .rhythm, .chords])
+        XCTAssertEqual(PolkaToolOrder(store: store).tools, [.reading, .draft, .naming, .falling, .hide, .takes, .rhythm, .chords])
     }
 
     func testAnOrderOfAnotherVersionLosesNoTool() {
-        XCTAssertEqual(PolkaToolOrder.read(["chords", "harmony", "chords", "takes"]), [.falling, .hide, .chords, .reading, .draft, .takes, .rhythm])
+        XCTAssertEqual(PolkaToolOrder.read(["chords", "harmony", "chords", "takes"]), [.falling, .hide, .chords, .reading, .draft, .naming, .takes, .rhythm])
         XCTAssertEqual(PolkaToolOrder.read(["harmony"]), PolkaTool.allCases)
     }
 
@@ -56,7 +56,9 @@ final class PolkaToolCardsTests: XCTestCase {
     func testWithThePanelClosedOnlyTheRhythmThatSoundsNeedsALine() {
         XCTAssertTrue(PolkaToolsCardsFollow.needing(with: nil, about: [.rhythm], rhythmSounds: false).isEmpty)
         XCTAssertEqual(PolkaToolsCardsFollow.needing(with: nil, about: [], rhythmSounds: true), [.rhythm])
+        XCTAssertEqual(PolkaToolsCardsFollow.needing(with: .playNow, about: [], rhythmSounds: false), [.chords], "«Сыграть сразу» takes the line too")
         XCTAssertEqual(PolkaToolsCardsFollow.needing(with: .tools, about: [.rhythm], rhythmSounds: false), [.rhythm])
+        XCTAssertEqual(PolkaToolsCardsFollow.needing(with: .naming, about: [.rhythm], rhythmSounds: false), [.naming], "its place follows the cursor")
     }
 
     func testTheTakesStayOpenAfterATake() {
@@ -172,6 +174,8 @@ final class PolkaToolCardsTests: XCTestCase {
             XCTAssertEqual(why(tool, .nowhere), [.falling, .takes].contains(tool) ? nil : "polkaPiece.tools.needNotes", "\(tool)")
         }
         XCTAssertNil(why(.takes, .withoutNotes), "a rest can be played too")
+        XCTAssertNil(why(.naming, .withoutNotes), "and named")
+        XCTAssertEqual(why(.naming, .withNotes, shownOnly: true), "polkaPiece.tools.mainOnly")
         XCTAssertEqual(why(.takes, .nowhere, shownOnly: true), "polkaPiece.tools.mainOnly")
         XCTAssertEqual(why(.hide, .withoutNotes), "polkaPiece.tools.needNotes")
         XCTAssertEqual(why(.chords, .withNotes, noChord: true), "polkaPiece.chords.none")

@@ -155,6 +155,8 @@ fields, and a guitar version sounds as itself. Set by `PolkaRhythmModel.soundAlo
 
 `PlayerSound.chords` (2.0 stage 3, «Аккорды по кругу»): the stretch whose chords sound in place of the notes (`playback`
 with "of": "chords"), set by `PolkaChordRound`; no hand is asked of it, and with `rhythm` on too the chords sound.
+`PlayerSound.now` (1.38, «Сыграть сразу»): the bass or the chords of a place ("of": "now") or the right hand alone, over the
+hands chosen, the chords and the rhythm; set by `PolkaPlayNow`.
 `PlayerSound.whole`: the piece whole, equal to the sound it starts with in the key shown (no hand alone, rhythm,
 chords or guitar). `HeardWhole.swift`: whether a place's notes sounded
 from its start to its end, told from the player's reports (a pause, a jump or another place ends the pass), for the work

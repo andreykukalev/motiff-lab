@@ -53,6 +53,20 @@ public class StandingTriesFacadeTests
     private static string[] Stands(MusicCoreFacade facade) => [.. Call(facade, "drafts.lanes", """{"draft": "d_0001"}""").GetProperty("tries").EnumerateArray()
         .Where(each => each.GetProperty("stands").GetBoolean()).Select(each => each.GetProperty("variant").GetString()!)];
 
+    [Fact]
+    public void Where_a_try_stands_only_the_melody_is_offered_to_play_at_once()
+    {
+        MusicCoreFacade facade = WithChords();
+        int Basses(long onset, long end) => Call(facade, "playback.now", $$"""{"span": {"onset": {{onset}}, "end": {{end}} } }""").GetProperty("basses").GetArrayLength();
+
+        Assert.Equal(0, Basses(0, 2880));
+        Assert.Equal(3, Basses(To, To + 2880));
+
+        Call(facade, "drafts.takeOut", """{"draft": "d_0001"}""");
+
+        Assert.Equal(3, Basses(0, 2880));
+    }
+
     private static MusicCoreFacade Reopened(MusicCoreFacade facade)
     {
         var again = new MusicCoreFacade();

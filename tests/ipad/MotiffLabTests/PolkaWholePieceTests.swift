@@ -120,6 +120,36 @@ final class PolkaWholePieceTests: XCTestCase {
         XCTAssertEqual(marks.words(of: 300..<400, beats: BarBeats(), text), "Ноты спрятаны")
     }
 
+    /// #1361: a number printed at a line's start or over an ending is read whole: the phrase's name stands past it and before the next.
+    func testAPhrasesNameStandsPastTheNumbersOnItsBracket() {
+        func room(_ numbers: [ClosedRange<Double>]) -> ClosedRange<CGFloat> {
+            PolkaWholeMarks.room(on: CGRect(x: 10, y: 0, width: 190, height: 4), past: numbers.map { CGRect(x: $0.lowerBound, y: 0, width: $0.upperBound - $0.lowerBound, height: 8) }, gap: 4, least: 60)
+        }
+        XCTAssertEqual(room([]), 10...200)
+        XCTAssertEqual(room([8...20]), 24...200, "past the bar's number at the start")
+        XCTAssertEqual(room([120...130, 8...20]), 24...116, "and before the ending's")
+        XCTAssertEqual(room([8...20, 40...50]), 54...200, "past a short gap between two of them")
+        XCTAssertEqual(room([300...310]), 10...200, "another line's is not in the way")
+        XCTAssertEqual(room([0...220]), 224...224, "no room at all")
+    }
+
+    func testThePagesNumbersAreReadAsRects() {
+        XCTAssertEqual(PolkaWholeBars.rects([["left": 1, "top": 2, "right": 11, "bottom": 8], ["left": 1]]), [CGRect(x: 1, y: 2, width: 10, height: 6)])
+        XCTAssertEqual(PolkaWholeBars.rects(nil), [])
+    }
+
+    /// BP-13: the places named and the musician's colours are in the piece small too, an earlier app's colours as well.
+    func testNamedPlacesAndColoursAreToldAndExplained() {
+        let text = UIText(language: "ru")
+        let marks = PolkaWholeMarks(named: [PlaceNameSign(id: "a", place: 100..<200, name: "поворот", spoken: "поворот, такт 2")],
+                                    coloured: [HighlightMark(id: "b", onset: 100, end: 300, firstBar: 2, lastBar: 3, colour: "ochre")])
+        XCTAssertEqual(marks.kinds, [.named, .coloured])
+        XCTAssertEqual(marks.words(of: 100..<200, beats: BarBeats(), text), "поворот, такт 2, ваша закраска")
+        XCTAssertEqual(marks.words(of: 200..<300, beats: BarBeats(), text), "ваша закраска")
+        XCTAssertEqual(["ochre", "carmine", "blue"].map { HighlightInk(kept: $0) }, [.amber, .pink, .blue])
+        XCTAssertNil(HighlightInk(kept: "gold"))
+    }
+
     // MARK: - On the iPad
 
     /// The score's page on the screen with the piece's pages shown, as «Вся пьеса» finds it.

@@ -10,7 +10,7 @@ import type { BoundaryTap } from "./phrase-signs.js";
 import type { BarFrame, InkPoint, MarkColour, MarkTool, PencilMark } from "./pencil-marks.js";
 import type { InputRules } from "./input-rules.js";
 import type { Rect } from "./page-reader.js";
-import type { PageLabelMark, PagePhraseMark, PagePlaceName } from "./page-sign-marks.js";
+import type { PageLabelMark, PageNote, PagePhraseMark, PagePlaceName } from "./page-sign-marks.js";
 import type { PageCountMark, PageDifferBar, PageDoubt, PageRoundChord, PageTry, PageUnread } from "./page-tool-marks.js";
 import type { Grip } from "./playheads.js";
 import type { TimemapEntry } from "./score-timeline.js";
@@ -77,14 +77,6 @@ export interface PagePlayheads {
 
 /** The bar before the place while it sounds: its stretch and the words under it («такт до места»). */
 export interface PageLeadBar extends TickRange {
-    label: string;
-}
-
-/** A margin note at the bar it starts in, numbered in score order. */
-export interface PageNote {
-    id: string;
-    tick: number;
-    number: number;
     label: string;
 }
 
@@ -193,8 +185,8 @@ export interface PageCommands {
     labelMarks(given: { labels?: PageLabelMark[] }): number;
     /** «Перенести» asks for a labelled place's new start: the next tap on the notes posts `labelMoved` (page-label-carry.ts), and `to`, the tick of a bar, does at once; null asks no longer. */
     moveLabel(place: (TickRange & { to?: number }) | null | undefined): void;
-    /** What the stylus leads where it writes, an edge of the place by its ring, a label's word or the fill of bars in a `colour` ("none" takes it off; page-lead.ts); whether it has something. */
-    lead(led: PagePoint & { what: "edge" | "label" | "fill"; step: LeadStep; colour?: string }): boolean;
+    /** What the stylus leads where it writes, an edge of the place by its ring, a label's word, the fill of bars in a `colour` ("none" takes it off) or a new place from anywhere (page-lead.ts); whether it has something. */
+    lead(led: PagePoint & { what: "edge" | "label" | "fill" | "place"; step: LeadStep; colour?: string }): boolean;
     performance(version: { markers?: PageMarker[]; unheard?: string[]; artefacts?: string[]; taken?: number[] }): number;
     layers(given: { hidden?: string[] }): string[];
     playing(position: { tick: number; playing: boolean; follow?: boolean; auto?: boolean }): number | null;
@@ -204,6 +196,8 @@ export interface PageCommands {
     writing(stroke: { on: boolean }): void;
     /** The stylus lifted where it came down: a sign, or a note that waits for its digit, is pressed there as by a finger (page-stylus.ts); whether one was. */
     pressSign(at: PagePoint): boolean;
+    /** The bar at a point, or the nearest to it («Заметка» of the stylus' palette; page-stylus.ts); null with no notes. */
+    barAt(at: PagePoint): TickRange | null;
     /** A finger touched the page here, by the kit's limit for a slip (Swift's SheetTouch): a tap, if it has not been one yet and no gesture took it (page-touch.ts); `held`, of the notes and never of the empty paper. */
     touched(at: PagePoint & { held: boolean }): void;
     /** The first of the boxes that stands over no margin note's sign (page-stylus.ts); 0 when each does. */

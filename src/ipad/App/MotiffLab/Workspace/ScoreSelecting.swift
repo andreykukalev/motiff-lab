@@ -57,11 +57,6 @@ extension ScoreController {
         focusModel.updatePlayRange()
     }
 
-    /// A passage selected as a tap selects it, for the marks gone to (`MarksScore`).
-    func selectPassage(from start: Double, to end: Double) async {
-        await select(start, end)
-    }
-
     /// Takes the selection away: ✕, Escape, or a hold outside it (`gesture`, #511 2.1); `step` false for Undo.
     func clearSelection(gesture: String? = nil, step: Bool = true) {
         guard selectionModel.selection != nil else { return }
