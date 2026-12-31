@@ -301,8 +301,10 @@ test("a finger that slips on a handle still taps it, up to `drag-start`; the sty
     };
     assert.equal(slipped("touch", 9), false);
     assert.equal(slipped("touch", 10), true);
-    assert.equal(slipped("pen", 3), false);
-    assert.equal(slipped("pen", 4), true);
+    assert.equal(slipped("pen", 9), false, "the stylus as a finger");
+    assert.equal(slipped("pen", 10), true);
+    assert.equal(slipped("mouse", 3), false);
+    assert.equal(slipped("mouse", 4), true);
     delete globalThis.HTMLElement;
 });
 

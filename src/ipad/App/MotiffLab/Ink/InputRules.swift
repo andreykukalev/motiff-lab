@@ -4,9 +4,9 @@ import Foundation
 /// design/polka/behavior.ru.md, 4.11.9). There are no modes. Where a pointer writes (`writers`), its touches are the pen's
 /// (InkInput) and the page keeps none of them, or WebKit would let the pen have none (#1381); every other pointer does what
 /// a finger does: it scrolls, turns, pinches and taps by the kit's gesture table (a tap puts the sound's place, a double tap
-/// or a hold chooses a bar, a drag after the hold chooses bars, an edge moves at once). The stylus writes where the notes or the
-/// pages are open for writing (`SheetStylus`); a finger only there while a drawing tool of the pencil's capsule is on (#1135), and
-/// then two fingers scroll. Whoever writes touches neither the sound's place nor the chosen one.
+/// or a hold chooses a bar, a drag after the hold chooses bars, an edge moves at once). The stylus points as a finger does until a
+/// drawing tool of the pencil's capsule is on (Andrei, 31 December); then both write where the notes or the pages are open for
+/// writing (`SheetStylus`), and two fingers scroll (#1135). Whoever writes touches neither the sound's place nor the chosen one.
 struct InputRules: Equatable, Sendable {
     enum Pointer: String, CaseIterable, Sendable {
         case finger, stylus
@@ -55,11 +55,12 @@ struct InputRules: Equatable, Sendable {
         !writes(pointer)
     }
 
-    /// Who writes on a sheet: the stylus while it is `open` for writing, and a finger too while the capsule lets it (`finger`), but
-    /// never with the iPad's setting «Only draw with Apple Pencil» (`pencilOnly`).
-    static func writers(open: Bool, finger: Bool, pencilOnly: Bool) -> Set<Pointer> {
-        guard open else { return [] }
-        return finger && !pencilOnly ? [.stylus, .finger] : [.stylus]
+    /// Who writes on a sheet that is `open` for writing: while the capsule draws (`drawing`) the stylus and a finger, which never does
+    /// with the iPad's setting «Only draw with Apple Pencil» (`pencilOnly`); else the stylus alone, for the one movement that what its
+    /// palette chose `waits` for.
+    static func writers(open: Bool, drawing: Bool, waits: Bool, pencilOnly: Bool) -> Set<Pointer> {
+        guard open, drawing || waits else { return [] }
+        return drawing && !pencilOnly ? [.stylus, .finger] : [.stylus]
     }
 
     /// What the score page is told (`motiff.input`): for "touch" and "pen", how a press chooses a place, whether a tap acts,

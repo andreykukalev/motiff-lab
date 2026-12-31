@@ -324,7 +324,7 @@ private struct PolkaPdfSheet: View {
                 } else if !sight {
                     spoken
                     PolkaScrollStrip(watch: session.sheet.scrolling)
-                    if !covered { PolkaStylusOver(text: session.text, stylus: session.stylus, pen: session.stylus.writes) }
+                    if !covered { PolkaStylusOver(text: session.text, stylus: session.stylus, pen: session.stylus.writes, panels: session.panels) }
                 }
             } else if let problem = pdf.problem {
                 PolkaMissingLine(words: problem, alignment: .center).padding(PolkaSpace.xl)

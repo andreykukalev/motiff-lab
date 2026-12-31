@@ -125,7 +125,7 @@ test("a short tap beside the lanes is the empty paper's, and moves no sound; the
     assert.deepEqual(tap(fall.over(60) + lane / 2 + 15, y), [["paper"]]);
     assert.deepEqual(tap(fall.over(72), y), [["paper"]], "over a key whose lane comes later");
     assert.deepEqual(tap(fall.over(72), y, 600), [], "a hold");
-    assert.deepEqual(tap(fall.over(72), y, 50, "pen"), [], "the stylus");
+    assert.deepEqual(tap(fall.over(72), y, 50, "pen"), [["paper"]], "the stylus, as a finger");
 });
 
 test("a lane of the bar that sounds before the place does nothing: its note is not in the place", () => {
