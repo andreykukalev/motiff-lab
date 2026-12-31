@@ -3,7 +3,7 @@
 // stands at the height of the screen it stood at (#1351; page-kept-line.ts), as the iPad is turned at the same share of it;
 // where neither is in view, the first system stays the first. The scroll alone cannot: a page grown smaller ends sooner and begins lower, so
 // clean paper is held under it (`holdView`) and over it (`over`). The view's top is noted as the page scrolls, in the room
-// the pages were laid out in, and at once where the page scrolls itself (`scrollView`): by the time the new size is told, the browser may have moved a page grown shorter.
+// the pages were laid out in, and at once where the page goes to a place without a scroll on its way (`scrollView`): by the time the new size is told, the browser may have moved a page grown shorter.
 import { anchorAt, type AnchorSpan, lineOf, systemSpans } from "../view-anchor.js";
 import { state } from "./page-state.js";
 import { holdView } from "./page-foot.js";

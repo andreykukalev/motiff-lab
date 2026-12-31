@@ -111,7 +111,13 @@ async function placeFaults(page, paper, view) {
     if (lasts !== null || (await page.evaluate(() => window.marked())) !== 0) faults.push(`a place in view moves for ${lasts} ms, or is marked`);
     await page.evaluate(reveal, 14);
     if ((await page.evaluate(() => window.marked())) !== 1) faults.push("the place gone to is not marked");
-    await page.evaluate(() => new Promise((done) => setTimeout(done, 1000)));
+    // Its own end, not the clock's: a busy machine begins it late.
+    const marks = await page.evaluate(async () => {
+        const fades = document.getAnimations().find((motion) => motion.effect.target.matches("body > .gone-to"));
+        await fades?.finished;
+        return fades?.effect.getComputedTiming().endTime;
+    });
+    if (marks > 1000) faults.push(`the place gone to is marked for ${marks} ms`);
     await frames(page);
     if ((await page.evaluate(() => window.marked())) !== 0) faults.push("the place gone to stays marked");
     return faults.map((fault) => `${view.turning} ${view.size}: ${fault}`);
@@ -163,6 +169,7 @@ async function rotationFaults(page) {
             if (!seen.moves) faults.push(`${says}: nothing moves`);
             await page.setViewportSize(room);
             // The notes are laid out in this room again before the next turn.
+            await page.waitForFunction((width) => window.innerWidth === width, room.width);
             await frames(page);
             await ends(page);
         }
@@ -227,7 +234,7 @@ async function clockFaults(page) {
     const faults = [];
     const passes = (does) => page.evaluate(async (does) => {
         const frame = () => new Promise((done) => requestAnimationFrame(done));
-        const covered = () => document.getElementById("moving") !== null, marked = () => document.querySelectorAll(".gone-to").length;
+        const covered = () => document.getElementById("moving") !== null, marked = () => document.querySelectorAll("body > .gone-to").length;
         const bar = (line) => ({ start: window.motiff.frames().find((each) => each.line === line).tick });
         if (does === "half") {
             window.motiff.turn({ by: 1 });
@@ -255,9 +262,9 @@ async function clockFaults(page) {
         window.motiff.reveal(bar(8));
         const [old] = document.getAnimations().filter((motion) => motion.effect.target.matches(".gone-to"));
         window.motiff.reveal(bar(1));
-        // The new mark stays however late the frames come; the old one ends of itself, else its end is never told.
+        // The new mark stays however late the frames come; the old one ends, if it was not taken back with its mark.
         document.getAnimations().filter((motion) => motion !== old).forEach((motion) => motion.pause());
-        old.finish();
+        if (old.playState !== "idle") old.finish();
         await frame();
         await frame();
         return marked() === 1;
