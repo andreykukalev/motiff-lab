@@ -68,9 +68,10 @@ final class PolkaDraftSheet: NSObject {
 
     /// What sounds, whose turn is when, round and round or `once`.
     func passage(_ heard: PolkaDraftHeard, once: Bool) {
-        let from = heard == told.passage?.heard ? nil : heard.from
+        let now = heard == told.passage?.heard ? nil : RollPosition(tick: heard.from, playing: told.position?.playing ?? false, at: CACurrentMediaTime())
         told.passage = (heard, once)
-        if shows { Task { await page.passage(end: heard.end, once: once, turns: heard.turns, from: from) } }
+        if let now { told.position = now }
+        if shows { Task { await page.passage(end: heard.end, once: once, turns: heard.turns, now: now) } }
     }
 
     func bare(_ away: Bool) {
@@ -96,8 +97,7 @@ final class PolkaDraftSheet: NSObject {
         guard ready, sheet == told.sheet else { return }
         shows = true
         if let chosen = told.chosen { await page.choose(chosen.variant, beside: chosen.beside) }
-        if let passage = told.passage { await page.passage(end: passage.heard.end, once: passage.once, turns: passage.heard.turns, from: nil) }
-        if let position = told.position { await page.position(position) }
+        if let passage = told.passage { await page.passage(end: passage.heard.end, once: passage.once, turns: passage.heard.turns, now: told.position) }
         await page.bare(told.bare)
         stands?()
     }

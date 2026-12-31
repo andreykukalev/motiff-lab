@@ -68,8 +68,16 @@ final class PolkaDraftSound: ObservableObject {
     private func take(_ asked: PolkaDraftChoice.Asked, of place: String) async -> Bool {
         let inTurn = asked.beside == nil ? nil : asked.turns.rawValue
         guard let answer = await PieceCore(piece: piece).openVariant(asked.row.variant, of: draft, place: place, inTurn: inTurn).value else { return false }
-        let opened = answer.piece
-        if open == nil { await player.load(piece: opened) } else { await player.reload(piece: opened) }
+        let opened = answer.piece, next = PolkaDraftHeard(asked, turns: answer.turns)
+        if open == nil {
+            await player.load(piece: opened)
+        } else {
+            await player.reload(piece: opened) {
+                let on = next.after(heard, at: player.tick)
+                heard = on
+                return (0..<Double(on.end), on.from)
+            }
+        }
         // The sheet went meanwhile, or its notes were not read: nobody holds this number.
         guard !closed, player.piece == opened else {
             await Self.close(opened)
@@ -77,13 +85,13 @@ final class PolkaDraftSound: ObservableObject {
         }
         let before = open
         open = opened
-        if let before { await Self.close(before) }
-        guard !closed else { return false }
-        let next = PolkaDraftHeard(asked, turns: answer.turns).after(heard, at: player.tick)
-        player.hold(selection: 0..<Double(next.end))
-        if abs(player.tick - next.from) >= 1 { player.apply(.seekInLoop(next.from)) }
-        heard = next
-        return true
+        if let before {
+            await Self.close(before)
+        } else {
+            player.hold(selection: 0..<Double(next.end))
+            heard = next
+        }
+        return !closed
     }
 
     /// Play or pause. While a row is on its way what sounds stops at once, and else it is kept whether the row is to sound.

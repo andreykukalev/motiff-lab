@@ -78,14 +78,18 @@ final class DraftPage {
     }
 
     func position(_ place: RollPosition) async {
-        try? await call(.position, ["tick": place.tick, "playing": place.playing, "at": place.at * 1000] as [String: Any])
+        try? await call(.position, Self.told(place))
     }
 
-    /// What sounds, round and round or `once`: its length in ticks, whose `turns` are when, and where it goes on `from` as it takes the place of
+    private static func told(_ place: RollPosition) -> [String: Any] {
+        ["tick": place.tick, "playing": place.playing, "at": place.at * 1000]
+    }
+
+    /// What sounds, round and round or `once`: its length in ticks, whose `turns` are when, and where it is `now` as it takes the place of
     /// what sounded before; nil while it is the same.
-    func passage(end: Int, once: Bool, turns: [DraftTurn], from: Double?) async {
+    func passage(end: Int, once: Bool, turns: [DraftTurn], now: RollPosition?) async {
         let told = turns.map { ["variant": $0.variant, "onset": $0.onset, "end": $0.end, "at": $0.at] as [String: Any] }
-        try? await call(.passage, ["end": end, "once": once, "turns": told, "from": from ?? NSNull()] as [String: Any])
+        try? await call(.passage, ["end": end, "once": once, "turns": told, "now": now.map(Self.told) ?? NSNull()] as [String: Any])
     }
 
     /// Whether the panels round the sheet are away.

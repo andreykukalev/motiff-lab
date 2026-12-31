@@ -21,10 +21,10 @@ struct PolkaDraftChoice: Equatable, Sendable {
         rows.count > 1 ? rows.filter { $0.number != nil } : []
     }
 
-    /// The try a comparison is with, or would be: the row chosen, else the one compared last, else the last one.
+    /// The try a comparison is with, or would be: the one compared last, else the row chosen, else the last one.
     func partner(in rows: [PolkaDraftRow]) -> PolkaDraftRow? {
         let tries = Self.tries(of: rows)
-        return [row, compared].lazy.compactMap { one in tries.first { $0.variant == one } }.first ?? tries.last
+        return [compared, row].lazy.compactMap { one in tries.first { $0.variant == one } }.first ?? tries.last
     }
 
     /// Whether the try can take turns with what is written so: bar by bar only over the same bars.

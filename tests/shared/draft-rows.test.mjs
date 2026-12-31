@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { Arrival, clefInForce, Following, roomAt, scrollFor, soundAt, turnAt } from "../../src/shared/wwwroot/js/score/draft-rows.js";
+import { clefInForce, Following, roomAt, scrollFor, soundAt, turnAt } from "../../src/shared/wwwroot/js/score/draft-rows.js";
 
 const anchors = [{ tick: 0, x: 100, line: 0 }, { tick: 240, x: 140, line: 0 }, { tick: 720, x: 60, line: 1 }];
 
@@ -23,15 +23,6 @@ test("in turn, the sound's tick is a tick of the row whose turn it is", () => {
     assert.deepEqual(turnAt(turns, 1500), { variant: "w", tick: 780 });
     assert.deepEqual(turnAt(turns, 5000), { variant: "w", tick: 1440 }, "past the last one, its end");
     assert.equal(turnAt([], 0), null);
-});
-
-test("the player's late words of where it was are not shown, a few at most", () => {
-    const arrival = new Arrival();
-    assert.ok(arrival.takes(5000), "nothing is expected");
-    arrival.expect(900);
-    assert.deepEqual([5000, 5016, 910, 5000].map((tick) => arrival.takes(tick)), [false, false, true, true]);
-    arrival.expect(900);
-    assert.deepEqual([1, 2, 3, 4, 5, 6].map(() => arrival.takes(5000)), [false, false, false, false, false, true], "it is not where it was led: shown all the same");
 });
 
 test("the clef that stands is the last one that went past the edge", () => {

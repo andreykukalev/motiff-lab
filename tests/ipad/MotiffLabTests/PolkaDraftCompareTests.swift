@@ -33,6 +33,10 @@ final class PolkaDraftCompareTests: XCTestCase {
 
         choice.stop()
         XCTAssertEqual(choice.asks(of: rows), Asked(row: rows[1]), "the try stays chosen")
+        choice.choose(rows[2].variant, in: rows)
+        choice.compare(in: rows)
+        XCTAssertEqual(choice.row, rows[1].variant, "the last pair, whatever row was chosen since")
+        XCTAssertEqual(choice.partner(in: [rows[0], rows[2]])?.variant, rows[2].variant, "with that try deleted, another")
     }
 
     func testBarByBarIsOnlyOverTheSameBarsAndIsKeptForThem() throws {
