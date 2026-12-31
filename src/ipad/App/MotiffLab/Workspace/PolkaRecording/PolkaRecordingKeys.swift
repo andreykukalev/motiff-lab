@@ -3,7 +3,8 @@ import SwiftUI
 import UIKit
 
 /// The keyboard and the page-turner pedal on a recording's screen (kit rules, «Запись: экран»): the pedal's way forward plays the segment
-/// from its start, or with the plate «Один звук» open both its ways go by the sounds; Space plays and stops. The keys go to the first responder, so this view with nothing to see is it while the screen
+/// from its start, or with the plate «Один звук» open both its ways go by the sounds; Space plays and stops; what a
+/// finger does on the wave has keys too (PolkaRecordingKeyAction). The keys go to the first responder, so this view with nothing to see is it while the screen
 /// `takes` them; a field typed in takes them over, and with the field gone they are this view's again.
 struct PolkaRecordingKeys: UIViewRepresentable {
     let session: PolkaRecordingSession
@@ -14,6 +15,8 @@ struct PolkaRecordingKeys: UIViewRepresentable {
         view.pageKeys.turns = { true }
         view.pageKeys.turned = { [weak session] in session?.turn(later: $0 > 0) }
         view.play = { [weak session] in session?.play() }
+        view.text = session.text
+        view.act = { [weak session] key in if let session { key.act(session) } }
         return view
     }
 
@@ -24,6 +27,8 @@ struct PolkaRecordingKeys: UIViewRepresentable {
     final class Keys: UIView {
         let pageKeys = PageTurnKey(typing: { Typing.shared.focus.editing })
         var play: () -> Void = {}
+        var text: UIText?
+        var act: (PolkaRecordingKeyAction) -> Void = { _ in }
         var takes = false {
             didSet { if takes != oldValue { claim() } }
         }
@@ -54,10 +59,15 @@ struct PolkaRecordingKeys: UIViewRepresentable {
 
         override var keyCommands: [UIKeyCommand]? {
             pageKeys.commands(super.keyCommands, action: #selector(turnKey(_:))) + pageKeys.playCommand(#selector(playKey))
+                + (text.map { PolkaRecordingKeyAction.commands($0, action: #selector(actKey(_:))) } ?? [])
         }
 
         @objc private func turnKey(_ command: UIKeyCommand) { pageKeys.press(command) }
 
         @objc private func playKey() { play() }
+
+        @objc private func actKey(_ command: UIKeyCommand) {
+            if let key = PolkaRecordingKeyAction.of(command) { act(key) }
+        }
     }
 }

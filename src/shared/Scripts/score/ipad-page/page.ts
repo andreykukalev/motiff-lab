@@ -6,6 +6,7 @@
 // Swift. The phrases are not brackets (Andrei, 2026-11-13, #479 item 14: the strip above the top staff read as an extra
 // staff line): the musician's own phrases are pencil signs (kit «Полка», page-phrases.ts).
 import type { PageCommands } from "../page-contract.js";
+import { showEnd } from "./page-ends.js";
 import { frames, inView, inset, layout, listenResize, listenScroll, roomForSigns, show } from "./page-layout.js";
 import { anchor, draw, pagesInk, rub, rubEnd, strokeShown } from "./page-ink.js";
 import { inkHidden } from "./page-ink-hidden.js";
@@ -35,7 +36,8 @@ import { forgetMark, listenMarkPress } from "./page-mark-place.js";
 import { firstTickOn, lineAt, outline, placeAt, reveal, showPage, showStep, showTick, standAt } from "./page-navigation.js";
 import { excerptPicture } from "./page-pictures.js";
 import { wholePicture } from "./page-whole-piece.js";
-import { listenTurning, pageView, turn } from "./page-turning.js";
+import { pageView, turn } from "./page-turning.js";
+import { listenTurning } from "./page-row-rest.js";
 import { arrive, leave, listenMoving } from "./page-motion.js";
 import { arriveLines } from "./page-lines-motion.js";
 import { listenLateClicks, touched } from "./page-touch.js";
@@ -91,5 +93,5 @@ const countAmongSigns: typeof count = (asked) => {
     return placed;
 };
 
-window.motiff = { show, layout, anchor, rub, rubEnd, input, draw, frames, inView, select: overPaper(select), menuSize, menuMoved, menuClosed, pen, beats, inset, highlight, bookmarks: overPaper(bookmarks), clearLeft, outline, excerptPicture, showPage, showTick, firstTickOn, placeAt, lineAt, standAt, reveal, showStretch, byHand: turnedByHand, showStep, notes, checks: overPaper(checks), performance: showVersion, phraseMarks: overPaper(phraseMarks), placeOffer, wayBack, wholeLine, onlyWholeLines, labelMarks: overPaper(labelMarks), moveLabel, lead, layers: overPaper(layers), playing, returnToPlayhead, mode, playheads, writing, pressSign, freeSpot, markForgotten: forgetMark, pageView, leave, arrive, arriveLines, turn, concert: overPaper(concert), notesOnly: overPaper(notesOnly), guitar, inkHidden, fingering: overPaper(fingering), closed, count: countAmongSigns, differs, noteNames, signs, signFrame, chords, trace, asked, wholePicture, strokeShown, pagesInk, touched } satisfies PageCommands;
+window.motiff = { show, layout, anchor, rub, rubEnd, input, draw, frames, inView, select: overPaper(select), menuSize, menuMoved, menuClosed, pen, beats, inset, highlight, bookmarks: overPaper(bookmarks), clearLeft, outline, excerptPicture, showPage, showTick, firstTickOn, placeAt, lineAt, standAt, reveal, showStretch, byHand: turnedByHand, showStep, notes, checks: overPaper(checks), performance: showVersion, phraseMarks: overPaper(phraseMarks), placeOffer, wayBack, wholeLine, onlyWholeLines, labelMarks: overPaper(labelMarks), moveLabel, lead, layers: overPaper(layers), playing, returnToPlayhead, mode, playheads, writing, pressSign, freeSpot, markForgotten: forgetMark, pageView, leave, arrive, arriveLines, turn, showEnd, concert: overPaper(concert), notesOnly: overPaper(notesOnly), guitar, inkHidden, fingering: overPaper(fingering), closed, count: countAmongSigns, differs, noteNames, signs, signFrame, chords, trace, asked, wholePicture, strokeShown, pagesInk, touched } satisfies PageCommands;
 window.webkit?.messageHandlers?.score?.postMessage("ready");

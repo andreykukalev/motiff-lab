@@ -226,7 +226,7 @@ final class PolkaPdfUITests: XCTestCase {
             try walk.openNotes("Пьеса с PDF")
             try WorkedPiece.soundReady(walk)
             let pdf = walk.element(id: "ml-source-pdf"), notes = walk.element(id: "ml-source-notes")
-            let still = [walk.app.staticTexts["Пьеса с PDF"].firstMatch, pdf, notes]
+            let still = [walk.element(id: "ml-piece-title"), pdf, notes]
                 + ["ml-metronome", "ml-metronome-settings", "ml-falling", "ml-tools", "ml-ask"].map { walk.element(id: $0) }
             // Where Play stands on the notes the PDF has an empty place, and a touch of it plays nothing.
             var play = CGRect.zero

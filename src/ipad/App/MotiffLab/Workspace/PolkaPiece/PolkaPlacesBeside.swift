@@ -25,14 +25,40 @@ final class PolkaPlacesBeside: ObservableObject {
     func showWhole(in session: PolkaPieceSession) {
         PolkaSpeed.untilDrawn(PolkaSpeed.tap)
         PolkaPencil(session).take(nil)
+        guard shown != .whole else { return }
+        // The whole piece takes the notes' whole room.
+        session.tools.window.leave()
+        let notes = shown == nil ? PolkaNotesStand(session.score) : nil
+        let crossing = PolkaViewCrossing.shared.begin(in: session.score.webView.window) { await notes?.chosen() }
+        picture.sheet = nil
         shown = .whole
+        PolkaViewCrossing.shared.arrive(crossing) { [picture] in await picture.frame(of: $0) }
     }
 
-    /// What stands over the notes gives way to them, or to `next`; what plays stops with the whole piece (brief 4.7.13).
-    /// Changes `shown` and the transport.
-    func leave(for next: Shown? = nil, in session: PolkaPieceSession) {
-        if shown == .whole { session.stopSound() }
+    /// What stands over the notes gives way to them, or to `next`; what plays stops with the whole piece (brief 4.7.13). With a `bar`
+    /// touched in it, that becomes the place, and the notes come back at it. Changes `shown` and the transport, and with a `bar`
+    /// the place and what the notes show.
+    func leave(for next: Shown? = nil, at bar: Range<Double>? = nil, in session: PolkaPieceSession) {
+        guard shown == .whole else {
+            shown = next
+            return
+        }
+        session.stopSound()
+        let score = session.score
+        let seen = (bar ?? score.selectionModel.selection.map { $0.onset..<$0.end }).flatMap(picture.seen)
+        let crossing = PolkaViewCrossing.shared.begin(in: score.webView.window) { seen }
         shown = next
+        // Two places side by side stand over the notes.
+        guard next == nil else { return PolkaViewCrossing.shared.arrive(crossing) }
+        Task {
+            if let bar {
+                await PolkaCarriedScore(score: score).still {
+                    await score.select(bar.lowerBound, bar.upperBound, replaces: true)
+                    await score.reveal(bar.lowerBound)
+                }
+            }
+            PolkaViewCrossing.shared.arrive(crossing) { await PolkaNotesStand.frame(of: $0, in: score) }
+        }
     }
 
     /// A place of the pair touched: in this piece it becomes the screen's place, as a place a label's walk comes to;

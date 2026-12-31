@@ -248,9 +248,7 @@ final class PolkaRecordingUITests: XCTestCase {
             try walk.until("the recording playing") { $0.on("playing") }
             walk.shot("materials-recording", settle: 0)
 
-            try walk.press(walk.button(beginning: "Ещё"), "«•••» of the recording")
-            try walk.press(walk.element(id: "ml-more-materials"), "«Материалы пьесы»")
-            try walk.press(walk.element(id: "ml-source-row-notes"), "the notes among the sources, in place of the rows")
+            try walk.chooseNotes()
             let back = try walk.until("the notes back", timeout: 10) { $0.screen == "score" && $0.ready }
             try walk.see("the recording's screen gone") { !walk.element(id: "ml-wave").exists }
             XCTAssertEqual(back["scroll"], notes["scroll"], "the notes are where they were")

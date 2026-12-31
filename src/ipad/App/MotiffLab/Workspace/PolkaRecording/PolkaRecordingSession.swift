@@ -18,7 +18,7 @@ final class PolkaRecordingSession: ObservableObject, PolkaRecordingPlacing {
         case ready
         /// No copy of the sound on this iPad: the piece came from online, where a recording's sound never goes (0030).
         case missing
-        case failed(RecordingPlayer.Failure)
+        case failed(RecordingFailure)
     }
 
     let piece: OpenPiece
@@ -57,12 +57,14 @@ final class PolkaRecordingSession: ObservableObject, PolkaRecordingPlacing {
     let left: RecordingLeftPlace
     private let defaults: UserDefaults
     private let balance: RecordingKeptBalance
-    /// The keyboard under the wave, the hints to the segment, and how far the recording lies from the piano's tuning.
-    let keys = RecordingSoundingKeys()
-    let hints = RecordingHints()
+    /// How far the recording lies from the piano's tuning.
     let tuning = PolkaRecordingTuning()
     /// The sounds that show on the wave, and listening by one.
     let sounds: PolkaRecordingSounds
+    /// The keyboard under the wave and the hints, and when the iPad listens for them and for the dots.
+    let hearing: PolkaRecordingHearing
+    var keys: RecordingSoundingKeys { hearing.keys }
+    var hints: RecordingHints { hearing.hints }
     /// The segment's edges moved.
     let edges: PolkaRecordingEdges
 
@@ -76,6 +78,7 @@ final class PolkaRecordingSession: ObservableObject, PolkaRecordingPlacing {
         settings = RecordingWorkKeeper(piece: piece, original: self.original, player: player)
         bookmarks = PolkaRecordingBookmarks(piece: piece, settings: settings, player: player, text: text)
         sounds = PolkaRecordingSounds(player: player, sheet: sheet, text: text)
+        hearing = PolkaRecordingHearing(sounds: sounds)
         edges = PolkaRecordingEdges(player: player, bookmarks: bookmarks, sheet: sheet, text: text)
         self.defaults = defaults
         bookmarks.screen = self
@@ -111,10 +114,7 @@ final class PolkaRecordingSession: ObservableObject, PolkaRecordingPlacing {
         await settings.read()
         sound = player.failure.map(Sound.failed) ?? .ready
         if sound == .ready {
-            let notes = RecordingNotes(url, milliseconds: player.length)
-            keys.take(notes)
-            hints.take(notes)
-            sounds.take(notes)
+            hearing.take(RecordingNotes(url, milliseconds: player.length))
             tuning.take(url, milliseconds: player.length)
         }
         if left.open() {
@@ -132,9 +132,7 @@ final class PolkaRecordingSession: ObservableObject, PolkaRecordingPlacing {
     /// and every change made is in the piece's file.
     func disappeared() {
         left.leave()
-        keys.rest()
-        hints.rest()
-        sounds.rest()
+        hearing.rest(.screen)
         tuning.rest()
         player.shutdown()
         Task { [settings] in await settings.leave() }
@@ -144,17 +142,13 @@ final class PolkaRecordingSession: ObservableObject, PolkaRecordingPlacing {
     /// iPadOS gives the time to write every change made.
     func leftActive() {
         left.keep()
-        keys.rest()
-        hints.rest()
-        sounds.rest()
+        hearing.rest(.app)
         BackgroundTime.run { [settings] in await settings.save() }
     }
 
     /// The app is the active one again: the keyboard, the hints and the dots go on where they were let go.
     func backActive() {
-        keys.wake()
-        hints.wake()
-        sounds.wake()
+        hearing.wake(.app)
     }
 
     private func wire() {
@@ -165,9 +159,7 @@ final class PolkaRecordingSession: ObservableObject, PolkaRecordingPlacing {
         player.$halt.compactMap { $0 }.sink { [weak self] halt in self?.say(halt) }.store(in: &following)
         sounds.objectWillChange.sink { [weak self] _ in self?.moves += 1 }.store(in: &following)
         settings.objectWillChange.merge(with: bookmarks.objectWillChange).sink { [weak self] _ in self?.objectWillChange.send() }.store(in: &following)
-        #if DEBUG
-        ScreensProbe.recording = { [weak self] in self.map { ScreensProbe.Recording($0) } }
-        #endif
+        probe()
     }
 
     /// Why what needs the sound cannot act: it is being opened, it is not on this iPad, or it could not be read.
@@ -394,7 +386,7 @@ final class PolkaRecordingSession: ObservableObject, PolkaRecordingPlacing {
     }
 
     /// Why the sound stopped by itself, in the interface's words: what happened, where the sound waits and what to do.
-    private func words(_ halt: RecordingPlayer.Halt) -> String {
+    private func words(_ halt: RecordingHalt) -> String {
         switch halt {
         case .interrupted: return text.format("polkaRecording.interrupted", SourceLayers.duration(player.heard), listenTitle)
         case .ended: return text.format(inSegment ? "polkaRecording.segment.ended" : "polkaRecording.ended", listenTitle)
@@ -402,7 +394,7 @@ final class PolkaRecordingSession: ObservableObject, PolkaRecordingPlacing {
     }
 
     /// The sound stopped by itself: VoiceOver hears why now. On the next turn of the main queue, when the player has stopped and its place is the one to tell.
-    private func say(_ halt: RecordingPlayer.Halt) {
+    private func say(_ halt: RecordingHalt) {
         DispatchQueue.main.async { [weak self] in
             guard let self, player.halt == halt else { return }
             UIAccessibility.post(notification: .announcement, argument: words(halt))
@@ -412,6 +404,13 @@ final class PolkaRecordingSession: ObservableObject, PolkaRecordingPlacing {
     /// A notice on the recording's strip for the kit's time (or until another while VoiceOver runs), and VoiceOver told it.
     func show(_ shown: PolkaSessionNotice) {
         told.show(shown)
+    }
+
+    /// The UI tests' probe reads this recording from here on. Changes `ScreensProbe`.
+    func probe() {
+        #if DEBUG
+        ScreensProbe.recording = { [weak self] in self.map { ScreensProbe.Recording($0) } }
+        #endif
     }
 }
 

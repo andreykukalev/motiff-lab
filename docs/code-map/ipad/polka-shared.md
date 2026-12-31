@@ -39,9 +39,9 @@ screen that had it first; a part every app could use and that knows nothing of a
   laid out, unseen and untouched (`polkaAway`; what is told stands at the clean paper's foot then,
   `PolkaAwayFoot`), clean paper over it; the bars are carried over the screen's edges, a page of notes (`notes`) goes up into the top bar's place at its size, any other content stays; an open panel is kept as it is and the notes have its
   room (BP-02); a content
-  that is all paper (`fills`, a PDF's) takes the whole screen meanwhile, under the system's bars too (PS-14), but what `clear` leaves free at its ends (sight-reading's slider and numbers). The frame measures the shelf's height as the shelf lays itself out (one row, or more where it folds).
+  that is all paper (`fills`, a PDF's) takes the whole screen meanwhile, under the system's bars too (PS-14), but what `clear` leaves free at its ends (sight-reading's slider and numbers). A `plaque` (`PolkaFramePlaque`, its place and room; a take's is `PolkaTakePlaque`, [polka-piece](polka-piece.md)) stands under the top bar beside the panel, and the content's room is lower by its height while it does (`Room.lowered`), in the same motion. The frame measures the shelf's height as the shelf lays itself out (one row, or more where it folds).
 - `PolkaFrameMotion.swift` (behavior.md, part 10; TL-04; #1500): the one motion of the frame's parts, `PolkaMotion.panelMove`. The frame says what is wanted (`go(to:)`, a
-  `Shape`: the content's `Room`, the panel, the bars, the notes `raised` into the top bar's place unless a count's or the metronome's beats took it, `PolkaCountShows`); the motion lays the content out in the new room at once under a picture of it (`Carried`), waits up to 150 ms for the page to
+  `Shape`: the content's `Room`, the panel, the bars, the notes `raised` into the top bar's place unless a count's or the metronome's beats took it, `PolkaCountShows`, then `beats`); the motion lays the content out in the new room at once under a picture of it (`Carried`), waits up to 150 ms for the page to
   tell how it came (`PolkaPageMove`), then moves all by one animation (`seen`, `way`); asked back half-way it goes back and lays out as before only at the end. `still`
   (reduced motion, another width, covered): at once. `PolkaCarriedContent` draws the picture and the live content on their way (`PolkaOnItsWay`).
   A new content that is a page gets the motion by a `PolkaCarriedNotes` of its own (`leave`, `arrive`); another change of the same page (the reflow,
@@ -52,6 +52,9 @@ screen that had it first; a part every app could use and that knows nothing of a
   only meanwhile. Test: `PolkaPageTests`.
 - `PolkaLibrarySound.swift`: the open piece's sound going on under the library ([polka-library](polka-library.md)); the
   sessions' side is `PolkaPiece/PolkaPieceUnderLibrary.swift` and `PolkaRecording/PolkaRecordingUnderLibrary.swift`.
+- `PolkaHeldScreens.swift` (1.35): `PolkaHeldScreen`, a piece's screen that stays built out of sight, told where it `stands`
+  (`PolkaPieceStand`: shown, under the library, aside) and to `sleep` (its page gives its memory back); `PolkaHeldScreens`, those there are, two
+  aside kept drawn. A screen over the piece's own goes with it by `PolkaGoesWithPiece` (`PolkaLibrarySound.swift`).
 - `PolkaPanelsAway.swift` (kit rules, «Скрыть панели»; brief 4.2.16; PS-13…PS-15): `PolkaPanelsAway`, the one owner of
   whether the panels are away (`hide`, `bringBack`; no mode, never kept), which the notes' tools hold
   (`PolkaPieceTools.panels`), and of what a touch of the paper does (`paperTouched`: the keyboard, then what the notes'
@@ -108,9 +111,9 @@ screen that had it first; a part every app could use and that knows nothing of a
   `PolkaSessionNotice.Offer.putLabelBack`, «Метка снята» with «Вернуть». Tests: `PolkaLabelRulesTests.swift`.
 - `PolkaPieceTopBar.swift`: `PolkaPieceTopBar` (NT-01, B-75): the way out (`PolkaTopBarWay`, IN-03: the books and
   «Библиотека» at the left on the notes, a PDF and a recording, the word from 760 wide; or the × at the right of what stands in the notes' place), the `pair` right after it
-  (`PolkaSourcePair`; one button under 700, one with the title under 500), the title with its `composer`, which alone is cut when long (whole for VoiceOver and a pointer), in the
+  (`PolkaSourcePair`; where `holdsPair` says there is no room, in a third of the screen always, it is in «Ещё»: `EnvironmentValues.polkaSourceInMore`), the title with its `composer`, which alone is cut when long (whole for VoiceOver and a pointer), in the
   middle of the whole bar or, under 1000, right after the pair (`PolkaTopBarRow`; E-pdf-21, E-toprow-3), with
-  `plate`, the screen's state on a light plate («Ноты показаны»); `PolkaBarPlace`, the empty place of a control a screen has not; `PolkaContentsRow.swift`: a row of a list of bookmarks, the notes' and a recording's (NT-05, ZV-34); `PolkaBookmarksButton.swift`: «Закладки», its word from 1000 wide, none under 500 (PD-10), and `PolkaBookmarksPlace`, its empty place on a PDF and a recording; the notes fill it in `PolkaPieceHeader` ([polka-piece](polka-piece.md)), the
+  `plate`, the screen's state on a light plate («Ноты показаны»); `PolkaSightInTurn.swift` (1.35, part 11, SP-05): `PolkaSightInTurn`, in the environment as `polkaSightInTurn`: which piece of the stack comes before and after the open one at sight, the opening of it (`go`, `begin` of «Играть с листа» at the stack) and where it is read from (`arriving`). Tests: `PolkaSightInTurnTests`; `PolkaTitleButton.swift` (SP-01): on the piece's own screens (`way` `library`) the title with its composer is a button with an arrow, `PolkaTitleButton`, which opens what `EnvironmentValues.polkaPieceList` holds (`PolkaPieceList`, put there by the library's root: [polka-library](polka-library.md)); without it the title is words alone; `PolkaBarPlace`, the empty place of a control a screen has not; `PolkaContentsRow.swift`: a row of a list of bookmarks, the notes' and a recording's (NT-05, ZV-34); `PolkaBookmarksButton.swift`: «Закладки», its word from 1000 wide, none under 375 (PD-09) or, in a third, beside the capsule or the plate (`holdsBookmarks`), and `PolkaBookmarksPlace`, its empty place on a PDF; the notes fill it in `PolkaPieceHeader` ([polka-piece](polka-piece.md)), the
   PDF and the recording in their screens. `PolkaReadOnly.swift` (NE-34): `PolkaReadOnlySign`, «Только чтение» before «Закладки» of a piece a
   later build saved; `PolkaReadOnlyHost`, on every piece's screen from the library's root, its one window (`PolkaReadOnlyWindow`), opened by
   the sign and by any change tried (`PieceEdits.readOnlyTried`; E-later-2 to 5). While a count goes (`counting`) its beats lie over the title's room:
@@ -119,6 +122,8 @@ screen that had it first; a part every app could use and that knows nothing of a
   `PolkaCountBeats` the count bar by bar, the sounding beat on brass, a sign where the music comes in, where they do not fit the bar counted
   or that beat alone; `PolkaBeatDots` one dot a beat (`MetronomeDots`), closer, then the beat heard alone where there is less room. Hidden from
   VoiceOver, no animation. They observe `CountInBeats` and `MetronomeDots` ([playback](playback.md)) alone, so the bar is not drawn again with a beat.
+- `PolkaRowGrip.swift`, `PolkaGripTouch.swift`, `PolkaRowDrag.swift`: rows put in another order (the cards of «Инструменты», the stack): the grip with the arrows and
+  VoiceOver's actions, its touch in UIKit, which scrolls the list on at its edge (`PolkaGripScroll`), and, pure, a row on its way and how the others make room. Tests: `PolkaToolCardsTests`.
 - `PolkaMore.swift`: `PolkaMoreButton` («Ещё» at a top bar's end with its popover; `panel.first-frame` marked),
   `PolkaMoreGroups` (the two groups side by side, one under the other in a narrow window), `PolkaMoreRow` and
   `PolkaMoreChoice` (its rows), `PolkaMoreHeading`, `PolkaMoreItem` (a row that closes it and opens what it names, an arrow at its end; `nodata`
@@ -149,8 +154,9 @@ screen that had it first; a part every app could use and that knows nothing of a
   `opensPdf` and `leavesPdf` are `PolkaPdfBeside`'s, `otherNotes` (`PolkaOtherNotesOpening`) is `PolkaOtherNotes`, `opensRead` and the reading, `PolkaNotesReading`, a PDF-only piece's); `notes(of:)`, the state of a source's notes, `why`, why they
   cannot be had, `pages`, the bars its PDF's pages start with; the words of the pair and the list.
 - `PolkaSourceSwitch.swift`: `PolkaSourcePair`, «PDF | Ноты» of the open source in every piece's top bar (`ml-source-pdf`, `ml-source-recording`, `ml-source-notes`; the arrow
-  `ml-sources`), `PolkaSourceNotesTab`, its second button («Ноты», «Распознать», «Ноты: 3 из 5»), `PolkaSourceButton`, the one button of a narrow window, `PolkaSourcePlate`.
-  `PolkaSourceList.swift`: the list of sources (`ml-source-row-pdf`, `-recording`, `-notes`), from the arrow and, with the two sides over it, from the one button.
+  between them, a button of its own, `ml-sources`), `PolkaSourceNotesTab`, its second button («Ноты», «Распознать», «Ноты: 3 из 5»), `PolkaSourcePlate`.
+  `PolkaSourceList.swift`: the list of sources (`ml-source-row-pdf`, `-recording`, `-notes`), from the arrow. `PolkaSourceNow.swift`:
+  «Сейчас открыто», the pair's and the list's rows at the top of «Ещё» in a third of the screen (SP-06; `nowRows`), put there by `PolkaMoreButton`.
   `PolkaPdfNotesProgress.swift`: how far the reading is, in words and as a ring.
 - «Материалы пьесы» (B-76, B-124; #1435): `PolkaMaterialsPanel.swift`, `PolkaMaterialsPanel` over `PolkaPieceMaterials`, with a menu on each row; `PolkaMaterialCard.swift`,
   the cards of `SourceLayers` and the words of their rows (`line(of:)`, `name(of:)`, `mayRemove`); `PolkaRemovedNotes.swift`, the notes deleted, each with «Вернуть»;
@@ -169,7 +175,7 @@ screen that had it first; a part every app could use and that knows nothing of a
   opens and back to the button that opened it, `polkaSaysOnOpening`: a dialog whose message is said over that; its controls are in a window's tones, `polkaWindowTones`),
   `PolkaDialogSaved` («Сохранено» in the saving button's place), `PolkaDialogButtons` (the foot: a line, `note`, or a field, `lead`, at the start, and the buttons at the end, under it where they do not fit), `PolkaNameDialog` (a name
   asked for: a new playlist, a selection saved; `field` is the name over it, `unnamed` what stands while it is empty, `initial`, `mayBeEmpty`).
-- `PolkaField.swift`: `PolkaSearchField` (the library's search and the intake's list of pieces); the fields themselves are the kit's, `PolkaFields.swift`.
+- `PolkaField.swift`: `PolkaSearchField` (the library's search, the one under a piece's title, whose `submit` opens the first piece found, and the intake's list of pieces); the fields themselves are the kit's, `PolkaFields.swift`.
 - `PolkaDictation.swift`: `PolkaDictateButton` and `PolkaDictationLine`, a field's words dictated on the device
   (`Assistant/Dictation`), in «Мои наблюдения» and the assistant's field. `PolkaProMark.swift`: the small «Pro».
 - `PolkaNotAdded.swift`: `PolkaNotAdded` (the files picked and those that made no piece: `Reason`, `File`; `reason`

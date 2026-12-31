@@ -5,21 +5,31 @@ import XCTest
 @testable import MotiffLab
 
 /// A take's count (brief 4.4.16, 4.9.6): the microphone begins half a second before the first note, and the count goes
-/// with nothing recorded when the musician or the system stops it, with the metronome on too.
+/// with nothing recorded when the musician or the system stops it, with the metronome on too. A take on stands and goes on
+/// as one (canvas TL-02), and stands by itself where the system takes the microphone.
 @MainActor
 final class TakeRunTests: XCTestCase {
     /// A microphone that is always allowed, records nothing and says what was asked of it.
     private final class Microphone: TakeMicrophone {
         private(set) var ready = false
         private(set) var begins: Double?
+        private(set) var asked: [String] = []
+        var lost: @MainActor () -> Void = {}
 
-        func prepare() async -> TakeRecorder.Problem? {
+        func prepare(_ file: URL) async -> TakeRecorder.Problem? {
             ready = true
             return nil
         }
 
         func record(after seconds: Double) -> Bool {
             begins = seconds
+            return true
+        }
+
+        func pause() { asked.append("pause") }
+
+        func goOn() -> Bool {
+            asked.append("goOn")
             return true
         }
 
@@ -33,7 +43,10 @@ final class TakeRunTests: XCTestCase {
             begins = nil
         }
 
-        func stop() -> TakeRecorder.Recorded? { nil }
+        func stop() -> Bool {
+            asked.append("stop")
+            return true
+        }
     }
 
     private let microphone = Microphone()
@@ -63,14 +76,62 @@ final class TakeRunTests: XCTestCase {
         let refused = await run.start()
         XCTAssertNil(refused)
         XCTAssertEqual(run.stage, .counting)
-        XCTAssertNil(run.since, "nothing is recorded while it counts")
+        XCTAssertFalse(run.taking, "nothing is recorded while it counts")
         await until { self.microphone.begins != nil }
         let begins = try XCTUnwrap(microphone.begins)
         XCTAssertLessThanOrEqual(begins, 0.3, "asked for shortly before its moment")
-        await until { run.since != nil }
-        XCTAssertNotNil(run.since)
+        await until { run.taking }
+        XCTAssertTrue(run.taking)
         XCTAssertNil(run.beats.shown)
         XCTAssertNil(run.click, "no metronome clicked")
+        _ = run.finish()
+    }
+
+    /// One take whatever pauses there were; its time stands with it.
+    func testATakeStandsAndGoesOnAsOne() async throws {
+        let run = TakeRun(recorder: microphone)
+        _ = await run.start()
+        guard case .recording = run.stage else { return XCTFail("no count: at once") }
+        run.pause()
+        guard case .paused(let at) = run.stage else { return XCTFail("it stands") }
+        XCTAssertTrue(run.taking)
+        try await Task.sleep(for: .milliseconds(300))
+        XCTAssertEqual(run.stage, .paused(at: at), "the time does not go")
+        XCTAssertTrue(run.goOn())
+        guard case .recording(let since) = run.stage else { return XCTFail("it goes on") }
+        XCTAssertEqual(Date().timeIntervalSince(since), at, accuracy: 0.1, "from where it stood")
+        XCTAssertTrue(run.finish())
+        XCTAssertEqual(microphone.asked, ["pause", "goOn", "stop"])
+        XCTAssertEqual(run.stage, .none)
+    }
+
+    /// A call: what was played is kept as a take that stands, and what is not begun goes.
+    func testAMicrophoneTakenAwayLeavesTheTakeStanding() async {
+        let run = TakeRun(recorder: microphone)
+        _ = await run.start()
+        microphone.lost()
+        guard case .paused = run.stage else { return XCTFail("it stands") }
+        XCTAssertTrue(run.finish(), "«Стоп» keeps it")
+        let next = counted()
+        _ = await next.start()
+        microphone.lost()
+        XCTAssertEqual(next.stage, .none)
+        XCTAssertFalse(microphone.ready)
+    }
+
+    /// «Играть со звуком»: the notes are asked for once, as the first note is due, and the take is on with them.
+    func testTheNotesComeInWithTheFirstNote() async {
+        let run = counted()
+        var entered = 0
+        run.enters = {
+            entered += 1
+            XCTAssertTrue(run.entered)
+        }
+        _ = await run.start()
+        XCTAssertFalse(run.entered)
+        await until { run.taking }
+        try? await Task.sleep(for: .milliseconds(200))
+        XCTAssertEqual(entered, 1)
         _ = run.finish()
     }
 

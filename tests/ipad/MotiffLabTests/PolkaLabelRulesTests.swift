@@ -280,8 +280,8 @@ final class PolkaLabelRulesTests: XCTestCase {
     func testALabelsEditIsToldWithItsWayBack() {
         let text = UIText(language: "ru")
         let step = LabelFiles.Step(files: [])
-        XCTAssertEqual(PolkaLibraryNotice(.labelRenamed(step), text).undo, step)
-        XCTAssertEqual(PolkaLibraryNotice(.labelDeleted(step), text).undo, step)
+        XCTAssertEqual(PolkaLibraryNotice(.labelRenamed(step), text).undo, .labels(step))
+        XCTAssertEqual(PolkaLibraryNotice(.labelDeleted(step), text).undo, .labels(step))
         XCTAssertNil(PolkaLibraryNotice(.labelsBack, text).undo)
         let kept = PolkaLibraryNotice(.labelsKept("Файл изменился"), text)
         XCTAssertNil(kept.undo)

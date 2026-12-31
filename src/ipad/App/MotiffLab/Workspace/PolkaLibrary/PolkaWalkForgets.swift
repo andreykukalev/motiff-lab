@@ -10,11 +10,23 @@ enum PolkaWalkForgets {
         guard ScreensHook.resets else { return }
         RecentPieces.save([], ProjectFiles.folder, to: .standard)
         PolkaLibrarySelections.write([])
-        for key in [AssistantModelChoice.key, CountInSwitch.key] + MetronomeChoices.keys + AssistantConsent.keys + PdfViewSettings.keys { UserDefaults.standard.removeObject(forKey: key) }
+        for key in [AssistantModelChoice.key, TakeSwitch.countIn.key, TakeSwitch.withSound.key] + MetronomeChoices.keys + AssistantConsent.keys + PdfViewSettings.keys { UserDefaults.standard.removeObject(forKey: key) }
         _ = AssistantModelChoice().forgetKey()
         for name in [ObservationsRecord.fileName, LabelWordsRecord.fileName] {
             try? FileManager.default.removeItem(at: ProjectFiles.folder.appendingPathComponent(name))
         }
     }()
+
+    /// The walk's library, before it is read: `-ml-screens-reset` clears it and `-ml-screens-copies` fills it,
+    /// `-ml-screens-recording` or `-ml-screens-materials` puts a recording in it, `-ml-screens-pdf-notes` a piece with a PDF,
+    /// `-ml-screens-pdf-away` one whose PDF is not here and `-ml-screens-worked` a piece worked at.
+    static func seed() async {
+        guard ScreensHook.active else { return }
+        await ScreensHook.start()
+        await RecordingSeed.make(language: UIText.current.language)
+        await PdfSeed.makeWithNotes(language: UIText.current.language)
+        await PdfSeed.makeAway()
+        await WorkedPieceSeed.make(language: UIText.current.language)
+    }
 }
 #endif

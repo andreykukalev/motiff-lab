@@ -10,6 +10,8 @@ import { engravedPages, inView } from "./page-layout.js";
 import { besideView, showPlace, showView, turningPages, zoomed } from "./page-turning.js";
 import { goThere, goTo } from "./page-top.js";
 import { layOutWithoutOver } from "./page-kept-line.js";
+import { travel } from "./page-travel.js";
+import { markGoneTo } from "./page-gone-to.js";
 import { drawn } from "./page-pictures.js";
 import { lineAround, topFor } from "./page-whole-line.js";
 import { placeSeen } from "../page-turn.js";
@@ -52,18 +54,29 @@ async function picture(svg: string, width: number, ink: string, paper: string): 
 
 /**
  * Brings a page to the top of the view, under the bar; at once when `instant`, as the notes open there (#533 6). «По
- * страницам» shows the view that holds it, at once (page-turning.ts).
+ * страницам» shows the view that holds it (page-turning.ts).
  */
 export function showPage({ page, instant = false }: Parameters<PageCommands["showPage"]>[0]): boolean {
     if (turningPages()) {
-        return showView(page);
+        let shown = false;
+        const show = (): void => { shown = showView(page); };
+        if (instant) {
+            show();
+        } else {
+            travel(show);
+        }
+        return shown;
     }
     const element = document.querySelector(`#pages > .page[data-page="${page}"]`);
     if (element === null) {
         return false;
     }
     const top = element.getBoundingClientRect().top + window.scrollY - parseFloat(getComputedStyle(document.body).paddingTop);
-    window.scrollTo({ top: Math.max(0, top), behavior: instant ? "instant" : "smooth" });
+    if (instant) {
+        window.scrollTo({ top: Math.max(0, top), behavior: "instant" });
+    } else {
+        goTo(Math.max(0, top));
+    }
     return true;
 }
 
@@ -76,7 +89,11 @@ export function reveal({ start }: Parameters<PageCommands["reveal"]>[0]): boolea
     if (state.geometry?.barAt(start) === undefined) {
         return false;
     }
+    const [across, down] = [window.scrollX, window.scrollY];
     goThere(() => showBar(start));
+    if (window.scrollX !== across || window.scrollY !== down) {
+        markGoneTo(start);
+    }
     return true;
 }
 

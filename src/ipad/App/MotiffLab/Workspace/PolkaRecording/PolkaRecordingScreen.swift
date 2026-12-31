@@ -14,7 +14,7 @@ struct PolkaRecordingScreen: View {
     /// The piece's sources: those of the screen it stands over, or its own for a piece that is only its recording.
     @StateObject private var materials: PolkaPieceMaterials
     /// The piece is only its recording, so its sound goes on under the library; over the notes' or the PDF's screen, which
-    /// gives its `materials`, it stops as that screen is left.
+    /// gives its `materials`, it stops as that screen goes out of sight.
     private let isWholePiece: Bool
     let back: () -> Void
     /// A panel of the recording's screen: one at a time (kit rules, «Области»).
@@ -25,7 +25,7 @@ struct PolkaRecordingScreen: View {
     /// The panel open, kept through a turn of the iPad.
     @State private var panel: Panel?
     @Environment(\.scenePhase) private var scenePhase
-    @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.isEnabled) private var enabled
 
     init(piece: OpenPiece, original: String? = nil, details: PolkaPieceDetails? = nil, materials: PolkaPieceMaterials? = nil,
          back: @escaping () -> Void) {
@@ -68,9 +68,10 @@ struct PolkaRecordingScreen: View {
             if let entry = session.bookmarks.naming { PolkaRecordingNameField(session: session, entry: entry).id(entry.id) }
         }
         .environment(\.polkaOpensMaterials) { toggle(.materials) }
-        .background { PolkaRecordingKeys(session: session, takes: isEnabled && session.bookmarks.naming == nil) }
+        .background { PolkaRecordingKeys(session: session, takes: enabled && session.bookmarks.naming == nil) }
         .modifier(PolkaSoundsUnderLibrary(source: isWholePiece ? PolkaRecordingUnderLibrary(session) : nil))
         .modifier(PolkaRecordingHintsFollowing(session: session))
+        .onChange(of: enabled) { _, seen in if !isWholePiece { PolkaRecordingUnderLibrary(session).stands(seen ? .shown : .aside) } }
         .task { await session.appeared() }
         .onDisappear { session.disappeared() }
         .onChange(of: scenePhase) { _, phase in if phase == .active { session.backActive() } else { session.leftActive() } }
@@ -118,7 +119,7 @@ struct PolkaRecordingHeader: View {
             PolkaReadOnlySign(piece: session.piece, text: text)
             PolkaBookmarksButton(text: text, open: panel == .bookmarks) { toggle(.bookmarks) }
             PolkaReadOnlySign(piece: session.piece, text: text, inPencilPlace: true)
-            PolkaRecordingMore(session: session, materials: materials, details: details?.open, toggle: toggle)
+            PolkaRecordingMore(session: session, details: details?.open, toggle: toggle)
         }
     }
 

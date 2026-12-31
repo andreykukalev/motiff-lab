@@ -216,6 +216,7 @@ Every answer is one JSON object. A refusal is `{"error": code, "message": text}`
 | `playlists.remove` | piece0 |  |
 | `playlists.rename` | piece0 |  |
 | `playlists.resolve` | piece0 |  |
+| `playlists.set` | piece0 |  |
 | `project` | pdf, recording |  |
 | `project.card` | piece0 |  |
 | `project.drafts` | piece0 |  |
@@ -405,6 +406,8 @@ Also within 18 (build 1.31, decision record [0048](architecture/adr/0048-phrases
 Also within 18 (build 1.32, decision record [0048](architecture/adr/0048-phrases-with-gaps-and-trials.md), #1430 to #1432): the project file is version 28. phrases.edit takes two more: "make" {"onset", "end"}, «Сделать фразой»: that stretch a phrase as it is, under the name its bookmark has, refused `badRequest` where it lies over a phrase or outside the piece; the last bar chosen whole goes on after the last note, where the piece ends, so the phrase made of it ends with the piece, and that bar chosen again is that phrase; and "unmake" (the tick a phrase starts at), «Убрать фразу»: the phrase goes with its parts and names, those beside it stay as they are. "start" sets a boundary: inside a phrase it divides it, in music no phrase holds it ends a new phrase that starts where the one before ends (the piece's start with none). "remove" makes two phrases that touch one, and takes away a phrase whose boundary touches no other; "move" moves the boundary of both where two touch, else of its phrase alone, up to the next phrase. In "state" and "previous" (and so in "restore" and "expected") "spans" [{"onset", "end"}] stands in the place of "ends". resume, resume.save and project.card's "stopped" give and take "tempoShare" (a share of the piece's own tempo, 1 being the piece's) in the place of "tempoPercent".
 
 Also within 18 (version 2.0, the recording's hints: brief 4.13.11, canvas ZV-18 to ZV-24; `Analysis/RecordingHints`, `RecordingHintsRequest`): one call added, on piece 0, nothing saved. recording.hints takes "startMs" and "endMs" of a stretch of a recording, "notes" heard in it (four whole numbers a note: key, start and end in ms, velocity), "moved" (semitones the sound is moved by, optional), "names" ([{"startMs", "endMs", "name"}], the places the musician named; a chord's symbol or a note's name is used, any other name is not) and "home" (the "home" of the choice the musician made of two, optional; it and the names are of the recording's own pitch and move with the sound), and answers {"names" (the twelve pitch classes as the hints write them), "region": {"text", "why", "low", "high", "doubtful" (a key that may be an echo, or null)}, "first": {"text", "why", "keys"}, "home": {"text", "why", "classes", "home" (a pitch class, null while unclear), "choices": [{"home", "name", "chosen"}]}, "bass": {"text", "why", "places": [{"startMs", "key", "name", "chord" (a sentence), "keys"}]}}; a hint with nothing to say is null. All of it is inferred, and worded so ("похоже"), with no percent. A stretch that ends where it starts, notes not in fours and a "home" past 11 are `badRequest`.
+
+Also within 18 (version 2.0, build 1.35, the stack of pieces; brief 4.1.22; [playlists-file.md](playlists-file.md)), one call added. playlists.set takes "file", "id" and "pieces" (ids in order; one given twice is held once): the playlist holds exactly these. It answers and refuses as the other playlists edits do.
 
 ### 17
 

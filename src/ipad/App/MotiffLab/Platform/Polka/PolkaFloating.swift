@@ -6,8 +6,8 @@ import UIKit
 extension View {
     /// A popover (kit rules, «Компоненты и состояния» and «Области»; canvas B-102): sized by its content on `paper` with the
     /// kit's inner spacing, a `line` frame, corners `radius.xl` and the `popover` shadow, its tip at the control that opened
-    /// it (`arrowEdge` is the popover's side the tip is on: `.top` opens it below the control), closed by a touch outside
-    /// or VoiceOver's escape, which reads it as modal. It is drawn by the screen's `polkaPopoverHost`, over everything.
+    /// it (`arrowEdge` is the popover's side the tip is on: `.top` opens it below the control), closed by a touch outside,
+    /// a keyboard's Esc or VoiceOver's escape, which reads it as modal. It is drawn by the screen's `polkaPopoverHost`, over everything.
     /// Not `modal` (the place's panel, kit «Лист на пюпитре»: the place's handles in the notes are moved while it is
     /// open), touches outside it go to what is under them and its control closes it.
     func polkaPopover<Content: View>(isPresented: Binding<Bool>, arrowEdge: Edge = .top, modal: Bool = true,
@@ -61,8 +61,9 @@ struct PolkaPopoverKey: PreferenceKey {
 /// The popover over the screen: a touch anywhere outside it closes it (a modal one); it stands below its control (above it with its
 /// tip at the bottom), within the screen by the kit's small spacing, its tip at the control's middle. Content taller
 /// than the room on its side scrolls inside it, so the popover never leaves the screen (the speed's, with the notes'
-/// ramp, in a short window; E-speed-3); its content may read how wide it can be (`polkaPopoverWidth`). While a field in it
-/// is typed in it stands over the keyboard, without its tip where that takes it from its control (E-label-4).
+/// ramp, in a short window; E-speed-3); its content may read how wide and how high it can be (`polkaPopoverWidth`,
+/// `polkaPopoverHeight`). While a field in it is typed in it stands over the keyboard, without its tip where that takes it from its
+/// control (E-label-4); one below its control keeps its place and is lower (E-title-3).
 struct PolkaPopoverLayer: View {
     let item: PolkaPopoverItem
     let source: CGRect
@@ -100,6 +101,8 @@ struct PolkaPopoverLayer: View {
         keyboard.map { min(line, $0 - PolkaSpace.sm) } ?? line
     }
 
+    private func overKeyboard(_ line: CGFloat) -> CGFloat { Self.foot(line, keyboard: keyboard.map { $0 - start }) }
+
     private var below: Bool { Self.below(item.edge, source: source, height: room.height) }
 
     /// Whether the popover stands below its control: by its `edge`, but above one at the screen's foot, where under it is not
@@ -117,14 +120,14 @@ struct PolkaPopoverLayer: View {
     }
     /// Where a popover above its control ends by its tip, and where it ends now.
     private var tipped: CGFloat { source.minY - tip.height }
-    private var foot: CGFloat { Self.foot(tipped, keyboard: keyboard.map { $0 - start }) }
+    private var foot: CGFloat { overKeyboard(tipped) }
     private var top: CGFloat { below ? source.maxY + tip.height : foot - size.height }
 
     /// The most the content may take: the screen's width, and the room on the popover's side of its control, less the
     /// screen's margin and the plate's padding.
     private var fits: CGSize {
         let inset = 2 * PolkaSpace.sm
-        let side = below ? room.height - source.maxY - tip.height : foot
+        let side = below ? overKeyboard(room.height) - source.maxY - tip.height : foot
         return CGSize(width: max(room.width - inset - inset, 0), height: max(side - PolkaSpace.sm - inset, 0))
     }
 
@@ -133,6 +136,7 @@ struct PolkaPopoverLayer: View {
         return ScrollView {
             item.content
                 .environment(\.polkaPopoverWidth, fits.width)
+                .environment(\.polkaPopoverHeight, fits.height)
                 .fixedSize()
                 .onGeometryChange(for: CGSize.self) { $0.size } action: { content = $0 }
         }
@@ -141,6 +145,10 @@ struct PolkaPopoverLayer: View {
         .padding(PolkaSpace.sm)
         // The shadow is the plate's alone: laid on the whole popover, every control in it would cast one too.
         .background { shape.fill(PolkaColor.paper).polkaShadow(PolkaShadow.popover) }
+        // A hardware keyboard's Esc, by a button neither seen nor touched.
+        .background {
+            if item.modal { Button("", action: item.close).keyboardShortcut(.cancelAction).opacity(0).allowsHitTesting(false).accessibilityHidden(true) }
+        }
         .overlay { shape.strokeBorder(PolkaColor.line, lineWidth: PolkaSize.lineWidth) }
         .overlay(alignment: below ? .topLeading : .bottomLeading) {
             PolkaPopoverTip(up: below)
@@ -163,10 +171,20 @@ private struct PolkaPopoverWidthKey: EnvironmentKey {
     static let defaultValue: CGFloat? = nil
 }
 
+/// How high it may be before the popover scrolls it: for a content that scrolls a part of itself and keeps the rest in view.
+private struct PolkaPopoverHeightKey: EnvironmentKey {
+    static let defaultValue: CGFloat? = nil
+}
+
 extension EnvironmentValues {
     var polkaPopoverWidth: CGFloat? {
         get { self[PolkaPopoverWidthKey.self] }
         set { self[PolkaPopoverWidthKey.self] = newValue }
+    }
+
+    var polkaPopoverHeight: CGFloat? {
+        get { self[PolkaPopoverHeightKey.self] }
+        set { self[PolkaPopoverHeightKey.self] = newValue }
     }
 }
 

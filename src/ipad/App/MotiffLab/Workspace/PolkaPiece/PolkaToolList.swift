@@ -21,7 +21,7 @@ struct PolkaToolList<Content: View>: View {
     @ViewBuilder let content: (PolkaTool) -> Content
     @State private var heights: [PolkaTool: CGFloat] = [:]
     @State private var room: CGFloat = 0
-    @State private var drag: PolkaToolDrag?
+    @State private var drag: PolkaRowDrag<PolkaTool>?
     /// The list has gone where it opens.
     @State private var arrived = false
     @Environment(\.polkaPanelLeft) private var left
@@ -31,6 +31,8 @@ struct PolkaToolList<Content: View>: View {
         VStack(spacing: 0) {
             ForEach(order.tools) { tool in row(tool, face(tool)) }
         }
+        // A card unfolds and folds with the cards under it (behavior.md, part 10, «Движение»).
+        .animation(still ? nil : PolkaMotion.panelMove, value: cards.expanded)
         // The first card's gap, which each has over it.
         .padding(.top, -PolkaToolMeasure.gap)
         .onGeometryChange(for: CGFloat.self) { $0.bounds(of: .scrollView)?.height ?? 0 } action: { room = $0 }
@@ -50,10 +52,12 @@ struct PolkaToolList<Content: View>: View {
     }
 
     private func row(_ tool: PolkaTool, _ face: PolkaToolFace) -> some View {
-        let shape = RoundedRectangle(cornerRadius: PolkaToolMeasure.radius), lifted = drag?.tool == tool
+        let shape = RoundedRectangle(cornerRadius: PolkaToolMeasure.radius), lifted = drag?.row == tool
         return PolkaToolCard(tool: tool, look: face.look, detail: face.detail, text: text, press: face.press) {
-            PolkaToolGrip(tool: tool, text: text, onAmber: face.look == .acting, canRise: tool != order.tools.first, canSink: tool != order.tools.last,
-                          step: { step(tool, by: $0) }, drag: { dragged(tool, $0, $1) })
+            PolkaRowGrip(label: text.format("polkaPiece.tools.move", text[tool.title]), up: text["polkaPiece.tools.move.up"], down: text["polkaPiece.tools.move.down"],
+                      onAmber: face.look == .acting, canRise: tool != order.tools.first, canSink: tool != order.tools.last,
+                      step: { step(tool, by: $0) }, drag: { dragged(tool, $0, $1) })
+                .accessibilityIdentifier("ml-tools-grip-\(tool.rawValue)")
         } content: {
             content(tool)
         }
@@ -75,10 +79,10 @@ struct PolkaToolList<Content: View>: View {
 
     private func dragged(_ tool: PolkaTool, _ phase: PolkaGripTouch.Phase, _ finger: CGFloat) {
         switch phase {
-        case .began: if drag == nil { drag = PolkaToolDrag(tool, in: order.tools, heights: heights, finger: finger) }
-        case .moved: if drag?.tool == tool { drag?.move(to: finger) }
+        case .began: if drag == nil { drag = PolkaRowDrag(tool, in: order.tools, heights: heights, gap: PolkaToolMeasure.gap, finger: finger) }
+        case .moved: if drag?.row == tool { drag?.move(to: finger) }
         case .ended, .cancelled:
-            guard let made = drag, made.tool == tool else { return }
+            guard let made = drag, made.row == tool else { return }
             if phase == .ended { order.keep(made.order) }
             drag = nil
         }

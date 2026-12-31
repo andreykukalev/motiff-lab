@@ -19,6 +19,8 @@ final class PdfController: NSObject, ObservableObject {
     @Published private(set) var page = 0
     @Published private(set) var lastPage = 0
     @Published private(set) var pageCount = 0
+    /// Whether a turn forward has nowhere to go from where the pages rest.
+    @Published private(set) var atEnd = false
     @Published private(set) var bookmarks: [PageBookmarkEntry] = []
     @Published var problem: String?
     /// The PDF is the player's photos of pages (v0.4, «Фото страниц»), read page by page.
@@ -144,6 +146,11 @@ final class PdfController: NSObject, ObservableObject {
         page = first
         lastPage = max(first, last)
         if let projectId { Self.keep(page: first, of: projectId) }
+    }
+
+    /// The pages came to rest, at the piece's end or not.
+    func ends(_ end: Bool) {
+        if atEnd != end { atEnd = end }
     }
 
     /// Keeps on the device the page the PDF of the piece `id` opens at.

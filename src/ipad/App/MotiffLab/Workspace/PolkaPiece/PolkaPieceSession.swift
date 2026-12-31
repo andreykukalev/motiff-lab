@@ -74,9 +74,16 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
         wayBack = PolkaWayBack(score: score, player: player)
         phrases.host = self
         labels.host = self
+        score.rest.opens(with: FirstSheets.shared.take(piece), project: piece.own?.id)
+        probe()
+    }
+
+    /// The UI tests' probe reads this piece from here on: as its screen is made, and as it comes back from behind another. Changes `ScreensProbe`.
+    func probe() {
         #if DEBUG
         // Other notes over the piece's have a session of their own for a while: the probe stays with the piece's.
         if !piece.shownOnly {
+            if score.piece != nil { ScreensProbe.score = score }
             ScreensProbe.sound = { [weak player = self.player, weak panels = tools.panels] in
                 player.map { (player: Player) -> String in
                     let sounds = player.selection.map { "\(Int($0.lowerBound))-\(Int($0.upperBound))" } ?? "none"
@@ -122,8 +129,9 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
         wayBack.leadBar = { [weak self] in self?.leadBar == true }
         wayBack.corners.follow(wayBack, panels: tools.panels)
         following.formUnion(PolkaAwayTold.following(told, tools: tools, player: player, text: text))
+        tools.takes.tell = { [told, text] in told.show(PolkaTakes.removed($0, text)) }
         tools.wire(to: piece, cursorMoved: { [weak self] in self?.syncPlayheads() }, stopNotes: { [weak self] in self?.stopSound() },
-                   playPlace: { [weak self] in self?.playPlaceFromStart() },
+                   playNotes: { [weak self] in self?.playPlaceFromStart(from: $0) },
                    // The pencil's lens has the notes to itself: it goes as the window opens.
                    opened: { [weak self] in self.map { PolkaPencil($0).putAway() } },
                    stepPlace: { [weak self] by in self?.phrases.arrows.go(after: by > 0) },

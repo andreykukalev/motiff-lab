@@ -2,7 +2,7 @@
 
 Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folder:
 `src/ipad/App/MotiffLab/Workspace/PolkaRecording`: the screen of a recording, for picking music up by ear (kit rules, «Запись: подбор на
-слух»; canvas ZV-01, ZV-04 to ZV-07, ZV-29, ZV-32 to ZV-34, ZV-37, ZV-40, B-147; brief 4.13.10): of a piece that is only its recording, and of a recording of
+слух»; canvas ZV-01, ZV-04 to ZV-07, ZV-13, ZV-16 to ZV-24, ZV-29 to ZV-34, ZV-37, ZV-40; brief 4.13.10): of a piece that is only its recording, and of a recording of
 a piece with notes ([polka-piece](polka-piece.md), `PolkaPieceMaterials`). On the piece screen's one frame (`PolkaPieceFrame`,
 [polka-shared](polka-shared.md)) and the recording's player ([playback](playback.md), `RecordingPlayer`).
 
@@ -46,9 +46,15 @@ a piece with notes ([polka-piece](polka-piece.md), `PolkaPieceMaterials`). On th
   (`places(_:width:)`, E-recsaved-13), each a button that chooses its bookmark.
 - `PolkaRecordingSigns.swift` (ZV-07): the plate over the segment with the flag and the cross, hidden while it sounds, and
   `PolkaRecordingNameField.swift` (ZV-32): a bookmark's name typed at its place; both stand by `RecordingWaveLayout.stands(over:width:height:)`.
-- `PolkaRecordingKeys.swift`: the pedal and Space (`PageTurnKey`), the first responder while the screen is on top and no name is typed.
-- `PolkaRecordingScreen.swift`: `PolkaRecordingScreen` (header, wave, map, bar and one `Panel`), `PolkaRecordingTells` on the map's line,
-  `PolkaRecordingHeader` («2:54 · Бетховен» under the title, `line(length:composer:)`; «Закладки» opens their list) and «•••» (`PolkaRecordingMore`: «Звук записи», details).
+- `PolkaRecordingHearing.swift`: `PolkaRecordingHearing` (`session.hearing`), the owner of the keyboard and the hints (`keys`, `hints`) and of when the iPad
+  listens for them and the dots: `rest(_:)`, `wake(_:)`, by why it is away (the app, the screen).
+- `PolkaRecordingKeyAction.swift`: the keys that do what a finger does on the wave: ⌘+ and ⌘− the scale, ⌘[ and ⌘] an edge at the cursor, ⌥ with an arrow
+  the start to the sound beside it, with ⇧ too the end, ⌘ with an arrow the bookmarks and the rows, ⌘J the cursor.
+- `PolkaRecordingKeys.swift`: the pedal and Space (`PageTurnKey`) and those keys, the first responder while the screen is on top and no name is typed.
+- `PolkaRecordingScreen.swift`: `PolkaRecordingScreen` (header, wave, map, bar and one `Panel` of four), `PolkaRecordingTells` on the map's line,
+  `PolkaRecordingHeader` («2:54 · Бетховен» under the title, `line(length:composer:)`; «Закладки» opens their list). Out of sight it is `PolkaRecordingUnderLibrary`'s: `stands(_:)` under the library or aside.
+- `PolkaRecordingMore.swift`: «•••» (ZV-31): «Закладки» where the bar has no room, «Звук записи», «Подсказки», «Материалы пьесы», details; lit while the pitch or the
+  bass is not the recording's own or a hint is open.
 - `PolkaRecordingMap.swift`: the whole recording on the shared `PolkaMap`, in ms: its wave and segment (`PolkaRecordingMapPicture`), the bookmarks
   as `PolkaMapPicture` sections (`over`) and flags, led to `sheet.lead(to:)`.
 - `PolkaRecordingWaveView.swift`: the rows in one scroll with the strip at the right, the pinch, the line under them;
@@ -80,9 +86,9 @@ a piece with notes ([polka-piece](polka-piece.md), `PolkaPieceMaterials`). On th
 - Outside the folder, because they hold numbers of time and the folder holds none but 0, 1 and 2:
   `Workspace/RecordingAttacks.swift` (`RecordingAttacks`: where sounds start by the notes heard, which show at a scale; `RecordingHumps`: those, one after another), `Workspace/RecordingWaveRows.swift` (the rows' arithmetic: a moment's row and place, a touch's moment, a segment's part of a row, the
   labels; one row of any stretch for a video's sound), `RecordingWaveLayout.swift` (above), `Workspace/RecordingSoundChoices.swift`
-  (what the panel and the shelf's speed take of music-core's limits: the pauses, the ranges; `RecordingSoundChange`; the
+  (what the panel and the shelf's speed take of music-core's limits: the ranges; `RecordingSoundChange`; the
   signed number of the pitch), `Workspace/RecordingWorkKeeper.swift` (`RecordingWorkKeeper`: the recording's segments, marks
-  and sound as music-core keeps them, the one reader and writer of its answer `work`: `recordingWork` read, `setRecordingSound` and `resetRecordingSound`, and `add`, `rename`, `move`, `remove`, `restore` of a segment or mark (answered once in the piece's file, refused for a piece opened to read), asked one after
+  and sound as music-core keeps them, the one reader and writer of its answer `work`: `recordingWork` read, `setRecordingSound`, and `add`, `rename`, `move`, `remove`, `restore` of a segment or mark (answered once in the piece's file, refused for a piece opened to read), asked one after
   another, each change given to the player at once and the answer's values after the last call only; the piece's file is written after each change by
   `PieceFileKeeper`, [platform](platform.md), and `save` waits for that), `Workspace/RecordingEntries.swift` (the rules of the kept entries over `RecordingWorkAnswer`: which saved segment is the one in the loop, the entry a call made, a stretch held to the length music-core knows, the counts), `Workspace/RecordingHints.swift` (`RecordingHints`, the one owner of the hints: `look(_:)`, `show`, `toggle`, `choose(home:)`, its answer from `PieceCore.recordingHints`, `marks`), `Workspace/RecordingKeyMarks.swift` (which keys a hint or the sound lights), `Workspace/RecordingSoundingKeys.swift` (which keys sound at a moment, over
   `RecordingNotes`, [import](import.md): `follow`, `sounding(at:)`, `range`, `wait`, `show`, `rest`, `wake`), `Workspace/RecordingPianoRange.swift` (where a key lies
@@ -97,15 +103,15 @@ a piece with notes ([polka-piece](polka-piece.md), `PolkaPieceMaterials`). On th
   (`PolkaRecordingMissingSound.swift`, with `PolkaRecordingSession.restoreSound(from:)`): the file becomes this
   recording's sound (`RecordingIntake.restore`; a file refused is told by `PolkaSoundRefusal.notice`, in one line) and `open()` runs
   again (the part of `appeared` that opens the sound and reads the wave); no second piece.
-- The accessibility ids: `ml-wave`, `ml-recording-hint`, `ml-map`, `ml-shelf`, `ml-recording-play`, `-loop`, `-speed`, `ml-region`, `ml-region-flag`,
-  `ml-region-clear`, `ml-bookmarks`, `ml-recording-sound`, `ml-panel`, `ml-sound-read-only`, `ml-sound-as-recorded`, `ml-bookmarks-row`,
+- The accessibility ids: `ml-wave`, `ml-recording-hint`, `ml-map`, `ml-shelf`, `ml-recording-play`, `-loop`, `-speed`, `ml-recording-hints`, `ml-recording-eq`, `ml-recording-view-keys`, `ml-recording-view-wave`, `ml-recording-keys`, `ml-recording-keys-wait`, `ml-more-materials`, `ml-region`, `ml-region-flag`,
+  `ml-region-clear`, `ml-bookmarks`, `ml-recording-sound`, `ml-panel`, `ml-sound-read-only`, `ml-sound-tune`, `ml-bookmarks-row`,
   `ml-bookmarks-none`, `ml-bookmarks-unread`, `ml-recording-bookmark`, `ml-signs-flag`, `ml-signs-clear`, `ml-signs-sound`, `ml-sound-plate`, `ml-sound-previous`, `ml-sound-again`, `ml-sound-next`, `ml-sound-close`, `ml-sound-label`, `ml-recording-name`, `ml-speed-<percent>`; the probe names the screen `recording` with ` at= length= sel= loop=
   playing= tempo= wave= row= from= pitch= eq= bass= keys= kept= sounds= one=` (`row` the ms of a row, `from` the first that shows).
 - The words: `polkaRecording.*` in `Workspace/Words/Workspace.{en,ru}.json`.
 
 ## The contract others may rely on
 
-- One owner of each state: the position, the segment, «Цикл», the speed, the pitch, the pause between laps and why
+- One owner of each state: the position, the segment, «Цикл», the speed, what changes the sound (`shaping`) and why
   the sound stopped are the player's (what sounds); what is kept of them is music-core's, read and written only by
   `RecordingWorkKeeper` («EQ» and the bass are this iPad's, `RecordingKeptBalance`); how the wave stands on the screen is `PolkaRecordingSheet`'s. The views read them as they are drawn
   and observe the session alone, which republishes the player's and the keeper's changes. A later part adds its shelf items to `PolkaRecordingShelf`, its top bar controls to
@@ -118,7 +124,7 @@ a piece with notes ([polka-piece](polka-piece.md), `PolkaPieceMaterials`). On th
 - A limit of the sound is never written in Swift: the panel's ranges and the presets come from
   `RecordingWorkAnswer.Limits`, a change is sent as the value the player took, and a change music-core refuses is
   read back.
-- Saved from this screen: the recording's sound (speed, pause, pitch) and its bookmarks, in the
+- Saved from this screen: the recording's sound (speed, pitch) and its bookmarks, in the
   piece's file, never for a piece opened to read; «Цикл» on this iPad. The segment is kept only when the musician's flag keeps it;
   the list and its order are music-core's, and the screen keeps no copy of it.
 
@@ -127,7 +133,7 @@ a piece with notes ([polka-piece](polka-piece.md), `PolkaPieceMaterials`). On th
 The session: the sound's state, the wave's levels, the notice, `moves`, whether the signs were called (`signsCalled`), what a finger on the wave does
 (`drawing`), the segment the notice can bring back (`taken`), the place the musician stopped at, the only writer of
 `motiff.recording.place.<project>.<original>` (the library's card reads it). The bookmarks: the one named (`naming`), the one whose edges move (`led`), the one deleted last. The keeper: music-core's last answer (`work`) and whether a change waits to be saved. The
-screen: which panel is open. The sheet: the scale, the scrolling, following. The bar: whether the speed's popover is open. Everything that sounds is
+screen: which panel is open. The keyboard (`RecordingSoundingKeys`): whether it shows, its range, the notes at hand. The sheet: the scale, the scrolling, following. The bar: whether the speed's popover is open. Everything that sounds is
 `RecordingPlayer`'s, the speed its `TempoSetting`'s.
 
 ## Baseline entries that protect it
@@ -138,5 +144,5 @@ portrait; the dark theme with the pictures; the journeys `exact`, `sound` and th
 brought back, the flag, the piece opened again; landscape and portrait). Speed:
 `SpeedUITests.testRecordingOpen`, `testRecordingPlay`, `testRecordingTap`, `testRecordingSoundPanel`, `testRecordingSegmentsPanel`, `testRecordingSegmentPlay`,
 `testRecordingZoom`, `testNotesToRecording`, `testRecordingToNotes`. Tests: `MotiffLabTests/RecordingWaveRowsTests.swift`,
-`RecordingWaveLayoutTests.swift`, `PolkaRecordingSheetTests.swift`, `RecordingTimesTests.swift`, `PolkaRecordingSessionTests.swift`, `PolkaRecordingBookmarksTests.swift`, `PolkaRecordingTouchTests.swift` (the gesture's rules, the drawing, the cursor and the edges dragged), `RecordingEntriesTests.swift` (both on `RecordingSessionTestCase.swift`),
-`PolkaPieceMaterialsTests.swift`, `RecordingPlayerTests.swift` (why the sound stopped). Edge cases: `docs/ui-edge-cases.md`, `E-recscreen-*`, `E-recwave-*`, `E-recsaved-*`, `E-reccursor-*`, `E-recmark-*`, `E-onesound-*`.
+`RecordingWaveLayoutTests.swift`, `PolkaRecordingSheetTests.swift`, `RecordingSoundingKeysTests.swift`, `RecordingHintsTests.swift`, `RecordingAttacksTests.swift`, `PolkaRecordingSoundsTests.swift`, `RecordingTimesTests.swift`, `PolkaRecordingSessionTests.swift`, `PolkaRecordingBookmarksTests.swift`, `PolkaRecordingTouchTests.swift` (the gesture's rules, the drawing, the cursor and the edges dragged), `RecordingEntriesTests.swift` (both on `RecordingSessionTestCase.swift`),
+`PolkaPieceMaterialsTests.swift`, `RecordingPlayerTests.swift` (why the sound stopped). Edge cases: `docs/ui-edge-cases.md`, `E-recscreen-*`, `E-recwave-*`, `E-recsaved-*`, `E-reccursor-*`, `E-recmark-*`, `E-recsound-*`, `E-receq-*`, `E-reckeys-*`, `E-rechints-*`, `E-onesound-*`.

@@ -61,7 +61,7 @@ final class PolkaPdfSheetLead {
             if first != view.first {
                 if turning { return wanted = stretch }
                 turning = true
-                return pdf.turn(to: first)
+                return pdf.turn(to: first, led: true)
             }
         }
         guard let top = Self.top(of: stretch.lowerBound, in: rows(view, scroll)) else { return }

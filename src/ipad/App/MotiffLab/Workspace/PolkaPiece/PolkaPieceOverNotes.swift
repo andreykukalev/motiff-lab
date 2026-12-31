@@ -171,6 +171,11 @@ struct PolkaPieceTells: View {
         case .putBookmarkBack: return PolkaAction(title: title, perform: session.phrases.bookmarks.putBack)
         case .putConversationBack: return PolkaAction(title: title, perform: PolkaPieceAssistant(session).putConversationBack)
         case .putDrawingsBack: return PolkaAction(title: title) { (pdfSteps ?? session.score.stylus).back() }
+        case .putTakeBack:
+            return PolkaAction(title: title) {
+                told.close()
+                session.tools.takes.putBack()
+            }
         case .bringMainBack:
             return PolkaAction(title: title) {
                 told.close()

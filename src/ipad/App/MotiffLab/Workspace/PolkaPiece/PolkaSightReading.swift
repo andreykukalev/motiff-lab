@@ -9,28 +9,40 @@ import SwiftUI
 /// the slider as a button that leaves.
 struct PolkaSightReading<Number: View>: View {
     let text: UIText
-    /// The pages in view, for VoiceOver.
+    /// What the cover lies on, and the pages in view and what comes after the last, for VoiceOver.
+    let pages: any PolkaPagesAtSight
     let spoken: String
+    let atEnd: Bool
     /// The slider's way from the top.
     var top = PolkaSize.exitSliderTop
     let turn: (_ by: Int) -> Void
     let leave: () -> Void
     /// The pages in view, at the foot.
     @ViewBuilder let number: Number
+    /// The pages of a piece of the stack that came in its turn stand where it is read from.
+    @State private var stands = false
+    @Environment(\.polkaSightInTurn) private var inTurn
+    @Environment(\.accessibilityReduceMotion) private var still
 
     var body: some View {
+        let waits = !stands && inTurn?.end(of: pages.piece) != nil
         GeometryReader { proxy in
             Color.clear
                 .contentShape(Rectangle())
                 .gesture(SpatialTapGesture().onEnded { tap in turn(tap.location.x < proxy.size.width / 2 ? -1 : 1) })
                 .simultaneousGesture(DragGesture().onEnded { drag in swiped(drag.translation) })
         }
-        .overlay(alignment: .bottom) {
-            number.accessibilityHidden(true)
+        .background {
+            if waits { PolkaColor.page.ignoresSafeArea().transition(.asymmetric(insertion: .identity, removal: .opacity)) }
         }
+        .animation(still ? nil : .easeOut(duration: PolkaMotion.popover), value: waits)
+        .overlay(alignment: .bottom) {
+            number.opacity(waits ? 0 : 1).accessibilityHidden(true)
+        }
+        .modifier(PolkaSightArrival(pages: pages, stands: $stands))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(text["polkaPiece.sightReading"])
-        .accessibilityValue(spoken)
+        .accessibilityValue([spoken, PolkaSightFoot.next(inTurn, atEnd: atEnd).map { text["polkaPiece.sightReading.next"] + " " + $0 }].compactMap { $0 }.joined(separator: ", "))
         .accessibilityActions {
             Button(text["pageView.next"]) { turn(1) }
             Button(text["pageView.previous"]) { turn(-1) }
@@ -63,7 +75,8 @@ struct PolkaNotesSightReading: View {
     }
 
     var body: some View {
-        PolkaSightReading(text: session.text, spoken: session.sightReadingPages, turn: { session.turn($0) }, leave: session.endSightReading) {
+        PolkaSightReading(text: session.text, pages: session, spoken: session.sightReadingPages, atEnd: score.pages.atEnd,
+                          turn: { session.turn($0) }, leave: session.endSightReading) {
             EmptyView()
         }
     }
@@ -86,8 +99,9 @@ struct PolkaSightPages: ViewModifier {
         VStack(spacing: 0) {
             content
             if on {
-                Text(session.sightReadingPages)
-                    .polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
+                PolkaSightFoot(text: session.text, pages: Text(session.sightReadingPages), atEnd: score.pages.atEnd)
+                    .polkaText(PolkaType.caption)
+                    .padding(.horizontal, PolkaSpace.md)
                     .padding(.bottom, PolkaSpace.sm)
                     .polkaOnPage()
                     .accessibilityHidden(true)
@@ -114,10 +128,12 @@ struct PolkaPdfSightReading: View {
         // The kit's way from the top is counted under the safe area, which has no height while the status bar is hidden:
         // iPadOS 26 takes a drag that begins in the top 30 points for one of the app's window (E-sight-4).
         GeometryReader { screen in
-            PolkaSightReading(text: session.text, spoken: PolkaPdfShelf.spoken(pdf, session.text), top: screen.safeAreaInsets.top + PolkaSize.exitSliderTop,
+            PolkaSightReading(text: session.text, pages: session, spoken: PolkaPdfShelf.spoken(pdf, session.text), atEnd: pdf.atEnd,
+                              top: screen.safeAreaInsets.top + PolkaSize.exitSliderTop,
                               turn: { pdf.turn($0) }, leave: session.endSightReading) {
-                Text(PolkaPdfSession.numbers(first: pdf.page, last: pdf.lastPage) + " " + session.text.format("polkaPdf.of", String(pdf.pageCount)))
-                    .polkaText(PolkaType.pageNumber).foregroundStyle(PolkaColor.textMuted)
+                PolkaSightFoot(text: session.text, pages: Text(PolkaPdfSession.numbers(first: pdf.page, last: pdf.lastPage) + " " + session.text.format("polkaPdf.of", String(pdf.pageCount))),
+                               atEnd: pdf.atEnd)
+                    .polkaText(PolkaType.pageNumber)
                     .monospacedDigit()
                     .padding(.horizontal, PolkaSpace.sm)
                     .frame(minHeight: PolkaPdfMeasure.sightNumber)

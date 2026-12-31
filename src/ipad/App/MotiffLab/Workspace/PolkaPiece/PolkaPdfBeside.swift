@@ -121,7 +121,7 @@ final class PolkaPdfBeside: ObservableObject {
                 met = pdf.page
             } else if let tick = Self.tick(pages, turned: pdf.turned || apart, shown: pdf.inView, of: pdf.pageCount, met: met) {
                 met = pdf.page
-                await notes.score.reveal(tick)
+                await PolkaCarriedScore(score: notes.score).still { await notes.score.reveal(tick) }
             }
         }
         line?.part(place: Self.chosen(in: notes))

@@ -27,16 +27,20 @@ enum PolkaBarMeasure {
     static let composer: CGFloat = 14
     /// canvas NT-01: от названия до композитора 6
     static let composerGap: CGFloat = 6
-    /// kit rules, «Верхняя строка» (28.12): уже 500 композитора нет; тогда же источник вместе с названием (PD-10)
+    /// kit rules, «Верхняя строка» (28.12): уже 500 композитора нет; тогда же, на трети экрана, источник в «•••» (30.12, PD-09, SP-06)
     static let composerLeast: CGFloat = 500
     /// canvas PS-09, PD-16: вертикально название сразу за парой, не по центру; граница как у слова «Закладки», 1000 (предложено)
     static let titleMiddleLeast: CGFloat = 1000
-    /// canvas PD-09, ZV-05: половина экрана (590–678) одной кнопкой; самый узкий iPad вертикально (744) парой; граница 700 (предложено)
-    static let pairLeast: CGFloat = 700
-    /// kit rules, «Пара „PDF | Ноты“» (29.12): стрелка источников, цель 40
-    static let sourceArrow: CGFloat = 40
-    /// canvas PD-10: название и источник одной кнопкой высотой 52
-    static let sourceTitled: CGFloat = 52
+    /// canvas PD-09 (30.12): половина экрана (535–678): кнопки справа вплотную, в 4 от края, поля слов пары 12; граница 700 (предложено)
+    static let half: CGFloat = 700
+    /// canvas PD-09 (30.12): названию на половине экрана остаётся не меньше 72, иначе источник в «•••», как на трети (предложено)
+    static let titleLeast: CGFloat = 72
+    /// kit rules 30.12, «Верхняя строка»: у названия серая стрелка 14 справа
+    static let titleArrow: CGFloat = 14
+    /// canvas SP-01: кнопка названия открытого списка, скругление 15, рамка edge 2 на band
+    static let titleRadius: CGFloat = 15
+    /// canvas PD-09 (30.12): на трети экрана 375 «Закладки» значком; уже их место у названия (предложено)
+    static let bookmarksLeast: CGFloat = 375
     /// canvas B-75: список источников 420 шириной
     static let sourceList: CGFloat = 420
     /// canvas B-75: строка источника не ниже 68

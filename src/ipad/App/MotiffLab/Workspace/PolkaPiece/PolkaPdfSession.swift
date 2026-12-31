@@ -37,7 +37,9 @@ final class PolkaPdfSession: ObservableObject {
         sheet = PolkaPdfSheetLead(pdf: pdf)
         (panels, told, notes, takes) = (PolkaPanelsAway(), PolkaTold(), nil, PolkaTakes())
         stylus = PdfStylus(pdf, of: piece)
-        takes?.wire(pdf: piece)
+        takes?.wire(pdf: piece, page: { [pdf] in pdf.page })
+        takes?.tell = { [told, text] in told.show(PolkaTakes.removed($0, text)) }
+        if let takes { PolkaAwayTold.takes(takes, told, text: text).store(in: &following) }
         wireStylus()
     }
 
@@ -63,9 +65,7 @@ final class PolkaPdfSession: ObservableObject {
         // Over the notes the way here ends as the pages are at rest (`turned`): their page is known before they are shown.
         if notes == nil { pdf.$page.first { $0 > 0 }.sink { _ in PolkaSpeed.endOpening() }.store(in: &following) }
         pdf.rested = { [weak self] in self?.turned() }
-        #if DEBUG
-        ScreensProbe.pages = { [weak self] in self?.probed ?? "" }
-        #endif
+        probe()
         // A field over the screen let the keyboard go («Сведения о пьесе»): the pages take the keys and the pedals back,
         // as the notes do.
         Typing.shared.$focus.map(\.editing).removeDuplicates().filter { !$0 }.receive(on: DispatchQueue.main)
@@ -145,6 +145,7 @@ final class PolkaPdfSession: ObservableObject {
     /// The pages are at rest: a turn under way has its answer, and the way here from the notes.
     private func turned() {
         PolkaSpeed.endOpening()
+        PolkaViewCrossing.shared.arrive()
         sheet.rested()
         guard let turning else { return }
         PolkaSpeed.end(PolkaSpeed.pageTurn, turning)
@@ -183,6 +184,13 @@ final class PolkaPdfSession: ObservableObject {
         if PageViewModel.shared.concert { return endSightReading() }
         if !stylus.hand.rests, stylus.palette.open != nil { return stylus.palette.close() }
         PolkaPencil.paperTouched(panels, by: stylus.hand, with: pencil)
+    }
+
+    /// The UI tests' probe reads these pages from here on. Changes `ScreensProbe`.
+    func probe() {
+        #if DEBUG
+        ScreensProbe.pages = { [weak self] in self?.probed ?? "" }
+        #endif
     }
 
     #if DEBUG

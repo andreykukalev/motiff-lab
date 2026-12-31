@@ -38,6 +38,8 @@ final class EngineKeeper {
     /// Whether the owner wants its engine running now (the metronome only while it clicks).
     private let wanted: @MainActor () -> Bool
     private var observers: [NSObjectProtocol] = []
+    /// The owner's screen is out of sight (`stands`).
+    private var standing = false
 
     init(
         _ engine: AVAudioEngine?, wanted: @escaping @MainActor () -> Bool = { true }, paused: @escaping @MainActor () -> Void
@@ -79,6 +81,12 @@ final class EngineKeeper {
         for observer in observers { NotificationCenter.default.removeObserver(observer) }
     }
 
+    /// The engine is paused, and nothing starts it, until its owner is back (false).
+    func stands(_ on: Bool) {
+        standing = on
+        if on { engine?.pause() } else { restart() }
+    }
+
     /// Whether an interruption's notification says it began (else it ended).
     nonisolated static func began(_ info: [AnyHashable: Any]?) -> Bool {
         guard let raw = info?[AVAudioSessionInterruptionTypeKey] as? UInt else { return false }
@@ -97,7 +105,7 @@ final class EngineKeeper {
     /// The engine started again, when it stopped and its owner wants it; the session's category stays as it is (dictation
     /// may hold the microphone), only made active again.
     func restart() {
-        guard let engine, wanted(), !engine.isRunning else { return }
+        guard let engine, wanted(), !standing, !engine.isRunning else { return }
         try? AVAudioSession.sharedInstance().setActive(true)
         engine.prepare()
         try? engine.start()

@@ -41,7 +41,7 @@ final class PolkaHiddenNotes: ObservableObject {
         self.memory = memory ?? TryFirstMemory()
     }
 
-    /// What follows the place, sight-reading and the closed notes themselves. Once, from the session's `wire`.
+    /// What follows the place and the closed notes themselves. Once, from the session's `wire`.
     func wire(piece: OpenPiece) {
         memory.load(project: TryFirstMemory.project(of: piece))
         // Posted, not awaited: what is hidden reaches the page before the place's band of the same change does.
@@ -50,8 +50,6 @@ final class PolkaHiddenNotes: ObservableObject {
         memory.objectWillChange.sink { [weak self] _ in self?.objectWillChange.send() }.store(in: &following)
         score.selectionModel.$selection.dropFirst().removeDuplicates()
             .sink { [weak self] place in self?.placeChanged(to: place) }.store(in: &following)
-        PageViewModel.shared.$concert.removeDuplicates().filter { $0 }
-            .sink { [weak self] _ in self?.end() }.store(in: &following)
     }
 
     // MARK: - What the screen reads
@@ -177,7 +175,7 @@ final class PolkaHiddenNotes: ObservableObject {
         score.toggleDiffers(bar)
     }
 
-    /// Another view covers the notes, sight-reading began: everything shows and is forgotten, and the top bar says so.
+    /// Another view covers the notes, or they are read at sight (`startSightReading`): everything shows and is forgotten, and the top bar says so.
     func end() {
         guard closed.span != nil else { return }
         let wasHidden = hidden

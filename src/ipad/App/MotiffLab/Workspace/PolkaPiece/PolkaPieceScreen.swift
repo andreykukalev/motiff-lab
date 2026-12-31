@@ -28,6 +28,8 @@ struct PolkaPieceScreen: View {
     /// What the assistant's panel is given from outside the piece; nil: a consent of the piece's own and no way to the
     /// account.
     let assistant: PolkaAssistantLinks?
+    /// Whether the piece asks where to begin as it opens: not one of the stack, which is there to go on with.
+    let asks: Bool
     /// What the piece shows first in place of its notes; `landed` then says that it is shown.
     let landing: PolkaPieceLanding?
     let landed: () -> Void
@@ -54,12 +56,12 @@ struct PolkaPieceScreen: View {
     @State private var landscape: Bool?
     /// A panel stands beside the notes.
     @State private var besidePanel = false
-    @Environment(\.scenePhase) private var scenePhase
-    @Environment(\.polkaMainNotes) private var mainNotes
+    /// Off while the screen is out of sight, the library or another piece in its place (PolkaLibraryRoot).
+    @Environment(\.isEnabled) private var enabled
     @Environment(\.colorScheme) private var colorScheme
 
     init(piece: OpenPiece, panel: String? = nil, details: PolkaPieceDetails? = nil, links: PolkaLabelLinks? = nil,
-         assistant: PolkaAssistantLinks? = nil, landing: PolkaPieceLanding? = nil, landed: @escaping () -> Void = {},
+         assistant: PolkaAssistantLinks? = nil, asks: Bool = true, landing: PolkaPieceLanding? = nil, landed: @escaping () -> Void = {},
          saved: @escaping @MainActor (URL) -> Void, back: @escaping () -> Void) {
         let piece = landing?.landing(piece) ?? piece
         _session = StateObject(wrappedValue: PolkaPieceSession(piece: piece, catalogue: links?.catalogue, consent: assistant?.consent))
@@ -69,6 +71,7 @@ struct PolkaPieceScreen: View {
         self.details = details
         self.links = links
         self.assistant = assistant
+        self.asks = asks
         self.landing = landing
         self.landed = landed
         self.saved = saved
@@ -89,17 +92,21 @@ struct PolkaPieceScreen: View {
             // Under a recording or the PDF only the notes' own view is built (`PolkaPieceFrame.covered`): it keeps its
             // place, and no control of the notes' screen is left under the other's.
             PolkaPanelsReader(panels: session.tools.panels) { away in
-                PolkaFallingReader(window: session.tools.window) { notes(covered: covered, away: away, falling: $0) }
+                PolkaTakePlaqueReader(takes: session.tools.takes, clean: session.sheet.eye.$on.eraseToAnyPublisher(), away: away,
+                                      listed: open.shown == .tools && !covered, text: text, open: openTakes) { plaque in
+                    PolkaFallingReader(window: session.tools.window) { notes(covered: covered, away: away, plaque: plaque, falling: $0) }
+                }
             }
                 .allowsHitTesting(!covered)
             cover
             if let dialog { PolkaPieceDialogView(dialog: dialog, session: session) { self.dialog = nil } }
         }
         .background { PolkaPieceTempoAhead(session: session) }
-        .modifier(PolkaSoundsUnderLibrary(source: session))
+        .modifier(PolkaSoundsUnderLibrary(source: PolkaPieceUnderLibrary(session)))
         .modifier(PolkaPieceLands(session: session, materials: materials, landing: landing, landed: landed))
         .environment(\.polkaOpensMaterials) { opens(.materials) }
-        .onChange(of: materials.on, initial: true) { _, on in covers(on) }
+        .modifier(PolkaSightUncovers(materials: materials) { beside.leave(in: session) })
+        .onChange(of: materials.on, initial: true) { was, on in covers(on, after: was) }
     }
 
     /// What of the piece stands over its notes: one of its recordings, its PDF or other notes of it.
@@ -113,12 +120,14 @@ struct PolkaPieceScreen: View {
         case .others:
             if let shown = others.shown {
                 PolkaOtherNotesScreen(others: others, shown: shown, materials: materials, details: details, settings: settings, back: back)
+                    .modifier(PolkaGoesWithPiece(screen: PolkaPieceUnderLibrary(shown.session)))
                     .id(shown.session.piece.id)
             }
         case .pdf:
             if let pages = pdf.session {
                 PolkaPiecePdfScreen(pages: pages, materials: materials, details: details, panelOpen: framePanel != nil,
                                     panelBehind: open.behind, leavePanel: leavePanel, settings: settings, takes: openTakes, back: back, panel: panels) { shelf(pages: pages) }
+                    .modifier(PolkaGoesWithPiece(screen: pages))
             } else {
                 // A piece that opens on its PDF, before its pages are made with the notes (`wire`).
                 PolkaColor.paper.ignoresSafeArea()
@@ -127,7 +136,8 @@ struct PolkaPieceScreen: View {
     }
 
     /// The materials put `on` the screen: the notes are covered or show again, and a panel of theirs goes under the PDF.
-    private func covers(_ on: PolkaPieceMaterials.Source) {
+    private func covers(_ on: PolkaPieceMaterials.Source, after was: PolkaPieceMaterials.Source) {
+        defer { PolkaViewCrossing.shared.change(from: was, to: on, in: session.score.webView.window) }
         open.overPdf = on == .pdf
         switch on {
         case .notes:
@@ -155,14 +165,7 @@ struct PolkaPieceScreen: View {
                                  cards: cards, overPdf: materials.on == .pdf, fall: fall)
             }
         }
-        // Over a window too, which hides the one over the notes.
-        .overlay(alignment: .bottom) { if layout.side == nil, framePanel != .tools { takeSign } }
         .polkaStepsBack(from: framePanel, text) { panel = $0 }
-    }
-
-    /// The take that is recorded, with its «Стоп», while its card is not in view.
-    private var takeSign: some View {
-        PolkaTakeSign(takes: session.tools.takes, text: text).overSheet()
     }
 
     /// The shelf, of the notes or with the PDF's `pages` in its middle.
@@ -174,12 +177,12 @@ struct PolkaPieceScreen: View {
     }
 
     /// The notes' screen in the piece screen's frame; `covered` by a recording's, the notes alone, with nothing over them;
-    /// with the panels round them `away`, clean paper in their places; `falling`, what the window over them shows.
-    private func notes(covered: Bool, away: Bool, falling: PolkaFallingWindow.View?) -> some View {
+    /// with the panels round them `away`, clean paper in their places; `plaque`, the take's over them; `falling`, what the window over them shows.
+    private func notes(covered: Bool, away: Bool, plaque: PolkaFramePlaque?, falling: PolkaFallingWindow.View?) -> some View {
         let sight = atSight
         return PolkaPieceFrame(bare: sight, covered: covered, panelOpen: framePanel != nil, panelBehind: open.behind,
                                leave: leavePanel, hasStrip: falling == nil, away: away,
-                               notes: falling == nil && !comparing ? PolkaCarriedScore(score: session.score) : nil, bringBack: session.tools.panels.bringBack,
+                               notes: falling == nil && !comparing ? PolkaCarriedScore(score: session.score) : nil, bringBack: session.tools.panels.bringBack, plaque: plaque,
                                behind: falling.map { _ in PolkaNotesBehind(picture: session.tools.window.behind) }, turned: turned) { wide in
             PolkaFallingBar(session: session) { topBar(wide: wide) } bookmarks: {
                 PolkaBookmarksButton(text: text, open: open.shows(.bookmarks), worded: false, press: pressBookmarks)
@@ -189,6 +192,7 @@ struct PolkaPieceScreen: View {
                 PolkaPieceNotes(session: session, spoken: !covered && !comparing,
                                 allLabelPlaces: links?.list)
                     .accessibilityHidden(sight || comparing)
+                    .modifier(PolkaNotesRoom(isWhole: framePanel == nil && !covered && !sight && falling == nil, landscape: landscape ?? true))
                     .modifier(PolkaSightPages(session: session, on: sight))
                     .overlay { overNotes(sight: sight, covered: covered, cursorSign: !away && falling == nil) }
                     .overlay {
@@ -204,11 +208,6 @@ struct PolkaPieceScreen: View {
                         PolkaWorkTraceCard(trace: session.tools.trace, selection: session.score.selectionModel, text: text)
                             .polkaAway(away)
                     }
-                }
-                // A take goes on with its window left for the notes (E-polka-panel-8) or another tool open: that is seen, as with
-                // the panels away.
-                .overlay(alignment: .bottom) {
-                    if open.shown != .tools, !away { takeSign }
                 }
                 // Neither the stylus nor its keys and gestures act on notes that are not in view (E-stylus-15).
                 .onChange(of: comparing || layout.covers(panel: panel != nil && framePanel != nil && !away), initial: true) { _, on in
@@ -226,20 +225,19 @@ struct PolkaPieceScreen: View {
         } shelf: {
             shelf()
         } over: {
-            if away { PolkaAwayFoot(text: text, takes: session.tools.takes) { PolkaPieceTells(session: session, openNotes: {}) } }
+            if away { PolkaAwayFoot(text: text) { PolkaPieceTells(session: session, openNotes: {}) } }
         }
         .task {
             session.tools.acts.beside = beside
             pdf.wire(session, materials)
             others.wire(session, materials)
-            mainNotes?.reopening.notes = session
-            await session.appeared(at: links?.arrival?.walk)
+            await session.appeared(at: links?.arrival?.walk, asks: asks)
         }
         .onDisappear {
             session.disappeared(keeping: { [pages = pdf.session] in await pages?.stylus.leave() }, saved: saved)
             others.screenGone()
         }
-        .onChange(of: scenePhase) { _, phase in session.scenePhaseChanged(phase) }
+        .modifier(PolkaPieceComesBack(session: session, materials: materials, beside: beside, arrival: links?.arrival))
         .onChange(of: details?.title) { _, title in if let title { session.retitled(title) } }
         // Under a recording or other notes their screen tells it: one notice, said to VoiceOver once.
         .onChange(of: details?.told) { _, told in if let told, materials.on == .notes || materials.on == .pdf { session.show(told) } }
@@ -259,7 +257,7 @@ struct PolkaPieceScreen: View {
         // Two places side by side, the whole piece and sight-reading take the notes' whole room.
         .onChange(of: comparing || sight) { _, on in if on { session.tools.window.leave() } }
         .onChange(of: colorScheme, initial: true) { _, scheme in session.tools.window.falling.dark = scheme == .dark }
-        .onChange(of: pageViews.concert, initial: true) { _, on in
+        .onChange(of: pageViews.concert && enabled, initial: true) { _, on in
             guard materials.on != .pdf else { return }
             session.score.showConcert(on)
             showPageView()
@@ -280,7 +278,7 @@ struct PolkaPieceScreen: View {
     }
 
     /// The notes are read at sight; over the PDF its pages are, and the notes under it stay as they are.
-    private var atSight: Bool { pageViews.concert && materials.on != .pdf }
+    private var atSight: Bool { pageViews.concert && enabled && materials.on != .pdf }
 
     /// Something stands over the notes: two phrases or two places of a label side by side, or the whole piece.
     private var comparing: Bool { beside.shown != nil }
@@ -323,8 +321,9 @@ struct PolkaPieceScreen: View {
         panel = wanted
     }
 
-    /// «Записи себя» in «Ещё»: the card of «Записать себя», at the notes.
+    /// «Записи себя» in «Ещё» and the plaque's name: the card of «Записать себя», at the notes.
     private func openTakes() {
+        session.tools.panels.bringBack()
         if materials.on == .pdf { materials.showNotes() }
         cards.show(.takes)
         opens(.tools)

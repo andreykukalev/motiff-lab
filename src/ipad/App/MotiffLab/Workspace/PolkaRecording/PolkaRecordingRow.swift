@@ -98,6 +98,7 @@ struct PolkaRecordingRow: View {
     @ViewBuilder private var actions: some View {
         Button(text["polkaRecording.edge.startHere"]) { session.markEdge(.start) }
         Button(text["polkaRecording.edge.endHere"]) { session.markEdge(.end) }
+        Button(text["polkaRecording.wave.cursor"]) { session.sheet.follow(player.heard) }
         if layout.canCloser { Button(text["polkaRecording.zoom.closer"]) { session.scale(closer: true) } }
         if layout.canFarther { Button(text["polkaRecording.zoom.farther"]) { session.scale(closer: false) } }
     }

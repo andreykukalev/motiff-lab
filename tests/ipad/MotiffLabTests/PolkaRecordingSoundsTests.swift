@@ -170,4 +170,50 @@ final class PolkaRecordingSoundsTests: RecordingSessionTestCase {
         session.sounds.show()
         XCTAssertFalse(session.sounds.open)
     }
+
+    func testTheHearingRestsUnderTheLibraryAndGoesOnOnlyWhenNothingKeepsIt() async throws {
+        let session = try await ready()
+        defer { session.disappeared() }
+        lay(session, closer: 1)
+        let screen = PolkaRecordingUnderLibrary(session)
+        screen.stands(.underLibrary)
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("sounds-\(UUID().uuidString)", isDirectory: true)
+        addTeardownBlock { try? FileManager.default.removeItem(at: folder) }
+        let project = try XCTUnwrap(session.piece.own?.id), original = try XCTUnwrap(session.original)
+        let url = try XCTUnwrap(OriginalSounds.file(project: project, original: original))
+        let notes = RecordingNotes(url, milliseconds: session.player.length, source: Engine(starts: three), kept: folder)
+        session.sounds.take(notes)
+        session.leftActive()
+        session.backActive()
+        try await Task.sleep(for: .milliseconds(300))
+        XCTAssertTrue(notes.windows.isEmpty, "the app is back, the recording is still under the library")
+        screen.stands(.shown)
+        await until { !notes.windows.isEmpty }
+        XCTAssertFalse(notes.windows.isEmpty)
+    }
+
+    func testTheKeyboardLeadsTheEdgesAndTheScaleAsAFingerDoes() async throws {
+        let session = try await heard(three)
+        defer { session.disappeared() }
+        func press(_ input: String, _ modifiers: UIKeyModifierFlags) throws {
+            try XCTUnwrap(PolkaRecordingKeyAction.all.first { $0.input == input && $0.modifiers == modifiers }).act(session)
+        }
+        session.place(at: 700)
+        try press("[", .command)
+        session.place(at: 1_800)
+        try press("]", .command)
+        XCTAssertEqual(session.player.segment, RecordingSegment(start: 700, end: 1_800))
+        try press(UIKeyCommand.inputLeftArrow, .alternate)
+        try press(UIKeyCommand.inputRightArrow, [.alternate, .shift])
+        XCTAssertEqual(session.player.segment, RecordingSegment(start: 500, end: 2_500), "to the sounds beside")
+        try press(UIKeyCommand.inputLeftArrow, .alternate)
+        XCTAssertEqual(session.player.segment, RecordingSegment(start: 400, end: 2_500), "none before: a tenth")
+        let before = session.sheet.closer
+        try press("+", .command)
+        XCTAssertGreaterThan(session.sheet.closer, before)
+        try press("-", .command)
+        XCTAssertEqual(session.sheet.closer, before)
+        let keys = PolkaRecordingKeyAction.all.map { "\($0.modifiers.rawValue) \($0.input)" }
+        XCTAssertEqual(Set(keys).count, keys.count, "a key does one thing")
+    }
 }

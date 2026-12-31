@@ -33,10 +33,10 @@ final class CountInClockTests: XCTestCase {
         let store = try XCTUnwrap(UserDefaults(suiteName: name))
         store.removePersistentDomain(forName: name)
         defer { store.removePersistentDomain(forName: name) }
-        let countIn = CountInSwitch(store: store)
+        let countIn = TakeSwitch("motiff.countIn", store: store)
         XCTAssertFalse(countIn.on)
         countIn.on = true
-        XCTAssertTrue(CountInSwitch(store: store).on)
+        XCTAssertTrue(TakeSwitch("motiff.countIn", store: store).on)
     }
 
     func testTheBeatsShownFollowTheSoundAndGoWithTheCount() throws {

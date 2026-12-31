@@ -8,17 +8,17 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Playback`.
 
 ## Files
 
-`ClickClock`, `ClickPattern`, `CountIn`, `CountInSwitch`, `CountedNote`, `CycleControl`, `EngineClicks`, `EngineRenderer`, `EngineReport`, `FocusModel`, `Instrument`, `KeptTempo`, `Metronome`, `MetronomeChoices`, `MetronomeDots`, `MetronomePill`, `PlaybackEngine`,
+`ClickClock`, `ClickPattern`, `CountIn`, `CountInBeats`, `CountedNote`, `CycleControl`, `EngineClicks`, `EngineRenderer`, `EngineReport`, `FocusModel`, `Instrument`, `KeptTempo`, `Metronome`, `MetronomeChoices`, `MetronomeDots`, `MetronomePill`, `PlaybackEngine`,
 `PlaybackPosition`, `PlaybackScore`, `PlaybackWords`, `PlacesInTurn`, `Player`, `PlayheadDrag`,
-`PositionTransportView`, `Practice`, `RecordingOneSound`, `RecordingPlayer`, `RecordingRun`, `RecordingScrub`, `RecordingSegment`, `RecordingSoundFile`, `RecordingSpeed`, `TakeClicks`, `TakeRecorder`, `TakeRun`, `Tempo`, `TempoControl`,
+`PositionTransportView`, `Practice`, `RecordingOneSound`, `RecordingPlayer`, `RecordingRun`, `RecordingScrub`, `RecordingSegment`, `RecordingSoundFile`, `RecordingSpeed`, `TakeClicks`, `TakeRecorder`, `TakeRun`, `TakeSink`, `TakeSplice`, `TakeSwitch`, `Tempo`, `TempoControl`,
 `TempoRamp`, `TempoShare`, `TempoTaps` (`.swift`).
 
 - The count-in (NT-41, IN-27): the bars counted before the notes or a take. `CountIn.swift`: which beats, how long before the
   start and at what level, pure, from music-core's bars (`origin`, `countTicks`): two bars of a meter of two or three beats, one
   of a longer one (`bars(of:)`), and from inside a bar the same length, the music on its own beat of the last; `clicks` adds a quiet one halfway where a
   beat lasts over a second; `CountInReport`, what of it is left and how fast it goes, `heard(after:)` the beat at the speaker. The notes' count belongs to the
-  metronome (`Metronome.counts`: it is on and `ClickWhen` has the count); a take's to `CountInSwitch` (`motiff.countIn`, off at
-  first), always aloud. `CountInBeats`: the count as the top shows it, published only as the beat changes, until the music is heard (`Player.counting`
+  metronome (`Metronome.counts`: it is on and `ClickWhen` has the count); a take's to `TakeSwitch.countIn` (`motiff.countIn`, off at
+  first; beside it `withSound`, «Играть со звуком»), always aloud. `CountInBeats`: the count as the top shows it, published only as the beat changes, until the music is heard (`Player.counting`
   for the notes, `TakeRun.beats` for a take). The notes' count is the engine's (`EngineMessage.start(counted:)`,
   `EngineClicks`), exact to the frame; only `Player.apply(.press)` from a stop asks for it (`counted` says otherwise),
   never the repeat, a drag or an arrow while it plays. A new place, speed or tempo during it begins it again, a pause
@@ -29,25 +29,27 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Playback`.
   `MetronomeDots.swift`: the beat the listener hears now, for the dots at the top: the engine stamps every beat with its frame
   (`EngineReport.beat`), the metronome's own clock is asked (`ClickClock.beat(at:)`), and both are shown late by the output's delay, so a
   dot lights with its click. Tests: `MetronomeDotsTests`.
-- `TakeRun.swift`: one take from the tap to its end (`none`, `preparing`, `counting`, `recording`): the count by the
+- `TakeRun.swift`: one take from the tap to its end (`none`, `preparing`, `counting`, `recording`, `paused`): the count by the
   metronome's own `ClickClock` while it runs, else by one of the take's; the microphone begins `early` (half a second)
-  before the first note, at a moment set ahead on the audio clock; a sound the
-  system stops, or a count that stands still, lets the take go. Tests: `TakeRunTests`. `TakeRecorder.swift` (brief 4.9.6): the microphone,
-  `prepare` (asks for it the first time, turns the audio session to recording, an `AVAudioRecorder` into a temporary
-  m4a), `record(after:)`, `again`, `cancel` and `stop` (the file and its length; the session back to playback and
-  `EngineKeeper.soundReturned`, as `Dictation` does). No view, no words, nothing kept: `PolkaTakes`
-  ([polka-piece](polka-piece.md)) keeps the file in `TakesStore`.
+  before the first note, at a moment set ahead on the system's clock; `enters` is called as the first note is due; `pause` and `goOn` keep the one take; a sound the
+  system stops, or a count that stands still, lets the count go, and a microphone taken away leaves a take standing. Tests: `TakeRunTests`. `TakeRecorder.swift` (brief 4.9.6): the microphone
+  (`TakeMicrophone`, what `TakeRun` needs of it): it asks for it the first time, turns the audio session to recording, listens from before the count, hears another microphone on, and gives the session back
+  (`EngineKeeper.soundReturned`, as `Dictation` does). `TakeSink.swift`: what it hears goes from the moment asked for into the take's file, one channel at 48 000 samples a second (`TakeSound`,
+  [platform](platform.md)); `TakeSplice.swift`, pure: the stretches between two pauses made one sound with no click. Test: `TakeSpliceTests`. No view, no words, no list: `PolkaTakes`
+  ([polka-piece](polka-piece.md)).
 - `TakeClicks.swift` (brief 4.9.6, B-48): the click heard again with a take recorded with the metronome: a
   `ClickClock` of its own on the engine it makes (`makeEngine`), started at the take's tempo and place in its bars over the
   `ClickBar` music-core answers for the kept pattern; `TakeClick` from `Metronome.clicking` and back to a
   `ClickPattern`. No click rule here.
 
 - The recording picked up by ear (2.0 stage 2; brief 4.13.10, B-145 to B-147), no view and no words.
-  `RecordingPlayer.swift`: one recording from its file, `AVAudioPlayerNode` → `shaping` with the player's `AVAudioUnitTimePitch` → mixer, the unit
+  `RecordingPlayerTrouble.swift`: `RecordingFailure`, `RecordingHalt`, why it does not sound or stopped. `RecordingPlayer.swift`: one recording from its file, `AVAudioPlayerNode` → `shaping` with the player's `AVAudioUnitTimePitch` → mixer, the unit
   kept inside the type (the stage brief's decision 1). `load` (off the main thread, the engine started, so Play is
   within its budget; `failure`: `.unreadable`, `.noSound`), `length` and `heard` in whole ms (`heard` read on demand
-  from the node's clock, less the latency, never published), `laps`, `tempo` (a `RecordingSpeed`: whole percents, 25–150, with the five its popover offers, `choices`), `semitones`
-  (±12), `cents` (±50), `lapPause` (0–3000 ms of the listener's time), `shutdown`. It follows `PlaybackModel` with a
+  from the node's clock, less the latency, never published), `laps`, `tempo` (a `RecordingSpeed`: whole percents, 25–150, with the five its popover offers, `choices`), `shaping`
+  (`RecordingShaping.swift`: `semitones` ±12, `cents` ±50, `tone`, `bassUp`; `connect` lays the way node → EQ → stretch → bass → mixer. `RecordingTone.swift`: the
+  EQ's one number and what each side loses. `BassOctave.swift`: the low notes an octave up, pure samples in and out; `BassOctaveUnit.swift` runs it as the app's own audio
+  unit; tests `RecordingShapingTests`), `lapPause` (0–3000 ms of the listener's time), `stands(_:)` (another piece on the screen), `shutdown`. It follows `PlaybackModel` with a
   millisecond for its tick: `apply(_:)` as `Player.apply` (`.press`, `.place` a touch or a mark, a cursor dragged); its steps mean what they mean to `PlaybackEngine`. The segment and «Цикл» are its own, not the
   model's (kit rules, «Цикл»): `segment`, changed only by `markStart`, `markEnd`, `nudge`, `draw`, `hold(segment:)`, and `cycle`, a state that
   starts nothing (`turnCycle`); what plays (`passage`, `plays(from:)`) is the segment from inside it, else the recording, and at its end goes

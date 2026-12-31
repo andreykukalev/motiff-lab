@@ -8,14 +8,15 @@ import SwiftUI
 extension PolkaPieceSession {
     /// The callbacks, the sound and the model, then back where the musician stopped, then, for a piece opened from a
     /// label, the label's place (`walk`), as a new place over the one it was left at; one that opens at a bar of its own has the
-    /// cursor there. The screen's `.task`; once, though SwiftUI runs it again when the screen comes back into view.
-    func appeared(at walk: PolkaLabelWalk? = nil) async {
+    /// cursor there. Not `asks`: where to begin is not asked. The screen's `.task`; once, though SwiftUI runs it again when the screen comes back into view.
+    func appeared(at walk: PolkaLabelWalk? = nil, asks: Bool = true) async {
         guard !wired else { return }
         wire()
         await player.load(piece: piece.id, key: piece.own?.id)
         applyModel()
-        await offers.asLeft.resume(landed: piece.landing != nil, asks: walk == nil)
+        await offers.asLeft.resume(landed: piece.landing != nil, asks: asks && walk == nil)
         if let tick = piece.landing?.tick { player.apply(.place(tick)) }
+        score.rest.arrived()
         offers.asLeft.point.follow { [weak self] in self?.leavingNow() }
         tools.window.falling.prepare()
         // One hint at a time (brief 4.2.14): beside the observation the pencil's line waits for the next opening.
@@ -99,10 +100,10 @@ extension PolkaPieceSession {
     }
 
     /// The chosen place's notes from its start, after a take («Сравнить со звуком нот»): the cursor goes to the start
-    /// of what sounds and Play is pressed. Nothing while the sound waits or already plays.
-    func playPlaceFromStart() {
-        guard soundWaits == nil, player.state == .stopped, let sounds = whatSounds else { return }
-        player.apply(.place(sounds.lowerBound))
+    /// of what sounds, or to `tick`, and Play is pressed. Nothing while the sound waits or already plays.
+    func playPlaceFromStart(from tick: Double? = nil) {
+        guard soundWaits == nil, player.state == .stopped, let start = tick ?? whatSounds?.lowerBound else { return }
+        player.apply(.place(start))
         player.apply(.press, counted: false)
     }
 

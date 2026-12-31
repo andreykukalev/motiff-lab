@@ -85,6 +85,7 @@ struct PolkaPieceNotes: View {
         PolkaPieceWebView(score: session.score, piece: session.piece)
             .background(PolkaColor.page)
             .accessibilityHidden(true)
+            .overlay { PolkaSheetPicture(rest: score.rest) }
             .overlay { if spoken { elements } }
             .overlay { if spoken { PolkaStylusOver(text: text, stylus: score.stylus, pen: score.penModel) } }
             .onReceive(session.$playing.dropFirst()) { if $0 { score.stylus.soundStarts() } }
@@ -327,5 +328,25 @@ struct PolkaPieceWebView: UIViewRepresentable {
         // while SwiftUI updates the view.
         let score = self.score, piece = self.piece
         DispatchQueue.main.async { [weak score] in score?.show(piece) }
+    }
+}
+
+/// The picture of the sheet over its page while that is drawn (ScoreRest), which it gives way to in the kit's time; only where the page has
+/// the picture's size.
+private struct PolkaSheetPicture: View {
+    @ObservedObject var rest: ScoreRest
+    @Environment(\.accessibilityReduceMotion) private var still
+
+    var body: some View {
+        GeometryReader { room in
+            if let picture = rest.picture, SheetPicture.fits(picture.size, in: room.size) {
+                Image(uiImage: picture.image).resizable()
+                    .background(PolkaColor.page)
+                    .transition(.asymmetric(insertion: .identity, removal: .opacity))
+            }
+        }
+        .animation(still ? nil : .easeOut(duration: PolkaMotion.popover), value: rest.picture == nil)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 }

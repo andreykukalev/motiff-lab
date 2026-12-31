@@ -143,7 +143,7 @@ enum LibraryShelf {
 
     /// The projects saved online that are not here, narrowed by the search as the pieces are, from A.
     static func online(_ projects: [OnlineProject], search: String, locale: Locale) -> [OnlineProject] {
-        let words = fold(search).split(whereSeparator: \.isWhitespace).map(String.init)
+        let words = words(search)
         return projects
             .filter { project in words.allSatisfy { fold(project.title).contains($0) } }
             .sorted { compare($0.title, $1.title, locale: locale) == .orderedAscending }
@@ -191,10 +191,19 @@ enum LibraryShelf {
         return query.ascending ? ordered : ordered.reversed()
     }
 
+    /// What is typed in a search, folded, word by word; and whether a piece has every one of them, in any order.
+    static func words(_ search: String) -> [String] {
+        fold(search).split(whereSeparator: \.isWhitespace).map(String.init)
+    }
+
+    static func holds(_ entry: LibraryEntry, _ words: [String]) -> Bool {
+        words.allSatisfy(entry.folded.contains)
+    }
+
     private static func filter(_ entries: [LibraryEntry], _ query: LibraryQuery, _ pdfs: PdfMarks) -> [LibraryEntry] {
-        let words = fold(query.search).split(whereSeparator: \.isWhitespace).map(String.init)
+        let words = words(query.search)
         return entries.filter { entry in
-            words.allSatisfy { entry.folded.contains($0) }
+            holds(entry, words)
                 && (query.composer.map { same(entry.composer, $0) } ?? true)
                 && (query.tag.map { tag in entry.tags.contains { same($0, tag) } } ?? true)
                 && (query.playlist.map { playlist in entry.playlists.contains { same($0, playlist) } } ?? true)
@@ -373,7 +382,7 @@ enum LibraryShelf {
         }
     }
 
-    private static func same(_ one: String?, _ other: String) -> Bool {
+    static func same(_ one: String?, _ other: String) -> Bool {
         one?.caseInsensitiveCompare(other) == .orderedSame
     }
 
@@ -381,7 +390,7 @@ enum LibraryShelf {
         one.compare(other, options: [.caseInsensitive, .diacriticInsensitive], range: nil, locale: locale)
     }
 
-    private static func before(_ one: LibraryEntry, _ other: LibraryEntry, locale: Locale) -> Bool {
+    static func before(_ one: LibraryEntry, _ other: LibraryEntry, locale: Locale) -> Bool {
         let order = compare(one.title, other.title, locale: locale)
         return order == .orderedSame ? one.url.path < other.url.path : order == .orderedAscending
     }

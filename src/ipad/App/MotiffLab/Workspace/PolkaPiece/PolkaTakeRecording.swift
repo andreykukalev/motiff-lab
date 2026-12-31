@@ -1,72 +1,192 @@
 import SwiftUI
 
-/// The record card of «Записать себя» (O-03, B-48), of the notes and of a PDF: the button, and beside it what it records
-/// (`invitation`); while a take is counted, «Идёт отсчёт», while it is recorded, «Идёт запись» and the time, and the button lets it go
-/// or stops it. `waits`: why no take is made here.
-struct PolkaTakeRecordCard<Invitation: View>: View {
+/// The record button of «Записать себя» and beside it what it does (canvas TL-02), of the notes and of a PDF: what would be recorded (`title`, `detail`), the
+/// beat of the count, or the time of the take; the button is «Стоп» at the same place from the count on. `waits`: why no take is made here.
+struct PolkaTakeRecordRow: View {
     @ObservedObject var takes: PolkaTakes
     let waits: String?
+    let title: String
+    let detail: String
     /// VoiceOver's name of the button before a take: «Записать себя: фраза 2».
     let spoken: String
     let text: UIText
-    @ViewBuilder let invitation: Invitation
+
+    private var acts: Bool { takes.run.stage != .none }
 
     var body: some View {
-        let name = takes.counting ? text["polkaPiece.countIn.cancel"] : takes.recording ? text["polkaPiece.takes.stop"]
-            : spoken
-        return HStack(spacing: PolkaSpace.lg) {
-            Button(action: takes.toggleRecording) {
-                ZStack {
-                    Circle().strokeBorder(waits == nil ? PolkaColor.ink : PolkaColor.nodata, lineWidth: PolkaMeasure.takeRecordRing)
-                    if takes.recording || takes.counting {
-                        RoundedRectangle(cornerRadius: PolkaRadius.xs).fill(PolkaColor.danger)
-                            .frame(width: PolkaSpace.xl, height: PolkaSpace.xl)
-                    } else {
-                        Circle().fill(waits == nil ? PolkaColor.danger : PolkaColor.nodata)
-                            .frame(width: PolkaMeasure.takeRecordDot, height: PolkaMeasure.takeRecordDot)
+        let name = takes.counting ? text["polkaPiece.countIn.cancel"] : takes.recording ? text["polkaPiece.takes.stop"] : spoken
+        let ink = waits == nil ? PolkaColor.ink : PolkaColor.nodata
+        VStack(alignment: .leading, spacing: 0) {
+            PolkaRule(colour: PolkaColor.hair)
+            HStack(spacing: PolkaTakeMeasure.recordGap) {
+                Button(action: takes.toggleRecording) {
+                    ZStack {
+                        Circle().strokeBorder(ink, lineWidth: PolkaTakeMeasure.recordRing)
+                        if acts {
+                            RoundedRectangle(cornerRadius: PolkaRadius.xs).fill(PolkaColor.danger)
+                                .frame(width: PolkaTakeMeasure.recordStop, height: PolkaTakeMeasure.recordStop)
+                        } else {
+                            Circle().fill(waits == nil ? PolkaColor.danger : PolkaColor.nodata)
+                                .frame(width: PolkaTakeMeasure.recordDot, height: PolkaTakeMeasure.recordDot)
+                        }
                     }
+                    .frame(width: PolkaTakeMeasure.recordButton, height: PolkaTakeMeasure.recordButton)
+                    .background(PolkaColor.paper, in: Circle())
+                    .contentShape(Circle())
                 }
-                .frame(width: PolkaMeasure.takeRecordButton, height: PolkaMeasure.takeRecordButton)
-                .background(PolkaColor.paper, in: Circle())
-                .contentShape(Circle())
+                .buttonStyle(PolkaPressStyle(cornerRadius: PolkaTakeMeasure.recordButton / 2))
+                .polkaUnavailable(waits)
+                .accessibilityLabel(name)
+                .help(name)
+                .accessibilityIdentifier("ml-takes-record")
+                words
             }
-            .buttonStyle(PolkaPressStyle(cornerRadius: PolkaMeasure.takeRecordButton / 2))
-            .polkaUnavailable(waits)
-            .accessibilityLabel(name)
-            .help(name)
-            .accessibilityIdentifier("ml-takes-record")
-            recordWords
+            .padding(PolkaTakeMeasure.recordGap)
+            .frame(maxWidth: .infinity, minHeight: PolkaTakeMeasure.recordRow, alignment: .leading)
         }
-        .padding(.vertical, PolkaSpace.sm)
-        .padding(.horizontal, PolkaSpace.lg)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .modifier(PolkaTakeCard())
     }
 
-    @ViewBuilder private var recordWords: some View {
-        if let since = takes.recordingSince {
-            VStack(alignment: .leading, spacing: PolkaSpace.xs) {
-                Text(text["polkaPiece.takes.recording"]).polkaText(PolkaType.label).foregroundStyle(PolkaColor.ink)
-                TimelineView(.periodic(from: since, by: 1)) { moment in
-                    PolkaTakeTime(since: since, now: moment.date).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
-                }
-                .accessibilityHidden(true)
+    @ViewBuilder private var words: some View {
+        VStack(alignment: .leading, spacing: PolkaSpace.xs) {
+            if acts {
+                PolkaTakeTime(run: takes.run, beats: takes.run.beats, counted: "polkaPiece.takes.count", text: text)
+                    .polkaText(PolkaType.tempo.sized(PolkaTakeMeasure.time)).foregroundStyle(PolkaColor.ink)
+                Text(text[takes.run.stage.words(count: "polkaPiece.takes.counting.detail")]).polkaText(PolkaType.body).foregroundStyle(PolkaColor.textMuted)
+            } else if let waits {
+                Text(waits).polkaText(PolkaType.label).foregroundStyle(PolkaColor.textMuted)
+            } else {
+                Text(title).polkaText(PolkaType.label.sized(PolkaTakeMeasure.title)).foregroundStyle(PolkaColor.ink)
+                Text(detail).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
             }
-        } else if let waits {
-            Text(waits)
-                .polkaText(PolkaType.label).foregroundStyle(PolkaColor.textMuted)
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
-        } else if takes.counting {
-            PolkaTitleAndDetail(title: text["polkaPiece.takes.counting"], detail: text["polkaPiece.takes.counting.detail"])
-                .fixedSize(horizontal: false, vertical: true)
-        } else {
-            invitation
+        }
+        .multilineTextAlignment(.leading)
+        .fixedSize(horizontal: false, vertical: true)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+extension TakeRun.Stage {
+    /// The words' key of what a take does now, of those given.
+    func words(count: String, recording: String = "polkaPiece.takes.recording", paused: String = "polkaPiece.takes.paused") -> String {
+        switch self {
+        case .none, .preparing, .counting: count
+        case .recording: recording
+        case .paused: paused
         }
     }
 }
 
-/// What went wrong with a take, in a line under the card, with the way on right there: «Открыть Настройки» for a microphone
+/// The time of the take on, «0:12», standing with it, in digits of one width; while it is counted, the beat (`counted`: the words' key of it, nil for the number alone).
+struct PolkaTakeTime: View {
+    @ObservedObject var run: TakeRun
+    @ObservedObject var beats: CountInBeats
+    let counted: String?
+    let text: UIText
+
+    var body: some View {
+        if case .recording(let since) = run.stage {
+            TimelineView(.periodic(from: since, by: 1)) { moment in time(at: moment.date) }
+        } else if case .paused = run.stage {
+            time(at: Date())
+        } else {
+            // Not VoiceOver's: the beats sound.
+            Text(beat).monospacedDigit().accessibilityHidden(true)
+        }
+    }
+
+    private var beat: String {
+        let number = beats.shown.flatMap { shown in shown.sounding.map { String(shown.count.beats[$0].number) } } ?? "…"
+        return counted.map { text.format($0, number) } ?? number
+    }
+
+    @ViewBuilder private func time(at now: Date) -> some View {
+        let seconds = run.stage.seconds(at: now) ?? 0
+        Text(SourceLayers.duration(seconds * RecordingWaveRows.second)).monospacedDigit()
+            .accessibilityLabel(PolkaTakes.spoken(seconds, text))
+    }
+}
+
+/// Under the record button: what a take begins with (`TakeSwitch`), and from the count on «Пауза», which goes on with the same take. Over a PDF nothing is counted or
+/// sounds (`tempo` nil), so there is only the pause.
+struct PolkaTakeChoices: View {
+    @ObservedObject var takes: PolkaTakes
+    let tempo: TempoSetting?
+    let text: UIText
+
+    var body: some View {
+        if takes.run.stage != .none {
+            PolkaTakePauseRow(takes: takes, text: text)
+        } else if let tempo {
+            PolkaTakeSwitches(tempo: tempo, text: text)
+        }
+    }
+}
+
+/// «Отсчёт перед записью» with how long the count is, two bars or one (`CountIn.bars`), dimmed where the piece's bars are not known; and «Играть со звуком».
+private struct PolkaTakeSwitches: View {
+    @ObservedObject var tempo: TempoSetting
+    let text: UIText
+    @ObservedObject private var countIn = TakeSwitch.countIn
+    @ObservedObject private var withSound = TakeSwitch.withSound
+    @ObservedObject private var metronome = Metronome.shared
+
+    var body: some View {
+        let why = tempo.reading?.known == false ? text["polkaPiece.countIn.noBars"] : nil
+        let detail = text[CountIn.bars(of: metronome.beats) == 1 ? "polkaPiece.countIn.detail.one" : "polkaPiece.countIn.detail.two"]
+        PolkaToggle(title: text["polkaPiece.countIn"], detail: why ?? detail, isOn: $countIn.on, unavailable: why, framed: true).polkaToolRow()
+        PolkaToggle(title: text["polkaPiece.takes.withSound"], detail: text["polkaPiece.takes.withSound.detail"], isOn: $withSound.on, framed: true).polkaToolRow()
+    }
+}
+
+/// «Пауза», pale while nothing is recorded yet, or «Продолжить» with the red dot.
+private struct PolkaTakePauseRow: View {
+    @ObservedObject var takes: PolkaTakes
+    let text: UIText
+
+    var body: some View {
+        let waits = takes.pauseWaits(text)
+        VStack(spacing: 0) {
+            PolkaRule(colour: PolkaColor.hair)
+            Button(action: takes.togglePause) {
+                HStack(spacing: PolkaSpace.md) {
+                    PolkaTakePauseSign(paused: takes.paused).frame(width: PolkaMeasure.iconLarge)
+                    Text(text[takes.paused ? "polkaPiece.takes.goOn" : "polkaPiece.takes.stand"]).polkaText(PolkaType.label)
+                }
+                .foregroundStyle(waits == nil ? PolkaColor.ink : PolkaColor.nodata)
+                .padding(.horizontal, PolkaToolMeasure.lead)
+                .frame(maxWidth: .infinity, minHeight: PolkaToolMeasure.row, alignment: .leading)
+            }
+            .buttonStyle(PolkaPressStyle(cornerRadius: 0))
+            .polkaUnavailable(waits)
+            .accessibilityIdentifier("ml-takes-pause")
+        }
+    }
+}
+
+/// The pause, or the red dot that records on.
+struct PolkaTakePauseSign: View {
+    let paused: Bool
+
+    var body: some View {
+        if paused {
+            Circle().fill(PolkaColor.danger).frame(width: PolkaTakeMeasure.plaqueSign, height: PolkaTakeMeasure.plaqueSign)
+        } else {
+            PolkaIcon(.pause, size: PolkaMeasure.iconLarge)
+        }
+    }
+}
+
+extension PolkaTakes {
+    var paused: Bool { if case .paused = run.stage { true } else { false } }
+
+    /// Why the take cannot stand now: nothing is recorded yet.
+    func pauseWaits(_ text: UIText) -> String? { recording ? nil : text["polkaPiece.takes.counting"] }
+
+    /// Why no take can be heard now: another is counted or recorded.
+    func busy(_ text: UIText) -> String? { run.stage == .none ? nil : text[run.stage.words(count: "polkaPiece.takes.counting")] }
+}
+
+/// What went wrong with a take, in a line under the record button, with the way on right there: «Открыть Настройки» for a microphone
 /// that is not allowed.
 struct PolkaTakeProblem: View {
     let problem: PolkaTakes.Problem
@@ -82,60 +202,8 @@ struct PolkaTakeProblem: View {
                     .buttonStyle(.polka(.normal, place: .panel))
             }
         }
-        .padding(.horizontal, PolkaSpace.xs)
+        .polkaToolRow()
         .accessibilityIdentifier("ml-takes-problem")
-    }
-}
-
-/// The lock at the takes' foot (O-03): a touch shows where the takes are kept, at an own phrase or part by its
-/// number («у фразы 2»), and that the app does not rate them; VoiceOver reads the words on the lock.
-struct PolkaTakesKept: View {
-    let words: String
-    @PolkaLeftOpen("kept") private var keptShown
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: PolkaSpace.xs) {
-            PolkaInfoButton(detail: words, shown: $keptShown, icon: .lock)
-            if keptShown { PolkaInfoText(detail: words).padding(.horizontal, PolkaSpace.xs) }
-        }
-        .padding(.top, PolkaSpace.md)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(words)
-        .accessibilityIdentifier("ml-takes-kept")
-    }
-}
-
-/// What the record card invites to: «Записать фразу 2», or while the metronome clicks «Сыграйте место под метроном» with
-/// what comes first and the tempo of the click (B-48), its own though the notes play now: they stop for the take. For the eye: the button has its own words for VoiceOver, but not
-/// the click's tempo, which it reads here.
-struct PolkaTakeInvitation: View {
-    let title: String
-    @ObservedObject var tempo: TempoSetting
-    let text: UIText
-    @ObservedObject private var metronome = Metronome.shared
-    @ObservedObject private var countIn = CountInSwitch.shared
-
-    var body: some View {
-        let mark = TempoReading.mark(metronome.note.sign, String(metronome.byItself))
-        VStack(alignment: .leading, spacing: PolkaSpace.xs) {
-            Text(metronome.running ? text["polkaPiece.takes.withClick"] : title).polkaText(PolkaType.label).foregroundStyle(PolkaColor.ink)
-            if metronome.running {
-                Text(PolkaTempoMark.line([first, text.format("polkaPiece.takes.clickAt", mark)].compactMap { $0 }.joined(separator: " "),
-                                         PolkaType.caption))
-                    .polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
-            }
-        }
-        .multilineTextAlignment(.leading)
-        .fixedSize(horizontal: false, vertical: true)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel([first, text.format("polkaPiece.takes.clickAt", text.perMinute(metronome.byItself, metronome.note))]
-            .compactMap { $0 }.joined(separator: " "))
-        .accessibilityHidden(!metronome.running)
-    }
-
-    /// «Сначала отсчёт, потом запись.»
-    private var first: String? {
-        countIn.on && PolkaCountIn.unavailable(tempo.reading, text) == nil ? text["polkaPiece.takes.countFirst"] : nil
     }
 }
 
@@ -151,15 +219,5 @@ extension PolkaTakes.Problem {
         case .notKept: "notKept"
         case .unreadable: "unreadable"
         }
-    }
-}
-
-/// The ground of a row of «Записать себя» (O-03): `paper` in a `line` frame, corners `radius.lg`.
-struct PolkaTakeCard: ViewModifier {
-    func body(content: Content) -> some View {
-        let shape = RoundedRectangle(cornerRadius: PolkaRadius.lg)
-        content
-            .background(PolkaColor.paper, in: shape)
-            .overlay { shape.strokeBorder(PolkaColor.line, lineWidth: PolkaSize.lineWidth).allowsHitTesting(false) }
     }
 }
