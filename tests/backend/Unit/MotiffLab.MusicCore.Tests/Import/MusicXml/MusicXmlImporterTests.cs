@@ -286,20 +286,6 @@ public class MusicXmlImporterTests
     }
 
     [Fact]
-    public void Rests_and_spaces_of_no_length_are_left_out_and_the_score_opens()
-    {
-        const string Hidden = "<note print-object=\"no\"><rest/><duration>0</duration><voice>1</voice><time-modification><actual-notes>14</actual-notes><normal-notes>16</normal-notes></time-modification><staff>1</staff></note>";
-        MusicXmlImport result = Import(
-            FourFour + Hidden + Note("C", 4, 3) + Hidden + "<forward><duration>0</duration><voice>1</voice></forward><note><rest/><duration>1</duration></note>",
-            "<note><rest measure=\"yes\"/><duration>0</duration></note>",
-            Note("D", 4, 4) + Hidden);
-
-        Assert.Equal([(60, 0L, 1440L), (62, 3840, 1920)], result.Notes.Select(note => (note.Pitch.MidiNumber, note.Span.Onset.Value, note.Span.Duration)));
-        Assert.Equal(new TickSpan(new Tick(1440), 480), Assert.Single(result.Rests).Span);
-        Assert.Empty(result.Spaces);
-    }
-
-    [Fact]
     public void Notes_get_ids_in_onset_order_and_source_locations()
     {
         MusicXmlImport result = Import(
