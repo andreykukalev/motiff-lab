@@ -19,7 +19,7 @@ import { turnedByHand } from "./page-following.js";
 import { heldReach, ownReach, releaseFoot } from "./page-foot.js";
 import { lineAround, topFor } from "./page-whole-line.js";
 import { stepWithin } from "./page-cut-line.js";
-import { goTo, rideTo } from "./page-top.js";
+import { goTo, rideTo, scrollView } from "./page-top.js";
 import { reachOf, viewTaller } from "./page-view-reach.js";
 import { heldOver, layOutWithoutOver, releaseOver } from "./page-kept-line.js";
 import { firstAt } from "./page-pair.js";
@@ -143,7 +143,7 @@ function placeView(page: number, top: number): boolean {
     // there is left alone, so the browser's snapping to the same view never meets a scroll of a fraction of a pixel.
     const to = { left: window.scrollX + (left + right) / 2 - window.innerWidth / 2, top: taller ? Math.min(top, lowestTop()) : 0 };
     if (Math.abs(to.left - window.scrollX) >= 1 || Math.abs(to.top - window.scrollY) >= 1) {
-        window.scrollTo({ ...to, behavior: "instant" });
+        scrollView(to);
     }
     return true;
 }
@@ -290,6 +290,6 @@ export function keepView(top = window.scrollY): void {
     if (turningPages()) {
         showView(first, top);
     } else if (Math.abs(top - window.scrollY) >= 1) {
-        window.scrollTo({ top, behavior: "instant" });
+        scrollView({ top });
     }
 }
