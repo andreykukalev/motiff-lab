@@ -8,6 +8,8 @@ run-name: ${{ format('Deploy API · {0} to {1}', github.event_name == 'workflow_
 # develop deploys the same image to its own group, rg-motifflab-dev (ca-motifflab-api-dev with its own database), by
 # itself and without approval, signed in as id-motifflab-github-dev, once infra/azure/dev-env.ps1 has set
 # AZURE_DEV_CLIENT_ID, AZURE_DEV_RESOURCE_GROUP and COSMOS_ENDPOINT_DEV (infra/README.md, "The develop environment").
+# Once infra/azure/app-service.ps1 has made develop's App Service plans and set AZURE_DEV_APP_SERVICE to true, develop
+# deploys to App Service instead (0050): the published code, no image, and its Container App stays as it was.
 on:
   push:
     branches: [main, develop]
@@ -15,6 +17,7 @@ on:
       - src/backend/MotiffLab.Api/**
       - src/backend/MotiffLab.MusicCore/**
       - infra/api.bicep
+      - infra/api-app.bicep
       - .github/workflows/api.yml
   workflow_dispatch:
 
@@ -54,12 +57,13 @@ jobs:
       - run: |
           echo "::notice::develop's API is not deployed: AZURE_DEV_CLIENT_ID is empty. Andrei runs infra/azure/dev-env.ps1 once (infra/README.md, The develop environment)."
 
-  # main after the approval; develop at once, once its environment exists. Any other branch deploys nothing.
+  # main after the approval; develop at once, once its environment exists and until its App Service plans do. Any other
+  # branch deploys nothing.
   publish-deploy:
     needs: approve
     if: >-
       ${{ !cancelled() && (needs.approve.result == 'success' ||
-      (github.ref == 'refs/heads/develop' && vars.AZURE_DEV_CLIENT_ID != '')) }}
+      (github.ref == 'refs/heads/develop' && vars.AZURE_DEV_CLIENT_ID != '' && vars.AZURE_DEV_APP_SERVICE != 'true')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -164,3 +168,55 @@ jobs:
               assistantAllowed="$ASSISTANT_ALLOWED" assistantKey="$ASSISTANT_API_KEY" \
             --query properties.outputs.url.value --output tsv)"
           echo "API (${{ steps.target.outputs.branch }}): $url" | tee -a "$GITHUB_STEP_SUMMARY"
+
+  # develop's API in App Service, always on (infra/api-app.bicep, 0050), signed in as id-motifflab-github-dev.
+  app-service:
+    if: github.ref == 'refs/heads/develop' && vars.AZURE_DEV_CLIENT_ID != '' && vars.AZURE_DEV_APP_SERVICE == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write # OIDC sign-in to Azure
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Publish the code
+        run: |
+          dotnet publish src/backend/MotiffLab.Api/MotiffLab.Api.csproj --configuration Release --output "$RUNNER_TEMP/api"
+          cd "$RUNNER_TEMP/api"
+          zip --quiet --recurse-paths "$RUNNER_TEMP/api.zip" .
+
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_DEV_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_SERVICES_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SERVICES_SUBSCRIPTION_ID }}
+
+      - name: Deploy to App Service
+        env:
+          RESOURCE_GROUP: ${{ vars.AZURE_DEV_RESOURCE_GROUP || 'rg-motifflab-dev' }}
+          AUTH_AUTHORITY: ${{ vars.AUTH_AUTHORITY }}
+          AUTH_AUDIENCE: ${{ vars.AUTH_AUDIENCE }}
+          COSMOS_ENDPOINT: ${{ vars.COSMOS_ENDPOINT_DEV }}
+          # The assistant's model, as for the Container App above.
+          ASSISTANT_PROVIDER: ${{ vars.ASSISTANT_PROVIDER }}
+          ASSISTANT_MODEL: ${{ vars.ASSISTANT_MODEL }}
+          ASSISTANT_ENDPOINT: ${{ vars.ASSISTANT_ENDPOINT }}
+          ASSISTANT_ALLOWED: ${{ vars.ASSISTANT_ALLOWED }}
+          ASSISTANT_API_KEY: ${{ secrets.ASSISTANT_API_KEY }}
+        run: |
+          read -r name url < <(az deployment group create \
+            --resource-group "$RESOURCE_GROUP" \
+            --name "api-app-${{ github.run_number }}" \
+            --template-file infra/api-app.bicep \
+            --parameters authAuthority="$AUTH_AUTHORITY" authAudience="$AUTH_AUDIENCE" cosmosEndpoint="$COSMOS_ENDPOINT" \
+              assistantProvider="$ASSISTANT_PROVIDER" assistantModel="$ASSISTANT_MODEL" assistantEndpoint="$ASSISTANT_ENDPOINT" \
+              assistantAllowed="$ASSISTANT_ALLOWED" assistantKey="$ASSISTANT_API_KEY" \
+            --query '[properties.outputs.name.value, properties.outputs.url.value]' --output tsv | paste --serial --delimiters ' ')
+          az webapp deploy --resource-group "$RESOURCE_GROUP" --name "$name" --type zip --src-path "$RUNNER_TEMP/api.zip" --output none
+          curl --fail --silent --show-error --retry 20 --retry-delay 5 --retry-all-errors "$url/health"
+          echo "API (develop, App Service): $url" | tee -a "$GITHUB_STEP_SUMMARY"

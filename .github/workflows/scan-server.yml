@@ -12,12 +12,15 @@ run-name: ${{ format('Deploy scan server · {0} to {1}', github.event_name == 'w
 # develop deploys the same image to its own group, rg-motifflab-dev (ca-motifflab-scan-dev), by itself and without
 # approval, signed in as id-motifflab-github-dev, once infra/azure/dev-env.ps1 has set AZURE_DEV_CLIENT_ID and
 # AZURE_DEV_RESOURCE_GROUP (infra/README.md, "The develop environment").
+# Once infra/azure/app-service.ps1 has made develop's App Service plans and set AZURE_DEV_APP_SERVICE to true, develop
+# deploys to App Service instead (infra/scan-app.bicep, 0050), and its Container App stays as it was.
 on:
   push:
     branches: [main, develop]
     paths:
       - src/backend/omr/**
       - infra/scan.bicep
+      - infra/scan-app.bicep
       - .github/workflows/scan-server.yml
   workflow_dispatch:
 
@@ -81,10 +84,11 @@ jobs:
           MAIN_GROUP: ${{ vars.AZURE_SERVICES_RESOURCE_GROUP }}
           DEV_CLIENT_ID: ${{ vars.AZURE_DEV_CLIENT_ID }}
           DEV_GROUP: ${{ vars.AZURE_DEV_RESOURCE_GROUP }}
+          DEV_APP_SERVICE: ${{ vars.AZURE_DEV_APP_SERVICE }}
         run: |
           if [[ "$REF" == refs/heads/develop ]]; then
             { echo "branch=develop"; echo "tag=develop"; echo "client-id=$DEV_CLIENT_ID"
-              echo "group=${DEV_GROUP:-rg-motifflab-dev}"; } >> "$GITHUB_OUTPUT"
+              echo "group=${DEV_GROUP:-rg-motifflab-dev}"; echo "app-service=$DEV_APP_SERVICE"; } >> "$GITHUB_OUTPUT"
           else
             { echo "branch=main"; echo "tag=latest"; echo "client-id=$MAIN_CLIENT_ID"; echo "group=$MAIN_GROUP"; } >> "$GITHUB_OUTPUT"
           fi
@@ -135,7 +139,7 @@ jobs:
       # deployment's own error.
       - name: Check the scan server's base
         id: base
-        if: steps.target.outputs.client-id != ''
+        if: steps.target.outputs.client-id != '' && steps.target.outputs.app-service != 'true'
         env:
           RESOURCE_GROUP: ${{ steps.target.outputs.group }}
           SUFFIX: ${{ steps.target.outputs.branch == 'develop' && '-dev' || '' }}
@@ -170,3 +174,23 @@ jobs:
               branch="${{ steps.target.outputs.branch }}" probeKey="$SCAN_PROBE_KEY" \
             --query properties.outputs.url.value --output tsv)"
           echo "Scan server (${{ steps.target.outputs.branch }}): $url" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      # Always on (0050). The site answers from its old copy until the new image has started, so its health is asked only
+      # to say in the run that the server is there; the live check reads a page.
+      - name: Deploy to App Service
+        if: steps.target.outputs.client-id != '' && steps.target.outputs.app-service == 'true'
+        env:
+          RESOURCE_GROUP: ${{ steps.target.outputs.group }}
+          AUTH_AUTHORITY: ${{ vars.AUTH_AUTHORITY }}
+          AUTH_AUDIENCE: ${{ vars.AUTH_AUDIENCE }}
+          SCAN_PROBE_KEY: ${{ secrets.SCAN_PROBE_KEY }}
+        run: |
+          url="$(az deployment group create \
+            --resource-group "$RESOURCE_GROUP" \
+            --name "scan-app-${{ github.run_number }}" \
+            --template-file infra/scan-app.bicep \
+            --parameters image="$IMAGE:${{ github.sha }}" authAuthority="$AUTH_AUTHORITY" authAudience="$AUTH_AUDIENCE" \
+              probeKey="$SCAN_PROBE_KEY" \
+            --query properties.outputs.url.value --output tsv)"
+          curl --fail --silent --show-error --max-time 30 --retry 60 --retry-delay 10 --retry-all-errors "$url/health"
+          echo "Scan server (develop, App Service): $url" | tee -a "$GITHUB_STEP_SUMMARY"
