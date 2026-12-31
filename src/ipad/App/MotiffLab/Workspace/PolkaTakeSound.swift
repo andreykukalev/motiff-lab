@@ -56,7 +56,10 @@ final class PolkaTakeSound: ObservableObject {
             guard self.player === player else { return }
             guard player.ready else { return failed() }
             heard = player.$state.drop(while: { $0 != .playing }).filter { $0 == .stopped }.first()
-                .receive(on: DispatchQueue.main).sink { [weak self] _ in self?.next() }
+                .receive(on: DispatchQueue.main).sink { [weak self, weak player] _ in
+                    // Taken by a call, nothing follows it.
+                    if player?.halt == .interrupted { self?.stop() } else { self?.next() }
+                }
             player.playOnce(RecordingSegment(start: 0, end: player.length))
             if let click, let kept = take.click { clicks.start(click, bpm: kept.bpm, at: kept.seconds) }
         }

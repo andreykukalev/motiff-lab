@@ -19,7 +19,7 @@ struct PolkaRecordingScreen: View {
     let back: () -> Void
     /// A panel of the recording's screen: one at a time (kit rules, «Области»).
     enum Panel {
-        case bookmarks, sound, materials, hints
+        case bookmarks, sound, materials, hints, turns
     }
 
     /// The panel open, kept through a turn of the iPad.
@@ -40,13 +40,17 @@ struct PolkaRecordingScreen: View {
     private func remembered(_ panel: Panel) -> AnyHashable { [session.original, panel] as [AnyHashable] }
 
     var body: some View {
-        PolkaPieceFrame(panelOpen: panel != nil, leave: { panel = nil }, hasStrip: true) { _ in
+        PolkaPieceFrame(panelOpen: panel != nil, leave: { panel = nil }, hasStrip: true, away: session.turns.recording) { _ in
             PolkaRecordingHeader(session: session, details: details, materials: materials, panel: panel, toggle: toggle, back: back)
         } content: { _, _ in
             VStack(spacing: 0) {
                 PolkaRecordingWaveView(session: session)
                 PolkaRecordingKeyboard(session: session)
             }
+            // While the musician records themselves the wave stays where it is and takes no touch; it is no page, so its theme stays.
+            .allowsHitTesting(!session.turns.recording)
+            .accessibilityHidden(session.turns.recording)
+            .preference(key: PolkaThemedEnds.self, value: [.top, .bottom])
         } panel: { layout in
             switch panel {
             case .bookmarks:
@@ -57,6 +61,8 @@ struct PolkaRecordingScreen: View {
                 PolkaMaterialsPanel(materials: materials, layout: layout, close: { panel = nil }).polkaPanelLeft(remembered(.materials))
             case .hints:
                 PolkaRecordingHintsPanelHost(session: session, layout: layout, close: { panel = nil }).polkaPanelLeft(remembered(.hints))
+            case .turns:
+                PolkaRecordingTurnsPanel(session: session, layout: layout, close: { panel = nil }).polkaPanelLeft(remembered(.turns))
             case nil:
                 EmptyView()
             }
@@ -65,15 +71,21 @@ struct PolkaRecordingScreen: View {
         } shelf: {
             PolkaRecordingShelf(session: session)
         } over: {
+            if session.turns.recording { PolkaRecordingCapsule(turns: session.turns, text: session.text) }
             if let entry = session.bookmarks.naming { PolkaRecordingNameField(session: session, entry: entry).id(entry.id) }
         }
         .environment(\.polkaOpensMaterials) { toggle(.materials) }
-        .background { PolkaRecordingKeys(session: session, takes: isEnabled && session.bookmarks.naming == nil) }
+        .background { PolkaRecordingKeys(session: session, takes: isEnabled && session.bookmarks.naming == nil && !session.turns.recording) }
         .modifier(PolkaSoundsUnderLibrary(source: isWholePiece ? PolkaRecordingUnderLibrary(session) : nil))
         .modifier(PolkaRecordingHintsFollowing(session: session))
         .task { await session.appeared() }
         .onDisappear { session.disappeared() }
-        .onChange(of: scenePhase) { _, phase in if phase == .active { session.backActive() } else { session.leftActive() } }
+        .onReceive(session.turns.opens) { panel = .turns }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { session.backActive() } else { session.leftActive() }
+            // Not as iPadOS asks for the microphone, which only takes the app's activity for a moment.
+            if phase == .background { session.turns.leave() }
+        }
         .onChange(of: details?.told) { _, told in if let told { session.show(told) } }
     }
 
@@ -90,10 +102,18 @@ private struct PolkaRecordingTells: View {
     let session: PolkaRecordingSession
     @ObservedObject var told: PolkaTold
 
+    /// «Вернуть» of the musician's own take deleted.
+    private var putTakeBack: PolkaAction {
+        PolkaAction(title: PolkaSessionNotice.Offer.putTakeBack.title(session.text)) {
+            told.close()
+            session.turns.takes.putBack()
+        }
+    }
+
     var body: some View {
         if let shown = told.notice {
             PolkaOnLine(clears: PolkaNotice.shownFor != nil) {
-                PolkaPieceTold(notice: shown, text: session.text, bringBack: session.bringBack)
+                PolkaPieceTold(notice: shown, text: session.text, bringBack: session.bringBack, offer: shown.offer == .putTakeBack ? putTakeBack : nil)
             }
         }
     }

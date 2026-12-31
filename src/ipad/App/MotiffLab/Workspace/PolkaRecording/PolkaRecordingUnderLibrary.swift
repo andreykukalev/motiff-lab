@@ -13,7 +13,9 @@ final class PolkaRecordingUnderLibrary: PolkaLibrarySounding {
     var soundChanges: AnyPublisher<Bool, Never> { session.player.$state.map { $0 == .playing }.eraseToAnyPublisher() }
 
     func covered(byLibrary: Bool) {
-        if byLibrary { session.left.keep() }
+        guard byLibrary else { return }
+        session.left.keep()
+        session.turns.end()
     }
 
     func pause() {

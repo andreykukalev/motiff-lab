@@ -116,7 +116,7 @@ struct PolkaRecordingSoundPlate: View {
             .overlay { shape.strokeBorder(PolkaColor.controlBorder, lineWidth: PolkaMeasure.controlBorderWidth).allowsHitTesting(false) }
             .padding(.bottom, PolkaSpace.md)
             .accessibilityElement(children: .contain)
-            .accessibilityLabel(text["polkaRecording.sound"])
+            .accessibilityLabel(text["polkaRecording.oneSound"])
             .accessibilityIdentifier("ml-sound-plate")
         }
     }

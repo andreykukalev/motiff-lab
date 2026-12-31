@@ -12,7 +12,7 @@ struct PolkaTakeRows: View {
 
     var body: some View {
         ForEach(listed) { take in
-            PolkaTakeRow(take: take, stretch: stretch(take), wave: takes.list.waves[take.id], playing: takes.playing == take.id,
+            PolkaTakeRow(take: take, words: .init(take, stretch: stretch(take), text), wave: takes.list.waves[take.id], playing: takes.playing == take.id,
                          waits: takes.busy(text), text: text,
                          play: { takes.play(take) }, compare: compares && take.page == nil ? { takes.compare(take) } : nil, remove: { takes.remove(take) },
                          hearClick: { takes.hearClick($0, of: take) })
@@ -26,9 +26,16 @@ struct PolkaTakeRows: View {
 /// recorded with it, B-48), its wave, and «Ещё». A take that is not the chosen place's says its own stretch after its
 /// length («сегодня, 0:06 · 5–6»). More lines make the row higher.
 struct PolkaTakeRow: View {
+    /// What a row says of its take.
+    struct Words {
+        let name: String
+        let detail: String
+        /// The detail for VoiceOver.
+        let spoken: String
+    }
+
     let take: Take
-    /// The take's stretch where it is not the chosen place's: on the screen and for VoiceOver.
-    let stretch: (shown: String, spoken: String)?
+    let words: Words
     let wave: RecordingWave?
     let playing: Bool
     /// Why the take cannot be heard now (a take is being recorded).
@@ -37,13 +44,15 @@ struct PolkaTakeRow: View {
     let play: () -> Void
     /// nil where there are no notes to compare it with.
     let compare: (() -> Void)?
+    /// What the comparing is called where it is not with the notes.
+    var compareTitle: String?
     let remove: () -> Void
     /// «Слышать щелчок» turned on or off, for a take recorded with the metronome.
     let hearClick: (Bool) -> Void
     @State private var moreOpen = false
 
     var body: some View {
-        let name = PolkaTakes.name(take, text)
+        let name = words.name
         let said = text.format(playing ? "polkaPiece.takes.pause" : "polkaPiece.takes.listen", name)
         VStack(spacing: 0) {
             PolkaRule(colour: PolkaColor.hair)
@@ -58,11 +67,11 @@ struct PolkaTakeRow: View {
                 .buttonStyle(PolkaPressStyle(cornerRadius: PolkaSize.touchMin / 2))
                 .polkaUnavailable(waits)
                 .accessibilityLabel(said)
-                .accessibilityValue(PolkaTakes.told(take, stretch: stretch?.spoken, text))
+                .accessibilityValue(words.spoken)
                 .help(said)
                 VStack(alignment: .leading, spacing: PolkaSpace.xs) {
                     Text(name).polkaText(PolkaType.label).foregroundStyle(PolkaColor.ink)
-                    Text(PolkaTakes.told(take, stretch: stretch?.shown, text)).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
+                    Text(words.detail).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
                 }
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
@@ -103,7 +112,7 @@ struct PolkaTakeRow: View {
         .polkaPopover(isPresented: $moreOpen) {
             VStack(alignment: .leading, spacing: 0) {
                 if let compare {
-                    PolkaMoreItem(title: text["polkaPiece.takes.compare"], sign: .icon(.swap), close: { moreOpen = false }, action: compare)
+                    PolkaMoreItem(title: compareTitle ?? text["polkaPiece.takes.compare"], sign: .icon(.swap), close: { moreOpen = false }, action: compare)
                         .polkaUnavailable(waits)
                     PolkaRule(colour: PolkaColor.hair)
                 }
@@ -136,5 +145,14 @@ struct PolkaTakeRow: View {
         .frame(maxWidth: .infinity, minHeight: PolkaSize.control, alignment: .leading)
         .padding(.horizontal, PolkaSpace.sm)
         .accessibilityIdentifier("ml-take-click")
+    }
+}
+
+extension PolkaTakeRow.Words {
+    /// «Дубль 3» with the day, its length, and its `stretch` where it is not the chosen place's.
+    init(_ take: Take, stretch: (shown: String, spoken: String)?, _ text: UIText) {
+        name = PolkaTakes.name(take, text)
+        detail = PolkaTakes.told(take, stretch: stretch?.shown, text)
+        spoken = PolkaTakes.told(take, stretch: stretch?.spoken, text)
     }
 }

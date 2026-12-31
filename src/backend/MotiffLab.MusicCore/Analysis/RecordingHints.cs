@@ -52,10 +52,10 @@ internal sealed partial record RecordingHints(HintRegion? Region, IReadOnlyList<
 
     /// <summary>The bass: the lowest key within this time on both sides, no higher than E under middle C.</summary>
     private const long BassMs = 900;
-    private const int HighestBass = 52;
+    internal const int HighestBass = 52;
 
     /// <summary>A chord takes the notes struck so little before its bass.</summary>
-    private const long ChordEdgeMs = 50;
+    internal const long ChordEdgeMs = 50;
 
     /// <summary>The home: the fewest notes to name one by, the least fit, and how near a second key is a rival.</summary>
     private const int LeastForHome = 3;
@@ -194,7 +194,7 @@ internal sealed partial record RecordingHints(HintRegion? Region, IReadOnlyList<
     /// The chord the notes struck over a bass make, each pitch class counted twice at most; null with fewer than three of them or where no
     /// chord fits. A recording has no beats and its notes' ends are guesses, so it is not the score's finder (<see cref="HarmonyAnalyzer"/>), which weighs by ticks.
     /// </summary>
-    private static ChordLabel? ChordOf(HeardKey[] notes)
+    internal static ChordLabel? ChordOf(HeardKey[] notes)
     {
         int[] struck = [.. Enumerable.Range(0, 12).Select(pitchClass => Math.Min(2, notes.Count(note => note.PitchClass == pitchClass)))];
         if (struck.Count(static count => count > 0) < 3)

@@ -23,6 +23,11 @@ struct RecordingSegment: Equatable, Sendable {
         return Double(start)..<Double(end)
     }
 
+    /// The same in whole milliseconds.
+    var whole: Range<Int>? {
+        end.flatMap { $0 > start ? start..<$0 : nil }
+    }
+
     /// «Отсюда»: a segment from the moment the sound is at, its end open. E-recloop-1: at the recording's very end it
     /// starts the least segment before it, so «Досюда» has room.
     static func from(_ at: Int, length: Int) -> RecordingSegment {

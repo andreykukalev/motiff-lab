@@ -1,8 +1,8 @@
 import SwiftUI
 
 /// «•••» of a recording (canvas ZV-31): «Звук записи», «Подсказки», with several sources «Материалы пьесы», which shows them in place of the rows,
-/// the piece's details and, where the bar has no room for «Закладки», its list. «Записать себя» and «Карандаш» join them as
-/// their parts are built. Lit while «Звук записи» makes the recording sound other than it is, and while a hint is open, which the screen
+/// the piece's details and, where the bar has no room for «Закладки», its list. «Записать себя» begins a take of the segment
+/// at once, and «Запись и вы» is there once there is one. «Карандаш» joins them as its part is built. Lit while «Звук записи» makes the recording sound other than it is, and while a hint is open, which the screen
 /// says nowhere else.
 struct PolkaRecordingMore: View {
     let session: PolkaRecordingSession
@@ -47,7 +47,7 @@ private struct PolkaRecordingMoreRows: View {
         let text = session.text
         return VStack(alignment: .leading, spacing: PolkaSpace.sm) {
             if width < PolkaBarMeasure.composerLeast {
-                PolkaMoreItem(title: text["polkaPiece.bookmarks"], sign: .icon(.bookmark), close: close) { toggle(.segments) }
+                PolkaMoreItem(title: text["polkaPiece.bookmarks"], sign: .icon(.bookmark), close: close) { toggle(.bookmarks) }
             }
             PolkaMoreItem(title: text["polkaRecording.sound"], sign: .icon(.wave), close: close) { toggle(.sound) }
                 .polkaUnavailable(session.soundWaits)
@@ -55,6 +55,13 @@ private struct PolkaRecordingMoreRows: View {
             PolkaMoreItem(title: text["polkaRecording.hints"], sign: .icon(.keyboard), close: close) { toggle(.hints) }
                 .polkaUnavailable(session.soundWaits)
                 .accessibilityIdentifier("ml-recording-hints")
+            PolkaMoreItem(title: text["polkaRecording.turns.record"], sign: .icon(.mic), close: close, action: session.turns.record)
+                .polkaUnavailable(session.turns.recordWaits)
+                .accessibilityIdentifier("ml-recording-record")
+            if !session.turns.takes.list.all.isEmpty {
+                PolkaMoreItem(title: text["polkaRecording.turns"], sign: .icon(.wave), close: close) { toggle(.turns) }
+                    .accessibilityIdentifier("ml-recording-turns")
+            }
             if materials.sources.count > 1 {
                 PolkaMoreItem(title: text["polkaPiece.more.materials"], sign: .icon(.layers), close: {}, action: { sources = true })
                     .accessibilityIdentifier("ml-more-materials")

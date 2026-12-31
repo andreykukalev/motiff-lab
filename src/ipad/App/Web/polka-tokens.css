@@ -915,6 +915,18 @@
   --polka-measure-record-sound-button-height: 60px;
   --polka-measure-record-sound-again-width: 36px;
   --polka-measure-record-sound-cross: 56px;
+  --polka-measure-record-turns-row: 74px;
+  --polka-measure-record-turns-inset: 6px;
+  --polka-measure-record-turns-name: 17px;
+  --polka-measure-record-turns-detail: 14px;
+  --polka-measure-record-turns-sounding: #F8ECD4;
+  --polka-measure-record-capsule-width: 250px;
+  --polka-measure-record-capsule-height: 92px;
+  --polka-measure-record-capsule-foot: 34px;
+  --polka-measure-record-capsule-lead: 28px;
+  --polka-measure-record-capsule-time: 28px;
+  --polka-measure-record-capsule-button: 76px;
+  --polka-measure-record-capsule-stop: 26px;
   --polka-shadow-popover: 0px 16px 44px 0px rgba(30,24,10,0.20);
   --polka-shadow-dialog: 0px 24px 60px 0px rgba(20,16,8,0.32);
   --polka-shadow-cue: 0px 6px 18px 0px rgba(20,16,8,0.18);
