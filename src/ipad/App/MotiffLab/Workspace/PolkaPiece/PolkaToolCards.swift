@@ -27,7 +27,7 @@ final class PolkaToolCards: ObservableObject {
             switch tool {
             case .rhythm, .chords: true
             case .reading: help != .names
-            case .falling, .hide, .takes: false
+            case .falling, .hide, .takes, .naming: false
             }
         }
     }

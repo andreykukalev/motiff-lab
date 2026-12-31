@@ -2,7 +2,7 @@ import SwiftUI
 
 /// The pencil's capsule in the top bar while its lens is on (kit rules, «Лист на пюпитре»; canvas B-17, B-71…B-74): on
 /// `surface-3`, «Карандаш», its tools, one on at a time (on: `paper` in an `edge` frame): on the notes the phrases' boundary (a
-/// touch of the notes sets a boundary, of a boundary takes it away, a drag moves it), the pencil with the marker in it, the fill,
+/// touch of the notes sets a boundary, of a boundary takes it away, a drag moves it), the pencil with the marker in it, the fill, «Заметка», which begins a note in words and is never on (ST-13),
 /// the musician's own finger digits (canvas B-93: a touch of a note, then a digit of the row in the map's place, PolkaFingersRow) and
 /// the eraser; on a PDF's pages the pencil, the marker and the eraser. Then «Отменить» and «Вернуть» for the tool that is on, and ×,
 /// which puts the pencil away. Tools the app has not got are not shown. Each
@@ -23,6 +23,8 @@ struct PolkaPencilCapsule: View {
     /// Why nothing can be drawn here; nil where it can.
     var refused: String?
     let choose: (PolkaPencilTool) -> Void
+    /// «Заметка»; nil on a PDF's pages.
+    var note: (() -> Void)?
     let undo: Step
     let redo: Step
     let done: () -> Void
@@ -79,6 +81,9 @@ struct PolkaPencilCapsule: View {
             button(icon(tool), title(tool), hint: hint(tool), selected: chosen == tool) { choose(tool) }
                 .polkaUnavailable(draws(tool) ? refused : nil, hint: hint(tool))
                 .accessibilityIdentifier(identifier(tool))
+            if tool == .draw(.fill), let note {
+                button(.note, text["polkaPiece.note"], action: note).polkaUnavailable(refused).accessibilityIdentifier("ml-pencil-note")
+            }
         }
     }
 

@@ -139,8 +139,10 @@ final class PolkaPanelLayoutTests: XCTestCase {
 
     /// «‹ Инструменты» leads to the cards from what one of them opened in their place; nothing else has such a way.
     func testWhatACardOpenedLeadsBackToTheCards() {
-        XCTAssertEqual(PolkaPieceScreen.Panel.rhythmFacts.stepBack, .tools)
-        XCTAssertTrue(PolkaPieceScreen.Panel.rhythmFacts.isAmongTools)
+        for panel in [PolkaPieceScreen.Panel.rhythmFacts, .naming] {
+            XCTAssertEqual(panel.stepBack, .tools)
+            XCTAssertTrue(panel.isAmongTools)
+        }
         for panel in [PolkaPieceScreen.Panel.place, .phrases, .bookmarks, .contents, .tools, .metronome, .assistant] { XCTAssertNil(panel.stepBack, "\(panel)") }
     }
 

@@ -78,6 +78,7 @@
   "polkaPiece.contents": "Оглавление",
   "polkaPiece.contents.notes": "Заметки",
   "polkaPiece.note": "Заметка",
+  "polkaPiece.nameOrNote": "Имя или заметка",
   "polkaPiece.note.here": "Заметка к такту",
   "polkaPiece.note.field": "Текст заметки",
   "polkaPiece.note.empty": "Пустая заметка не сохраняется. Если стереть весь текст, заметка удалится, и это можно отменить.",

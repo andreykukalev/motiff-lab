@@ -43,7 +43,7 @@ struct PolkaPiecePanels: View {
         case .tools:
             PolkaToolsPanel(session: session, cards: cards, layout: layout, leads: PolkaToolsLeads(
                 overPdf: overPdf, toNotes: { if overPdf { materials.showNotes() } }, fall: fall,
-                facts: { panel = .rhythmFacts }, close: { panel = nil }))
+                facts: { panel = .rhythmFacts }, naming: { panel = .naming }, close: { panel = nil }))
         case .metronome:
             PolkaPiecePanelHost(layout: layout, title: text["polkaPiece.metronome"], icon: .metro, row: PolkaMetronomeWith(text: text),
                                 text: text, close: { panel = nil }) {
@@ -62,6 +62,16 @@ struct PolkaPiecePanels: View {
                                 close: { panel = nil }) {
                 PolkaRhythmFacts(findings: session.tools.findings, alone: session.tools.findings.alone, selection: selection,
                                  soundWaits: session.soundWaits, pickupBeat: session.player.barBeats.pickupBeat, text: text)
+            }
+        case .naming:
+            PolkaPiecePanelHost(layout: layout, title: text["polkaPiece.nameOrNote"], icon: .pencil, place: place, text: text,
+                                close: { panel = nil }) {
+                PolkaNamingPanel(session: session, name: ask) {
+                    guard session.piece.triesChange() else { return }
+                    // The way in again is the tools' cards.
+                    panel = .tools
+                    session.score.startNote(over: $0)
+                }
             }
         case .assistant:
             PolkaAssistantPanel(session: session, layout: layout, open: { assistant?.open($0) }, details: details?.open, rename: { ask(.conversation($0)) },

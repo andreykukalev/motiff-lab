@@ -55,7 +55,8 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   ([marks](marks.md)), which the shelf, the map and the list observe. `PolkaBookmarkEntry`, a row as the list, VoiceOver and the notices name it; `PolkaPlaceNaming`, a place that is no phrase, asked a name.
   `placeNames` (`PlaceNameSign`, #1433): the named places that are no phrase, by their names in the notes (the page's `bookmarks`, `names`) and for VoiceOver (`PolkaPlaceNameElements.swift`).
   `PolkaNotePanel.swift`: «Заметка» (`Panel.note`, B-67) over `Marks/NoteDesk`, and `PolkaNoteOpens`, which opens and closes the panel with the
-  note; `PolkaNoteElements.swift`: the notes in words for VoiceOver.
+  note; `PolkaNoteElements.swift`: the notes in words for VoiceOver. Begun without the stylus (#1136): `PolkaPencil.note`, «Заметка» of the capsule, and
+  `PolkaNamingPanel.swift`, what the card «Имя или заметка» opens (`Panel.naming`): the place named or a note over it. Tests: `PolkaNoteEntryTests`.
   `PolkaContentsPanel.swift`: the one list, as «Закладки» (`Panel.bookmarks`) and, with the phrases, the margin notes and the pages under it, as
   «Оглавление» (`Panel.contents`). Tests: `PolkaPieceBookmarksTests`.
 - `PolkaPieceSheet.swift`: `PolkaPieceSheet` (the session's `sheet`), the notes led by the map (`lead(to:)`, the page's `showStretch`, asked once at a time) and by the

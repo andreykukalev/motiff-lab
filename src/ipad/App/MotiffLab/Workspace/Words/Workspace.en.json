@@ -76,6 +76,7 @@
   "polkaPiece.contents": "Contents",
   "polkaPiece.contents.notes": "Notes",
   "polkaPiece.note": "Note",
+  "polkaPiece.nameOrNote": "Name or note",
   "polkaPiece.note.here": "Note on the bar",
   "polkaPiece.note.field": "Note text",
   "polkaPiece.note.empty": "An empty note is not saved. If you erase all the text, the note is deleted, and you can undo that.",
