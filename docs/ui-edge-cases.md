@@ -4733,13 +4733,12 @@ Format: id · the case · what the app does · source · tests.
   of the work's trace, the keyboard · the first touch closes that alone, the next hides
   the panels, and what was closed stays closed as they come back. «Спрятать панели» and VoiceOver's action hide all at once · BP-01; the card self-decided · `testWhatLiesOnTopClosesBeforeThePanels`,
   `testAPieceJustOpenedHidesAllWithOneTouch`, `testWhatLiesOnTopClosesFirst`
-- `E-paper-20` · The stylus on the empty paper, on a PDF's page or where a panel was · nothing: it neither hides the panels
-  nor brings them back; on the notes and the paper round them it writes (E-stylus-1); on a PDF until #1304 nothing · ST-01, PS-15 ·
-  `page-paper-tap.test.mjs`, `testAPointerThatWritesTouchesNoPaper`
-- `E-paper-29` · The Pencil's double tap or squeeze · where the stylus writes on the notes, what the iPad's Settings give it: the
-  eraser, whose sign is then on the margin, or the tool before. A palette asked for there is not built yet (#1303), and on a PDF
-  (#1304) and where the stylus does not write nothing changes: no screen would show it · found in the code, 24.12 ·
-  `StylusTests.testTheDoubleTapChangesNoTool`, `ScoreStylusTests.testThePencilsGestureAndTheIPadsOwnTakeBackWhereItWritesAlone`
+- `E-paper-20` · The stylus on the empty paper, on a PDF's page or where a panel was · as a finger: it hides the panels and brings them back (Andrei, 2026-12-31;
+  until 1.39 nothing); with the pencil on it writes on the paper and the page (E-stylus-1), and where a panel was a touch of it still brings the panels back, as a
+  finger's does; the last self-decided · `page-paper-tap.test.mjs`, `testAPointerThatWritesTouchesNoPaper`, `SheetTouchTests.testTheStylusTouchesCleanPaper`
+- `E-paper-29` · The Pencil's double tap or squeeze · what the iPad's Settings give it: the eraser or the tool before while the pencil is on (E-stylus-62), the palette
+  wherever the sheet can be written on (E-stylus-32, 61); elsewhere nothing changes: no screen would show it · found in the code, 24.12 ·
+  `StylusTests.testTheDoubleTapChangesNoToolWhereNothingIsWritten`, `ScoreStylusTests.testThePencilsGestureAndTheIPadsOwnTakeBackWhereItWritesAlone`
 
 - `E-paper-21` · The window «Падающие ноты» · the paper of the sheet over the lanes takes the touch by the same zones as the pages, the
   paper beside the lanes too; its bar, the row of the hands and the shelf go, the notes stay as they are. It still opens with its
@@ -4760,7 +4759,7 @@ Format: id · the case · what the app does · source · tests.
 
 ## A finger that slips as it touches a sheet, of 2.0 «Полка» (1.30, #1409)
 
-- `E-touch-1` · A finger that slipped 10 to 24 points on the notes, a PDF or clean paper · a touch where it
+- `E-touch-1` · A finger, or the stylus while it does not write, that slipped 10 to 24 points on the notes, a PDF or clean paper · a touch where it
   came down; the sheet went with it and comes back in 160 ms. On the notes the page does what the click would have done: the
   sound goes to the beat, a sign opens, a second touch of a bar chooses it. A hold that chose bars, an edge and the sound's
   line have had the touch, which then does nothing more · Andrei, 26.12 (№ 38), kit `behavior.touch-slop`, `touch-return` ·
@@ -4770,7 +4769,7 @@ Format: id · the case · what the app does · source · tests.
   расстояния»; the speed self-decided, to be checked on the music stand · `SheetTouchTests`
 - `E-touch-3` · A finger that stops a sheet still on its way · it stops it and is no touch · as iPadOS's lists; self-decided ·
   no test (a known gap)
-- `E-touch-4` · A mouse, a trackpad, the stylus, the lanes and the rhythm under them · as before: the limits of 10 and
+- `E-touch-4` · A mouse, a trackpad, the lanes and the rhythm under them · as before: the limits of 10 and
   of the hold · Andrei, 26.12, on the falling notes · `sheet-taps.test.mjs`
 - `E-touch-5` · The music, a pedal or a bar held at the screen's edge moves the sheet under a finger that rests on it · a touch,
   and the sheet stays where they brought it: only what the finger led comes back; one way of a finger over a PDF turns one
@@ -5108,7 +5107,7 @@ What this part says of writing holds while the pencil is on.
 - `E-stylus-38` · The hint · once on this iPad, after the very first stroke kept, four seconds beside «назад», by the squeeze only where the stylus has
   one and the iPad leaves it to the app; none for who has opened the palette before · ST-17; the last self-decided · `StylusPaletteTests`
 - `E-stylus-39` · A stroke that comes down on the sheet within the near-touch zone of a button of the bar over it · the stylus writes from its first point;
-  a finger there presses the button (#1457). Beside a button of a window over the notes it writes nothing · IN-01 · `PolkaPressTests`; the writing itself on a device
+  a finger there presses the button (#1457). Beside a button of a window over the notes it writes nothing. With the pencil away the stylus in that zone does nothing: it presses only the button itself, as IN-01 has it exact · IN-01 · `PolkaPressTests`; the writing itself on a device
 - `E-stylus-40` · The stylus over the glass · a dot in the colour and thickness it would write, or the eraser's ring; nothing with the pencil away, on a ring of an edge, under the open palette
   or while a fill waits, and nothing changes by it · 4.11.9; the fill self-decided · none (device check)
 - `E-stylus-41` · A finger writes · only while a drawing tool of the pencil's capsule is on: one finger then writes, rubs out or fills, over the

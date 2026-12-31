@@ -67,17 +67,18 @@ final class ScoreStylusTests: XCTestCase {
         defer { PenMemory.keep(saved) }
         let score = try await notes(), pen = score.penModel, pan = score.webView.scrollView.panGestureRecognizer
         let pencil = NSNumber(value: UITouch.TouchType.pencil.rawValue)
+        let touch = try XCTUnwrap(score.webView.gestureRecognizers?.compactMap { $0 as? SheetTouch }.first)
         await comes { pen.penOn }
         func points(_ why: String, line: UInt = #line) {
             XCTAssertFalse(score.ink.gesture.isEnabled, why, line: line)
             XCTAssertTrue(pan.allowedTouchTypes.contains(pencil), why, line: line)
-            XCTAssertTrue(score.ink.leaves(.pencil), why, line: line)
+            XCTAssertTrue(touch.takes(.pencil), "one that slips a little is a touch as a finger's: \(why)", line: line)
             XCTAssertNil(score.ink.hover.look(CGPoint(x: 10, y: 10)), why, line: line)
         }
         points("the notes show")
         pen.draw(with: .pencil)
         XCTAssertTrue(score.ink.gesture.isEnabled && score.ink.gesture.allowedTouchTypes.contains(pencil))
-        XCTAssertFalse(pan.allowedTouchTypes.contains(pencil), "nor does it move the sheet")
+        XCTAssertFalse(pan.allowedTouchTypes.contains(pencil) || touch.takes(.pencil), "nor does it move the sheet or touch it")
         XCTAssertNotNil(score.ink.hover.look(CGPoint(x: 10, y: 10)))
         pen.stopDrawing()
         points("×")

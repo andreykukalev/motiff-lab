@@ -5,7 +5,7 @@
 import { token } from "../layout/tokens.js";
 import { HOLD_MS, HOLD_SLOP } from "../selection/selection-gesture.js";
 
-/** How far a finger may move and still tap, in pixels: `drag-start` (tools/polka/kit-measures.json). */
+/** How far a finger or the stylus may move and still tap, in pixels: `drag-start` (tools/polka/kit-measures.json). */
 export function tapSlop(): number {
     return parseFloat(token("polka-measure-drag-start")) || HOLD_SLOP;
 }
@@ -23,7 +23,7 @@ export interface PressEvent {
 export class ShortPress {
     private from: PressEvent | null = null;
     private short = false;
-    /** A finger lifted, and what it did was no short tap: a click may still come of it (`lateClick`). */
+    /** A finger or the stylus lifted, and what it did was no short tap: a click may still come of it (`lateClick`). */
     private late = false;
     /** The pointers on the surface now. */
     private readonly held = new Set<number>();
@@ -60,7 +60,7 @@ export class ShortPress {
     lifted(event: PressEvent): void {
         if (this.held.delete(event.pointerId)) {
             this.short &&= this.near(event) && event.timeStamp - (this.from?.timeStamp ?? 0) < HOLD_MS;
-            this.late = !this.short && event.pointerType === "touch";
+            this.late = !this.short && event.pointerType !== "mouse";
         }
     }
 
@@ -86,7 +86,7 @@ export class ShortPress {
         this.short = true;
     }
 
-    /** Whether the click that came now is of a finger that slipped or was held; asked once, it forgets it. */
+    /** Whether the click that came now is of a finger or the stylus that slipped or was held; asked once, it forgets it. */
     lateClick(): boolean {
         const late = this.late;
         this.late = false;

@@ -168,6 +168,8 @@ test("a click that comes of a finger that slipped or was held is told once, and 
     const slipped = [["down", at(5, 0)], ["moved", at(20, 40)], ["lifted", at(20, 90)]];
     assert.deepEqual(late(...slipped), [true, false]);
     assert.deepEqual(late(["down", at(5, 0)], ["lifted", at(5, 900)]), [true, false], "held");
+    const pen = { pointerType: "pen" };
+    assert.deepEqual(late(["down", at(5, 0, pen)], ["lifted", at(5, 900, pen)]), [true, false], "the stylus held");
     assert.deepEqual(late(["down", at(5, 0)], ["lifted", at(5, 90)]), [false, false], "a short tap's own");
     assert.deepEqual(late(...slipped, ["down", at(5, 500)], ["lifted", at(5, 560)]), [false, false], "the next press's own");
     assert.deepEqual(late(["down", at(5, 0)], ["cancelled", at(20, 90)]), [false, false], "a scroll brings no click: one after it is VoiceOver's");
