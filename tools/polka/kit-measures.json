@@ -545,6 +545,8 @@
   "tool-take-part": { "$type": "dimension", "$value": "66px", "$source": "canvas B-28: плитка «Что взять» 66" },
   "tool-draft-row": { "$type": "dimension", "$value": "72px", "$source": "canvas B-34: строка черновика не ниже 72" },
   "tool-draft-tile": { "$type": "dimension", "$value": "40px", "$source": "canvas B-34: плитка со значком у строки черновика 40" },
+  "tool-try-menu": { "$type": "dimension", "$value": "304px", "$source": "canvas B-33: меню пробы 320 с полями по 8" },
+  "tool-try-new": { "$type": "dimension", "$value": "404px", "$source": "canvas B-32: «Новая проба» 420 с полями по 8" },
   "draft-play": { "$type": "dimension", "$value": "32px", "$source": "canvas B-11, DR-22: круг «Играть» у строки листа 32, касание 44" },
   "draft-play-icon": { "$type": "dimension", "$value": "18px", "$source": "canvas DR-22: значок в круге 18" },
   "draft-edge": { "$type": "dimension", "$value": "40px", "$source": "canvas DR-22: зона касания «Играть» от края листа 40, круг от 46" },

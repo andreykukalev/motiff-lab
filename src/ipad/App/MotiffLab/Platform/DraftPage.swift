@@ -26,6 +26,8 @@ struct DraftSheetShown: Encodable, Equatable, Sendable {
         let own: Bool
         let detail: String
         let written: Bool
+        /// What VoiceOver says of its «•••»; empty for what is written, which has none.
+        let more: String
         let size: String
         /// It cannot stand in the piece.
         let apart: Bool
@@ -95,7 +97,25 @@ enum DraftEvent: Equatable {
     static var broken: (String) -> Void = FacadeAnswer.loud
 
     enum Kind: String, CaseIterable {
-        case play, choose, open, paper
+        case play, choose, open, paper, more
+    }
+
+    /// A try's «•••» and where it is on the sheet, for the menu to stand at it.
+    struct More: Equatable {
+        let variant: String
+        let button: CGRect
+
+        init(variant: String, button: CGRect) {
+            (self.variant, self.button) = (variant, button)
+        }
+
+        /// The message's object; nil for one that is not of the contract.
+        fileprivate init?(_ sent: Any?) {
+            guard let sent = sent as? [String: Any], let variant = sent["variant"] as? String else { return nil }
+            let sides = ["left", "top", "width", "height"].compactMap { (sent[$0] as? NSNumber)?.doubleValue }
+            guard sides.count == 4 else { return nil }
+            self.init(variant: variant, button: CGRect(x: sides[0], y: sides[1], width: sides[2], height: sides[3]))
+        }
     }
 
     /// A row's round button, by the row's variant.
@@ -105,6 +125,7 @@ enum DraftEvent: Equatable {
     case open
     /// The chosen row, or the empty paper, touched.
     case paper
+    case more(More)
 
     /// The event of a message; one that is not of the contract is reported.
     init?(_ message: [String: Any]) {
@@ -115,6 +136,9 @@ enum DraftEvent: Equatable {
         case (.choose, let variant?): self = .choose(variant)
         case (.open, _): self = .open
         case (.paper, _): self = .paper
+        case (.more, _):
+            guard let more = More(message["more"]) else { fallthrough }
+            self = .more(more)
         default:
             Self.broken("the draft's page posted what the app does not know: \(message.keys.sorted())")
             return nil

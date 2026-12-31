@@ -45,9 +45,10 @@ test("the sheet shown and its rows have exactly the fields the sheet names", () 
 
 test("the messages are exactly what a press on the sheet is", () => {
     const press = /export type SheetPress = ([^;]+(?:; [^;]+)*);\n/.exec(sheet)[1];
-    const kinds = [...press.matchAll(/\{ (\w+): (\w+) \}/g)].map(([, kind, type]) => [kind, type === "string" ? "string" : "boolean"]);
+    const kinds = [...press.matchAll(/\{ (\w+): (\w+) \}/g)].map(([, kind, type]) => [kind, { string: "string", true: "boolean", More: "object" }[type]]);
     assert.deepEqual(sorted(kinds.map(([kind]) => kind)), sorted(contract.events));
     assert.deepEqual(contract.messages.map((message) => [Object.keys(message)[0], typeof Object.values(message)[0]]), kinds);
+    assert.deepEqual(sorted(Object.keys(contract.messages.find((message) => message.more).more)), sorted(fieldsOf(sheet, "More")));
 });
 
 test("only DraftPage builds a call of the draft's page", () => {

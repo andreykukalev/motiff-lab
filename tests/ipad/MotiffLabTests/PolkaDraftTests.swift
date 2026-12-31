@@ -51,6 +51,35 @@ final class PolkaDraftTests: XCTestCase {
         XCTAssertFalse(shown.written)
     }
 
+    /// «•••» of a try offers only what does something with it, and VoiceOver says just that.
+    func testATrysMenuOffersWhatItCanDo() throws {
+        let rows = PolkaDraftRow.rows(of: try compared(), text), only = try XCTUnwrap(PolkaDraftRow.rows(of: try plain(), text).first)
+        XCTAssertEqual(rows.map(\.actions), [[], [.name, .copy, .back, .remove], [.name, .copy, .back, .remove]])
+        XCTAssertEqual(only.actions, [.name, .copy], "not changed yet, it is the draft's own music")
+        let notes: DraftNotationAnswer = try answer(5, "drafts.notation")
+        XCTAssertEqual(rows[0].shown(notes.rows[0], text).more, "")
+        XCTAssertEqual(rows[1].shown(notes.rows[1], text).more, "Try 1: name, new try from it, back to what is written, delete")
+    }
+
+    /// The panel «Изменить пробу» has words for every pattern and rhythm music-core offers.
+    func testEveryChangeOfferedHasItsWords() throws {
+        let offers = try XCTUnwrap((try answer(6, "drafts.tryOffers") as DraftTryOffersAnswer).offers)
+        XCTAssertEqual(offers.patterns.filter(\.chosen).map(\.change), ["leftChords"])
+        XCTAssertEqual(offers.octave.by, 1)
+        for language in ["ru", "en"] {
+            let text = UIText(language: language)
+            let keys = offers.patterns.map { "polkaDraft.pattern.\($0.change)" } + offers.rhythms.flatMap { ["polkaDraft.rhythm.\($0.change)", "polkaDraft.rhythm.\($0.change).now"] }
+            for key in keys { XCTAssertNotEqual(text[key], key, language) }
+        }
+    }
+
+    /// Nothing of a row a later build made can be changed: the answer has why and nothing more.
+    func testARowThatCannotBeChangedSaysWhy() throws {
+        let told = try JSONDecoder().decode(DraftTryOffersAnswer.self, from: Data(#"{"draft":"d","place":"p","variant":"v","reason":"why"}"#.utf8))
+        XCTAssertEqual(told.reason, "why")
+        XCTAssertNil(told.offers)
+    }
+
     /// The sound goes on at the same bar in a row of the same bars, and has no such place in one at a pace of its own.
     func testTheSoundKeepsItsPlaceFromRowToRow() throws {
         let rows = PolkaDraftRow.rows(of: try compared(), text)

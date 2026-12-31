@@ -5103,3 +5103,13 @@ Brief 4.7.12, 4.7.13; canvas B-07, B-16, P-06, BP-13, C-07.
 - `E-draft-sheet-8` · The melody or a hand the place has no notes of · not offered in «Что взять» · canvas B-28, the rest self-decided · none
 - `E-draft-sheet-9` · The words are read larger, the iPad turned or the window narrowed · ordinary notes fill the width anew; rows to compare keep one line · brief 4.10.6 · `PolkaDraftTests.testOnlyOrdinaryNotesBreakIntoLines`
 - `E-draft-sheet-10` · The arrows of the shelf at the first or the last row · dimmed, «дальше некуда» · canvas DR-21 · none
+
+## A try changed (build 1.37, #1147)
+
+- `E-draft-try-1` · A change is chosen with «Написано» chosen, or a row of an older draft · it makes a new try from that row, which the row under the panel's header says before · self-decided: what is written never changes · `DraftTriesFacadeTests`
+- `E-draft-try-2` · − or + is pressed several times quickly, or another change before the first has shown · each is done after the one before, over what it made; none is lost · self-decided · none
+- `E-draft-try-3` · A try is deleted and something else of the draft changes · «Вернуть» goes: it would take back the later change · self-decided · none
+- `E-draft-try-4` · The notes cannot take a change · it is pale with why under its name; a change refused after all says so on the sheet's line and changes nothing · canvas B-30, the rest self-decided · `DraftTriesFacadeTests`
+- `E-draft-try-5` · «Проба 1» not changed yet · its «•••» has no «Удалить» and no «Вернуть к написанному»: it is the draft's own music · self-decided, canvas B-33 names «удалить» · `PolkaDraftTests.testATrysMenuOffersWhatItCanDo`
+- `E-draft-try-6` · The name of a try is left empty · it is called by its number again · self-decided · none
+- `E-draft-try-7` · The window is narrow · «Новая проба» is its sign alone, the name of the draft stays · self-decided · none

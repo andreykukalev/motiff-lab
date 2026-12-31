@@ -47,4 +47,8 @@ enum PolkaToolMeasure {
     static let draftRow: CGFloat = 72
     /// canvas B-34: плитка со значком у строки черновика 40
     static let draftTile: CGFloat = 40
+    /// canvas B-33: меню пробы 320 с полями по 8
+    static let tryMenu: CGFloat = 304
+    /// canvas B-32: «Новая проба» 420 с полями по 8
+    static let tryNew: CGFloat = 404
 }

@@ -2,7 +2,7 @@ import SwiftUI
 
 /// The sheet of a draft over the piece (canvas B-11, B-29, DR-21…DR-23; brief 4.10): a window from the screen's top edge that its bar pulls
 /// down, in the piece screen's one frame (PolkaPieceFrame): what draft it is and of what, its rows of notes
-/// (PolkaDraftSheet), the shelf, and the metronome's panel. A touch of the paper puts all but the notes away. It
+/// (PolkaDraftSheet), the shelf, and its panels: the metronome's and «Изменить пробу» (PolkaTryChangePanel). A touch of the paper puts all but the notes away. It
 /// only places; the rows, the sound and the panels are the draft's (PolkaDraft).
 struct PolkaDraftScreen: View {
     let drafts: PolkaDrafts
@@ -12,9 +12,18 @@ struct PolkaDraftScreen: View {
     let text: UIText
     /// Opens «Черновики пьесы» once the sheet is closed.
     let list: () -> Void
-    @State private var metronome = false
+    @State private var panel: Panel?
     /// How much larger than usual the words are read.
     @ScaledMetric(relativeTo: .body) private var scale: Double = 1
+
+    /// The one panel that is open.
+    enum Panel {
+        case metronome
+        /// «Изменить пробу», and its «Ритм пробы».
+        case change, rhythm
+
+        var changesTry: Bool { self != .metronome }
+    }
 
     var body: some View {
         GeometryReader { proxy in
@@ -28,7 +37,7 @@ struct PolkaDraftScreen: View {
     private func close() { drafts.close() }
 
     private func screen(away: Bool) -> some View {
-        PolkaPieceFrame(panelOpen: metronome, leave: { metronome = false }, away: away, bringBack: draft.panels.bringBack) { _ in
+        PolkaPieceFrame(panelOpen: panel != nil, leave: { panel = nil }, away: away, bringBack: draft.panels.bringBack) { _ in
             PolkaDraftBar(drafts: drafts, draft: draft, piece: piece, text: text, list: list, close: close).polkaAway(away, slides: true)
         } content: { _, _ in
             ZStack {
@@ -36,23 +45,27 @@ struct PolkaDraftScreen: View {
                 PolkaDraftSheetView(sheet: draft.sheet)
                     .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { draft.looks(text: scale, width: $0) }
                     .onChange(of: scale) { draft.looks(text: scale) }
+                    .overlay(alignment: .topLeading) { PolkaTryMenu(tries: drafts.tries, draft: draft, text: text) }
                 if let problem = draft.problem { PolkaMissingLine(words: problem).padding(PolkaSpace.xl).polkaOnPage() }
             }
             .overlay(alignment: .bottom) { PolkaDraftTells(drafts: drafts, told: drafts.told, text: text) }
         } panel: { layout in
-            if metronome {
+            switch panel {
+            case .metronome:
                 PolkaPiecePanelHost(layout: layout, title: text["polkaPiece.metronome"], icon: .metro, row: PolkaMetronomeWith(text: text),
-                                    text: text, close: { metronome = false }) { PolkaMetronomePanel(text: text) }
+                                    text: text, close: { panel = nil }) { PolkaMetronomePanel(text: text) }
+            case .change, .rhythm: PolkaTryChangePanel(layout: layout, tries: drafts.tries, draft: draft, text: text, panel: $panel)
+            case nil: EmptyView()
             }
         } strip: {
         } shelf: {
-            PolkaDraftShelf(draft: draft, text: text, metronomeOpen: $metronome)
+            PolkaDraftShelf(draft: draft, text: text, panel: $panel)
         } over: {
         }
     }
 }
 
-/// The sheet's top bar (DR-21): «Черновик», its name, the piece and the bars it is of, «⋯» and the ×.
+/// The sheet's top bar (DR-21, B-32): «Черновик», its name, the piece and the bars it is of, «Новая проба», «⋯» and the ×.
 private struct PolkaDraftBar: View {
     let drafts: PolkaDrafts
     @ObservedObject var draft: PolkaDraft
@@ -60,26 +73,45 @@ private struct PolkaDraftBar: View {
     let text: UIText
     let list: () -> Void
     let close: () -> Void
+    @State private var newOpen = false
 
     var body: some View {
         PolkaWindowBar(height: PolkaSize.topbar, close: PolkaAction(title: text["polkaDraft.close"], perform: close)) {
             HStack(spacing: PolkaSpace.sm) {
-                // As wide as «⋯» and the × at the other end: the words stand in the middle of the bar.
-                Color.clear.frame(width: 2 * PolkaSize.control, height: 0).accessibilityHidden(true)
                 ViewThatFits(in: .horizontal) {
-                    words(whole: true)
-                    words(whole: false)
+                    row(whole: true, named: true)
+                    row(whole: false, named: true)
+                    row(whole: false, named: false)
                 }
-                .frame(maxWidth: .infinity)
                 .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-                .accessibilityElement(children: .ignore)
-                .accessibilityAddTraits(.isHeader)
-                .accessibilityLabel(spoken)
                 PolkaMoreButton(name: text["polkaDraft.more"]) { more($0) }
             }
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("ml-draft-bar")
+    }
+
+    /// The words in the middle of the bar and «Новая проба» at its end, `named` or its sign alone where there is no room.
+    private func row(whole: Bool, named: Bool) -> some View {
+        let new = PolkaNewTryLabel(text: text, named: named)
+        return HStack(spacing: PolkaSpace.sm) {
+            // As wide as the buttons and the × at the other end.
+            Color.clear.frame(width: 2 * PolkaSize.control, height: 0)
+            Button {} label: { new }.buttonStyle(.polka(.normal, place: .panel)).hidden().accessibilityHidden(true)
+            words(whole: whole)
+                .frame(maxWidth: .infinity)
+                .accessibilityElement(children: .ignore)
+                .accessibilityAddTraits(.isHeader)
+                .accessibilityLabel(spoken)
+            Button {
+                PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame)
+                newOpen = true
+            } label: { new }
+                .buttonStyle(.polka(newOpen ? .main : .normal, place: .panel))
+                .accessibilityLabel(text["polkaDraft.new"])
+                .accessibilityIdentifier("ml-draft-new")
+                .polkaPopover(isPresented: $newOpen) { PolkaNewTryList(tries: drafts.tries, draft: draft, text: text) { newOpen = false } }
+        }
     }
 
     private func words(whole: Bool) -> some View {
@@ -129,7 +161,7 @@ private struct PolkaDraftTells: View {
 
     var body: some View {
         if let shown = told.notice {
-            PolkaOnLine { PolkaPieceTold(notice: shown, text: text, bringBack: drafts.undoMade) }
+            PolkaOnLine { PolkaPieceTold(notice: shown, text: text, bringBack: { if !drafts.tries.putBack(shown) { drafts.undoMade() } }) }
         }
     }
 }
@@ -164,6 +196,7 @@ struct PolkaDraftOver: ViewModifier {
                 PolkaNameDialog(title: text["polkaDraft.rename"], field: text["polkaDraft.name"], action: text["polkaDraft.rename.save"], text: text, initial: named.name,
                                 save: { name in Task { await drafts.rename(named, to: name) } }, close: { drafts.naming = nil })
             }
+            PolkaTryNaming(tries: drafts.tries, text: text)
         }
     }
 

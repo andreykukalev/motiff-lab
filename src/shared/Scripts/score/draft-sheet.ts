@@ -16,6 +16,8 @@ export interface SheetRow extends RowNotes {
     own: boolean;
     detail: string;
     written: boolean;
+    /** What VoiceOver says of its «•••»; empty for what is written, which has none. */
+    more: string;
     size: string;
     /** It cannot stand in the piece. */
     apart: boolean;
@@ -34,8 +36,17 @@ export interface Sheet {
     text: number;
 }
 
-/** What the musician does on the sheet: plays or stops a row, chooses one, opens the place in the notes, touches the paper. */
-export type SheetPress = { play: string } | { choose: string } | { open: true } | { paper: true };
+/** A row's «•••» and where it is in the window, in pixels: the app's menu stands at it. */
+export interface More {
+    variant: string;
+    left: number;
+    top: number;
+    width: number;
+    height: number;
+}
+
+/** What the musician does on the sheet: plays or stops a row, chooses one, opens the place in the notes, touches the paper, asks what a try can do. */
+export type SheetPress = { play: string } | { choose: string } | { open: true } | { paper: true } | { more: More };
 
 /** The kit's measures the sheet is laid out by, in pixels. */
 export interface Kit {
@@ -200,9 +211,20 @@ export class DraftSheet {
         } else {
             const size = element("span", row.apart ? "size apart" : "size");
             size.textContent = row.apart ? `≠ ${row.size}` : row.size;
-            head.append(size);
+            head.append(size, this.more(row));
         }
         return head;
+    }
+
+    /** A try's «•••». */
+    private more(row: SheetRow): HTMLElement {
+        const more = element("button", "more");
+        more.setAttribute("aria-label", row.more);
+        more.addEventListener("click", () => {
+            const { left, top, width, height } = more.getBoundingClientRect();
+            this.pressed({ more: { variant: row.variant, left, top, width, height } });
+        });
+        return more;
     }
 
     /** The row's button: a pause while the row sounds. */

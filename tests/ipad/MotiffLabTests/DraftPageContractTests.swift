@@ -36,6 +36,7 @@ final class DraftPageContractTests: XCTestCase {
         rows: [.init(variant: "v_0001", document: 0, staves: 2, lines: ["r0-bar-1"], onsets: [DraftOnset(tick: 0, note: "r0-n_0001")],
                      bars: [.init(number: 9, onset: 0, end: 720, meter: [3, 8], at: 0, atEnd: 720)],
                      differences: [.init(hand: "left", onset: 0, end: 720)], title: "Try 1", own: false, detail: "left hand in chords", written: false,
+                     more: "Try 1: name, new try from it, back to what is written, delete",
                      size: "1 × 3/8", apart: false, spoken: "Try 1, left hand in chords, 1 bar, 3/8, as in the piece", play: "Play, Try 1", pause: "Pause, Try 1")],
         open: "Open in the notes", text: 1
     )
@@ -68,10 +69,12 @@ final class DraftPageContractTests: XCTestCase {
 
     func testEveryExampleMessageDecodesAndAnotherIsReported() throws {
         let messages = try XCTUnwrap(Self.contract()["messages"] as? [[String: Any]])
-        XCTAssertEqual(messages.map { DraftEvent($0) }, [.play("v_0001"), .choose("v_0001"), .open, .paper])
+        XCTAssertEqual(messages.map { DraftEvent($0) }, [.play("v_0001"), .choose("v_0001"), .open, .paper,
+                                                      .more(.init(variant: "v_0001", button: CGRect(x: 700, y: 230, width: 44, height: 44)))])
         XCTAssertEqual(record.reported, [])
         XCTAssertNil(DraftEvent(["play": 1]))
         XCTAssertNil(DraftEvent(["gone": true]))
-        XCTAssertEqual(record.reported.count, 2)
+        XCTAssertNil(DraftEvent(["more": ["variant": "v_0001"]]))
+        XCTAssertEqual(record.reported.count, 3)
     }
 }

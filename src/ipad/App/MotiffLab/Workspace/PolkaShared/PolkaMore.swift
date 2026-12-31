@@ -181,6 +181,8 @@ struct PolkaMoreItem: View {
     }
 
     let title: String
+    /// A line under it (canvas B-33).
+    var detail: String?
     /// What VoiceOver says of it where that is more than its name.
     var spoken: String?
     var sign: Sign?
@@ -199,7 +201,11 @@ struct PolkaMoreItem: View {
         } label: {
             HStack(spacing: PolkaSpace.md) {
                 if let sign { tile(sign) }
-                Text(title).polkaText(PolkaType.label).foregroundStyle(ink).multilineTextAlignment(.leading)
+                VStack(alignment: .leading, spacing: PolkaSpace.xs) {
+                    Text(title).polkaText(PolkaType.label).foregroundStyle(ink)
+                    if let detail { Text(detail).polkaText(PolkaType.caption).foregroundStyle(enabled ? PolkaColor.textMuted : PolkaColor.nodata) }
+                }
+                .multilineTextAlignment(.leading)
                 Spacer(minLength: 0)
                 PolkaIcon(.right, size: PolkaMeasure.iconSmall).foregroundStyle(ink)
                     .accessibilityHidden(true)
@@ -208,7 +214,7 @@ struct PolkaMoreItem: View {
             .padding(.horizontal, PolkaSpace.sm)
         }
         .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md))
-        .accessibilityLabel(spoken ?? title)
+        .accessibilityLabel(spoken ?? [title, detail].compactMap { $0 }.joined(separator: ", "))
     }
 
     private func tile(_ sign: Sign) -> some View {

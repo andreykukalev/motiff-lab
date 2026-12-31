@@ -2,20 +2,20 @@ import SwiftUI
 
 /// The shelf of a draft's sheet (canvas DR-21, DR-22; brief 4.10.6), by the notes' layout (PolkaShelfRows) and of its controls: the sound,
 /// «Повтор», the hands and the metronome; in the middle the row that sounds between the arrows to the rows over and under
-/// it, whose frame opens the list of the rows; then the tempo. It observes the sound's few states, not its position.
+/// it, whose frame opens the list of the rows; then the tempo and «Изменить пробу». It observes the sound's few states, not its position.
 struct PolkaDraftShelf: View {
     @ObservedObject var draft: PolkaDraft
     @ObservedObject private var sound: PolkaDraftSound
     let text: UIText
-    @Binding var metronomeOpen: Bool
+    @Binding var panel: PolkaDraftScreen.Panel?
     @State private var tempoOpen = false
     @State private var listOpen = false
 
-    init(draft: PolkaDraft, text: UIText, metronomeOpen: Binding<Bool>) {
+    init(draft: PolkaDraft, text: UIText, panel: Binding<PolkaDraftScreen.Panel?>) {
         self.draft = draft
         sound = draft.sound
         self.text = text
-        _metronomeOpen = metronomeOpen
+        _panel = panel
     }
 
     private var waits: String? { sound.waits(text) }
@@ -30,7 +30,7 @@ struct PolkaDraftShelf: View {
             Spacer(minLength: 0)
             PolkaShelfHands(text: text, hands: sound.hands, apart: sound.handsApart, waits: waits, player: sound.player)
         } metronome: {
-            PolkaShelfMetronome(text: text, settingsOpen: metronomeOpen, settings: pressMetronome)
+            PolkaShelfMetronome(text: text, settingsOpen: panel == .metronome, settings: { press(.metronome, open: panel == .metronome) })
         } middle: {
             PolkaShelfMiddle {
                 arrow(.back, "polkaDraft.previous", draft.neighbour(-1))
@@ -43,6 +43,12 @@ struct PolkaDraftShelf: View {
         } speed: {
             PolkaPieceTempo(text: text, tempo: sound.player.tempo, session: nil, unavailable: waits, open: $tempoOpen)
         } edge: {
+            let open = panel?.changesTry == true
+            PolkaShelfIconButton(icon: .swap, title: text["polkaDraft.change"], selected: open, unavailable: draft.row == nil ? text["polkaPiece.soundLoading.short"] : nil,
+                                 size: CGSize(width: PolkaShelfMeasure.edgeWidth, height: PolkaSize.reach), iconSize: PolkaMeasure.iconShelfQuiet, quiet: true) {
+                press(.change, open: open)
+            }
+            .accessibilityIdentifier("ml-draft-change")
         }
     }
 
@@ -51,9 +57,10 @@ struct PolkaDraftShelf: View {
         return text.format(sound.playing ? "polkaDraft.pause" : "polkaDraft.play", row.title)
     }
 
-    private func pressMetronome() {
-        if !metronomeOpen { PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame) }
-        metronomeOpen.toggle()
+    /// The panel of a button of the shelf, `open` now or not, closes or opens in the place of another.
+    private func press(_ wanted: PolkaDraftScreen.Panel, open: Bool) {
+        if !open { PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame) }
+        panel = open ? nil : wanted
     }
 
     private func arrow(_ way: PolkaShelfArrow.Way, _ title: String, _ to: PolkaDraftRow?) -> some View {

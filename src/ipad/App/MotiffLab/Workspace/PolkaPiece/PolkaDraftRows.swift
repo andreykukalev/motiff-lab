@@ -21,7 +21,31 @@ struct PolkaDraftRow: Equatable, Sendable, Identifiable {
     /// «Проба 1, левая рука аккордами, 8 тактов, 3/8, как в пьесе».
     let spoken: String
 
+    /// A change is made in it; one of any other row makes a new try from that row.
+    var changeable = false
+    /// It has changes of its own.
+    var changed = false
+    var removable = false
+
     var id: String { variant }
+
+    /// What a try's «•••» offers (canvas B-33).
+    enum Action: String, CaseIterable, Sendable {
+        case name, copy, back, remove
+    }
+
+    /// Those that do something with it, in the menu's order; none for what is written.
+    var actions: [Action] {
+        guard number != nil else { return [] }
+        return Action.allCases.filter {
+            switch $0 {
+            case .name: changeable
+            case .copy: true
+            case .back: changeable && changed
+            case .remove: removable
+            }
+        }
+    }
 
     /// The rows from the top.
     static func rows(of lanes: DraftLanesAnswer, _ text: UIText) -> [PolkaDraftRow] {
@@ -42,7 +66,8 @@ struct PolkaDraftRow: Equatable, Sendable, Identifiable {
         let stands = one.fits ? text["polkaDraft.fits"] : one.reason ?? text["polkaDraft.apart"]
         return PolkaDraftRow(variant: one.variant, number: one.number, title: title, own: one.name != nil, detail: detail, size: one.size, end: one.end, bars: one.bars,
                              differences: one.differences, apart: !one.fits,
-                             spoken: [title, detail, text.count("polkaDraft.bars", one.bars.count), meters(one.bars), stands].joined(separator: ", "))
+                             spoken: [title, detail, text.count("polkaDraft.bars", one.bars.count), meters(one.bars), stands].joined(separator: ", "),
+                             changeable: one.changeable, changed: !one.changes.isEmpty, removable: one.removable)
     }
 
     /// «3/8», or every meter there is, each once, in order.
@@ -59,10 +84,15 @@ struct PolkaDraftRow: Equatable, Sendable, Identifiable {
         return Double(there.onset) + (written - Double(from)) * Double(there.end - there.onset) / Double(max(to - from, 1))
     }
 
+    /// «Проба 1: назвать, новая проба от неё, вернуть к написанному, удалить».
+    private func more(_ text: UIText) -> String {
+        actions.isEmpty ? "" : text.format("polkaDraft.try.more", title, actions.map { text["polkaDraft.try.\($0.rawValue).spoken"] }.joined(separator: ", "))
+    }
+
     /// The row on the sheet, with where its notes are.
     func shown(_ notes: DraftNotationAnswer.Row, _ text: UIText) -> DraftSheetShown.Row {
         DraftSheetShown.Row(variant: variant, document: notes.document, staves: notes.staves, lines: notes.lines, onsets: notes.onsets, bars: bars,
-                            differences: differences, title: title, own: own, detail: detail, written: number == nil, size: size, apart: apart, spoken: spoken,
+                            differences: differences, title: title, own: own, detail: detail, written: number == nil, more: more(text), size: size, apart: apart, spoken: spoken,
                             play: text.format("polkaDraft.play", title), pause: text.format("polkaDraft.pause", title))
     }
 }

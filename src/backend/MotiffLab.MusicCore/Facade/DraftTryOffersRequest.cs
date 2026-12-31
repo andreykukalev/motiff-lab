@@ -16,7 +16,7 @@ internal static class DraftTryOffersRequest
     /// "reason", why nothing of it can be changed, in words, and then nothing else, else null; "patterns" and "rhythms", in the panel's order, [{"change" (as drafts.try
     /// takes it), "chosen", "reason" (why the notes cannot take it, null when they can), "bars" (the numbers of the first
     /// and last bar it would have, for a rhythm that makes them more or fewer, else null)}]; "explanation", what the chosen
-    /// rhythm did, in words, null as written; "meters" [[6, 8], …], those of «Другой размер», the likeliest first;
+    /// rhythm did, in words, null as written; "meter", the other meter chosen, else null; "meters" [[6, 8], …], those of «Другой размер», the likeliest first;
     /// "rhythmOnly" and "ornaments" {"on", "reason" (why it cannot be switched, null when it can)}; "octave" and "semitones"
     /// {"by", "down", "up" (whether it goes further)}, the second with "key", the try's key by name, null where the piece states none.
     /// </summary>
@@ -62,6 +62,15 @@ internal static class DraftTryOffersRequest
         json.WriteString("explanation", rhythms.First(static each => each.Change == TryRhythm.AsWritten).Music is { } before && rhythms.First(each => each.Change == recipe.Rhythm).Music is { } after
             ? TryExplained.Rhythm(recipe, before, after, first, words)
             : null);
+        if (recipe.Meter is { } chosen)
+        {
+            JsonWrite.Numbers(json, "meter", [chosen.Numerator, chosen.Denominator]);
+        }
+        else
+        {
+            json.WriteNull("meter");
+        }
+
         json.WriteStartArray("meters");
         foreach (TimeSignature meter in offers.Meters)
         {

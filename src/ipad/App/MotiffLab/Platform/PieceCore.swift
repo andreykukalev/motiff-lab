@@ -194,6 +194,11 @@ struct PieceCore: Sendable {
         await typed("drafts.notation", facadeRequest(["draft": draft, "place": place]))
     }
 
+    /// `drafts.tryOffers`: what «Изменить пробу» can do with the row `variant`; nothing changes.
+    func draftTryOffers(_ draft: String, place: String, variant: String, isolation: isolated (any Actor)? = #isolation) async -> Answer<DraftTryOffersAnswer> {
+        await typed("drafts.tryOffers", facadeRequest(["draft": draft, "place": place, "variant": variant]))
+    }
+
     /// `drafts.proposal` (v1.2, the assistant in a draft): the draft as the assistant's proposal would leave it (`fields`:
     /// the draft, the place, the tool, its parameters and the role), opened under a number of its own only to be shown and
     /// answered as `drafts.open` («▶ После»); nothing is kept, and the caller closes the number once heard.

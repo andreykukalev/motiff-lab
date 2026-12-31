@@ -58,6 +58,10 @@ struct DraftLanesAnswer: Decodable, Equatable, Sendable {
         let name: String?
         /// What differs, in music-core's words; empty while nothing does.
         let changes: String
+        /// A change is made in it; one of any other row makes a new try from that row.
+        let changeable: Bool
+        /// `drafts.removeTry` takes it away: not what is written, nor «Проба 1» not changed yet.
+        let removable: Bool
         let size: String
         let end: Int
         let bars: [Bar]

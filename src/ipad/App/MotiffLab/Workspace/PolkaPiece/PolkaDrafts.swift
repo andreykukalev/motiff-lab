@@ -26,6 +26,8 @@ final class PolkaDrafts: ObservableObject {
     @Published private(set) var refused: String?
     /// The notices of the open draft, on its own screen.
     let told = PolkaTold()
+    /// What is done with the tries of the open draft.
+    let tries: PolkaDraftTries
 
     private let text: UIText
     private let sources: SourcesController
@@ -39,6 +41,7 @@ final class PolkaDrafts: ObservableObject {
     init(piece: OpenPiece, text: UIText) {
         self.text = text
         sources = SourcesController(piece: piece.id, file: piece.file)
+        tries = PolkaDraftTries(piece: piece, sources: sources, told: told, text: text)
     }
 
     /// The screen the drafts are of. Once, from the session's `wire`.
@@ -72,6 +75,7 @@ final class PolkaDrafts: ObservableObject {
 
     /// The draft renamed, on its sheet too.
     func rename(_ draft: SourceLayers.Draft, to name: String) async {
+        tries.keepRemoved()
         await sources.renameDraft(draft, to: name)
         refused = sources.status
         if let now = sources.layers.draft(draft.id)?.name, open?.id == draft.id { open?.name = now }
@@ -130,9 +134,11 @@ final class PolkaDrafts: ObservableObject {
             case .choose(let variant): opened?.choose(variant)
             case .open: self?.close(at: opened?.from?.inPiece)
             case .paper: opened?.panels.paperTouched()
+            case .more(let more): self?.tries.menu = more
             }
         }
         session.coverNotes(.draft)
+        tries.draft = opened
         open = opened
         Task { await opened.read() }
     }
@@ -143,6 +149,7 @@ final class PolkaDrafts: ObservableObject {
         let score = session.score
         let run = PolkaViewCrossing.shared.begin(in: score.webView.window)
         closed.close()
+        tries.end()
         told.close()
         open = nil
         session.coverNotes(nil)
@@ -170,6 +177,7 @@ final class PolkaDrafts: ObservableObject {
     /// The piece's screen goes, and the sheet with it.
     func leave() {
         open?.close()
+        tries.end()
         open = nil
     }
 }

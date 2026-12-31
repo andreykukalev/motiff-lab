@@ -28,6 +28,8 @@ button:focus-visible { outline: var(--polka-measure-focus-ring) solid var(--polk
 .open { flex: none; display: inline-flex; align-items: center; height: var(--polka-size-touch-min); font: var(--polka-type-label-sm); }
 .open[hidden] { display: none; }
 .open::after { content: ""; width: 1em; height: 1em; margin-left: var(--polka-space-xs); background: currentColor; -webkit-mask: var(--polka-icon-right) center / contain no-repeat; mask: var(--polka-icon-right) center / contain no-repeat; }
+.more { position: relative; flex: none; width: var(--polka-size-touch-min); height: var(--polka-size-touch-min); }
+.more::before { content: ""; position: absolute; inset: calc((var(--polka-size-touch-min) - var(--polka-measure-draft-play-icon)) / 2); background: currentColor; -webkit-mask: var(--polka-icon-more) center / contain no-repeat; mask: var(--polka-icon-more) center / contain no-repeat; }
 
 .notes { position: relative; padding-bottom: var(--polka-space-sm); }
 .numbers { position: relative; height: var(--polka-measure-draft-numbers); }
@@ -48,4 +50,4 @@ button:focus-visible { outline: var(--polka-measure-focus-ring) solid var(--polk
 .stand > svg { display: block; overflow: visible; }
 
 /* With the panels away the notes, the names and what differs stay; nothing is pressed (BP-04). */
-.bare :is(.play, .open) { visibility: hidden; }
+.bare :is(.play, .open, .more) { visibility: hidden; }

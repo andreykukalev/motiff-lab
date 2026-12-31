@@ -577,7 +577,7 @@ function cssAliasDark(tokens) {
 }
 
 /** The kit's icons the notes page draws itself (a label's sign over the notes): each a mask image by name, `--polka-icon-mtag`. */
-export const PAGE_ICONS = ["mtag", "hand", "play", "pause", "right"];
+export const PAGE_ICONS = ["mtag", "hand", "play", "pause", "right", "more"];
 
 /** The canvas's signs that page draws too, as its icons: a bookmark's flag, `--polka-icon-bookmark-on`, and the sign of «Разделить здесь». */
 const PAGE_SIGNS = ["bookmark-on", "split"];
