@@ -77,7 +77,7 @@ final class InkJournal: @unchecked Sendable {
             Self.desk.queue.async { read.resume(returning: (try? String(contentsOf: file, encoding: .utf8)) ?? "") }
         }
         let history = Self.history(text, of: piece).fitting(present)
-        begin(history)
+        goOn(with: history)
         return history
     }
 
@@ -110,7 +110,8 @@ final class InkJournal: @unchecked Sendable {
         Self.desk.queue.async(execute: work)
     }
 
-    private func begin(_ history: InkHistory) {
+    /// This journal writes the file from here on, begun again with the steps of `history`, whichever piece's it was.
+    func goOn(with history: InkHistory) {
         let steps = history.done + history.undone.reversed()
         let lines = [["piece": piece]] + steps.map { Line.step($0).fields } + history.undone.map { _ in Line.back.fields }
         let data = lines.map(Self.data).reduce(Data(), +)

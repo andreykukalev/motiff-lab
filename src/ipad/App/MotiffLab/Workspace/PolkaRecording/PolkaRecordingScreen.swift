@@ -16,7 +16,7 @@ struct PolkaRecordingScreen: View {
     /// The piece's sources: those of the screen it stands over, or its own for a piece that is only its recording.
     @StateObject private var materials: PolkaPieceMaterials
     /// The piece is only its recording, so its sound goes on under the library; over the notes' or the PDF's screen, which
-    /// gives its `materials`, it stops as that screen is left.
+    /// gives its `materials`, it stops as that screen goes out of sight.
     private let isWholePiece: Bool
     let back: () -> Void
     /// A panel of the recording's screen: one at a time (kit rules, «Области»).
@@ -27,6 +27,7 @@ struct PolkaRecordingScreen: View {
     /// The panel open, kept through a turn of the iPad.
     @State private var panel: Panel?
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.isEnabled) private var enabled
 
     init(piece: OpenPiece, original: String? = nil, details: PolkaPieceDetails? = nil, materials: PolkaPieceMaterials? = nil,
          back: @escaping () -> Void) {
@@ -65,6 +66,7 @@ struct PolkaRecordingScreen: View {
         }
         .environment(\.polkaOpensMaterials) { toggle(.materials) }
         .modifier(PolkaSoundsUnderLibrary(source: isWholePiece ? PolkaRecordingUnderLibrary(session) : nil))
+        .onChange(of: enabled) { _, seen in if !isWholePiece { PolkaRecordingUnderLibrary(session).stands(seen ? .shown : .aside) } }
         .task { await session.appeared() }
         .onDisappear { session.disappeared() }
         .onChange(of: scenePhase) { _, phase in if phase != .active { session.leftActive() } }
@@ -118,12 +120,24 @@ struct PolkaRecordingHeader: View {
             PolkaBarPlace()
             PolkaReadOnlySign(piece: session.piece, text: text, inPencilPlace: true)
             PolkaMoreButton(name: text["polkaPiece.more"]) { close in
-                VStack(spacing: PolkaSpace.sm) {
-                    if let open = details?.open { PolkaMoreItem(title: text["polkaLibrary.details"], sign: .icon(.info), close: close, action: open) }
-                    PolkaMaterialsRow(text: text, close: close)
-                }
-                .frame(width: PolkaSize.panelWidth)
+                PolkaRecordingMore(text: text, details: details?.open, close: close)
             }
         }
+    }
+}
+
+/// What «Ещё» opens on a recording: the piece's details and «Материалы пьесы».
+private struct PolkaRecordingMore: View {
+    let text: UIText
+    let details: (() -> Void)?
+    let close: () -> Void
+    @Environment(\.polkaPopoverWidth) private var room
+
+    var body: some View {
+        VStack(spacing: PolkaSpace.sm) {
+            if let details { PolkaMoreItem(title: text["polkaLibrary.details"], sign: .icon(.info), close: close, action: details) }
+            PolkaMaterialsRow(text: text, close: close)
+        }
+        .frame(width: min(PolkaSize.panelWidth, room ?? .infinity))
     }
 }

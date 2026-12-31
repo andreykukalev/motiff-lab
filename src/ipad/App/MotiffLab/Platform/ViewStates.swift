@@ -211,6 +211,7 @@ enum ClosedPieces {
         // closed piece.
         await PieceFileKeeper.shared.settled(piece)
         _ = await MusicCore.run { MusicCore.close(piece: piece) }
+        PieceFileKeeper.shared.closed(piece)
         ProbeCounts.shared.mark("closed")
     }
 

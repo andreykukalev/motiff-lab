@@ -84,9 +84,17 @@ final class Player: ObservableObject {
     private var polling: Task<Void, Never>?
     /// Starts the engine again after a call, Siri, AirPods or dictation stopped it (EngineKeeper); none once shut down.
     private var keeper: EngineKeeper?
-    /// The screen has gone (`shutdown`): a load still on its way starts nothing (#582 item 2: a view switched while the
-    /// notes were loading left a player clicking the metronome for a screen no longer there).
-    private var shutDown = false
+    /// Whose the sound is, from the piece's screen (`rests`, `shutdown`).
+    private enum Stand {
+        case sounds
+        /// Another piece has the sound: the engine and the clock stand, nothing starts, and all that was chosen stays.
+        case rests
+        /// The screen has gone: a load still on its way starts nothing (#582 item 2: a view switched while the notes were
+        /// loading left a player clicking the metronome for a screen no longer there).
+        case gone
+    }
+
+    private var stand = Stand.sounds
 
     /// Starts the audio, loads the instrument chosen and the piece's playback score from music-core; the metronome follows
     /// its piece tempo, kept under `key`.
@@ -108,14 +116,14 @@ final class Player: ObservableObject {
             try audio.start()
             // An interruption, the app gone to the background and the headphones gone pause the music where it is; the engine
             // starts again after an interruption, and after a route change.
-            keeper = EngineKeeper(audio) { [weak self] in self?.interrupted() }
+            keeper = EngineKeeper(audio, wanted: { [weak self] in self?.stand != .rests }) { [weak self] in self?.interrupted() }
 
             let sound = instrument
             let reading = Task.detached(priority: .userInitiated) { try sound.samples() }
             let asked = notesRequest
             let answer = await PieceCore(piece: piece).playback(asked)
             let regions = try await reading.value
-            guard !shutDown else {
+            guard stand != .gone else {
                 keeper = nil
                 audio.stop()
                 return
@@ -133,8 +141,7 @@ final class Player: ObservableObject {
             renderer.send(.activeSources(["piece"]))
             ready = true
             pieceKey = key
-            Metronome.shared.attach(self)
-            startPolling()
+            if stand == .rests { audio.pause() } else { goOn() }
             // Another instrument, or other notes, were chosen while the sound loaded: they sound from now on.
             if instrument != sound { await applyInstrument() }
             if notesRequest != asked { await applyNotes() }
@@ -439,20 +446,52 @@ final class Player: ObservableObject {
             // Read once for the app (Instrument.samples), so a switch back sends them again without reading the files.
             regions = try await Task.detached(priority: .userInitiated) { try chosen.samples() }.value
         } catch {
-            if chosen == instrument && !shutDown { soundFailed = true }
+            if chosen == instrument && stand != .gone { soundFailed = true }
             return
         }
-        guard chosen == instrument, !shutDown else { return }
+        guard chosen == instrument, stand != .gone else { return }
         send(.samples(regions))
         sounding = chosen
     }
 
-    /// Stops the sound and the audio engine; the screen calls this when it closes.
-    func shutdown() {
-        shutDown = true
-        // A playhead held as the screen closes is let go where it is: what the drag sounds fades, the pause ends the rest.
+    /// The metronome follows this piece, and the views the engine.
+    private func goOn() {
+        Metronome.shared.attach(self)
+        startPolling()
+    }
+
+    /// Another piece takes the screen, and the sound with it: what plays stops where it is, and the engine and the clock stand until
+    /// the piece comes back, as they were. The clock stands once it has told that the sound stopped.
+    func rests(_ on: Bool) {
+        guard stand != .gone, on != (stand == .rests) else { return }
+        stand = on ? .rests : .sounds
+        guard ready else { return }
+        guard on else {
+            keeper?.restart()
+            return goOn()
+        }
+        letGo()
+        send(.pause)
+        Metronome.shared.detach(self)
+        Task {
+            for _ in 0..<10 where state != .stopped { try? await Task.sleep(for: .milliseconds(33)) }
+            guard stand == .rests else { return }
+            polling?.cancel()
+            polling = nil
+            audio.pause()
+        }
+    }
+
+    /// A playhead held as the screen goes is let go where it is: what the drag sounds fades, the pause ends the rest.
+    private func letGo() {
         if drag != nil { send(.scrubEnd) }
         drag = nil
+    }
+
+    /// Stops the sound and the audio engine; the screen calls this when it closes.
+    func shutdown() {
+        stand = .gone
+        letGo()
         polling?.cancel()
         polling = nil
         send(.pause)
@@ -476,7 +515,7 @@ final class Player: ObservableObject {
     private func send(_ message: EngineMessage) {
         if case .start = message, let keeper {
             keeper.restart()
-            guard keeper.running else { return }
+            guard keeper.running, stand != .rests else { return }
         }
         renderer?.send(message)
     }

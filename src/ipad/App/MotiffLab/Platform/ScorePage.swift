@@ -13,7 +13,7 @@ enum PageCommand: String, CaseIterable {
     case show, layout, anchor, rub, rubEnd, input, draw, frames, inView, select, menuSize, menuMoved
     case menuClosed, pen, beats, inset, highlight, bookmarks, clearLeft, outline, excerptPicture, showPage, showTick
     case firstTickOn, placeAt, lineAt, standAt, reveal, showStep, notes, checks, performance, phraseMarks, labelMarks, moveLabel, lead, layers, playing, returnToPlayhead
-    case mode, playheads, writing, pressSign, freeSpot, markForgotten, pageView, leave, arrive, arriveLines, turn, concert, notesOnly, guitar, fingering, inkHidden, closed, count, differs
+    case mode, playheads, writing, pressSign, freeSpot, markForgotten, pageView, leave, arrive, arriveLines, turn, showEnd, concert, notesOnly, guitar, fingering, inkHidden, closed, count, differs
     case noteNames, signs, signFrame, placeOffer, wayBack, showStretch, byHand, wholeLine, onlyWholeLines
     case chords, trace, asked, wholePicture, strokeShown, pagesInk, touched
 }
@@ -99,7 +99,8 @@ enum PageEvent {
         case coloured, tabNote, chordName, finger, sign, markMoved, markAway, ahead
     }
 
-    case pages(first: Int, last: Int, count: Int)
+    /// The pages in view; `end`: a turn forward has nowhere to go.
+    case pages(first: Int, last: Int, count: Int, end: Bool = false)
     /// The bars were laid out: where they are is to be read again (`DrawnPlaces.layouts`).
     case laid
     /// What of the piece shows is another stretch now, by a scroll, a turn or a zoom.
@@ -326,7 +327,7 @@ enum PageEvent {
         let fields = value as? [String: Any]
         switch kind {
         case .pages:
-            return fields.map { .pages(first: int($0["first"]), last: int($0["last"]), count: int($0["count"])) }
+            return fields.map { .pages(first: int($0["first"]), last: int($0["last"]), count: int($0["count"]), end: $0["end"] as? Bool == true) }
         case .performanceBar:
             return markerTap(value, message)
         case .phraseMoved:

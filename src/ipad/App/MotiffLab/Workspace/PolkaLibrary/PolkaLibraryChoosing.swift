@@ -2,7 +2,7 @@ import SwiftUI
 
 /// «Выбрать» (brief 6.8.2 item 8; canvas B-58's button, the rest not drawn: built from the kit's parts): over the list, how
 /// many pieces are ticked and, once one is, what can be done to them all at once («Поставить тег», «Добавить в
-/// плейлист», «Удалить…», which asks once with the count), and «Закончить выбор», which ends the choosing (kit rules: a
+/// плейлист», «Добавить в стопку», «Удалить…», which asks once with the count), and «Закончить выбор», which ends the choosing (kit rules: a
 /// button names the action and its object, never «Готово»; S6 of the 1.22 screen check).
 struct PolkaLibraryChoosingBar: View {
     let count: Int
@@ -10,6 +10,7 @@ struct PolkaLibraryChoosingBar: View {
     let text: UIText
     let tag: () -> Void
     let playlist: () -> Void
+    var stack: (() -> Void)?
     let delete: () -> Void
     let done: () -> Void
 
@@ -27,6 +28,12 @@ struct PolkaLibraryChoosingBar: View {
                     if playlists {
                         Button(action: playlist) {
                             Label { Text(text["polkaLibrary.choose.playlist"]) } icon: { PolkaIcon(.list, size: PolkaMeasure.iconMedium) }
+                        }
+                        .buttonStyle(.polka(.normal))
+                    }
+                    if let stack {
+                        Button(action: stack) {
+                            Label { Text(text["polkaStack.add"]) } icon: { PolkaIcon(.stopkaDobavit, size: PolkaMeasure.iconMedium) }
                         }
                         .buttonStyle(.polka(.normal))
                     }

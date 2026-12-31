@@ -41,6 +41,7 @@ is built on the same model and shelf rules, under `-ml-polka` until the cutover.
   композитору»; the composers there, in the order by composer and in the filter go by `surname`, the one rule, 1.20), the index's letters (`indexMarks`: thinned to the lines the index has room for), `LibrarySource` (what a piece holds: sources, recognised notes, the player's marks,
   drafts, the guitar last; v1.13). Its words (`when`, the one «вчера» of a line, a panel row and a card;
   `LibrarySource.icon`, `label`) and `AwayReason.text` are in `LibraryWords.swift`.
+- `LibrarySearch.swift`: the order of what any search finds (part 11, `ranked`): the titles that begin with it first, then words inside a title, then the rest; `find`, for the list under a title, has the stack's pieces first among equals.
 - `RecentPieces.swift`: `RecentPiece` and `RecentPieces`, the pieces opened last on this iPad, one list
   per environment's folder in the device's settings (`library.recent.<folder>`), at most nine, the cards at most eight.
 - `AwayPieces.swift`: a piece that is only a PDF whose PDF lies elsewhere: `AwayPdf` reads it there (`reading`: with
@@ -58,6 +59,16 @@ is built on the same model and shelf rules, under `-ml-polka` until the cutover.
   Edit), `PlaylistOrderList` (the drag handles, VoiceOver's Move up / Move down), `PlaylistPickingBar` («Выбрать» →
   «В плейлист…»), `PlaylistMenu` (a playlist's long press); `PlaylistDialogs.swift`: the name, taken, delete and
   `AddPiecesSheet` dialogs (`playlistDialogs`); their tick box is `Platform/CheckBox`.
+- «Стопка» (1.35, brief 4.1.22), the pieces worked on now, in the musician's order: `PieceStack.swift`, its rules, pure (put,
+  take off, move, a playlist's, joined, a change taken back, `following` the library's files). `HeldPieces.swift` (1.35): `HeldPieces`, `LibraryModel.held`, the one owner of which pieces are open out of sight (`left`, the stack's; at
+  most 12) and of what becomes of `piece` as another takes the screen (`giveWay`) or the library lies over it: silent, its file is free for
+  the sync and the reading of notes (`frees`, `inUse`), and one whose file somebody else wrote since (`PieceFileKeeper.isOwn`) is closed with
+  nothing written and opens anew. `PieceFileOpening.swift`: a project file read and opened, for `LibraryModel` and `PiecesAhead`.
+  `LibraryStack.swift`:
+  `LibraryStack`, the one place it is changed, owned by the library's root and in the environment: `rows`, `keeping`
+  (saved as a playlist or not), `offer` (what «Сделать стопкой» would do), each change answering a `StackEdit` whose
+  `StackStep` `undo` takes back; it follows `LibraryModel.entries`. `PieceStackFile.swift`: its file, `.Stack.json` beside
+  the project files of the environment, on this iPad only; no sync reads it.
 
 ## The contract others may rely on
 
@@ -77,7 +88,7 @@ is built on the same model and shelf rules, under `-ml-polka` until the cutover.
 ## PDF | Notes (lifecycle, `../ui-review-2026-11.md`)
 
 - Since #1133 `switchView` and `openFile` are gone with the old interface that used them; `reopen` → `project` → `show` reads
-  only that file's summary, closes the old piece (`ClosedPieces`) as its screen gives way, swaps `piece`. The screens' own `handingOver` only keeps their save before
+  only that file's summary, lets the old piece go (`HeldPieces.giveWay`) as its screen gives way, swaps `piece`. The screens' own `handingOver` only keeps their save before
   they ask. The screen's model is set in its `init` (`ScoreController()` in Navigate, the handed `SourcesHandover.layers`),
   never after an await; `sources.reopen` (it holds the screen) is set only while the screen's `.task` is not cancelled,
   and `onDisappear` clears it.
@@ -86,7 +97,7 @@ is built on the same model and shelf rules, under `-ml-polka` until the cutover.
   last) and «live» (the last but the picture's `snap…` and the roll's `roll…`; `Probe.switchTimes`, v1.12), and each
   way's medians on its own (before 1.12 one median of both ways: the quickest switch to the notes).
 - Quick (v1.12 switch-speed, the lead's decision 3): the notes' last picture over the page until it lands
-  (`Workspace/NotesPicture`, asked as the notes go and not waited for), the samples read once (`Instrument.samples`);
+  (`Workspace/SheetPicture`, since 1.35 for the pieces of the stack), the samples read once (`Instrument.samples`);
   the bar shows the view picked from the press (`ScoreWorkspace.viewAsked`, `PdfScreen.viewAsked`). A score page made
   ahead out of sight was tried and dropped (run 47620071158: the notes drew ~5x slower on it).
 - `Baseline/SwitchReleaseTests` switches in one window: through the screens' objects (the workspace, its
@@ -106,6 +117,8 @@ is built on the same model and shelf rules, under `-ml-polka` until the cutover.
   forgets the piece on every playlist (`playlists.forget`).
 - What a piece is on is `playlistNames` (by project id), never `PieceSummary.playlists` (only the move reads that);
   `LibraryEntry.playlists`, the filter, the column, `PieceFamily` and «Держать на этом iPad» read it.
+- The stack changes only through `LibraryStack`, and a change is shown once it is written. One saved nowhere becomes a
+  playlist before another takes its place (E-stack-1), so whatever replaces it goes through `replace`.
 - A playlist picked opens in its own order (`LibrarySort.own`, `LibraryGroup.order`); an empty one stays.
 
 ## The state it owns
@@ -113,9 +126,10 @@ is built on the same model and shelf rules, under `-ml-polka` until the cutover.
 `LibraryModel` alone writes the files' list, the summaries, the shelf, the playlists shown, the piece on screen, the pieces opened last and `opening`; the views get
 bindings to `tab`, `query`, `picked`, `piece` (Back) and `away`. The screen keeps only what it presents (sheets, the
 search's focus, picking to recognise) and the copies online.
+ `LibraryStack` alone writes the stack and its file.
 
 ## Baseline entries that protect it
 
-UX baseline: `VIEW-01`, `VIEW-02` (switching PDF | Notes), `ADD-01` (reads `AddPieceWay.openable`), `ADD-03`, `LIB-01`, `LIB-02` (the first-launch page; «Начать с классики» since v1.17); `PieceCard.kind` is read by `Baseline/AddPieceBaselineTests`. Tests: `LibraryModelTests` (with the starter pieces added once, v1.17), `StarterPiecesTests`, `LibraryShelfTests`, `LibraryPlaylistsTests`, `Baseline/PlaylistsBaselineTests`. Quality ratchet:
+UX baseline: `VIEW-01`, `VIEW-02` (switching PDF | Notes), `ADD-01` (reads `AddPieceWay.openable`), `ADD-03`, `LIB-01`, `LIB-02` (the first-launch page; «Начать с классики» since v1.17); `PieceCard.kind` is read by `Baseline/AddPieceBaselineTests`. Tests: `LibraryModelTests` (with the starter pieces added once, v1.17), `StarterPiecesTests`, `LibraryShelfTests`, `LibraryPlaylistsTests`, `PieceStackTests`, `LibraryStackTests`, `Baseline/PlaylistsBaselineTests`. Quality ratchet:
 the folder edges of the views to Account, Import and Sources, and `LibraryModel`'s two to `Pdf` (`OtherView`,
 `PieceFamily`, moved from the screen).

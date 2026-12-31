@@ -54,7 +54,8 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
   `opened`; 2.0 PR 7 its `labels`, `[PlaceLabelEntry]`). `PieceFileKeeper.swift` (2.0, build 1.25): `PieceFileKeeper`, the one writer of the open pieces' files: `keep`
   (the screens' sessions: from here on every change of the piece goes to its file), `edited`, `save` (one write of a file
   at a time, those asked for meanwhile one more), `settled` (every change so far is on the disk, for the app being left and for another piece taking the screen,
-  `ClosedPieces.close`; the screens are asked for theirs first, `PieceWorkKeeping`), `rest` and `goOn` (the same for the piece to open again from its file: its
+  `ClosedPieces.close`, which then forgets the piece here, `closed`; `isOwn`, whether the file is still what the piece was read from or wrote,
+  by `FileStamp.swift`'s inode, size and date; the screens are asked for theirs first, `PieceWorkKeeping`), `rest` and `goOn` (the same for the piece to open again from its file: its
   screens end what the hand is at and take no more work, #1496),
   `discard` and `takeBack` (an open piece being deleted: nothing writes its file); `PieceEdits`, which counts the changes
   as `MusicCore.call` gets their answers and tells the keeper (`calls`, the calls that change what the file keeps; `isWorked`, whether
@@ -75,7 +76,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
   `sources.original.add`), `add` (the one way a recording becomes an original whose sound this iPad keeps, for
   Sources, the intake and the walk's seed: added, its sound kept, taken out again when the sound could not be), and `request`, the one request of the calls that see the sources as this iPad has them; `kept`, this environment's folder of a kind of sound kept on the device. `TakesStore.swift` (2.0 stage 3, brief 4.9.6): `Take` and the musician's takes kept on this iPad only, `Takes/<environment>/<piece>/index.json` with each take's `<id>.m4a`; while a take is recorded `<id>.pcm` and `<id>.json` (`begin`, `finish`), so that one cut off is there as the piece is opened again (`tidy`, which also joins the takes over the PDF and drops the sounds of deleted ones); `add`, `remove` and `putBack`, `removeAll` (with a deleted piece, `LibraryModel.delete`), all over `TakesDesk`, off the main thread, one after another; `TakeSound.swift`: the samples as they are recorded and the m4a made of them; never in the project file, never sent. Test: `TakesStoreTests`. `ScanReview.swift`: a scan's Check bars kept on
   this iPad (`ScanReviewStore`), `ScanVariant`. `ChordCard.swift` (the Assistant links): `ChordCardRequest` and the environment's `chordCard`, the one chord card the Workspace gives (Reference's `ChordGlance`) to the answers that name a chord. `ReferenceStart.swift`: where the Reference opens when an answer opens it. `KeyArc.swift` (v1.19): a note's move on the keys, from one key to the one it went to, the map's move card's keys (`HarmonyScheme.Keys`) drawn by the Reference's `MiniKeyboard` marks. `BackgroundReading.swift`: the library's recognition as a piece's
-  screens see it (built by `Workspace/PieceScreen` from `Import/RecognitionQueue`). `EngineKeeper` (every sound's
+  screens see it (built by `Workspace/PieceScreen` from `Import/RecognitionQueue`). `EngineKeeper` (`stands`: paused, and nothing starts it, while its piece is aside; every sound's
   pauses; under the app's own tests, `silent`, nothing reaches the speakers), `Engraver` (the A4
   page's options `a4`; `Notation`, what music-core wrote of a piece for it).
 - `PieceLines.swift` (1.28, decision record 0047): a piece's notes on its own lines, whichever way the iPad is held.
@@ -152,7 +153,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
   `TypingShield`: a tap outside a field hides the keyboard). `SheetLook.swift` (v1.12, out of `Import/AddPiece`):
   `SheetCloseButton`, a sheet's ✕, and `fittedSheet()`, a sheet as tall as what it holds. `BundleSchemeHandler` (the
   app's files to the web views, counted for the probe's `served=`), `WebContentWatch` (a page loaded again when its
-  process ends; its load's steps are the switch's phases `nav`, `commit`, `loaded`, `lost`, the roll's with `roll` before
+  process ends, unless its controller emptied it, `rests`; its load's steps are the switch's phases `nav`, `commit`, `loaded`, `lost`, the roll's with `roll` before
   them), `ViewStates`, `BackgroundTime`.
 - `PolkaSpeed.swift`: the `os_signpost` intervals the screens of «Полка» and the kept score mark
   (`docs/performance-baseline.md` «2.0 stage 1»; subsystem `lab.motiff`, category `speed`): `tap`, `page-turn`,

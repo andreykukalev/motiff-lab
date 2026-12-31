@@ -1,44 +1,13 @@
 import SwiftUI
 import UIKit
 
-/// The grip at the end of a tool's card (canvas TL-01; kit `size.tool-grip`): dragged, the card goes with the finger, at once and never
-/// as a scroll of the list. «Переместить выше» and «Переместить ниже» are VoiceOver's, and the arrows a keyboard's.
-struct PolkaToolGrip: View {
-    let tool: PolkaTool
-    let text: UIText
-    /// It stands on the amber of a card that acts.
-    let onAmber: Bool
-    let canRise: Bool
-    let canSink: Bool
-    /// One place up (-1) or down (+1).
-    let step: (Int) -> Void
-    let drag: (PolkaGripTouch.Phase, CGFloat) -> Void
-    @FocusState private var focused: Bool
-
-    var body: some View {
-        PolkaSign(.grip, size: CGSize(width: PolkaMeasure.iconLarge, height: PolkaMeasure.iconLarge))
-            .foregroundStyle(onAmber ? PolkaColor.ink : PolkaColor.textMuted)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .focusable()
-            .focused($focused)
-            .polkaFocusRing(focused, cornerRadius: PolkaRadius.md)
-            // The card cuts off what goes past its edge, the ring too.
-            .padding(PolkaSpace.xs)
-            .overlay { PolkaGripTouch(act: drag) }
-            .onKeyPress(.upArrow) { pressed(-1) }
-            .onKeyPress(.downArrow) { pressed(1) }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(text.format("polkaPiece.tools.move", text[tool.title]))
-            .accessibilityActions {
-                if canRise { Button(text["polkaPiece.tools.move.up"]) { step(-1) } }
-                if canSink { Button(text["polkaPiece.tools.move.down"]) { step(1) } }
-            }
-            .accessibilityIdentifier("ml-tools-grip-\(tool.rawValue)")
-    }
-
-    private func pressed(_ by: Int) -> KeyPress.Result {
-        step(by)
-        return .handled
+/// How the list goes on under a card held at its edge.
+enum PolkaGripScroll {
+    /// How far in `time` with the finger at `finger` of what is `seen`, `way` from where it came down: only towards the edge it was pulled to.
+    static func step(finger: CGFloat, way: CGFloat, seen: ClosedRange<CGFloat>, time: Double) -> CGFloat {
+        if way < 0, finger < seen.lowerBound + PolkaSize.toolGrip { return -PolkaToolMeasure.scrollSpeed * time }
+        if way > 0, finger > seen.upperBound - PolkaSize.toolGrip { return PolkaToolMeasure.scrollSpeed * time }
+        return 0
     }
 }
 

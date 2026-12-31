@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The search field of the library and of the intake's list of pieces (brief 4.1.4, 6.8.2 item 2; canvas B-12, B-59, B-143, P-05): the kit's field (`polkaField`),
+/// The search field of the library, of the list under a piece's title and of the intake's list of pieces (brief 4.1.4, 6.8.2 item 2; canvas B-12, B-59, B-143, P-05): the kit's field (`polkaField`),
 /// which opens empty, or as high as the `height` over the library's list, its magnifier, the words typed as the list narrows with each key, and «Очистить поиск»
 /// while something is typed. Focused, its frame is `ink`, as B-59 draws it.
 struct PolkaSearchField: View {
@@ -9,6 +9,8 @@ struct PolkaSearchField: View {
     /// The words of the empty field.
     var prompt = "polkaLibrary.search"
     var height: CGFloat?
+    /// The keyboard's «Искать» or Enter.
+    var submit: () -> Void = {}
     @FocusState private var focused: Bool
 
     var body: some View {
@@ -19,6 +21,7 @@ struct PolkaSearchField: View {
                 .foregroundStyle(PolkaColor.ink)
                 .focused($focused)
                 .submitLabel(.search)
+                .onSubmit(submit)
                 .autocorrectionDisabled()
                 .textInputAutocapitalization(.never)
                 .polkaListTouch(nil)

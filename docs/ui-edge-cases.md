@@ -362,8 +362,8 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   unread pages are named and more are counted; the notice goes after the kit's 4 s, and «Ноты» of the switch stays;
   either way the notes come at the page in view, though none was turned (at the document's beginning, E-pdf-54) · PD-17 ·
   `PdfNotesReadingTests`, `PolkaPdfBesideTests`
-- `E-pdf-40` · A window with no room for «Ноты: 3 из 5» beside «PDF» · the ring alone, its words for VoiceOver and in what a
-  touch opens · PD-16, PD-10
+- `E-pdf-40` · A window with no room for «Ноты: 3 из 5» beside «PDF» · the source goes to «•••», with how
+  far the reading is (E-toprow-15, 16) · PD-16, PD-09
 - `E-pdf-41` · A PDF's page with no notes of its own (a title page, one left unread) · the PDF and the notes meet at the next page
   that has them · `PdfNotesTests.testAPageWithoutNotesLeadsToTheNextThatHasThem`
 - `E-pdf-42` · A bar in doubt or a page not read, touched in the notes · the PDF opens with that page in view, whatever page the two
@@ -679,7 +679,8 @@ on this iPad). The rule is `TempoSetting`'s (`Playback/Tempo.swift`, `TempoRamp.
   while it shows), the left half only turns back · HIG: accessibility custom actions · v1.7 e-7
 - `E-concert-8` · Sight-reading on a piece, and another piece opened in its place without the library (the collage
   toast's «Открыть») · the other piece opens in the normal view, as from the library: the mode is not remembered (brief
-  4.2.11, the owner's answer 3 of 7.22, which replaced the version plan's decisions 5, 36 and 37 and E-concert-7); the
+  4.2.11, the owner's answer 3 of 7.22, which replaced the version plan's decisions 5, 36 and 37 and E-concert-7); only from one piece
+  of the stack to its neighbour does it go on (E-inturn-1); the
   same piece's other view (PDF | Notes) or the piece opened again (Undo, its first notes, a new interface language) stays
   in it; one place tells it, the piece on screen (`LibraryModel.piece`, `OpenPiece.isSamePiece`: by the project file; a
   piece without a file, a save that failed, is another) · brief 4.2.11 · 2.0 stage 1 answers; `LibraryModelTests`,
@@ -2929,11 +2930,10 @@ IN-45): `Workspace/PolkaLibrary/PolkaLibraryRow`, `PolkaLibraryCardFacts`, `Polk
   in the file never takes the field, and «Сохранить» with the title untouched keeps the player's · #1377 ·
   `PolkaLibraryDetailsTests`
 - `E-polka-library-14` · A piece left for the library while it sounds · its screen stays open under the library, and the
-  strip at the foot says «Звучит»; paused there, or heard to its end, it is left as any other. A tap on its row, on «К
+  strip at the foot says «Звучит»; paused there, or heard to its end, it stays there in silence as any other (E-aside-1). A tap on its row, on «К
   нотам» or on its piece in «Классика» brings the same screen back; another piece opened takes its
-  place, and one closed by the library (a label edited, files added, it deleted) no longer says «Звучит» · kit rules,
-  «Открытая пьеса»; a piece that is only its recording too, while a recording shown over its piece's notes or PDF is left with
-  that screen · 1.31, #1426, mended in 1.32 · `PolkaLibrarySoundTests`
+  place, and one closed by the library (a label edited, it deleted) no longer says «Звучит» · kit rules,
+  «Открытая пьеса»; a piece that is only its recording too · 1.31, #1426, mended in 1.32, amended in 1.35 · `PolkaLibrarySoundTests`
 - `E-polka-library-15` · What changes the file of the piece that sounds under the library · «Сведения о пьесе» and the tags
   are written through the open piece; deleting it, and renaming or deleting a label, close it first (its sound stops)
   with every change in its file · nothing the musician did is lost or written back · self-decided, 1.31
@@ -2942,7 +2942,7 @@ IN-45): `Workspace/PolkaLibrary/PolkaLibraryRow`, `PolkaLibraryCardFacts`, `Polk
   «Мои наблюдения» the strip always stands, and what they show ends above it · self-decided, 1.31 ·
   `PolkaLibrarySoundTests.testTheOpenPiecesRowIsInViewWhileAnyOfItsRowsIs`
 - `E-polka-library-17` · A recording or a PDF beside a piece's notes, or a recording shown over them, left for the library ·
-  only what the piece's own screen plays goes on; a PDF alone has no sound and is closed, but while a take is recorded over it (E-takes-19) · self-decided, 1.31
+  only what the piece's own screen plays goes on; the recording or the other notes stop where they are and stand there as the piece comes back · self-decided, 1.31, amended in 1.35
 - `E-polka-library-18` · The PDFs being checked while a piece is opened or on the screen · the check rests, a PDF half read
   is begun again once the library shows; it goes on while a piece sounds under the library · behavior, «Отметка у PDF без
   нот» · 1.31, #1428 · `PdfChecksTests.testTheCheckRestsWhileAPieceIsOpened`
@@ -3370,7 +3370,7 @@ Kit behaviour, «Закладки у нот»; canvas NT-02…NT-06, B-25, B-144
   go with all signs · self-decided · `tests/pages/place-names.mjs`
 - `E-placename-5` · A name while the pencil's boundary tool is on · it is seen but takes no touch, as the numbers · as «Знак своей фразы» · none
 - `E-placename-6` · A place starts at the paper's very edge · its name stands a little before it, whole on the paper · self-decided · `tests/pages/place-names.mjs`
-- `E-bookmark-9` · A window under 500 wide · no «Закладки» in the top bar: the list is «Оглавление» in «•••» · PD-10 · none (drawing)
+- `E-bookmark-9` · A window under 375 wide · no «Закладки» in the top bar: the list is «Оглавление» in «•••», and the room is the title's; a third of an 11″ screen (375) has the sign · PD-09 · none (drawing)
 - `E-bookmark-10` · A row touched while the list is a window over the notes · the place is taken in work and the list stays; a page or a margin note of
   «Оглавление» shows itself in the notes, so the window goes · «список остаётся открытым»; the second half self-decided · none (device check)
 - `E-bookmark-11` · Bookmarks hidden among the marks in an older version (`layers.bookmarks`) · the flags show; the setting stays in the file, not read ·
@@ -3496,7 +3496,7 @@ Format: id · the case · what the app does · source · tests.
 
 ## The top row and the list of sources (build 1.30, #1438)
 
-Canvas NT-01, B-75, PD-09, PD-10, PD-16, PS-09, B-124; brief of 29.12, part 9.
+Canvas NT-01, B-75, PD-09, PD-16, PS-09, SP-06, ZV-05, B-124; brief of 29.12, part 9, and of 30.12, part 11.
 
 - `E-toprow-1` · Which source is open while the notes are on the screen · the one the main notes are made from: a recording's when they were
   heard in it, else the PDF, notes from a file beside a PDF too (the same piece on paper); of a file alone they are «Ноты» with no pair, and with
@@ -3505,7 +3505,7 @@ Canvas NT-01, B-75, PD-09, PD-10, PD-16, PS-09, B-124; brief of 29.12, part 9.
 - `E-toprow-2` · The sources before music-core has listed them · the piece's own summary gives them, so the pair stands from the first
   frame and does not jump in · `PolkaPieceMaterialsTests`
 - `E-toprow-3` · Widths the kit gives no number for · under 1000 pt (an upright iPad) the title stands right after the pair; under 700 (half the
-  screen) the pair is one button; under 500 (a third) the title and the source are one · PD-09, PD-10 · none (layout)
+  screen) the controls stand close together; under 500 (a third) the source is the first of «•••» · PD-09, SP-06 · none (layout)
 - `E-toprow-4` · The pencil's lens on in a bar under 1000 pt · its capsule takes the pair's room as well as the title's; «Готово» brings
   both back · none (layout)
 - `E-toprow-5` · A source with notes that are not the main ones · «Ноты» opens them over the main ones (E-mainnotes-1); chosen in the list from
@@ -3526,6 +3526,16 @@ Canvas NT-01, B-75, PD-09, PD-10, PD-16, PS-09, B-124; brief of 29.12, part 9.
   where to see it; no screen of that piece comes up · `PolkaIntakeTests.testAPieceWhosePdfIsElsewhereSaysSoAndLeavesNoScreen`
 - `E-toprow-14` · A piece whose PDF is not on this iPad and that has a recording · its screen shows the PDF alone, no arrow, until the
   PDF is found · PD-03 · none
+- `E-toprow-15` · Half the screen with a large text, or with words too long («Запись», the arrow, «Распознать» in half of the smallest iPad) · the
+  title keeps at least 72 pt: the source goes to «•••», as in a third, and is back when it fits · PD-09 says nothing of it ·
+  `PolkaPieceMaterialsTests.testTheTopBarHoldsThePairWhileTheTitleHasRoom`
+- `E-toprow-16` · «•••» in a third of the screen while the notes are read, or cannot be had · in the row of the notes stands how far the reading is,
+  with «Остановить», or «Распознать» with the reason under it · SP-06 draws only notes that are there · `PolkaPieceMaterialsTests`
+- `E-toprow-17` · A piece of notes from a file with a recording beside · «Ноты» and the arrow are one button, which opens the list: there is no other
+  side to show · B-124 · none (drawing)
+- `E-toprow-18` · The state's plate («Ноты спрятаны») or the pencil's capsule in half the screen and in a third · the plate stands under the
+  title, in the composer's place, and the two grow to the text size xLarge; in half the source goes to «•••» rather than cut the plate; in a third «Закладки» give
+  their room to either · PD-09 draws neither · `PolkaPieceMaterialsTests`, `PolkaNarrowRowsTests.testThePencilsCapsuleFitsAThirdOfTheScreen`
 
 ## The main notes and the others (build 1.31, #1444)
 
@@ -3758,7 +3768,7 @@ Canvas B-23; brief of 29.12, parts 1 and 9.
 - `E-label-14` · The last place of a label · no «Следующее место с меткой»; «К списку» stays. No «N из M» anywhere ·
   kit «Идти по метке» · `LabelsFacadeTests` (core)
 - `E-label-15` · The next place is in another piece that does not open · the piece on the screen stays and a notice
-  says why, in the words the library uses · degrade without blocking · read in the code (`PolkaLibraryRoot.openPlace`)
+  says why, in the words the library uses · degrade without blocking · read in the code (`PolkaAnotherPiece.openFile`)
 - `E-label-16` · «Выбрать два места рядом» with a third row touched · it is not ticked, and says «Два места уже
   отмечены»; with one place alone the button cannot act («Нужны два места с этой меткой») · canvas T-05 ·
   `PolkaLabelRulesTests.testNoMoreThanTwoPlacesAreTicked`
@@ -4213,8 +4223,8 @@ listed in the pull request.
   notes under it do not move; where its words have no room the signs stay, with their names for VoiceOver · self-decided · device check
 - `E-takes-19` · Out to the library while a take is counted in, recorded or stands · it goes on: the piece's screen stays under the library, and the strip of the open piece has the
   plaque in place of «Звучит»; its name and «К нотам» lead back, in a narrow window the name alone. The pages of a PDF have neither the keys nor the stylus meanwhile, and notes read from it
-  wait for the piece to be shown again; a take that fails is told by the library. «Стоп» there keeps the take and leaves the piece, as a sound
-  paused there does (E-polka-library-14); another piece opened, one whose PDF is away too, keeps the take in the first · instruction of 30 December, part 11 (the strip self-decided) ·
+  wait for the piece to be shown again; a take that fails is told by the library. «Стоп» there keeps the take, and the piece lies in silence, as
+  with a sound paused there (E-polka-library-14); another piece opened, one whose PDF is away too, keeps the take in the first · instruction of 30 December, part 11 (the strip self-decided) ·
   `PolkaTakeGoesOnTests.testTheLibraryLeavesTheRecording`, `testTheLibraryLeavesTheRecordingOverAPdf`
 - `E-takes-15` · A call, or another app takes the microphone · a take on stands, «Пауза», and goes on by «Продолжить»; one only counted goes. Headphones or another microphone connected · it goes on (Bluetooth headphones play, the iPad's microphone records),
   with no click where they meet · self-decided · `TakeRunTests.testAMicrophoneTakenAwayLeavesTheTakeStanding`, `TakeSpliceTests`
@@ -5099,3 +5109,115 @@ Brief 4.7.12, 4.7.13; canvas B-07, B-16, P-06, BP-13, C-07.
   playlists yet there is only the field · self-decided
 - `E-form-13` · What is typed as a video's link is no such link (the test build) · nothing is said while it is typed; the field is refused, with
   the line under it, once the typing ends, and a failed download is said the same way · self-decided, as `E-form-3`
+
+## The stack of pieces (build 1.35, brief 4.1.22; what is kept, without the screens)
+
+- `E-stack-1` · The app ends in the middle of a replacement of a stack saved nowhere · its playlist is made first, then the stack is
+  replaced, so it is still on the stack, on a playlist or on both; asked again, no second playlist is made · brief 4.1.22; the order
+  self-decided · `LibraryStackTests.testAReplacementCutShortLosesNothing`
+- `E-stack-2` · The stack cannot be saved as a playlist (the playlists are a later build's, damaged, or not written) · it is not
+  replaced · self-decided · `LibraryStackTests.testAStackThatCannotBeSavedIsNotReplaced`
+- `E-stack-3` · Some playlist already holds the same pieces in the same order · the stack counts as saved: replaced, it makes no
+  other · self-decided · `LibraryStackTests.testAReplacementCutShortLosesNothing`
+- `E-stack-4` · A playlist made the stack has pieces that are not on this iPad · they keep their places unseen and come to the stack when
+  downloaded; «Обновить плейлист» leaves them on the playlist · self-decided, as `E-playlists-2` · `PieceStackTests`
+- `E-stack-5` · A piece is put on the stack while another change waits for the playlists, or before a step is taken back · it stays; a
+  second change with the playlists meanwhile does nothing · self-decided · `LibraryStackTests.testAPiecePutWhileTheStackIsReplacedStays`
+- `E-stack-6` · «Отменить» after the playlist the step made or updated was renamed or changed, or when the stack is not
+  as that playlist holds it · the playlist stays as it is now, never the one copy deleted · self-decided ·
+  `LibraryStackTests.testAPlaylistChangedSinceStays`, `testAStepTakenBackLateDeletesNoOnlyCopy`
+- `E-stack-7` · A second playlist of the stack on one day · «Стопка 30 декабря (2)» · self-decided · `LibraryStackTests`
+- `E-stack-8` · A piece of the stack is deleted, or its file has another name · deleted, it leaves the stack; renamed, or
+  its file cannot be read for now, it stays, and can be taken off and moved (one
+  renamed in Files leaves it if the playlists change before its new file is read) · brief 4.1.22, the rest self-decided · `PieceStackTests`, `LibraryStackTests`
+- `E-stack-9` · The stack's file is damaged · it is put aside and the stack is empty; one that cannot be read for now is left as it is,
+  and nothing is put on the stack until it can be · self-decided · `LibraryStackTests.testAFileThatIsNoStackIsPutAsideAndOneThatCannotBeReadIsLeft`
+- `E-stack-10` · Main and Test · each has a stack of its own; clearing Test's library clears its stack · as the library's · `TestLibraryTests`
+
+### The list under the piece's title (canvas SP-01, SP-02)
+
+- `E-title-1` · What stands first · «Добавить в стопку», then the search, as the table of part 11 has them (the canvas draws the search first) · part 11 wins where they differ · none (layout)
+- `E-title-2` · A piece taken off with its sign, one by one or by «Убрать все» · its row stays with the sign «добавить» until the list closes, and a
+  second touch puts it back at its place; the number counts what is on the stack · part 11 · `PolkaStackListTests.testAPieceTakenOffStaysWhereItWas`
+- `E-title-3` · The keyboard comes up under the search · the list keeps its place under the title and is lower, its rows scroll and the search stays · kit
+  «Список под названием» · none (layout)
+- `E-title-4` · «Недавние» while the list is open · as they were when it opened: a piece put on the stack from there stays with the sign «лежит» and
+  stands on the stack too; the open piece is not among them · no row goes from under the finger · `PolkaStackListTests.testRecentIsAFewPiecesNeitherOnTheStackNorOpen`
+- `E-title-5` · A touch of the open piece's own row · the list closes, nothing is opened again · none (a guard in `PolkaAnotherPiece.open`)
+- `E-title-6` · The piece touched does not open · the one on the screen stays and says why; one whose PDF is not on this iPad shows its own screen, and the
+  one before is closed with its changes in its file · as from the library, E-label-15 · none (read in the code, `PolkaAnotherPiece`)
+- `E-title-10` · A piece whose PDF is not on this iPad shows its screen while another sounds under the library · the list is about the one on the screen · `PolkaAnotherPieceTests`
+- `E-title-7` · «Отменить» beside «Добавлена в стопку» · the piece leaves the stack and its row goes; «Добавить в стопку» is back in the same place · `PolkaStackListTests.testAnAddedPieceTakenBackLeavesNoRow`
+- `E-title-8` · A change of the stack that could not be written · the rows go back, and a line under the search says so; so it does of a playlist · self-decided · none (layout)
+- `E-title-9` · The name of the playlist just saved, emptied or left as the list closes · an empty one goes back to the name it had; one written is kept as the writing ends and as the list closes; a name another playlist
+  has is not taken, the old one is back and a line says so, on the piece's screen when the list has closed · none (layout)
+
+### The stack in the library (canvas SP-03, SP-04, B-100)
+
+- `E-stacklib-1` · A piece taken off in the section «Стопка» · its row stays with the sign «добавить» until another section is chosen, and a second
+  touch puts it back at its place; in any other list a second touch puts it at the end · part 11, the first as E-title-2 · `PolkaLibraryStackTests`
+- `E-stacklib-2` · A piece deleted while its row stays so · the row goes · `PolkaStackListTests.testAPieceDeletedLeavesNoRowThoughItWasTakenOff`
+- `E-stacklib-3` · The empty library · no «Стопка» in the column and the tabs · self-decided · none (layout)
+- `E-stacklib-4` · «Стопка» chosen while a search or a filter narrows the pieces · they are cleared, as «Все пьесы» does; typed there, the search
+  goes over all the pieces · self-decided · `PolkaLibraryStackTests.testTheSectionShowsTheStackAndTypingFindsAllThePieces`
+- `E-stacklib-5` · A playlist that is the stack already · «Сделать стопкой» is unavailable and a touch says why; with none of its pieces on this
+  iPad the button is not there · self-decided · none (layout)
+- `E-stacklib-12` · «Сделать стопкой» and «+ Добавить» at a playlist · the plus alone, white, so that the playlist's name has room (B-100 draws its word); in a
+  third of the screen and in large words «Сделать стопкой» stands under the name · self-decided · `PolkaLibraryStackTests.testTheRowAndTheButtonKeepTheirRoom`
+- `E-stacklib-6` · A playlist whose pieces are all on the stack, in another order or among others · «Объединить» is unavailable and says so, «Заменить стопку» is
+  there · self-decided · `PolkaLibraryStackTests.testTheChoiceSaysBeforeTheTouchWhatWillBe`
+- `E-stacklib-7` · The stack to be replaced is a playlist already · no second one is made, and the choice names it · as E-stack-3 · the same test
+- `E-stacklib-8` · A search with the order by composer or by date · one sheet with no groups and no letters: where the words were found goes first, the order
+  chosen places the equals · part 11 · `PolkaLibraryListTests.testWhatASearchFindsStandsByWhereItWasFound`
+- `E-stacklib-9` · A playlist opened · its own order, «Свой порядок», until another is chosen there; another playlist opens in its own again · B-100 ·
+  `PolkaLibraryStackTests.testAPlaylistIsListedInItsOwnOrderUntilAnotherIsChosen`
+- `E-stacklib-10` · Enter before the list has caught up with the typing · the first piece found for what is typed opens, not of the list before; nothing while pieces are
+  chosen · self-decided · the test of E-stacklib-4
+- `E-stacklib-11` · A piece whose file cannot be read now · its sign does nothing and is faint; one that is on the stack can be taken off · self-decided ·
+  `PolkaLibraryStackTests.testTheSignPutsAtTheEndAndInTheSectionBackAtItsPlace`
+
+## The stack read at sight in a row (build 1.35, instruction of 30 December, part 11; canvas SP-05)
+
+- `E-inturn-1` · A turn past the end of a piece of the stack, by a tap, a swipe, a key, a pedal or VoiceOver · the next piece of the stack at its first
+  page, back past the beginning the one before at the end of its last, the mode going on; past the stack's ends, and for a piece not on it, nothing
+  happens · part 11 · `PolkaSightInTurnTests`, `ConcertModeTests`, `PdfPastEndsTests`, `tests/pages/ends.mjs`
+- `E-inturn-2` · «дальше» and the name while a page across the width still goes on below · they come with the last screen of the last page: the next
+  touch opens the next piece only from there. Their line has its height on every page, so the last is not laid out again; a long name is cut · the
+  screen self-decided · `tests/pages/ends.mjs`
+- `E-inturn-3` · A piece that comes was left at another place, zoomed, with notes hidden, a place chosen, a recording, other notes or two places over its pages
+  · clean paper until its pages stand at their beginning, or their end on the way back; the chosen size, the hidden notes shown, the place kept and not
+  seen, the notes in place of what lay over them, but the PDF stays where it was open. Nothing is asked · brief 4.2.11; the paper self-decided · `PolkaSightInTurnTests`,
+  `PolkaPieceMaterialsTests`, `PolkaHiddenNotesTests`; the fade by eye
+- `E-inturn-4` · A piece that is only a recording, one whose PDF is on its way here, one that does not open · passed over, and named by no «дальше»; one that
+  did not open is tried again the next time sight-reading begins. None opens: the piece on the screen stays, and only «Играть с листа» at the stack
+  says why. A PDF that opens and cannot be read: a turn goes on past it · self-decided · `PolkaSightInTurnTests.testAPieceThatDoesNotOpenIsPassedOverUntilSightReadingEnds`, `PdfPastEndsTests`
+- `E-inturn-5` · «Играть с листа» at the stack with the open piece in its middle · from the first page of that piece, not where it stood; the button is not there
+  while nothing on the stack has pages to read; from the library's section «Стопка» the piece under it comes back so · as the canvas' live view · `PolkaSightInTurnTests.testItBeginsWithTheOpenPieceAsItStandsOrWithTheFirst`
+- `E-inturn-6` · Turned again, or the mode left, while the next piece opens · the second turn does nothing; left, the piece comes in the usual view, as it was
+  left · self-decided · `PolkaSightInTurnTests`
+- `E-inturn-7` · Sight-reading left on the third piece of the row · its page stays; the pieces read before stand at the pages they were turned to · self-decided
+
+## Pieces come back as they were left (build 1.35, instruction of 30 December, part 11)
+
+- `E-aside-1` · Out to the library, from any piece · its screen stays under it as it stands (the page and its zoom, the panel, hidden notes, a source
+  over the notes, the steps to undo), and the piece asked for again comes back so, with no sound of its own; the metronome alone stops · part 11;
+  the metronome self-decided · `PolkaLibrarySoundTests`, `HeldPiecesTests`
+- `E-aside-2` · Another piece opened · one of the stack stays open behind it the same way; any other is closed, and its steps to undo are gone;
+  what sounded stops where it was, a take being recorded is kept in its piece · part 11 · `HeldPiecesTests`, `PolkaTakeGoesOnTests`
+- `E-aside-3` · More pieces of the stack than fit · twelve stay open, the one left longest ago closed first; the two left last keep their pages
+  drawn, the others give that memory back and draw again under a picture of the page, at the same place; as iPadOS asks for memory all of
+  those aside do · self-decided · `HeldPiecesTests`
+- `E-aside-4` · A piece of the stack not opened yet · opened ahead with a picture of its first sheet, in the stack's order from the one on the screen, at
+  most eight and 64 MB of files, while nothing sounds; one not ready by then opens as before. No picture of a PDF or a recording, and none where
+  the notes' room has another size by then · part 11; the numbers self-decided · `HeldPiecesTests`, `SheetPictureTests`
+- `E-aside-5` · A piece of the stack opens for the first time · it is not asked where to begin: it stands where it was left · part 11, «без вопросов»
+- `E-aside-6` · The file of a piece out of sight changes (the sync brought another version, notes were read from its PDF, a label renamed in every
+  piece) · it is closed with nothing written over that file and opens anew; its steps to undo are gone, nothing else is · self-decided ·
+  `HeldPiecesTests.testAPieceWhoseFileIsAnothersByNowOpensAnew`, `PieceFileKeeperTests.testAFileWrittenByAnotherIsNoLongerThePieces`
+- `E-aside-7` · A piece is taken off the stack while it is open behind another · closed 10 s later, so «Вернуть» finds it as it was · self-decided ·
+  `HeldPiecesTests.testAPieceTakenOffTheStackIsClosedOnceVernutIsOver`
+- `E-aside-8` · The app ends · the pieces of the stack open where each was left, the last one with its steps to undo; those of the others last while the app
+  runs · as before for one piece; the others self-decided
+- `E-aside-9` · A piece of the stack whose PDF lies elsewhere and is not downloaded · it starts to come as it is put on the stack; one that did not come is asked
+  for again with the next change of the stack · part 11; the second try self-decided
+- `E-aside-10` · A piece saved by a later build of the app, of the stack · closed as another opens: it is only read, there is no work in it to keep · self-decided

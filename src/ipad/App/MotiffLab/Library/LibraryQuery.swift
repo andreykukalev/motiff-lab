@@ -34,6 +34,8 @@ struct LibraryQuery: Equatable, Sendable {
     var search = ""
     var sort = LibrarySort.title
     var ascending = true
+    /// Inside a playlist: its own order, until another is chosen there.
+    var ownOrder = true
     var composer: String?
     var tag: String?
     var playlist: String?
@@ -41,6 +43,15 @@ struct LibraryQuery: Equatable, Sendable {
     var material: LibraryMaterial?
     /// «Для гитары» (v1.9 и-4; UX «Гитара в приложении», «Библиотека»): only the pieces with a guitar draft.
     var forGuitar = false
+
+    /// The order the list has now; choosing one inside a playlist leaves the playlist's own.
+    var order: LibrarySort {
+        get { playlist != nil && ownOrder ? .own : sort }
+        set {
+            ownOrder = newValue == .own
+            if !ownOrder { sort = newValue }
+        }
+    }
 
     var narrows: Bool {
         !search.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || composer != nil || tag != nil || playlist != nil || material != nil || forGuitar

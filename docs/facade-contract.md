@@ -216,6 +216,7 @@ Every answer is one JSON object. A refusal is `{"error": code, "message": text}`
 | `playlists.remove` | piece0 |  |
 | `playlists.rename` | piece0 |  |
 | `playlists.resolve` | piece0 |  |
+| `playlists.set` | piece0 |  |
 | `project` | pdf, recording |  |
 | `project.card` | piece0 |  |
 | `project.drafts` | piece0 |  |
@@ -413,6 +414,8 @@ Also within 18 (build 1.32, «Материалы пьесы» and the notes dele
 Also within 18 (version 2.0, build 1.33, the assistant's ready questions; canvas B-04, NT-13, NT-16; #1181; `Assistant/Ready`), one call added, nothing saved. assistant.ready takes "places"? [{"onset", "end"}] (none: the whole piece) and answers {"questions": [{"id", "question", "listed" (false for one offered only under another's answer), "text" (the answer as the conversation's history keeps it), "answer" ([assistant-answer.md](assistant-answer.md), «A ready answer»)}]}, in the order they are offered: only those music-core can answer there, none for a piece without notes. Worked out from the notes on the device; nothing is sent.
 
 Also within 18 (version 2.0, build 1.33, asking about several places and the whole piece; #1450; decision record 0045, section 4), nothing saved. assistant.context, assistant.call and assistant.ready take "places"? [{"onset", "end"}, …], each a span with music in the piece, in place of "selection" and "wholePiece"; none is the whole piece, the same place twice is one, and one that is not in the piece is refused. The context is version 4: its "question" has "about" "place" (one: its "bars", "address"?, "own"?, "name"?), "places" (with "places", those fields for each in the order given), "draft" or "piece"; a new part "attached.notes" holds the notes of several places, of one longer than 32 bars or of the whole piece, each bar as {"bar", "R"?, "L"?, "T1"?…: ["E5@1/8:1/16", …], "provenance"?, "handsInferred"?}; one shorter place keeps "place.notes". assistant.consent is version 2.1, with the item "attachedNotes" in place of "questionNotes". For several places assistant.ready answers "places.notes" (two of them: how their notes differ) and "places.harmony".
+
+Also within 18 (version 2.0, build 1.35, the stack of pieces; brief 4.1.22; [playlists-file.md](playlists-file.md)), one call added. playlists.set takes "file", "id" and "pieces" (ids in order; one given twice is held once): the playlist holds exactly these. It answers and refuses as the other playlists edits do.
 
 ### 17
 

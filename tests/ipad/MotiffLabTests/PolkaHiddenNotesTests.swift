@@ -86,4 +86,19 @@ final class PolkaHiddenNotesTests: XCTestCase {
         XCTAssertEqual(spoken(6), session.text["closed.differs.word"])
         XCTAssertNil(spoken(12))
     }
+
+    /// Brief 4.9.1: sight-reading shows the hidden notes, those of the piece read alone: another piece of the stack open aside keeps its own.
+    func testSightReadingShowsTheHiddenNotesOfItsPieceAlone() async throws {
+        let kit = try await OpenedKitSession.open()
+        defer { kit.close() }
+        kit.session.phrases.choose(PhrasePlace(unit: kit.units[1]))
+        await until { kit.session.phrases.place?.number == "2" }
+        kit.session.tools.hiding.hide()
+        XCTAssertTrue(kit.session.tools.hiding.hidden)
+        PageViewModel.shared.choose(concert: true)
+        defer { PageViewModel.shared.choose(concert: false) }
+        XCTAssertTrue(kit.session.tools.hiding.hidden, "read at sight in another piece")
+        kit.session.startSightReading()
+        XCTAssertFalse(kit.session.tools.hiding.hidden)
+    }
 }

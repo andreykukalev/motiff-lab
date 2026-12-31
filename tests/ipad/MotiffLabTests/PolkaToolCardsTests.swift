@@ -109,7 +109,7 @@ final class PolkaToolCardsTests: XCTestCase {
     private let heights: [PolkaTool: CGFloat] = [.falling: 54, .hide: 200, .takes: 60]
 
     func testTheOthersMakeRoomPastTheirMiddleAndGoBack() throws {
-        var drag = try XCTUnwrap(PolkaToolDrag(.falling, in: three, heights: heights, finger: 20))
+        var drag = try XCTUnwrap(PolkaRowDrag(PolkaTool.falling, in: three, heights: heights, gap: PolkaToolMeasure.gap, finger: 20))
         drag.move(to: 120)
         XCTAssertEqual(drag.order, three, "its foot is over the upper half of the next card")
         XCTAssertEqual(drag.shift(of: .falling), 100, "it goes with the finger")
@@ -126,7 +126,7 @@ final class PolkaToolCardsTests: XCTestCase {
     }
 
     func testAQuickPullPassesSeveralCards() throws {
-        var drag = try XCTUnwrap(PolkaToolDrag(.falling, in: three, heights: heights, finger: 0))
+        var drag = try XCTUnwrap(PolkaRowDrag(PolkaTool.falling, in: three, heights: heights, gap: PolkaToolMeasure.gap, finger: 0))
         drag.move(to: 2_000)
         XCTAssertEqual(drag.order, [.hide, .takes, .falling])
         drag.move(to: -2_000)
@@ -134,7 +134,7 @@ final class PolkaToolCardsTests: XCTestCase {
     }
 
     func testACardIsNotTakenBeforeTheListIsLaidOut() {
-        XCTAssertNil(PolkaToolDrag(.falling, in: three, heights: [.falling: 54], finger: 0))
+        XCTAssertNil(PolkaRowDrag(PolkaTool.falling, in: three, heights: [.falling: 54], finger: 0))
     }
 
     func testTheListGoesOnOnlyTowardsTheEdgeTheCardIsPulledTo() {

@@ -10,30 +10,15 @@ import QuartzCore
 /// and what the node has played is read through `RecordingRun`. No view, no words and nothing saved belong here.
 @MainActor
 final class RecordingPlayer: ObservableObject {
-    /// Why the recording does not sound, for the interface to word.
-    enum Failure: Equatable, Sendable {
-        /// The file has no sound this iPad reads: gone, damaged, protected, or of more than two channels.
-        case unreadable
-        /// The iPad's audio did not start.
-        case noSound
-    }
-
     @Published private(set) var state = TransportState.stopped
     /// The recording is loaded and the audio runs: Play answers at once.
     @Published private(set) var ready = false
-    @Published private(set) var failure: Failure?
+    @Published private(set) var failure: RecordingFailure?
     /// How long the recording is, in whole milliseconds; 0 before it is loaded.
     @Published private(set) var length = 0
     /// Why the sound stopped when the musician did not stop it, for the interface to word; nil again with the
     /// musician's next act on the sound (Play, a touch of the wave, «Повтор», a segment set).
-    @Published private(set) var halt: Halt?
-
-    enum Halt: Equatable, Sendable {
-        /// A call, another app's sound, the background or the headphones gone paused it where it was (brief 6.6).
-        case interrupted
-        /// The recording was heard to its end (E-recloop-10).
-        case ended
-    }
+    @Published private(set) var halt: RecordingHalt?
 
     /// The speed, 25 % to 150 % of the recording's own with the pitch kept (brief 4.13.10). A change is heard at once, the lap going on
     /// from where it is (E-recloop-8).
@@ -308,6 +293,16 @@ final class RecordingPlayer: ObservableObject {
         tunePitch()
         setSpeed(tempo.percent)
         ready = true
+    }
+
+    /// Another piece takes the screen, and the sound with it: what plays stops where it is heard, and the audio stands until the piece
+    /// comes back (false), all that was chosen as it was.
+    func stands(_ on: Bool) {
+        if on {
+            quiet()
+            perform([.pause])
+        }
+        keeper?.stands(on)
     }
 
     /// The unit at `percent` of the speed, and `held` and `silence` read again: its latency may change with the rate (E-recloop-12).
