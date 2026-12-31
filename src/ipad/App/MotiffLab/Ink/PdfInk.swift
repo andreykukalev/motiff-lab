@@ -163,6 +163,7 @@ struct PageEraser {
 /// the page once at the highlighter's alpha, so where strokes overlap the colour is as light as anywhere else (#479 item 9).
 final class InkMark: PDFAnnotation {
     private var outlines: [InkPaint.Outline] = []
+    private(set) var strokes: [DocumentStroke] = []
     /// The alpha the layer is laid at: 1 for the pen, the highlighter's for its layer.
     private var layerAlpha: CGFloat = 1
     private var grain: (origin: CGPoint, tile: CGFloat)?
@@ -186,6 +187,7 @@ final class InkMark: PDFAnnotation {
         let bounds = outlines.reduce(CGRect.null) { $0.union($1.path.boundingBoxOfPath) }.insetBy(dx: -2, dy: -2)
         super.init(bounds: bounds.isNull ? .zero : bounds, forType: .square, withProperties: nil)
         self.outlines = outlines
+        self.strokes = strokes
         if highlighter {
             layerAlpha = PenSizes.highlighterAlpha
         } else {
@@ -202,6 +204,48 @@ final class InkMark: PDFAnnotation {
 
     override func draw(with box: PDFDisplayBox, in context: CGContext) {
         guard !outlines.isEmpty else { return }
+        let began = DispatchTime.now().uptimeNanoseconds
+        context.saveGState()
+        if InkProbe.clips { context.clip(to: bounds) }
         InkPaint.fill(outlines, alpha: layerAlpha, grain: grain, in: context)
+        context.restoreGState()
+        InkProbe.drew(DispatchTime.now().uptimeNanoseconds - began, context.boundingBoxOfClipPath)
+    }
+
+    /// Of the marks `have` on the page, those that go, and the new ones that come, for the `strokes` to show.
+    static func change(_ have: [InkMark], to strokes: [DocumentStroke], on page: PDFPage) -> (gone: [InkMark], new: [InkMark]) {
+        let highlights = strokes.filter { $0.tool == "highlighter" }
+        let wanted = (highlights.isEmpty ? [] : [highlights]) + strokes.filter { $0.tool != "highlighter" }.map { [$0] }
+        let kept = Set(have.map { $0.strokes.map(\.id) }), asked = Set(wanted.map { $0.map(\.id) })
+        return (have.filter { !asked.contains($0.strokes.map(\.id)) }, wanted.filter { !kept.contains($0.map(\.id)) }.map { InkMark($0, on: page) })
+    }
+}
+
+enum InkProbe {
+    nonisolated(unsafe) static var clips = false
+    nonisolated(unsafe) static var differs = false
+    nonisolated(unsafe) private static var count = 0
+    nonisolated(unsafe) private static var total: UInt64 = 0
+    nonisolated(unsafe) private static var most: UInt64 = 0
+    nonisolated(unsafe) private static var onMain = 0
+    nonisolated(unsafe) private static var clip = CGRect.zero
+    private static let lock = NSLock()
+
+    static func drew(_ time: UInt64, _ box: CGRect) {
+        lock.lock()
+        count += 1
+        total += time
+        if time > most { (most, clip) = (time, box) }
+        if Thread.isMainThread { onMain += 1 }
+        lock.unlock()
+    }
+
+    static func take() -> String {
+        lock.lock()
+        defer {
+            (count, total, most, onMain) = (0, 0, 0, 0)
+            lock.unlock()
+        }
+        return "draws \(count) (main \(onMain)), all \(total / 1_000_000) ms, most \(most / 1_000_000) ms in \(Int(clip.width))x\(Int(clip.height))"
     }
 }

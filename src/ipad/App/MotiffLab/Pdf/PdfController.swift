@@ -215,6 +215,10 @@ final class PdfController: NSObject, ObservableObject {
         defer { markedPages = now }
         for number in markedPages.union(now) where (1...document.pageCount).contains(number) {
             guard let page = document.page(at: number - 1) else { continue }
+            if InkProbe.differs {
+                differ(page, inked[number] ?? [])
+                continue
+            }
             for annotation in page.annotations where annotation is BookmarkTab || annotation is InkMark {
                 page.removeAnnotation(annotation)
             }
@@ -232,6 +236,11 @@ final class PdfController: NSObject, ObservableObject {
     /// One page's strokes drawn again, `number` from 1, as the eraser moves over it.
     func markInk(on number: Int) {
         guard let page = document?.page(at: number - 1) else { return }
+        if InkProbe.differs {
+            differ(page, shown(strokes).filter { $0.page == number })
+            view?.annotationsChanged(on: page)
+            return
+        }
         for annotation in page.annotations where annotation is InkMark {
             page.removeAnnotation(annotation)
         }
@@ -239,6 +248,12 @@ final class PdfController: NSObject, ObservableObject {
             page.addAnnotation(mark)
         }
         view?.annotationsChanged(on: page)
+    }
+
+    private func differ(_ page: PDFPage, _ strokes: [DocumentStroke]) {
+        let change = InkMark.change(page.annotations.compactMap { $0 as? InkMark }, to: strokes, on: page)
+        change.gone.forEach(page.removeAnnotation)
+        change.new.forEach(page.addAnnotation)
     }
 
     nonisolated static func bookmarks(_ marks: Any?) -> [PageBookmarkEntry] {
