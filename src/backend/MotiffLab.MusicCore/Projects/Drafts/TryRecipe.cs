@@ -89,6 +89,12 @@ public sealed record TryRecipe(string From)
 
     public TryPattern Pattern { get; init; }
 
+    /// <summary>
+    /// Whether a pattern of the bass reads broken chords (<see cref="TryBass"/>), as one chosen since build 1.39 does. A try of build
+    /// 1.37 or 1.38 has it false and keeps the notes it had, so what the musician changed by hand in them still finds its notes.
+    /// </summary>
+    public bool Figures { get; init; }
+
     public TryRhythm Rhythm { get; init; }
 
     /// <summary>The time signature of <see cref="TryRhythm.OtherMeter"/>; null with any other rhythm.</summary>
@@ -112,6 +118,9 @@ public sealed record TryRecipe(string From)
 
     /// <summary>How far the octaves and the semitones together move the notes.</summary>
     internal int MovedBy => (12 * Octave) + Semitones;
+
+    /// <summary>The recipe with <paramref name="pattern"/> chosen; the one it has already stays as it was read.</summary>
+    internal TryRecipe In(TryPattern pattern) => pattern == Pattern ? this : this with { Pattern = pattern, Figures = pattern is TryPattern.BassOctaves or TryPattern.BassSingle };
 
     /// <summary>Whether <paramref name="variant"/> is a try, made by this build or a later one.</summary>
     public static bool IsTry(DraftVariant variant)
@@ -144,6 +153,11 @@ public sealed record TryRecipe(string From)
             }
 
             Write(json);
+            if (Figures)
+            {
+                json.WriteBoolean("figures", true);
+            }
+
             if (!Edits.IsEmpty)
             {
                 EditsCodec.WriteEdits(json, Edits);
@@ -215,6 +229,7 @@ public sealed record TryRecipe(string From)
                     "accompaniment" => TryAccompaniment.Read(field.Value) is { } built ? recipe with { Accompaniment = built } : null,
                     "assistant" => recipe with { Assistant = field.Value.GetBoolean() },
                     "pattern" => Named<TryPattern>(field.Value) is { } pattern ? recipe with { Pattern = pattern } : null,
+                    "figures" => recipe with { Figures = field.Value.GetBoolean() },
                     "rhythm" => Named<TryRhythm>(field.Value) is { } rhythm ? recipe with { Rhythm = rhythm } : null,
                     "meter" => recipe with { Meter = new TimeSignature(field.Value[0].GetInt32(), field.Value[1].GetInt32()) },
                     "rhythmOnly" => recipe with { RhythmOnly = field.Value.GetBoolean() },

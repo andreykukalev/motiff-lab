@@ -1017,7 +1017,7 @@
      {
       "change": "bassSingle",
       "chosen": false,
-      "reason": "the bass is one note at a time here already",
+      "reason": null,
       "bars": null
      }
     ],

@@ -44,9 +44,8 @@ internal sealed record TryChange
         ArgumentNullException.ThrowIfNull(recipe);
         ArgumentNullException.ThrowIfNull(place);
         TryRecipe start = Written ? new TryRecipe(written) { Name = recipe.Name } : recipe;
-        TryRecipe changed = start with
+        TryRecipe changed = start.In(Pattern ?? start.Pattern) with
         {
-            Pattern = Pattern ?? start.Pattern,
             Rhythm = Rhythm ?? start.Rhythm,
             Meter = Rhythm is null ? start.Meter : Meter,
             RhythmOnly = RhythmOnly ?? start.RhythmOnly,

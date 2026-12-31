@@ -33,7 +33,7 @@ internal sealed class TryOffers
     /// <summary>The other meters, those of the same beat first.</summary>
     public IReadOnlyList<TimeSignature> Meters { get; }
 
-    public IReadOnlyList<TryOffer<TryPattern>> Patterns() => [.. Enum.GetValues<TryPattern>().Select(pattern => Tried(pattern, Recipe with { Pattern = pattern }, TryLabels.Pattern(pattern, _words)))];
+    public IReadOnlyList<TryOffer<TryPattern>> Patterns() => [.. Enum.GetValues<TryPattern>().Select(pattern => Tried(pattern, Recipe.In(pattern), TryLabels.Pattern(pattern, _words)))];
 
     public IReadOnlyList<TryOffer<TryRhythm>> Rhythms() => [.. Enum.GetValues<TryRhythm>().Select(rhythm => Tried(rhythm, InRhythm(rhythm), TryLabels.Rhythm(rhythm, _words)))];
 

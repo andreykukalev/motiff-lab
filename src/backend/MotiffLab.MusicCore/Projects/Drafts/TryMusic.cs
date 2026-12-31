@@ -37,11 +37,12 @@ internal static class TryMusic
     {
         start = Base(start, recipe, words);
         SourceMusic music = recipe.Ornaments ? start : start with { Notes = TryOrnaments.Without(start, words) };
-        return InRhythm(music with { Notes = Patterned(music, recipe.Pattern, words) }, recipe, words);
+        return InRhythm(music with { Notes = Patterned(music, recipe, words) }, recipe, words);
     }
 
-    private static IReadOnlyList<Note> Patterned(SourceMusic start, TryPattern pattern, Words words)
+    private static IReadOnlyList<Note> Patterned(SourceMusic start, TryRecipe recipe, Words words)
     {
+        TryPattern pattern = recipe.Pattern;
         if (pattern == TryPattern.AsWritten)
         {
             return start.Notes;
@@ -62,8 +63,8 @@ internal static class TryMusic
         IReadOnlyList<Note> changed = pattern switch
         {
             TryPattern.LeftChords => LeftChords(start.Notes, left, context),
-            TryPattern.BassOctaves => TryBass.Octaves(start),
-            _ => TryBass.Single(start),
+            TryPattern.BassOctaves => TryBass.Octaves(start, recipe.Figures),
+            _ => TryBass.Single(start, recipe.Figures),
         };
         return TryLane.SameNotes(start.Notes, changed) ? throw Refused(TryLabels.Pattern(pattern, words), pattern == TryPattern.BassSingle
                 ? words.T("the bass is one note at a time here already", "бас здесь и так одной нотой")
