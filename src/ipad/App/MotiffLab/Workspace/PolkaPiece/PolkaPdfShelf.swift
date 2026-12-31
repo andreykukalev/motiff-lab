@@ -59,7 +59,7 @@ struct PolkaPdfShelfMiddle: View {
     private var text: UIText { session.text }
 
     var body: some View {
-        PolkaShelfMiddle(pages: true) {
+        PolkaShelfMiddle(whole: true) {
             arrow(.back, text["polkaPdf.back"])
         } place: {
             pages

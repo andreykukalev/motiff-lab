@@ -57,10 +57,10 @@ public sealed partial class FactsDigest
         DraftLabels.Kind(variant) switch
         {
             DraftSourceKind.Recording => "detected",
-            DraftSourceKind.Bridge or DraftSourceKind.Carried => "inferred",
+            DraftSourceKind.Bridge or DraftSourceKind.Carried or DraftSourceKind.Try => "inferred",
             _ => "imported",
         },
-        DraftLabels.Variant(variant, w));
+        DraftLabels.Variant(variant, w, named: false));
 
     /// <summary>«Приём 2: октава, такты 2, 6 · 100 % · уверенный · открыт».</summary>
     private static DigestItem TechniqueItem(PlaceTechnique technique, Words w)

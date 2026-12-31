@@ -128,6 +128,15 @@ final class ClosedNotes: ObservableObject {
         changed?()
     }
 
+    /// Other notes stand in the closed stretch: theirs are read, and what is closed or opened for the check stays so. Tells `changed`.
+    func readAgain(_ selection: ScoreSelection) {
+        let wasOpened = opened
+        piece = nil
+        notes = selection.noteIds.map { Note(id: $0, onset: selection.onset, right: nil) }
+        close(selection, hands: hands)
+        if wasOpened { open() }
+    }
+
     /// The selection changed or cleared, concert mode, a view switch, the piece closed: everything open and forgotten.
     func end() {
         reading += 1

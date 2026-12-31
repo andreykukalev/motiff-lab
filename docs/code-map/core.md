@@ -79,7 +79,7 @@ through the facade; the API references it.
   by `tab-` ids), told by `guitar.positions`.
 - `Projects`: `Project`, a file per part (`Project.Originals`, `.Bookmarks`, `.ResumePoints`, `.Performances`,
   `.Assembly`, `.Check`, `.Settings`, `.Observations`, `.Sources`, `.Linked`, `.Recording`: a recording only, `.Drafts`),
-  records apart (`ProjectSummary`, `SavedMotif`, …); new entity ids from the caller's `IdSource` (`Random` on the iPad, `Numbered` in tests, #317) and a numbered project id re-keyed by `ProjectIds.Rekeyed` (kept in `Project.FormerIds`); the musician's phrases in the file (`File/PhrasesCodec`, version 28's `spans`, 0048; the `ends` of 25 to 27 read into them), the trials (`PlaceTrial`, `File/TriesCodec`: kept whole, nothing plays them until 1.35) and the phrasing of an earlier file read into them with what it held kept for a way back (`File/Legacy/PhrasesBefore25`, 0043); `OriginalOperations`, `NotesOperations` (`MakeWorking`: the work in
+  records apart (`ProjectSummary`, `SavedMotif`, …); new entity ids from the caller's `IdSource` (`Random` on the iPad, `Numbered` in tests, #317) and a numbered project id re-keyed by `ProjectIds.Rekeyed` (kept in `Project.FormerIds`); the musician's phrases in the file (`File/PhrasesCodec`, version 28's `spans`, 0048; the `ends` of 25 to 27 read into them), the trials (`PlaceTrial`, `File/TriesCodec`: kept whole; what stands and how it is laid over the notes is `Drafts/StandingTries`) and the phrasing of an earlier file read into them with what it held kept for a way back (`File/Legacy/PhrasesBefore25`, 0043); `OriginalOperations`, `NotesOperations` (`MakeWorking`: the work in
   ticks follows the music by bars, `FollowedWork` over `ReadingMatch`, v1.5 c-11b), `ObservationOperations` (the ideas); `NotesRemoval` (#1435: Notes removed, brought back and read again, `RemovedNotes` in `SourcesLayer`; `RemovedNotesMerge` merges two copies with them; `RemovedNotesRequest` in the facade); the lines of a Notes (0047, version 27: `PieceLayout` on `Project.Layout` and `OtherNotes.Layout`, `File/LayoutCodec`; `LinesReadAgain`, the paper's lines put on the bars of notes read before them, over `Performance/PrintedBarMatch` (whole bars laid in order) and `BarMusic`; `File/Legacy/BarsBefore27` renumbers what an earlier file names by a bar's number, #1346); originals
   (`PieceOriginals`, also the provenance the data shows), parts, `ProjectSync` (its `Resolve` merges two copies per
   entity by `ProjectMerge` over the file's JSON, the phrases and the trials by where they start by `LaidMerge`, with `SourcesMerge` for Notes, corrections, versions and drafts, and records
@@ -95,6 +95,16 @@ through the facade; the API references it.
   seam), `DraftAnchors` (anchors the player confirms), `OnRecording` (the stretch of a recording that is a place's
   music, «Найти на записи»), `PlaceLength` (a place's base cut again over other bars), `TechniqueCarry` (a приём carried
   into another place as a variant); a place's order is `Draft.WithPlaceAt` (`Draft.Reshaped` drops what a seam lost);
+  the tries of a place (1.35): `DraftTries` (the rows; a try changed, copied, taken away) over `TryRecipe` (what is changed, in the
+  variant's provenance), `TryMusic` (its notes, over one type a kind of change: `TryBass`, `TryOrnaments`, `TryPairs` (dotted, swing, even), `TryShift`,
+  `TryRhythmOnly`), `TryBars` (its bars), `TryLane` (bar under bar and what differs), `TryFit` (whether it can
+  stand in the piece, the sizes in words) and `TryLabels`, sent by `Facade/DraftTryRequest`; what «Изменить пробу» can do
+  with a row (1.37), `TryOffers` and the chosen rhythm in words `TryExplained`, sent by `Facade/DraftTryOffersRequest`; the tries put in the piece (1.37, #1148), `StandingTries`, put in, taken out and told of by `Facade/StandingTriesRequest`, and the piece as it is read and heard with them `Facade/TriesView` (analysis reads `OpenPiece.Notes`, the written notes);
+  an accompaniment (1.37), `Accompaniment` (the patterns' notes on a bar's chord), `TryAccompaniment` (the pattern and the bars' chords in the recipe) and
+  `PlaceChords` (the chords a place has), sent by `Facade/DraftAccompanimentRequest`; the recording beside a draft, `DraftBeside`, written by `File/DraftBesideCodec`,
+  sent by `Facade/DraftBesideRequest`; the calls on tries are listed in `Facade/DraftTryCalls`; their notes for the draft's sheet are
+  `DraftInTurn` (1.37: what is written and a row as one score, turn by turn, over `DraftMusic.Joined`), opened by `Facade/DraftShown` (all that drafts.open shows), and
+  `Notation/RowsNotation` (the rows lined up in one MEI, a row at its own pace in one apart), sent by `Facade/DraftNotationRequest`;
   the guitar draft (v1.9 я-2, 0038 section 8): `GuitarDraft` (`Start`, `Of`: its version with the draft's places over
   the engine's, `Moved`: «другая струна», `Joined`: the other copy's in the sync) over `DraftGuitar` (`GuitarPlace`) and
   the step `DraftString`.

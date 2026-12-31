@@ -11,6 +11,8 @@ final class ScoreFingering {
     let model = FingeringModel()
     /// The score fingered; set once, by the controller that holds this.
     weak var score: ScoreController?
+    /// Whether a try stands in the piece somewhere in a place: no fingers are suggested there and no own digits set, for its notes are not the piece's.
+    var tried: (Range<Double>) -> Bool = { _ in false }
     /// The piece's notes for VoiceOver's element «Нота» (FingerNotes), read as a notehead's tap begins to be taken,
     /// and the note it stood at last, which the next step goes on from once its digit is chosen.
     private(set) var notes = FingerNotes()
@@ -22,6 +24,7 @@ final class ScoreFingering {
     var keeping: FingeringModel.Keeping {
         if score?.piece?.draft != nil { return .draft }
         if score?.piece?.shownOnly != false { return .shownOnly }
+        if let place = score?.selectionModel.selection, tried(place.onset..<place.end) { return .tried }
         return score?.semitonesShown == 0 ? .keeps : .otherKey
     }
 
@@ -34,10 +37,10 @@ final class ScoreFingering {
     // MARK: - The suggestion
 
     /// The passage fingers are wanted for now: the chosen place, while «Пальцы» is the help open or its digits are in the
-    /// notes; nil without a place or notes in it.
+    /// notes; nil without a place or notes in it, and where a try stands.
     private var wanted: FingeringModel.Passage? {
         guard let score, score.reading.model.help == .fingers || score.reading.model.fingersShown,
-              let place = score.selectionModel.selection, !place.noteIds.isEmpty else { return nil }
+              let place = score.selectionModel.selection, !place.noteIds.isEmpty, !tried(place.onset..<place.end) else { return nil }
         return FingeringModel.Passage(onset: place.onset, end: place.end, notes: Set(place.noteIds), keeping: keeping, semitones: score.semitonesShown)
     }
 

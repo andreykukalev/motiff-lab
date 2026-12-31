@@ -18,7 +18,7 @@ public class DraftNewOnRecordingFacadeTests
     private const string Ipad = """ "device": "ipad", "here": [], "now": "2026-11-26T10:00:00Z" """;
 
     /// <summary>The example open as piece 1 in <paramref name="language"/>, with its recording heard as Notes n_2 unless <paramref name="heard"/> is false, and no draft.</summary>
-    private static MusicCoreFacade Opened(bool heard = true, string language = "en")
+    internal static MusicCoreFacade Opened(bool heard = true, string language = "en")
     {
         var facade = new MusicCoreFacade();
         byte[] data = File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "Import", "MusicXml", "Fixtures", "FurElise.musicxml"));

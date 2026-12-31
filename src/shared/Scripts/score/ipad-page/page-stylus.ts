@@ -6,8 +6,8 @@ import type { PageCommands, PagePoint } from "../page-contract.js";
 import { windowShift } from "./page-state.js";
 import { tapOnFinger, tapOnMark } from "./page-taps.js";
 
-/** The signs the stylus presses: a phrase's number, a part's letter, a place's name, a label's words and a note's sign. */
-const SIGNS = "body > .phrase-sign:is(.number, .letter, .place), body > .label-sign, body > .marker";
+/** The signs the stylus presses: a phrase's number, a part's letter, a place's name, a label's words, a note's sign and the two buttons of a try's plate. */
+const SIGNS = "body > .phrase-sign:is(.number, .letter, .place), body > .label-sign, body > .marker, body > .try-plate > button";
 
 /** The signs «назад» gives way to (ST-02). */
 const MARGIN_SIGNS = "body > .marker";

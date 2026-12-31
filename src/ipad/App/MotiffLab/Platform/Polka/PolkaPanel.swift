@@ -9,6 +9,8 @@ struct PolkaPanelPlace: Equatable {
     let name: String
     let handwritten: Bool
     var bars: String
+    /// What is done with it, before its name («меняется»; canvas B-30).
+    var before: String?
     /// What VoiceOver says of the place where its name is numerals alone («такты 10–13» for «10–13»); nil: the name.
     var spoken: String?
     /// What VoiceOver says of `bars`, which are numerals («такты 5–8» for «5–8», «с затакта по такт 39»).
@@ -27,7 +29,7 @@ struct PolkaPanelPlace: Equatable {
 
     /// The row as VoiceOver says it: the name, the bars in words and the footnote; never the numerals read as numbers.
     var said: String {
-        [spoken ?? name, barsSpoken ?? bars, note ?? ""].filter { !$0.isEmpty }.joined(separator: ", ")
+        [[before, spoken ?? name].compactMap { $0 }.joined(separator: " "), barsSpoken ?? bars, note ?? ""].filter { !$0.isEmpty }.joined(separator: ", ")
     }
 }
 
@@ -130,6 +132,7 @@ struct PolkaPanelPlaceWords: View {
     var body: some View {
         HStack(spacing: PolkaSpace.sm) {
             if place.swatch { PolkaPlaceSwatch(offered: place.offered) }
+            if let before = place.before { Text(before).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted).lineLimit(1) }
             Text(place.name)
                 .polkaText(place.handwritten ? PolkaType.handPlace : PolkaType.label)
                 .foregroundStyle(place.handwritten ? PolkaColor.pencil : PolkaColor.ink)

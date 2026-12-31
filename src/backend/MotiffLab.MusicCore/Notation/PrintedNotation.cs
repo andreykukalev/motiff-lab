@@ -1,5 +1,6 @@
 using MotiffLab.MusicCore.Events;
 using MotiffLab.MusicCore.Pieces;
+using MotiffLab.MusicCore.Time;
 
 namespace MotiffLab.MusicCore.Notation;
 
@@ -37,6 +38,17 @@ internal sealed class PrintedNotation
         _parts = import.Parts;
     }
 
+    private PrintedNotation(MusicXmlImport import, TickSpan place, IReadOnlyCollection<Hand> changed)
+    {
+        (ClefsOnly, _inPlace, _parts, _notes) = (true, true, import.Parts, []);
+        _written = Array.Empty<MusicXmlWrittenNote>().ToLookup(static _ => (0, 0), static piece => ("", piece));
+        _rests = Array.Empty<MusicXmlRest>().ToLookup(static _ => (0, 0));
+        _spaces = Array.Empty<MusicXmlSpace>().ToLookup(static _ => (0, 0));
+        _clefs = import.Clefs.Where(clef => clef.At < place.End && !changed.Contains(clef.Staff == 1 ? Hand.Right : Hand.Left))
+            .Select(clef => clef with { At = new Tick(Math.Max(0, clef.At.Value - place.Onset.Value)) })
+            .ToLookup(static clef => (clef.Track, clef.Staff));
+    }
+
     /// <summary>The record of a MusicXML import's notes.</summary>
     public static PrintedNotation Of(MusicXmlImport import)
     {
@@ -46,6 +58,17 @@ internal sealed class PrintedNotation
 
     /// <summary>The record of a piece's notes, without clefs and fermatas once its bars are no longer the file's; null for a piece with no MusicXML.</summary>
     public static PrintedNotation? Of(ImportedPiece piece) => piece.MusicXml is { } import ? new PrintedNotation(import, piece.ScoreXml is not null) : null;
+
+    /// <summary>
+    /// The clefs alone, for notes copied from <paramref name="place"/> of the piece and written from the start: as the score
+    /// prints them there; null where it has none or its bars are not the file's any more.
+    /// </summary>
+    /// <param name="changed">The hands whose notes are others there now: the score's clefs were chosen for its own, so their staves take none.</param>
+    public static PrintedNotation? ClefsOf(ImportedPiece piece, TickSpan place, IReadOnlyCollection<Hand> changed) =>
+        piece is { MusicXml: { } import, ScoreXml: not null } ? new PrintedNotation(import, place, changed) : null;
+
+    /// <summary>Whether the record is of clefs alone, and says nothing of how the notes are written.</summary>
+    internal bool ClefsOnly { get; }
 
     /// <summary>The note as imported, its record and its written notes in order, by the note's id.</summary>
     internal bool TryGet(string id, out Note note, out MusicXmlNote record, out MusicXmlWrittenNote[] written)

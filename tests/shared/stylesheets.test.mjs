@@ -7,7 +7,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
 const root = new URL("../../", import.meta.url);
-const sheets = ["src/ipad/App/Web/polka-tokens.css", "src/ipad/App/Web/score.css", "src/ipad/App/Web/roll.css"];
+const sheets = ["src/ipad/App/Web/polka-tokens.css", "src/ipad/App/Web/score.css", "src/ipad/App/Web/roll.css", "src/ipad/App/Web/draft.css"];
 
 for (const sheet of sheets) {
     test(`${sheet} closes every brace it opens`, () => {

@@ -72,6 +72,11 @@ internal static class DraftRecordingRequest
         return (draft.With(chosen.Variant, DraftDrop.Variant, place.Id), chosen.Variant.Id);
     }
 
+    /// <summary>The stretch of the recording <paramref name="original"/> that is the music of <paramref name="place"/>, in the notes recognised in it; null when there is none.</summary>
+    internal static DraftVariant? StretchOf(OpenPiece owner, Draft draft, DraftPlace place, string original) =>
+        Recordings(owner.Project, null, null).Where(notes => notes.Original == original)
+            .SelectMany(notes => Search(owner.Project, owner.Ids, draft, place, draft.CreatedAt, notes.Id, null)).MaxBy(static each => each.Match.Matched)?.Variant;
+
     /// <summary>The Notes of this piece a fragment is taken from, which a search for it leaves out: the stretch it is; null for another piece's.</summary>
     private static string? Own(OpenPiece owner, FragmentOrigin from) => from.Project == owner.Project.Id ? from.Notes : null;
 

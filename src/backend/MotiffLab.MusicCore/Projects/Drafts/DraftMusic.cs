@@ -31,52 +31,82 @@ internal sealed record DraftMusic(SourceMusic Music, IReadOnlyList<DraftPlaceSpa
     /// <summary>The draft's <see cref="Spelling"/>, its places rebuilt only when a step of its journal moves one to another key.</summary>
     public static TransposedSpelling? SpellingOf(Draft draft) => draft.Steps.Any(static step => step is DraftTranspose) ? Of(draft).Spelling : null;
 
+    /// <summary>
+    /// The music of the variant <paramref name="variant"/> alone, or, with <see cref="TryRecipe.Result"/> for it, what the steps
+    /// made of the place <paramref name="place"/>.
+    /// </summary>
+    /// <exception cref="KeyNotFoundException">The draft has no such variant or place.</exception>
+    public static SourceMusic OfRow(Draft draft, string variant, string? place) => variant == TryRecipe.Result
+        ? draft.ResultOf((draft.Places.FirstOrDefault(each => each.Id == place) ?? throw new KeyNotFoundException($"The draft has no place {place}.")).Id).Music
+        : (draft.Variants.FirstOrDefault(each => each.Id == variant) ?? throw new KeyNotFoundException($"The draft has no variant {variant}.")).Music;
+
     public static DraftMusic Of(Draft draft)
     {
         ArgumentNullException.ThrowIfNull(draft);
-        List<Note> notes = [];
-        List<AssemblyBar> bars = [];
-        List<PlaybackTempo> tempos = [];
-        List<KeySignature> keys = [];
+        PlaceResult[] results = [.. draft.Places.Select(place => draft.ResultOf(place.Id))];
+        SourceMusic music = Joined([.. results.Select(static result => result.Music)]);
         List<(string Place, TickSpan Span, int FirstIndex, KeySignature? Key)> spans = [];
         List<(Tick At, int Original, int Written, int Semitones)> spelled = [];
         long offset = 0;
-        foreach (DraftPlace place in draft.Places)
+        int firstIndex = 0;
+        foreach ((DraftPlace place, PlaceResult placed) in draft.Places.Zip(results))
         {
-            PlaceResult placed = draft.ResultOf(place.Id);
             SourceMusic result = placed.Music;
-            Tick start = new(offset);
             spelled.AddRange(placed.Spelled.Select(section => section with { At = section.At.Offset(offset) }));
-            notes.AddRange(result.Notes.Select(note => note with { Span = new TickSpan(note.Span.Onset.Offset(offset), note.Span.Duration) }));
-            KeySignature? own = result.Keys.FirstOrDefault(static key => key.At == Tick.Zero);
-            spans.Add((place.Id, new TickSpan(start, Math.Max(1, result.End.Value)), bars.Count, own));
-            bars.AddRange(AssemblyBars.Moved(result.Bars, offset));
-            if (!result.Tempos.Any(static tempo => tempo.At == Tick.Zero))
-            {
-                tempos.Add(new PlaybackTempo(start, PlaybackTempo.PieceDefaultMicrosecondsPerQuarter, TempoSource.Default));
-            }
-
-            tempos.AddRange(result.Tempos.Select(tempo => tempo with { At = tempo.At.Offset(offset) }));
-            if (own is null && keys.Count > 0)
-            {
-                keys.Add(new KeySignature(start, 0, null));
-            }
-
-            keys.AddRange(result.Keys.Select(key => key with { At = key.At.Offset(offset) }));
-            offset += Math.Max(1, result.End.Value);
+            spans.Add((place.Id, new TickSpan(new Tick(offset), Length(result)), firstIndex, KeyAtStart(result)));
+            firstIndex += result.Bars.Count;
+            offset += Length(result);
         }
 
-        var music = new SourceMusic(notes, bars, tempos, keys);
         return new DraftMusic(music, [.. spans.Select((span, index) => new DraftPlaceSpan(
             span.Place,
             span.Span,
             music.NumberOf(span.FirstIndex),
-            music.NumberOf((index + 1 < spans.Count ? spans[index + 1].FirstIndex : bars.Count) - 1),
+            music.NumberOf((index + 1 < spans.Count ? spans[index + 1].FirstIndex : music.Bars.Count) - 1),
             span.Key))])
         {
             Spelling = spelled.Any(static section => section.Semitones != 0)
-                ? Transposition.Spelling(Transposition.WrittenIn(spelled, MusicalKey.WorkedOut(Transcribed.AreHeard(notes), keys, notes)))
+                ? Transposition.Spelling(Transposition.WrittenIn(spelled, MusicalKey.WorkedOut(Transcribed.AreHeard(music.Notes), music.Keys, music.Notes)))
                 : null,
         };
     }
+
+    /// <summary>
+    /// The pieces of music one after another as one, each starting with its own tempo and key, as the type says of places.
+    /// </summary>
+    public static SourceMusic Joined(IReadOnlyList<SourceMusic> parts)
+    {
+        ArgumentNullException.ThrowIfNull(parts);
+        List<Note> notes = [];
+        List<AssemblyBar> bars = [];
+        List<PlaybackTempo> tempos = [];
+        List<KeySignature> keys = [];
+        long offset = 0;
+        foreach (SourceMusic part in parts)
+        {
+            Tick start = new(offset);
+            notes.AddRange(part.Notes.Select(note => note with { Span = new TickSpan(note.Span.Onset.Offset(offset), note.Span.Duration) }));
+            bars.AddRange(AssemblyBars.Moved(part.Bars, offset));
+            if (!part.Tempos.Any(static tempo => tempo.At == Tick.Zero))
+            {
+                tempos.Add(new PlaybackTempo(start, PlaybackTempo.PieceDefaultMicrosecondsPerQuarter, TempoSource.Default));
+            }
+
+            tempos.AddRange(part.Tempos.Select(tempo => tempo with { At = tempo.At.Offset(offset) }));
+            if (KeyAtStart(part) is null && keys.Count > 0)
+            {
+                keys.Add(new KeySignature(start, 0, null));
+            }
+
+            keys.AddRange(part.Keys.Select(key => key with { At = key.At.Offset(offset) }));
+            offset += Length(part);
+        }
+
+        return new SourceMusic(notes, bars, tempos, keys);
+    }
+
+    /// <summary>How long a part of the score lasts, never nothing.</summary>
+    private static long Length(SourceMusic music) => Math.Max(1, music.End.Value);
+
+    private static KeySignature? KeyAtStart(SourceMusic music) => music.Keys.FirstOrDefault(static key => key.At == Tick.Zero);
 }

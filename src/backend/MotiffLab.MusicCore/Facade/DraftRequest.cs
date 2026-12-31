@@ -419,7 +419,8 @@ internal static class DraftRequest
     /// The draft's structure changed by <paramref name="change"/>, the draft as it was kept for drafts.undo; one the draft
     /// cannot make (no such variant or place, a base moved, a variant or a place put where it is) is a bad request. Answers
     /// the sources with the ids (no "variant" when <paramref name="variant"/> is null), "dropped", the numbers of the steps
-    /// the change took out of the journal, and what <paramref name="more"/> writes of the draft changed.
+    /// the change took out of the journal, "returned", whether a try of it left the piece, which it no longer fits, so what is
+    /// written is back there, and what <paramref name="more"/> writes of the draft changed.
     /// </summary>
     internal static string Restructured(OpenPiece owner, Request request, Draft draft, string? place, string? variant, Func<Draft, Draft> change, Action<Utf8JsonWriter, Draft>? more = null) =>
         Restructured(owner, request, draft, _ => (place, variant), change, more);
@@ -431,6 +432,8 @@ internal static class DraftRequest
     internal static string Restructured(OpenPiece owner, Request request, Draft draft, Func<Draft, (string? Place, string? Variant)> made, Func<Draft, Draft> change, Action<Utf8JsonWriter, Draft>? more = null)
     {
         Draft changed = draft;
+        IReadOnlyList<PlaceTrial> stood = owner.Project.Tries;
+        IReadOnlyList<PlaceTrial> Left() => [.. stood.Except(owner.Project.Tries)];
         string answer = owner.Changed(
             request,
             piece => piece.ChangeDraft(draft.Id, each => changed = Refused(() => change(each))),
@@ -439,9 +442,10 @@ internal static class DraftRequest
                 (string? place, string? variant) = made(changed);
                 Added(json, draft.Id, place, variant);
                 JsonWrite.Numbers(json, "dropped", [.. draft.Steps.Select(static step => step.Number).Except(changed.Steps.Select(static step => step.Number))]);
+                json.WriteBoolean("returned", Left().Count > 0);
                 more?.Invoke(json, changed);
             });
-        owner.Sources.KeepDraftBefore(draft);
+        owner.Sources.KeepDraftBefore(draft, changed, Left());
         return answer;
     }
 
@@ -490,15 +494,7 @@ internal static class DraftRequest
     internal static void Added(Utf8JsonWriter json, string draft, string? place, string? variant)
     {
         json.WriteString("draft", draft);
-        if (place is null)
-        {
-            json.WriteNull("place");
-        }
-        else
-        {
-            json.WriteString("place", place);
-        }
-
+        json.WriteString("place", place);
         if (variant is not null)
         {
             json.WriteString("variant", variant);

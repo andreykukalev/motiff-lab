@@ -501,9 +501,9 @@ test("every call is sent to a piece the facade answers it on", () => {
 /** The calls on an open piece whose change is not written after them (`PieceEdits`, PieceFileKeeper.swift), by why. */
 const notWritten = {
     // They read, show, or work something out.
-    reads: ["assistant.call", "assistant.context", "assistant.ready", "bars.earlier", "beginning", "bookmarks", "check", "circle", "corrections", "dna", "document", "drafts.call",
+    reads: ["assistant.call", "assistant.context", "assistant.ready", "bars.earlier", "beginning", "bookmarks", "check", "circle", "corrections", "dna", "document", "drafts.accompaniments", "drafts.call",
         "drafts.carryPlaces", "drafts.context", "drafts.findNewOnRecording", "drafts.findOnRecording", "drafts.guitar", "drafts.length",
-        "drafts.open", "drafts.proposal", "drafts.seams", "drafts.sheet", "drafts.techniques", "fingering.suggest", "frame", "guitar.view",
+        "drafts.lanes", "drafts.notation", "drafts.open", "drafts.proposal", "drafts.seams", "drafts.sheet", "drafts.standing", "drafts.techniques", "drafts.tryOffers", "fingering.suggest", "frame", "guitar.view",
         "ideas", "labels", "lines", "lines.numbers", "marks", "notation", "path", "performance", "performances", "phrases", "phrases.neighbour",
         "pieces.find", "places.compare", "playback", "playback.chords", "playback.clicks", "project", "project.save", "reading.anchors",
         "recording.segments", "reference.key", "resume", "rhythm.count", "rhythm.hands", "rhythm.place", "roll", "settings", "sources",

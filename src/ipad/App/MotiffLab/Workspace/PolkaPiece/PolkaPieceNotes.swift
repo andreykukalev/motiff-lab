@@ -109,6 +109,7 @@ struct PolkaPieceNotes: View {
             } else {
                 ForEach(spokenPhrases) { phrase in spoken(phrase) }
                 PolkaPlaceNameElements(bookmarks: session.phrases.bookmarks, kept: session.phrases.bookmarks.kept, bar: bar(holding:))
+                PolkaStandingTryElements(drafts: session.tools.drafts, standing: session.tools.drafts.standing, text: text, bar: bar(holding:))
                 PolkaPieceLabelElements(session: session, labels: session.labels, signs: score.labelSigns, all: allLabelPlaces)
             }
             if let place = selection.selection {

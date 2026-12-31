@@ -34,10 +34,10 @@ struct PolkaNotesExcerpt: Equatable, Sendable {
         }
     }
 
-    /// What `notation` is asked: the bars, the top staff alone for a start, in the key shown.
+    /// What `notation` is asked: the bars, the top staff alone for a start, in the key shown; beside another place as written, whatever try stands there.
     static func request(bars: ClosedRange<Int>, layout: Layout, semitones: Int) -> String {
         var fields: [String: Any] = ["bars": ["first": bars.lowerBound, "last": bars.upperBound]]
-        if layout == .start { fields["staff"] = "top" }
+        if layout == .start { fields["staff"] = "top" } else { fields["written"] = true }
         if semitones != 0 { fields["semitones"] = semitones }
         return facadeRequest(fields)
     }

@@ -1,7 +1,6 @@
 import Foundation
 
-/// One question taken to its answer, the same way for the piece's conversations (`AssistantDesk`) and a draft's place
-/// (`AssistantDraftTalk`), in this order (brief 4.14.6): the account's standing (signed in, open for it, Pro, the day's
+/// One question of the piece's conversations (`AssistantDesk`) taken to its answer, about the piece or a draft's place, in this order (brief 4.14.6): the account's standing (signed in, open for it, Pro, the day's
 /// questions), the consent, music-core's context of the question (`assistant.context`, ADR 0045) read anew for it, then
 /// the turns. Nothing is sent before all of them say yes. The model's tool calls run here in music-core
 /// (`assistant.call`), and what they ask of the app is done by the piece (`AssistantAsk.acts`); it keeps no state and joins
@@ -24,12 +23,14 @@ struct AssistantAsker {
     func exchange(_ question: String, id: String = UUID().uuidString, in chat: AssistantChat, about ask: AssistantAsk) async -> (exchange: AssistantExchange, answer: String?) {
         var exchange = AssistantExchange(id: id, question: question, scope: ask.scope)
         var shown: (chat: AssistantChat, written: AssistantWritten)?
+        // In a draft, how far the model's bars are from those over the notes.
+        var shift = 0
         step(.sending)
         defer { step(.idle) }
         // What the app did is told as an answer is: from then on the question is no longer to be asked again.
         let tell = {
             if let shown {
-                grown(Self.growing(exchange, shown.written.answer, in: shown.chat), shown.written.text)
+                grown(Self.growing(exchange, shown.written.answer.seen(by: shift), in: shown.chat), shown.written.text)
             } else if ask.acts?.did(for: id) == true {
                 grown(exchange, AssistantAnswer.doneText)
             }
@@ -40,15 +41,18 @@ struct AssistantAsker {
             }
             exchange.done = ask.acts?.told(for: id)
             tell()
-        }, named: { exchange.named = $0 }, grown: { chat, ready in
+        }, sent: { context in
+            exchange.named = Self.named(in: context)
+            shift = AssistantAnswer.shift(in: context)
+        }, grown: { chat, ready in
             shown = (chat, ready)
             tell()
         })
         switch outcome {
         case let .answered(answered, reply):
-            return (Self.ended(exchange, reply, in: answered), answered.history.last?.text)
+            return (Self.ended(exchange, reply.seen(by: shift), in: answered), answered.history.last?.text)
         case let .brokenOff(answered, reply, note):
-            exchange = Self.ended(exchange, reply, in: answered)
+            exchange = Self.ended(exchange, reply.seen(by: shift), in: answered)
             exchange.note = note
             return (exchange, answered.history.last?.text)
         case let .unanswered(note):
@@ -80,10 +84,10 @@ struct AssistantAsker {
         return exchange
     }
 
-    /// `acted` is told of each call that did something for the musician, with the words it put on a card for them, if any; `named`,
-    /// of the other bars the question names in its words.
+    /// `acted` is told of each call that did something for the musician, with the words it put on a card for them, if any; `sent`,
+    /// of the context the question goes with.
     private func answer(_ question: String, id: String, in chat: AssistantChat, about ask: AssistantAsk, acted: @escaping (String?) -> Void,
-                        named: ([ClosedRange<Int>]?) -> Void, grown: @escaping (AssistantChat, AssistantWritten) async -> Void) async -> AssistantTurns.Outcome {
+                        sent: (JSONValue) -> Void, grown: @escaping (AssistantChat, AssistantWritten) async -> Void) async -> AssistantTurns.Outcome {
         let (status, problem) = await ask.relay.status()
         if let note = AssistantStanding.note(status: status, problem: problem) { return .unanswered(note) }
         let source = ask.relay.model.source
@@ -93,7 +97,7 @@ struct AssistantAsker {
         guard let context = await Self.context(piece: ask.piece, asked: asked, place: place, observations: observations().text) else {
             return .unanswered(await Self.contextRefused(ask))
         }
-        named(Self.named(in: context))
+        sent(context)
         // Only the device reads the question before this one: a mark's place may be named there.
         let before = chat.history.last { $0.kind == .question }?.text
         let calling = before.map { asked.merging(["before": .string($0)]) { $1 } } ?? asked

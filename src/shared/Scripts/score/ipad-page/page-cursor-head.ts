@@ -14,7 +14,7 @@ export function headRise(at: Playhead): number {
     if (!tempoBoxes(systemOf(at.bar)).some((box) => across(box) && box.top < at.top && box.bottom > foot - high)) {
         return 0;
     }
-    const signs = boxesOf(document.querySelectorAll("body > :is(.phrase-sign, .label-sign)"));
+    const signs = boxesOf(document.querySelectorAll("body > :is(.phrase-sign, .label-sign, .try-plate)"));
     const clear = measure("polka-space-2xs");
     const up = [...printedOn(at.bar, new Map()), ...signs].filter(across).sort((one, other) => other.bottom - one.bottom)
         .reduce((lowest, box) => (box.top < lowest && box.bottom > lowest - high ? box.top - clear : lowest), foot);

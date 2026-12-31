@@ -37,7 +37,14 @@ struct PolkaAssistantAbout: View {
     /// room for scroll.
     @ViewBuilder private var about: some View {
         Group {
-            if places.count > PolkaAssistantMeasure.placesStill {
+            if let draft = PolkaPieceAssistant(session).draftPlace {
+                // Which place it is, the draft says: no other can be asked about there.
+                words(draft).padding(.trailing, PolkaSpace.md)
+                    .background(PolkaColor.contextChip, in: RoundedRectangle(cornerRadius: PolkaSize.contextChipRadius))
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(draft.said)
+                    .accessibilityIdentifier("ml-assistant-about")
+            } else if places.count > PolkaAssistantMeasure.placesStill {
                 ScrollView {
                     chips.onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
                 }
@@ -123,8 +130,10 @@ struct PolkaAssistantAbout: View {
     private func words(_ place: PolkaPanelPlace) -> some View {
         HStack(spacing: PolkaSpace.sm) {
             PolkaIcon(.note, size: PolkaMeasure.iconMedium)
-            Text(place.name).polkaText(place.handwritten ? PolkaType.handPlace : PolkaType.label).lineLimit(1)
-                .minimumScaleFactor(PolkaBar.leastScale)
+            if !place.name.isEmpty {
+                Text(place.name).polkaText(place.handwritten ? PolkaType.handPlace : PolkaType.label).lineLimit(1)
+                    .minimumScaleFactor(PolkaBar.leastScale)
+            }
             if !place.bars.isEmpty { Text(place.bars).polkaText(PolkaType.label).lineLimit(1).fixedSize() }
         }
         .foregroundStyle(PolkaColor.ink)

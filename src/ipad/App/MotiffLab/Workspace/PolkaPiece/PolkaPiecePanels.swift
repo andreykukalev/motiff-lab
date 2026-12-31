@@ -43,7 +43,7 @@ struct PolkaPiecePanels: View {
         case .tools:
             PolkaToolsPanel(session: session, cards: cards, layout: layout, leads: PolkaToolsLeads(
                 overPdf: overPdf, toNotes: { if overPdf { materials.showNotes() } }, fall: fall,
-                facts: { panel = .rhythmFacts }, close: { panel = nil }))
+                facts: { panel = .rhythmFacts }, draft: { panel = .takeDraft }, close: { panel = nil }))
         case .metronome:
             PolkaPiecePanelHost(layout: layout, title: text["polkaPiece.metronome"], icon: .metro, row: PolkaMetronomeWith(text: text),
                                 text: text, close: { panel = nil }) {
@@ -60,9 +60,18 @@ struct PolkaPiecePanels: View {
         case .rhythmFacts:
             PolkaPiecePanelHost(layout: layout, title: text["polkaPiece.rhythm.facts.title"], icon: .rhythm, place: place, text: text,
                                 close: { panel = nil }) {
-                PolkaRhythmFacts(findings: session.tools.findings, alone: session.tools.findings.alone, selection: selection,
+                PolkaRhythmFacts(findings: session.tools.rhythm.findings, alone: session.tools.rhythm.findings.alone, selection: selection,
                                  soundWaits: session.soundWaits, pickupBeat: session.player.barBeats.pickupBeat, text: text)
             }
+        case .takeDraft:
+            PolkaDraftTakePanel(drafts: session.tools.drafts, piece: session.piece.id, selection: selection, place: place, text: text, layout: layout) {
+                // «Инструменты» open at their cards next time, not here again.
+                panel = .tools
+                panel = nil
+            }
+        case .drafts:
+            PolkaDraftsPanel(drafts: session.tools.drafts, standing: session.tools.drafts.standing, selection: selection, text: text, layout: layout,
+                             bars: { session.player.barBeats.address(of: $0) }, take: { panel = .takeDraft }, close: { panel = nil })
         case .assistant:
             PolkaAssistantPanel(session: session, layout: layout, open: { assistant?.open($0) }, details: details?.open, rename: { ask(.conversation($0)) },
                                 close: { panel = nil })

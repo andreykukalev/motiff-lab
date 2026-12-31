@@ -61,4 +61,27 @@ final class EngineRendererTests: XCTestCase {
             XCTAssertFalse(try plays(renderer))
         }
     }
+
+    /// Other notes take the place of those that play (`Player.reload`): a timeline that ends before the sound's place comes with the place it goes
+    /// on from, however long the two take to send, and the sound does not stop at that end between them.
+    func testMessagesSentTogetherComeInOneBlock() throws {
+        let renderer = EngineRenderer(sampleRate: 48_000)
+        func piece(_ end: Double, from tick: Double) {
+            renderer.send(.timeline(PlaybackTimeline(tempos: [.init(at: 0, microsecondsPerQuarter: 500_000)], beats: [], bars: [], end: end)))
+            Thread.sleep(forTimeInterval: 0.002)
+            renderer.send(.loop(start: 0, end: end))
+            renderer.send(.seek(tick))
+        }
+        piece(3840, from: 2880)
+        renderer.send(.play)
+        let audio = AudioThread(renderer)
+        defer { audio.stop() }
+        while try !plays(renderer) {}
+        for _ in 0..<100 {
+            renderer.together { piece(1920, from: 960) }
+            XCTAssertTrue(try plays(renderer))
+            renderer.together { piece(3840, from: 2880) }
+            XCTAssertTrue(try plays(renderer))
+        }
+    }
 }

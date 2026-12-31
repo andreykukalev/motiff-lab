@@ -45,6 +45,8 @@ struct PolkaPlaceBlock: View {
     var pointed = false
     /// What is on for the place and changes how it sounds; VoiceOver hears it in `spoken`, the caller's.
     var state: String?
+    /// The state is that a try stands in the piece there (B-39): green, with a dot.
+    var tried = false
     /// The room of the words between the flag and the cross, grown with the text size so that «Фраза 12» is never cut.
     @ScaledMetric(relativeTo: .body) private var room = PolkaSize.shelfPlace - PolkaPlaceBlock.sides
 
@@ -159,7 +161,8 @@ struct PolkaPlaceBlock: View {
                 .multilineTextAlignment(.center)
             HStack(spacing: PolkaSpace.xxs) {
                 if let state {
-                    Text(state).polkaText(PolkaType.labelSm).foregroundStyle(PolkaColor.ink)
+                    if tried { Circle().fill(PolkaColor.trial).frame(width: PolkaShelfMeasure.tryDot, height: PolkaShelfMeasure.tryDot) }
+                    Text(state).polkaText(PolkaType.labelSm).foregroundStyle(tried ? PolkaColor.trialWords : PolkaColor.ink)
                         .multilineTextAlignment(.center)
                         .lineLimit(2)
                 } else if !detail.isEmpty {
@@ -186,17 +189,17 @@ struct PolkaPlaceBlockStyle: PolkaPressable {
 
 /// The shelf's middle, the same on the notes, a PDF and a recording: the place (`PolkaPlaceBlock`) between the arrow back and the
 /// arrow forward, which stay under the finger whatever the place says. Where its room is less than it asks, as beside the way back
-/// (PolkaShelfLayout), the arrows and what is between them give way first, and the place keeps its width. Over a PDF (`pages`)
-/// what stands in it is narrower, in the middle of the room the notes have.
+/// (PolkaShelfLayout), the arrows and what is between them give way first, and the place keeps its width. Over a PDF and for the two
+/// rows of a draft compared (`whole`) what stands in it is one thing with no arrows of the shelf's, in the middle of the same room.
 struct PolkaShelfMiddle<Back: View, Place: View, Forward: View>: View {
-    var pages = false
+    var whole = false
     @ViewBuilder let back: () -> Back
     @ViewBuilder let place: () -> Place
     @ViewBuilder let forward: () -> Forward
 
     var body: some View {
         Group {
-            if pages { PolkaShelfPagesRoom(content: row) } else { row }
+            if whole { PolkaShelfWholeRoom(content: row) } else { row }
         }
         // Larger, the words would leave the shelf no room for its targets.
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
@@ -222,9 +225,9 @@ struct PolkaShelfMiddle<Back: View, Place: View, Forward: View>: View {
     }
 }
 
-/// A PDF's pages between their arrows in the room the notes' middle takes, at every size of text, so the shelf folds alike over both.
+/// A PDF's pages between their arrows, or a draft's two rows, in the room the notes' middle takes, at every size of text, so the shelf folds alike over both.
 /// Its own view, inside the text's limit of `PolkaShelfMiddle`, as the place is.
-private struct PolkaShelfPagesRoom<Content: View>: View {
+private struct PolkaShelfWholeRoom<Content: View>: View {
     let content: Content
     @ScaledMetric(relativeTo: .body) private var room = PolkaSize.shelfPlace - PolkaPlaceBlock.sides
 

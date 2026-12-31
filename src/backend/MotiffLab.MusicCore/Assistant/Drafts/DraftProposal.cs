@@ -21,8 +21,11 @@ public sealed record DraftProposal(string Tool, string Place, Draft Before, Draf
     /// <summary>The origin of a step the assistant proposed, as the file names it.</summary>
     public const string Origin = "assistant";
 
-    /// <summary>Whether it changes the draft's structure (a bridge place and its base), which is not a step.</summary>
+    /// <summary>Whether it changes the draft's structure (a bridge place and its base, a new try), which is not a step.</summary>
     public bool Structure { get; init; }
+
+    /// <summary>For a new try: the row it is made from and what is changed; null for anything else.</summary>
+    internal (string Row, TryChange Change)? Try { get; init; }
 
     /// <summary>The steps it adds, in number order.</summary>
     public IReadOnlyList<DraftStep> Steps => [.. After.Steps.Where(step => step.Number >= Before.Next).OrderBy(static step => step.Number)];
@@ -30,7 +33,7 @@ public sealed record DraftProposal(string Tool, string Place, Draft Before, Draf
     /// <summary>
     /// Writes it as an entry of a tool's "drafts": "tool", "applied" (false), "title", "explanation", "draft", "place",
     /// "structure", "steps" [{"kind" (take), "technique" {"kind", "bars", "label"}}] and, for a bridge, "base" (the chosen
-    /// candidate's variant).
+    /// candidate's variant); for a new try "offer", the fields of drafts.try that put it and that show it before (drafts.lanes).
     /// </summary>
     public void Write(Utf8JsonWriter json, Words words)
     {
@@ -70,6 +73,16 @@ public sealed record DraftProposal(string Tool, string Place, Draft Before, Draf
         if (Structure)
         {
             json.WriteString("base", After.FindPlace(Place)!.Base);
+        }
+
+        if (Try is var (row, change))
+        {
+            json.WriteStartObject("offer");
+            json.WriteString("variant", row);
+            json.WriteBoolean("copy", true);
+            json.WriteBoolean("assistant", true);
+            change.Write(json);
+            json.WriteEndObject();
         }
 
         json.WriteEndObject();

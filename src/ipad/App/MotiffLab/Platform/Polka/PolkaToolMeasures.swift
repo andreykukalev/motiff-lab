@@ -41,4 +41,36 @@ enum PolkaToolMeasure {
     static let whereTold: TimeInterval = 2.6
     /// предложено 30.12: у края панели список прокручивается под карточкой на 360 в секунду; у кита числа нет
     static let scrollSpeed: CGFloat = 360
+    /// canvas B-28: плитка «Что взять» 66
+    static let takePart: CGFloat = 66
+    /// canvas B-34: строка черновика не ниже 72
+    static let draftRow: CGFloat = 72
+    /// canvas B-34: плитка со значком у строки черновика 40
+    static let draftTile: CGFloat = 40
+    /// canvas B-33: меню пробы 320 с полями по 8
+    static let tryMenu: CGFloat = 304
+    /// canvas B-32: «Новая проба» 420 с полями по 8
+    static let tryNew: CGFloat = 404
+    /// canvas B-32: плитка сопровождения 104
+    static let styleTile: CGFloat = 104
+    /// canvas B-32: между плитками сопровождений 10
+    static let styleGap: CGFloat = 10
+    /// canvas B-32: картинка рисунка 104 × 42
+    static let stylePictureWidth: CGFloat = 104
+    /// canvas B-32: картинка рисунка 104 × 42
+    static let stylePictureHeight: CGFloat = 42
+    /// canvas B-32: нота на картинке рисунка, радиус 3,2
+    static let styleNote: CGFloat = 6.4
+    /// canvas B-52: окно аккорда 340 с полями по 8
+    static let tryChord: CGFloat = 324
+    /// canvas DR-12: столбики волны записи рядом через 3,7
+    static let besideStep: CGFloat = 3.7
+    /// предложено 31.12: вокруг участка записи видно по восьмой его длины, чтобы краям было куда идти; у канвы числа нет
+    static let besideRound: CGFloat = 0.125
+    /// canvas B-34: «в пьесе» под строкой черновика 48
+    static let tryIn: CGFloat = 48
+    /// canvas B-34: стрелка возврата в этой строке 50
+    static let tryOut: CGFloat = 50
+    /// canvas B-34: рамка этой строки 1,5
+    static let tryLine: CGFloat = 1.5
 }

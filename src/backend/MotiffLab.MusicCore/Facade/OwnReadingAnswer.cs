@@ -68,7 +68,7 @@ internal static class OwnReadingAnswer
         switch (word)
         {
             case OwnChord chord:
-                Span(json, chord.Span);
+                Answer.Ends(json, chord.Span);
                 Root(json, chord);
                 json.WriteString("at", Time(chord.At));
                 break;
@@ -78,7 +78,7 @@ internal static class OwnReadingAnswer
                 json.WriteString("mode", JsonWrite.Name(key.Key.Mode));
                 break;
             case OwnSection section:
-                Span(json, section.Span);
+                Answer.Ends(json, section.Span);
                 json.WriteString("name", section.Name);
                 break;
         }
@@ -87,7 +87,7 @@ internal static class OwnReadingAnswer
         {
             json.WriteStartObject("home");
             json.WriteString("notes", home.Notes);
-            Span(json, home.Span);
+            Answer.Ends(json, home.Span);
             json.WriteEndObject();
         }
     }
@@ -101,8 +101,8 @@ internal static class OwnReadingAnswer
         List(json, "gaveWay", given, place =>
         {
             json.WriteString("kind", place.Chord is null ? "section" : "chord");
-            Span(json, place.Span);
-            List(json, "left", place.Left, left => Span(json, left));
+            Answer.Ends(json, place.Span);
+            List(json, "left", place.Left, left => Answer.Ends(json, left));
             json.WriteString("text", Said(place, state, view, BarText.OnScreen(state.Words, state.Piece.Meter)));
             json.WriteString("spoken", Said(place, state, view, BarText.Spoken(state.Words)));
         });
@@ -132,7 +132,7 @@ internal static class OwnReadingAnswer
     /// <summary>"onset", "end", "firstBar", "lastBar", "address" and "addressSpoken" (<see cref="PlaceAnswer.Address"/>) of a place.</summary>
     public static void Place(Utf8JsonWriter json, TickSpan place, SessionPiece state)
     {
-        Span(json, place);
+        Answer.Ends(json, place);
         json.WriteNumber("firstBar", state.Piece.Meter.BarAt(place.Onset).Number);
         json.WriteNumber("lastBar", OwnPlaces.LastBar(state.Piece.Meter, place));
         PlaceAnswer.Address(json, place, state.Piece, state.Words);
@@ -174,13 +174,6 @@ internal static class OwnReadingAnswer
 
         json.WriteEndArray();
     }
-
-    private static void Span(Utf8JsonWriter json, TickSpan span)
-    {
-        json.WriteNumber("onset", span.Onset.Value);
-        json.WriteNumber("end", span.End.Value);
-    }
-
 
     private static string Time(DateTimeOffset at) => at.ToString("O", CultureInfo.InvariantCulture);
 }

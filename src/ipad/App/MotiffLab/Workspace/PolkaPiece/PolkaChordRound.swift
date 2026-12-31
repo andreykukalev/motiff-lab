@@ -29,6 +29,8 @@ final class PolkaChordRound: ObservableObject {
     private var semitones = 0
     /// Whether the chords stay off the notes: while the place's notes are hidden a chord's name would be a hint.
     private var marksHidden = false
+    /// Whether a try stands in the piece somewhere in what sounds: the chords are of what is written, so there are none there.
+    var tried: (Range<Double>) -> Bool = { _ in false }
     private var reading: Task<Void, Never>?
     private var following: Set<AnyCancellable> = []
 
@@ -119,11 +121,14 @@ final class PolkaChordRound: ObservableObject {
 
     // MARK: - Following the place and the sound
 
+    /// Other notes stand in the piece: the chords of what sounds are read again.
+    func readAgain() { read(stretch) }
+
     /// What sounds changed: its bars are asked of music-core, off the main thread, and taken if it still sounds then.
     private func read(_ sounds: Range<Double>?) {
         reading?.cancel()
         stretch = sounds
-        guard let sounds else {
+        guard let sounds, !tried(sounds) else {
             take([])
             return
         }

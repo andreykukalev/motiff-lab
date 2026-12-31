@@ -5141,6 +5141,85 @@ Brief 4.7.12, 4.7.13; canvas B-07, B-16, P-06, BP-13, C-07.
 - `E-form-13` · What is typed as a video's link is no such link (the test build) · nothing is said while it is typed; the field is refused, with
   the line under it, once the typing ends, and a failed download is said the same way · self-decided, as `E-form-3`
 
+## The draft's sheet (build 1.37, #1146)
+
+- `E-draft-sheet-1` · The bars were taken from the notes long ago and those no longer hold them · «Открыть в нотах» is not shown · self-decided: it would lead to another place · `DraftNotationFacadeTests`
+- `E-draft-sheet-2` · A draft of an earlier version has several places · each place is a sheet of its own; the others are under the rows in the shelf's middle list ·
+  self-decided: no draft made before is lost · none (needs such a file)
+- `E-draft-sheet-3` · A try at a pace of its own (twice as long) · its notes are engraved apart and end where they end; the sheet still moves as one, and the sound of another
+  row begins it from the start · instruction, part 3 · `PolkaDraftTests.testTheSoundKeepsItsPlaceFromRowToRow`
+- `E-draft-sheet-4` · The sheet is led by a hand while the sound plays · it stays with the hand; it follows the sound again once it is at rest with the sound in view, or on Play · self-decided ·
+  `draft-rows.test.mjs`
+- `E-draft-sheet-5` · «Удалить черновик» · it goes from the list at once with «Вернуть», and from the file when that is over; the open sheet closes first · self-decided, as a conversation · none
+- `E-draft-sheet-6` · «Отменить» after a draft was made, something tried in it meanwhile · the draft is deleted, with «Вернуть» · self-decided: nothing tried is lost · none
+- `E-draft-sheet-7` · A draft has no name of its own · its name is its bars, written once in the list and in the bar · self-decided · none
+- `E-draft-sheet-8` · The melody or a hand the place has no notes of · not offered in «Что взять» · canvas B-28, the rest self-decided · none
+- `E-draft-sheet-9` · The words are read larger, the iPad turned or the window narrowed · ordinary notes fill the width anew; rows to compare keep one line · brief 4.10.6 · `PolkaDraftTests.testOnlyOrdinaryNotesBreakIntoLines`
+- `E-draft-sheet-10` · The arrows of the shelf at the first or the last row · dimmed, «дальше некуда» · canvas DR-21 · none
+
+## A try changed (build 1.37, #1147)
+
+- `E-draft-try-1` · A change is chosen with «Написано» chosen, or a row of an older draft · it makes a new try from that row, which the row under the panel's header says before · self-decided: what is written never changes · `DraftTriesFacadeTests`
+- `E-draft-try-2` · − or + is pressed several times quickly, or another change before the first has shown · each is done after the one before, over what it made; none is lost · self-decided · none
+- `E-draft-try-3` · A try is deleted and something else of the draft changes · «Вернуть» goes: it would take back the later change · self-decided · none
+- `E-draft-try-4` · The notes cannot take a change · it is pale with why under its name; a change refused after all says so on the sheet's line and changes nothing · canvas B-30, the rest self-decided · `DraftTriesFacadeTests`
+- `E-draft-try-5` · «Проба 1» not changed yet · its «•••» has no «Удалить» and no «Вернуть к написанному»: it is the draft's own music · self-decided, canvas B-33 names «удалить» · `PolkaDraftTests.testATrysMenuOffersWhatItCanDo`
+- `E-draft-try-6` · The name of a try is left empty · it is called by its number again · self-decided · none
+- `E-draft-try-8` · A change is chosen while nothing sounds · the try starts to sound; a new try, a name, «Вернуть к написанному» do not start it · kit, «Слышно сразу» · none
+- `E-draft-try-7` · The window is narrow · «Новая проба» is its sign alone, the name of the draft stays · self-decided · none
+
+## A try compared with what is written (build 1.37, #1145)
+
+- `E-draft-compare-1` · «Сравнить» pressed · the pair compared last is back, whatever row was chosen since (instruction, part 3); nothing compared yet, or that try deleted: the try chosen, else the last one · the second half self-decided · `PolkaDraftCompareTests`
+- `E-draft-compare-2` · Bar by bar was chosen and the try has other bars · the tile is dashed with why, the pair is heard whole; bar by bar is back with a try of the same bars · canvas DR-06, the rest self-decided · `PolkaDraftCompareTests`, `DraftInTurnFacadeTests`
+- `E-draft-compare-3` · Another try is touched while two are compared · it takes the try's place in the pair; «Написано» chosen in the list is heard alone · self-decided · `PolkaDraftCompareTests`
+- `E-draft-compare-4` · «Играть» of a row while two are compared · the comparison is off and the row sounds from the same moment; the pause of the row whose turn it is stops both and keeps the comparison, pressed as the turn changes too, for the button does what it showed as the finger landed · instruction, part 3, the pause self-decided · `draft-head.test.mjs`
+- `E-draft-compare-5` · The comparison is turned on or off while it sounds · the sound goes on at the same place of the same row; what was silent stays silent · self-decided · `PolkaDraftCompareTests`, `EngineRendererTests.testMessagesSentTogetherComeInOneBlock`
+- `E-draft-compare-6` · The try compared is deleted · the last one left takes its place; with none left to compare the comparison is off and the button pale · self-decided · `PolkaDraftCompareTests`
+- `E-draft-compare-7` · The try is changed, or a new one made, while two are compared · the pair is heard with it · self-decided · none
+- `E-draft-compare-8` · The try goes at a pace of its own (twice as long) · the sound's line is only in the row whose turn it is; the sheet follows it there · self-decided: no point of the two rows is the same · none
+- `E-draft-compare-9` · A note is held over a bar line and the turns are bars · it ends with its turn and is struck again as its row goes on · self-decided, as a passage started there · `DraftInTurnFacadeTests`
+- `E-draft-compare-10` · «Повтор» is off · the pair sounds once through and stops · self-decided, as a row alone · none
+- `E-draft-compare-11` · The iPad upright or a narrow window · «Сравнить» keeps its width; the shelf has two or three rows as the notes' · self-decided · `PolkaShelfLayoutTests.testADraftsSheetHasRoomForComparing`
+
+## A try put into the piece (build 1.37, #1148)
+
+- `E-try-in-piece-1` · The eye closed, sight-reading · the plate and the dashed line stay: the notes there are not those written · instruction of 30 December, part 3; sight-reading
+  self-decided · `tests/pages/tries.mjs`
+- `E-try-in-piece-2` · A try of another length · its card says why at a touch, in music-core's words, over the sheet; gone with the next touch or as the sheet moves · part 3; the
+  way it goes self-decided
+- `E-try-in-piece-3` · Another try put over the same bars, of another draft too · it stands there in place of the first, which stays in its draft · «на одних тактах одна проба» ·
+  `StandingTriesFacadeTests`
+- `E-try-in-piece-4` · A try that stands is changed · the piece has it as it is now at once; no longer of the bars' length, it leaves the piece and a line says so with «Отменить», which takes the
+  change back and puts it there again · part 3 · `StandingTriesFacadeTests`
+- `E-try-in-piece-5` · The try, its place or its draft deleted · what is written is back at once; «Вернуть» puts it there again · part 3 · `PolkaStandingTriesTests`, `StandingTriesFacadeTests`
+- `E-try-in-piece-6` · A place with a try is chosen for «Аккорды» or «Аппликатура» · neither is offered, for both are read from what is written: «На месте стоит ваша проба» and the way
+  back · part 3 · `PolkaStandingTriesTests`
+- `E-try-in-piece-7` · Its notes hidden · they are the try's, and of the hints only which hand plays is offered; hidden as it is put in or taken out, the notes that come are hidden too · self-decided
+- `E-try-in-piece-8` · A plate that would lie on a phrase's number, a name, a comma, a label or something printed · it stands right of what is at the place's start and rises over the rest; past the
+  line's end it moves back into it · part 3; the rest self-decided · `tests/pages/tries.mjs`
+- `E-try-in-piece-9` · A try over two phrases, or in no phrase · the map names its bars, «Такты 2–5: стоит проба», in place of the phrase · self-decided · `PolkaStandingTriesTests`
+- `E-try-in-piece-10` · The assistant's comparison, the rhythm of a place, the bars shown beside another place · of what is written, whatever try stands there · self-decided ·
+  `StandingTriesFacadeTests`
+
+## An accompaniment, the recording and the assistant in a draft (build 1.37, #1152, #1149)
+
+- `E-draft-acc-1` · A bar of the place has no chord, or one the app is not sure of · the bar is silent and its label says «тишина» or «без имени»; a touch gives it a chord · brief 4.10.25, canvas B-51 · `AccompanimentTests`, `PolkaDraftOffersTests.testAPatternShownBeforeItIsPut`
+- `E-draft-acc-2` · No chord of the place is known · «Новая проба» and the panel say why in the place of the patterns · self-decided · `DraftAccompanimentFacadeTests`
+- `E-draft-acc-3` · The panel is closed with a pattern shown and not put · the tries are back with the one chosen before; nothing was kept; a comparison goes on with the last try. Another change of the draft made with the pattern shown takes the pattern off, and what that change made stays chosen · canvas B-50, the rest self-decided · none
+- `E-draft-acc-4` · A chord is changed in a try that does not sound · that try is chosen and sounds with the new chord; the piece's chords stay · canvas B-52, brief 4.10.25 · `DraftAccompanimentFacadeTests`
+- `E-draft-acc-5` · The app's name of a chord is wider than its bar, in large words · it is cut at the bar's end, VoiceOver says it whole · self-decided · none
+- `E-draft-beside-1` · The recording's notes were never recognised, or none of them is this place · «Выбрать участок» shows the whole recording between its edges, which the musician then moves · self-decided, the canvas has only a found stretch · `DraftBesideFacadeTests`
+- `E-draft-beside-2` · «Ноты записи» without recognised notes · music-core's words why, the sound stays; asked for in «Взять в черновик», the draft opens with the sound and says so · self-decided until the reading can be started from here (#1156) · `DraftBesideFacadeTests`
+- `E-draft-beside-3` · The recording's sound is on another iPad · the row says so and its wave is empty; recognised notes still show and sound · self-decided · none
+- `E-draft-beside-4` · Both the recording and a try are played · the one pressed last sounds, the other stops where it is; the recording goes as fast as the draft and round with its «Повтор» · canvas DR-12, the tempo and «Повтор» self-decided · none
+- `E-draft-beside-5` · An edge is touched, not dragged · «раньше» and «позже» by a tenth of a second stand at it until it is touched again; VoiceOver moves it as a slider · self-decided: every gesture has a button · `draft-stretch.test.mjs`
+- `E-draft-ask-1` · The assistant offers something for the draft · it is on the sheet at once, marked «ещё не в черновике», silent until it is played; only «Положить пробой» makes it a try, with «Отменить» · canvas DR-14, DR-15, brief 4.14.7 · `PolkaDraftOffersTests.testTheAssistantsProposalIsAnOffer`
+- `E-draft-ask-2` · Something else of the draft changes after it was put · «Отменить» goes, as «Вернуть» of a try deleted does; the try can be deleted · self-decided · none
+- `E-draft-ask-3` · The conversation is read in the piece or over another draft · the card says in which draft it can be put · self-decided · none
+- `E-draft-ask-4` · An answer in a draft names bars · they are the piece's numbers, as over the sheet, though the assistant reads the place from its first bar; a touch takes the sound there, or closes the draft for a bar it does not have · self-decided · `PolkaDraftOffersTests.testAnAnswerInADraftNamesTheBarsOverTheNotes`
+- `E-draft-ask-5` · Something is asked of the app in the draft («повтори», «отметь») · the assistant cannot do it there: it only proposes tries · brief 4.14.7 · none
+
 ## The stack of pieces (build 1.35, brief 4.1.22; what is kept, without the screens)
 
 - `E-stack-1` · The app ends in the middle of a replacement of a stack saved nowhere · its playlist is made first, then the stack is

@@ -88,13 +88,13 @@ public sealed record DraftVariant(string Id, DateTimeOffset AddedAt, DraftSource
     /// For a variant music-core made (<see cref="NotesProvenance.Variation"/>: a bridge candidate, a carried приём), the text
     /// its provenance's params hold under <paramref name="param"/>, the rule or kind that made it; null for any other variant.
     /// </summary>
-    internal string? MadeBy(string param)
+    internal string? MadeBy(string param) => Param(param) is { ValueKind: JsonValueKind.String } value ? value.GetString() : null;
+
+    /// <summary>The value the provenance's params hold under <paramref name="param"/>, for a variant music-core made; null for any other variant.</summary>
+    internal JsonElement? Param(string param)
     {
         using JsonDocument? made = Made();
-        return made is not null && made.RootElement.ValueKind == JsonValueKind.Object && made.RootElement.TryGetProperty(param, out JsonElement value)
-            && value.ValueKind == JsonValueKind.String
-            ? value.GetString()
-            : null;
+        return made is not null && made.RootElement.ValueKind == JsonValueKind.Object && made.RootElement.TryGetProperty(param, out JsonElement value) ? value.Clone() : null;
     }
 
     /// <summary>

@@ -174,13 +174,15 @@ struct PolkaChoiceRow: View {
 struct PolkaChoiceMark: View {
     let chosen: Bool
     var enabled = true
+    /// Chosen: `ink`, or `app` for what the draft's try changes (canvas B-30).
+    var colour = PolkaColor.ink
 
     var body: some View {
         ZStack {
-            Circle().strokeBorder(chosen ? PolkaColor.ink : enabled ? PolkaColor.controlBorder : PolkaColor.hair,
+            Circle().strokeBorder(chosen ? colour : enabled ? PolkaColor.controlBorder : PolkaColor.hair,
                                   lineWidth: chosen ? PolkaMeasure.selectedBorder : PolkaMeasure.controlBorderWidth)
             if chosen {
-                Circle().fill(PolkaColor.ink).padding(PolkaMeasure.selectedBorder + PolkaSpace.xs)
+                Circle().fill(colour).padding(PolkaMeasure.selectedBorder + PolkaSpace.xs)
             }
         }
         .frame(width: PolkaMeasure.iconLarge, height: PolkaMeasure.iconLarge)

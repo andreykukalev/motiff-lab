@@ -14,8 +14,9 @@ namespace MotiffLab.MusicCore.Assistant.Drafts;
 /// </summary>
 public sealed class DraftScope
 {
-    private DraftScope(Draft draft, DraftPlace place, DraftVariant? variant, Func<string, AssistantPiece> piece, DateTimeOffset at, Words words, IdSource ids)
+    private DraftScope(Draft draft, DraftPlace place, DraftVariant? variant, Func<string, AssistantPiece> piece, Func<IReadOnlyList<AccompanimentChord>> chords, DateTimeOffset at, Words words, IdSource ids)
     {
+        Chords = chords;
         Ids = ids;
         Draft = draft;
         Place = place;
@@ -43,6 +44,9 @@ public sealed class DraftScope
     /// <summary>The variant as a piece of its own, its bars from 1; null without one.</summary>
     public AssistantPiece? Heard { get; }
 
+    /// <summary>The chords an accompaniment put here stands on.</summary>
+    internal Func<IReadOnlyList<AccompanimentChord>> Chords { get; }
+
     /// <summary>When a step the assistant proposes is made: the time of the call, so a proposal made again is the same.</summary>
     public DateTimeOffset At { get; }
 
@@ -57,7 +61,12 @@ public sealed class DraftScope
     /// </summary>
     /// <exception cref="KeyNotFoundException">No such draft, place or variant.</exception>
     /// <exception cref="ArgumentException">The variant is the base, or the base or the variant spans more bars than a question takes.</exception>
-    public static DraftScope Of(Project project, string draftId, string placeId, string? variantId, DateTimeOffset at, Words words, IdSource ids)
+    public static DraftScope Of(Project project, string draftId, string placeId, string? variantId, DateTimeOffset at, Words words, IdSource ids) =>
+        Of(project, draftId, placeId, variantId, at, words, ids, static place => PlaceChords.Of(place.BaseVariant.Music));
+
+    /// <inheritdoc cref="Of(Project, string, string, string?, DateTimeOffset, Words, IdSource)"/>
+    /// <param name="chords">The place's chords as the piece's notes show them; without it they are read from the place alone.</param>
+    internal static DraftScope Of(Project project, string draftId, string placeId, string? variantId, DateTimeOffset at, Words words, IdSource ids, Func<DraftPlace, IReadOnlyList<AccompanimentChord>> chords)
     {
         ArgumentNullException.ThrowIfNull(project);
         Draft draft = project.FindDraft(draftId) ?? throw new KeyNotFoundException($"There is no draft {draftId}.");
@@ -70,7 +79,7 @@ public sealed class DraftScope
             throw new ArgumentException(words.T("The variant built from is not the place's base.", "Вариант, из которого собирают, — не основа места."), nameof(variantId));
         }
 
-        var scope = new DraftScope(draft, place, variant, id => Piece(project, draftId, id, words), at, words, ids);
+        var scope = new DraftScope(draft, place, variant, id => Piece(project, draftId, id, words), () => chords(place), at, words, ids);
         foreach (AssistantPiece piece in new[] { scope.Base, scope.Heard }.OfType<AssistantPiece>())
         {
             if (piece.LastBar - piece.FirstBar + 1 > MotifSelection.MaxBars)

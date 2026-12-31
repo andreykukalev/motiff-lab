@@ -19,32 +19,51 @@ struct PolkaShelfMetronome: View {
     }
 
     var body: some View {
+        PolkaShelfPlate(icon: .metro, title: text["polkaPiece.metronome"], on: metronome.running, press: {
+            PolkaSpeed.untilDrawn(PolkaSpeed.tap)
+            metronome.toggle()
+        }, more: PolkaAction(title: text["polkaPiece.metronome.settings"], perform: settings), moreOpen: settingsOpen, id: "ml-metronome")
+    }
+}
+
+/// Two buttons in one plate of the shelf: what it switches, and «^», which opens its choice, «v» while it is open. On, the plate is `band` in an
+/// `edge` frame (canvas NE-06, DR-04). `id` names the first; the second is `id` with "-settings".
+struct PolkaShelfPlate: View {
+    let icon: PolkaIconName
+    let title: String
+    let on: Bool
+    /// Why neither can be pressed; nil when they can.
+    var unavailable: String?
+    let press: () -> Void
+    let more: PolkaAction
+    let moreOpen: Bool
+    let id: String
+
+    var body: some View {
         let shape = RoundedRectangle(cornerRadius: PolkaRadius.xl)
         HStack(spacing: 0) {
-            Button {
-                PolkaSpeed.untilDrawn(PolkaSpeed.tap)
-                metronome.toggle()
-            } label: {
-                PolkaIcon(.metro, size: PolkaMeasure.iconShelf).foregroundStyle(PolkaColor.ink)
+            Button(action: press) {
+                PolkaIcon(icon, size: PolkaMeasure.iconShelf)
                     .frame(maxWidth: .infinity)
                     .frame(height: PolkaSize.reach)
             }
-            .help(text["polkaPiece.metronome"])
-            .accessibilityLabel(text["polkaPiece.metronome"])
-            .polkaSelected(metronome.running)
-            .accessibilityIdentifier("ml-metronome")
-            Button(action: settings) {
-                PolkaIcon(settingsOpen ? .down : .up, size: PolkaMeasure.iconMedium).foregroundStyle(PolkaColor.textMuted)
+            .help(title)
+            .accessibilityLabel(title)
+            .polkaSelected(on)
+            .accessibilityIdentifier(id)
+            Button(action: more.perform) {
+                PolkaIcon(moreOpen ? .down : .up, size: PolkaMeasure.iconMedium).foregroundStyle(unavailable == nil ? PolkaColor.textMuted : PolkaColor.nodata)
                     .frame(width: PolkaSize.touchMin, height: PolkaSize.reach)
             }
-            .help(text["polkaPiece.metronome.settings"])
-            .accessibilityLabel(text["polkaPiece.metronome.settings"])
-            .polkaSelected(settingsOpen)
-            .accessibilityIdentifier("ml-metronome-settings")
+            .help(more.title)
+            .accessibilityLabel(more.title)
+            .polkaSelected(moreOpen)
+            .accessibilityIdentifier("\(id)-settings")
         }
         .buttonStyle(PolkaPlateStyle(chosen: false, cornerRadius: PolkaRadius.xl))
-        .background(metronome.running ? PolkaColor.band : PolkaColor.surface2, in: shape)
-        .overlay { if metronome.running { shape.strokeBorder(PolkaColor.edge, lineWidth: PolkaMeasure.placeEdge).allowsHitTesting(false) } }
+        .polkaUnavailable(unavailable)
+        .background(on ? PolkaColor.band : PolkaColor.surface2, in: shape)
+        .overlay { if on { shape.strokeBorder(PolkaColor.edge, lineWidth: PolkaMeasure.placeEdge).allowsHitTesting(false) } }
         .accessibilityElement(children: .contain)
     }
 }
