@@ -139,10 +139,10 @@ internal sealed class OpenDocument
         new("project.save", static (document, request) => document.Save(request)),
         new("project.metadata", static (document, request) => document.Metadata(request)),
         // v1.8 з-6: «Опора ▾» and «Размер, темп, затакт» for a recording heard on a piece with no notes yet (0037 case 2).
-        new("frame", static (document, _) => Answer.Write(json =>
+        new("frame", static (document, request) => Answer.Write(json =>
         {
             json.WriteNull("frame");
-            FrameRequest.Choices(json, document.Project);
+            FrameRequest.Choices(json, document.Project, Words.For(request.Text("language")));
         })),
         new("document", static (document, request) => document.Pages(request), CallFlags.NeedsPdf),
         new("document.replace", static (document, request) => document.Replace(request), CallFlags.NeedsPdf),

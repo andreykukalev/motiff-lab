@@ -99,7 +99,7 @@ struct PolkaRecordingShelf: View {
     // MARK: - The buttons
 
     private func playButton(least: CGFloat? = nil) -> some View {
-        let sounding = player.state == .playing
+        let sounding = session.sounding
         return PolkaRecordingButton(title: sounding ? text["polkaPiece.pause"] : session.listenTitle, width: PolkaRecordMeasure.play, least: least,
                                     lit: sounding, saysLit: false, unavailable: session.soundWaits, action: session.play) {
             PolkaIcon(sounding ? .pause : .play, size: PolkaRecordMeasure.iconPlay)
@@ -109,7 +109,7 @@ struct PolkaRecordingShelf: View {
 
     private func loopButton(worded: Bool, least: CGFloat? = nil) -> some View {
         PolkaRecordingButton(title: text["polkaRecording.repeat.spoken"], width: worded ? PolkaRecordMeasure.loop : PolkaRecordMeasure.signAlone, least: least,
-                             lit: player.cycle && !session.sounds.open, unavailable: session.soundWaits, action: session.toggleCycle) {
+                             lit: session.turns.turn != nil || player.cycle && !session.sounds.open, unavailable: session.soundWaits, action: session.toggleCycle) {
             PolkaIcon(.loop, size: PolkaRecordMeasure.iconLoop)
             if worded { Text(text["polkaRecording.cycle"]) }
         }

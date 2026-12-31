@@ -63,6 +63,13 @@ public partial class FacadeAnswersContractTests
             ("recording.hints", """{"startMs":0,"endMs":4000,"notes":[67,0,400,80,69,500,900,80,71,1000,1400,80,72,1500,1900,80],"home":0,"language":"en"}"""),
             ("recording.hints", """{"startMs":0,"endMs":1000,"notes":[]}"""),
         ],
+        // The first bars of the reference recording of Für Elise read as a stretch from its third second (brief 4.12): as
+        // heard, and with what the musician knows.
+        ["recording.bars"] =
+        [
+            ("recording.bars", """{"milliseconds":200000,"parts":[{"index":0,"midi":"<played>"}],"sentFromMs":3000,"tempo":"live","language":"ru"}"""),
+            ("recording.bars", """{"milliseconds":200000,"parts":[{"index":0,"midi":"<played>"}],"entered":{"signature":"3/4"},"key":{"fifths":0,"mode":"minor"},"language":"en"}"""),
+        ],
     };
 
     /// <summary>

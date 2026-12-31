@@ -236,6 +236,7 @@ Every answer is one JSON object. A refusal is `{"error": code, "message": text}`
 | `project.summary` | piece0 |  |
 | `project.sync` | piece0 |  |
 | `reading.anchors` | piece | Showing |
+| `recording.bars` | piece0 |  |
 | `recording.hints` | piece0 |  |
 | `recording.parts` | piece0 |  |
 | `recording.segment.add` | piece, pdf, recording |  |
@@ -423,6 +424,7 @@ Also within 18 (build 1.35, #1146; brief 4.10.6; `Projects/Drafts/DraftTries`, `
 drafts.undo takes either back while the piece is open. drafts.open spells a try moved by an octave or to another key, or made from a place moved before, as the piece moved there. A try is no source of приёмы, so an older draft's drafts.techniques and counts are what they were.
 
 Also within 18 (version 2.0, build 1.35, the stack of pieces; brief 4.1.22; [playlists-file.md](playlists-file.md)), one call added. playlists.set takes "file", "id" and "pieces" (ids in order; one given twice is held once): the playlist holds exactly these. It answers and refuses as the other playlists edits do.
+Also within 18 (version 2.0, a stretch of a recording read by the scan server: brief 4.12, canvas B-154; `Analysis/StretchBars`, `RecordingBarsRequest`): one call added, on piece 0, nothing saved. recording.bars takes the notes heard as sources.notes.hear does ("milliseconds", "levels", "parts", "sentFromMs", "tempo", "entered") and "key" ({"fifths", "mode"}, what the musician named, optional), and answers {"signature" ({"text", "inferred"}, null where no beat was found), "key" ({"fifths", "mode", "name", "inferred"}, null without notes), "bars": [{"number", "startMs", "endMs" (of the recording), "chord" (a symbol), "melody", "bass" (note names)}]}. A bar's number counts from the stretch's first bar and is null for its upbeat; where no beat was found the stretch goes from bass to bass, without numbers. A chord, a melody or a bass that is unclear is null, never guessed. A stretch with no notes answers no bars. The bars are the ones sources.notes.hear writes for the same notes without "reference". frame's answer has also "keys" ([{"fifths", "mode", "name"}]), the twenty-four keys the musician may name there, the fewest signs first; on a piece with no notes yet it takes "language" for their names.
 
 ### 17
 

@@ -110,6 +110,7 @@ const SPOKEN_BARS = new Map([
     ["polkaDraft.bars.one", "how many bars a try has, for VoiceOver"],
     ["polkaDraft.bars.few", "how many bars a try has, for VoiceOver"],
     ["polkaDraft.bars.many", "how many bars a try has, for VoiceOver"],
+    ["polkaRecording.read.bar.spoken", "VoiceOver's label of a card of a recording's segment (PolkaRecordingReadBars)"],
     ["polkaPiece.compare.other.bar", "VoiceOver's label of «8.: ноты другие»"],
     ["polkaPiece.compare.other.bars", "VoiceOver's label of «7–8: ноты другие»"],
     ["polkaPiece.compare.alone.bar", "VoiceOver's label of «9.: пары нет»"],

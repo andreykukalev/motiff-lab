@@ -77,7 +77,7 @@ final class PolkaTakeGoesOnTests: XCTestCase {
         let session = PolkaPdfSession(piece: OpenPiece(id: 9_000_794, title: "None", pages: [], timemap: ""))
         let sound = PolkaLibrarySound(), takes = try XCTUnwrap(session.takes)
         var failed: [String] = []
-        let following = sound.takeFailed.sink { failed.append($0) }
+        let following = sound.tells.sink { failed.append($0) }
         sound.follow(session)
         let refused = await takes.run.start()
         XCTAssertNil(refused)

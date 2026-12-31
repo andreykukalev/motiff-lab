@@ -59,6 +59,12 @@ struct PieceCore: Sendable {
         await MusicCore.run { FacadeAnswer.decode(RecordingHintsAnswer.self, MusicCore.call(piece: 0, "recording.hints", request), of: "recording.hints") }
     }
 
+    /// `recording.bars`, on piece 0: the chord, the melody and the bass of each bar of a stretch of a recording, from the notes heard in it
+    /// that the request holds; nil for a refusal or an answer that cannot be read.
+    static func recordingBars(_ request: String, isolation: isolated (any Actor)? = #isolation) async -> RecordingBarsAnswer? {
+        await MusicCore.run { FacadeAnswer.decode(RecordingBarsAnswer.self, MusicCore.call(piece: 0, "recording.bars", request), of: "recording.bars") }
+    }
+
     /// `guitar.view`: the piece's guitar version (ADR 0038, v1.9 и-1) for the request's level, capo, strategy, display and
     /// title, worked out from its notes and never saved.
     func guitarView(_ request: String, isolation: isolated (any Actor)? = #isolation) async -> Answer<GuitarViewAnswer> {
@@ -242,9 +248,9 @@ struct PieceCore: Sendable {
     }
 
     /// `frame` (v1.8 з-5, decision record 0037): how the bars of the working notes, when heard in a recording, were
-    /// written; "frame" null for notes not heard.
-    func frame(isolation: isolated (any Actor)? = #isolation) async -> Answer<RecordingFrameAnswer> {
-        await typed("frame", nil)
+    /// written; "frame" null for notes not heard. A piece with no notes yet names the keys in `language`.
+    func frame(language: String? = nil, isolation: isolated (any Actor)? = #isolation) async -> Answer<RecordingFrameAnswer> {
+        await typed("frame", language.map { facadeRequest(["language": $0, "naming": NoteNaming.kept().rawValue]) })
     }
 
     /// `sources.notes.frame` (0037): the recording's notes ("id") written again on the frame from the Notes "reference"

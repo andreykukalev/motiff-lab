@@ -1,6 +1,6 @@
 import Foundation
 
-/// What the bookmarks ask of the recording's screen (PolkaRecordingSession).
+/// What the bookmarks and «Запись и вы» ask of the recording's screen (PolkaRecordingSession).
 @MainActor
 protocol PolkaRecordingPlacing: AnyObject {
     /// Why the sound cannot be put anywhere; nil when it can.
@@ -10,6 +10,8 @@ protocol PolkaRecordingPlacing: AnyObject {
     /// A whole segment gave way to another one: told, with the way back.
     func tellTaken(_ segment: RecordingSegment?)
     func show(_ notice: PolkaSessionNotice)
+    /// The sound did not start: something else holds the iPad's audio.
+    func tellBusy()
 }
 
 /// The recording's bookmarks (kit rules, «Запись: участок и закладки»; behavior.ru.md, the same; canvas ZV-29, ZV-32 to ZV-34): each a
@@ -26,6 +28,8 @@ final class PolkaRecordingBookmarks: ObservableObject {
     @Published private var led: Entry?
     /// The bookmark last deleted, for its notice's «Вернуть».
     private var removed: Entry?
+    /// The whole segment last taken off, for the same.
+    private var taken: RecordingSegment?
     private let piece: OpenPiece
     private let settings: RecordingWorkKeeper
     private let player: RecordingPlayer
@@ -184,21 +188,20 @@ final class PolkaRecordingBookmarks: ObservableObject {
         guard let gone = await settings.remove(entry)?.removed else { return tellNotKept() }
         letEdgesGo()
         if naming?.id == gone.id { naming = nil }
-        removed = gone
+        (removed, taken) = (gone, nil)
         screen?.show(PolkaSessionNotice(text: text["polkaRecording.bookmark.removed"], detail: words, bringsBack: true))
     }
 
-    /// The bookmark deleted back as it was, under its id; false with none to bring back.
-    func bringBack() -> Bool {
-        guard let entry = removed else { return false }
-        removed = nil
+    /// «Вернуть»: the bookmark deleted is back as it was, under its id, or the segment taken off is the segment again.
+    func bringBack() {
+        defer { (removed, taken) = (nil, nil) }
+        guard let entry = removed else { return taken.map { player.hold(segment: $0) } ?? () }
         Task { if await settings.restore(entry) == nil { tellNotKept() } }
-        return true
     }
 
-    /// Another notice has the way back now.
-    func forgetRemoved() {
-        removed = nil
+    /// A whole segment was taken off: the way back is to it now.
+    func tookOff(_ segment: RecordingSegment) {
+        (removed, taken) = (nil, segment)
     }
 
     /// music-core kept nothing of what was asked: said, with what to do; on a piece opened only to read its screen says it.

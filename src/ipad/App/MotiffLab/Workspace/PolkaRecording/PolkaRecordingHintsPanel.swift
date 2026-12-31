@@ -200,7 +200,7 @@ struct PolkaRecordingHintsPanelHost: View {
 
     var body: some View {
         let text = session.text
-        PolkaPiecePanelHost(layout: layout, title: text["polkaRecording.hints"], icon: .keyboard, row: segment, text: text, close: close) {
+        PolkaPiecePanelHost(layout: layout, title: text["polkaRecording.hints"], icon: .keyboard, row: PolkaRecordingSegmentRow(session: session), text: text, close: close) {
             PolkaRecordingHintsPanel(session: session)
         } footer: {
             Text(text["polkaRecording.hints.mayErr"]).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
@@ -211,8 +211,13 @@ struct PolkaRecordingHintsPanelHost: View {
                 .accessibilityIdentifier("ml-hints-may-err")
         }
     }
+}
 
-    @ViewBuilder private var segment: some View {
+/// The segment a panel is about, in the row under its header: its ends and nothing with none (canvas ZV-19, ZV-28).
+struct PolkaRecordingSegmentRow: View {
+    @ObservedObject var session: PolkaRecordingSession
+
+    var body: some View {
         if let whole = session.wholeSegment {
             HStack(spacing: PolkaSpace.sm) {
                 PolkaSign(.wavePlace, size: CGSize(width: PolkaMeasure.iconMedium, height: PolkaMeasure.iconMedium))

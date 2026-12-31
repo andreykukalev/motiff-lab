@@ -94,7 +94,7 @@ struct PolkaLibraryScreen: View {
         }
         .onChange(of: library.query.search) { _, _ in browser.searched() }
         .onChange(of: windows.welcome) { _, welcome in if let welcome { tell(.signedIn(welcome)) } }
-        .onReceive(sound.takeFailed) { tell(.take($0)) }
+        .onReceive(sound.tells) { tell(.take($0)) }
         .onChange(of: library.failure) { _, failure in
             guard case .deleteFailed = failure else { return }
             library.showProblem(nil)

@@ -5278,3 +5278,40 @@ Brief 4.7.12, 4.7.13; canvas B-07, B-16, P-06, BP-13, C-07.
 - `E-aside-9` · A piece of the stack whose PDF lies elsewhere and is not downloaded · it starts to come as it is put on the stack; one that did not come is asked
   for again with the next change of the stack · part 11; the second try self-decided
 - `E-aside-10` · A piece saved by a later build of the app, of the stack · closed as another opens: it is only read, there is no work in it to keep · self-decided
+## A recording and the musician by turns, «Запись и вы» (build 1.36, #1156; ZV-27, ZV-28, instruction part 10)
+
+- `E-recyou-1` · A take is begun while the recording sounds · the recording stops first and is silent until «Стоп»; no count is given · instruction,
+  part 10 · `PolkaRecordingTurnsTests.swift`
+- `E-recyou-2` · «Стоп» · the panel opens and the segment and the take go round by turns at once; a call, or the app left, keeps the take and starts nothing ·
+  self-decided · `PolkaRecordingTurnsTests.swift`
+- `E-recyou-3` · «Цикл» is off · the two go round until stopped, «Цикл» shows lit, a touch of it stops them, and it is off again after · self-decided
+- `E-recyou-4` · The wave is touched, another segment chosen, the library opened or the take deleted while the two sound · they end · self-decided ·
+  `PolkaRecordingTurnsTests.swift`
+- `E-recyou-5` · The segment's edges are moved a little after a take · the take stays with a segment that shares at least half of it; with no segment
+  every take of the recording is listed with its own · self-decided · `PolkaRecordingTurnsTests.swift`
+
+## «Распознать» of a recording: a segment or all of it (build 1.36, #1156; ZV-38, B-119, B-153, B-154, brief 4.12)
+
+- `E-rechear-1` · «Распознать» with no segment · only «Вся запись» · ZV-38
+- `E-rechear-2` · A segment read before is asked for again · its result opens as it was, the musician's chords in it, and nothing is sent; «Распознать заново»
+  asks anew · self-decided · `PolkaRecordingRecognitionTests.swift`
+- `E-rechear-3` · Another recording or segment is being read · it goes on, and the new one is refused in words; nothing waits in a queue · self-decided ·
+  `RecordingReadingTests.swift`
+- `E-rechear-4` · The panel was closed while the segment is read · the wave stays, and a line says that the segment is ready and where it is · self-decided ·
+  `PolkaRecordingRecognitionTests.swift`
+- `E-rechear-5` · The segment changes while its bars show (a bookmark, the cross) · the wave comes back with the new one · self-decided ·
+  `PolkaRecordingRecognitionTests.swift`
+- `E-rechear-6` · No beat is heard · the cards go from bass to bass without numbers, and that is said · self-decided · `StretchBarsTests.cs`
+- `E-rechear-7` · Nothing is heard under a bar · no chord is named there · B-154 · `StretchBarsTests.cs`
+- `E-rechear-8` · The whole recording is read while the musician is elsewhere in the piece or in the library · its notes are kept and told there; a piece that had
+  none opens again, on the recording if that is on the screen, and one under the library stays there and opens on its notes once asked for. Another piece opened
+  stops the reading, and that is told · self-decided · `PolkaMaterialsTests.swift`
+- `E-rechear-9` · The recording's sound is on another iPad · «Распознать» is pale and says so · self-decided · `PolkaPieceMaterialsTests.swift`
+- `E-rechear-10` · No server, no account or no Pro · said in the panel and the window before anything is sent, with «Войти» where that is it · brief 4.12
+- `E-rechear-11` · «Открыть как ноты» twice · the notes kept the first time show, no second copy · self-decided
+- `E-rechear-12` · A segment is read again · the musician's chords go to the bars that start nearest to theirs; those with no such bar are named in the notice and
+  kept · brief 4.12.5, 4.12.9 · `PolkaRecordingRecognitionTests.swift`
+- `E-rechear-13` · «Распознать заново» while one bar goes round · the whole segment is asked about · self-decided
+- `E-rechear-14` · The segment's end is a moment past a bar line · the scrap is no bar of its own · self-decided · `StretchBarsTests.cs`
+- `E-rechear-15` · The recording's screen is left while a segment is read · the result is kept and told on the screen that is on · self-decided ·
+  `PolkaRecordingRecognitionTests.swift`

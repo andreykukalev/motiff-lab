@@ -156,7 +156,7 @@ final class PolkaNarrowRowsTests: XCTestCase {
     func testATakesRowGrowsWithItsWords() {
         let click = TakeClick(bpm: 144, beats: 3, pattern: ClickPattern().kept, offset: 0)
         let take = Take(id: "a", onset: 0, end: 720, recorded: Date(), milliseconds: 9_000, click: click)
-        let row = PolkaTakeRow(take: take, stretch: nil, wave: nil, playing: false, waits: nil, text: ru,
+        let row = PolkaTakeRow(take: take, words: .init(take, stretch: nil, ru), wave: nil, playing: false, waits: nil, text: ru,
                                play: {}, compare: {}, remove: {}, hearClick: { _ in })
         let room = PolkaSize.panelWidth - 2 * PolkaSpace.lg - PolkaTakeMeasure.waveWidth - PolkaSpace.sm
         XCTAssertGreaterThan(OfferedSize.of(row, width: room).height, PolkaTakeMeasure.row + PolkaSpace.sm)

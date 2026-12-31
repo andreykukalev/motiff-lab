@@ -33,8 +33,8 @@ final class PolkaLibrarySound: ObservableObject {
     @Published private(set) var isHeard = false
     /// Of a take of that piece being recorded; nil while none is, and with the piece's own screen in view, which shows it itself.
     @Published private(set) var plaque: PolkaFramePlaque?
-    /// A take of the piece followed last failed, for the library to tell: it may be kept, or not, only after the piece is left.
-    let takeFailed = PassthroughSubject<String, Never>()
+    /// What the library is to tell of the piece left: a take that failed, which may be known only then, the notes read of its recording.
+    let tells = PassthroughSubject<String, Never>()
     /// The piece under the library, by its id, no longer sounds.
     var ended: (Int32) -> Void = { _ in }
     /// Asked as the screen under the library is to show again: whether it may, or the root opens the piece anew in its place.
@@ -60,7 +60,7 @@ final class PolkaLibrarySound: ObservableObject {
         seen = piece.piece.id
         sounding = false
         leaveBehind()
-        failures = piece.takeFailures.sink { [takeFailed] in takeFailed.send($0) }
+        failures = piece.takeFailures.sink { [tells] in tells.send($0) }
         following = [
             piece.plaque { [weak self] in self?.comeBack() }.sink { [weak self] now in
                 guard let self else { return }

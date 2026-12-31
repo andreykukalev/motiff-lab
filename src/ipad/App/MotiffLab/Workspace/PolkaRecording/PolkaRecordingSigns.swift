@@ -10,7 +10,7 @@ struct PolkaRecordingSigns: View {
     let layout: RecordingWaveLayout
 
     private var shows: Bool {
-        !session.sounds.open && session.drawing?.drew != true && bookmarks.naming == nil && (session.player.state != .playing || session.signsCalled)
+        !session.sounds.open && session.drawing?.drew != true && bookmarks.naming == nil && (!session.sounding || session.signsCalled) && !session.turns.recording
     }
 
     var body: some View {
@@ -33,7 +33,7 @@ struct PolkaRecordingSigns: View {
                 .accessibilityIdentifier("ml-signs-flag")
             if sounds {
                 rule
-                sign(text["polkaRecording.sound.open"], .soundloop, session.sounds.show)
+                sign(text["polkaRecording.sound.open"], .soundloop, session.turns.listenByOne)
                     .polkaUnavailable(session.soundWaits)
                     .accessibilityIdentifier("ml-signs-sound")
             } else {

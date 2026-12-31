@@ -164,3 +164,10 @@ final class PolkaTold: ObservableObject {
         if notice?.offer == offer { close() }
     }
 }
+
+extension PolkaSessionNotice {
+    /// A change is in the piece but could not be written into its file.
+    static func unwritten(_ text: UIText) -> PolkaSessionNotice {
+        PolkaSessionNotice(text: text["polkaRecording.saved.told.failed"], detail: text["polkaRecording.saved.told.failed.more"])
+    }
+}
