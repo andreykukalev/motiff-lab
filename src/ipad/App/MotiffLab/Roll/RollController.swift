@@ -102,6 +102,13 @@ final class RollController: NSObject, ObservableObject {
         }
     }
 
+    /// The notes are changed by hand, or only played (nil); those of a piece on its way (`with`) are told with its notes, so none jumps back meanwhile.
+    func edit(_ edit: RollEdit?, with notesToCome: Bool = false) {
+        shown.edit = edit
+        guard loaded, !notesToCome else { return }
+        Task { await page.edit(edit, names: notes?.keyNames ?? []) }
+    }
+
     /// Loads the notes again: after a load that failed, or with their names written another way.
     func reload() {
         if pageReady { Task { await load() } }
@@ -167,6 +174,7 @@ final class RollController: NSObject, ObservableObject {
             case .key(let pitch, let down):
                 if down { held.keys.insert(pitch) } else { held.keys.remove(pitch) }
                 keyPressed?(pitch, down)
+            case .edit(let asked): shown.edit?.heard(asked)
             }
         }
     }
@@ -194,6 +202,7 @@ final class RollController: NSObject, ObservableObject {
 
     private func tellAgain() async {
         await page.names(shown: shown.named)
+        await page.edit(shown.edit, names: notes?.keyNames ?? [])
         if let tempo = shown.tempo { await page.tempo(tempo) }
         await page.passage(shown.passage, once: shown.once, from: shown.from)
         if let position = shown.position { await page.position(position) }
@@ -213,6 +222,7 @@ struct RollShown {
     var once = false
     var from: Double?
     var position: RollPosition?
+    var edit: RollEdit?
 }
 
 /// What the musician holds on the page: the keys pressed, and whether the lanes are led.

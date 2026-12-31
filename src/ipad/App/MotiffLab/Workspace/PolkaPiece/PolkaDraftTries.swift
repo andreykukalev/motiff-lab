@@ -88,6 +88,12 @@ final class PolkaDraftTries: ObservableObject {
         ask { [weak self] in await self?.make(fields, of: $1, $0, sounds: true) }
     }
 
+    /// A note of the row chosen changed by hand (`drafts.tryNote`; canvas B-31). `done` hears what music-core answered, before the sheet has it; nil: it is refused.
+    func note(_ fields: [String: Any], done: @escaping @MainActor ([String: Any]?) -> Void) {
+        let asks = ask { [weak self] draft, variant in await self?.make(fields, of: variant, draft, by: .draftsTryNote, done: done) }
+        if !asks { done(nil) }
+    }
+
     // MARK: - A row's own
 
     /// «Новая проба»: a copy of any row, chosen.
@@ -133,8 +139,10 @@ final class PolkaDraftTries: ObservableObject {
 
     /// `step` with the row `variant`, the one chosen when none, once those before it are done. The way back of a try taken away goes at once:
     /// behind another change it would take that back.
-    private func ask(_ variant: String? = nil, _ step: @escaping @MainActor (PolkaDraft, String) async -> Void) {
-        guard piece.triesChange(), let draft, let asked = variant ?? draft.chosen else { return }
+    /// False: nothing may be changed now.
+    @discardableResult
+    private func ask(_ variant: String? = nil, _ step: @escaping @MainActor (PolkaDraft, String) async -> Void) -> Bool {
+        guard piece.triesChange(), let draft, let asked = variant ?? draft.chosen else { return false }
         PolkaSpeed.untilDrawn(PolkaSpeed.tap)
         keepRemoved()
         coming.changes += 1
@@ -145,11 +153,15 @@ final class PolkaDraftTries: ObservableObject {
             coming.changes -= 1
             if coming.changes == 0 { (coming.from, coming.to) = ("", "") }
         }
+        return true
     }
 
-    /// The change made by music-core and shown; the try it made instead of the row is chosen. `sounds`: it is heard at once.
-    private func make(_ fields: [String: Any], of variant: String, _ draft: PolkaDraft, sounds: Bool = false) async {
-        guard let answer = await send(.draftsTry, fields.merging(["variant": variant, "now": SourcesController.now()]) { $1 }, draft) else { return }
+    /// The change made by music-core and shown; the try it made instead of the row is chosen. `sounds`: it is heard at once. `done` hears the answer first.
+    private func make(_ fields: [String: Any], of variant: String, _ draft: PolkaDraft, sounds: Bool = false, by call: PieceCore.Call = .draftsTry,
+                      done: (@MainActor ([String: Any]?) -> Void)? = nil) async {
+        let answer = await send(call, fields.merging(["variant": variant, "now": SourcesController.now()]) { $1 }, draft)
+        done?(answer)
+        guard let answer else { return }
         let made = answer["variant"] as? String ?? variant
         if made != variant { (coming.from, coming.to) = (variant, made) }
         await draft.read(choosing: made == variant ? nil : made, sounds: sounds)

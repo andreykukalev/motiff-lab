@@ -23,6 +23,10 @@ piece taken into a draft, its sheet of rows over the notes, the list of the piec
   (`drafts.try`, `drafts.removeTry`), what the panel offers for the row chosen (`offers`, from `drafts.tryOffers`, `Platform/DraftTryOffersAnswer.swift`) and the way back of a try deleted.
 - `PolkaTryChangePanel.swift`: «Изменить пробу» and its «Ритм пробы», the panels `.change` and `.rhythm` of the sheet; `PolkaTryCard`, rows in one card.
 - `PolkaTryMenus.swift`: «Новая проба» of the bar and its list, a try's «•••» at the button the page draws (`DraftEvent.more`), the dialog of its name.
+- `PolkaTryNotes.swift` (#1147; canvas B-31): a try's notes changed by hand: the one owner of the note `chosen`, of the `step` and of the lanes' `RollController`; a change goes
+  through `PolkaDraftTries.note` in the same queue as every other, and the lanes and the sheet show its answer. `PolkaTryNotesBar.swift`: the bar in the place of the
+  sheet's; `PolkaTryNotesLanes.swift`: the lanes under the try's own line, the legend with the scale, `PolkaTryNoteButton` (the steppers that do what a finger does) and
+  `PolkaTryNoteElement`, the notes for VoiceOver. `PolkaDraftScreen` holds it as `byHand` while it is open.
 - `PolkaDraftShelf.swift`: the shelf, by `PolkaShelfRows`, and the list of rows its middle opens.
 - `Platform/DraftPage.swift` (`DraftCommand`, `DraftEvent`, `DraftSheetShown`), `Platform/DraftLanesAnswer.swift` (`drafts.lanes`, `drafts.notation`),
   `Platform/DraftEngraver.swift` (Verovio's options for the rows).
@@ -33,8 +37,10 @@ piece taken into a draft, its sheet of rows over the notes, the list of the piec
 - A change of a try goes only through `PolkaDraftTries`: a new kind is a field of `drafts.try` with its words, `polkaDraft.pattern.…` or `polkaDraft.rhythm.…` for a pattern or a rhythm.
 - The page's functions and messages are `tests/contracts/draft-page.json` (`draft-page-contract.test.mjs`, `DraftPageContractTests`); no other file builds a
   call of it.
+- While `byHand` is open the page shows the one row (`DraftCommand.show` with `editing`); leaving gives the sheet back as it was. Nothing keeps a
+  second copy of the notes: `drafts.tryNotes` is asked again after each change.
 - Nothing here changes the piece or its notes. «Поставить в пьесу» is another part's (#1148).
 - One player sounds: the notes' stops as the sheet comes (`coverNotes(.draft)`); the tempo's share goes to the sheet and back.
-- The accessibility ids: `ml-more-drafts`, `ml-draft-take`, `ml-draft`, `ml-draft-bar`, `ml-draft-play`, `ml-draft-rows`, `ml-draft-change`, `ml-draft-new`, `ml-draft-copies`, `ml-try-…` (a change or an item of the menu).
+- The accessibility ids: `ml-more-drafts`, `ml-draft-take`, `ml-draft`, `ml-draft-bar`, `ml-draft-play`, `ml-draft-rows`, `ml-draft-change`, `ml-draft-new`, `ml-draft-copies`, `ml-try-…` (a change or an item of the menu), `ml-try-notes…` (the notes by hand).
 
-Tests: `PolkaDraftTests`, `DraftPageContractTests`; `tests/shared/draft-rows.test.mjs`; `DraftNotationFacadeTests`.
+Tests: `PolkaDraftTests`, `PolkaTryNotesTests`, `DraftPageContractTests`; `tests/shared/draft-rows.test.mjs`; `DraftNotationFacadeTests`.

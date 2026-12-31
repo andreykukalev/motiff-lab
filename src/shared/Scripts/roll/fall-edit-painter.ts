@@ -14,7 +14,7 @@ const GHOST = { radius: 4, line: 1.6, dash: [4, 4], faint: 0.75 };
 const FRAME = { away: 8, radius: 10, line: 2.5 };
 const HANDLE = { radius: 6.5, rim: 2 };
 /** The plate beside the lane chosen (canvas B-31: 34 high, 12 at its sides, 8 between its words, corners 9, 12 from the frame). */
-const PLATE = { height: 34, side: 12, between: 8, radius: 9, away: 12, edge: 4 };
+const PLATE = { height: 34, side: 12, between: 8, radius: 9, away: 12, edge: 4, line: 1 };
 
 /** What the note was, by the notes changed; undefined for one that is not, null for one added. */
 export type WasOf = ReadonlyMap<string, LaneEdit["changed"][number]["was"]>;
@@ -70,11 +70,15 @@ export function drawPlate(context: CanvasRenderingContext2D, view: { width: numb
     context.shadowColor = palette.plateShadow;
     context.shadowBlur = PLATE.side;
     context.shadowOffsetY = PLATE.edge;
-    context.fillStyle = palette.plate;
+    context.fillStyle = palette.paper;
     context.beginPath();
     context.roundRect(left, top, width, PLATE.height, PLATE.radius);
     context.fill();
     context.restore();
+    // In the dark theme the shadow is not seen.
+    context.strokeStyle = palette.line;
+    context.lineWidth = PLATE.line;
+    context.stroke();
     context.textAlign = "left";
     context.textBaseline = "middle";
     const middle = top + PLATE.height / 2;

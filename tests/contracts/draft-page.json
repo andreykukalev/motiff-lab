@@ -13,6 +13,7 @@
           "lines": ["r0-bar-1"],
           "onsets": [[0, "r0-n_0001"]],
           "bars": [{ "number": 9, "onset": 0, "end": 720 }],
+          "edited": ["r0-n_0001"],
           "differences": [{ "hand": "left", "onset": 0, "end": 720 }],
           "title": "Try 1",
           "own": false,
@@ -27,6 +28,7 @@
         }
       ],
       "open": "Open in the notes",
+      "editing": "",
       "text": 1
     },
     "choose": "v_0001",

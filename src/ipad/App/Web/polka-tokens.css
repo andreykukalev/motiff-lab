@@ -617,6 +617,16 @@
   --polka-measure-lane-together-bridge: 6px;
   --polka-measure-lane-sheet-tall: 0.41;
   --polka-measure-lane-sheet-wide: 0.32;
+  --polka-measure-lane-edit-swatch-width: 14px;
+  --polka-measure-lane-edit-swatch-height: 18px;
+  --polka-measure-lane-edit-rim-width: 20px;
+  --polka-measure-lane-edit-rim-height: 22px;
+  --polka-measure-lane-edit-rim-inset: 5px;
+  --polka-measure-lane-edit-rim-line: 1.8px;
+  --polka-measure-lane-edit-ghost-line: 1.6px;
+  --polka-measure-lane-edit-ghost-dash: 4px;
+  --polka-measure-lane-edit-ghost-faint: 0.75;
+  --polka-measure-lane-edit-step-width: 176px;
   --polka-measure-lane-half-under: 700px;
   --polka-measure-lane-number: 16px;
   --polka-measure-lane-sound-line: 3px;
@@ -875,6 +885,8 @@
   --polka-measure-draft-chosen: 5px;
   --polka-measure-draft-clef-shadow: 12px;
   --polka-measure-draft-clef-shade: rgba(30,24,10,0.28);
+  --polka-measure-draft-edited-pad: 3px;
+  --polka-measure-lane-edit-sheet: 232px;
   --polka-measure-record-eq: 96px;
   --polka-measure-record-view: 58px;
   --polka-measure-record-arrows: 512px;

@@ -18,7 +18,7 @@ final class PolkaDraftSound: ObservableObject {
     private let piece: Int32
     private let draft: String
     /// The row in the player and the number music-core opened its notes under; nil before the first.
-    private var open: (piece: Int32, row: PolkaDraftRow)?
+    @Published private(set) var open: (piece: Int32, row: PolkaDraftRow)?
     /// How many rows are on their way to the player, and whether the last of them is to sound as it comes.
     private var coming = (rows: 0, sounds: false)
     private var closed = false

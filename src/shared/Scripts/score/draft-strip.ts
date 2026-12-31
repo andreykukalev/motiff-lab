@@ -14,6 +14,8 @@ export interface RowNotes {
     onsets: [number, string][];
     /** Where each bar begins and ends, in ticks. */
     bars: { number: number; onset: number; end: number }[];
+    /** The notes changed by hand, whose heads are marked; a tied one's every part. */
+    edited: string[];
 }
 
 /** A bar's place in a row: its edges, the line of notes it is on. */
@@ -41,10 +43,13 @@ export interface Strip {
     /** The room of each staff with all its notes, from top to bottom. */
     staves: Box[];
     clefs: Clef[][];
+    /** The heads of the notes changed by hand. */
+    edited: Box[];
 }
 
-/** The rows `rows` of an engraving that stands in the page, each with its own picture; `pad` is left over and under the notes. */
-export function strips(engraving: SVGSVGElement, rows: RowNotes[], pad: number): Strip[] {
+/** The rows `rows` of an engraving that stands in the page, each with its own picture; `pad` is left over and under the notes, and the signs' shapes go
+ *  with the row `shapes`, for the others to use while it stands. */
+export function strips(engraving: SVGSVGElement, rows: RowNotes[], pad: number, shapes = 0): Strip[] {
     const measure = new Measure(engraving);
     const staves = (group: Element): SVGGraphicsElement[] => [...group.querySelectorAll<SVGGraphicsElement>(":scope > g.staff")];
     const measures = [...engraving.querySelectorAll<SVGGraphicsElement>("g.measure")];
@@ -65,7 +70,7 @@ export function strips(engraving: SVGSVGElement, rows: RowNotes[], pad: number):
         const top = Math.min(...boxes.map((box) => box.y)) - pad;
         const height = Math.max(...boxes.map((box) => box.y + box.height)) + pad - top;
         const lower = <T extends Box>(box: T): T => ({ ...box, y: box.y - top });
-        const picture = rows.length > 1 ? cut(engraving, index, new Set([...own.flat(), ...mine])) : engraving;
+        const picture = rows.length > 1 ? cut(engraving, index === shapes, new Set([...own.flat(), ...mine])) : engraving;
         // The notes' own units keep their size in the shorter picture.
         const within = picture.querySelector("svg.definition-scale")!;
         within.setAttribute("width", String(measure.width));
@@ -73,11 +78,11 @@ export function strips(engraving: SVGSVGElement, rows: RowNotes[], pad: number):
         picture.setAttribute("viewBox", `0 ${top} ${measure.width} ${height}`);
         picture.setAttribute("width", String(measure.width));
         picture.setAttribute("height", String(height));
-        return { picture, width: measure.width, height, ...places, lines: places.lines.map(lower), staves: places.staves.map(lower) };
+        return { picture, width: measure.width, height, ...places, lines: places.lines.map(lower), staves: places.staves.map(lower), edited: places.edited.map(lower) };
     });
 }
 
-type Places = Pick<Strip, "anchors" | "bars" | "lines" | "staves" | "clefs">;
+type Places = Pick<Strip, "anchors" | "bars" | "lines" | "staves" | "clefs" | "edited">;
 
 /** Where a row's notes, bars, lines of notes, staves and clefs stand in the engraving. */
 function placesOf(engraving: SVGSVGElement, row: RowNotes, own: SVGGraphicsElement[][], measure: Measure): Places {
@@ -110,7 +115,9 @@ function placesOf(engraving: SVGSVGElement, row: RowNotes, own: SVGGraphicsEleme
             const { x, width } = measure.box(sign);
             return { x, right: x + width, sign };
         }));
-    return { anchors, bars, lines, staves, clefs };
+    const parts = (id: string): NodeListOf<Element> => engraving.querySelectorAll(`#${CSS.escape(id)}, [id^="${CSS.escape(id)}-"]`);
+    const edited = row.edited.flatMap((id) => [...parts(id)]).flatMap((note) => [...note.querySelectorAll<SVGGraphicsElement>(".notehead")]).map((head) => measure.box(head));
+    return { anchors, bars, lines, staves, clefs, edited };
 }
 
 /** What stands beside the staves in the measures and lines of notes: braces, bar lines, each stroke of theirs alone, ties. */
@@ -122,11 +129,11 @@ function looseParts(engraving: SVGSVGElement, several: boolean): SVGGraphicsElem
     return [...strokes, ...beside, ...joined];
 }
 
-/** The row's own parts moved into a picture like the engraving's; the signs' shapes go with the first row. */
-function cut(engraving: SVGSVGElement, index: number, parts: Set<Element>): SVGSVGElement {
+/** The row's own parts moved into a picture like the engraving's, `shaped` with the signs' shapes. */
+function cut(engraving: SVGSVGElement, shaped: boolean, parts: Set<Element>): SVGSVGElement {
     const copy = (from: Element): Element | null => {
         if (parts.has(from)) return from;
-        if (from.matches("defs, style")) return index === 0 ? from : null;
+        if (from.matches("defs, style")) return shaped ? from : null;
         const held = [...from.children].map(copy).filter((child) => child !== null);
         if (held.length === 0) return null;
         const shell = from.cloneNode(false) as Element;

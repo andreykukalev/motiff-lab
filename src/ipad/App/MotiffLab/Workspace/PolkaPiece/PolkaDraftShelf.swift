@@ -8,14 +8,17 @@ struct PolkaDraftShelf: View {
     @ObservedObject private var sound: PolkaDraftSound
     let text: UIText
     @Binding var panel: PolkaDraftScreen.Panel?
+    /// Back to the rows, while the notes of the row chosen are changed by hand (B-31): the row stays then, without the arrows and the list.
+    let endByHand: (() -> Void)?
     @State private var tempoOpen = false
     @State private var listOpen = false
 
-    init(draft: PolkaDraft, text: UIText, panel: Binding<PolkaDraftScreen.Panel?>) {
+    init(draft: PolkaDraft, text: UIText, panel: Binding<PolkaDraftScreen.Panel?>, endByHand: (() -> Void)?) {
         self.draft = draft
         sound = draft.sound
         self.text = text
         _panel = panel
+        self.endByHand = endByHand
     }
 
     private var waits: String? { sound.waits(text) }
@@ -33,23 +36,28 @@ struct PolkaDraftShelf: View {
             PolkaShelfMetronome(text: text, settingsOpen: panel == .metronome, settings: { press(.metronome, open: panel == .metronome) })
         } middle: {
             PolkaShelfMiddle {
-                arrow(.back, "polkaDraft.previous", draft.neighbour(-1))
+                if endByHand == nil { arrow(.back, "polkaDraft.previous", draft.neighbour(-1)) }
             } place: {
                 row
             } forward: {
-                arrow(.forward, "polkaDraft.next", draft.neighbour(1))
+                if endByHand == nil { arrow(.forward, "polkaDraft.next", draft.neighbour(1)) }
             }
         } back: {
         } speed: {
             PolkaPieceTempo(text: text, tempo: sound.player.tempo, session: nil, unavailable: waits, open: $tempoOpen)
         } edge: {
-            let open = panel?.changesTry == true
-            PolkaShelfIconButton(icon: .swap, title: text["polkaDraft.change"], selected: open, unavailable: draft.row == nil ? text["polkaPiece.soundLoading.short"] : nil,
-                                 size: CGSize(width: PolkaShelfMeasure.edgeWidth, height: PolkaSize.reach), iconSize: PolkaMeasure.iconShelfQuiet, quiet: true) {
-                press(.change, open: open)
+            if let endByHand {
+                edge(.keyboard, "polkaDraft.notes", selected: true, action: endByHand).accessibilityIdentifier("ml-draft-notes")
+            } else {
+                let open = panel?.changesTry == true
+                edge(.swap, "polkaDraft.change", selected: open) { press(.change, open: open) }.accessibilityIdentifier("ml-draft-change")
             }
-            .accessibilityIdentifier("ml-draft-change")
         }
+    }
+
+    private func edge(_ icon: PolkaIconName, _ title: String, selected: Bool, action: @escaping () -> Void) -> some View {
+        PolkaShelfIconButton(icon: icon, title: text[title], selected: selected, unavailable: draft.row == nil ? text["polkaPiece.soundLoading.short"] : nil,
+                             size: CGSize(width: PolkaShelfMeasure.edgeWidth, height: PolkaSize.reach), iconSize: PolkaMeasure.iconShelfQuiet, quiet: true, action: action)
     }
 
     private var playTitle: String {
@@ -76,7 +84,7 @@ struct PolkaDraftShelf: View {
     @ViewBuilder private var row: some View {
         if let row = draft.row {
             PolkaPlaceBlock(place: Self.place(of: row, bars: draft.bars, text), spoken: text.format("polkaDraft.sounds", row.title),
-                            panel: PolkaAction(title: text["polkaDraft.rows"]) {
+                            panel: endByHand != nil ? nil : PolkaAction(title: text["polkaDraft.rows"]) {
                                 PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame)
                                 listOpen.toggle()
                             }, panelOpen: listOpen)

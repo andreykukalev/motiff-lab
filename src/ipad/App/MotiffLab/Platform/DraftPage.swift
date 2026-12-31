@@ -20,6 +20,8 @@ struct DraftSheetShown: Encodable, Equatable, Sendable {
         let lines: [String]
         let onsets: [DraftOnset]
         let bars: [DraftLanesAnswer.Bar]
+        /// The ids of the notes changed by hand, whose heads are marked while they are changed (`DraftSheetShown.editing`).
+        let edited: [String]
         let differences: [DraftLanesAnswer.Difference]
         let title: String
         /// The title is the musician's own name.
@@ -39,6 +41,8 @@ struct DraftSheetShown: Encodable, Equatable, Sendable {
     let notes: [String]
     let rows: [Row]
     let open: String
+    /// The row whose notes are changed by hand on the lanes under the sheet: it stands alone, without its name; empty when none is.
+    let editing: String
     /// How much larger than usual the musician reads the words.
     let text: Double
 }

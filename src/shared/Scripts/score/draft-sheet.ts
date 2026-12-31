@@ -32,6 +32,8 @@ export interface Sheet {
     rows: SheetRow[];
     /** «Открыть в нотах»; empty where the piece's notes no longer hold the place. */
     open: string;
+    /** The row whose notes are changed by hand on the lanes under the sheet: it stands alone, in one line, without its name; empty when none is. */
+    editing: string;
     /** How much larger than usual the musician reads the words. */
     text: number;
 }
@@ -72,6 +74,8 @@ interface Row {
 
 export class DraftSheet {
     private rows: Row[] = [];
+    /** One row in several lines, not one line for each. */
+    private plain = false;
     private chosen = "";
     private readonly following = new Following();
     private frame = 0;
@@ -104,10 +108,12 @@ export class DraftSheet {
         this.touched = false;
         this.goingTo = null;
         this.root.style.setProperty("--text", String(sheet.text));
-        const plain = sheet.rows.length === 1;
-        this.root.classList.toggle("plain", plain);
+        this.plain = sheet.rows.length === 1 && sheet.editing === "";
+        this.root.classList.toggle("plain", this.plain);
+        this.root.classList.toggle("editing", sheet.editing !== "");
         this.root.replaceChildren();
-        this.rows = sheet.notes.flatMap((notes, document) => this.engraved(notes, sheet.rows.filter((row) => row.document === document)));
+        this.rows = sheet.notes.flatMap((notes, document) => this.engraved(notes, sheet.rows.filter((row) => row.document === document), sheet.editing))
+            .filter(({ row }) => sheet.editing === "" || row.variant === sheet.editing);
         this.rows.sort((one, other) => sheet.rows.indexOf(one.row) - sheet.rows.indexOf(other.row));
         this.rows.forEach((row, index) => this.lay(row, index === 0, sheet.open));
         this.root.replaceChildren(...this.rows.map((row) => row.section));
@@ -157,7 +163,7 @@ export class DraftSheet {
 
     // MARK: The rows
 
-    private engraved(notes: string, rows: SheetRow[]): Row[] {
+    private engraved(notes: string, rows: SheetRow[], alone: string): Row[] {
         const stand = document.createElement("div");
         stand.className = "engraving";
         stand.innerHTML = notes;
@@ -166,7 +172,7 @@ export class DraftSheet {
         const { width, height } = engraving.viewBox.baseVal;
         engraving.setAttribute("width", String(width));
         engraving.setAttribute("height", String(height));
-        const found = strips(engraving, rows, this.kit.framePad * 2);
+        const found = strips(engraving, rows, this.kit.framePad * 2, Math.max(0, rows.findIndex((row) => row.variant === alone)));
         stand.remove();
         return rows.map((row, index) => {
             const [section, play, line] = [element("section", "row"), element("button", "play"), element("div", "sound")];
@@ -185,7 +191,7 @@ export class DraftSheet {
         notes.setAttribute("aria-hidden", "true");
         notes.style.width = `${strip.width + 2 * this.kit.notes}px`;
         const laid = element("div", "strip");
-        laid.append(strip.picture, ...frames(row, strip, this.kit.framePad).map((box) => placed("differs", box)), line);
+        laid.append(strip.picture, ...frames(row, strip, this.kit.framePad).map((box) => placed("differs", box)), ...strip.edited.map((box) => placed("edited", box)), line);
         if (first) notes.append(this.numbers(each));
         notes.append(laid);
         laid.prepend(stand.room);
@@ -269,7 +275,7 @@ export class DraftSheet {
 
     private follow({ row, strip, stand }: Row, at: { x: number; line: number }, tick: number, now: number): void {
         if (this.touched) return;
-        if (this.rows.length === 1) return this.followLine(strip.lines[at.line]!, now);
+        if (this.plain) return this.followLine(strip.lines[at.line]!, now);
         const index = row.bars.findIndex((each) => tick < each.end);
         const target = this.following.target(at.x, strip.bars[index]?.left ?? at.x, roomAt(scrollX, innerWidth, this.kit.notes, stand.width), now);
         this.goOnce(target === null ? null : { left: scrollFor(target, index === 0, stand.width) });

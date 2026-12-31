@@ -60,6 +60,10 @@ final class RollPageContractTests: XCTestCase {
         await page.position(RollPosition(tick: 960, playing: true, at: 125))
         await page.passage(720..<2160, once: false, from: 1440)
         await page.names(shown: true)
+        let was = DraftTryNotesAnswer.Changed.Was(pitch: 75, onset: 240, length: 240, name: "D♯")
+        let edit = RollEdit(step: .sixteenths, selected: "n_0002", changed: [.init(id: "n_0002", removed: false, was: was), .init(id: "n_0009", removed: false, was: nil)],
+                            written: "written") { _ in }
+        await page.edit(edit, names: ["C", "C♯"])
         await page.tempo(404)
         await page.zoom(.timeOut)
         let hands = RhythmHandsAnswer(
@@ -112,6 +116,8 @@ final class RollPageContractTests: XCTestCase {
         guard case let .key(pitch, down)? = events.first(where: { Self.kind($0) == .key }) else { return XCTFail("a key") }
         XCTAssertEqual(pitch, 60)
         XCTAssertTrue(down)
+        let asked = events.compactMap { event in if case .edit(let asked) = event { asked } else { nil } }
+        XCTAssertEqual(asked, [.pick("n_0002"), .change(.init(id: "n_0002", pitch: 83, onset: 240, length: 240))])
     }
 
     func testWhatThePageNeverSendsIsReported() {
@@ -131,6 +137,8 @@ final class RollPageContractTests: XCTestCase {
         case .blank: .blank
         case .drag: .drag
         case .key: .key
+        case .edit(.pick): .pick
+        case .edit(.change): .change
         }
     }
 }

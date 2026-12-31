@@ -23,7 +23,8 @@ final class PolkaDraft: ObservableObject {
     /// The panels round the sheet, put away by a touch of its paper.
     let panels = PolkaPanelsAway()
 
-    private let piece: Int32
+    /// The piece it is of.
+    let piece: Int32
     private let text: UIText
     private let notes: PolkaDraftNotes
     var sheet: PolkaDraftSheet { notes.sheet }
@@ -68,10 +69,11 @@ final class PolkaDraft: ObservableObject {
         guard mine == reading else { return }
         (rows, place) = (PolkaDraftRow.rows(of: read, text), read.place)
         from = (PolkaDraftPlace.bars(of: read.written), read.written.inPiece)
-        let shows = await notes.show(PolkaDraftNotes.Read(lanes: read, notes: written, rows: rows))
+        let next = [variant, chosen].compactMap { $0 }.first { one in rows.contains { $0.variant == one } } ?? rows.last?.variant
+        let shows = await notes.show(PolkaDraftNotes.Read(lanes: read, notes: written, rows: rows, chosen: next))
         guard mine == reading else { return }
         problem = shows ? nil : text["polkaDraft.unread"]
-        choose([variant, chosen].compactMap { $0 }.first { one in rows.contains { $0.variant == one } } ?? rows.last?.variant, plays: sounds, again: true)
+        choose(next, plays: sounds, again: true)
     }
 
     private func fails(_ message: String?, _ mine: Int) {
@@ -93,6 +95,14 @@ final class PolkaDraft: ObservableObject {
             let shows = await notes.looks(text: text, width: width)
             // Before the first rows are read there is nothing to show, and nothing to say of it.
             if !rows.isEmpty { problem = shows ? nil : self.text["polkaDraft.unread"] }
+        }
+    }
+
+    /// The row chosen stands alone while its notes are changed by hand, or the rows stand again (nil).
+    func edits(_ byHand: PolkaTryNotes?) {
+        Task {
+            let shows = await notes.edits(byHand)
+            if !rows.isEmpty { problem = shows ? nil : text["polkaDraft.unread"] }
         }
     }
 

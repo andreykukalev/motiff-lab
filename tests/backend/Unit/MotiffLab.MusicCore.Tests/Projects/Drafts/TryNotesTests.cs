@@ -61,6 +61,22 @@ public class TryNotesTests
     }
 
     [Fact]
+    public void A_note_added_on_a_step_starts_at_its_line_before_the_cursor_and_ends_with_the_place()
+    {
+        long end = s_start.End.Value;
+
+        Assert.Equal((Quarter + 120, 120L), Added(Quarter + 239, 120));
+        Assert.Equal((0L, 160L), Added(-5, 160));
+        Assert.Equal((end - 120, 120L), Added(end, 120));
+    }
+
+    private static (long Onset, long Length) Added(long at, long step)
+    {
+        Note note = Made(s_as with { Edits = Notes(s_as).AddOnStep(at, step, out string id) }, id);
+        return (note.Span.Onset.Value, note.Span.Duration);
+    }
+
+    [Fact]
     public void A_note_leaves_neither_the_keyboard_nor_the_place()
     {
         long end = s_start.End.Value;

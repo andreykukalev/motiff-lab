@@ -29,7 +29,6 @@ export interface RollPalette {
     keyOn: string;
     /** The frame of the note chosen to be changed, and the plate beside it with its shadow. */
     brass: string;
-    plate: string;
     plateShadow: string;
     /** The text styles: the bars' numbers, the rhythm's beats, and the notes' names inside their lanes and beside them. */
     numberFont: string;
@@ -81,7 +80,7 @@ export interface RollMeasures {
 
 export const palette: RollPalette = {
     paper: "", ink: "", muted: "", ground: "", hair: "", line: "", barLine: "", right: "", left: "", leftText: "", playhead: "",
-    keyWhite: "", keyBlack: "", keyOn: "", brass: "", plate: "", plateShadow: "",
+    keyWhite: "", keyBlack: "", keyOn: "", brass: "", plateShadow: "",
     numberFont: "", beatFont: "", nameFont: "", nameBesideFont: "", plateFont: "", plateQuietFont: "",
 };
 
@@ -135,7 +134,6 @@ function readColours(t: (name: string) => string, dark: boolean): void {
     p.keyBlack = dark ? p.paper : p.ink;
     p.keyOn = t("color-key-on");
     p.brass = t("color-brass");
-    p.plate = t("color-page");
     p.plateShadow = t("measure-divide-shadow");
     p.numberFont = `700 ${measures.laneNumber}px ${t("font-ui")}`;
     p.beatFont = t("type-tempo-share");

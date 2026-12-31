@@ -205,6 +205,11 @@ struct PieceCore: Sendable {
         await typed("drafts.tryOffers", facadeRequest(["draft": draft, "place": place, "variant": variant]))
     }
 
+    /// `drafts.tryNotes`: what the musician changed by hand in the row `variant`, note by note; nothing changes.
+    func draftTryNotes(_ draft: String, place: String, variant: String, isolation: isolated (any Actor)? = #isolation) async -> Answer<DraftTryNotesAnswer> {
+        await typed("drafts.tryNotes", facadeRequest(["draft": draft, "place": place, "variant": variant]))
+    }
+
     /// `drafts.proposal` (v1.2, the assistant in a draft): the draft as the assistant's proposal would leave it (`fields`:
     /// the draft, the place, the tool, its parameters and the role), opened under a number of its own only to be shown and
     /// answered as `drafts.open` («▶ После»); nothing is kept, and the caller closes the number once heard.

@@ -73,7 +73,8 @@ internal static class DraftTryNotesRequest
     /// <summary>
     /// A note of the row "variant" of the place "place" of the draft "draft" changed by hand, "edit" saying how: "change" the
     /// note "note" to "pitch" (MIDI, as it sounds), "onset" and "length" (the row's ticks), each kept when not sent; "remove"
-    /// "note"; "add" one at "onset", "length" long, on "pitch", or on a free key near what sounds there when none; "undo" the
+    /// "note"; "add" one at "onset", "length" long, on "pitch", or on a free key near what sounds there when none, or with "step" (ticks) one step long on such a key,
+    /// from the step's line at or before "onset"; "undo" the
     /// last of these changes, "redo" the one taken back last. A row that is not a try gives a new one, as drafts.try does.
     /// "now" is its time. A note that would leave the keyboard or the place is unavailable, in words. Answers the sources
     /// with "draft", "place", "variant" (the try), "dropped" (none) and "note", the note changed or put in, null when none stands.
@@ -109,6 +110,8 @@ internal static class DraftTryNotesRequest
                 return (notes.Change(changed, request.Int("pitch"), request.Long("onset"), request.Long("length")), changed);
             case TryNoteEdit.Remove:
                 return (notes.Remove(request.Required("note")), null);
+            case TryNoteEdit.Add when request.Long("step") is { } step:
+                return (notes.AddOnStep(request.Long("onset") ?? throw Needs("onset"), step, out string laid), laid);
             case TryNoteEdit.Add:
                 NoteEditLog with = notes.Add(request.Int("pitch"), request.Long("onset") ?? throw Needs("onset"), request.Long("length") ?? throw Needs("length"), out string added);
                 return (with, added);

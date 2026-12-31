@@ -503,7 +503,7 @@ const notWritten = {
     // They read, show, or work something out.
     reads: ["assistant.call", "assistant.context", "assistant.ready", "bars.earlier", "beginning", "bookmarks", "check", "circle", "corrections", "dna", "document", "drafts.call",
         "drafts.carryPlaces", "drafts.context", "drafts.findNewOnRecording", "drafts.findOnRecording", "drafts.guitar", "drafts.length",
-        "drafts.lanes", "drafts.notation", "drafts.open", "drafts.proposal", "drafts.seams", "drafts.sheet", "drafts.techniques", "drafts.tryOffers", "fingering.suggest", "frame", "guitar.view",
+        "drafts.lanes", "drafts.notation", "drafts.open", "drafts.proposal", "drafts.seams", "drafts.sheet", "drafts.techniques", "drafts.tryNotes", "drafts.tryOffers", "fingering.suggest", "frame", "guitar.view",
         "ideas", "labels", "lines", "lines.numbers", "marks", "notation", "path", "performance", "performances", "phrases", "phrases.neighbour",
         "pieces.find", "places.compare", "playback", "playback.chords", "playback.clicks", "project", "project.save", "reading.anchors",
         "recording.segments", "reference.key", "resume", "rhythm.count", "rhythm.hands", "rhythm.place", "roll", "settings", "sources",

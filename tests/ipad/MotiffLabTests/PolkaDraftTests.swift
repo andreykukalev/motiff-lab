@@ -45,7 +45,8 @@ final class PolkaDraftTests: XCTestCase {
         XCTAssertEqual(notes.rows.map(\.variant), rows.map(\.variant))
         XCTAssertEqual(notes.rows.map(\.document), [0, 0, 1], "a row at a pace of its own is engraved apart")
         XCTAssertEqual(notes.documents.count, 2)
-        let shown = rows[1].shown(notes.rows[1], text)
+        let shown = rows[1].shown(notes.rows[1], edited: ["n_0003"], text)
+        XCTAssertEqual(shown.edited, [notes.rows[1].ids + "n_0003"])
         XCTAssertEqual(shown.play, "Play: Try 1")
         XCTAssertEqual(shown.onsets, notes.rows[1].onsets)
         XCTAssertFalse(shown.written)
@@ -57,8 +58,8 @@ final class PolkaDraftTests: XCTestCase {
         XCTAssertEqual(rows.map(\.actions), [[], [.name, .copy, .back, .remove], [.name, .copy, .back, .remove]])
         XCTAssertEqual(only.actions, [.name, .copy], "not changed yet, it is the draft's own music")
         let notes: DraftNotationAnswer = try answer(5, "drafts.notation")
-        XCTAssertEqual(rows[0].shown(notes.rows[0], text).more, "")
-        XCTAssertEqual(rows[1].shown(notes.rows[1], text).more, "Try 1: name, new try from it, back to what is written, delete")
+        XCTAssertEqual(rows[0].shown(notes.rows[0], edited: [], text).more, "")
+        XCTAssertEqual(rows[1].shown(notes.rows[1], edited: [], text).more, "Try 1: name, new try from it, back to what is written, delete")
     }
 
     /// The panel «Изменить пробу» has words for every pattern and rhythm music-core offers.

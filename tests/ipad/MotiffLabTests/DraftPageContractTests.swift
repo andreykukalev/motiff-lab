@@ -35,10 +35,10 @@ final class DraftPageContractTests: XCTestCase {
         notes: ["<svg></svg>"],
         rows: [.init(variant: "v_0001", document: 0, staves: 2, lines: ["r0-bar-1"], onsets: [DraftOnset(tick: 0, note: "r0-n_0001")],
                      bars: [.init(number: 9, onset: 0, end: 720, meter: [3, 8], at: 0, atEnd: 720)],
-                     differences: [.init(hand: "left", onset: 0, end: 720)], title: "Try 1", own: false, detail: "left hand in chords", written: false,
+                     edited: ["r0-n_0001"], differences: [.init(hand: "left", onset: 0, end: 720)], title: "Try 1", own: false, detail: "left hand in chords", written: false,
                      more: "Try 1: name, new try from it, back to what is written, delete",
                      size: "1 × 3/8", apart: false, spoken: "Try 1, left hand in chords, 1 bar, 3/8, as in the piece", play: "Play, Try 1", pause: "Pause, Try 1")],
-        open: "Open in the notes", text: 1
+        open: "Open in the notes", editing: "", text: 1
     )
 
     func testTheAppNamesExactlyThePagesFunctionsAndMessages() throws {

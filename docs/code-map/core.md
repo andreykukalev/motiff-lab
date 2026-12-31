@@ -99,7 +99,9 @@ through the facade; the API references it.
   variant's provenance), `TryMusic` (its notes, over one type a kind of change: `TryBass`, `TryOrnaments`, `TryPairs` (dotted, swing, even), `TryShift`,
   `TryRhythmOnly`), `TryBars` (its bars), `TryLane` (bar under bar and what differs), `TryFit` (whether it can
   stand in the piece, the sizes in words) and `TryLabels`, sent by `Facade/DraftTryRequest`; what «Изменить пробу» can do
-  with a row (1.37), `TryOffers` and the chosen rhythm in words `TryExplained`, sent by `Facade/DraftTryOffersRequest`; their notes for the draft's sheet are
+  with a row (1.37), `TryOffers` and the chosen rhythm in words `TryExplained`, sent by `Facade/DraftTryOffersRequest`; a try's notes
+  changed by hand (1.37, B-31), `TryNotes` (a note moved, made longer, added, taken away, put back; the place's edges are its limits) kept as
+  `TryRecipe.Edits` over the pattern and the rhythm, sent by `Facade/DraftTryNotesRequest`, what was taken back kept while the piece is open by `Facade/Sessions/TryNotesUndone`; their notes for the draft's sheet are
   `Notation/RowsNotation` (the rows lined up in one MEI, a row at its own pace in one apart), sent by `Facade/DraftNotationRequest`;
   the guitar draft (v1.9 я-2, 0038 section 8): `GuitarDraft` (`Start`, `Of`: its version with the draft's places over
   the engine's, `Moved`: «другая струна», `Joined`: the other copy's in the sync) over `DraftGuitar` (`GuitarPlace`) and

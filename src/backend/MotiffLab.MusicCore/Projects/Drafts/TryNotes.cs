@@ -74,6 +74,21 @@ internal sealed record TryNotes(TryRecipe Recipe, SourceMusic Before, Words Word
         return Recipe.Edits.Add(Before.Notes, new NoteValues(at, span, near?.Velocity ?? DefaultVelocity), near?.Track ?? 0, near?.Hand?.Value, out id);
     }
 
+    /// <summary>
+    /// A note one <paramref name="step"/> long put in under <paramref name="at"/>, as <see cref="Add"/> puts one: from the last line of the step at or before it,
+    /// counted from the bar's start (a pickup's from its end, as in the full bar it is part of), and no further than the place goes.
+    /// </summary>
+    public NoteEditLog AddOnStep(long at, long step, out string id)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(step);
+        long inside = Math.Clamp(at, 0, Before.End.Value - 1);
+        AssemblyBar bar = Before.Bars.Last(bar => bar.Span.Onset.Value <= inside);
+        long start = bar.Span.Onset.Value;
+        long first = start + (start == 0 && bar.IsShort ? bar.Span.Duration % step : 0);
+        long onset = inside < first ? start : first + ((inside - first) / step * step);
+        return Add(null, onset, Math.Min(step, Before.End.Value - onset), out id);
+    }
+
     /// <summary>The loudness of a note put into a try with no notes left.</summary>
     private const int DefaultVelocity = 80;
 

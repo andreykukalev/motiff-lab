@@ -14,8 +14,8 @@ function post(message) {
 }
 
 /** The rows and their engraved notes (draft-sheet.ts, `Sheet`). */
-function show({ notes, rows, open, text }) {
-    sheet.show({ notes, rows, open, text });
+function show({ notes, rows, open, editing, text }) {
+    sheet.show({ notes, rows, open, editing, text });
 }
 
 /** The row chosen, by its variant. */
