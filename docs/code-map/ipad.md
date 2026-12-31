@@ -46,7 +46,8 @@ folders' maps do not repeat: `grep '"ipad-folder","file":"src/ipad/App/MotiffLab
 ## The UI walk
 
 `tests/ipad/MotiffLabScreens` (the `Screens` scheme; the `iPad` workflow's «Walk the screens» runs all of it but
-`SwitchUITests` and `SpeedUITests`, in the parts of `tools/ipad/parts.mjs`; the speed step runs `SpeedUITests` alone):
+`SwitchUITests`, `SpeedUITests` and `StackVideoUITests`, in the parts of `tools/ipad/parts.mjs`; the speed step runs
+`SpeedUITests` alone, and a run by hand with `stack_video` ticked plays `StackVideoUITests` while it records the simulator):
 
 - `Walk.swift` drives the app (launched with `WalkLaunch.swift`'s arguments) and reads the probe: `ScreensProbe.line()` (`Platform/ScreensHook.swift`, Debug only,
   under `-ml-screens`), one line `screen=… ready=… piece=… sel=a-b …` on the element `ml-screens-probe`; `press`, `pressRow`,

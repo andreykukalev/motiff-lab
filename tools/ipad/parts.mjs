@@ -2,14 +2,15 @@
 // The parts of an iPad run (.github/workflows/ipad.yml, job `changes`): each is a job of its own on the one Mac, one after
 // another, so a pull request that waits can go in between instead of behind a run of an hour or two. Measured 2026-12-23..24:
 // a pull request's answer took 8 minutes at the median, and 31 when a run by hand held the Mac. The arguments name what
-// the run does besides the tests (walk, pictures, speed); stdout is the matrix, as JSON.
+// the run does besides the tests (walk, pictures, speed), or `video`, the video of the stack, which is a run of its own;
+// stdout is the matrix, as JSON.
 import { readdirSync, readFileSync, realpathSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const SCREENS = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'tests', 'ipad', 'MotiffLabScreens');
 /** Classes with a part or a step of their own, never journeys of the walk. */
-const NOT_JOURNEYS = ['SpeedUITests', 'SwitchUITests'];
+const NOT_JOURNEYS = ['SpeedUITests', 'SwitchUITests', 'StackVideoUITests'];
 /** How many parts each kind is cut into, for about a quarter of an hour each: the pictures walk every appearance. */
 const CUT = { walk: 6, pictures: 8 };
 
@@ -36,8 +37,9 @@ export function share(classes, count) {
   return parts.map((part) => part.names);
 }
 
-/** The matrix of a run: the tests, then every part of what was asked for. */
+/** The matrix of a run: the tests, then every part of what was asked for; or the video alone. */
 export function parts(asked, classes = journeys()) {
+  if (asked.includes('video')) return [{ kind: 'video', name: 'ipad video', suffix: '-video', only: '-only-testing:MotiffLabScreens/StackVideoUITests' }];
   const walked = ['walk', 'pictures'].filter((kind) => asked.includes(kind)).flatMap((kind) => share(classes, CUT[kind])
     .map((names, index, all) => ({
       kind,

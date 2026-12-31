@@ -17,6 +17,8 @@
 #   and the speed test (ticked; docs/performance-baseline.md). The walk, the pictures and the speed test are cut into
 #   parts of about a quarter of an hour (tools/ipad/parts.mjs), each a job of its own, one after another: a pull request
 #   that waits can go in between.
+# - By hand with stack_video ticked: only the video of the stack of pieces for Andrei, recorded in the simulator
+#   (tests/ipad/MotiffLabScreens/StackVideoUITests.swift, its artifact `ipad-stack-video`), no tests and nothing else.
 # - Nightly, once per new commit of develop: the job `nightly` starts this workflow by hand on develop with the walk and
 #   the switch test, without pictures. A schedule runs the default branch's (main's) copy of this file, so that job only dispatches
 #   develop's own copy; it starts working once this file is released to main.
@@ -33,7 +35,8 @@ run-name: >-
   || github.event_name == 'push' && format('push to {0} (merged code)', github.ref_name)
   || format('by hand on {0}', github.ref_name),
   format('{0}{1}', inputs.walk && ' + walk' || '', inputs.screenshots && ' + screenshots' || ''),
-  format('{0}{1}', inputs.switch_test && ' + switch test' || '', inputs.speed_test && ' + speed test' || '')) }}
+  format('{0}{1}{2}', inputs.switch_test && ' + switch test' || '', inputs.speed_test && ' + speed test' || '',
+  inputs.stack_video && ', only the video of the stack' || '')) }}
 
 on:
   workflow_dispatch:
@@ -56,6 +59,10 @@ on:
         default: false
       speed_enforce:
         description: With the speed test, fail the run on an action over its budget (version 2.0; off for a baseline)
+        type: boolean
+        default: false
+      stack_video:
+        description: Only record the video of the stack of pieces in the simulator, no tests (tests/ipad/MotiffLabScreens/StackVideoUITests.swift)
         type: boolean
         default: false
       nightly:
@@ -157,6 +164,7 @@ jobs:
         id: parts
         env:
           ASKED: >-
+            ${{ inputs.stack_video && 'video' || '' }}
             ${{ inputs.speed_test && 'speed' || '' }}
             ${{ inputs.screenshots && 'pictures' || (inputs.walk || startsWith(github.ref, 'refs/tags/')) && 'walk' || '' }}
         run: echo "parts=$(node tools/ipad/parts.mjs $ASKED)" | tee -a "$GITHUB_OUTPUT"
@@ -180,8 +188,9 @@ jobs:
     # GitHub's macOS.
     timeout-minutes: 75
     env:
-      # A tag, a run by hand or the nightly one: everything. A pull request and a merge to develop: the fast run (the header).
-      FULL: ${{ github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/') }}
+      # A tag, a run by hand or the nightly one: everything. A pull request and a merge to develop: the fast run (the
+      # header), whose build is all the video needs.
+      FULL: ${{ !inputs.stack_video && (github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/')) }}
     steps:
       - uses: actions/checkout@v4
 
@@ -484,6 +493,41 @@ jobs:
           name: ipad-screens${{ matrix.suffix }}
           path: ${{ runner.temp }}/screens
           if-no-files-found: ignore
+
+      # The stack of pieces for Andrei, only when ticked: «Compile the walk» has built the journey, so the recording holds it
+      # alone. simctl ends the file when interrupted, and a job in the background takes that signal only under `set -m`. The
+      # video is kept when the journey fails too, with the log, whose STACK-VIDEO lines say where its touches fell.
+      - name: Record the stack of pieces
+        if: matrix.kind == 'video'
+        timeout-minutes: 15
+        working-directory: src/ipad/App
+        env:
+          TEST_RUNNER_STACK_VIDEO: '1'
+          ONLY: ${{ matrix.only }}
+        run: |
+          set -m -o pipefail
+          xcrun simctl bootstatus "$SIMULATOR" -b > /dev/null
+          # A playlist kept from a recording before would stand in the library with the new one.
+          xcrun simctl uninstall "$SIMULATOR" com.andreykukalev.motifflab || true
+          rm -rf "$RUNNER_TEMP/video" && mkdir -p "$RUNNER_TEMP/video"
+          xcrun simctl io "$SIMULATOR" recordVideo --codec=h264 --force "$RUNNER_TEMP/video/stack.mp4" 2> recording.txt &
+          recording=$!
+          trap 'kill -INT "$recording" 2>/dev/null || true; wait "$recording" || true' EXIT
+          for _ in {1..30}; do grep -q "Recording started" recording.txt && break; sleep 1; done
+          cat recording.txt
+          echo "STACK-VIDEO $(python3 -c 'import time; print(time.time())') recording" > "$RUNNER_TEMP/video/stack-video.log"
+          xcodebuild test-without-building -project MotiffLab.xcodeproj -scheme Screens -destination "id=$SIMULATOR" $ONLY \
+            -clonedSourcePackagesDirPath ../build/packages CODE_SIGNING_ALLOWED=NO \
+            | tee -a "$RUNNER_TEMP/video/stack-video.log" | grep -E "STACK-VIDEO|SCREEN|Test Case|error:|\*\* TEST" || true
+          grep -q "\*\* TEST EXECUTE SUCCEEDED \*\*" "$RUNNER_TEMP/video/stack-video.log"
+
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.kind == 'video'
+        with:
+          name: ipad-stack-video
+          path: ${{ runner.temp }}/video
+          if-no-files-found: ignore
+          retention-days: 7
 
       # Not in the fast run: its Swift is already compiled for the simulator.
       - name: Build for a real iPad (unsigned)

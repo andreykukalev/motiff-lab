@@ -21,7 +21,7 @@ test('every journey of the walk is in exactly one part, of the pictures too', ()
   const folder = fileURLToPath(new URL('../../tests/ipad/MotiffLabScreens/', import.meta.url));
   const declared = readdirSync(folder).filter((file) => file.endsWith('.swift'))
     .flatMap((file) => readFileSync(path.join(folder, file), 'utf8').match(/^[^/\n]*\bclass\b.*\bXCTestCase\b/gm) ?? [])
-    .filter((line) => !/\b(Speed|Switch)UITests\b/.test(line));
+    .filter((line) => !/\b(Speed|Switch|StackVideo)UITests\b/.test(line));
   assert.equal(classes.length, declared.length, declared.join('\n'));
   for (const kind of ['walk', 'pictures']) assert.deepEqual(only(parts([kind])).sort(), classes);
 });
@@ -44,6 +44,11 @@ test('the speed test is a part of its own, and every part has a name and a log o
   const matrix = parts(['speed', 'pictures']);
   assert.deepEqual(only(matrix.filter(({ kind }) => kind === 'speed')), ['SpeedUITests']);
   for (const key of ['name', 'suffix']) assert.equal(new Set(matrix.map((part) => part[key])).size, matrix.length);
+});
+
+test('the video of the stack is a run of its own, without the tests', () => {
+  assert.deepEqual(parts(['video', 'walk']).map(({ kind }) => kind), ['video']);
+  assert.deepEqual(only(parts(['video'])), ['StackVideoUITests']);
 });
 
 test('the journeys are shared evenly, and fewer classes than parts leave no part empty', () => {
