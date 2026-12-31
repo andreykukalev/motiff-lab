@@ -24,7 +24,7 @@ internal sealed class TryOffers
         ArgumentNullException.ThrowIfNull(recipe);
         ArgumentNullException.ThrowIfNull(start);
         (Recipe, _start, _words) = (recipe, start, words);
-        TimeSignature[] here = [.. start.Bars.Select(static bar => bar.Signature).Distinct()];
+        TimeSignature[] here = [.. TryMusic.Base(start, recipe, words).Bars.Select(static bar => bar.Signature).Distinct()];
         Meters = [.. s_meters.Where(meter => here is not [var only] || only != meter).OrderBy(meter => here.Length > 0 && here[0].Denominator == meter.Denominator ? 0 : 1)];
     }
 
@@ -50,7 +50,7 @@ internal sealed class TryOffers
     public (bool Down, bool Up) Semitones() => (Moves(0, -1), Moves(0, 1));
 
     /// <summary>The try's key as the piece states it, moved with the try; null where it states none.</summary>
-    public MusicalKey? Key() => _start.Keys.Count > 0 && Tried(0, new TryRecipe(Recipe.From) { Semitones = Recipe.Semitones }).Music is { } moved ? TryMusic.KeyOf(moved) : null;
+    public MusicalKey? Key() => _start.Keys.Count > 0 && Tried(0, new TryRecipe(Recipe.From) { Accompaniment = Recipe.Accompaniment, Semitones = Recipe.Semitones }).Music is { } moved ? TryMusic.KeyOf(moved) : null;
 
     /// <summary>The recipe with another rhythm, in the meter it has or the first offered.</summary>
     private TryRecipe InRhythm(TryRhythm rhythm) => Recipe with { Rhythm = rhythm, Meter = rhythm == TryRhythm.OtherMeter ? Recipe.Meter ?? Meters[0] : null };

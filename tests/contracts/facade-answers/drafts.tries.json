@@ -153,11 +153,15 @@
      },
      "reason": null
     },
+    "recording": null,
     "tries": [
      {
       "variant": "v_0001",
       "number": 1,
       "name": null,
+      "title": null,
+      "assistant": false,
+      "accompaniment": null,
       "changes": "",
       "changeable": true,
       "change": {},
@@ -460,11 +464,15 @@
      },
      "reason": null
     },
+    "recording": null,
     "tries": [
      {
       "variant": "v_0002",
       "number": 1,
       "name": null,
+      "title": null,
+      "assistant": false,
+      "accompaniment": null,
       "changes": "left hand in chords, an octave up",
       "changeable": true,
       "change": {
@@ -540,6 +548,9 @@
       "variant": "v_0003",
       "number": 2,
       "name": "Slow",
+      "title": null,
+      "assistant": false,
+      "accompaniment": null,
       "changes": "twice as long",
       "changeable": true,
       "change": {

@@ -69,12 +69,21 @@ public sealed record TryRecipe(string From)
     /// <summary>In place of a variant's id: the place as the steps of an older draft's journal left it.</summary>
     public const string Result = "result";
 
+    /// <summary>In place of a variant's id: a try only shown, to be heard before it is put (<see cref="DraftTries.Offered"/>).</summary>
+    public const string Offer = "offer";
+
     public const int MaxOctaves = 3;
 
     public const int MaxSemitones = 12;
 
     /// <summary>The try's name as the musician wrote it; null while it goes by its number.</summary>
     public string? Name { get; init => field = PieceMetadata.Clean(value); }
+
+    /// <summary>The accompaniment the try is built as in place of the row it starts from; null for that row's own notes.</summary>
+    internal TryAccompaniment? Accompaniment { get; init; }
+
+    /// <summary>The musician put the try because the assistant offered it; a mark of its row alone, the notes are the app's.</summary>
+    public bool Assistant { get; init; }
 
     public TryPattern Pattern { get; init; }
 
@@ -134,6 +143,12 @@ public sealed record TryRecipe(string From)
     /// <summary>What is changed, as the file and the facade's answers name it; what is as written is left out.</summary>
     internal void Write(Utf8JsonWriter json)
     {
+        Accompaniment?.Write(json, "accompaniment");
+        if (Assistant)
+        {
+            json.WriteBoolean("assistant", true);
+        }
+
         if (Pattern != TryPattern.AsWritten)
         {
             json.WriteString("pattern", JsonWrite.Name(Pattern));
@@ -181,6 +196,8 @@ public sealed record TryRecipe(string From)
                 {
                     "from" => recipe,
                     "name" => recipe with { Name = field.Value.GetString() },
+                    "accompaniment" => TryAccompaniment.Read(field.Value) is { } built ? recipe with { Accompaniment = built } : null,
+                    "assistant" => recipe with { Assistant = field.Value.GetBoolean() },
                     "pattern" => Named<TryPattern>(field.Value) is { } pattern ? recipe with { Pattern = pattern } : null,
                     "rhythm" => Named<TryRhythm>(field.Value) is { } rhythm ? recipe with { Rhythm = rhythm } : null,
                     "meter" => recipe with { Meter = new TimeSignature(field.Value[0].GetInt32(), field.Value[1].GetInt32()) },
@@ -192,7 +209,7 @@ public sealed record TryRecipe(string From)
                 };
             }
         }
-        catch (Exception exception) when (exception is InvalidOperationException or FormatException or ArgumentException or IndexOutOfRangeException)
+        catch (Exception exception) when (exception is InvalidOperationException or FormatException or ArgumentException or IndexOutOfRangeException or KeyNotFoundException)
         {
             return null;
         }
@@ -200,6 +217,6 @@ public sealed record TryRecipe(string From)
         return recipe is null || (recipe.Rhythm == TryRhythm.OtherMeter) == (recipe.Meter is not null) ? recipe : null;
     }
 
-    private static T? Named<T>(JsonElement value)
+    internal static T? Named<T>(JsonElement value)
         where T : struct, Enum => Enum.GetValues<T>().Cast<T?>().FirstOrDefault(each => JsonWrite.Name(each!.Value) == value.GetString());
 }

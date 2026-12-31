@@ -43,7 +43,7 @@ internal static class DraftTools
             static (piece, parameters) => InDraft(piece, scope => Bridge(scope, ToolSchema.Read<BridgeKind>(parameters.GetProperty("kind")))));
     }
 
-    private static ToolResult InDraft(AssistantPiece piece, Func<DraftScope, ToolResult> run) =>
+    internal static ToolResult InDraft(AssistantPiece piece, Func<DraftScope, ToolResult> run) =>
         piece.Draft is { } scope ? run(scope) : ToolResult.Refused(piece.Words.T("This tool works only in a draft.", "Этот инструмент работает только в черновике."));
 
     private static void WriteTechniques(Utf8JsonWriter json, DraftScope scope)

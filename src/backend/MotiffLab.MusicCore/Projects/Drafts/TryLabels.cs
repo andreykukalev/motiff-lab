@@ -12,7 +12,7 @@ internal static class TryLabels
     {
         ArgumentNullException.ThrowIfNull(recipe);
         ArgumentNullException.ThrowIfNull(music);
-        List<string> changes = [];
+        List<string> changes = recipe.Accompaniment is null ? [] : [words.T("accompaniment on the place's chords", "сопровождение по аккордам места")];
         if (recipe.Pattern != TryPattern.AsWritten)
         {
             changes.Add(Pattern(recipe.Pattern, words));
@@ -49,6 +49,15 @@ internal static class TryLabels
 
         return string.Join(", ", changes);
     }
+
+    /// <summary>The accompaniment's pattern as its try is called until the musician names it: «Буги-вуги».</summary>
+    public static string Style(AccompanimentStyle style, Words words) => style switch
+    {
+        AccompanimentStyle.Boogie => words.T("Boogie-woogie", "Буги-вуги"),
+        AccompanimentStyle.Stride => words.T("Stride", "Страйд"),
+        AccompanimentStyle.Alberti => words.T("Alberti bass", "Альбертиев бас"),
+        _ => words.T("Chords on 2 and 4", "Аккорды на 2 и 4"),
+    };
 
     public static string WithoutOrnaments(Words words) => words.T("without ornaments", "без украшений");
 

@@ -7,7 +7,7 @@ using static MotiffLab.MusicCore.Tests.Projects.Drafts.DraftFixtures;
 
 namespace MotiffLab.MusicCore.Tests.Projects.Drafts;
 
-/// <summary>The rules of a draft's tries apart from the facade: older drafts' rows, a later build's try, an accompaniment's bars, and what stands in the piece.</summary>
+/// <summary>The rules of a draft's tries apart from the facade: older drafts' rows, a later build's try, and what stands in the piece.</summary>
 public class DraftTriesTests
 {
     private static Draft Tried(Draft draft, string row, Func<TryRecipe, TryRecipe> change) => DraftTries.Changed(draft, "pl_1", row, change, At, Ids, Words.English).Draft;
@@ -123,30 +123,16 @@ public class DraftTriesTests
     [InlineData("""{"try": {"from": "v_1", "rhythm": "otherMeter"}}""")]
     [InlineData("""{"try": {"from": "v_1", "name": 3}}""")]
     [InlineData("""{"try": 1}""")]
+    [InlineData("""{"try": {"from": "v_1", "accompaniment": {"style": "bossaNova", "chords": []}}}""")]
+    [InlineData("""{"try": {"from": "v_1", "accompaniment": {"style": "stride"}}}""")]
+    [InlineData("""{"try": {"from": "v_1", "accompaniment": {"style": "stride", "chords": [{"step": 9, "alter": 0, "quality": "major"}]}}}""")]
+    [InlineData("""{"try": {"from": "v_1", "accompaniment": {"style": "stride", "chords": [{"step": 0, "alter": 0, "quality": "major", "bass": 4}]}}}""")]
     public void A_recipe_that_cannot_be_read_is_none_and_the_try_still_is_one(string made)
     {
         var variant = new DraftVariant("v_2", At, new DraftSource("n_1", Bars(1, 4)), new NotesProvenance(NotesProvenance.Variation) { ParamsJson = made }, Score(4));
 
         Assert.True(TryRecipe.IsTry(variant));
         Assert.Null(TryRecipe.Of(variant));
-    }
-
-    [Fact]
-    public void An_accompaniment_stands_bar_under_bar_whatever_its_meter_and_so_does_a_try_from_it()
-    {
-        MeterMap waltz = new([new MeterChange(Tick.Zero, new TimeSignature(3, 4))]);
-        SourceMusic three = SourceMusic.Of([Note("b0", 48, 0, 480), Note("b1", 48, 1440, 480)], waltz, new Tick(4 * 1440), [], []);
-        var stride = new DraftVariant("v_2", At, new DraftSource("n_1", Bars(1, 4)), new NotesProvenance(NotesProvenance.Variation) { ParamsJson = """{"accompaniment": "stride"}""" }, three);
-        Draft draft = Tried(Written().With(stride, DraftDrop.Variant, "pl_1"), "v_2", static recipe => recipe with { Octave = 1 });
-
-        foreach (string row in new[] { "v_2", "v_0003" })
-        {
-            TryLane lane = Lane(draft, row);
-            Assert.Equal((LaneTime.Bars, 4), (lane.Time, lane.Bars.Count));
-            Assert.Equal((2, new Tick(1440), new Tick(BarLength), new Tick(2 * BarLength)), (lane.Bars[1].Number, lane.Bars[1].Bar.Span.Onset, lane.Bars[1].At!.Value, lane.Bars[1].AtEnd!.Value));
-        }
-
-        Assert.Equal(LaneTime.Own, Lane(Tried(draft, "v_0003", static recipe => recipe with { Rhythm = TryRhythm.Longer }), "v_0003").Time);
     }
 
     [Fact]

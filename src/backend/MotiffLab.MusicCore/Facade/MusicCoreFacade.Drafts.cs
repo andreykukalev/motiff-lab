@@ -47,6 +47,8 @@ public sealed partial class MusicCoreFacade
         new("drafts.lanes", static (call, fields) => DraftTryRequest.Lanes(call.Owner, fields)),
         new("drafts.notation", static (call, fields) => DraftNotationRequest.Rows(call.Owner, fields)),
         new("drafts.try", static (call, fields) => DraftTryRequest.Change(call.Owner, fields)),
+        new("drafts.accompaniments", static (call, fields) => DraftAccompanimentRequest.Offers(call.Owner, fields)),
+        new("drafts.beside", static (call, fields) => DraftBesideRequest.Change(call.Owner, fields)),
         new("drafts.tryOffers", static (call, fields) => DraftTryOffersRequest.Offers(call.Owner, fields)),
         new("drafts.removeTry", static (call, fields) => DraftTryRequest.Remove(call.Owner, fields)),
         new("drafts.techniques", static (call, fields) => DraftTakeRequest.Techniques(call.Owner, fields, call.Facade.Working)),
@@ -124,11 +126,14 @@ public sealed partial class MusicCoreFacade
     private string OpenDraft(int number, OpenPiece owner, Request fields)
     {
         string id = fields.Required("draft");
-        Draft? draft = owner.Project.FindDraft(id);
         string? variant = fields.Text("variant");
+        // What is only offered, and a recording's recognised notes, are opened from the draft with them, which is not kept.
+        Draft? shown = fields.Has("offer") ? DraftTryRequest.ShownOf(owner, fields).Draft : variant == DraftBeside.Row ? DraftBesideRequest.Opened(owner, fields) : null;
+        Draft? draft = shown ?? owner.Project.FindDraft(id);
+        Project project = shown is null ? owner.Project : owner.Project.ChangeDraft(id, _ => shown);
         return OpenShown(
             owner,
-            () => owner.Project.ViewOfDraft(id, variant, fields.Text("place")),
+            () => project.ViewOfDraft(id, variant, fields.Text("place")),
             new ShownView(number, id, Draft: true),
             draft is null ? null : variant is null ? DraftMusic.SpellingOf(draft) : DraftTries.SpellingOf(draft, variant),
             json =>

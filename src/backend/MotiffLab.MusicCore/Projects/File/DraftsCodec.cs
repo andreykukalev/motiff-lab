@@ -79,7 +79,7 @@ internal static class DraftsCodec
     }
 
     /// <summary>The fields of a draft this build reads; a file's others are kept (version 18).</summary>
-    private static readonly HashSet<string> s_draftFields = new(StringComparer.Ordinal) { "id", "name", "createdAt", "places", "shelf", "next", "steps", "guitar" };
+    private static readonly HashSet<string> s_draftFields = new(StringComparer.Ordinal) { "id", "name", "createdAt", "places", "shelf", "next", "steps", "guitar", "recording" };
 
     /// <param name="unknown">The fields of the draft this build did not know when it read it, written back after the others.</param>
     private static void WriteDraft(Utf8JsonWriter json, Draft draft, IReadOnlyList<UnknownField>? unknown = null)
@@ -123,9 +123,42 @@ internal static class DraftsCodec
             WriteGuitar(json, guitar);
         }
 
+        if (draft.Beside is { } beside)
+        {
+            WriteBeside(json, beside);
+        }
+
         WriteUnknownFields(json, unknown ?? []);
         json.WriteEndObject();
     }
+
+    /// <summary>"recording" (build 1.37): {"original", "ms" [from, to] (when the musician set the stretch), "notes": true (when the recognised notes are shown)}; a build that does not know it keeps it.</summary>
+    private static void WriteBeside(Utf8JsonWriter json, DraftBeside beside)
+    {
+        json.WriteStartObject("recording");
+        json.WriteString("original", beside.Original);
+        if (beside.Milliseconds is var (from, to))
+        {
+            json.WriteStartArray("ms");
+            json.WriteNumberValue(from);
+            json.WriteNumberValue(to);
+            json.WriteEndArray();
+        }
+
+        if (beside.Notes)
+        {
+            json.WriteBoolean("notes", true);
+        }
+
+        json.WriteEndObject();
+    }
+
+    private static DraftBeside ReadBeside(JsonElement beside) => new(Text(beside, "original"))
+    {
+        Milliseconds = !beside.TryGetProperty("ms", out JsonElement ms) ? null
+            : ms.ValueKind == JsonValueKind.Array && ms.GetArrayLength() == 2 ? (ms[0].GetInt64(), ms[1].GetInt64()) : throw Damaged(What),
+        Notes = beside.TryGetProperty("notes", out _) && Boolean(beside, "notes"),
+    };
 
     /// <summary>"guitar" of a guitar draft (version 21): the instrument, the capo, the version asked for and each note's place as the engine chose it.</summary>
     private static void WriteGuitar(Utf8JsonWriter json, DraftGuitar guitar)
@@ -301,10 +334,11 @@ internal static class DraftsCodec
             List<DraftVariant> shelf = [.. Elements(Property(draft, "shelf", JsonValueKind.Array), What).Select(ReadVariant)];
             List<DraftStep> steps = [.. Elements(Property(draft, "steps", JsonValueKind.Array), What).Select(ReadStep)];
             DraftGuitar? guitar = draft.TryGetProperty("guitar", out JsonElement held) ? ReadGuitar(Expected(held, JsonValueKind.Object)) : null;
+            DraftBeside? beside = draft.TryGetProperty("recording", out JsonElement lies) ? ReadBeside(Expected(lies, JsonValueKind.Object)) : null;
             // «Другая струна» places a note of a guitar draft: in any other draft it is damage.
             return guitar is null && steps.Any(static step => step is DraftString)
                 ? throw Damaged(What)
-                : new Draft(Text(draft, "id"), Text(draft, "name"), JsonRead.Time(draft, "createdAt"), places, shelf, steps, Integer(draft, "next")) { Guitar = guitar };
+                : new Draft(Text(draft, "id"), Text(draft, "name"), JsonRead.Time(draft, "createdAt"), places, shelf, steps, Integer(draft, "next")) { Guitar = guitar, Beside = beside };
         }
         catch (Exception exception) when (exception is ArgumentException or FormatException or InvalidOperationException or OverflowException)
         {

@@ -49,6 +49,9 @@ public sealed record Draft(string Id, string Name, DateTimeOffset CreatedAt, IRe
     /// </summary>
     internal DraftGuitar? Guitar { get; init; }
 
+    /// <summary>The recording lying beside what is written; null for none.</summary>
+    internal DraftBeside? Beside { get; init; }
+
     /// <summary>A new draft of one place, the fragment its base (from the selection menu, «Новый черновик»).</summary>
     public static Draft Start(string id, string name, DateTimeOffset at, string placeId, DraftVariant variant)
     {
@@ -59,7 +62,7 @@ public sealed record Draft(string Id, string Name, DateTimeOffset CreatedAt, IRe
     public DraftPlace? FindPlace(string id) => Places.FirstOrDefault(place => place.Id == id);
 
     /// <summary>The draft renamed.</summary>
-    public Draft Renamed(string name) => new(Id, name, CreatedAt, Places, Shelf, Steps, Next) { Guitar = Guitar };
+    public Draft Renamed(string name) => new(Id, name, CreatedAt, Places, Shelf, Steps, Next) { Guitar = Guitar, Beside = Beside };
 
     /// <summary>
     /// The draft with a fragment added where the player says: as a variant of the place <paramref name="placeId"/>, as a
@@ -203,7 +206,7 @@ public sealed record Draft(string Id, string Name, DateTimeOffset CreatedAt, IRe
         ArgumentNullException.ThrowIfNull(step);
         DraftStep made = step(Next);
         return made.Number == Next
-            ? new Draft(Id, Name, CreatedAt, Places, Shelf, [.. Steps, made], Next + 1) { Guitar = Guitar }
+            ? new Draft(Id, Name, CreatedAt, Places, Shelf, [.. Steps, made], Next + 1) { Guitar = Guitar, Beside = Beside }
             : throw new ArgumentException($"The next step is number {Next}.", nameof(step));
     }
 
@@ -296,7 +299,7 @@ public sealed record Draft(string Id, string Name, DateTimeOffset CreatedAt, IRe
     internal Draft WithPlace(DraftPlace place, IReadOnlyList<DraftStep> steps) => Changed([.. Places.Select(each => each.Id == place.Id ? place : each)], Shelf, steps);
 
     /// <summary>The draft with other places, shelf or steps, checked again as a new one is.</summary>
-    private Draft Changed(IReadOnlyList<DraftPlace> places, IReadOnlyList<DraftVariant> shelf, IReadOnlyList<DraftStep> steps) => new(Id, Name, CreatedAt, places, shelf, steps, Next) { Guitar = Guitar };
+    private Draft Changed(IReadOnlyList<DraftPlace> places, IReadOnlyList<DraftVariant> shelf, IReadOnlyList<DraftStep> steps) => new(Id, Name, CreatedAt, places, shelf, steps, Next) { Guitar = Guitar, Beside = Beside };
 
     /// <summary>The places, when the ids of places and variants are distinct and each step names a place and a variant the draft has.</summary>
     private static IReadOnlyList<DraftPlace> Checked(IReadOnlyList<DraftPlace> places, IReadOnlyList<DraftVariant> shelf, IReadOnlyList<DraftStep> steps, int next)

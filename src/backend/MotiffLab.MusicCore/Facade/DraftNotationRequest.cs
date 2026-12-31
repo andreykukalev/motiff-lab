@@ -13,17 +13,17 @@ namespace MotiffLab.MusicCore.Facade;
 internal static class DraftNotationRequest
 {
     /// <summary>
-    /// The rows of the place "place" (its first when none) of the draft "draft" as notation, nothing changed: "draft",
+    /// The rows of the place "place" (its first when none) of the draft "draft" as notation, "offer" shown as in drafts.lanes, nothing changed: "draft",
     /// "place"; "documents", MEI (<see cref="RowsNotation"/>): the first holds the written row and every row that stands
     /// under it, one below another, and each row at its own pace has one of its own; "rows", the written one and the tries
-    /// in the order of drafts.lanes, or the written one alone while there is nothing to compare: [{"variant", "document"
+    /// in the order of drafts.lanes, or the written one alone while there is nothing to compare, the recognised notes of the recording beside it (id "recording") after the written one: [{"variant", "document"
     /// (its index), "ids" (what its elements' ids begin with), "staves" (how many), "lines" (for each bar, the id of the
     /// bar line at its right end, or of the measure that ends there), "onsets" [[tick, id]] (where notes begin in the row's
     /// ticks, and a note there)}].
     /// </summary>
     public static string Rows(OpenPiece owner, Request request)
     {
-        (Draft draft, DraftPlace place) = DraftTryRequest.PlaceOf(owner, request);
+        (Draft draft, DraftPlace place) = DraftTryRequest.ShownOf(owner, request);
         SourceMusic written = place.BaseVariant.Music;
         TickSpan? inPiece = TryFit.InPiece(place.BaseVariant, SourceMusic.OfPiece(owner.Piece, owner.Notes), owner.Project.NotesId, owner.Words).Span;
         IReadOnlyList<TryRow> tries = DraftTries.Rows(draft, place);
@@ -32,7 +32,7 @@ internal static class DraftNotationRequest
             tries = [];
         }
 
-        List<Laid> rows = [new(place.Base, written, TryLane.OfWritten(place.BaseVariant)), .. tries.Select(row => new Laid(row.Id, row.Music, DraftTries.Lane(draft, place, row)))];
+        List<Laid> rows = [new(place.Base, written, TryLane.OfWritten(place.BaseVariant)), .. Beside(owner, draft, place), .. tries.Select(row => new Laid(row.Id, row.Music, DraftTries.Lane(draft, place, row)))];
         Laid[][] documents = [[.. rows.Where(static row => row.Lane.Time != LaneTime.Own)], .. rows.Where(static row => row.Lane.Time == LaneTime.Own).Select(static row => new[] { row })];
         (string Mei, IReadOnlyList<WrittenRow> Rows)[] sheets = [.. documents.Select(document => RowsNotation.Write([.. document.Select(row => Notated(draft, row, Clefs(owner, inPiece, row.Lane)))]))];
         return Answer.Write(json =>
@@ -49,6 +49,10 @@ internal static class DraftNotationRequest
             });
         });
     }
+
+    /// <summary>The recording's recognised notes under what is written, where the draft shows them.</summary>
+    private static IEnumerable<Laid> Beside(OpenPiece owner, Draft draft, DraftPlace place) =>
+        DraftBesideRequest.RowOf(owner, draft, place) is var (row, lane) ? [new Laid(row.Id, row.Music, lane)] : [];
 
     private static void WriteRow(Utf8JsonWriter json, SourceMusic music, WrittenRow laid)
     {
