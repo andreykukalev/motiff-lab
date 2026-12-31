@@ -57,4 +57,20 @@ enum PolkaShelfMeasure {
     static let countWidth: CGFloat = 72
     /// canvas PS-09: «в минуту» 14/500
     static let countCaption: CGFloat = 14
+    /// canvas B-11, DR-04: «Сравнить» с «^» на полке черновика 96
+    static let compare: CGFloat = 96
+    /// canvas DR-04, DR-06: пара в середине полки 296
+    static let pair: CGFloat = 296
+    /// canvas DR-04: имена пары 18/700
+    static let pairName: CGFloat = 18
+    /// canvas DR-04: знак между именами пары 22
+    static let pairSign: CGFloat = 22
+    /// canvas DR-04, DR-06: окно выбора сравнения 392
+    static let comparePanel: CGFloat = 392
+    /// canvas DR-04, DR-06: плитка «целиком» и «такт за тактом» 96
+    static let compareTile: CGFloat = 96
+    /// canvas DR-04: рисунок в плитке 120×38
+    static let comparePictureWidth: CGFloat = 120
+    /// canvas DR-04: рисунок в плитке 120×38
+    static let comparePictureHeight: CGFloat = 38
 }

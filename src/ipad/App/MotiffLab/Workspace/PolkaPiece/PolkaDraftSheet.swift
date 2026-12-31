@@ -11,9 +11,9 @@ final class PolkaDraftSheet: NSObject {
     /// What the page was told last.
     private struct Told {
         var sheet: DraftSheetShown?
-        var chosen: String?
+        var chosen: (variant: String, beside: String?)?
         var position: RollPosition?
-        var passage: (end: Double, once: Bool)?
+        var passage: (heard: PolkaDraftHeard, once: Bool)?
         var bare = false
     }
 
@@ -54,9 +54,10 @@ final class PolkaDraftSheet: NSObject {
         if ready { Task { await tell() } }
     }
 
-    func choose(_ variant: String) {
-        told.chosen = variant
-        if shows { Task { await page.choose(variant) } }
+    /// The row chosen and, while it is compared, the one `beside` it in turn.
+    func choose(_ variant: String, beside: String?) {
+        told.chosen = (variant, beside)
+        if shows { Task { await page.choose(variant, beside: beside) } }
     }
 
     func position(_ tick: Double, playing: Bool) {
@@ -65,9 +66,11 @@ final class PolkaDraftSheet: NSObject {
         if shows { Task { await page.position(position) } }
     }
 
-    func passage(end: Double, once: Bool) {
-        told.passage = (end, once)
-        if shows { Task { await page.passage(end: end, once: once) } }
+    /// What sounds, whose turn is when, round and round or `once`.
+    func passage(_ heard: PolkaDraftHeard, once: Bool) {
+        let from = heard == told.passage?.heard ? nil : heard.from
+        told.passage = (heard, once)
+        if shows { Task { await page.passage(end: heard.end, once: once, turns: heard.turns, from: from) } }
     }
 
     func bare(_ away: Bool) {
@@ -92,8 +95,8 @@ final class PolkaDraftSheet: NSObject {
         // Another came meanwhile: it has a call of its own.
         guard ready, sheet == told.sheet else { return }
         shows = true
-        if let chosen = told.chosen { await page.choose(chosen) }
-        if let passage = told.passage { await page.passage(end: passage.end, once: passage.once) }
+        if let chosen = told.chosen { await page.choose(chosen.variant, beside: chosen.beside) }
+        if let passage = told.passage { await page.passage(end: passage.heard.end, once: passage.once, turns: passage.heard.turns, from: nil) }
         if let position = told.position { await page.position(position) }
         await page.bare(told.bare)
         stands?()

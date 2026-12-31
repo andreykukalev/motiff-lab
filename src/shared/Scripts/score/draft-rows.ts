@@ -22,6 +22,47 @@ export function soundAt(anchors: readonly Anchor[], ends: readonly number[], tic
     return share === 1 ? { x: after.x, line: after.line } : { x: before.x + (to - before.x) * share, line: before.line };
 }
 
+/** A stretch of what sounds that one row is heard in: the row's ticks, and where they begin in the sound. One alone is one turn. */
+export interface Turn {
+    variant: string;
+    onset: number;
+    end: number;
+    at: number;
+}
+
+/** Whose turn it is at the sound's `tick`, and the tick of that row: past the last one its end. */
+export function turnAt(turns: readonly Turn[], tick: number): { variant: string; tick: number } | null {
+    const turn = turns.filter((each) => each.at <= tick).at(-1) ?? turns[0];
+    return turn === undefined ? null : { variant: turn.variant, tick: Math.min(turn.end, turn.onset + Math.max(0, tick - turn.at)) };
+}
+
+/** How many of the player's words may still be of the place it was at before it was led to another. */
+const LATE_WORDS = 5;
+/** Nearer than this to where the sound was led a word is of it, in ticks: a quarter. */
+const NEAR = 480;
+
+/** The player led to another place (a comparison begins or ends) tells where it was once or twice more: those words are not of the new turns. */
+export class Arrival {
+    private to: number | null = null;
+    private left = 0;
+
+    /** The sound goes on from `tick`. */
+    expect(tick: number): void {
+        this.to = tick;
+        this.left = LATE_WORDS;
+    }
+
+    /** Whether the player's word `tick` is to be shown. */
+    takes(tick: number): boolean {
+        if (this.to !== null && Math.abs(tick - this.to) > NEAR && this.left > 0) {
+            this.left -= 1;
+            return false;
+        }
+        this.to = null;
+        return true;
+    }
+}
+
 /** Which of a staff's clefs is in force where the sheet's notes begin, `edge`: the last one gone past it, else the first. */
 export function clefInForce(clefs: readonly number[], edge: number): number {
     return Math.max(0, clefs.filter((x) => x < edge).length - 1);

@@ -29,9 +29,9 @@
       "open": "Open in the notes",
       "text": 1
     },
-    "choose": "v_0001",
+    "choose": { "variant": "v_0002", "beside": "v_0001" },
     "position": { "tick": 960, "playing": true, "at": 125000 },
-    "passage": { "end": 2160, "once": false },
+    "passage": { "end": 1440, "once": false, "turns": [{ "variant": "v_0001", "onset": 0, "end": 720, "at": 0 }, { "variant": "v_0002", "onset": 0, "end": 720, "at": 720 }], "from": 960 },
     "bare": true
   },
   "messages": [{ "play": "v_0001" }, { "choose": "v_0001" }, { "open": true }, { "paper": true }, { "more": { "variant": "v_0001", "left": 700, "top": 230, "width": 44, "height": 44 } }]

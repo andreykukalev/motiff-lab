@@ -74,6 +74,8 @@ struct DraftLanesAnswer: Decodable, Equatable, Sendable {
         let fits: Bool
         /// Why it cannot stand in the piece, in words.
         let reason: String?
+        /// It has the written row's bars, so the two can be heard bar by bar in turn.
+        let sameBars: Bool
         let differences: [Difference]
     }
 
@@ -100,6 +102,23 @@ struct DraftNotationAnswer: Decodable, Equatable, Sendable {
     /// MEI, for the engraver.
     let documents: [String]
     let rows: [Row]
+}
+
+/// A variant's own music opened to be heard (`drafts.open` with "variant", c-4b): the number it is open under, read-only;
+/// the rest is `open`'s summary, which the app does not read here.
+struct DraftVariantAnswer: Decodable, Sendable {
+    let piece: Int32
+    let variant: String
+    /// With "inTurn": whose turn is when; nil for the variant alone.
+    let turns: [DraftTurn]?
+}
+
+/// A stretch of what sounds that one row of the draft's sheet is heard in: its own ticks, and where they begin in the sound (`draft-rows.ts`, Turn).
+struct DraftTurn: Codable, Equatable, Sendable {
+    let variant: String
+    let onset: Int
+    let end: Int
+    let at: Int
 }
 
 /// A tick of a row and the id of a note that begins there, written as a pair: [480, "r0_n_0001"].

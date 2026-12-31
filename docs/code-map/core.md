@@ -100,6 +100,7 @@ through the facade; the API references it.
   `TryRhythmOnly`), `TryBars` (its bars), `TryLane` (bar under bar and what differs), `TryFit` (whether it can
   stand in the piece, the sizes in words) and `TryLabels`, sent by `Facade/DraftTryRequest`; what «Изменить пробу» can do
   with a row (1.37), `TryOffers` and the chosen rhythm in words `TryExplained`, sent by `Facade/DraftTryOffersRequest`; their notes for the draft's sheet are
+  `DraftInTurn` (1.37: what is written and a row as one score, turn by turn, over `DraftMusic.Joined`), opened by `Facade/DraftShown` (all that drafts.open shows), and
   `Notation/RowsNotation` (the rows lined up in one MEI, a row at its own pace in one apart), sent by `Facade/DraftNotationRequest`;
   the guitar draft (v1.9 я-2, 0038 section 8): `GuitarDraft` (`Start`, `Of`: its version with the draft's places over
   the engine's, `Moved`: «другая струна», `Joined`: the other copy's in the sync) over `DraftGuitar` (`GuitarPlace`) and

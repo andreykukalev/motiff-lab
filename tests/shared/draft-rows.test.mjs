@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { clefInForce, Following, roomAt, scrollFor, soundAt } from "../../src/shared/wwwroot/js/score/draft-rows.js";
+import { Arrival, clefInForce, Following, roomAt, scrollFor, soundAt, turnAt } from "../../src/shared/wwwroot/js/score/draft-rows.js";
 
 const anchors = [{ tick: 0, x: 100, line: 0 }, { tick: 240, x: 140, line: 0 }, { tick: 720, x: 60, line: 1 }];
 
@@ -14,6 +14,24 @@ test("the sound goes evenly from note to note, to a line's end and on from the n
     assert.deepEqual(soundAt(anchors, [200, 90], 720), { x: 60, line: 1 });
     assert.deepEqual(soundAt(anchors, [200, 90], 9999), { x: 60, line: 1 });
     assert.equal(soundAt([], [], 0), null);
+});
+
+test("in turn, the sound's tick is a tick of the row whose turn it is", () => {
+    const turns = [{ variant: "w", onset: 0, end: 720, at: 0 }, { variant: "t", onset: 0, end: 720, at: 720 }, { variant: "w", onset: 720, end: 1440, at: 1440 }];
+    assert.deepEqual(turnAt(turns, 0), { variant: "w", tick: 0 });
+    assert.deepEqual(turnAt(turns, 720), { variant: "t", tick: 0 });
+    assert.deepEqual(turnAt(turns, 1500), { variant: "w", tick: 780 });
+    assert.deepEqual(turnAt(turns, 5000), { variant: "w", tick: 1440 }, "past the last one, its end");
+    assert.equal(turnAt([], 0), null);
+});
+
+test("the player's late words of where it was are not shown, a few at most", () => {
+    const arrival = new Arrival();
+    assert.ok(arrival.takes(5000), "nothing is expected");
+    arrival.expect(900);
+    assert.deepEqual([5000, 5016, 910, 5000].map((tick) => arrival.takes(tick)), [false, false, true, true]);
+    arrival.expect(900);
+    assert.deepEqual([1, 2, 3, 4, 5, 6].map(() => arrival.takes(5000)), [false, false, false, false, false, true], "it is not where it was led: shown all the same");
 });
 
 test("the clef that stands is the last one that went past the edge", () => {

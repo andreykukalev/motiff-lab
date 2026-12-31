@@ -185,9 +185,11 @@ struct PieceCore: Sendable {
     }
 
     /// `drafts.open` with "variant": that variant of the draft alone, read-only (c-4b), as a приём is heard as the variant
-    /// has it, and a row of the draft's sheet, "result" with its `place` too; the caller closes the number once heard.
-    func openVariant(_ variant: String, of draft: String, place: String? = nil, isolation: isolated (any Actor)? = #isolation) async -> Answer<DraftVariantAnswer> {
-        await typed("drafts.open", facadeRequest(["draft": draft, "variant": variant].merging(place.map { ["place": $0] } ?? [:]) { $1 }))
+    /// has it, and a row of the draft's sheet, "result" with its `place` too; the caller closes the number once heard. `inTurn` ("whole", "bars"): what is written in the place and the variant one after another.
+    func openVariant(_ variant: String, of draft: String, place: String? = nil, inTurn: String? = nil,
+                     isolation: isolated (any Actor)? = #isolation) async -> Answer<DraftVariantAnswer> {
+        let more = ["place": place, "inTurn": inTurn].compactMapValues { $0 }
+        return await typed("drafts.open", facadeRequest(["draft": draft, "variant": variant].merging(more) { $1 }))
     }
 
     /// `drafts.lanes`: the rows of the draft's sheet for its place `place`, its first when nil; nothing changes.

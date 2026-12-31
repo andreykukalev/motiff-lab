@@ -50,6 +50,27 @@ final class PolkaShelfLayoutTests: XCTestCase {
         stands(plan, .edge, 1_022, 1_182, "NT-02")
     }
 
+    /// A draft's sheet (B-11, DR-04): «Сравнить» 96 wide between the place and the speed, two buttons at the edge; one row where the notes have one, the
+    /// place whole, and nothing over anything else in any window.
+    func testADraftsSheetHasRoomForComparing() {
+        func plan(_ width: CGFloat) -> PolkaShelfLayout.Plan { PolkaShelfLayout.plan(width: width, sizes: sizes(), hasBack: true, draft: true) }
+        for width in widths {
+            let plan = plan(width), frames = Group.allCases.map { plan[$0] }
+            XCTAssertEqual(rows(plan) == 1, width >= PolkaSize.shelfOneRow, "\(width)")
+            XCTAssertEqual(plan[.back].width, PolkaShelfMeasure.compare, "\(width)")
+            if width >= 590 { XCTAssertGreaterThanOrEqual(plan[.middle].width, leastMiddle - 1, "\(width)") }
+            for (index, one) in frames.enumerated() {
+                XCTAssertGreaterThanOrEqual(one.minX, 0, "\(width), \(Group.allCases[index])")
+                XCTAssertLessThanOrEqual(one.maxX, width, "\(width), \(Group.allCases[index])")
+                for other in frames.dropFirst(index + 1) { XCTAssertFalse(one.insetBy(dx: 0.5, dy: 0.5).intersects(other), "\(width), \(Group.allCases[index])") }
+            }
+        }
+        let board = plan(1_194)
+        XCTAssertEqual(board[.middle].midX, 597, accuracy: 12, "DR-04: the pair in the middle")
+        stands(board, .speed, 870, 1_074, "DR-04", by: 6)
+        XCTAssertEqual(board[.edge].maxX, 1_182)
+    }
+
     /// With the way back only the arrows by the place give it room, and nothing but the place moves (NE-27).
     func testTheWayBackTakesItsRoomFromTheArrowsByThePlace() {
         let (usual, back) = (plan(1_194), plan(1_194, hasBack: true))

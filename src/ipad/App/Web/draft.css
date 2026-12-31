@@ -9,6 +9,9 @@ button:focus-visible { outline: var(--polka-measure-focus-ring) solid var(--polk
 /* `--under` is the row's ground, opaque: the clefs that stand and «Написано» cover the notes that go under them. */
 .row { --under: var(--polka-color-page); position: relative; background: var(--under); }
 .row.chosen { --under: linear-gradient(var(--polka-color-band), var(--polka-color-band)), var(--polka-color-page); }
+/* Of two compared what is written is lighter than the try; every other row steps back. */
+.row.chosen.beside { --beside: color-mix(in srgb, var(--polka-color-band) var(--polka-measure-draft-beside), transparent); --under: linear-gradient(var(--beside), var(--beside)), var(--polka-color-page); }
+.row.aside > :is(.head, .notes) { opacity: var(--polka-measure-draft-aside); }
 .mark { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
 .chosen > .mark::before { content: ""; position: sticky; left: 0; display: block; width: var(--polka-measure-draft-chosen); height: 100%; background: var(--polka-color-edge); }
 .row.written { position: sticky; top: 0; z-index: 5; }
@@ -42,6 +45,7 @@ button:focus-visible { outline: var(--polka-measure-focus-ring) solid var(--polk
 .differs, .sound { position: absolute; pointer-events: none; }
 .differs { box-sizing: border-box; margin-left: var(--polka-measure-draft-notes); border: var(--polka-measure-draft-frame) solid var(--polka-color-app); border-radius: var(--polka-measure-draft-frame-radius); }
 .sound { left: calc(var(--polka-measure-draft-notes) - var(--polka-measure-sound-line) / 2); top: 0; width: var(--polka-measure-sound-line); background: var(--polka-color-playhead); will-change: transform; }
+.sound.waits { opacity: var(--polka-measure-draft-waits); }
 
 /* The clefs in force stand over the notes with a shadow while the sheet is moved. */
 .stand { position: sticky; left: 0; z-index: 2; box-sizing: content-box; padding-left: var(--polka-measure-draft-notes); overflow: hidden; background: var(--under); box-shadow: var(--polka-measure-draft-clef-shadow) 0 var(--polka-measure-draft-clef-shadow) calc(-1 * var(--polka-space-sm)) var(--polka-measure-draft-clef-shade); visibility: hidden; pointer-events: none; }

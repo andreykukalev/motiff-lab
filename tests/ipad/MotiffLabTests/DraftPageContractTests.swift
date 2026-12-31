@@ -55,9 +55,9 @@ final class DraftPageContractTests: XCTestCase {
             return nil
         }
         try await page.show(Self.sheet)
-        await page.choose("v_0001")
+        await page.choose("v_0002", beside: "v_0001")
         await page.position(RollPosition(tick: 960, playing: true, at: 125))
-        await page.passage(end: 2160, once: false)
+        await page.passage(end: 1440, once: false, turns: [DraftTurn(variant: "v_0001", onset: 0, end: 720, at: 0), DraftTurn(variant: "v_0002", onset: 0, end: 720, at: 720)], from: 960)
         await page.bare(true)
 
         XCTAssertEqual(record.calls.map(\.script), DraftCommand.allCases.map { "return draft.\($0.rawValue)(argument)" }, "each function once")
