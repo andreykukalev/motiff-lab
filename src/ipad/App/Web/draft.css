@@ -43,18 +43,21 @@ button:focus-visible { outline: var(--polka-measure-focus-ring) solid var(--polk
 .chords { position: relative; z-index: 1; height: calc(var(--polka-measure-draft-chords) * var(--text)); }
 .chord { position: absolute; top: 0; display: flex; align-items: center; height: var(--polka-measure-draft-chord); }
 button.chord { top: calc((var(--polka-measure-draft-chord) - var(--polka-size-touch-min)) / 2); min-width: var(--polka-size-touch-min); height: var(--polka-size-touch-min); }
-.sign { box-sizing: border-box; display: flex; align-items: center; gap: var(--polka-space-xs); height: calc(var(--polka-measure-draft-chord) * var(--text)); padding: 0 var(--polka-space-sm); border: var(--polka-measure-draft-frame) dashed var(--polka-color-app); border-radius: var(--polka-measure-draft-chord-radius); background: var(--polka-color-page); color: var(--polka-color-app); font: var(--polka-type-label); font-size: calc(var(--polka-measure-draft-chord-sign) * var(--text)); font-weight: 700; white-space: nowrap; }
+.sign { box-sizing: border-box; display: flex; align-items: center; gap: var(--polka-space-xs); height: calc(var(--polka-measure-draft-chord) * var(--text)); padding: 0 var(--polka-space-sm); border: var(--polka-measure-draft-frame) dashed var(--polka-color-app); border-radius: var(--polka-measure-draft-chord-radius); background: var(--polka-color-page); color: var(--polka-color-app); font: var(--polka-type-label); font-size: calc(var(--polka-measure-draft-chord-sign) * var(--text)); font-weight: 700; min-width: 0; overflow: hidden; white-space: nowrap; }
 .silent > .sign { border: var(--polka-measure-draft-frame) solid var(--polka-color-control-border); color: var(--polka-color-text-muted); font-size: calc(var(--polka-measure-draft-chord-silent) * var(--text)); font-weight: 500; }
-button.chord > .sign::after { content: ""; width: var(--polka-measure-draft-chord-arrow); height: var(--polka-measure-draft-chord-arrow); background: currentColor; -webkit-mask: var(--polka-icon-down) center / contain no-repeat; mask: var(--polka-icon-down) center / contain no-repeat; }
+button.chord > .sign::after { content: ""; flex: none; width: var(--polka-measure-draft-chord-arrow); height: var(--polka-measure-draft-chord-arrow); background: currentColor; -webkit-mask: var(--polka-icon-down) center / contain no-repeat; mask: var(--polka-icon-down) center / contain no-repeat; }
 .bare button.chord { pointer-events: none; }
 
 /* The place in the recording: its wave as wide as the sheet is seen, between the edges set. */
 .beside { width: 100vw; position: sticky; left: 0; padding-bottom: var(--polka-space-lg); }
+.beside .name { height: auto; }
+/* Nothing to play yet: the name stays where the others are. */
+.beside .play[hidden] { display: block; visibility: hidden; }
 .views { flex: none; display: flex; border-radius: var(--polka-radius-md); background: linear-gradient(var(--polka-color-surface-3), var(--polka-color-surface-3)) center / 100% var(--polka-measure-draft-view) no-repeat; }
 .view { position: relative; display: flex; align-items: center; justify-content: center; gap: var(--polka-space-sm); min-width: var(--polka-size-touch-min); height: var(--polka-size-touch-min); padding: 0 var(--polka-space-md); }
 .view::before { content: ""; width: var(--polka-measure-draft-view-icon); height: var(--polka-measure-draft-view-icon); background: currentColor; -webkit-mask: var(--polka-icon-wave) center / contain no-repeat; mask: var(--polka-icon-wave) center / contain no-repeat; }
-.view.notes::before { -webkit-mask-image: var(--polka-icon-note); mask-image: var(--polka-icon-note); }
-.view[aria-pressed="true"]::after { content: ""; position: absolute; inset: calc((var(--polka-size-touch-min) - var(--polka-measure-draft-view)) / 2) 0; border: 2px solid var(--polka-color-ink); border-radius: var(--polka-radius-md); }
+.view.noted::before { -webkit-mask-image: var(--polka-icon-note); mask-image: var(--polka-icon-note); }
+.view[aria-pressed="true"]::after { content: ""; position: absolute; inset: calc((var(--polka-size-touch-min) - var(--polka-measure-draft-view)) / 2) 0; border: var(--polka-measure-selected-border) solid var(--polka-color-ink); border-radius: var(--polka-radius-md); }
 .pro { padding: var(--polka-space-xs) var(--polka-space-sm); border: var(--polka-measure-draft-frame) solid var(--polka-color-brass-text); border-radius: var(--polka-radius-sm); color: var(--polka-color-brass-text); font: var(--polka-type-shelf-label); }
 .wave { position: relative; height: var(--polka-measure-draft-wave); margin: 0 var(--polka-space-xl) 0 var(--polka-measure-draft-notes); }
 .wave > svg { display: block; width: 100%; height: 100%; overflow: visible; }
@@ -62,6 +65,7 @@ button.chord > .sign::after { content: ""; width: var(--polka-measure-draft-chor
 .wave .sound { left: 0; height: 100%; margin-left: calc(var(--polka-measure-sound-line) / -2); }
 .outside { position: absolute; top: 0; bottom: 0; background: var(--under); opacity: var(--polka-measure-draft-outside); pointer-events: none; }
 .outside:first-of-type { left: 0; }
+.outside ~ .outside { right: 0; }
 .edge { position: absolute; top: calc(-1 * var(--polka-space-sm)); bottom: calc(-1 * var(--polka-space-sm)); width: var(--polka-size-touch-min); margin-left: calc(var(--polka-size-touch-min) / -2); touch-action: none; }
 .edge::before { content: ""; position: absolute; top: 0; bottom: 0; left: calc((var(--polka-size-touch-min) - var(--polka-measure-draft-wave-edge)) / 2); width: var(--polka-measure-draft-wave-edge); border-radius: var(--polka-measure-draft-wave-edge); background: var(--polka-color-edge); }
 .nudge { position: absolute; top: 50%; display: flex; margin: 0 var(--polka-size-touch-min); transform: translateY(-50%); border: var(--polka-measure-draft-frame) solid var(--polka-color-control-border); border-radius: var(--polka-radius-md); background: var(--polka-color-page); }

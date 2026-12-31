@@ -40,6 +40,8 @@ export function chordBand(row: SheetRow, strip: Strip, side: number, pressed: (p
             pressed({ chord: { variant: row.variant, bar, left, top, width, height } });
         });
         sign.style.left = `${side + place.left}px`;
+        // One wider than its bar, in large words, never covers the next one's.
+        sign.style.maxWidth = `${place.right - place.left}px`;
         band.append(sign);
     });
     return [band];

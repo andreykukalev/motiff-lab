@@ -92,7 +92,7 @@ export class DraftBeside {
         both.setAttribute("role", "group");
         both.setAttribute("aria-label", row.views.name);
         for (const view of ["sound", "notes"] as const) {
-            const button = element("button", `view ${view}`);
+            const button = element("button", view === "notes" ? "view noted" : "view");
             const pro = view === "notes" ? row.pro : "";
             button.setAttribute("aria-label", [row.views[view], pro].filter(Boolean).join(", "));
             button.setAttribute("aria-pressed", String(row.notes === (view === "notes")));
