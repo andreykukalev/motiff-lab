@@ -27,6 +27,9 @@ internal sealed class SourcesSession
     /// </summary>
     private readonly List<Draft> _draftsBefore = [];
 
+    /// <summary>The changes of a try's notes taken back while the piece is open, for «Вернуть отменённое».</summary>
+    public TryNotesUndone TryNotes { get; } = new();
+
     /// <summary>Keeps <paramref name="before"/>, the draft as it was before a change of its structure to <paramref name="now"/>, for drafts.undo; nothing when it is the same draft.</summary>
     public void KeepDraftBefore(Draft before, Draft now)
     {

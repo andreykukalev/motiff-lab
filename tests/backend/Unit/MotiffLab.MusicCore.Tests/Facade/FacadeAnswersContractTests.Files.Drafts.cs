@@ -98,7 +98,7 @@ public partial class FacadeAnswersContractTests
         ],
         // The tries of a place (build 1.35, #1146): bars 1–4 with nothing tried yet, «Проба 1» with the left hand in chords and
         // the dotted rhythm, a named try twice as long that cannot stand in the piece, the rows bar under bar, their
-        // notes, and the first one taken away.
+        // notes, a note of the first one moved by hand, another put in and that undone, and the first one taken away.
         ["drafts.tries"] =
         [
             ("drafts.add", """{"device":"ipad","here":[],"bars":{"first":1,"last":4},"now":"2026-11-20T10:00:00Z"}"""),
@@ -108,6 +108,10 @@ public partial class FacadeAnswersContractTests
             ("drafts.lanes", """{"draft":"d_0001","place":"pl_0001"}"""),
             ("drafts.notation", """{"draft":"d_0001","place":"pl_0001"}"""),
             ("drafts.tryOffers", """{"draft":"d_0001","place":"pl_0001","variant":"v_0002"}"""),
+            ("drafts.tryNote", """{"device":"ipad","here":[],"draft":"d_0001","place":"pl_0001","variant":"v_0002","edit":"change","note":"n_0003","pitch":86,"now":"2026-11-20T10:11:00Z"}"""),
+            ("drafts.tryNote", """{"device":"ipad","here":[],"draft":"d_0001","place":"pl_0001","variant":"v_0002","edit":"add","onset":360,"length":120,"now":"2026-11-20T10:12:00Z"}"""),
+            ("drafts.tryNote", """{"device":"ipad","here":[],"draft":"d_0001","place":"pl_0001","variant":"v_0002","edit":"undo","now":"2026-11-20T10:13:00Z"}"""),
+            ("drafts.tryNotes", """{"draft":"d_0001","place":"pl_0001","variant":"v_0002"}"""),
             ("drafts.removeTry", """{"device":"ipad","here":[],"draft":"d_0001","place":"pl_0001","variant":"v_0002","now":"2026-11-20T10:15:00Z"}"""),
         ],
         // A приём carried into another place (version 1.4, c-3b): bars 5–8 as a variant of the place of bars 1–4, whose

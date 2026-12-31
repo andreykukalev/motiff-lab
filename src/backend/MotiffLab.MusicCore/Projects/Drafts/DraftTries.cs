@@ -163,7 +163,7 @@ internal static class DraftTries
             return null;
         }
 
-        int by = (12 * recipe.Octave) + recipe.Semitones;
+        int by = recipe.MovedBy;
         SourceMusic music = variant.Music;
         (Tick At, int Original, int Written, int Semitones)[] sections = [.. (recipe.From == TryRecipe.Result ? draft.ResultOf(place.Id).Spelled : AsWritten(start)).Select((section, index) => section with
         {

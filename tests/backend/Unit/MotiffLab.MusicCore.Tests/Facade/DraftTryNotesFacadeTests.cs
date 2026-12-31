@@ -1,0 +1,90 @@
+using System.Text.Json;
+
+using MotiffLab.MusicCore.Facade;
+
+using static MotiffLab.MusicCore.Tests.Facade.FacadeCalls;
+
+namespace MotiffLab.MusicCore.Tests.Facade;
+
+/// <summary>«Править ноты руками» through the facade (build 1.37, #1147; canvas B-31), on bars 1–8 of Für Elise.</summary>
+public class DraftTryNotesFacadeTests
+{
+    private const string At = """ "draft": "d_0001", "now": "2026-12-31T10:00:00Z" """;
+
+    private static MusicCoreFacade Elise()
+    {
+        var facade = new MusicCoreFacade();
+        Json(facade.Open("FurElise.musicxml", File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "Import", "MusicXml", "Fixtures", "FurElise.musicxml")), """{"language": "ru"}"""));
+        Call(facade, "drafts.add", $$"""{"bars": {"first": 1, "last": 8}, {{At}}}""".Replace(""" "draft": "d_0001",""", "", StringComparison.Ordinal));
+        return facade;
+    }
+
+    private static JsonElement Edit(MusicCoreFacade facade, string edit) => Call(facade, "drafts.tryNote", $$"""{ {{At}}, {{edit}} }""");
+
+    private static JsonElement Notes(MusicCoreFacade facade, string variant) => Call(facade, "drafts.tryNotes", $$"""{"draft": "d_0001", "variant": "{{variant}}"}""");
+
+    private static string Text(JsonElement of, string name) => of.GetProperty(name).GetString()!;
+
+    private static (int Changed, bool Undo, bool Redo) State(MusicCoreFacade facade, string variant)
+    {
+        JsonElement notes = Notes(facade, variant);
+        return (notes.GetProperty("changed").GetArrayLength(), notes.GetProperty("undo").GetBoolean(), notes.GetProperty("redo").GetBoolean());
+    }
+
+    /// <summary>The second note of the place, the D♯ of bar 1, as drafts.open answers it.</summary>
+    private static string DSharp(MusicCoreFacade facade) => Saved(facade).FindDraft("d_0001")!.Variants.First().Music.Notes.Where(static note => note.Pitch.MidiNumber == 75).MinBy(static note => note.Span.Onset)!.Id;
+
+    [Fact]
+    public void The_first_change_makes_the_try_and_tells_what_was_written()
+    {
+        MusicCoreFacade facade = Elise();
+        string note = DSharp(facade);
+
+        JsonElement made = Edit(facade, $$""" "edit": "change", "note": "{{note}}", "pitch": 71 """);
+
+        string variant = Text(made, "variant");
+        Assert.NotEqual("v_0001", variant);
+        Assert.Equal(note, Text(made, "note"));
+        JsonElement change = Assert.Single(Notes(facade, variant).GetProperty("changed").EnumerateArray());
+        Assert.Equal((note, "D♯", 75), (Text(change, "id"), Text(change.GetProperty("was"), "name"), change.GetProperty("was").GetProperty("pitch").GetInt32()));
+        JsonElement row = Call(facade, "drafts.lanes", """{"draft": "d_0001"}""").GetProperty("tries")[0];
+        Assert.Equal(("ноты изменены вами", true, true), (Text(row, "changes"), row.GetProperty("changeable").GetBoolean(), row.GetProperty("fits").GetBoolean()));
+        Assert.Empty(row.GetProperty("change").EnumerateObject());
+    }
+
+    [Fact]
+    public void Undo_and_redo_go_back_and_forth_until_another_change_is_made()
+    {
+        MusicCoreFacade facade = Elise();
+        string note = DSharp(facade);
+        string variant = Text(Edit(facade, $$""" "edit": "change", "note": "{{note}}", "pitch": 71 """), "variant");
+        string of = $$""" "variant": "{{variant}}", """;
+        string added = Text(Edit(facade, of + """ "edit": "add", "onset": 960, "length": 120 """), "note");
+        Assert.Equal((2, true, false), State(facade, variant));
+
+        Assert.Null(Edit(facade, of + """ "edit": "undo" """).GetProperty("note").GetString());
+        Assert.Equal(note, Text(Edit(facade, of + """ "edit": "undo" """), "note"));
+        Assert.Equal((0, false, true), State(facade, variant));
+        Assert.Equal("unavailable", Error(facade, "drafts.tryNote", $$"""{ {{At}}, {{of}} "edit": "undo" }"""));
+
+        Edit(facade, of + """ "edit": "redo" """);
+        Assert.Equal(added, Text(Edit(facade, of + """ "edit": "redo" """), "note"));
+        Assert.Equal((2, true, false), State(facade, variant));
+
+        Edit(facade, of + """ "edit": "undo" """);
+        Edit(facade, of + $$""" "edit": "remove", "note": "{{note}}" """);
+        Assert.Equal((1, true, false), State(facade, variant));
+        Assert.Equal("unavailable", Error(facade, "drafts.tryNote", $$"""{ {{At}}, {{of}} "edit": "redo" }"""));
+    }
+
+    [Fact]
+    public void A_try_with_only_its_rhythm_says_why_its_notes_cannot_be_changed()
+    {
+        MusicCoreFacade facade = Elise();
+        string variant = Text(Call(facade, "drafts.try", $$"""{ {{At}}, "rhythmOnly": true }"""), "variant");
+
+        Assert.Contains("Только ритм", Text(Notes(facade, variant), "reason"));
+        Assert.Equal((0, false, false), State(facade, variant));
+        Assert.Equal("unavailable", Error(facade, "drafts.tryNote", $$"""{ {{At}}, "variant": "{{variant}}", "edit": "add", "onset": 0, "length": 120 }"""));
+    }
+}

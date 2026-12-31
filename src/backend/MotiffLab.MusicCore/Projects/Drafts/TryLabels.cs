@@ -28,6 +28,11 @@ internal static class TryLabels
             changes.Add(Rhythm(recipe.Rhythm, words));
         }
 
+        if (!recipe.Edits.IsEmpty)
+        {
+            changes.Add(words.T("notes changed by you", "ноты изменены вами"));
+        }
+
         if (recipe.RhythmOnly)
         {
             changes.Add(RhythmOnly(words));
