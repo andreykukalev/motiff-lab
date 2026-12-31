@@ -33,15 +33,15 @@ internal sealed class TryOffers
     /// <summary>The other meters, those of the same beat first.</summary>
     public IReadOnlyList<TimeSignature> Meters { get; }
 
-    public IReadOnlyList<TryOffer<TryPattern>> Patterns() => [.. Enum.GetValues<TryPattern>().Select(pattern => Tried(pattern, Recipe with { Pattern = pattern }))];
+    public IReadOnlyList<TryOffer<TryPattern>> Patterns() => [.. Enum.GetValues<TryPattern>().Select(pattern => Tried(pattern, Recipe with { Pattern = pattern }, TryLabels.Pattern(pattern, _words)))];
 
-    public IReadOnlyList<TryOffer<TryRhythm>> Rhythms() => [.. Enum.GetValues<TryRhythm>().Select(rhythm => Tried(rhythm, InRhythm(rhythm)))];
+    public IReadOnlyList<TryOffer<TryRhythm>> Rhythms() => [.. Enum.GetValues<TryRhythm>().Select(rhythm => Tried(rhythm, InRhythm(rhythm), TryLabels.Rhythm(rhythm, _words)))];
 
     /// <summary>«Только ритм» on, whether it is now or not.</summary>
-    public TryOffer<bool> RhythmOnly() => Tried(true, Recipe with { RhythmOnly = true });
+    public TryOffer<bool> RhythmOnly() => Tried(true, Recipe with { RhythmOnly = true }, TryLabels.RhythmOnly(_words));
 
     /// <summary>«Украшения» off, whether they are now or not.</summary>
-    public TryOffer<bool> WithoutOrnaments() => Tried(false, Recipe with { Ornaments = false });
+    public TryOffer<bool> WithoutOrnaments() => Tried(false, Recipe with { Ornaments = false }, TryLabels.WithoutOrnaments(_words));
 
     /// <summary>Whether the try can go one octave and one semitone further each way: −1 and 1.</summary>
     public (bool Down, bool Up) Octaves() => (Moves(-1, 0), Moves(1, 0));
@@ -59,7 +59,8 @@ internal sealed class TryOffers
         Math.Abs(Recipe.Octave + octave) <= TryRecipe.MaxOctaves && Math.Abs(Recipe.Semitones + semitones) <= TryRecipe.MaxSemitones
         && Tried(0, Recipe with { Octave = Recipe.Octave + octave, Semitones = Recipe.Semitones + semitones }).Reason is null;
 
-    private TryOffer<T> Tried<T>(T change, TryRecipe recipe)
+    /// <param name="named">The change in words, as its row names it: a refusal of its own leaves them out, one of another change the row has says whose it is.</param>
+    private TryOffer<T> Tried<T>(T change, TryRecipe recipe, string? named = null)
     {
         try
         {
@@ -67,7 +68,7 @@ internal sealed class TryOffers
         }
         catch (InvalidOperationException refused)
         {
-            return new TryOffer<T>(change, (refused as TryRefusedException)?.Why ?? refused.Message, null);
+            return new TryOffer<T>(change, refused is TryRefusedException own && own.Change == named ? own.Why : refused.Message, null);
         }
     }
 }

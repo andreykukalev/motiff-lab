@@ -26,12 +26,13 @@ struct PolkaSessionNotice: Equatable {
         case putDrawingsBack
         /// A draft of the piece deleted: «Вернуть» (`PolkaDrafts`).
         case putDraftBack
+        case putTryBack
 
         /// The words on its button.
         func title(_ text: UIText) -> String {
             switch self {
             case .undoPhrases: text["polkaPiece.pencil.undo"]
-            case .putPhraseBack, .putLabelBack, .putBookmarkBack, .putConversationBack, .bringMainBack, .bringMaterialBack, .putDrawingsBack, .putDraftBack: text["polkaPiece.bringBack"]
+            case .putPhraseBack, .putLabelBack, .putBookmarkBack, .putConversationBack, .bringMainBack, .bringMaterialBack, .putDrawingsBack, .putDraftBack, .putTryBack: text["polkaPiece.bringBack"]
             case .openNotes: text["polkaPdf.openNotes"]
             }
         }

@@ -64,13 +64,18 @@ internal static class TryMusic
         return [.. notes.Where(note => hands[note.Id] == Hand.Left)];
     }
 
-    /// <summary>The lowest level of V6 that changes something here: a hand playing one note at a time has no inner voice to leave out, but a bass to thin.</summary>
+    /// <summary>The lowest level of V6 that changes something here: a hand playing one note at a time has no inner voice to leave out, but a bass to thin. What its even notes round past the place's end goes.</summary>
     private static IReadOnlyList<Note> Simpler(IReadOnlyList<Note> notes, VariationContext context)
     {
         SimplifyParameters level = Enumerable.Range(SimplifyParameters.MinLevel, SimplifyParameters.MaxLevel)
             .Select(static each => new SimplifyParameters(each))
             .FirstOrDefault(each => Simplify.Instance.UnavailableReason(notes, context, each) is null) ?? new SimplifyParameters(SimplifyParameters.MaxLevel);
-        return Simplify.Instance.Apply(notes, context, level).Notes;
+        Dictionary<string, Tick> written = notes.ToDictionary(static note => note.Id, static note => note.Span.End, StringComparer.Ordinal);
+        Tick end = context.Span.End;
+        return [.. Simplify.Instance.Apply(notes, context, level).Notes
+            .Where(note => note.Span.Onset < end)
+            .Select(note => note.Span.End <= end || (written.TryGetValue(note.Id, out Tick until) && until > end) ? note
+                : note with { Span = TickSpan.FromBounds(note.Span.Onset, end) })];
     }
 
     /// <summary>What the left hand plays in each bar struck together as one chord held for the bar (V2's held chord, over the hand and not the accompaniment, which the right hand may share), a note tied over the bar line in each bar it sounds in.</summary>
@@ -138,11 +143,13 @@ internal static class TryMusic
         KeySignature.InForce(music.Keys, Tick.Zero) is { } key ? DraftBridges.KeyOf(key) : MusicalKey.OfHeard(music.Notes);
 
     internal static TryRefusedException Refused(string change, string why, Words words) =>
-        new(words.T($"“{change}” does not suit this place: {why}.", $"Для этого места «{change}» не подходит: {why}."), why);
+        new(words.T($"“{change}” does not suit this place: {why}.", $"Для этого места «{change}» не подходит: {why}."), change, why);
 }
 
-/// <summary>A change these notes cannot take: the whole sentence, and <see cref="Why"/> alone for the row that names the change itself.</summary>
-internal sealed class TryRefusedException(string message, string why) : InvalidOperationException(message)
+/// <summary>A change these notes cannot take: the whole sentence, and <see cref="Why"/> alone for the row that names <see cref="Change"/> itself.</summary>
+internal sealed class TryRefusedException(string message, string change, string why) : InvalidOperationException(message)
 {
+    public string Change { get; } = change;
+
     public string Why { get; } = why;
 }

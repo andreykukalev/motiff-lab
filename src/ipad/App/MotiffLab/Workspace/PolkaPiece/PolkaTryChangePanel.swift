@@ -164,7 +164,9 @@ private struct PolkaTryRhythms: View {
             }
             .background(meters ? PolkaColor.appBg : Color.clear)
         }
-        PolkaTryCard(items: [offers.rhythmOnly], id: \.on) { only in
+        // One row, the same one on and off.
+        PolkaTryCard(items: [0], id: \.self) { _ in
+            let only = offers.rhythmOnly
             Button(action: tries.rhythmOnly) {
                 HStack(spacing: PolkaSpace.md) {
                     PolkaIcon(.rhythm).foregroundStyle(only.on ? PolkaColor.app : PolkaColor.ink)

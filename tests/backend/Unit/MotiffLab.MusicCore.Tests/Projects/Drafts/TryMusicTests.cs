@@ -134,6 +134,26 @@ public class TryMusicTests
     }
 
     [Fact]
+    public void A_simpler_run_ends_with_the_place_and_still_goes_an_eighth_later()
+    {
+        SourceMusic run = In(2, 4, 2 * Quarter, [.. Enumerable.Range(0, 16).Select(static at => Note($"n_{at + 1}", 72 + (at % 5), at * 60, 60, Hand.Right))]);
+
+        Assert.All(TryMusic.Of(run, new TryRecipe("v_1") { Pattern = TryPattern.Simpler }, Words.English).Notes, note => Assert.True(note.Span.End <= run.End));
+        Assert.NotEmpty(TryMusic.Of(run, new TryRecipe("v_1") { Pattern = TryPattern.Simpler, Rhythm = TryRhythm.Later }, Words.English).Notes);
+    }
+
+    [Fact]
+    public void A_change_that_only_the_rhythm_chosen_refuses_says_it_is_the_rhythm()
+    {
+        SourceMusic music = In(2, 4, 2 * Quarter,
+            [Note("r", 76, 0, 2 * Quarter, Hand.Right), .. Enumerable.Range(0, 4).Select(static at => Left($"l_{at}", 48 + at, at * Quarter / 2, Quarter / 2))]);
+        var offers = new TryOffers(new TryRecipe("v_1") { Rhythm = TryRhythm.Dotted }, music, Words.English);
+
+        Assert.Contains("“dotted” does not suit", offers.Patterns().Single(static each => each.Change == TryPattern.LeftChords).Reason, StringComparison.Ordinal);
+        Assert.Equal("no grace notes or trills sound here", offers.WithoutOrnaments().Reason);
+    }
+
+    [Fact]
     public void Only_the_rhythm_is_each_hand_on_the_outer_note_it_starts_with_over_the_rhythm_chosen()
     {
         SourceMusic music = In(2, 4, 2 * Quarter, [.. OffBeats().Notes, Note("top", 79, 0, 2 * Quarter)]);

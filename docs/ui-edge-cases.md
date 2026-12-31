@@ -5112,4 +5112,5 @@ Brief 4.7.12, 4.7.13; canvas B-07, B-16, P-06, BP-13, C-07.
 - `E-draft-try-4` · The notes cannot take a change · it is pale with why under its name; a change refused after all says so on the sheet's line and changes nothing · canvas B-30, the rest self-decided · `DraftTriesFacadeTests`
 - `E-draft-try-5` · «Проба 1» not changed yet · its «•••» has no «Удалить» and no «Вернуть к написанному»: it is the draft's own music · self-decided, canvas B-33 names «удалить» · `PolkaDraftTests.testATrysMenuOffersWhatItCanDo`
 - `E-draft-try-6` · The name of a try is left empty · it is called by its number again · self-decided · none
+- `E-draft-try-8` · A change is chosen while nothing sounds · the try starts to sound; a new try, a name, «Вернуть к написанному» do not start it · kit, «Слышно сразу» · none
 - `E-draft-try-7` · The window is narrow · «Новая проба» is its sign alone, the name of the draft stays · self-decided · none

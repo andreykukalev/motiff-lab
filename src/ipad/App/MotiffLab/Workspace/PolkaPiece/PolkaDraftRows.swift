@@ -67,7 +67,7 @@ struct PolkaDraftRow: Equatable, Sendable, Identifiable {
         return PolkaDraftRow(variant: one.variant, number: one.number, title: title, own: one.name != nil, detail: detail, size: one.size, end: one.end, bars: one.bars,
                              differences: one.differences, apart: !one.fits,
                              spoken: [title, detail, text.count("polkaDraft.bars", one.bars.count), meters(one.bars), stands].joined(separator: ", "),
-                             changeable: one.changeable, changed: !one.changes.isEmpty, removable: one.removable)
+                             changeable: one.changeable, changed: !one.changes.isEmpty || one.change?.octave != nil, removable: one.removable)
     }
 
     /// «3/8», or every meter there is, each once, in order.

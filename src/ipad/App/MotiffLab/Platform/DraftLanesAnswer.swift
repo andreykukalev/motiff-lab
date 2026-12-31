@@ -49,6 +49,10 @@ struct DraftLanesAnswer: Decodable, Equatable, Sendable {
         let inPiece: Span?
     }
 
+    struct Change: Decodable, Equatable, Sendable {
+        let octave: Int?
+    }
+
     struct Try: Decodable, Equatable, Sendable {
         /// The id `drafts.open` takes: a variant's, "result" for what an older draft's steps made, or the written row's own
         /// for «Проба 1» not changed yet.
@@ -58,6 +62,8 @@ struct DraftLanesAnswer: Decodable, Equatable, Sendable {
         let name: String?
         /// What differs, in music-core's words; empty while nothing does.
         let changes: String
+        /// What `drafts.try` was asked for, of which the app reads the octave alone: with twelve semitones back it leaves `changes` empty.
+        let change: Change?
         /// A change is made in it; one of any other row makes a new try from that row.
         let changeable: Bool
         /// `drafts.removeTry` takes it away: not what is written, nor «Проба 1» not changed yet.

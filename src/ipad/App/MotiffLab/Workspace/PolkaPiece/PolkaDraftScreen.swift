@@ -161,7 +161,8 @@ private struct PolkaDraftTells: View {
 
     var body: some View {
         if let shown = told.notice {
-            PolkaOnLine { PolkaPieceTold(notice: shown, text: text, bringBack: { if !drafts.tries.putBack(shown) { drafts.undoMade() } }) }
+            PolkaOnLine { PolkaPieceTold(notice: shown, text: text, bringBack: drafts.undoMade,
+                                          offer: shown.offer == .putTryBack ? PolkaAction(title: PolkaSessionNotice.Offer.putTryBack.title(text), perform: drafts.tries.putBack) : nil) }
         }
     }
 }
