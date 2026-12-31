@@ -8,6 +8,7 @@ struct PolkaStructurePanel: View {
     let layout: PolkaPiecePanelLayout
     @Binding var panel: PolkaPieceScreen.Panel?
     @ObservedObject var structure: PolkaStructure
+    @ObservedObject var standing: PolkaStandingTries
     @Environment(\.polkaPanelLeave) private var leave
 
     private var text: UIText { session.text }
@@ -17,6 +18,10 @@ struct PolkaStructurePanel: View {
             VStack(alignment: .leading, spacing: PolkaSpace.md) {
                 if let answer = structure.answer { PolkaPrintedCard(printed: answer.printed, look: look, name: structure.name, text: text) }
                 news
+                // It all is of what is written, not of a try heard in its place.
+                if structure.count?.novelty != nil, !standing.tries.isEmpty {
+                    Text(text["polkaPiece.structure.tries"]).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted).fixedSize(horizontal: false, vertical: true)
+                }
                 if structure.answer != nil {
                     if structure.own.sections.isEmpty { PolkaMissingLine(words: text["polkaPiece.sections.none"]) }
                     PolkaSectionWays(session: session, panel: $panel, place: .panel)

@@ -70,6 +70,9 @@ internal static class StructureRequest
             .Where(static flag => !flag.Resolved && flag.Reason is (CheckReason.TempoUncertain or CheckReason.ReferenceLeft or CheckReason.ReferenceBack or CheckReason.ReferenceJump))
             .MinBy(static flag => flag.Bar) is { } first ? state.Piece.Meter.GetBar(first.Bar) : null;
 
+    /// <summary>Whether the musician named the meter of a recording.</summary>
+    private static bool MeterNamed(SessionPiece state) => state.Project.Transcription?.Entered?.Signature is not null;
+
     /// <summary>
     /// "printed": {"key": {"name", "text" («ля минор», guessed «Похоже, ля минор»), "fifths", "mode", "state" ("notes", "own" (the musician
     /// named it) or "guess"), "others": the keys to name in the place of a guess or of theirs, [{"name", "fifths", "mode"}], majors first, none where the
@@ -78,7 +81,7 @@ internal static class StructureRequest
     /// </summary>
     private static void Printed(Utf8JsonWriter json, SessionPiece state, int semitones)
     {
-        PiecePrints prints = PiecePrints.Of(state.Piece, state.Notes, state.Project.OwnReading, state.Project.Transcription?.Entered?.Signature is not null);
+        PiecePrints prints = PiecePrints.Of(state.Piece, state.Notes, state.Project.OwnReading, MeterNamed(state));
         Words words = state.Words;
         json.WriteStartObject("printed");
         if (prints.Start.Key is { } key)

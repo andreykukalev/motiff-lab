@@ -1,5 +1,28 @@
 import Foundation
 
+/// What «Как устроена» asks of music-core about an open piece: three calls that only read. Keys and notes are named as shown, `semitones` from the written notes.
+struct StructureCalls: Sendable {
+    let core: PieceCore
+
+    /// `structure`: what the notes state.
+    func structure(semitones: Int, isolation: isolated (any Actor)? = #isolation) async -> StructureAnswer? {
+        await call(.structure, facadeRequest(KeyChoice.fields([:], moved: semitones)))
+    }
+
+    /// `structure.count`: how much of the piece is new.
+    func count(isolation: isolated (any Actor)? = #isolation) async -> StructureCount? { await call(.structureCount, nil) }
+
+    /// `structure.guess`: the app's version of the piece's sections.
+    func guess(semitones: Int, isolation: isolated (any Actor)? = #isolation) async -> SectionGuessAnswer? {
+        await call(.structureGuess, facadeRequest(KeyChoice.fields([:], moved: semitones)))
+    }
+
+    private func call<Value: Decodable & Sendable>(_ name: PieceCore.Call, _ request: String?, isolation: isolated (any Actor)? = #isolation) async -> Value? {
+        let core = core
+        return await MusicCore.run { FacadeAnswer.decode(Value.self, core.send(name, request), of: name.rawValue) }
+    }
+}
+
 /// `structure` («Как устроена», brief 4.7.1; music-core's `StructureRequest`): what the notes state, known before anything is counted.
 struct StructureAnswer: Decodable, Equatable, Sendable {
     /// The key at the piece's start, or the one key a guess gives the whole piece.

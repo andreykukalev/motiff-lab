@@ -64,7 +64,7 @@ struct PolkaPiecePanels: View {
                                  soundWaits: session.soundWaits, pickupBeat: session.player.barBeats.pickupBeat, text: text)
             }
         case .structure:
-            PolkaStructurePanel(session: session, layout: layout, panel: $panel, structure: session.offers.structure)
+            PolkaStructurePanel(session: session, layout: layout, panel: $panel, structure: session.offers.structure, standing: session.tools.drafts.standing)
         case .sectionGuess:
             PolkaSectionGuessPanel(session: session, layout: layout, panel: $panel, structure: session.offers.structure)
         case .playNow:

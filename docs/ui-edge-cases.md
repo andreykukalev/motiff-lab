@@ -4971,6 +4971,7 @@ Brief 4.7.1, 4.7.8, 4.7.13; canvas VP-01 to VP-12, VP-17, O-06, B-16.
   VP-04; the rest self-decided · `StructureFacadeTests.What_the_notes_do_not_state_is_guessed_as_a_guess_or_left_out_until_the_musician_names_it`
 - `E-struct-13` · Notes of a recording whose meter the app worked out · no meter is stated in «В нотах» until the musician names it · nothing inferred is shown as the notes' ·
   `StructureFacadeTests.A_recordings_meter_is_stated_only_once_the_musician_named_it`
+- `E-struct-14` · A try stands in the piece · the count and the version are of what is written, and a line says so · as the chords and the fingers, which say it too · none (words)
 - `E-struct-3` · A recording with bars whose place is in doubt · «Такты не проверены» in the place of the count, and no version; «Проверить» shows the first such bar in the notes ·
   VP-03; where it leads self-decided · `StructureFacadeTests.A_recording_with_a_bar_still_in_doubt_has_no_count_and_no_version_until_it_is_checked`
 - `E-struct-4` · «Новое» or «Повторы» touched again, the other one touched, the panel closed · the colour goes off or changes, and what plays of it stops · self-decided ·

@@ -24,7 +24,6 @@ final class PolkaStructure: ObservableObject {
     /// A bar the musician asked to see: the whole piece scrolls to it.
     let looked = PassthroughSubject<Double, Never>()
     private let piece: OpenPiece
-    private let core: PieceCore
     private let player: Player
     /// The whole piece shows.
     private var shows = false
@@ -35,7 +34,6 @@ final class PolkaStructure: ObservableObject {
 
     init(piece: OpenPiece, player: Player) {
         self.piece = piece
-        core = PieceCore(piece: piece.id)
         self.player = player
         own = PolkaOwnReading(piece: piece, player: player)
         marking = PolkaSectionMarking(own: own, player: player)
@@ -81,14 +79,14 @@ final class PolkaStructure: ObservableObject {
     private func read() {
         guard shows else { return }
         reading?.cancel()
-        reading = Task { [weak self, core] in
+        reading = Task { [weak self, core = StructureCalls(core: PieceCore(piece: piece.id))] in
             guard let self else { return }
             let semitones = player.sound.semitones
             await own.read()
             guard !Task.isCancelled, let now = await core.structure(semitones: semitones), !Task.isCancelled else { return }
             answer = now
-            guard let counted = await core.structureCount(), !Task.isCancelled else { return }
-            let version = counted.guess ? await core.sectionGuess(semitones: semitones) : nil
+            guard let counted = await core.count(), !Task.isCancelled else { return }
+            let version = counted.guess ? await core.guess(semitones: semitones) : nil
             guard !Task.isCancelled else { return }
             count = counted
             guess = version
@@ -106,7 +104,7 @@ final class PolkaStructure: ObservableObject {
     /// The Play beside the count: the bars coloured, one stretch after another, once.
     func hear() {
         guard let tint, let places = places(of: tint) else { return }
-        alone.press(tint) { [core, player] in
+        alone.press(tint) { [core = PieceCore(piece: piece.id), player] in
             guard let written = await core.playback(player.sound.request).value else { return [] }
             let notes = PlaybackScore(written).notes
             return places.map { PolkaHeardAlone<Tint>.Pass($0.ticks, of: notes) }.filter { !$0.notes.isEmpty }
