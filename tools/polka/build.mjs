@@ -19,7 +19,7 @@
 //   …/PolkaHelpMeasures.swift, …/PolkaFormMeasures.swift      and the reading help (`help-…`) the windows' forms (`form-…`)
 //   …/PolkaRecordMeasures.swift                               the recording's screen (`record-…`)
 //   …/PolkaToolMeasures.swift, …/PolkaTakeMeasures.swift      the cards of «Инструменты» (`tool-…`), recording oneself (`take-…`)
-//   …/PolkaStackMeasures.swift                                and the list of the stack (`stack-…`)
+//   …/PolkaStackMeasures.swift, …/PolkaCompareMeasures.swift  the list of the stack (`stack-…`), two places compared (`compare-…`)
 //   src/ipad/App/MotiffLab/Platform/Polka/PolkaIconName.swift  the icons' and the canvas's signs' names
 //   src/ipad/App/MotiffLab/PolkaIcons.xcassets                 one vector image per icon and sign, a template the app tints
 //   src/ipad/App/Web/polka-tokens.css                          the same values as CSS custom properties for the notes page
@@ -85,6 +85,8 @@ export const SWIFT_TOOL_MEASURES = "src/ipad/App/MotiffLab/Platform/Polka/PolkaT
 export const SWIFT_TAKE_MEASURES = "src/ipad/App/MotiffLab/Platform/Polka/PolkaTakeMeasures.swift";
 /** and those of the list of the stack, `stack-`. */
 export const SWIFT_STACK_MEASURES = "src/ipad/App/MotiffLab/Platform/Polka/PolkaStackMeasures.swift";
+/** and those of two places compared, `compare-`. */
+export const SWIFT_COMPARE_MEASURES = "src/ipad/App/MotiffLab/Platform/Polka/PolkaCompareMeasures.swift";
 /** the windows' forms, `form-`, */
 export const SWIFT_FORM_MEASURES = "src/ipad/App/MotiffLab/Platform/Polka/PolkaFormMeasures.swift";
 /** the recording's screen, `record-`. */
@@ -456,11 +458,11 @@ function swiftMeasureFile(name, about, measures) {
 /** The Swift files of the kit's measures: a PDF's screens' (`pdf-…`), the stylus' (`stylus-…`), the falling notes'
  * (`lane-…`), the account's windows' (`signin-…`), the library's (`library-…`), the assistant's (`assistant-…`),
  * a touch's (`touch-…`), the bars' (`bar-…`), the bookmarks' (`bookmark-…`), the piece's map's (`map-…`), the tempo's window's (`tempo-…`), the count's (`count-…`),
- * the shelf's (`shelf-…`), a message's (`message-…`), the reading help's (`help-…`), the windows' forms' (`form-…`), the recording's screen's (`record-…`), the tools' cards' (`tool-…`), recording oneself's (`take-…`) and the stack's list's (`stack-…`), named without it, and the rest; a led label's (`carry-…`), «Разделить здесь»'s (`divide-…`), the draft's sheet's (`draft-…`) and the plate's of a try in the notes (`try-…`) are the page's alone. */
+ * the shelf's (`shelf-…`), a message's (`message-…`), the reading help's (`help-…`), the windows' forms' (`form-…`), the recording's screen's (`record-…`), the tools' cards' (`tool-…`), recording oneself's (`take-…`), the stack's list's (`stack-…`) and two places' compared (`compare-…`), named without it, and the rest; a led label's (`carry-…`), «Разделить здесь»'s (`divide-…`), the draft's sheet's (`draft-…`) and the plate's of a try in the notes (`try-…`) are the page's alone. */
 export function swiftMeasures(measures) {
     const all = Object.entries(measures);
     const those = (prefix) => Object.fromEntries(all.filter(([name]) => name.startsWith(prefix)).map(([name, measure]) => [name.slice(prefix.length), measure]));
-    const rest = Object.fromEntries(all.filter(([name]) => !/^(pdf|stylus|lane|signin|library|assistant|touch|bar|bookmark|map|tempo|count|shelf|message|help|form|tool|take|draft|try|stack|record|carry|divide)-/.test(name)));
+    const rest = Object.fromEntries(all.filter(([name]) => !/^(pdf|stylus|lane|signin|library|assistant|touch|bar|bookmark|map|tempo|count|shelf|message|help|form|tool|take|draft|try|stack|compare|record|carry|divide)-/.test(name)));
     return {
         [SWIFT_MEASURES]: swiftMeasureFile("PolkaMeasure", "for all the screens", rest),
         [SWIFT_PDF_MEASURES]: swiftMeasureFile("PolkaPdfMeasure", "for a PDF's screens", those("pdf-")),
@@ -483,6 +485,7 @@ export function swiftMeasures(measures) {
         [SWIFT_TOOL_MEASURES]: swiftMeasureFile("PolkaToolMeasure", "for the cards of «Инструменты»", those("tool-")),
         [SWIFT_TAKE_MEASURES]: swiftMeasureFile("PolkaTakeMeasure", "for recording oneself", those("take-")),
         [SWIFT_STACK_MEASURES]: swiftMeasureFile("PolkaStackMeasure", "for the list of the stack", those("stack-")),
+        [SWIFT_COMPARE_MEASURES]: swiftMeasureFile("PolkaCompareMeasure", "for two places one under the other", those("compare-")),
     };
 }
 

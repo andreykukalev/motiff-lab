@@ -3,12 +3,11 @@
 // so a name stands between them and «Написано» stays while the tries go under it. The places it answers are in the pixels
 // of the picture, measured once, before the cut.
 import type { Anchor } from "./draft-rows.js";
-import type { Box } from "./excerpt.js";
+import type { Box } from "./draft-elements.js";
 
 /** What a row is found by in the engraving (music-core's `drafts.notation` and `drafts.lanes`). */
 export interface RowNotes {
-    staves: number;
-    /** The id of what draws each bar's right line. */
+    /** The id of what draws each bar's right line; empty where nobody asks where the bars or the notes are. */
     lines: string[];
     /** Where notes begin and a note there. */
     onsets: [number, string][];
@@ -51,16 +50,15 @@ export interface Strip {
  *  with the row `shapes`, for the others to use while it stands. */
 export function strips(engraving: SVGSVGElement, rows: RowNotes[], pad: number, shapes = 0): Strip[] {
     const measure = new Measure(engraving);
-    const staves = (group: Element): SVGGraphicsElement[] => [...group.querySelectorAll<SVGGraphicsElement>(":scope > g.staff")];
     const measures = [...engraving.querySelectorAll<SVGGraphicsElement>("g.measure")];
-    let first = 0;
-    const cuts = rows.map((row) => {
-        const own = measures.map((bar) => staves(bar).slice(first, first + row.staves));
-        first += row.staves;
+    const cuts = rows.map((row, index) => {
+        // A row has no staves in a measure where it has no bar; music-core names each by its row, one below another (RowsNotation).
+        const own = measures.map((bar) => [...bar.querySelectorAll<SVGGraphicsElement>(`:scope > g.staff[id^="r${index}_"]`)]);
         return { row, own, places: placesOf(engraving, row, own, measure) };
     });
     // Between the staves of a row and the next one's lies the edge that what belongs to no staff (a tie, a line) is told by.
-    const edges = cuts.slice(1).map((cut, index) => (measure.staffLines(cuts[index]!.own[0]!.at(-1)!).bottom + measure.staffLines(cut.own[0]![0]!).top) / 2);
+    const drawn = cuts.map(({ own }) => own.find((bar) => bar.length > 0)!);
+    const edges = drawn.slice(1).map((staves, index) => (measure.staffLines(drawn[index]!.at(-1)!).bottom + measure.staffLines(staves[0]!).top) / 2);
     const rowAt = (y: number): number => edges.filter((edge) => edge < y).length;
     // What is not drawn (a bar's number of Verovio's own) has no place.
     const loose = looseParts(engraving, rows.length > 1).filter((part) => measure.box(part).height > 0).map((part) => ({ part, row: rowAt(measure.box(part).y + measure.box(part).height / 2) }));
@@ -109,8 +107,9 @@ function placesOf(engraving: SVGSVGElement, row: RowNotes, own: SVGGraphicsEleme
         const begins = anchors.find((anchor) => anchor.tick >= onset && anchor.line === line)?.x ?? lines[line]!.x;
         bars.push({ left: before?.line === line ? before.right : begins - measure.noteRoom, right: box.x + box.width, line });
     });
-    const staves = own[0]!.map((_, index) => union(own.map((bar) => measure.box(bar[index]!))));
-    const clefs = own[0]!.map((_, index) => own.flatMap((bar) => [...bar[index]!.querySelectorAll<SVGUseElement>("g.clef > use")])
+    const drawn = own.filter((bar) => bar.length > 0);
+    const staves = drawn[0]!.map((_, index) => union(drawn.map((bar) => measure.box(bar[index]!))));
+    const clefs = drawn[0]!.map((_, index) => drawn.flatMap((bar) => [...bar[index]!.querySelectorAll<SVGUseElement>("g.clef > use")])
         .map((sign) => {
             const { x, width } = measure.box(sign);
             return { x, right: x + width, sign };

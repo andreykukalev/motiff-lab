@@ -71,8 +71,15 @@ internal static class AssemblyWords
     /// <summary>«на тон вниз», "a tone down"; «на малую терцию вверх».</summary>
     public static string Interval(int semitones, Words words)
     {
-        int size = Math.Abs(semitones);
         bool up = semitones > 0;
+        string size = words.T(Size(semitones, words), "на " + Size(semitones, words));
+        return $"{size} {(up ? words.T("up", "вверх") : words.T("down", "вниз"))}";
+    }
+
+    /// <summary>«кварту», "a fourth": how far apart, after «на» in Russian, whichever way.</summary>
+    public static string Size(int semitones, Words words)
+    {
+        int size = Math.Abs(semitones);
         (string english, string russian) = size switch
         {
             1 => ("a semitone", "полтона"),
@@ -82,9 +89,10 @@ internal static class AssemblyWords
             5 => ("a fourth", "кварту"),
             6 => ("a tritone", "тритон"),
             7 => ("a fifth", "квинту"),
+            12 => ("an octave", "октаву"),
             _ => ($"{size} semitones", $"{size} {Words.RussianForm(size, "полутон", "полутона", "полутонов")}"),
         };
-        return words.T($"{english} {(up ? "up" : "down")}", $"на {russian} {(up ? "вверх" : "вниз")}");
+        return words.T(english, russian);
     }
 
     /// <summary>A key after «в»: «ля миноре», «ми-бемоль мажоре»; the English name as it is.</summary>

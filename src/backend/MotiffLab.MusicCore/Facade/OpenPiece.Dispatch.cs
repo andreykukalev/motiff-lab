@@ -17,7 +17,7 @@ internal sealed partial class OpenPiece
             new("phrases", static (piece, _) => Answer.Write(piece.PhrasesAnswer), CallFlags.Showing | CallFlags.OpenFirst),
             new("phrases.edit", static (piece, request) => piece.EditPhrases(request)),
             new("phrases.neighbour", static (piece, request) => piece.PhraseNeighbour(request), CallFlags.Showing),
-            new("places.compare", static (piece, request) => PlacesRequest.Compare(request, piece.Notes, piece.Piece.Meter, piece.Piece.End), CallFlags.Showing),
+            new("places.compare", static (piece, request) => PlacesRequest.Compare(piece, request), CallFlags.Showing),
             new("bars.earlier", static (piece, _) => Answer.Write(json => Answer.EarlierBars(json, piece.Piece)), CallFlags.Showing | CallFlags.OpenFirst),
             new("notation", static (piece, request) => piece.Notation(request), CallFlags.Showing | CallFlags.OpenFirst),
             new("guitar.view", static (piece, request) => piece.GuitarView(request), CallFlags.Showing | CallFlags.OpenFirst),

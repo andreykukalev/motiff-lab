@@ -111,7 +111,7 @@ struct PolkaDraftScreen: View {
     private var sheet: some View {
         ZStack {
             PolkaColor.page
-            PolkaDraftSheetView(sheet: draft.sheet)
+            PolkaSheetView(webView: draft.sheet.view.webView)
                 .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { draft.looks(text: scale, width: $0) }
                 .onChange(of: scale) { draft.looks(text: scale) }
                 .overlay(alignment: .topLeading) { PolkaTryMenu(tries: drafts.tries, draft: draft, text: text) }

@@ -211,16 +211,27 @@ final class PolkaAssistantActsTests: PolkaActsTestCase {
 
     func testTwoPhrasesStandSideBySideInThePiecesOrder() async throws {
         let (session, units) = try await open()
-        let places = [PhrasePlace(unit: units[0]), PhrasePlace(unit: units[2])]
+        let places = [units[0], units[2]].map { PhrasePlace(unit: $0).ticks }
         try await ask(session, "app.sideBySide", #"{"one": \#(phrase(3)), "other": \#(phrase(1))}"#)
-        XCTAssertEqual(beside.shown, .phrases(places))
+        XCTAssertEqual(beside.shown, .places(places))
         XCTAssertEqual(session.tools.acts.told(for: "q1")?.shown, "Фразы 1 и 3 рядом.")
         try await ask(session, "app.goTo", #"{"place": \#(phrase(2))}"#, question: "q2")
         XCTAssertNil(beside.shown, "the notes show again, to be shown a place in")
         XCTAssertNil(chosen(session), "and the place is not chosen")
         _ = session.tools.acts.told(for: "q2")
         await session.tools.acts.takeBack("q2")
-        XCTAssertEqual(beside.shown, .phrases(places))
+        XCTAssertEqual(beside.shown, .places(places))
+    }
+
+    /// Any two places of the piece stand so, not the musician's phrases alone (canvas B-21).
+    func testTwoStretchesOfBarsStandSideBySide() async throws {
+        let (session, _) = try await open()
+        let done = try await ask(session, "app.sideBySide", #"{"one": \#(bars(2, 3)), "other": \#(phrase(1))}"#)
+        XCTAssertTrue(done)
+        guard case .places(let places)? = beside.shown else { return XCTFail("not side by side") }
+        XCTAssertEqual(places.count, 2)
+        XCTAssertLessThanOrEqual(places[0].lowerBound, places[1].lowerBound, "in the piece's order")
+        XCTAssertEqual(session.tools.acts.told(for: "q1")?.shown, "Два места рядом.")
     }
 
     /// Over the whole piece, which gives way to the notes, what plays stops as by the × (E-whole-10); a Play of the same

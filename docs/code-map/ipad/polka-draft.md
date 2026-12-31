@@ -19,7 +19,7 @@ piece taken into a draft, its sheet of rows over the notes, the list of the piec
 - `PolkaDraftCompare.swift`: «Сравнить» on the shelf, the window of its «^», the pair in the shelf's middle (`PolkaDraftPair`).
 - `PolkaDraftRows.swift`: `PolkaDraftRow`, a row in words, from `drafts.lanes`; `tick(_:in:)`, the same moment in another row.
 - `PolkaDraftNotes.swift`: the rows' notes engraved for the sheet's width and the words' size, and shown.
-- `PolkaDraftSheet.swift`: the page (`Web/draft.html`) as the app holds it: told again when it loads; `pressed`, `stands`.
+- `PolkaDraftSheet.swift`: the page (`Web/draft.html`) as the app holds it, in a `PolkaSheetPage` ([polka-piece](polka-piece.md)): told again when it loads; `pressed`, `stands`.
 - `PolkaDraftSound.swift`: a `Player` of its own for what is asked for, opened by `drafts.open` with `variant`, two in turn with `inTurn` as one piece; `heard`, what it has now; the shelf observes it.
 - `PolkaDraftScreen.swift`: the window over the piece in `PolkaPieceFrame`, its bar and notices; `PolkaDraftOver`, the modifier of `PolkaPieceScreen` that shows it and the dialog of the name.
 - `PolkaDraftTries.swift` (#1147; canvas B-30, B-32, B-33, B-46): what is done with the open draft's tries, one change after another

@@ -119,15 +119,70 @@ struct PhraseNeighbourAnswer: Decodable, Sendable {
     let place: SpanAnswer?
 }
 
-/// Two places bar by bar (`places.compare`): the bars paired in order, each pair with whether its notes are the same
-/// (a bar with no partner has null on the other side and is not the same), and how many pairs are the same.
+/// Two places of a piece compared (`places.compare`): what is the same, what differs, and both written one under the other.
 struct PlacesCompareAnswer: Decodable, Equatable, Sendable {
+    enum Are: String, Decodable, Sendable {
+        case same, differing, littleInCommon, otherMeter
+    }
+
+    struct Span: Decodable, Equatable, Sendable {
+        let onset: Double
+        let end: Double
+
+        var ticks: Range<Double> { onset..<max(end, onset) }
+    }
+
+    /// Two bars that stand one under the other, by their numbers; nil opposite nothing.
     struct Bar: Decodable, Equatable, Sendable {
         let first: Int?
         let second: Int?
         let same: Bool
     }
 
+    /// Same bars that may be folded: the pairs `from` to `to`, by index, and where they are in each place.
+    struct Fold: Decodable, Equatable, Sendable {
+        let from: Int
+        let to: Int
+        let first: Span
+        let second: Span
+    }
+
+    /// What one frame is round: the pairs `from` to `to`, by index, and what stands between the rows.
+    struct Difference: Decodable, Equatable, Sendable {
+        struct Side: Decodable, Equatable, Sendable {
+            /// The elements of `document` that differ.
+            let notes: [String]
+            /// What is played of this place; nil where it has nothing there.
+            let hear: Span?
+        }
+
+        let from: Int
+        let to: Int
+        let lines: [String]
+        let spoken: String
+        let first: Side
+        let second: Side
+
+        /// Both, in the places' order.
+        var sides: [Side] { [first, second] }
+    }
+
+    let are: Are
+    /// How much higher the second place is than it is shown; 0 as written.
+    let semitones: Int
+    let line: String
+    let spoken: String
     let bars: [Bar]
-    let same: Int
+    let folds: [Fold]
+    let differences: [Difference]
+    let document: String
+
+    /// Two places of an open piece shown `semitones` from the written notes, `phrases` when both are the musician's; `written`: whatever keys they are in.
+    /// Nil when music-core refuses.
+    static func read(piece: Int32, _ first: Range<Double>, _ second: Range<Double>, phrases: Bool, written: Bool, semitones: Int) async -> PlacesCompareAnswer? {
+        func place(_ ticks: Range<Double>) -> [String: Any] { ["onset": Int(ticks.lowerBound), "end": Int(ticks.upperBound)] }
+        let request = facadeRequest(["first": place(first), "second": place(second), "phrases": phrases, "written": written, "semitones": semitones])
+        let answer = await MusicCore.run { PieceCore(piece: piece).send(.placesCompare, request) }
+        return FacadeAnswer.decode(PlacesCompareAnswer.self, answer, of: "places.compare")
+    }
 }

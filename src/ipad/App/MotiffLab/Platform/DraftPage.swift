@@ -16,7 +16,6 @@ struct DraftSheetShown: Encodable, Equatable, Sendable {
         let variant: String
         /// Which of `notes` the row is in; the rows of the first stand under one another in time.
         let document: Int
-        let staves: Int
         let lines: [String]
         let onsets: [DraftOnset]
         let bars: [DraftLanesAnswer.Bar]

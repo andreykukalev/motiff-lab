@@ -189,7 +189,7 @@ struct PolkaPhrasesFooter: View {
         if rows.count > 1 || marked != nil {
             Group {
                 if let marked {
-                    marking(PolkaPhraseMap.pair(marked))
+                    marking(marked)
                 } else {
                     Button { marked = [] } label: {
                         HStack(spacing: PolkaSpace.sm) {
@@ -209,21 +209,24 @@ struct PolkaPhrasesFooter: View {
         }
     }
 
-    private func marking(_ pair: [PhrasePlace]?) -> some View {
-        VStack(alignment: .leading, spacing: PolkaSpace.sm) {
-            if pair == nil {
-                Text(text["polkaPiece.compare.markTwo"]).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
-            }
+    private func marking(_ marked: [PhrasePlace]) -> some View {
+        let pair = PolkaPhraseMap.pair(marked)
+        return VStack(alignment: .leading, spacing: PolkaSpace.sm) {
+            Text(text.format("polkaPiece.compare.marked", text["polkaPiece.compare.markTwo"], String(marked.count)))
+                .polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
             HStack(spacing: PolkaSpace.sm) {
                 Button { if let pair { show(pair) } } label: {
-                    Text(pair.map { text.format("polkaPiece.compare.show", $0[0].number, $0[1].number) } ?? text["polkaPiece.compare.show.none"])
-                        .lineLimit(1)
-                        .frame(maxWidth: .infinity)
+                    HStack(spacing: PolkaSpace.sm) {
+                        PolkaIcon(.swap)
+                        Text(pair.map { text.format("polkaPiece.compare.show", $0[0].number, $0[1].number) } ?? text["polkaPiece.compare.show.none"])
+                            .lineLimit(1)
+                    }
+                    .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.polka(.main))
                 .polkaUnavailable(pair == nil ? text["polkaPiece.compare.markTwo"] : nil)
                 .accessibilityIdentifier("ml-phrases-compare-show")
-                Button(text["polkaPiece.compare.cancel"]) { marked = nil }
+                Button(text["polkaPiece.compare.cancel"]) { self.marked = nil }
                     .buttonStyle(.polka(.normal))
             }
         }

@@ -6,12 +6,11 @@ import { type BesideRow, DraftBeside } from "./draft-beside.js";
 import { type ChordAt, type ChordSign, chordBand } from "./draft-chords.js";
 import type { TryCard } from "./draft-card.js";
 import { headOf } from "./draft-head.js";
-import { element, placed } from "./draft-elements.js";
+import { type Box, element, placed } from "./draft-elements.js";
 import { clefInForce, Following, roomAt, scrollFor, soundAt, type Turn, turnAt } from "./draft-rows.js";
 import { showClef, type Stand, standing } from "./draft-stand.js";
 import type { Stretch } from "./draft-stretch.js";
 import { type BarPlace, type RowNotes, type Strip, strips } from "./draft-strip.js";
-import type { Box } from "./excerpt.js";
 
 export interface SheetRow extends RowNotes, TryCard {
     variant: string;

@@ -1,0 +1,55 @@
+/* Two places of a piece one under the other (Scripts/score/compare-sheet.ts; kit «Полка», «Сравнение»; canvas F-07, F-19…F-24):
+   the page's white in both themes. What is common is grey, what differs is ink in one frame round both rows. */
+html, body { margin: 0; min-height: 100vh; background: var(--polka-color-page); color: var(--polka-color-ink); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-text-size-adjust: none; }
+main { --text: 1; position: relative; margin: 0 var(--polka-measure-compare-side); padding-right: 0; }
+@media (max-width: 1000px) { main { margin: 0 var(--polka-measure-compare-side-narrow); } }
+button { margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; -webkit-tap-highlight-color: transparent; }
+button:focus-visible { outline: var(--polka-measure-focus-ring) solid var(--polka-color-app); }
+[hidden] { display: none !important; }
+.engraving { position: absolute; visibility: hidden; }
+
+/* The row's name stands while its notes go to the side under it. */
+.line { position: absolute; z-index: 3; left: 0; right: 0; pointer-events: none; }
+.head { position: sticky; left: var(--polka-space-xs); display: inline-flex; align-items: center; gap: var(--polka-space-sm); box-sizing: border-box; height: calc(var(--polka-size-touch-min) * var(--text)); padding-right: var(--polka-space-md); border-radius: var(--polka-radius-md); background: var(--polka-color-page); white-space: nowrap; pointer-events: auto; }
+.play { position: relative; flex: none; width: var(--polka-size-touch-min); height: var(--polka-size-touch-min); margin-left: calc((var(--polka-measure-compare-play) - var(--polka-size-touch-min)) / 2); margin-right: calc((var(--polka-measure-compare-play) - var(--polka-size-touch-min)) / 2); }
+.play::before { content: ""; position: absolute; inset: calc((var(--polka-size-touch-min) - var(--polka-measure-compare-play)) / 2); box-sizing: border-box; border: var(--polka-size-compare-frame) solid var(--polka-color-ink); border-radius: 50%; }
+.play::after { content: ""; position: absolute; inset: calc((var(--polka-size-touch-min) - var(--polka-measure-compare-play-icon)) / 2); background: currentColor; -webkit-mask: var(--polka-icon-play) center / contain no-repeat; mask: var(--polka-icon-play) center / contain no-repeat; }
+.play.sounds::after { -webkit-mask-image: var(--polka-icon-pause); mask-image: var(--polka-icon-pause); }
+.number { color: var(--polka-color-pencil); font: var(--polka-type-hand-place); font-size: calc(var(--polka-measure-compare-number) * var(--text)); }
+.name { color: var(--polka-color-pencil); font: var(--polka-type-hand-mark); font-size: calc(var(--polka-measure-compare-name) * var(--text)); }
+.address { font: var(--polka-type-body); font-size: calc(1em * var(--text)); font-weight: 500; font-variant-numeric: tabular-nums; }
+
+/* The brace stands out to the left; bars folded take no room to the right. */
+.notes { position: absolute; top: 0; bottom: 0; left: calc(-1 * var(--polka-space-2xl)); right: 0; overflow-x: clip; }
+.notes > * { margin-left: var(--polka-space-2xl); }
+.notes > svg { position: absolute; display: block; overflow: visible; }
+.notes svg.definition-scale { color: var(--polka-color-control-border); fill: var(--polka-color-control-border); overflow: visible; }
+.notes .ink, .plain .notes svg.definition-scale { color: var(--polka-color-ink); fill: var(--polka-color-ink); }
+.engraving g.mNum, .notes g.mNum { display: none; }
+.bar { position: absolute; color: var(--polka-color-text-muted); font: var(--polka-type-label-sm); font-size: calc(var(--polka-measure-compare-bar) * var(--text)); font-weight: 500; font-variant-numeric: tabular-nums; pointer-events: none; }
+
+/* Bars folded into a tile, and the clef and the key written again after it. */
+.folded { opacity: 0; visibility: hidden; }
+.opening { visibility: hidden; }
+.opens > .opening { visibility: inherit; }
+.cut g.system > :is(path, g.grpSym) { visibility: hidden; }
+.tile { position: absolute; z-index: 1; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--polka-space-sm); width: calc(var(--polka-measure-compare-tile) * var(--text)); height: calc(var(--polka-measure-compare-tile-height) * var(--text)); border: var(--polka-measure-compare-tile-frame) dashed var(--polka-color-control-border); border-radius: var(--polka-radius-md); background: var(--polka-color-page); }
+.where { font: var(--polka-type-label); font-size: calc(var(--polka-measure-compare-tile-address) * var(--text)); font-variant-numeric: tabular-nums; }
+.same { color: var(--polka-color-text-muted); font: var(--polka-type-page-number); font-size: calc(1em * var(--text)); }
+.unfold { --at: calc(var(--polka-measure-compare-tile-icon) / 4); display: flex; width: var(--polka-measure-compare-tile-icon); height: var(--polka-measure-compare-tile-icon); background: var(--polka-color-text-muted); -webkit-mask: var(--polka-icon-left) calc(-1 * var(--at)) 0 / 100% no-repeat, var(--polka-icon-right) var(--at) 0 / 100% no-repeat; mask: var(--polka-icon-left) calc(-1 * var(--at)) 0 / 100% no-repeat, var(--polka-icon-right) var(--at) 0 / 100% no-repeat; }
+
+.differs { position: absolute; z-index: 1; box-sizing: border-box; border: var(--polka-size-compare-frame) solid var(--polka-color-app); border-radius: var(--polka-radius-md); }
+/* As wide to the finger as any button, however narrow the note. */
+.differs::before { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 100%; min-width: var(--polka-size-touch-min); transform: translateX(-50%); }
+.differs::after { content: ""; position: absolute; inset: 0; border-radius: var(--polka-radius-sm); background: var(--polka-color-app); opacity: var(--polka-measure-compare-fill); }
+.differs.sounds { border-width: var(--polka-measure-compare-sounds); }
+.differs.sounds::after { opacity: var(--polka-measure-compare-fill-sounds); }
+.words { position: absolute; z-index: 2; padding: var(--polka-measure-compare-words-over) var(--polka-measure-compare-words-side); border-radius: var(--polka-measure-compare-words-radius); background: var(--polka-color-page); color: var(--polka-color-app); font: var(--polka-type-label); font-size: calc(var(--polka-measure-compare-words) * var(--text)); line-height: 1.3; text-align: center; white-space: nowrap; pointer-events: none; }
+
+/* A run unfolded: the bars go apart before the eyes. */
+.moves :is(.folded, g.measure, .bar, .tile, .differs, .words, .line, .notes > svg) { transition: transform var(--polka-motion-reflow) var(--polka-motion-reflow-easing), opacity var(--polka-motion-reflow) var(--polka-motion-reflow-easing), left var(--polka-motion-reflow) var(--polka-motion-reflow-easing), top var(--polka-motion-reflow) var(--polka-motion-reflow-easing), width var(--polka-motion-reflow) var(--polka-motion-reflow-easing), height var(--polka-motion-reflow) var(--polka-motion-reflow-easing); }
+@media (prefers-reduced-motion: reduce) { .moves * { transition: none !important; } }
+
+/* With the panels away the notes, the names, the frames and the words stay; nothing is pressed (BP-07). */
+.bare .play { visibility: hidden; }
+.bare :is(.play, .tile, .differs) { pointer-events: none; }

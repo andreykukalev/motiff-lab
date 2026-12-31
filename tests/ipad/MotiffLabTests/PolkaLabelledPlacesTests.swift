@@ -3,10 +3,10 @@ import XCTest
 
 @testable import MotiffLab
 
-/// Two places side by side over the notes and the panels put away (PolkaPlacesCompare; canvas BP-07): which of its points
+/// Two places of a label side by side over the notes and the panels put away (PolkaLabelledPlaces; canvas T-05): which of its points
 /// are empty paper, asked of the view on the screen as a finger asks.
 @MainActor
-final class PolkaPlacesCompareTests: XCTestCase {
+final class PolkaLabelledPlacesTests: XCTestCase {
     private let panels = PolkaPanelsAway()
     private let room = CGSize(width: 800, height: 700)
     private var window: UIWindow?
@@ -20,17 +20,17 @@ final class PolkaPlacesCompareTests: XCTestCase {
     /// panels away the Plays' places are paper too, and the notes still are not.
     func testAllButTheNotesAndTheControlsIsPaper() async throws {
         try await show()
-        let plays = PolkaSpace.xl + PolkaMeasure.comparePlay / 2, notes = room.width - PolkaSpace.xl - 20
+        let plays = PolkaCompareMeasure.edge + PolkaSize.touchMin / 2, notes = room.width / 2
         XCTAssertEqual(taken(at: 6), 0, "the margin")
-        XCTAssertGreaterThanOrEqual(taken(at: plays), 2 * PolkaMeasure.comparePlay - 4, "a Play each")
         let engraved = taken(at: notes)
+        XCTAssertGreaterThanOrEqual(taken(at: plays), engraved + 2 * PolkaCompareMeasure.play - 4, "a Play each over its notes")
         XCTAssertGreaterThanOrEqual(engraved, 2 * PolkaSize.touchMin - 4, "the room of the notes of each")
         XCTAssertLessThan(engraved, room.height / 2, "the rest is paper")
 
         panels.paperTouched()
         try await Task.sleep(for: .milliseconds(200))
         XCTAssertTrue(panels.away)
-        XCTAssertEqual(taken(at: plays), 0, "where the Plays were")
+        XCTAssertEqual(taken(at: plays), engraved, "where the Plays were")
         XCTAssertEqual(taken(at: notes), engraved, "the notes where they were")
     }
 
@@ -44,11 +44,9 @@ final class PolkaPlacesCompareTests: XCTestCase {
     }
 
     private func show() async throws {
-        let places = ["1", "4"].map {
-            PolkaComparedPlace(number: $0, title: "Фраза \($0)", ticks: 0..<1920, address: BarSpan(bars: 1...1), listen: "Слушать фразу \($0)")
-        }
-        let view = PolkaPlacesCompare(places: places, pickupBeat: nil, chosen: nil, playing: false, unavailable: nil,
-                                      text: UIText(language: "ru"), panels: panels, paper: panels.paperTouched, listen: { _ in })
+        let places = ["К Элизе", "Менуэт"].map { PolkaLabelledPlace(title: $0, address: BarSpan(bars: 1...1)) }
+        let view = PolkaLabelledPlaces(places: places, sounding: nil, unavailable: nil, text: UIText(language: "ru"), panels: panels, paper: panels.paperTouched,
+                                       listen: { _ in }, open: { _ in })
         let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
         let window = UIWindow(windowScene: scene)
         window.frame = CGRect(origin: .zero, size: room)

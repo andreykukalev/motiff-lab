@@ -6,8 +6,8 @@ struct PolkaPieceComesBack: ViewModifier {
     let session: PolkaPieceSession
     let materials: PolkaPieceMaterials
     let beside: PolkaPlacesBeside
-    /// How the piece is opened from a label; the screen is made with the first.
-    let arrival: PolkaLabelArrival?
+    /// They hold how the piece is opened from a label; the screen is made with the first.
+    let links: PolkaLabelLinks?
     @Environment(\.isEnabled) private var enabled
     @Environment(\.scenePhase) private var phase
     @Environment(\.polkaMainNotes) private var mainNotes
@@ -15,7 +15,7 @@ struct PolkaPieceComesBack: ViewModifier {
     func body(content: Content) -> some View {
         content
             .onChange(of: enabled, initial: true) { _, seen in if seen { mainNotes?.reopening.notes = session } }
-            .onChange(of: arrival) { _, now in if let now { arrives(now) } }
+            .onChange(of: links?.arrival) { _, now in if let now { arrives(now) } }
             .onChange(of: phase) { _, now in session.scenePhaseChanged(now) }
     }
 
@@ -25,7 +25,8 @@ struct PolkaPieceComesBack: ViewModifier {
         case .walk(let walk):
             beside.leave(in: session)
             Task { await session.labels.arrive(at: walk) }
-        case .pair(let pair): beside.shown = .labelled(pair)
+        case .pair(let pair):
+            beside.shown = links.map { PolkaPlacesBeside.shown(pair, $0.catalogue, on: session.piece.file) }
         }
     }
 }

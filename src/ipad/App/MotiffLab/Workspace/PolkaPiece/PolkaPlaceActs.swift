@@ -38,17 +38,17 @@ struct PolkaGoToAct: PolkaAct {
     }
 }
 
-/// Two of the musician's phrases or parts side by side over the notes, as «Показать рядом» of «Фразы» puts them.
+/// Two places side by side over the notes, as «Показать рядом» of «Фразы» puts two phrases.
 struct PolkaSideBySideAct: PolkaAct {
     let changes: Set<PolkaActPart> = [.beside, .sound]
     let seenInNotes = true
 
     func perform(_ action: JSONValue, in piece: PolkaActState) async -> PolkaDeed {
-        let places = ["one", "other"].compactMap { PolkaAskedPlace(action[$0], in: piece)?.own }
+        let places = ["one", "other"].compactMap { PolkaAskedPlace(action[$0], in: piece)?.ticks }
         guard places.count == 2, piece.beside != nil else { return .couldNot(.unknown) }
         guard !piece.session.tools.window.open else { return .couldNot(.windowOpen) }
-        let inOrder = places.sorted { $0.ticks.lowerBound < $1.ticks.lowerBound }
-        await piece.leaveBeside(for: .phrases(inOrder))
-        return .besideEachOther(PolkaPieceCompare.title(inOrder, text: piece.session.text))
+        let inOrder = places.sorted { $0.lowerBound < $1.lowerBound }
+        await piece.leaveBeside(for: .places(inOrder))
+        return .besideEachOther(PolkaPlaceBeside.title(inOrder.map { PolkaPlaceBeside($0, in: piece.session) }, piece.session.text))
     }
 }

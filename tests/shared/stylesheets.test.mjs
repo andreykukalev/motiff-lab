@@ -7,7 +7,8 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
 const root = new URL("../../", import.meta.url);
-const sheets = ["src/ipad/App/Web/polka-tokens.css", "src/ipad/App/Web/score.css", "src/ipad/App/Web/roll.css", "src/ipad/App/Web/draft.css"];
+const sheets = ["src/ipad/App/Web/polka-tokens.css", "src/ipad/App/Web/score.css", "src/ipad/App/Web/roll.css", "src/ipad/App/Web/draft.css",
+    "src/ipad/App/Web/compare.css"];
 
 for (const sheet of sheets) {
     test(`${sheet} closes every brace it opens`, () => {
@@ -29,7 +30,7 @@ for (const sheet of sheets) {
 // Kit «Полка», «Белая страница и тёплая бумага» (24.12, #1284): the page of notes is white in the dark theme too, and all
 // that lies on it takes the light values; only the falling notes' page follows the theme.
 test("the notes' pages know of no theme, and their ground is the page's white", () => {
-    for (const path of ["src/ipad/App/Web/score.css", "src/ipad/App/Web/excerpt.css", "src/ipad/App/Web/score.js", "src/ipad/App/Web/pictures.js",
+    for (const path of ["src/ipad/App/Web/score.css", "src/ipad/App/Web/excerpt.css", "src/ipad/App/Web/compare.css", "src/ipad/App/Web/compare.js", "src/ipad/App/Web/score.js", "src/ipad/App/Web/pictures.js",
         "src/shared/Scripts/score/ipad-page/page-layout.ts"]) {
         assert.doesNotMatch(readFileSync(new URL(path, root), "utf8"), /data-polka-theme/, path);
     }

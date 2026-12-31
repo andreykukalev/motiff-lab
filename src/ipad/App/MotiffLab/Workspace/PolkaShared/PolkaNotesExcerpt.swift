@@ -2,9 +2,9 @@ import SwiftUI
 import WebKit
 
 /// Bars of the piece engraved on their own for a small view of «Полка» (kit rules, «Знак своей фразы»; canvas F-04,
-/// F-07, B-21; brief 4.3.18, 4.6.8): the start of a phrase in a row of «Фразы», a place beside another. music-core
-/// writes the bars (`notation` with `bars`, the top staff alone with `staff`), Verovio lays them out, and the page
-/// Web/excerpt.css and excerpt.js draw them in the kit's ink with a frame round the bars named (Scripts/score/excerpt.ts).
+/// T-05; brief 4.3.18, 4.11.11): the start of a phrase in a row of «Фразы», a labelled place beside one of another piece. music-core
+/// writes the bars (`notation` with `bars`, the top staff alone with `staff`), Verovio lays them out, and Web/excerpt.css draws
+/// them in the kit's ink.
 struct PolkaNotesExcerpt: Equatable, Sendable {
     /// How an excerpt is laid out.
     enum Layout: Equatable, Sendable {
@@ -50,19 +50,17 @@ struct PolkaNotesExcerpt: Equatable, Sendable {
         engraver.setOptions(options(layout))
         guard engraver.load(mei), engraver.pageCount > 0 else { return nil }
         let svg = engraver.svg(page: 1)
-        guard let size = ReferenceEngraving.viewBox(svg) else { return nil }
+        guard let size = Engraver.viewBox(svg) else { return nil }
         return PolkaNotesExcerpt(svg: svg, width: size.width, height: size.height)
     }
 
-    /// The page that shows the excerpt: the kit's tokens, the excerpt's stylesheet and module, and the bars to frame,
-    /// counted from 0 in the excerpt's order.
-    func page(framed: [Int]) -> String {
+    /// The page that shows the excerpt: the kit's tokens and the excerpt's stylesheet.
+    var page: String {
         """
         <!doctype html><html><head><meta charset="utf-8">\
         <meta name="viewport" content="width=device-width, initial-scale=1">\
-        <link rel="stylesheet" href="polka-tokens.css"><link rel="stylesheet" href="excerpt.css">\
-        <script type="module" src="excerpt.js"></script></head>\
-        <body data-framed="\(framed.map(String.init).joined(separator: ","))">\(svg)</body></html>
+        <link rel="stylesheet" href="polka-tokens.css"><link rel="stylesheet" href="excerpt.css"></head>\
+        <body>\(svg)</body></html>
         """
     }
 
@@ -73,11 +71,10 @@ struct PolkaNotesExcerpt: Equatable, Sendable {
 }
 
 /// An excerpt live: a web view of its own page, with nothing under the notes, that takes no touch and is hidden from
-/// VoiceOver (the place it stands in says what it shows). Drawn again only when the excerpt or the framed bars
-/// change. Only for the two places side by side: a list's rows show pictures (PolkaExcerptImages).
+/// VoiceOver (the place it stands in says what it shows). Drawn again only when the excerpt
+/// changes. Only for the two places side by side: a list's rows show pictures (PolkaExcerptImages).
 struct PolkaNotesExcerptView: UIViewRepresentable {
     let excerpt: PolkaNotesExcerpt
-    var framed: [Int] = []
 
     func makeCoordinator() -> Shown { Shown() }
 
@@ -101,7 +98,7 @@ struct PolkaNotesExcerptView: UIViewRepresentable {
     }
 
     func updateUIView(_ view: WKWebView, context: Context) {
-        let page = excerpt.page(framed: framed)
+        let page = excerpt.page
         guard context.coordinator.page != page else { return }
         context.coordinator.page = page
         view.loadHTMLString(page, baseURL: BundleSchemeHandler.url("Web/"))
@@ -118,7 +115,6 @@ struct PolkaNotesExcerptView: UIViewRepresentable {
 struct PolkaEngravedBars: View {
     let piece: Int32
     let bars: ClosedRange<Int>
-    var framed: [Int] = []
     let semitones: Int
     @State private var excerpt: PolkaNotesExcerpt?
     @State private var room: CGFloat = 0
@@ -132,7 +128,7 @@ struct PolkaEngravedBars: View {
 
     @ViewBuilder private var shown: some View {
         if let excerpt, room > 0 {
-            PolkaNotesExcerptView(excerpt: excerpt, framed: framed)
+            PolkaNotesExcerptView(excerpt: excerpt)
                 .frame(width: room, height: excerpt.height(at: Double(room)))
                 .polkaNotesCard()
         } else {

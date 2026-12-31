@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// What stands over the notes in their place and its top bar, by what the screen's `PolkaPlacesBeside` shows: two phrases
-/// (PolkaPieceCompare), two places of a label (PolkaPieceLabelCompare) or the whole piece (PolkaWholePiece). The notes'
+/// What stands over the notes in their place and its top bar, by what the screen's `PolkaPlacesBeside` shows: two places of the piece
+/// (PolkaPieceCompare), two of different pieces (PolkaPieceLabelCompare) or the whole piece (PolkaWholePiece). The notes'
 /// own view stays under it.
 struct PolkaInsteadOfNotes: View {
     let shown: PolkaPlacesBeside.Shown
@@ -13,13 +13,11 @@ struct PolkaInsteadOfNotes: View {
 
     var body: some View {
         switch shown {
-        case .phrases(let places):
-            PolkaPieceCompare(session: session, places: places)
+        case .places(let places):
+            PolkaPieceCompare(session: session, places: places) { beside.leave(to: $0, in: session) }
+                .id(places)
         case .labelled(let pair):
-            if let links {
-                PolkaPieceLabelCompare(session: session, pair: pair, catalogue: links.catalogue,
-                                       choose: { beside.choose($0, of: pair, links, in: session) }, open: { beside.open($0, of: pair, links, in: session) })
-            }
+            if let links { PolkaPieceLabelCompare(session: session, pair: pair, links: links, beside: beside) }
         case .whole:
             PolkaPanelsReader(panels: session.tools.panels) { PolkaWholePiece(session: session, picture: beside.picture, landscape: landscape, away: $0) { beside.leave(at: $0, in: session) } }
                 .polkaOnPage()
@@ -29,8 +27,8 @@ struct PolkaInsteadOfNotes: View {
     /// The top bar over it, whose × shows the notes of the piece called `title`.
     @ViewBuilder func header(title: String) -> some View {
         switch shown {
-        case .phrases(let places): PolkaPieceCompare.header(places, piece: title, text: session.text, close: toNotes)
-        case .labelled(let pair): PolkaPieceLabelCompare.header(pair, text: session.text, close: toNotes)
+        case .places(let places): PolkaPieceCompare.header(places, piece: title, session: session, close: toNotes)
+        case .labelled(let pair): PolkaPieceLabelCompare.header(pair, text: session.text) { links?.list($0) }
         case .whole: PolkaWholePiece.header(piece: title, text: session.text, close: toNotes)
         }
     }

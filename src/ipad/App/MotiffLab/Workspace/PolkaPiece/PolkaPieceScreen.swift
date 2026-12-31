@@ -15,7 +15,7 @@ import SwiftUI
 /// of приёмы (kit «Метки приёмов»; canvas T-01, T-02, T-04, T-05): «Метка приёма» is the shelf's popover, which the
 /// place's panel opens too; a sign's menu stands over the notes (PolkaPieceLabelMenu); a piece opened
 /// from a label arrives at its place (`links`), and two of a label's places stand side by side as two phrases do
-/// (PolkaPieceLabelCompare). The window «Падающие ноты» (PolkaFallingWindow) takes the top bar's and the notes' places,
+/// or, of different pieces, by themselves (PolkaPieceLabelCompare). The window «Падающие ноты» (PolkaFallingWindow) takes the top bar's and the notes' places,
 /// the same web view in it, the shelf staying and the map away; what stands over the notes in their place closes it.
 struct PolkaPieceScreen: View {
     @StateObject private var session: PolkaPieceSession
@@ -66,7 +66,9 @@ struct PolkaPieceScreen: View {
         _session = StateObject(wrappedValue: PolkaPieceSession(piece: piece, catalogue: links?.catalogue, consent: assistant?.consent))
         _materials = StateObject(wrappedValue: PolkaPieceMaterials(piece: piece, on: landing?.source ?? .notes))
         _open = State(initialValue: PolkaOpenPanel(panel.map(Panel.sample)))
-        if case .pair(let pair)? = links?.arrival { _beside = StateObject(wrappedValue: PolkaPlacesBeside(.labelled(pair))) }
+        if let links, case .pair(let pair)? = links.arrival {
+            _beside = StateObject(wrappedValue: PolkaPlacesBeside(PolkaPlacesBeside.shown(pair, links.catalogue, on: piece.file)))
+        }
         self.details = details
         self.links = links
         self.assistant = assistant
@@ -181,7 +183,7 @@ struct PolkaPieceScreen: View {
     private func notes(covered: Bool, away: Bool, plaque: PolkaFramePlaque?, falling: PolkaFallingWindow.View?) -> some View {
         let sight = atSight
         return PolkaPieceFrame(bare: sight, covered: covered, panelOpen: framePanel != nil, panelBehind: open.behind,
-                               leave: leavePanel, hasStrip: falling == nil, away: away,
+                               leave: leavePanel, hasStrip: falling == nil && !beside.ofTwoPieces, away: away,
                                notes: falling == nil && !comparing ? PolkaCarriedScore(score: session.score) : nil, bringBack: session.tools.panels.bringBack, plaque: plaque,
                                behind: falling.map { _ in PolkaNotesBehind(picture: session.tools.window.behind) }, turned: turned) { wide in
             PolkaFallingBar(session: session) { topBar(wide: wide) } bookmarks: {
@@ -237,7 +239,7 @@ struct PolkaPieceScreen: View {
             session.disappeared(keeping: { [pages = pdf.session] in await pages?.stylus.leave() }, saved: saved)
             others.screenGone()
         }
-        .modifier(PolkaPieceComesBack(session: session, materials: materials, beside: beside, arrival: links?.arrival))
+        .modifier(PolkaPieceComesBack(session: session, materials: materials, beside: beside, links: links))
         .onChange(of: details?.title) { _, title in if let title { session.retitled(title) } }
         // Under a recording or other notes their screen tells it: one notice, said to VoiceOver once.
         .onChange(of: details?.told) { _, told in if let told, materials.on == .notes || materials.on == .pdf { session.show(told) } }
@@ -349,7 +351,7 @@ struct PolkaPieceScreen: View {
     /// «Показать рядом»: the two marked rows stand side by side over the notes, and the panel goes.
     private func compare(_ places: [PhrasePlace]) {
         panel = nil
-        beside.shown = .phrases(places)
+        beside.shown = .places(places.map(\.ticks))
     }
 
     /// The pencil in the top bar, a tool of its capsule or its ×: the pencil taken with `tool`, or put away

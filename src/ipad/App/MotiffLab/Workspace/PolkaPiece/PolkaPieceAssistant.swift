@@ -196,6 +196,15 @@ struct PolkaPieceAssistant {
         }
     }
 
+    /// «Показать рядом»: two `places` of an answer one under the other over the notes (PolkaPieceCompare). Changes what stands over them.
+    func showBeside(_ places: [AssistantAnswer.Place]) {
+        let ticks = places.compactMap(\.address).compactMap(session.player.barBeats.ticks(of:))
+        guard ticks.count == 2, let beside = session.tools.acts.beside else { return }
+        draft?.pause()
+        session.tools.acts.toNotes()
+        beside.leave(for: .places(ticks.sorted { $0.lowerBound < $1.lowerBound }), in: session)
+    }
+
     /// The panel closed, not gone from over the PDF to the notes: nothing it ringed stays in them.
     func clearShown() {
         session.score.highlight([], scroll: false)

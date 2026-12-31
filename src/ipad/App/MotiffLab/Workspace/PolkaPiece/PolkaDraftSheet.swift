@@ -1,13 +1,12 @@
+import Foundation
 import QuartzCore
-import SwiftUI
-import WebKit
 
 /// The draft's sheet in a web view of its own (Web/draft.html over Scripts/score/draft-sheet.ts), as the falling notes are
 /// (RollController): the rows of notes Verovio engraved, one under another, moved to the side together. It is told what it
 /// shows, which row is chosen and where the sound is, keeps that, and tells it again when its page loads, the first time or
 /// after iPadOS ended its process; what the musician does on it comes back through `pressed`.
 @MainActor
-final class PolkaDraftSheet: NSObject {
+final class PolkaDraftSheet {
     /// What the page was told last.
     private struct Told {
         var sheet: DraftSheetShown?
@@ -21,33 +20,20 @@ final class PolkaDraftSheet: NSObject {
     var pressed: (@MainActor (DraftEvent) -> Void)?
     /// The page shows the rows it was told of, the first time and each time it loads anew.
     var stands: (@MainActor () -> Void)?
-    let webView: WKWebView
+    let view = PolkaSheetPage("draft")
     private let page: DraftPage
-    private var watch: WebContentWatch?
     private var told = Told()
     private var ready = false
     /// It shows `told.sheet`, so the rest can be told as it changes.
     private var shows = false
 
-    override init() {
-        let configuration = WKWebViewConfiguration()
-        configuration.setURLSchemeHandler(BundleSchemeHandler(), forURLScheme: BundleSchemeHandler.scheme)
-        webView = WKWebView(frame: .zero, configuration: configuration)
-        page = DraftPage(webView)
-        super.init()
-        webView.configuration.userContentController.add(PolkaDraftRelay(self), name: "draft")
-        webView.isOpaque = false
-        webView.backgroundColor = .clear
-        webView.scrollView.bounces = false
-        webView.scrollView.contentInsetAdjustmentBehavior = .never
-        let watch = WebContentWatch(phase: "draft") { [weak self] in
-            guard let self else { return false }
-            (ready, shows) = (false, false)
-            return true
+    init() {
+        page = DraftPage(view.webView)
+        view.loaded = { [weak self] in self?.pageDidLoad() }
+        view.lost = { [weak self] in self.map { ($0.ready, $0.shows) = (false, false) } }
+        view.said = { [weak self] message in
+            if let event = DraftEvent(message) { self?.pressed?(event) }
         }
-        self.watch = watch
-        webView.navigationDelegate = watch
-        webView.load(URLRequest(url: BundleSchemeHandler.url("Web/draft.html")))
     }
 
     func show(_ sheet: DraftSheetShown) {
@@ -89,7 +75,7 @@ final class PolkaDraftSheet: NSObject {
         if shows { Task { await page.bare(away) } }
     }
 
-    fileprivate func pageDidLoad() {
+    private func pageDidLoad() {
         ready = true
         Task { await tell() }
     }
@@ -111,32 +97,4 @@ final class PolkaDraftSheet: NSObject {
         await page.bare(told.bare)
         stands?()
     }
-}
-
-/// Passes the page's messages on without the web view keeping the sheet alive.
-private final class PolkaDraftRelay: NSObject, WKScriptMessageHandler {
-    weak var sheet: PolkaDraftSheet?
-
-    init(_ sheet: PolkaDraftSheet) {
-        self.sheet = sheet
-    }
-
-    func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
-        if message.body as? String == "ready" {
-            MainActor.assumeIsolated { sheet?.pageDidLoad() }
-        } else if let body = message.body as? [String: Any] {
-            MainActor.assumeIsolated {
-                if let event = DraftEvent(body) { sheet?.pressed?(event) }
-            }
-        }
-    }
-}
-
-/// The sheet's web view on the screen.
-struct PolkaDraftSheetView: UIViewRepresentable {
-    let sheet: PolkaDraftSheet
-
-    func makeUIView(context: Context) -> WKWebView { sheet.webView }
-
-    func updateUIView(_ view: WKWebView, context: Context) {}
 }

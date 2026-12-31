@@ -69,7 +69,10 @@ final class PhraseAnswerFixturesTests: FacadeFixturesCase {
 
         let compared = try XCTUnwrap(FacadeAnswerFixturesTests.answers("phrases.marks", call: "places.compare").first)
         let bars = try XCTUnwrap(FacadeAnswer.decode(PlacesCompareAnswer.self, compared.text, of: "places.compare"), "\(reported)")
+        XCTAssertEqual(bars.are, .differing)
         XCTAssertEqual(bars.bars.map(\.same), [true, true, true, false, false], "two places bar by bar")
+        XCTAssertEqual(bars.differences.map(\.lines), [["G♯ → C"], ["C, E → A"]])
+        XCTAssertEqual(bars.differences.first?.second.hear?.ticks, 3840..<5280, "from the bar before it")
         XCTAssertEqual(bars.bars.last, PlacesCompareAnswer.Bar(first: 4, second: 8, same: false))
     }
 }

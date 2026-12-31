@@ -97,15 +97,15 @@ final class PolkaPiecePhrases: ObservableObject {
         Task { await score.reveal(place.ticks.lowerBound) }
     }
 
-    /// Play of a place that stands beside another (PolkaPlacesCompare): the place it is plays or pauses as Play does;
+    /// Play of a place that stands beside another (PolkaPieceCompare), by what selects it: the place it is plays or pauses as Play does;
     /// another becomes the place, a new place as any other, and plays. Changes the place and the sound.
-    func listen(_ place: PhrasePlace) {
-        guard self.place != place else {
+    func listen(_ span: Range<Double>) {
+        guard score.selectionModel.selection.map({ $0.onset..<$0.end }) != span else {
             host?.play()
             return
         }
         Task {
-            await score.select(place.span.lowerBound, place.span.upperBound, replaces: true)
+            await score.select(span.lowerBound, span.upperBound, replaces: true)
             if host?.playing == false { host?.play() }
         }
     }

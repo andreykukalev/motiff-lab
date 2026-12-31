@@ -1,13 +1,14 @@
 import Foundation
 
-/// What stands over the notes in their place: two of the musician's phrases or parts side by side (PolkaPieceCompare), two
-/// places of a label (PolkaPieceLabelCompare), or the whole piece small (PolkaWholePiece): the screen's, and the one owner
+/// What stands over the notes in their place: two places of the piece compared (PolkaPieceCompare), two
+/// places of a label of different pieces (PolkaPieceLabelCompare), or the whole piece small (PolkaWholePiece): the screen's, and the one owner
 /// of which.
 @MainActor
 final class PolkaPlacesBeside: ObservableObject {
     enum Shown: Equatable {
-        /// In the piece's order.
-        case phrases([PhrasePlace])
+        /// Two places of this piece, in its order.
+        case places([Range<Double>])
+        /// Two of different pieces.
         case labelled(PolkaLabelPair)
         case whole
     }
@@ -20,6 +21,15 @@ final class PolkaPlacesBeside: ObservableObject {
     init(_ shown: Shown? = nil) {
         self.shown = shown
     }
+
+    /// Two places of a label on the screen of the piece in `file`: compared where both are this piece's.
+    static func shown(_ pair: PolkaLabelPair, _ catalogue: LabelCatalogue, on file: URL?) -> Shown {
+        guard file != nil, pair.places.allSatisfy({ catalogue.file(of: $0.project) == file }) else { return .labelled(pair) }
+        return .places(pair.places.map(\.ticks).sorted { $0.lowerBound < $1.lowerBound })
+    }
+
+    /// Whether two pieces' places stand here, which no map of one piece shows.
+    var ofTwoPieces: Bool { if case .labelled = shown { true } else { false } }
 
     /// «Вся пьеса» in «Ещё»: the whole piece shows, and the pencil's lens goes. Changes `shown`.
     func showWhole(in session: PolkaPieceSession) {
@@ -61,14 +71,37 @@ final class PolkaPlacesBeside: ObservableObject {
         }
     }
 
-    /// A place of the pair touched: in this piece it becomes the screen's place, as a place a label's walk comes to;
-    /// a place of another piece opens that piece with the same two side by side. Changes `shown`.
-    func choose(_ index: Int, of pair: PolkaLabelPair, _ links: PolkaLabelLinks, in session: PolkaPieceSession) {
+    /// «К 3.» under two places compared: the notes show again at `tick`, what is heard of the two having stopped. Changes `shown`, the transport and the cursor.
+    func leave(to tick: Double, in session: PolkaPieceSession) {
+        if session.player.hearingAlone { session.player.stopAlone() } else { session.stopSound() }
+        shown = nil
+        Task {
+            // The cursor goes back to where it stood before the two were heard, and only then to the place asked for.
+            _ = await settled { !session.playing && !session.player.hearingAlone }
+            session.player.apply(.place(tick))
+            await session.score.reveal(tick)
+        }
+    }
+
+    /// Play of a place of the pair: the place it is plays or pauses; another becomes the screen's place and plays, in its own piece, which opens with the
+    /// same two side by side. Changes `shown`, the place and the sound.
+    func listen(_ index: Int, of pair: PolkaLabelPair, _ links: PolkaLabelLinks, in session: PolkaPieceSession) {
         var chosen = pair
-        chosen.chosen = index
+        (chosen.chosen, chosen.plays) = (index, true)
         guard links.catalogue.file(of: pair.places[index].project) == session.piece.file else { return links.open(.pair(chosen)) }
+        if pair.places[index].ticks == session.labels.placeTicks { return session.play() }
         shown = .labelled(chosen)
         Task { await session.labels.arrive(at: chosen.walk) }
+    }
+
+    /// The place `pair` was opened to hear plays, once the piece has its sound and it is the screen's place. Starts the sound, changes `shown`.
+    func playArrived(_ pair: PolkaLabelPair, in session: PolkaPieceSession) async {
+        guard pair.plays, session.soundWaits == nil else { return }
+        guard await settled({ session.labels.placeTicks == pair.places[pair.chosen].ticks }), !Task.isCancelled else { return }
+        var heard = pair
+        heard.plays = false
+        shown = .labelled(heard)
+        if !session.playing { session.play() }
     }
 
     /// «Открыть в пьесе» of a place of the pair: the notes show again at it, here or in its own piece. Changes `shown`.

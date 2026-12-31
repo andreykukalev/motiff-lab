@@ -77,9 +77,8 @@ screen that had it first; a part every app could use and that knows nothing of a
   or always (`stays`, a recording's), and the one owner of where the scroll view stands; `PolkaScrollThumb`, its arithmetic. Tests: `PolkaMapTests`.
 - `PolkaNotesExcerpt.swift`: bars of the piece engraved on their own: `PolkaNotesExcerpt` (`request`: `notation` with
   `bars`, `staff: top` for a row's start, the key shown; `options`, the Reference's layout at its own scales; `engrave`
-  in `MusicCore.run`; `page`, the HTML the view loads from `Web/` with `excerpt.css` and `excerpt.js` and
-  the bars to frame), `PolkaNotesExcerptView` (a transparent web view that takes no touch and is hidden from
-  VoiceOver, loaded again only when its page changes; live only for two places side by side), `PolkaEngravedBars` (a
+  in `MusicCore.run`; `page`, the HTML the view loads from `Web/` with `excerpt.css` and `excerpt.js`), `PolkaNotesExcerptView` (a transparent web view that takes no touch and is hidden from
+  VoiceOver, loaded again only when its page changes; live only for two places of a label in different pieces), `PolkaEngravedBars` (a
   place engraved as it comes, across the width it has).
 - `PolkaExcerptImages.swift`: a list's starts in notes as pictures (docs/performance.md): `PolkaExcerptImages`, owned by
   the screen's session (`PolkaPiecePhrases.excerpts`), engraves each `Key` (piece, notes' version, bars, key)
@@ -91,15 +90,6 @@ screen that had it first; a part every app could use and that knows nothing of a
   a label's places): a small web view of `Web/pictures.html` (`pictures.js`: the score page's `excerptPicture` alone),
   its `images`, and `PolkaPicturesPageView`, which stands in the screen showing nothing.
   A call waits for the page to say «ready» (message handler `pictures`), never for WebKit's end of the navigation.
-- `PolkaPlacesCompare.swift`: two places side by side (F-07, B-21; later T-05): `PolkaComparedPlace` (plain values, so
-  any screen can fill it), `PlacesCompareAnswer.read` (`places.compare`), `other`, `alone` and `framed` (which bars of
-  each place differ, pure), `PolkaPlacesCompare` (each place's hand number, name, bars, Play of `compare-play`, notes
-  with the differing bars framed and named under them; the card of music-core's count, no reading of why). Its empty paper
-  is `paper` (`PolkaCleanPaper` behind it all), and `panels` put away take the Plays, the fact and «Открыть в пьесе» (BP-07);
-  tests `PolkaPlacesCompareTests.swift`.
-  2.0 PR 8, T-05: a place carries its own `piece` (nil while it opens), `detail`, `open` and `semitones`; with
-  `choose` given the places are a label's (`labelled`): each under its piece's title with «Открыть в пьесе», its notes
-  in a card a touch chooses, the chosen one lit and «звучит», no Play of their own and no fact.
 - `PolkaLabels.swift` (2.0 PR 8, «Метки приёмов»): the rules the screens share, pure: `PolkaLabelWords` (`nameLimit`
   40, `limited`, `sign`: two names by a dot then «+N», `day`: «14 дек.»), `PolkaLabelWalk` (the label, the order, the
   place stood at; `holds`), `PolkaLabelPair` (T-05's two places and the chosen one), `PolkaLabelArrival` (how a piece

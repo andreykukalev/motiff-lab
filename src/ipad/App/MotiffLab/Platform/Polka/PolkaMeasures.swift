@@ -149,8 +149,6 @@ enum PolkaMeasure {
     static let capsuleToolBorder: CGFloat = 2
     /// kit rules, «Лист на пюпитре»: капсула «Карандаш», инструменты 44×40
     static let capsuleToolHeight: CGFloat = 40
-    /// canvas F-07, B-21: кнопка «Слушать» у места, круг 56 в рамке ink
-    static let comparePlay: CGFloat = 56
     /// canvas F-04, F-12: «Фразы», колонка номера фразы 30 (номер почерком 28)
     static let phraseRowNumber: CGFloat = 30
     /// canvas F-04, F-12: «Фразы», колонка кнопок «Выбрать» и «Назвать» 92

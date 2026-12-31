@@ -7,7 +7,7 @@
 // Beside them it touches the empty paper round the pages in the app's narrow windows (paper.mjs) and the notes with a finger that slips (slipped-touch.mjs), looks that the phrases'
 // words keep off the endings' figures (endings.mjs), the bookmarks' flags off those words (flags.mjs), a label under its bar's number and the systems moved apart for both (sign-rows.mjs), the names of places among them and «Разделить здесь» at the cursor (place-names.mjs), leads a label's word and an edge of the place (label-carry.mjs), and the marks at noteheads and the round's chords off all round them (head-marks.mjs,
 // round-chords.mjs), that the reading help names every note and finds every sign (reading-help.mjs), counts the lines it is asked for (count-where.mjs), puts a panel beside the notes (panel-beside.mjs) and the notes on other lines (new-lines.mjs), going there smoothly (lines-motion.mjs), turns, goes to a place and changes the view on the way (travel.mjs), leads the sheet by hand while they play (by-hand.mjs), looks that a piece read at sight comes at either end (ends.mjs), that the cursor's head is off the tempo (cursor-head.mjs), looks that the places the app shows
-// are to be seen (shown-places.mjs), that the sheet over the falling notes is across the room (window-sheet.mjs), that the musician's strokes are (ink.mjs), that the stylus shades whole bars (bar-fill.mjs) and that the picture of the whole piece has the pages' lines
+// are to be seen (shown-places.mjs), that the sheet over the falling notes is across the room (window-sheet.mjs), that the musician's strokes are (ink.mjs), that the stylus shades whole bars (bar-fill.mjs) that two places compared stand beat under beat with what differs framed (compared.mjs) and that the picture of the whole piece has the pages' lines
 // in its columns and hides what the pages hide (whole-piece.mjs).
 // --show prints what each expectation saw (all the messages, the marks it names), to write a scenario from what the page does.
 // The browser is Playwright's Chromium, or with PAGES_CHANNEL=chrome the Chrome installed on the machine (CI). Meanwhile
@@ -20,6 +20,7 @@ import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { chromium } from "playwright-core";
 import { besideFaults } from "./panel-beside.mjs";
+import { comparedFaults } from "./compared.mjs";
 import { countWhereFaults } from "./count-where.mjs";
 import { cursorHeadFaults } from "./cursor-head.mjs";
 import { fillFaults } from "./bar-fill.mjs";
@@ -115,7 +116,7 @@ async function press(page, cdp, step, { down, moves, atOnce, up }) {
 async function open(page, base, scenario) {
     await page.goto(`${base}/Web/${scenario.page}.html`);
     // A command its script defines, as PageScenarioTests waits for.
-    await page.waitForFunction((roll) => typeof (roll ? window.roll?.load : window.motiff?.show) === "function", scenario.page === "roll");
+    await page.waitForFunction((name) => typeof { score: window.motiff?.show, roll: window.roll?.load, compare: window.compare?.show }[name] === "function", scenario.page);
     await page.addScriptTag({ content: readFileSync(join(repo, "tests/pages/replay.js"), "utf8") });
 }
 
@@ -203,7 +204,7 @@ try {
             console.log(`       ${line}`);
         }
     });
-    const opened = (page) => open(page, base, { page: "score" });
+    const opened = (page, name = "score") => open(page, base, { page: name });
     const looks = [
         { says: "the empty paper answers a touch to the edges of the room (E-paper-14, E-paper-21) · paper.mjs", faults: paperFaults },
         { says: "a finger that slipped or was held touches the notes and the paper all the same (E-touch-1) · slipped-touch.mjs", faults: slippedTouchFaults },
@@ -219,6 +220,7 @@ try {
         { says: "a bookmark's flag stands at its place, by the phrase's number or alone (NT-02) · flags.mjs", faults: flagFaults },
         { says: "over one bar the label is nearest to the notes and the phrase's number over it, the systems moved apart for them (#1253) · sign-rows.mjs", faults: signRowFaults },
         { says: "a try that stands in the piece has its plate and its dashed line, and touches of the plate reach Swift (#1148) · tries.mjs", faults: tryFaults },
+        { says: "two places stand beat under beat, what differs in ink inside its frame, the same bars folded where all does not fit (#1454) · compared.mjs", faults: comparedFaults },
         { says: "a named place stands by its name between the label and the number and a touch chooses it, and the tool divides a phrase at the cursor (#1433, #1446) · place-names.mjs", faults: placeNameFaults },
         { says: "a label's word held is led to other bars, or within its own, and an edge of the place by its ring (#1434, #1302) · label-carry.mjs", faults: carryFaults },
         { says: "names and digits at noteheads keep clear of notes, signs and each other (E-fingers-23, 25) · head-marks.mjs", faults: headMarkFaults },

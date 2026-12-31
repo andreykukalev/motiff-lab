@@ -144,7 +144,7 @@ final class PieceLinesTests: FacadeFixturesCase {
             let engraved = await MusicCore.run { Engraver.engrave(piece: piece.id, title: piece.title, former: FormerView(spacing: spacing)) }
             XCTAssertEqual(places(try engraved.get().pages), places(piece.pages), "dense as the paper, whatever is asked for (\(spacing))")
         }
-        let shape = try XCTUnwrap(ReferenceEngraving.viewBox(piece.pages[0]))
+        let shape = try XCTUnwrap(Engraver.viewBox(piece.pages[0]))
         for page in piece.pages {
             // The view box is half of the page's units (scale 50).
             XCTAssertLessThanOrEqual(try XCTUnwrap(PieceSheet.lowestLine(of: page)) + Double(2 * PieceSheet.foot), Double(shape.height) * 2 + 2)

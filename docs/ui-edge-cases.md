@@ -3699,16 +3699,9 @@ Canvas B-23; brief of 29.12, parts 1 and 9.
 - `E-phrase-map-5` · The panel is closed, or the pencil taken, while two rows are being marked · they stay marked, and after
   «Показать рядом» too, until «Отмена» or the piece closes; a phrase whose place has changed meanwhile is marked no more, a renamed
   one is · #1411 · `PolkaPiecePhrasesTests` (`still`)
-- `E-compare-1` · The two places have different numbers of bars · the bars are paired in order from each start; a bar
-  with no partner is framed and named «такт N: пары нет», and is counted as not the same · brief 4.6.8, music-core's
-  `places.compare` · `PlaceComparisonTests`, `PolkaPiecePhrasesTests`
-- `E-compare-2` · One place starts with a pickup and the other with a whole bar · the first pair is compared from the
-  bar's end, so the same upbeat reads as the same · music-core · `PlaceComparisonTests`
-- `E-compare-3` · Every bar is the same · no frame, no line under the notes; the card says «Ноты одинаковые.» ·
-  facts only · `PolkaPiecePhrasesTests` (`framed`)
-- `E-compare-4` · Play of the place that is not the screen's place · it becomes the place, a new place as any other
+- `E-compare-4` · Play of a place that is not the screen's place · it becomes the place, a new place as any other
   (the notice with «Вернуть»), and plays; Play of the one that sounds pauses it; the shelf names what sounds · brief
-  4.3.18 («one place chosen and playing from the shelf») · read in the code (`PolkaPiecePhrases.listen`)
+  4.3.18 · read in the code (`PolkaPiecePhrases.listen`)
 - `E-compare-5` · The notes cannot be engraved for an excerpt · its room stays empty; the row or the place keeps its
   words and buttons · degrade without blocking · `PolkaExcerptImagesTests` (a start), read in the code (`PolkaEngravedBars`)
 - `E-pencil-hint-1` · A piece with no phrases opens for the first time with no observation to say (E-beginning-4) · «фразы ставят карандашом» under the pencil,
@@ -3808,8 +3801,8 @@ Canvas B-23; brief of 29.12, parts 1 and 9.
   отмечены»; with one place alone the button cannot act («Нужны два места с этой меткой») · canvas T-05 ·
   `PolkaLabelRulesTests.testNoMoreThanTwoPlacesAreTicked`
 - `E-label-17` · Two places side by side, the other in another piece · its notes show once that piece is read beside
-  the screen; a touch of it opens its piece with the same two, it chosen. Nothing says how the two are alike, and the
-  chosen one plays from the shelf · canvas T-05 · read in the code (`PolkaPieceLabelCompare`)
+  the screen; its Play opens its piece with the same two and plays it. Nothing says how the two are alike; two places of one piece are compared
+  as phrases are (E-beside-1…) · canvas T-05 · read in the code (`PolkaPieceLabelCompare`)
 - `E-label-18` · VoiceOver on a page with labelled places · each place in view is a button of its own beside the
   phrases' elements («Метка: сексты, такты 10–13»): its touch chooses the place and opens the sign's menu, its named
   actions are «Все места «…»» and «Снять метку» for each label; several places starting in one bar stand side by
@@ -4283,9 +4276,8 @@ C-03…C-07, F-04, F-07.
 - `E-captions-2` · The pickup alone as a place or a part · «0.», the bar's number with a point as any one bar; the
   beat is written only where a stretch starts in the pickup · the kit's «такт: номер с точкой» ·
   `BarCaptionsTests.testAStretchFromThePickupStartsAtItsBeat`, `tests/shared/bar-numerals.test.mjs`
-- `E-captions-3` · Bars that differ in «Две фразы рядом» stand next to each other · neighbours are one stretch, «7–8:
-  ноты другие», others a list, «1., 3.»; VoiceOver says «такты 7, 8: ноты другие» · the kit's «несколько тактов
-  списком: 1., 3., 5–8» · `BarCaptionsTests.testSeveralBarsAreAListWithNeighboursAsAStretch`
+- `E-captions-3` · Several bars named in a list stand next to each other · neighbours are one stretch, others a list, «1., 3., 5–8»; VoiceOver says
+  «такты 1, 3, 5–8» · the kit's «несколько тактов списком: 1., 3., 5–8» · `BarCaptionsTests.testSeveralBarsAreAListWithNeighboursAsAStretch`
 - `E-captions-4` · A notice, a row or a chip that writes a bar in numerals, read by VoiceOver or shown as the pointer's
   hint · VoiceOver gets its own words with «такт» («Добавлен такт 15», «Убрать такт 15», a panel's place «такты 5–8»); the
   two rows of the place's panel keep their visible words as VoiceOver's names, «+1 перед местом» and «+1 после
@@ -4760,11 +4752,9 @@ Format: id · the case · what the app does · source · tests.
   `roll-rhythm.test.mjs`
 - `E-paper-23` · The row over the lanes while the panels are away · what the colours mean stays, «Что показывают полосы» and
   the scale go, and a touch of the row brings the panels back · BP-06; the row's touch self-decided · `testThePanelsGoOverTheLanes`
-- `E-paper-24` · Two phrases, or two places of a label, side by side · all but the notes, the controls and the card of
-  the fact is paper, the names and the words under the notes too; a touch of the notes of a phrase does nothing. The
-  names, the notes, the frames of the differing bars and their words stay where they were; the Plays, the fact, «Открыть
-  в пьесе» and a label's «звучит» go. A label's notes touched still choose their place · BP-07; the labels' self-decided
-  · `PolkaPlacesCompareTests`, `besideAlone` in `PolkaPhrasesUITests`
+- `E-paper-24` · Two phrases, or two places of a label, side by side · all but the notes and the controls is paper; a touch of the notes does nothing. The
+  names, the notes, the frames and their words stay where they were; the Plays, the line with its buttons and «Открыть
+  в пьесе» go · BP-07; the labels' self-decided · `PolkaLabelledPlacesTests`, `compared.mjs`, `besideAlone` in `PolkaPhrasesUITests`
 - `E-paper-25` · VoiceOver or Switch Control on two places side by side · the sheet with its actions is under them, so «Спрятать
   панели» and «Показать панели» are actions of each place's name · kit rules, «Без жеста»; self-decided
 
@@ -4868,7 +4858,7 @@ Format: id · the case · what the app does · source · tests.
 - `E-page-white-2` · The time and the battery on that white screen in the dark theme · dark, so they are seen; light again
   once the panels are back, and the app's theme does not change · BP-10 draws none ·
   `PolkaPageTests.testTheTimeAndTheBatteryAreDarkOnTheWhitePage`
-- `E-page-white-3` · Notes in a panel, a list or two places side by side in the dark theme · on a white card `xs` past them;
+- `E-page-white-3` · Notes in a panel or a list in the dark theme · on a white card `xs` past them;
   in the light theme, whose panels are white, no card · kit rules, «Что такое страница» ·
   `PolkaPageTests.testNotesInAPanelStandOnAWhiteCardInTheDarkThemeAlone`
 - `E-page-white-4` · «Коснитесь пустой бумаги» or an answer over a PDF whose page does not reach the screen's foot · its card
@@ -4876,10 +4866,9 @@ Format: id · the case · what the app does · source · tests.
 - `E-page-white-5` · The theme changes while a piece is open · the page is not told and stays as it is, nothing engraved or
   laid out again; the falling notes, which are no page, take the new colours · kit rules, «Что такое страница» ·
   `stylesheets.test.mjs`
-- `E-page-white-6` · The panels away over the lanes, or over two places side by side, in the dark theme · the lanes and the
-  shelf's empty place under them are dark, their notes and the top bar's place white; two places side by side are on the dark
-  paper to every edge, their notes on white cards · kit rules, «Что такое страница» (the lanes and the panels follow the
-  theme); the rest self-decided · `PolkaPageTests.testTheFootUnderTheLanesFollowsTheTheme`
+- `E-page-white-6` · The panels away over the lanes in the dark theme · the lanes and the
+  shelf's empty place under them are dark, their notes and the top bar's place white. Two places side by side are a white page to every edge, as the notes are · kit rules, «Что такое страница»
+  (the lanes and the panels follow the theme) · `PolkaPageTests.testTheFootUnderTheLanesFollowsTheTheme`
 
 ## The whole piece small, «Вся пьеса», of 2.0 «Полка» (24 December, #1127)
 
@@ -5377,3 +5366,26 @@ Brief 4.7.12, 4.7.13; canvas B-07, B-16, P-06, BP-13, C-07.
 - `E-rechear-14` · The segment's end is a moment past a bar line · the scrap is no bar of its own · self-decided · `StretchBarsTests.cs`
 - `E-rechear-15` · The recording's screen is left while a segment is read · the result is kept and told on the screen that is on · self-decided ·
   `PolkaRecordingRecognitionTests.swift`
+
+## Two places compared, «Сыграть отличия» (build 1.38, #1454; F-07, F-19…F-24, B-21, brief 4.3.18, 4.6.8)
+
+- `E-beside-1` · One place has a bar more · the bars are aligned by what they hold; the bar stands opposite empty room inside one frame, and its words say in which
+  it is alone; its difference plays only where it is · F-22 · `PlaceComparisonTests.cs`, `PolkaComparisonTests.swift`
+- `E-beside-2` · The same notes are in the other hand · the same · self-decided · `PlaceComparisonTests.cs`
+- `E-beside-3` · Too little is the same, or the meters differ · both in full, no frame and no grey; the line says that the differences are not marked, and the button is
+  «Сыграть обе подряд» · F-23 · `ComparisonWordsTests.cs`, `PolkaComparisonTests.swift`
+- `E-beside-4` · Note for note the same · all grey, no frame, nothing folds, «Сыграть обе подряд» · F-20 · `compared.mjs`
+- `E-beside-5` · The second is the first in another key · it is shown and its differences sound in the first's key, and its own Play, the piece's, sounds as in the piece; «Как написано» leaves it
+  in its key, and «В одной тональности» goes back · F-21; the way back self-decided · `PlacesCompareFacadeTests.cs`
+- `E-beside-6` · The interval is over an octave · the notes move by the same key within the octave the sound can be moved by · self-decided · `PolkaComparisonTests.swift`
+- `E-beside-7` · All does not fit the width at 0.8 of the usual size · runs of three same bars or more fold, one same bar staying beside each difference; still too wide, it scrolls sideways.
+  Unfolded bars fold again only as the two are opened anew · F-24; self-decided · `compare-layout.test.mjs`, `compared.mjs`
+- `E-beside-8` · Short places · the line of notes is spread to the width, at most twice as wide as it stands · self-decided · `PolkaComparisonTests.swift`
+- `E-beside-9` · More than three differences · the line names three, «и ещё 2»; more than six notes in one · six, then «…»; every frame has its words · self-decided · `ComparisonWordsTests.cs`
+- `E-beside-10` · Two differences whose words would meet · the later stand in a line lower · self-decided · `compared.mjs`
+- `E-beside-11` · The sound of the differences is over · «К 3. ›» and «К 7. ›» of the last one heard stay until a place's own Play · self-decided · read in the code (`PolkaComparisonModel.met`)
+- `E-beside-12` · A place's Play while the differences sound, or the × · they stop first, the piece's repeat, speed and hands as they were · self-decided ·
+  `PolkaHeardAloneTests.swift`
+- `E-beside-13` · The two cannot be compared or engraved · «Не получилось сравнить эти места.», the × and the shelf as ever · self-decided · read in the code
+- `E-beside-14` · An answer of the assistant names two places · «Показать рядом» under it, and by words any two places of the piece; a place that is no phrase makes the plate «Два места» ·
+  B-21 · `PolkaAssistantActsTests.swift`
