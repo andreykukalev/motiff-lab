@@ -4,7 +4,7 @@
 import { opening } from "./draft-head.js";
 import { element } from "./draft-parts.js";
 import type { Clock, SheetPress } from "./draft-sheet.js";
-import { clock as spokenAt, type Edge, moved, shareOf, STEP_MS, type Stretch } from "./draft-stretch.js";
+import { clock as spokenAt, type Edge, moved, outrun, shareOf, STEP_MS, type Stretch } from "./draft-stretch.js";
 
 export interface BesideRow {
     title: string;
@@ -37,6 +37,8 @@ export class DraftBeside {
     section: HTMLElement | null = null;
     private row: BesideRow | null = null;
     private stretch: Stretch | null = null;
+    /** The changes of it told and not answered yet. */
+    private told: Stretch[] = [];
     private readonly line = element("div", "sound");
     private readonly play = element("button", "play");
     private readonly handles = { from: element("button", "edge"), to: element("button", "edge") };
@@ -65,7 +67,10 @@ export class DraftBeside {
         this.section = null;
         if (row === null || row.stretch === null) this.touched = null;
         if (row === null || row.notes) return;
-        this.stretch = row.stretch;
+        if (!outrun(this.told, row.stretch)) {
+            this.stretch = row.stretch;
+            this.told = [];
+        }
         this.section = element("section", "row beside");
         this.section.setAttribute("role", "group");
         this.section.setAttribute("aria-label", row.spoken);
@@ -188,7 +193,9 @@ export class DraftBeside {
     }
 
     private tell(): void {
-        if (this.stretch !== null) this.pressed({ stretch: this.stretch });
+        if (this.stretch === null) return;
+        this.told.push(this.stretch);
+        this.pressed({ stretch: this.stretch });
     }
 
     /** The edges, what is outside them and the buttons of the one touched, where the stretch is now. */

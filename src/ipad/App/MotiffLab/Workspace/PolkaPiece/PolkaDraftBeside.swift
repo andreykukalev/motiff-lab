@@ -33,6 +33,8 @@ final class PolkaDraftBeside {
     private var wave: RecordingWave?
     /// The recording's sound; nil until it is played first.
     private var player: RecordingPlayer?
+    /// It was asked to play while its sound was still being opened.
+    private var wanted = false
     private var following: Set<AnyCancellable> = []
     private var telling: Task<Void, Never>?
     private var closed = false
@@ -137,7 +139,7 @@ final class PolkaDraftBeside {
         guard let file = ways.file(recording.original) else { return ways.say(text["polkaDraft.beside.away"]) }
         silence(ways)
         let opened = RecordingPlayer()
-        player = opened
+        (player, wanted) = (opened, true)
         Task {
             await opened.load(file)
             guard player === opened, !closed else { return opened.shutdown() }
@@ -149,8 +151,8 @@ final class PolkaDraftBeside {
             opened.tempo.percent = TempoShare.percent(under.player.tempo.share)
             holdStretch()
             opened.$state.removeDuplicates().sink { [weak self] _ in self?.tellPlace() }.store(in: &following)
-            // A row of the draft was played while it opened: that one stays.
-            if !under.playing { opened.apply(.press) }
+            // Something else was played while it opened: that one stays.
+            if wanted { opened.apply(.press) }
         }
     }
 
@@ -160,8 +162,15 @@ final class PolkaDraftBeside {
         ways.hush()
     }
 
-    private func pause() {
+    func pause() {
+        wanted = false
         if player?.state == .playing { player?.apply(.press) }
+    }
+
+    /// The draft goes out of sight, and its sound with it, or comes back.
+    func rests(_ on: Bool) {
+        if on { wanted = false }
+        player?.stands(on)
     }
 
     /// The sheet is told where the sound is, now and while it plays.

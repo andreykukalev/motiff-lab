@@ -160,4 +160,33 @@ public class DraftAccompanimentFacadeTests
         JsonElement row = Last(Lanes(facade, $$""", "offer": {{answer.GetProperty("drafts")[0].GetProperty("offer").GetRawText()}}"""));
         Assert.Equal("F♯dim7 silent E Am silent Am E unnamed", Symbols(row.GetProperty("accompaniment")));
     }
+
+    [Fact]
+    public void With_several_tries_the_assistant_changes_the_one_it_is_asked_about()
+    {
+        MusicCoreFacade facade = Elise();
+        Try(facade, """ "copy": true, "accompaniment": "stride" """);
+        string id = Try(facade, Boogie);
+        Try(facade, $$""" "variant": "{{id}}", "chords": [{"bar": 1, "step": 3, "alter": 0, "quality": "major"}] """);
+
+        JsonElement answer = Call(facade, "drafts.call", $$"""{"draft": "d_0001", "place": "pl_0001", "variant": "{{id}}", "tool": "place.accompaniment", "parameters": {"style": null, "chords": [{"bar": 3, "root": null, "quality": "major"}]}, {{Now}}}""");
+
+        JsonElement proposal = answer.GetProperty("drafts")[0];
+        Assert.Equal("Буги-вуги", Text(proposal, "title"));
+        JsonElement row = Last(Lanes(facade, $$""", "offer": {{proposal.GetProperty("offer").GetRawText()}}"""));
+        Assert.Equal("silent F silent Am silent Am E unnamed", Symbols(row.GetProperty("accompaniment")));
+    }
+
+    [Fact]
+    public void What_the_assistant_proposes_names_the_bars_the_musician_sees_over_the_place()
+    {
+        var facade = new MusicCoreFacade();
+        Json(facade.Open("FurElise.musicxml", File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "Import", "MusicXml", "Fixtures", "FurElise.musicxml")), """{"language": "ru"}"""));
+        Call(facade, "drafts.add", $$"""{"bars": {"first": 5, "last": 8}, {{Now}}}""");
+
+        JsonElement proposal = Call(facade, "drafts.call", $$"""{"draft": "d_0001", "place": "pl_0001", "tool": "place.accompaniment", "parameters": {"style": "boogie", "chords": [{"bar": 2, "root": null, "quality": "major"}]}, {{Now}}}""").GetProperty("drafts")[0];
+
+        int first = Lanes(facade).GetProperty("written").GetProperty("bars")[0].GetProperty("number").GetInt32();
+        Assert.Matches($@"там тишина: такты? (\d+, )*{first + 1}\b", Text(proposal, "explanation"));
+    }
 }

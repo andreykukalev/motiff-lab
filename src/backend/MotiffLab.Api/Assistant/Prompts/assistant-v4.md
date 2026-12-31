@@ -119,9 +119,8 @@ sources, place by place. The place has a base (place.notes) and a variant (draft
 The musician sees the piece's bar numbers instead: question.seenFirst is the number they see at the place's first bar.
 Read the bars they name that way; you write the place's own, and the app shows them the piece's.
 The app groups what differs into techniques, and at a seam between places in different keys it offers bridges.
-- To take techniques, call place.take once with their numbers in order. Take only open ones; asked for the recording
-  "without improvisation" or for what is certain, only those marked sure, and say what you left and why.
-- To choose a bridge, read place.bridges, then call place.bridge once with one of the kinds it lists.
+- The draft's sheet shows tries. It does not show techniques or bridges, so do not call place.take or place.bridge.
+- A proposal's explanation already names the bars the musician sees; the app shows it on a card, so do not repeat it.
 - Asked for an accompaniment, call place.accompaniment once: the app builds the notes by a pattern of its own on the place's
   chords. It has boogie-woogie, stride, Alberti bass and chords on 2 and 4. Asked for another style, say that the app
   does not have it, name the nearest of these and propose that one only when they agree. Give chords only when the

@@ -111,19 +111,22 @@ internal static class TryTools
 
         string changes = TryLabels.Changes(recipe, made.Music, w);
         string title = recipe.Accompaniment is { } built ? TryLabels.Style(built.Style, w) : Capital(changes);
-        return ToolResult.Proposing(new DraftProposal(tool, scope.Place.Id, scope.Draft, after, title, Explained(recipe, made.Music, written, changes, w)) { Structure = true, Try = (row, change) });
+        return ToolResult.Proposing(new DraftProposal(tool, scope.Place.Id, scope.Draft, after, title, Explained(recipe, made.Music, scope.Place.BaseVariant, changes, w)) { Structure = true, Try = (row, change) });
     }
 
     /// <summary>What is changed, the chords it stands on and the bars that stay silent, and that a try of other bars will not stand in the piece.</summary>
-    private static string Explained(TryRecipe recipe, SourceMusic music, SourceMusic written, string changes, Words w)
+    private static string Explained(TryRecipe recipe, SourceMusic music, DraftVariant place, string changes, Words w)
     {
+        SourceMusic written = place.Music;
+        // The numbers the musician sees over the place.
+        int first = place.From.Bars?.First ?? written.NumberOf(0);
         List<string> said = [Capital(changes) + "."];
         if (recipe.Accompaniment is { } built)
         {
             MusicalKey key = KeyOf(music);
             said.Add(w.T("Chords: ", "Аккорды: ") + string.Join(", ", built.Chords.Where(static chord => chord.Root is not null).Select(chord => chord.Moved(recipe.Semitones, key).Symbol)) + ".");
-            AddBars(said, written, built, static chord => chord is { Root: null, Unnamed: false }, (first, bars) => w.T($"No chord, so silence: {first} {bars}.", $"Аккорда нет, там тишина: {first} {bars}."), w);
-            AddBars(said, written, built, static chord => chord.Unnamed, (first, bars) => w.T($"A chord the app cannot name, so silence: {first} {bars}.", $"Аккорд без имени, там тишина: {first} {bars}."), w);
+            AddBars(said, first, built, static chord => chord is { Root: null, Unnamed: false }, (word, bars) => w.T($"No chord, so silence: {word} {bars}.", $"Аккорда нет, там тишина: {word} {bars}."), w);
+            AddBars(said, first, built, static chord => chord.Unnamed, (word, bars) => w.T($"A chord the app cannot name, so silence: {word} {bars}.", $"Аккорд без имени, там тишина: {word} {bars}."), w);
         }
 
         if (TryFit.Reason(written, music, w) is { } reason)
@@ -134,9 +137,9 @@ internal static class TryTools
         return string.Join(" ", said);
     }
 
-    private static void AddBars(List<string> said, SourceMusic written, TryAccompaniment built, Func<AccompanimentChord, bool> which, Func<string, string, string> say, Words w)
+    private static void AddBars(List<string> said, int first, TryAccompaniment built, Func<AccompanimentChord, bool> which, Func<string, string, string> say, Words w)
     {
-        int[] bars = [.. built.Chords.Index().Where(each => which(each.Item)).Select(each => written.NumberOf(each.Index))];
+        int[] bars = [.. built.Chords.Index().Where(each => which(each.Item)).Select(each => first + each.Index)];
         if (bars.Length > 0)
         {
             said.Add(say(bars.Length == 1 ? w.T("bar", "такт") : w.T("bars", "такты"), string.Join(", ", bars)));

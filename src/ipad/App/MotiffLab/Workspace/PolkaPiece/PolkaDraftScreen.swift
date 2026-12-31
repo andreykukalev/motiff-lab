@@ -41,7 +41,8 @@ struct PolkaDraftScreen: View {
         // What a panel offered goes with it.
         .onChange(of: panel) { was, now in
             if was == .assistant { PolkaPieceAssistant(session).clearShown() }
-            if was != now { drafts.offers.clear() }
+            // A pattern tapped in «Новая проба» is shown as its panel opens.
+            if was != now, now != .accompaniment { drafts.offers.clear() }
         }
         .overlay {
             if let naming { PolkaPieceDialogView(dialog: .conversation(naming), session: session) { self.naming = nil } }

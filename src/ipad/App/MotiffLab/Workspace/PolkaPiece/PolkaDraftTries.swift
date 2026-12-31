@@ -140,10 +140,11 @@ final class PolkaDraftTries: ObservableObject {
     // MARK: - An offer, the recording beside
 
     /// An offer made a try of the draft, chosen. With `words` the sheet's line says them, and «Отменить» there takes the try out again;
-    /// `kept` hears each time whether the draft has it.
-    func put(_ offer: DraftOffer, words: String? = nil, kept: ((Bool) -> Void)? = nil) {
-        ask { [weak self] draft, variant in
-            guard let self, await make(offer.foundation, of: variant, draft) else { return }
+    /// `kept` hears each time whether the draft has it, `refused` that it could not be put.
+    func put(_ offer: DraftOffer, words: String? = nil, kept: ((Bool) -> Void)? = nil, refused: @escaping () -> Void) {
+        let asked = ask { [weak self] draft, variant in
+            guard let self else { return }
+            guard await make(offer.foundation, of: variant, draft) else { return refused() }
             kept?(true)
             guard let words, self.draft === draft else { return }
             // With another change already asked for, the way back would take that one back.
@@ -151,6 +152,7 @@ final class PolkaDraftTries: ObservableObject {
             if alone { self.kept = kept }
             told.show(PolkaSessionNotice(text: words, offer: alone ? .takeOfferOut : nil))
         }
+        if !asked { refused() }
     }
 
     /// «Отменить» of the offer put last.
@@ -163,20 +165,21 @@ final class PolkaDraftTries: ObservableObject {
         }
     }
 
-    /// What of the piece's recording stands beside the draft, in the fields of `drafts.beside`; what is offered stays offered.
-    func beside(_ fields: [String: Any]) {
+    /// What of the piece's recording stands beside the draft, in the fields of `drafts.beside`; `offered`: what the sheet offers by then, which stays.
+    func beside(_ fields: [String: Any], offered: @escaping () -> DraftOffer?) {
         ask { [weak self] draft, _ in
             guard let self, await send(.draftsBeside, fields.merging(["now": SourcesController.now()]) { $1 }, draft) != nil else { return }
-            await draft.read(offer: draft.offer)
+            await draft.read(offer: offered())
         }
     }
 
     // MARK: - One after another
 
     /// `step` with the row `variant`, the one chosen when none, once those before it are done. The way back of a try taken away goes at once:
-    /// behind another change it would take that back.
-    private func ask(_ variant: String? = nil, _ step: @escaping @MainActor (PolkaDraft, String) async -> Void) {
-        guard piece.triesChange(), let draft, let asked = variant ?? draft.chosen else { return }
+    /// behind another change it would take that back. False when nothing can be changed now.
+    @discardableResult
+    private func ask(_ variant: String? = nil, _ step: @escaping @MainActor (PolkaDraft, String) async -> Void) -> Bool {
+        guard piece.triesChange(), let draft, let asked = variant ?? draft.chosen else { return false }
         PolkaSpeed.untilDrawn(PolkaSpeed.tap)
         keepRemoved()
         coming.changes += 1
@@ -187,6 +190,7 @@ final class PolkaDraftTries: ObservableObject {
             coming.changes -= 1
             if coming.changes == 0 { (coming.from, coming.to) = ("", "") }
         }
+        return true
     }
 
     /// The change made by music-core and shown; the try it made instead of the row is chosen. `sounds`: it is heard at once. False when it was refused.

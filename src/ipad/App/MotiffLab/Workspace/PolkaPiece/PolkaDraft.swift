@@ -52,6 +52,11 @@ final class PolkaDraft: ObservableObject {
     /// The row chosen.
     var row: PolkaDraftRow? { rows.first { $0.variant == chosen } }
 
+    /// The row chosen where it is a try of the draft, which the assistant can change; nil on any other.
+    var built: String? { row.flatMap { $0.kept && $0.number != nil && $0.variant != from?.written && $0.variant != Self.made ? $0.variant : nil } }
+    /// The row of what an older draft's steps made, no variant of the place.
+    private static let made = "result"
+
     /// What the sheet shows and the draft does not have yet.
     var offer: DraftOffer? { rows.lazy.compactMap(\.offer).first }
 
@@ -128,11 +133,27 @@ final class PolkaDraft: ObservableObject {
         choose(variant, plays: true)
     }
 
-    /// The sound goes to the bar the piece numbers `number`, chosen by its words; false when the place has none.
+    /// The sound goes to the bar the piece numbers `number`, chosen by its words; false when the place has none. A row at a pace of its own
+    /// counts its own bars, so there it goes to where it stood.
     func seek(bar number: Int) -> Bool {
-        guard let bar = row?.bars.first(where: { $0.number == number }) else { return false }
-        sound.player.apply(.seekInLoop(Double(bar.onset)))
+        guard let numbered = rows.first(where: { $0.variant == from?.written }) ?? row, let bar = numbered.bars.first(where: { $0.number == number }) else { return false }
+        let onset = bar.at ?? bar.onset
+        if let here = row?.bars.first(where: { bar in bar.at.map { $0 <= onset } == true && bar.atEnd.map { onset < $0 } == true }) {
+            sound.player.apply(.seekInLoop(Double(here.onset)))
+        }
         return true
+    }
+
+    /// Nothing of the draft sounds, for something else is about to.
+    func pause() {
+        sound.pause()
+        beside.pause()
+    }
+
+    /// Out of sight, and back.
+    func rests(_ on: Bool) {
+        sound.player.rests(on)
+        beside.rests(on)
     }
 
     /// The sheet goes: the sound stops.

@@ -166,7 +166,7 @@ final class PolkaDrafts: ObservableObject {
         }
         opened.beside.ways = PolkaDraftBeside.Ways(
             file: { [own = session.piece.own?.id] original in own.flatMap { OriginalSounds.file(project: $0, original: original) } },
-            change: { [weak self] in self?.tries.beside($0) },
+            change: { [weak self] in self?.tries.beside($0) { self?.offers.shown } },
             open: { [weak self] in
                 self?.close()
                 self?.opensRecording?($0)

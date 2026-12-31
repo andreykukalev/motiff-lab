@@ -8,6 +8,8 @@ import Foundation
 struct AssistantDraftPlace: Equatable, Sendable {
     let draft: String
     let place: String
+    /// The try the question is about; nil: music-core takes the place's first.
+    let variant: String?
     let label: String
     /// The variants a question there reads, the base and the one built from (v1.4): another base, or that variant moved
     /// out, is another place to the assistant, so no conversation or proposal of the place as it was stays. Empty in a
@@ -15,7 +17,10 @@ struct AssistantDraftPlace: Equatable, Sendable {
     var basis: [String] = []
 
     /// The place in a request of the draft's calls.
-    var fields: [String: JSONValue] { ["draft": .string(draft), "place": .string(place)] }
+    var fields: [String: JSONValue] {
+        let fields: [String: JSONValue] = ["draft": .string(draft), "place": .string(place)]
+        return variant.map { fields.merging(["variant": .string($0)]) { $1 } } ?? fields
+    }
 }
 
 /// A step the assistant proposes in a draft's place (music-core's DraftProposal, the one entry of a draft tool's "drafts"):

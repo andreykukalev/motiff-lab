@@ -105,7 +105,7 @@ struct PolkaPieceAssistant {
 
     /// Sends the question in the field, with time asked for its answer should the app leave the screen meanwhile.
     func send(through relay: AssistantRelay) {
-        let within = draft.flatMap { draft in draft.place.map { AssistantDraftPlace(draft: draft.id, place: $0, label: about) } }
+        let within = draft.flatMap { draft in draft.place.map { AssistantDraftPlace(draft: draft.id, place: $0, variant: session.tools.drafts.offers.asked, label: about) } }
         // In a draft the app does nothing of the piece at the assistant's word.
         let ask = AssistantAsk(piece: session.piece.id, places: places.map(\.ticks), scope: about,
                                language: session.text.language, relay: relay, place: within, acts: within == nil ? session.tools.acts : nil)
@@ -164,7 +164,7 @@ struct PolkaPieceAssistant {
     /// piece's PDF, which is never played, the notes show again.
     func hear(_ id: String, _ place: AssistantAnswer.Place, against draft: AssistantComparedDraft?) {
         guard let span = place.address.flatMap(session.player.barBeats.ticks(of:)) else { return }
-        self.draft?.sound.pause()
+        self.draft?.pause()
         let semitones = session.player.sound.semitones
         let core = PieceCore(piece: session.piece.id)
         session.tools.acts.toNotes()
@@ -186,7 +186,7 @@ struct PolkaPieceAssistant {
         let spans = places.compactMap(\.address).compactMap(session.player.barBeats.ticks(of:))
         let request = PlayerSound(semitones: session.player.sound.semitones).request
         let core = PieceCore(piece: session.piece.id)
-        draft?.sound.pause()
+        draft?.pause()
         session.tools.acts.toNotes()
         session.tools.answersSound.press(id) {
             guard let written = await core.playback(request).value else { return [] }

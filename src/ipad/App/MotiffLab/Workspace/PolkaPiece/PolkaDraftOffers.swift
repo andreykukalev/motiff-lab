@@ -19,6 +19,8 @@ final class PolkaDraftOffers: ObservableObject {
     private var of: String?
     /// The row chosen before the first offer.
     private var before: String?
+    /// The try among them the assistant can change (`PolkaDraft.built`).
+    private var built: String?
 
     init(piece: Int32, tries: PolkaDraftTries) {
         self.piece = piece
@@ -27,7 +29,8 @@ final class PolkaDraftOffers: ObservableObject {
 
     /// The sheet goes.
     func end() {
-        (draft, patterns, shown, chord, of, before) = (nil, nil, nil, nil, nil, nil)
+        (draft, patterns, chord, of) = (nil, nil, nil, nil)
+        rest()
     }
 
     /// Reads what the draft's place can be accompanied by, unless it is known.
@@ -53,8 +56,7 @@ final class PolkaDraftOffers: ObservableObject {
     func show(_ offer: DraftOffer) {
         guard let draft, offer != shown else { return }
         PolkaSpeed.untilDrawn(PolkaSpeed.tap)
-        if shown == nil { before = draft.chosen }
-        shown = offer
+        take(offer, over: draft)
         Task { await draft.read(offer: offer) }
     }
 
@@ -62,22 +64,36 @@ final class PolkaDraftOffers: ObservableObject {
     func hear(_ offer: DraftOffer) {
         guard let draft else { return }
         guard offer != draft.offer else { return draft.play(DraftOffer.row) }
-        shown = offer
+        take(offer, over: draft)
         Task { await draft.read(sounds: true, offer: offer) }
     }
+
+    private func take(_ offer: DraftOffer, over draft: PolkaDraft) {
+        if shown == nil { (before, built) = (draft.chosen, draft.built) }
+        shown = offer
+    }
+
+    /// The try the assistant's next question is about: the one chosen, or chosen before the offer shown; nil on what is written.
+    var asked: String? { shown == nil ? draft?.built : built }
 
     /// Nothing is offered any more: the tries are back, the one chosen before among them.
     func clear() {
         guard let draft, shown != nil else { return }
         let back = before
-        (shown, before) = (nil, nil)
+        rest()
         Task { await draft.read(choosing: back) }
     }
 
-    /// The offer becomes a try (`PolkaDraftTries.put`).
+    private func rest() { (shown, before, built) = (nil, nil, nil) }
+
+    /// The offer becomes a try (`PolkaDraftTries.put`); refused, it leaves the sheet, where the tries are back.
     func put(_ offer: DraftOffer, words: String? = nil, kept: ((Bool) -> Void)? = nil) {
-        (shown, before) = (nil, nil)
-        tries.put(offer, words: words, kept: kept)
+        let back = before
+        rest()
+        tries.put(offer, words: words, kept: kept) { [weak self] in
+            guard let self, shown == nil, let draft else { return }
+            Task { await draft.read(choosing: back) }
+        }
     }
 
     // MARK: - A bar's chord

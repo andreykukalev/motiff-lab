@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { clock, moved, shareOf, STEP_MS } from "../../src/shared/wwwroot/js/score/draft-stretch.js";
+import { clock, moved, outrun, shareOf, STEP_MS } from "../../src/shared/wwwroot/js/score/draft-stretch.js";
 
 const shown = { from: 1000, to: 9000 };
 const stretch = { from: 2000, to: 8000 };
@@ -24,4 +24,13 @@ test("a moment stands on the wave by its share of what is shown", () => {
 test("an edge says its time to a tenth", () => {
     assert.match(clock(12400), /^0:12[.,]4$/);
     assert.match(clock(61999), /^1:01[.,]9$/);
+});
+
+test("an answer to an earlier press does not take back the later one", () => {
+    const [first, second] = [{ from: 1900, to: 8000 }, { from: 1800, to: 8000 }];
+    assert.equal(outrun([first, second], { ...first }), true);
+    assert.equal(outrun([first, second], { ...second }), false);
+    // Not one of them: what music-core says is so.
+    assert.equal(outrun([first, second], stretch), false);
+    assert.equal(outrun([], null), false);
 });

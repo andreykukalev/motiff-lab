@@ -19,6 +19,13 @@ export function moved(stretch: Stretch, edge: Edge, at: number, shown: Stretch):
         : { from: stretch.from, to: Math.min(shown.to, Math.max(kept, stretch.from + STEP_MS)) };
 }
 
+/** Whether `answer` is of an earlier one of the changes `told`, the latest last: a later one is still on its way, and the sheet keeps that. */
+export function outrun(told: Stretch[], answer: Stretch | null): boolean {
+    const last = told[told.length - 1];
+    const same = (one: Stretch | undefined): boolean => one !== undefined && one.from === answer?.from && one.to === answer.to;
+    return told.some(same) && !same(last);
+}
+
 /** Where a moment stands in what the wave shows, from 0 to 1. */
 export function shareOf(at: number, shown: Stretch): number {
     return Math.min(1, Math.max(0, (at - shown.from) / Math.max(1, shown.to - shown.from)));

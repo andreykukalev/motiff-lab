@@ -31,7 +31,7 @@ final class PolkaPieceUnderLibrary: PolkaLibrarySounding {
         }
         session.player.rests(aside)
         // A draft over the notes goes out of sight with them: its sound stops where it is, for the library shows only the piece's.
-        session.tools.drafts.open?.sound.player.rests(now != .shown)
+        session.tools.drafts.open?.rests(now != .shown)
         score.away = now != .shown
         rollRests(aside)
         guard now == .shown else { return score.rest.goesAside() }

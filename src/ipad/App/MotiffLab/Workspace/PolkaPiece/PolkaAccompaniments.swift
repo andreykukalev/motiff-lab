@@ -101,7 +101,7 @@ struct PolkaAccompanimentPanel: View {
                 }
             }
         } footer: {
-            PolkaAccompanimentFoot(offers: offers, sound: draft.sound, text: text, close: close)
+            PolkaAccompanimentFoot(offers: offers, draft: draft, sound: draft.sound, text: text, close: close)
         }
         .task(id: draft.place) {
             await offers.read()
@@ -120,6 +120,7 @@ struct PolkaAccompanimentPanel: View {
 /// «Послушать» and «Положить пробой», and that no AI makes the notes.
 private struct PolkaAccompanimentFoot: View {
     @ObservedObject var offers: PolkaDraftOffers
+    @ObservedObject var draft: PolkaDraft
     @ObservedObject var sound: PolkaDraftSound
     let text: UIText
     let close: () -> Void
@@ -137,7 +138,7 @@ private struct PolkaAccompanimentFoot: View {
     }
 
     @ViewBuilder private var buttons: some View {
-        let sounds = sound.playing
+        let sounds = sound.playing && draft.row?.offered == true
         Button { if let shown = offers.shown { offers.hear(shown) } } label: {
             Label { Text(text[sounds ? "polkaDraft.offer.pause" : "polkaDraft.offer.hear"]).fixedSize() } icon: { PolkaIcon(sounds ? .pause : .play, size: PolkaMeasure.iconMedium) }
                 .frame(maxWidth: .infinity)
