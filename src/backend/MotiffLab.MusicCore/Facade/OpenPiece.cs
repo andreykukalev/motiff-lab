@@ -426,7 +426,7 @@ internal sealed partial class OpenPiece
     /// <summary>
     /// What plays: the piece, the variation heard, the variation in place, another version, the guitar version (0038,
     /// "of": "guitar", see <see cref="GuitarNotes"/>), the rhythm without pitch ("of": "rhythm", <see cref="RhythmSound"/>) or the
-    /// chords' round of "span" ("of": "chords", <see cref="ChordRound"/>),
+    /// chords' round of "span" ("of": "chords", <see cref="ChordRound"/>), its bass or chords one a bar ("of": "now", <see cref="PlayNowRequest"/>),
     /// with "hands" ("right" or "left", #328 within contract 12) only that hand's notes, as the web app plays a hand
     /// alone; "semitones" (version 1.10) whatever plays in another key (<see cref="InKey"/>). The piece and its rhythm sound with the tries
     /// that stand in it; "written": true leaves them out (<see cref="TriesView"/>). The request's words and the
@@ -445,8 +445,9 @@ internal sealed partial class OpenPiece
             "guitar" => GuitarNotes(request, view),
             "rhythm" => RhythmSound.Of(TriesView.Shown(this, request).Notes),
             "draft" => view.Moved(InPlace(AssistantRequest.Draft(request, Assistant).Variation)),
-            "chords" => ChordRound.Strokes(ChordRoundRequest.Bars(State, view, request)),
-            _ => throw FacadeException.BadRequest("\"of\" is \"piece\", \"heard\", \"inPlace\", \"version\", \"guitar\", \"rhythm\", \"chords\" or \"draft\"."),
+            "chords" => ChordRoundRequest.Notes(State, view, request),
+            "now" => PlayNowRequest.Notes(State, view, request),
+            _ => throw FacadeException.BadRequest("\"of\" is \"piece\", \"heard\", \"inPlace\", \"version\", \"guitar\", \"rhythm\", \"chords\", \"now\" or \"draft\"."),
         };
         return PlaybackRequest.Write(request, Piece, hand is { } alone ? notes!.Where(SelectionFilter.ForHand(alone).Matches) : notes, PlaybackHands.Of(Notes), Project.Scan);
     }

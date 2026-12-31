@@ -213,4 +213,6 @@ enum PolkaMeasure {
     static let wholePieceColumns: Int = 3
     /// kit rules, «Вся пьеса» (25.12, P-06): вертикально два
     static let wholePieceColumnsUpright: Int = 2
+    /// canvas VP-14, B-113: круглая кнопка «Сыграть» у баса, аккордов и начала мелодии 52
+    static let wholePiecePlay: CGFloat = 52
 }

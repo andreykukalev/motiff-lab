@@ -2,7 +2,7 @@
 // (../whole-piece.ts), drawn as a picture by the score's page. Nothing of the page is laid out or drawn again.
 import type { PageCommands } from "../page-contract.js";
 import type { PageGeometry, Rect } from "../page-reader.js";
-import { type WholeLine, wholePiece } from "../whole-piece.js";
+import { type LineInk, type WholeLine, wholePiece } from "../whole-piece.js";
 import { closeIn } from "./page-closed.js";
 import { engravedPages } from "./page-layout.js";
 import { canvasOf, pageInk, painted, pngOf } from "./page-pictures.js";
@@ -27,7 +27,8 @@ export async function wholePicture({ scale, ...sheet }: Parameters<PageCommands[
     // Hidden notes hold their room: the lines stand as with them.
     const { lines, ...piece } = wholePiece(pages, timeline, (bar) => {
         const at = pages.findIndex((page) => page.number === bar.page);
-        return inked(small[at], boxes[at].get(bar.id) ?? bar, small[at].width / pages[at].width);
+        const { box, numbers } = boxes[at].get(bar.id) ?? { box: bar, numbers: [] };
+        return { box: inked(small[at], box, small[at].width / pages[at].width), numbers };
     }, sheet);
     if (!(piece.width > 0 && piece.height > 0)) {
         throw new Error("a piece with no size");
@@ -48,8 +49,8 @@ async function paintedPages(copies: readonly Element[], pages: readonly PageGeom
     return small;
 }
 
-/** The box of the line each bar that begins one is on, by the bar's id, page by page in the page's units, read while `copies` of the pages stand unseen in the document. */
-function lineBoxes(copies: readonly Element[], pages: readonly PageGeometry[]): Map<string, Rect>[] {
+/** The box of the line each bar that begins one is on and of its numbers, by the bar's id, page by page in the page's units, read while `copies` of the pages stand unseen in the document. */
+function lineBoxes(copies: readonly Element[], pages: readonly PageGeometry[]): Map<string, LineInk>[] {
     const host = document.createElement("div");
     host.style.cssText = "position: fixed; left: 0; top: 0; width: 1000px; visibility: hidden";
     host.append(...copies);
@@ -57,10 +58,13 @@ function lineBoxes(copies: readonly Element[], pages: readonly PageGeometry[]): 
     const boxes = copies.map((copy, index) => {
         const whole = copy.getBoundingClientRect();
         const unit = pages[index].width / whole.width;
+        const boxOf = (drawn: Element): Rect => {
+            const box = drawn.getBoundingClientRect();
+            return { left: (box.left - whole.left) * unit, top: (box.top - whole.top) * unit, right: (box.right - whole.left) * unit, bottom: (box.bottom - whole.top) * unit };
+        };
         return new Map([...copy.querySelectorAll("g.system")].map((system) => {
-            const box = system.getBoundingClientRect();
-            const line = { left: (box.left - whole.left) * unit, top: (box.top - whole.top) * unit, right: (box.right - whole.left) * unit, bottom: (box.bottom - whole.top) * unit };
-            return [system.querySelector("g.measure")?.id ?? "", line];
+            const numbers = [...system.querySelectorAll("g.mNum text, g.voltaBracket text")].map(boxOf);
+            return [system.querySelector("g.measure")?.id ?? "", { box: boxOf(system), numbers }];
         }));
     });
     host.remove();

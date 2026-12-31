@@ -95,7 +95,7 @@ struct PolkaPieceHeader: View {
         let canUndo = PolkaPencil.canUndo(tool, digits: fingering.digits.count, phraseSteps: selection.phraseSteps.canUndo, strokes: pen.canUndo)
         let canRedo = PolkaPencil.canRedo(tool, phraseSteps: selection.phraseSteps.canRedo, strokes: pen.canRedo)
         return PolkaPencilCapsule(text: session.text, tools: PolkaPencilCapsule.onNotes(writing: pen.pen.writing.hand), chosen: tool,
-                                  refused: session.score.penRefusal.map { session.text[$0] }, choose: { pencil($0) },
+                                  refused: session.score.penRefusal.map { session.text[$0] }, choose: { pencil($0) }, note: taken.note,
                                   undo: .init(can: canUndo) { taken.undo(tool) }, redo: .init(can: canRedo) { taken.redo(tool) }) { pencil(nil) }
     }
 }

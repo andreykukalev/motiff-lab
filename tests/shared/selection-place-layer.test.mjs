@@ -711,3 +711,18 @@ test("the app's pointer takes an edge by its ring only while the ring shows, and
     assert.equal(shown.said.filter((step) => step.chosen !== undefined).length, 1, "taken back, the edge stays");
     assert.equal(page({ rule: () => "touch", handles: false }).layer.lead("down", at(502, 318)), false, "no ring shows");
 });
+
+test("«Место» of the stylus' palette: a new place from anywhere, the old one's inside, edge and head too; a tap is the one bar", () => {
+    const place = page({ selection: { start: BAR, end: 2 * BAR }, handles: true });
+    const led = (...steps) => {
+        place.said.length = 0;
+        steps.forEach(([step, x, y = 150]) => place.layer.lead(step, { clientX: x, clientY: y }, true));
+        return place.said.filter((said) => !("show" in said));
+    };
+    assert.deepEqual(led(["down", 400], ["move", 600], ["move", 890], ["up", 890]), [{ chosen: { start: BAR, end: 4 * BAR }, how: "replace", led: true }], "from inside the place, not its edge moved");
+    assert.deepEqual(led(["down", 300], ["move", 500], ["move", 690], ["up", 690]), [{ chosen: { start: BAR, end: 3 * BAR }, how: "replace", led: true }], "from an edge");
+    assert.deepEqual(led(["down", 150, 140], ["up", 150, 140]), [{ chosen: { start: 0, end: BAR }, how: "replace", led: true }], "a tap on a head is the bar");
+    assert.deepEqual(led(["down", 400], ["up", 400]), [{ chosen: { start: BAR, end: 2 * BAR }, how: "replace", led: true }], "the bar chosen already, so that the app hears of it");
+    assert.deepEqual(led(["down", 400], ["move", 600], ["cancel", 600]), []);
+    assert.deepEqual(led(["down", 20], ["up", 20]).some((said) => said.cleared), false, "the margin takes no place away");
+});

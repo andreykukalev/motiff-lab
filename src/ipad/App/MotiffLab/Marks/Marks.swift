@@ -11,6 +11,20 @@ struct MarginNote: Identifiable, Equatable, Sendable {
     var addressSpoken: String
     var text: String
     var createdAt: String
+
+    var span: Range<Double> { onset..<max(end, onset) }
+}
+
+/// A margin note with its number in the piece, as its sign has it.
+struct NumberedNote: Identifiable, Equatable {
+    let number: Int
+    let note: MarginNote
+    var id: String { note.id }
+
+    /// «Заметка 2, такт 7: …», as VoiceOver names it.
+    func spoken(_ text: UIText) -> String {
+        text.format("margin.markerLabel", String(number), note.addressSpoken, MarksShelf.firstWords(note.text))
+    }
 }
 
 /// A highlight: a translucent band in an ink behind the staves of some bars.
@@ -67,9 +81,15 @@ struct MarksShelf: Equatable, Sendable {
         inkBars = Set(ink.compactMap { number($0["barNumber"]).map(Int.init) }).sorted()
     }
 
-    /// The note's number beside its bar, from 1 in score order.
-    func number(of note: MarginNote) -> Int {
-        (notes.firstIndex { $0.id == note.id } ?? 0) + 1
+    /// The notes with their numbers beside their bars, from 1 in score order; `open` among them while it is new, with "" for its id,
+    /// after those that begin where it does.
+    func numbered(with open: NoteDesk.Draft? = nil) -> [NumberedNote] {
+        var all = notes
+        if let open, open.id == nil {
+            let new = MarginNote(id: "", onset: open.span.lowerBound, end: open.span.upperBound, firstBar: 0, lastBar: 0, addressSpoken: "", text: open.text, createdAt: "")
+            all.insert(new, at: all.firstIndex { $0.onset > new.onset } ?? all.endIndex)
+        }
+        return all.enumerated().map { NumberedNote(number: $0.offset + 1, note: $0.element) }
     }
 
     /// The runs of consecutive bars that carry ink, as the Notes tab lists them: "Ink, bars 9–12".

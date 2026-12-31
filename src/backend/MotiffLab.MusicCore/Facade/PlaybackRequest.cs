@@ -22,7 +22,7 @@ internal static class PlaybackRequest
 
     /// <summary>
     /// The piece's playback score, with <paramref name="notes"/> in place of its own where there are any: they hold the
-    /// piece's pedal but as the guitar version, the rhythm without pitch or the chords' round, which have none. The answer
+    /// piece's pedal but as the guitar version, the rhythm without pitch, the chords' round or «Сыграть сразу», which have none. The answer
     /// says which hands the piece's notes carry and whether any was inferred (<paramref name="hands"/>, "hands"), and what they were read from (<paramref name="scan"/>).
     /// </summary>
     public static string Write(Request request, ImportedPiece piece, IEnumerable<Note>? notes, PlaybackHands hands, ScanOrigin? scan)
@@ -30,7 +30,7 @@ internal static class PlaybackRequest
         PlaybackScore score = PlaybackScore.FromPiece(piece);
         if (notes is not null)
         {
-            score = score.WithNotes(notes, pedalled: request.Text("of") is not ("guitar" or "rhythm" or "chords"));
+            score = score.WithNotes(notes, pedalled: request.Text("of") is not ("guitar" or "rhythm" or "chords" or "now"));
         }
 
         return Answer.Write(json =>

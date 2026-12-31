@@ -28,8 +28,13 @@ final class PolkaPlacesBeside: ObservableObject {
         return .places(pair.places.map(\.ticks).sorted { $0.lowerBound < $1.lowerBound })
     }
 
-    /// Whether two pieces' places stand here, which no map of one piece shows.
-    var ofTwoPieces: Bool { if case .labelled = shown { true } else { false } }
+    /// Whether the piece's strip stays under what shows: not under the whole piece, which is its own map, nor under two pieces' places, which no map of one piece shows.
+    var hasStrip: Bool {
+        switch shown {
+        case .labelled, .whole: false
+        case .places, nil: true
+        }
+    }
 
     /// «Вся пьеса» in «Ещё»: the whole piece shows, and the pencil's lens goes. Changes `shown`.
     func showWhole(in session: PolkaPieceSession) {

@@ -14,6 +14,10 @@ struct ChordRoundAnswer: Decodable, Equatable, Sendable {
             case unnamed
         }
 
+        enum Function: String, Decodable, Sendable {
+            case tonic, subdominant, dominant, none
+        }
+
         /// The bar's printed number.
         let bar: Int
         let onset: Double
@@ -23,6 +27,8 @@ struct ChordRoundAnswer: Decodable, Equatable, Sendable {
         let symbol: String
         /// The chord in words, «ля минор», as VoiceOver reads it; empty unless it sounds, and for a kind with no words.
         let name: String
+        /// What the chord does in the key round it, as the app reads it; `none` where that is not clear.
+        var function = Function.none
 
         var id: Double { onset }
     }

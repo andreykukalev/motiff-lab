@@ -1,18 +1,22 @@
 import SwiftUI
 
 /// «Вся пьеса» (canvas B-07, B-16, P-06; brief 4.7.13): the lines of the notes, small, in columns over the notes' place, with the
-/// musician's own phrases by their names, the chosen place, where they worked and where the sound is; what the marks
+/// musician's own phrases by their names, the chosen place, where they worked, the places they named, their colours and where the sound is; what the marks
 /// mean stands under them. A touch of a bar makes it the place and shows it in the notes; the margin puts the panels away
 /// and brings them back as it does round the notes (kit rules, «Скрыть панели»), and what the marks mean goes with them;
 /// for VoiceOver and Switch Control the sheet, «Вся пьеса», has an action for it.
-/// The notes' own view stays under it as it was, and the strip and the shelf stay.
-/// It only shows: the phrases, the place, the trace and the hidden notes are their owners'.
+/// The notes' own view stays under it as it was, and the shelf stays; the piece's map does not, as the piece is all here (Andrei, 29.12).
+/// While «Сыграть сразу» is open a touched bar takes its line for it, and the whole piece stays (PolkaPlayNow).
+/// It only shows: the phrases, the place, the trace, the marks and the hidden notes are their owners'.
 struct PolkaWholePiece: View {
     let session: PolkaPieceSession
     @ObservedObject var score: ScoreController
     @ObservedObject var selection: SelectionModel
     @ObservedObject var trace: PolkaWorkTrace
     @ObservedObject var closed: ClosedNotes
+    @ObservedObject var own: MarksModel
+    @ObservedObject var bookmarks: ContentsController
+    @ObservedObject var playNow: PolkaPlayNow
     @ObservedObject var picture: PolkaWholePicture
     /// The iPad is on its side.
     let landscape: Bool
@@ -27,6 +31,9 @@ struct PolkaWholePiece: View {
         selection = session.score.selectionModel
         trace = session.tools.trace
         closed = session.tools.hiding.closed
+        own = session.score.marksModel
+        bookmarks = session.phrases.bookmarks.kept
+        playNow = session.offers.playNow
         self.picture = picture
         self.landscape = landscape
         self.away = away
@@ -35,10 +42,18 @@ struct PolkaWholePiece: View {
 
     private var text: UIText { session.text }
 
-    /// The top bar over the whole piece: the plate, the piece's title and the ×.
-    static func header(piece: String, text: UIText, close: @escaping () -> Void) -> some View {
+    /// A touched bar's place is taken for «Сыграть сразу», which is open.
+    private var takes: Bool { playNow.screen == .cards }
+
+    /// The top bar over the whole piece: the plate, the piece's title, «Как устроена», whose panel is `open` or not, and the ×.
+    static func header(piece: String, text: UIText, open: Bool, structure: @escaping () -> Void, close: @escaping () -> Void) -> some View {
         PolkaPieceTopBar(title: piece, plate: text["polkaPiece.whole"],
-                         way: .close(PolkaAction(title: text["polkaLibrary.close"], perform: close))) { EmptyView() }
+                         way: .close(PolkaAction(title: text["polkaLibrary.close"], perform: close))) {
+            Button(text["polkaPiece.structure"], action: structure)
+                .buttonStyle(.polka(.normal, place: .panel))
+                .polkaSelected(open)
+                .accessibilityIdentifier("ml-structure")
+        }
     }
 
     var body: some View {
@@ -49,7 +64,7 @@ struct PolkaWholePiece: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
                         sheet(marks, room: proxy.size.width, margin: margin, scroll: scroll).frame(maxWidth: .infinity)
-                        PolkaWholeLegend(marks: marks, text: text)
+                        PolkaWholeLegend(marks: marks, hint: takes ? "polkaPiece.whole.hint.takes" : "polkaPiece.whole.hint", text: text)
                             .padding(.vertical, PolkaSpace.md)
                             .polkaAway(away)
                     }
@@ -111,14 +126,14 @@ struct PolkaWholePiece: View {
                     Color.clear.frame(width: line.element.width, height: line.element.height).id(line.offset).padding(.top, line.element.minY)
                 }
                 Image(uiImage: drawn.image).resizable().accessibilityHidden(true)
-                PolkaWholeMarksView(marks: marks, bars: drawn.bars)
+                PolkaWholeMarksView(marks: marks, bars: drawn.bars, numbers: drawn.numbers)
                 PolkaWholeCursor(player: session.player, bars: drawn.bars) { scroll.scrollTo($0, anchor: .center) }
             }
             .frame(width: drawn.size.width, height: drawn.size.height)
             .contentShape(Rectangle())
             .gesture(SpatialTapGesture().onEnded { tap in touched(tap.location) })
             .overlay(alignment: .topLeading) {
-                if PolkaPieceNotes.speaks { PolkaWholeSpokenBars(marks: marks, bars: drawn.bars, session: session, choose: show) }
+                if PolkaPieceNotes.speaks { PolkaWholeSpokenBars(marks: marks, bars: drawn.bars, session: session, hint: takes ? "polkaPiece.whole.bar.takes" : "polkaPiece.whole.bar.hint", choose: show) }
             }
             .scaleEffect(fit, anchor: .topLeading)
             .frame(width: drawn.size.width * fit, height: drawn.size.height * fit, alignment: .topLeading)
@@ -137,13 +152,16 @@ struct PolkaWholePiece: View {
     }
 
     private var marks: PolkaWholeMarks {
-        PolkaWholeMarks(phrases: selection.phrases?.units ?? [], place: selection.selection.map { $0.onset..<$0.end },
-                        worked: trace.places.map(\.span), hidden: closed.opened ? nil : closed.span)
+        PolkaWholeMarks(phrases: selection.phrases?.units ?? [], place: selection.chosen.map { $0.onset..<$0.end }, taken: selection.taken,
+                        worked: trace.places.map(\.span), named: session.phrases.bookmarks.placeNames,
+                        // Hidden with the stylus' ink, as on the page (score.css).
+                        coloured: own.hiddenLayers.contains("ink") ? [] : own.marks.highlights, hidden: closed.opened ? nil : closed.span)
     }
 
-    /// A bar touched: it becomes the place, and the notes come back at it, without the sound.
+    /// A bar touched: «Сыграть сразу», while it is open, takes its line; else it becomes the place, and the notes come back at it, without the sound.
     private func show(_ bar: PolkaWholeBars.Bar) {
         PolkaSpeed.untilDrawn(PolkaSpeed.tap)
+        if takes { return playNow.touched(bar.tick) }
         toNotes(bar.tick..<bar.end)
     }
 }
@@ -174,6 +192,8 @@ private struct PolkaWholeSpokenBars: View {
     let marks: PolkaWholeMarks
     let bars: PolkaWholeBars
     let session: PolkaPieceSession
+    /// The words' key of what a bar's action does.
+    let hint: String
     let choose: (PolkaWholeBars.Bar) -> Void
 
     var body: some View {
@@ -188,7 +208,7 @@ private struct PolkaWholeSpokenBars: View {
                         .accessibilityElement()
                         .accessibilityLabel(barsText(number, number, text))
                         .accessibilityValue(marks.words(of: bar.tick..<bar.end, beats: session.player.barBeats, text))
-                        .accessibilityHint(text["polkaPiece.whole.bar.hint"])
+                        .accessibilityHint(text[hint])
                         .accessibilityAddTraits(.isButton)
                         .accessibilityAction { choose(bar) }
                 }

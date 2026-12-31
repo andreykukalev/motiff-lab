@@ -94,4 +94,13 @@ extension PolkaWholeBars {
         }
         if bars.isEmpty { return nil }
     }
+
+    /// The page's `numbers`.
+    static func rects(_ answer: Any?) -> [CGRect] {
+        (answer as? [[String: Any]] ?? []).compactMap { rect in
+            func number(_ key: String) -> Double? { (rect[key] as? NSNumber)?.doubleValue }
+            guard let left = number("left"), let top = number("top"), let right = number("right"), let bottom = number("bottom") else { return nil }
+            return CGRect(x: left, y: top, width: right - left, height: bottom - top)
+        }
+    }
 }

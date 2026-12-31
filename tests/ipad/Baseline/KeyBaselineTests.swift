@@ -98,7 +98,7 @@ final class KeyBaselineTests: XCTestCase {
         XCTAssertNil(OtherView.of(file, own: pdfOnly, in: [:]), "no Notes: no button")
     }
 
-    /// KEY-05: in another key the Pen is refused and goes off with the line why, the ink hidden; the roll's note editor is
+    /// KEY-05: in another key the Pen is refused and goes off with the line why, the ink and the margin notes hidden; the roll's note editor is
     /// refused with its line; both come back with «Как написано»; turning the Pen off is never refused.
     func testKEY05ThePenAndTheNoteEditorAreRefusedInAnotherKeyWithTheLineWhy() {
         let score = ScoreController()

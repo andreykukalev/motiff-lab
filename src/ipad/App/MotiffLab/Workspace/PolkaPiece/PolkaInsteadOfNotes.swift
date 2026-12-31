@@ -10,6 +10,8 @@ struct PolkaInsteadOfNotes: View {
     let links: PolkaLabelLinks?
     /// The iPad is on its side.
     let landscape: Bool
+    /// The screen's panel: the whole piece opens its own.
+    @Binding var open: PolkaOpenPanel
 
     var body: some View {
         switch shown {
@@ -19,8 +21,14 @@ struct PolkaInsteadOfNotes: View {
         case .labelled(let pair):
             if let links { PolkaPieceLabelCompare(session: session, pair: pair, links: links, beside: beside) }
         case .whole:
-            PolkaPanelsReader(panels: session.tools.panels) { PolkaWholePiece(session: session, picture: beside.picture, landscape: landscape, away: $0) { beside.leave(at: $0, in: session) } }
-                .polkaOnPage()
+            PolkaPanelsReader(panels: session.tools.panels) { away in
+                PolkaWholePiece(session: session, picture: beside.picture, landscape: landscape, away: away) { beside.leave(at: $0, in: session) }
+                    // It has no strip: what the screen has to say stands over its foot, as over the lanes'.
+                    .overlay(alignment: .bottom) {
+                        if !away { PolkaPieceLine(session: session, under: .window, labelling: false).padding(.bottom, PolkaSpace.sm).polkaCatches() }
+                    }
+            }
+            .polkaOnPage()
         }
     }
 
@@ -29,7 +37,12 @@ struct PolkaInsteadOfNotes: View {
         switch shown {
         case .places(let places): PolkaPieceCompare.header(places, piece: title, session: session, close: toNotes)
         case .labelled(let pair): PolkaPieceLabelCompare.header(pair, text: session.text) { links?.list($0) }
-        case .whole: PolkaWholePiece.header(piece: title, text: session.text, close: toNotes)
+        case .whole:
+            let structure = open.shown == .structure || open.shown == .playNow
+            PolkaWholePiece.header(piece: title, text: session.text, open: structure, structure: {
+                PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame)
+                open.shown = structure ? nil : .structure
+            }, close: toNotes)
         }
     }
 

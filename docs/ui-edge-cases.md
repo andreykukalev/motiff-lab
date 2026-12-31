@@ -868,7 +868,7 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   phrases and the bookmarks stay (the notes keep their ids), the page lands where it was, the roll and «Гриф» follow ·
   hands and voices changed mid-play (#328, E-guitar) · v1.10 key-ipad; `KeyViewTests`
 - `E-key-2` · the Pen on a moved view · refused with «Пометки пером — в оригинальной тональности или в сохранённом
-  черновике»; the strokes hidden, not deleted, and back with «Как написано»; highlights and margin notes stay (bars do not
+  черновике»; the strokes hidden, not deleted, and back with «Как написано», and the notes in words with them (behavior 4.11.5; 1.38); highlights stay (bars do not
   move); one rule with the guitar's (`ScoreController.penRefusal`, page `inkHidden`) · E-guitar Pen · v1.10; `KeyViewTests`,
   `page-ink-hidden`
 - `E-key-3` · a draft's view · no «Тональность» row (the draft keeps its own key; music-core refuses semitones there); on a
@@ -4916,6 +4916,39 @@ Brief 4.7.12, 4.7.13; canvas B-07, B-16, P-06, BP-13, C-07.
 - `E-whole-14` · A panel beside the whole piece, a narrow window (a window higher than wide has two columns, as the iPad upright), or a piece with larger notes («Размер нот»), whose columns have no room ·
   all of it smaller as a whole, its lines and columns the same; a touch and VoiceOver find the bars where they are seen; nothing is
   made again · #1353 test 1 step 3 · `PolkaWholePieceTests.testBesideAPanelThePictureIsSmallerAsAWhole`, `testThePapersLeastMarginGoesOnIntoThePicture`
+- `E-whole-15` · A phrase's bracket or its name meets the number of a line's first bar or of an ending · the bracket leaves off round the
+  number, the name starts past it and ends before the next, so the number is read whole · #1361 ·
+  `PolkaWholePieceTests.testAPhrasesNameStandsPastTheNumbersOnItsBracket`, browser `whole-piece.mjs`
+- `E-whole-16` · The piece's map · not there, upright or on its side; a notice stands over the foot of the lines, as over the lanes · Andrei,
+  29.12 · none (layout)
+- `E-whole-17` · Places named and bars coloured · the name by hand under the notes where the place starts, cut by «…» at its line's end; the colour under the notes,
+  an earlier app's carmine and ochre too, and none while the stylus' marks are hidden · BP-13; the rest self-decided ·
+  `PolkaWholePieceTests.testNamedPlacesAndColoursAreToldAndExplained`
+
+## «Сыграть сразу» and «Играть по аккордам» (31 December, #1130)
+
+Brief 4.7.6, 4.7.9; canvas VP-14, B-113, B-112.
+
+- `E-now-1` · Which place · the one the musician chose, else their own section at the cursor, else their phrase or the line there; a bar touched while
+  the panel is open stops the sound and takes that bar's, and the whole piece stays. The app's own place stands in a dashed frame, is
+  let go as the cursor leaves it with no panel open, and is not where the piece was left · behavior.ru.md; the chosen place first self-decided ·
+  `PolkaPlayNowTests.testABarTouchedTakesItsOwnPlaceAndStopsTheSound`, `PlayNowFacadeTests`
+- `E-now-2` · A section longer than a place may be (32 bars) · its first 32 bars; a cursor past them takes its line · self-decided ·
+  `PlayNowFacadeTests.A_section_longer_than_a_place_may_be_gives_its_first_bars`
+- `E-now-3` · The chords are found in fewer than half of the bars, or not surely · the melody alone is offered, and a line says so · as MAP-02 ·
+  `PlayNowFacadeTests.Where_fewer_than_half_of_the_bars_have_a_chord_only_the_melody_is_offered`
+- `E-now-4` · The hands cannot be told apart · no switch for the melody; the bass and the chords sound themselves, and the melody's beginning is both hands ·
+  self-decided · `PolkaPlayNowTests.testWhoPlaysTheMelody`
+- `E-now-5` · Play of a card · turns «Повтор» on and starts the place, or the melody's first three bars, from its start; a place of the musician's it takes the place of comes back by the
+  shelf's way back; the chords' round and «Ритм без высоты» end, and either of them, or a hand chosen, ends the part · brief 4.7.9; the rest self-decided ·
+  `PolkaPlayNowTests.testAPartGoesRoundAndThePlayersOwnSoundComesBackAsItStops`
+- `E-now-6` · The panel closed, another opened or the whole piece left · its part stops · self-decided · `PolkaPlayNowTests.testThePanelClosedStopsItsPart`
+- `E-now-7` · Play of «Аккорды» · the notes come back with «Играть по аккордам» beside them, the chords over the notes; a pause keeps the part, so the shelf's Play goes on
+  with it, until the panel closes · B-112; the way there self-decided, as the canvas shows none · `PolkaPlayNowTests.testAPauseKeepsThePartWhilePlayingByTheChords`
+- `E-now-8` · What a chord does is not read surely, or the notes are hidden · no word beside the chord; no chords over hidden notes · self-decided ·
+  `PolkaPlayNowTests.testTheWordsOfTheChords`
+- `E-now-9` · A try stands in the place · as E-try-in-piece-6: no chords and no basses, «На месте стоит ваша проба» and the way back in their place, and the melody, which is the
+  try's; put in or taken out under the open panel, the panel follows · behavior.ru.md, line 218 · `StandingTriesFacadeTests`, `PolkaPlayNowTests.testWhereATryStandsOnlyTheMelodyIsOffered`
 
 ## The stylus writes at once (#1138, 24.12; canvas ST-01, brief 4.11.9)
 
@@ -5391,3 +5424,28 @@ Brief 4.7.12, 4.7.13; canvas B-07, B-16, P-06, BP-13, C-07.
   self-decided · `PlaceComparisonTests.cs`, `compared.mjs`
 - `E-beside-14` · An answer of the assistant names two places · «Показать рядом» under it, and by words any two places of the piece; a place that is no phrase makes the plate «Два места» ·
   B-21 · `PolkaAssistantActsTests.swift`
+
+## «Место» and «Заметка» of the stylus' palette (build 1.38, #1305; ST-05, ST-10, B-67, brief 4.11.5, 4.11.9)
+
+- `E-stylus-57` · «Место» · one movement chooses a new place, from inside the old one, its edge or a notehead too; a touch without a movement takes the
+  bar; on the margin it chooses nothing and still waits. The tool in hand, the eraser too, stays · ST-10; the margin self-decided · `StylusPaletteTests`,
+  `selection-place-layer.test.mjs`, `tests/pages/margin-notes.mjs`
+- `E-stylus-58` · What else ends «Место» · its ×, another tool or colour, «Заметка», a place a finger chose meanwhile; taken while a fill waits it takes the fill's
+  place, but the capsule's fill goes on after it · self-decided · `StylusPaletteTests`
+- `E-stylus-59` · «Заметка» with the tip's place not known (a squeeze away from the glass before any stroke) · the bar in the middle of the notes · self-decided · `NoteDeskTests`
+- `E-note-1` · A note left in any way («Готово», ×, another panel or note, the piece closed) · kept as it is; the app left with it open keeps its words, and the panel
+  stays · «пустая заметка не сохраняется», the rest self-decided · `NoteDeskTests`
+- `E-note-2` · A kept note emptied · goes as it is left, not while it is typed in; «Вернуть» brings the words it had before they were rubbed out, its bars and its number back · B-67 · `NoteDeskTests`
+- `E-note-3` · «Удалить» of a note not kept yet · its words come back by «Вернуть» too; with no words nothing is told · self-decided · `NoteDeskTests`
+- `E-note-4` · A note's sign touched · its panel opens, the place in work stays, its bars are framed; the pencil's tool is put away · B-67; the place self-decided · `NoteDeskTests`
+- `E-note-5` · Several notes by one system · their signs one under another from the staff's top, a touch target apart, in the order of the notes · «одна за другой» · `tests/pages/margin-notes.mjs`
+- `E-note-6` · The system's brace · the signs stand left of it; with a narrow margin a sign stands at the paper's edge, over the brace rather than cut · self-decided
+- `E-note-7` · The notes hidden in «Видно в нотах» · opening or beginning one shows them again · as the pen's hidden strokes · `NoteDeskTests`
+- `E-note-8` · A piece opened only to read · the words are there to read; a new note and «Удалить» are refused by the piece's own words · as every change
+- `E-note-9` · A note opened with the panels put away, or the open one's sign touched · the panels come back with it · as what opens from the notes
+- `E-note-10` · The app ends while a note is written · what was typed up to a second before is in the piece · every change is kept at once · `NoteDeskTests`
+- `E-note-11` · A note begun while the piece opens again (#1496) · none is; the open one is kept and closed · as the pen's rest · `NoteDeskTests`
+- `E-note-12` · «Заметка» of the pencil's capsule with no place chosen, or with a line a tool took · over the bar with the cursor · as the stylus' palette takes the bar under it; self-decided · `PolkaNoteEntryTests`
+- `E-note-13` · «Имя или заметка» with no place chosen · takes the line with the cursor, as the other tools do, once nothing sounds, and its panel follows the cursor; the place taken off, the panel offers one by its button · canvas IN-32, E-toolsline-2, E-toolsline-5 · `PolkaToolCardsTests`; the sound on: device check
+- `E-note-14` · A note begun from «Имя или заметка» · «Инструменты» opens on its cards after it, not on that panel · self-decided · `PolkaPanelLayoutTests`
+- `E-note-15` · «Имя или заметка» in another key · a name is given, «Заметка» waits with the pen's reason under it; the capsule's waits with it as VoiceOver's hint · KEY-05 · `PolkaNoteEntryTests` (the capsule)

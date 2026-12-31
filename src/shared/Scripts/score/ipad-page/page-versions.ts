@@ -1,5 +1,5 @@
 // Another version of the piece on the iPad's score page (0022): a plum label above the top left of each bar it has
-// otherwise, over the bookmarks' level and before any Check flag or note on the bar, and its missing notes tinted
+// otherwise, over the bookmarks' level, and its missing notes tinted
 // (`performance`); a tap on a label gives its bar to Swift with where the label is (page-taps.ts). These show only with
 // Extra information on (testing item 33), with a thin plum line under each bar taken from a version. A draft's view (v1.1,
 // ADR 0034) draws its places' labels, its приёмы's numbers and its seams' diamonds in the same row, and (v1.2) the amber
@@ -7,7 +7,7 @@
 import { BRACKET_LIFT, type ScoreBar, type ScoreGeometry } from "../score-geometry.js";
 import type { PageCommands, PageMarker } from "../page-contract.js";
 import { state } from "./page-state.js";
-import { NOTE_OFFSET_X, placeNotes, tint } from "./page-marks.js";
+import { placeNotes, tint } from "./page-marks.js";
 
 /** How far under a taken bar's lowest staff its plum line runs, in pixels, as the web app's score view has it. */
 const TAKEN_GAP = 4;
@@ -19,12 +19,8 @@ const PERFORMANCE_MAX_WIDTH = 180;
 /** A draft's place label (v1.1) says where the place came from, so it may run on longer than a version's. */
 const PLACE_MAX_WIDTH = 360;
 
-/** Where a Check flag or a margin note stands over the bars, which a label stops short of. */
-export interface MarkFlag {
-    left: number;
-    top: number;
-    system: number;
-}
+/** How far a label stands from its bar's left, and from the one before it. */
+const LABEL_GAP = 4;
 
 /** A label with the bar it stands over. */
 interface Placed {
@@ -87,9 +83,9 @@ const isNumber = (marker: PageMarker): boolean => marker.technique !== undefined
 
 /**
  * Another version's labels above the bars' top left, under the bookmarks: one may run on over the next bar, up to the
- * next label or note on the same system, and goes up above the flags when a narrow bar leaves it too little room.
+ * next label on the same system.
  */
-export function placePerformance(geometry: ScoreGeometry, flags: readonly MarkFlag[]): void {
+export function placePerformance(geometry: ScoreGeometry): void {
     const all = markers.map((marker) => ({ marker, bar: geometry.barAt(marker.tick) })).filter((entry): entry is Placed => entry.bar !== undefined);
     // A draft's seam diamonds (v1.1) stand apart, just before the bar line where the place after the seam starts.
     all.filter((entry) => entry.marker.seam !== undefined).forEach(placeSeam);
@@ -103,34 +99,19 @@ export function placePerformance(geometry: ScoreGeometry, flags: readonly MarkFl
         const number = isNumber(marker);
         const next = placed.slice(index + 1).find((entry) => isNumber(entry.marker) === number);
         const widest = number ? PERFORMANCE_MIN_WIDTH : marker.place ? PLACE_MAX_WIDTH : PERFORMANCE_MAX_WIDTH;
-        const { room, ahead, lifted } = labelRoom(bar, next, widest, flags);
+        const room = next !== undefined && next.bar.system === bar.system ? next.bar.left - bar.left - LABEL_GAP * 2 : widest;
         // A place's label goes up a row over the numbers in its room; the numbers of one bar stand side by side.
         const over = marker.place && numbers.some((entry) => entry.bar.system === bar.system && entry.bar.left >= bar.left && entry.bar.left - bar.left < room);
         const top = labelTop(bar) - (over ? PERFORMANCE_TARGET + 2 : 0);
         const key = `${bar.system}:${bar.left}`;
-        const left = (number ? inBar.get(key) : undefined) ?? bar.left + NOTE_OFFSET_X;
+        const left = (number ? inBar.get(key) : undefined) ?? bar.left + LABEL_GAP;
         const label = labelOf(marker, number);
         label.style.left = `${left}px`;
-        label.style.top = `${lifted ? Math.min(top, Math.min(...ahead.map((flag) => flag.top)) - PERFORMANCE_TARGET - 2) : top}px`;
+        label.style.top = `${top}px`;
         label.style.maxWidth = `${Math.max(PERFORMANCE_MIN_WIDTH, Math.min(widest, room))}px`;
         document.body.append(label);
-        if (number) inBar.set(key, left + label.offsetWidth + NOTE_OFFSET_X);
+        if (number) inBar.set(key, left + label.offsetWidth + LABEL_GAP);
     });
-}
-
-/**
- * How far a label may run on: up to the next label of its kind on the system, else as wide as it may be, and short of the
- * flags and notes ahead of it; lifted over them when that leaves it narrower than a count.
- */
-function labelRoom(bar: ScoreBar, next: Placed | undefined, widest: number, flags: readonly MarkFlag[]): { room: number; ahead: MarkFlag[]; lifted: boolean } {
-    let room = next !== undefined && next.bar.system === bar.system ? next.bar.left - bar.left - NOTE_OFFSET_X * 2 : widest;
-    const ahead = flags.filter((flag) => flag.system === bar.system && flag.left > bar.left && flag.left - bar.left - NOTE_OFFSET_X * 2 < room);
-    const flagRoom = Math.min(...ahead.map((flag) => flag.left - bar.left - NOTE_OFFSET_X * 2));
-    const lifted = ahead.length > 0 && flagRoom < PERFORMANCE_MIN_WIDTH;
-    if (ahead.length > 0 && !lifted) {
-        room = flagRoom;
-    }
-    return { room, ahead, lifted };
 }
 
 /** A label's button: a version's, a draft's place (`place`), a приём's number (`technique`) or an anchor's mark (`anchor`). */
@@ -162,12 +143,12 @@ function placeSeam({ marker, bar }: Placed): void {
     diamond.dataset.seam = marker.seam;
     diamond.append(document.createElement("span"));
     diamond.setAttribute("aria-label", marker.label);
-    diamond.style.left = `${bar.left - PERFORMANCE_TARGET - NOTE_OFFSET_X / 2}px`;
+    diamond.style.left = `${bar.left - PERFORMANCE_TARGET - LABEL_GAP / 2}px`;
     diamond.style.top = `${labelTop(bar)}px`;
     document.body.append(diamond);
 }
 
 /** The top of the row of labels over a bar: its touch target centred on a label's height, above the system's bracket. */
 function labelTop(bar: ScoreBar): number {
-    return (bar.staves[0]?.top ?? bar.top) - BRACKET_LIFT - PERFORMANCE_HEIGHT - NOTE_OFFSET_X - (PERFORMANCE_TARGET - PERFORMANCE_HEIGHT) / 2;
+    return (bar.staves[0]?.top ?? bar.top) - BRACKET_LIFT - PERFORMANCE_HEIGHT - LABEL_GAP - (PERFORMANCE_TARGET - PERFORMANCE_HEIGHT) / 2;
 }

@@ -11,6 +11,13 @@ extension ScoreController {
         await sourcesModel.drawVersions()
     }
 
+    /// A note in words begun over the ticks («Заметка» of the stylus' palette, a bar's action for VoiceOver): on the piece's written notes
+    /// alone; on a piece opened only to read its screen says why there is none. Opens it in the marks (`NoteDesk`).
+    func startNote(over ticks: Range<Double>) {
+        guard let piece, !piece.shownOnly, penRefusal == nil, piece.triesChange() else { return }
+        marksModel.desk.start(over: ticks)
+    }
+
     func applyLayers() async {
         await marksModel.applyLayers()
     }

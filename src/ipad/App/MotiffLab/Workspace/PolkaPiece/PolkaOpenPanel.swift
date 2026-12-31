@@ -14,13 +14,22 @@ extension PolkaPieceScreen {
         case tools
         case metronome
         case rhythmFacts
+        /// «Как устроена» of the whole piece, and what opens from it: «Сыграть сразу» (PolkaPlayNowPanel, VP-14).
+        case structure
+        case playNow
+        /// «Играть по аккордам» at the notes (PolkaByChordsPanel, B-112).
+        case byChords
         /// «Взять в черновик» (PolkaDraftTakePanel, B-28) and «Черновики пьесы» of «Ещё» (PolkaDraftsPanel, B-34).
         case takeDraft
         case drafts
+        /// «Имя или заметка» of the chosen place (PolkaNamingPanel, B-06).
+        case naming
         /// «Ассистент» (PolkaAssistantPanel, B-24, B-04).
         case assistant
         /// «Материалы пьесы» (PolkaMaterialsPanel, B-76, B-124).
         case materials
+        /// A note in words, open in the marks (PolkaNotePanel, B-67).
+        case note
         case sample(String)
 
         /// Whether it opens over the piece's PDF too (PS-12); the others are of what only the notes show or sound.
@@ -84,17 +93,27 @@ struct PolkaOpenPanel: Equatable {
 }
 
 extension PolkaPieceScreen.Panel {
-    /// What «‹» leads to: the cards of the tools, from what one of them opened in their place (behavior.ru.md, «‹ Инструменты»). nil for
+    /// What «‹» leads to: the cards of the tools, from what one of them opened in their place (behavior.ru.md, «‹ Инструменты»), or «Как устроена». nil for
     /// what opens by itself, the cards and the metronome, which has its own button on the shelf.
     var stepBack: Self? {
         switch self {
-        case .rhythmFacts, .takeDraft: .tools
-        case .place, .bookmarks, .contents, .phrases, .tools, .metronome, .drafts, .assistant, .materials, .sample: nil
+        case .rhythmFacts, .takeDraft, .naming: .tools
+        case .playNow: .structure
+        case .place, .bookmarks, .contents, .phrases, .tools, .metronome, .drafts, .assistant, .materials, .structure, .byChords, .note, .sample: nil
         }
     }
 
     /// Opened from a card of «Инструменты», whose button on the shelf it lights.
-    var isTool: Bool { stepBack != nil }
+    var isTool: Bool { stepBack == .tools }
+
+    /// Of the whole piece alone: it goes with it.
+    var isOfWhole: Bool { self == .structure || self == .playNow }
+
+    /// What of «Сыграть сразу» it holds.
+    var playNow: PolkaPlayNow.Screen? { self == .playNow ? .cards : self == .byChords ? .chords : nil }
+
+    /// The words of its title, as the way back to it is called.
+    fileprivate var title: String { self == .structure ? "polkaPiece.structure" : "polkaPiece.tools" }
 
     /// Where what a tool does goes on: at the cards, at what one of them opened and at the metronome.
     var isAmongTools: Bool { isTool || self == .tools || self == .metronome }
@@ -102,17 +121,17 @@ extension PolkaPieceScreen.Panel {
     /// What it holds is of the chosen place, so another place begins it anew; the others are of the piece.
     var isAboutPlace: Bool {
         switch self {
-        case .place, .rhythmFacts, .takeDraft: true
-        case .bookmarks, .contents, .phrases, .tools, .metronome, .drafts, .assistant, .materials, .sample: false
+        case .place, .rhythmFacts, .takeDraft, .naming: true
+        case .bookmarks, .contents, .phrases, .tools, .metronome, .drafts, .assistant, .materials, .structure, .playNow, .byChords, .note, .sample: false
         }
     }
 }
 
 extension View {
-    /// The way back from `panel` to the tools it was opened from (`stepBack`), in its header.
+    /// The way back from `panel` to the one it was opened from (`stepBack`), in its header.
     func polkaStepsBack(from panel: PolkaPieceScreen.Panel?, _ text: UIText, to open: @escaping (PolkaPieceScreen.Panel) -> Void) -> some View {
         environment(\.polkaPanelBack, panel?.stepBack.map { step in
-            let name = text["polkaPiece.tools"]
+            let name = text[step.title]
             return PolkaPanelBack(title: name, spoken: text.format("polkaPiece.panelBack.spoken", name)) { open(step) }
         })
     }

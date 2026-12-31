@@ -1,15 +1,15 @@
 import UIKit
 
-/// What the stylus leads instead of writing (behavior.md, 4.11.9; canvas ST-05, ST-08, NE-16; #1302, #1303, #1434): the fill of bars,
-/// from anywhere while it waits for its movement (`PenState.filling`), an edge of the place, taken by its ring at once, and a label's
+/// What the stylus leads instead of writing (behavior.md, 4.11.9; canvas ST-05, ST-08, NE-16; #1302, #1303, #1305, #1434): a new place or
+/// the fill of bars, from anywhere while either waits for its movement (`PenState.placing`, `filling`), an edge of the place, taken by its ring at once, and a label's
 /// word, once the stylus has held it still for the kit's `label-hold`; moved before that it writes. A finger that writes through the pencil's
-/// capsule leads the fill alone.
+/// capsule leads those two alone.
 /// It hears the pen's own gesture (InkInput), whose stroke then draws and keeps nothing, and hands the points to the page (`lead`,
 /// page-lead.ts), which moves both as it does under a finger, and which alone says whether a word is under it. The eraser takes edges only: held on a word, it rubs out.
 @MainActor
 final class StylusLead: NSObject {
     enum What: String {
-        case edge, label, fill
+        case edge, label, fill, place
     }
 
     /// What is led now.
@@ -25,12 +25,16 @@ final class StylusLead: NSObject {
         score.ink.follow(self, #selector(drew(_:)))
     }
 
-    /// Whether a stroke that began at `point`, in the web view, is no stroke: it leads something, or is about to, a fill or, under the stylus, by a ring that shows.
+    /// Whether a stroke that began at `point`, in the web view, is no stroke: it leads something, or is about to, what waits or, under the stylus, by a ring that shows.
     func takes(_ point: CGPoint, byPencil: Bool = true) -> Bool {
-        what != nil || filling != nil || byPencil && onRing(point)
+        what != nil || waiting != nil || byPencil && onRing(point)
     }
 
-    private var filling: BarFill? { score?.penModel.pen.filling }
+    /// What the pen's next movement does from anywhere; nil while it writes.
+    private var waiting: What? {
+        guard let pen = score?.penModel.pen else { return nil }
+        return pen.placing ? .place : pen.filling.map { _ in .fill }
+    }
 
     @objc private func drew(_ stroke: InkGesture) {
         guard let point = stroke.samples.last?.point else { return }
@@ -48,12 +52,12 @@ final class StylusLead: NSObject {
         }
     }
 
-    /// The stylus came down: on a ring it leads the edge from here, on a word it may after the hold. A finger leads the fill alone.
+    /// The stylus came down: on a ring it leads the edge from here, on a word it may after the hold. A finger leads only what waits.
     func came(to point: CGPoint, byPencil: Bool = true) {
         self.byPencil = byPencil
-        guard let score, byPencil || filling != nil else { return }
-        if filling != nil {
-            take(.fill, at: point)
+        guard let score, byPencil || waiting != nil else { return }
+        if let waiting {
+            take(waiting, at: point)
         } else if onRing(point) {
             take(.edge, at: point)
         } else if score.penModel.tool != .eraser, onWord(point) {
@@ -76,8 +80,9 @@ final class StylusLead: NSObject {
     /// It lifted, or the iPad took the touch back: what was led goes where it is, or back.
     func left(at point: CGPoint, lifted: Bool) {
         hold?.cancel()
-        // A fill called off meanwhile (its ×) fills nothing.
-        tell(lifted && (what != .fill || filling != nil) ? "up" : "cancel", point)
+        // A fill or a place called off meanwhile (its ×) does nothing.
+        let calledOff = (what == .fill || what == .place) && waiting != what
+        tell(lifted && !calledOff ? "up" : "cancel", point)
         what = nil
     }
 
@@ -92,7 +97,7 @@ final class StylusLead: NSObject {
         }
     }
 
-    /// On a ring, which Swift shows and knows, or with the fill in hand: led from here.
+    /// On a ring, which Swift shows and knows, or with what waits for the movement: led from here.
     private func take(_ what: What, at point: CGPoint) {
         if what == .fill { score?.stylus.showDrawings() }
         leads(what)
@@ -115,7 +120,7 @@ final class StylusLead: NSObject {
     private func step(_ name: String, of what: What, at point: CGPoint) -> [String: Any] {
         let at = score?.webView.pagePoint(point) ?? [:]
         var led: [String: Any] = ["what": what.rawValue, "step": name, "x": at["x"] ?? 0, "y": at["y"] ?? 0]
-        if what == .fill { led["colour"] = filling?.pageName }
+        if what == .fill { led["colour"] = score?.penModel.pen.filling?.pageName }
         return led
     }
 

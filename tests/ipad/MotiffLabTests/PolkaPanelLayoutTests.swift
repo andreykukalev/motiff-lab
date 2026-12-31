@@ -139,9 +139,28 @@ final class PolkaPanelLayoutTests: XCTestCase {
 
     /// «‹ Инструменты» leads to the cards from what one of them opened in their place; nothing else has such a way.
     func testWhatACardOpenedLeadsBackToTheCards() {
-        XCTAssertEqual(PolkaPieceScreen.Panel.rhythmFacts.stepBack, .tools)
-        XCTAssertTrue(PolkaPieceScreen.Panel.rhythmFacts.isAmongTools)
-        for panel in [PolkaPieceScreen.Panel.place, .phrases, .bookmarks, .contents, .tools, .metronome, .assistant] { XCTAssertNil(panel.stepBack, "\(panel)") }
+        for panel in [PolkaPieceScreen.Panel.rhythmFacts, .takeDraft, .naming] {
+            XCTAssertEqual(panel.stepBack, .tools)
+            XCTAssertTrue(panel.isAmongTools)
+        }
+        for panel in [PolkaPieceScreen.Panel.place, .phrases, .bookmarks, .contents, .tools, .metronome, .assistant, .structure, .byChords] { XCTAssertNil(panel.stepBack, "\(panel)") }
+    }
+
+    /// «Сыграть сразу» is opened from «Как устроена», goes with the whole piece, and is none of the tools.
+    func testPlayAtOnceLeadsBackToHowThePieceIsBuilt() {
+        XCTAssertEqual(PolkaPieceScreen.Panel.playNow.stepBack, .structure)
+        XCTAssertFalse(PolkaPieceScreen.Panel.playNow.isTool)
+        XCTAssertEqual([PolkaPieceScreen.Panel.structure, .playNow, .byChords, .tools].map(\.isOfWhole), [true, true, false, false])
+        XCTAssertEqual([PolkaPieceScreen.Panel.structure, .playNow, .byChords].map(\.playNow), [nil, .cards, .chords])
+    }
+
+    /// E-note-14: a note begun from «Имя или заметка» leaves the tools at their cards.
+    func testAfterANoteBegunFromTheToolsTheyOpenAtTheCards() {
+        var open = PolkaOpenPanel(.tools)
+        for panel in [PolkaPieceScreen.Panel.naming, .tools, .note] { open.shown = panel }
+        XCTAssertFalse(open.shows(.tools))
+        open.press(.tools)
+        XCTAssertEqual(open.shown, .tools)
     }
 
     /// «Переход ничего не отменяет»: a sign framed and a take go on in the list and at the metronome.
