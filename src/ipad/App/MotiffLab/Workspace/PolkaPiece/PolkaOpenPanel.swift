@@ -17,6 +17,8 @@ extension PolkaPieceScreen {
         /// «Как устроена» of the whole piece, and what opens from it: «Сыграть сразу» (PolkaPlayNowPanel, VP-14).
         case structure
         case playNow
+        /// «Вариант приложения» of the sections (PolkaSectionGuessPanel, VP-10…VP-12).
+        case sectionGuess
         /// «Играть по аккордам» at the notes (PolkaByChordsPanel, B-112).
         case byChords
         /// «Ассистент» (PolkaAssistantPanel, B-24, B-04).
@@ -92,7 +94,7 @@ extension PolkaPieceScreen.Panel {
         switch self {
         case .rhythmFacts: .tools
         case .playNow: .structure
-        case .place, .bookmarks, .contents, .phrases, .tools, .metronome, .assistant, .materials, .structure, .byChords, .sample: nil
+        case .place, .bookmarks, .contents, .phrases, .tools, .metronome, .assistant, .materials, .structure, .sectionGuess, .byChords, .sample: nil
         }
     }
 
@@ -100,7 +102,7 @@ extension PolkaPieceScreen.Panel {
     var isTool: Bool { stepBack == .tools }
 
     /// Of the whole piece alone: it goes with it.
-    var isOfWhole: Bool { self == .structure || self == .playNow }
+    var isOfWhole: Bool { [.structure, .playNow, .sectionGuess].contains(self) }
 
     /// What of «Сыграть сразу» it holds.
     var playNow: PolkaPlayNow.Screen? { self == .playNow ? .cards : self == .byChords ? .chords : nil }
@@ -115,7 +117,7 @@ extension PolkaPieceScreen.Panel {
     var isAboutPlace: Bool {
         switch self {
         case .place, .rhythmFacts: true
-        case .bookmarks, .contents, .phrases, .tools, .metronome, .assistant, .materials, .structure, .playNow, .byChords, .sample: false
+        case .bookmarks, .contents, .phrases, .tools, .metronome, .assistant, .materials, .structure, .playNow, .sectionGuess, .byChords, .sample: false
         }
     }
 }

@@ -54,6 +54,16 @@ struct PieceCore: Sendable {
         await typed("playback.now", facadeRequest(PlayNowAnswer.fields(stretch, cursor: cursor, semitones: semitones, language: language)))
     }
 
+    /// `structure` («Как устроена»): what the notes state and how much of them is new, keys named as shown, `semitones` from the written notes.
+    func structure(semitones: Int, isolation: isolated (any Actor)? = #isolation) async -> StructureAnswer? {
+        await typed("structure", facadeRequest(KeyChoice.fields([:], moved: semitones))).value
+    }
+
+    /// `structure.guess`: the app's version of the piece's sections.
+    func sectionGuess(semitones: Int, isolation: isolated (any Actor)? = #isolation) async -> SectionGuessAnswer? {
+        await typed("structure.guess", facadeRequest(KeyChoice.fields([:], moved: semitones))).value
+    }
+
     /// `metronome.clicks`, on piece 0: a bar of the request's "beats" beats of the metronome's click pattern, for the
     /// metronome clicking on its own; nil for a refusal or an answer that cannot be read.
     static func clickBar(_ request: String, isolation: isolated (any Actor)? = #isolation) async -> ClickBarAnswer? {

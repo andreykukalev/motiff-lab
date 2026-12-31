@@ -38,13 +38,6 @@ internal static partial class SectionCues
         "mvt", "satz", "часть", "вариация", "тема", "кода",
     ];
 
-    /// <summary>Tempo words, which a new movement or section often starts with; any other heading set in bold counts as much.</summary>
-    private static readonly string[] s_tempoWords =
-    [
-        "allegro", "allegretto", "andante", "andantino", "adagio", "adagietto", "largo", "larghetto", "lento", "grave", "presto",
-        "prestissimo", "vivace", "vivo", "moderato", "maestoso", "tempo i", "tempo primo", "tempo di",
-    ];
-
     /// <summary>
     /// The cues the notation states: bar lines, headings, rehearsal marks, keys, time signatures and tempos. A recording
     /// states none: its bars and tempo are fitted to the playing (<c>BarGrid</c>), so their changes say nothing of its form.
@@ -147,20 +140,16 @@ internal static partial class SectionCues
     private static SectionCue? Heading(MusicXmlText text)
     {
         string written = text.Text.Trim();
-        string lower = written.ToLowerInvariant();
         if (text.IsRehearsal)
         {
             return new SectionCue(SectionCueKind.Rehearsal, RehearsalWeight, $"rehearsal mark {written}", $"репетиционная буква {written}");
         }
 
-        double weight = Numbered().IsMatch(written) || s_movements.Any(word => StartsWithWord(lower, word))
+        double weight = Numbered().IsMatch(written) || s_movements.Any(word => TempoWords.At(written, 0, word))
             ? MovementWeight
-            : s_tempoWords.Any(word => StartsWithWord(lower, word)) || text.IsBold ? TempoWordWeight : 0;
+            : TempoWords.Start(written) || text.IsBold ? TempoWordWeight : 0; // Any other heading set in bold counts as much.
         return weight == 0 ? null : new SectionCue(SectionCueKind.Heading, weight, $"heading “{written}”", $"надпись «{written}»", written);
     }
-
-    private static bool StartsWithWord(string text, string word) =>
-        text.StartsWith(word, StringComparison.Ordinal) && (text.Length == word.Length || !char.IsLetter(text[word.Length]));
 
     /// <summary>"II. Andante", "2. Menuet": a movement's number.</summary>
     [GeneratedRegex(@"^(?:[IVX]{1,4}|\d{1,2})\.\s", RegexOptions.CultureInvariant)]
@@ -191,20 +180,27 @@ internal static partial class SectionCues
         _ => $"{-fifths} ♭",
     };
 
-    /// <summary>Each new tempo a tenth or more from the one before that holds for <see cref="TempoHoldsBars"/> bars.</summary>
     private static void Tempos(SectionEvidence evidence, Action<Tick, SectionCue> add)
     {
-        PlaybackTempo[] tempos = [.. evidence.Tempos.OrderBy(tempo => tempo.At)];
-        for (int index = 1; index < tempos.Length; index++)
+        foreach (PlaybackTempo tempo in NewTempos(evidence.Tempos, evidence.Meter))
         {
-            long before = tempos[index - 1].MicrosecondsPerQuarter, now = tempos[index].MicrosecondsPerQuarter;
+            int bpm = Bpm(tempo.MicrosecondsPerQuarter);
+            add(tempo.At, new SectionCue(SectionCueKind.TempoChange, TempoWeight, $"tempo changes to quarter = {bpm}", $"смена темпа: четверть = {bpm}"));
+        }
+    }
+
+    /// <summary>The tempos of <paramref name="tempos"/> that are new where they stand: each a tenth or more from the one before and holding for <see cref="TempoHoldsBars"/> bars.</summary>
+    public static IEnumerable<PlaybackTempo> NewTempos(IReadOnlyList<PlaybackTempo> tempos, MeterMap meter)
+    {
+        PlaybackTempo[] ordered = [.. tempos.OrderBy(tempo => tempo.At)];
+        for (int index = 1; index < ordered.Length; index++)
+        {
+            long before = ordered[index - 1].MicrosecondsPerQuarter, now = ordered[index].MicrosecondsPerQuarter;
             bool changes = before * 10 >= now * 11 || now * 10 >= before * 11;
-            bool holds = index + 1 == tempos.Length
-                || evidence.Meter.BarAt(tempos[index + 1].At).Number - evidence.Meter.BarAt(tempos[index].At).Number >= TempoHoldsBars;
+            bool holds = index + 1 == ordered.Length || meter.BarAt(ordered[index + 1].At).Number - meter.BarAt(ordered[index].At).Number >= TempoHoldsBars;
             if (changes && holds)
             {
-                int bpm = Bpm(tempos[index].MicrosecondsPerQuarter);
-                add(tempos[index].At, new SectionCue(SectionCueKind.TempoChange, TempoWeight, $"tempo changes to quarter = {bpm}", $"смена темпа: четверть = {bpm}"));
+                yield return ordered[index];
             }
         }
     }

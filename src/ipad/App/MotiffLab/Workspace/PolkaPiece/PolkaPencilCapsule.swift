@@ -10,12 +10,6 @@ import SwiftUI
 /// stays the capsule's for VoiceOver), then the room between the tools, and in a third of the screen the tools are led sideways, so the
 /// capsule keeps to the title's room with its targets whole; «Отменить», «Вернуть» and × are always there (E-shelf26-11).
 struct PolkaPencilCapsule: View {
-    /// A step of the tool that is on: whether there is one, and what takes it.
-    struct Step {
-        let can: Bool
-        let act: () -> Void
-    }
-
     let text: UIText
     let tools: [PolkaPencilTool]
     /// The tool that is on, and another chosen.
@@ -23,8 +17,8 @@ struct PolkaPencilCapsule: View {
     /// Why nothing can be drawn here; nil where it can.
     var refused: String?
     let choose: (PolkaPencilTool) -> Void
-    let undo: Step
-    let redo: Step
+    let undo: PolkaCapsuleSteps.Step
+    let redo: PolkaCapsuleSteps.Step
     let done: () -> Void
 
     /// The tools on the notes, the pencil's button with the marker in it, as last written with `hand`.
@@ -65,9 +59,8 @@ struct PolkaPencilCapsule: View {
             } else {
                 buttons
             }
-            step(.undo, "polkaPiece.pencil.undo", undo, else: "polkaPiece.pencil.nothingToUndo").accessibilityIdentifier("ml-pencil-undo")
-            step(.redo, "polkaPiece.pencil.redo", redo, else: "polkaPiece.pencil.nothingToRedo").accessibilityIdentifier("ml-pencil-redo")
-            button(.x, text["polkaPiece.pencil.done.spoken"], action: done).accessibilityIdentifier("ml-pencil-done")
+            PolkaCapsuleSteps(undo: undo, redo: redo, text: text)
+            PolkaCapsuleButton(icon: .x, title: text["polkaPiece.pencil.done.spoken"], action: done).accessibilityIdentifier("ml-pencil-done")
         }
         .padding(.horizontal, tight ? 0 : PolkaSpace.xs)
         .frame(height: PolkaSize.controlCompact)
@@ -76,29 +69,10 @@ struct PolkaPencilCapsule: View {
 
     private var buttons: some View {
         ForEach(tools, id: \.self) { tool in
-            button(icon(tool), title(tool), hint: hint(tool), selected: chosen == tool) { choose(tool) }
+            PolkaCapsuleButton(icon: icon(tool), title: title(tool), hint: hint(tool), selected: chosen == tool) { choose(tool) }
                 .polkaUnavailable(draws(tool) ? refused : nil, hint: hint(tool))
                 .accessibilityIdentifier(identifier(tool))
         }
-    }
-
-    private func step(_ icon: PolkaIconName, _ title: String, _ step: Step, else nothing: String) -> some View {
-        button(icon, text[title], action: step.act).polkaUnavailable(step.can ? nil : text[nothing])
-    }
-
-    private func button(_ icon: PolkaIconName, _ title: String, hint: String = "", selected: Bool = false, action: @escaping () -> Void) -> some View {
-        let shape = RoundedRectangle(cornerRadius: PolkaRadius.sm)
-        return Button(action: action) {
-            PolkaIcon(icon, size: PolkaMeasure.iconLarge)
-                .frame(width: PolkaSize.touchMin, height: PolkaMeasure.capsuleToolHeight)
-                .background(selected ? PolkaColor.paper : Color.clear, in: shape)
-                .overlay { if selected { shape.strokeBorder(PolkaColor.edge, lineWidth: PolkaMeasure.capsuleToolBorder) } }
-                .frame(minHeight: PolkaSize.touchMin)
-        }
-        .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.sm))
-        .accessibilityLabel(title)
-        .help(hint.isEmpty ? title : hint)
-        .polkaSelected(selected)
     }
 
     // MARK: - What each tool is called

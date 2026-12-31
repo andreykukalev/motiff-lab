@@ -36,6 +36,8 @@ extension PieceCore {
         case placesCompare = "places.compare"
         case labels = "labels"
         case labelsEdit = "labels.edit"
+        case ownReading = "ownReading"
+        case ownReadingEdit = "ownReading.edit"
         case settings = "settings"
         case settingsOverride = "settings.override"
         case bookmarks = "bookmarks"

@@ -90,17 +90,22 @@ internal readonly record struct BarText(Words Words, bool Numerals, BeatPlace? P
 
         return Numerals
             ? $"{(span.From is { } from ? Place(from) : Start(span.First))}–{(span.To is { } to ? Place(to) : $"{span.Last}")}"
-            : Words.T($"from {Since(span)} to {Until(span)}", $"с {Since(span)} по {Until(span)}");
+            : Words.T($"from {Since(span)} to {Until(span)}", $"с {Since(span)}{(span.From is null ? "" : ",")} по {Until(span)}");
     }
 
     /// <summary>«4.2», «4.2½»; "bar 4, beat 2 and a half", «такт 4, доля 2 с половиной», «затакт, доля 3»: a position with the part of its beat.</summary>
     public string Place(BeatPlace place) => Numerals ? $"{place.Bar}.{place.Beat}{place.Part?.Sign}" : $"{BarName(place.Bar)}, {Words.T("beat", "доля")} {Counted(place)}";
 
-    /// <summary>"bar 4", "the pickup", "bar 4, beat 3"; «такта 4», «затакта», «такта 4, доли 3,»: where a stretch starts, after "from" and «с».</summary>
-    private string Since(BarSpan span)
+    /// <summary>«39.3», «84.», a pickup «0.3»; "bar 4", "the pickup", "bar 4, beat 3", «такта 4», «затакта», «такта 4, доли 3»: where a stretch starts, after "from" and «с».</summary>
+    public string Since(BarSpan span)
     {
+        if (Numerals)
+        {
+            return (span.From ?? (span.First == 0 ? Pickup : null)) is { } place ? Place(place) : Run(span.First, span.First);
+        }
+
         string bar = span.First == 0 ? Words.T("the pickup", "затакта") : Words.BarsGenitive(span.First, span.First);
-        return span.From is { } from ? Words.T($"{bar}, beat {Counted(from)}", $"{bar}, доли {Counted(from)},") : bar;
+        return span.From is { } from ? Words.T($"{bar}, beat {Counted(from)}", $"{bar}, доли {Counted(from)}") : bar;
     }
 
     /// <summary>"bar 8", «такт 8», "bar 8, beat 2", «такт 8, долю 2»: where it ends, after "to" and «по».</summary>

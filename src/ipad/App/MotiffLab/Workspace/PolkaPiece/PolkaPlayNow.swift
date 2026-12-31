@@ -254,17 +254,3 @@ final class PolkaPlayNow: ObservableObject {
         }
     }
 }
-
-/// The panels of «Сыграть сразу» as the screen's open panel goes and comes, and those of the whole piece closed with it.
-struct PolkaPlayNowFollows: ViewModifier {
-    let session: PolkaPieceSession
-    /// The whole piece shows.
-    let whole: Bool
-    @Binding var open: PolkaOpenPanel
-
-    func body(content: Content) -> some View {
-        content
-            .onChange(of: whole) { _, whole in if !whole, open.kept?.isOfWhole == true { open.shown = nil } }
-            .onChange(of: open.kept?.playNow) { _, screen in session.offers.playNow.show(screen) }
-    }
-}

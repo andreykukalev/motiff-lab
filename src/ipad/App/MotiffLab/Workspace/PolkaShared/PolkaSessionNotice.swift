@@ -8,6 +8,8 @@ struct PolkaSessionNotice: Equatable {
     enum Offer: Equatable {
         /// An edit of the musician's phrases was told: «Отменить», the phrases' own Undo.
         case undoPhrases
+        /// The app's version of the sections was taken whole: «Отменить» (PolkaStructure).
+        case undoSections
         /// A phrase taken away («Фраза 2 убрана»): «Вернуть», the same Undo.
         case putPhraseBack
         /// A label taken off a place («Метка снята»): «Вернуть», which puts the label back.
@@ -30,7 +32,7 @@ struct PolkaSessionNotice: Equatable {
         /// The words on its button.
         func title(_ text: UIText) -> String {
             switch self {
-            case .undoPhrases: text["polkaPiece.pencil.undo"]
+            case .undoPhrases, .undoSections: text["polkaPiece.pencil.undo"]
             case .putPhraseBack, .putLabelBack, .putBookmarkBack, .putConversationBack, .bringMainBack, .bringMaterialBack, .putDrawingsBack, .putTakeBack: text["polkaPiece.bringBack"]
             case .openNotes: text["polkaPdf.openNotes"]
             }

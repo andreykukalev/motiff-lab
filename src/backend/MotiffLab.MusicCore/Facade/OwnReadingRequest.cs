@@ -4,6 +4,7 @@ using System.Text.Json;
 using MotiffLab.MusicCore.Analysis;
 using MotiffLab.MusicCore.Events;
 using MotiffLab.MusicCore.Facade.Sessions;
+using MotiffLab.MusicCore.Pieces;
 using MotiffLab.MusicCore.Time;
 
 namespace MotiffLab.MusicCore.Facade;
@@ -30,9 +31,7 @@ internal static class OwnReadingRequest
     /// "clearChord" {onset, end}: the musician's chord off the place, the app's reading there again;
     /// "key" {"from" (a tick; left out, the whole piece, in the place of every key named), "fifths", "mode"};
     /// "clearKey" {"from"} (left out, every key named);
-    /// "section" {"onset", "end", "name", "was"}: a section marked; with "was", the tick a section starts at, that section
-    /// moved or renamed (its name stays when "name" is not sent, and a null or blank one takes it away);
-    /// "removeSection" (the tick it starts at);
+    /// a change to the sections (<see cref="OwnSectionEdits"/>);
     /// "restore" (a "state" or "previous" an answer gave) with "expected" (the "state" the step being undone or redone
     /// left; refused <c>unavailable</c> when the reading has changed since).
     /// The answer is ownReading's with "gaveWay" (<see cref="OwnReadingAnswer.GaveWay"/>) and "previous", the state before.
@@ -41,7 +40,7 @@ internal static class OwnReadingRequest
     {
         OwnReading before = piece.Project.OwnReading;
         KeyView view = piece.InKey(request);
-        (OwnReading after, IReadOnlyList<GivenWay> gaveWay) = Edited(before, request, view, piece.Piece.End, piece.Words);
+        (OwnReading after, IReadOnlyList<GivenWay> gaveWay) = Edited(before, request, view, piece.Piece, piece.Words);
         piece.Keep(after);
         return Answer.Write(json =>
         {
@@ -51,8 +50,9 @@ internal static class OwnReadingRequest
         });
     }
 
-    private static (OwnReading After, IReadOnlyList<GivenWay> GaveWay) Edited(OwnReading own, Request request, KeyView view, Tick end, Words words)
+    private static (OwnReading After, IReadOnlyList<GivenWay> GaveWay) Edited(OwnReading own, Request request, KeyView view, ImportedPiece piece, Words words)
     {
+        Tick end = piece.End;
         if (request.Has("chord"))
         {
             Request chord = request.Object("chord");
@@ -61,28 +61,17 @@ internal static class OwnReadingRequest
             return (set.Aggregate(own, static (reading, each) => reading.WithChord(each)), GivenWay.Under(own.Chords.Where(chord => !places.Contains(chord.Span)), places));
         }
 
-        if (request.Has("section"))
+        if (OwnSectionEdits.Edited(own, request, piece.Meter, end) is { } sections)
         {
-            return Section(own, request.Object("section"), end);
+            return sections;
         }
 
         OwnReading after = request.Has("clearChord") ? own.WithoutChords(Within(request.Object("clearChord"), end))
             : request.Has("key") ? Key(own, request.Object("key"), view.Semitones, end)
             : request.Has("clearKey") ? own.WithoutKey(request.Object("clearKey").Long("from") is long from ? KeyNamedAt(own, from).From : null)
-            : request.Long("removeSection") is long at ? own.WithoutSection(SectionFrom(own, at))
             : request.Has("restore") ? Restored(own, request, words)
-            : throw FacadeException.BadRequest("Send \"chord\", \"clearChord\", \"key\", \"clearKey\", \"section\", \"removeSection\", or \"restore\" (a state) with \"expected\".");
+            : throw FacadeException.BadRequest("Send \"chord\", \"clearChord\", \"key\", \"clearKey\", a change to the sections, or \"restore\" (a state) with \"expected\".");
         return (after, []);
-    }
-
-    private static (OwnReading After, IReadOnlyList<GivenWay> GaveWay) Section(OwnReading own, Request section, Tick end)
-    {
-        OwnSection? was = section.Long("was") is long start ? SectionFrom(own, start) : null;
-        var marked = new OwnSection(Within(section, end), section.Sends("name") ? section.Text("name") : was?.Name);
-        // One only renamed is still the one set on its own Notes.
-        marked = marked.Span == was?.Span ? marked with { Home = was.Home } : marked;
-        OwnReading others = was is null ? own : own.WithoutSection(was);
-        return (others.WithSection(marked), GivenWay.Under(others.Sections, [marked.Span]));
     }
 
     private static OwnReading Key(OwnReading own, Request key, int semitones, Tick end)
@@ -95,9 +84,6 @@ internal static class OwnReadingRequest
 
     private static OwnKey KeyNamedAt(OwnReading own, long from) =>
         own.Keys.FirstOrDefault(key => key.From.Value == from) ?? throw FacadeException.BadRequest($"No key is named at {from}.");
-
-    private static OwnSection SectionFrom(OwnReading own, long onset) =>
-        own.Sections.FirstOrDefault(section => section.Span.Onset.Value == onset) ?? throw FacadeException.BadRequest($"No section starts at {onset}.");
 
     /// <summary>The reading "restore" puts back, once the piece's is the one "expected"; otherwise, changed since, refused.</summary>
     private static OwnReading Restored(OwnReading own, Request request, Words words)
@@ -219,7 +205,7 @@ internal static class OwnReadingRequest
         return bars.Length == asked.Length && bars.All(chord => chord.Clear && chord.Chord == bars[0].Chord) ? bars[0] : null;
     }
 
-    private static Request Fields(JsonElement element) =>
+    internal static Request Fields(JsonElement element) =>
         element.ValueKind == JsonValueKind.Object ? Request.Of(element) : throw FacadeException.BadRequest("A list of places, chords, keys or sections holds objects.");
 
     private static OwnChord ChordIn(Request chord, TickSpan place, DateTimeOffset at)
@@ -240,6 +226,7 @@ internal static class OwnReadingRequest
             ? TickSpan.FromBounds(new Tick(onset), new Tick(end))
             : throw FacadeException.BadRequest("A place is {onset, end} in ticks, its end after its start.");
 
-    private static TickSpan Within(Request place, Tick end) =>
+    /// <summary>The request's {onset, end}, within the piece.</summary>
+    internal static TickSpan Within(Request place, Tick end) =>
         SpanIn(place) is var span && span.End <= end ? span : throw FacadeException.BadRequest("The place lies within the piece.");
 }
