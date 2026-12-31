@@ -16,9 +16,9 @@
 //   …/PolkaCountMeasures.swift                                the count and the beats' dots (`count-…`)
 //   …/PolkaMessageMeasures.swift                              a message (`message-…`)
 //   …/PolkaShelfMeasures.swift                                the piece screens' shelf (`shelf-…`)
-//   …/PolkaHelpMeasures.swift, …/PolkaFormMeasures.swift      and the reading help (`help-…`) the windows' forms (`form-…`)
+//   …/PolkaHelpMeasures.swift, …/PolkaFormMeasures.swift      and the reading help (`help-…`) and the windows' forms (`form-…`)
+//   …/PolkaToolMeasures.swift, …/PolkaTakeMeasures.swift      the cards of «Инструменты» (`tool-…`) and recording oneself (`take-…`)
 //   …/PolkaRecordMeasures.swift                               the recording's screen (`record-…`)
-//   …/PolkaToolMeasures.swift                                 and the cards of «Инструменты» (`tool-…`)
 //   src/ipad/App/MotiffLab/Platform/Polka/PolkaIconName.swift  the icons' and the canvas's signs' names
 //   src/ipad/App/MotiffLab/PolkaIcons.xcassets                 one vector image per icon and sign, a template the app tints
 //   src/ipad/App/Web/polka-tokens.css                          the same values as CSS custom properties for the notes page
@@ -80,6 +80,8 @@ export const SWIFT_SHELF_MEASURES = "src/ipad/App/MotiffLab/Platform/Polka/Polka
 export const SWIFT_HELP_MEASURES = "src/ipad/App/MotiffLab/Platform/Polka/PolkaHelpMeasures.swift";
 /** and those of the cards of «Инструменты», `tool-`. */
 export const SWIFT_TOOL_MEASURES = "src/ipad/App/MotiffLab/Platform/Polka/PolkaToolMeasures.swift";
+/** and those of recording oneself, `take-`. */
+export const SWIFT_TAKE_MEASURES = "src/ipad/App/MotiffLab/Platform/Polka/PolkaTakeMeasures.swift";
 /** the windows' forms, `form-`, */
 export const SWIFT_FORM_MEASURES = "src/ipad/App/MotiffLab/Platform/Polka/PolkaFormMeasures.swift";
 /** the recording's screen, `record-`. */
@@ -368,12 +370,19 @@ function curve(easing) {
     return numbers;
 }
 
-/** Durations, and beside one the motion it is, where the kit gives its curve (`easing`): the same time along that curve. */
+/** The two control points of a curve, as Swift writes them. */
+function curvePoints(easing) {
+    const [x1, y1, x2, y2] = curve(easing);
+    return `CGPoint(x: ${x1}, y: ${y1}), CGPoint(x: ${x2}, y: ${y2})`;
+}
+
+/** Durations, and beside one the motion it is, where the kit gives its curve (`easing`): the same time along that curve, for SwiftUI and as the curve's points for UIKit. */
 function durations(group) {
     return entries(group).flatMap(([name, token]) => [
         ...doc(token.$description), `    static let ${swiftName(name)}: TimeInterval = ${seconds(token.$value)}`,
         ...(token.easing ? [`    /// \`${swiftName(name)}\` along the kit's curve.`,
-            `    static let ${swiftName(name)}Move = Animation.timingCurve(${curve(token.easing).join(", ")}, duration: ${seconds(token.$value)})`] : []),
+            `    static let ${swiftName(name)}Move = Animation.timingCurve(${curve(token.easing).join(", ")}, duration: ${seconds(token.$value)})`,
+            `    static let ${swiftName(name)}Curve = (${curvePoints(token.easing)})`] : []),
     ]);
 }
 
@@ -444,11 +453,11 @@ function swiftMeasureFile(name, about, measures) {
 /** The Swift files of the kit's measures: a PDF's screens' (`pdf-…`), the stylus' (`stylus-…`), the falling notes'
  * (`lane-…`), the account's windows' (`signin-…`), the library's (`library-…`), the assistant's (`assistant-…`),
  * a touch's (`touch-…`), the bars' (`bar-…`), the bookmarks' (`bookmark-…`), the piece's map's (`map-…`), the tempo's window's (`tempo-…`), the count's (`count-…`),
- * the shelf's (`shelf-…`), a message's (`message-…`), the reading help's (`help-…`), the windows' forms' (`form-…`), the recording's screen's (`record-…`) and the tools' cards' (`tool-…`), named without it, and the rest; a led label's (`carry-…`) and «Разделить здесь»'s (`divide-…`) are the page's alone. */
+ * the shelf's (`shelf-…`), a message's (`message-…`), the reading help's (`help-…`), the windows' forms' (`form-…`), the recording's screen's (`record-…`), the tools' cards' (`tool-…`) and recording oneself's (`take-…`), named without it, and the rest; a led label's (`carry-…`) and «Разделить здесь»'s (`divide-…`) are the page's alone. */
 export function swiftMeasures(measures) {
     const all = Object.entries(measures);
     const those = (prefix) => Object.fromEntries(all.filter(([name]) => name.startsWith(prefix)).map(([name, measure]) => [name.slice(prefix.length), measure]));
-    const rest = Object.fromEntries(all.filter(([name]) => !/^(pdf|stylus|lane|signin|library|assistant|touch|bar|bookmark|map|tempo|count|shelf|message|help|form|tool|record|carry|divide)-/.test(name)));
+    const rest = Object.fromEntries(all.filter(([name]) => !/^(pdf|stylus|lane|signin|library|assistant|touch|bar|bookmark|map|tempo|count|shelf|message|help|form|tool|take|record|carry|divide)-/.test(name)));
     return {
         [SWIFT_MEASURES]: swiftMeasureFile("PolkaMeasure", "for all the screens", rest),
         [SWIFT_PDF_MEASURES]: swiftMeasureFile("PolkaPdfMeasure", "for a PDF's screens", those("pdf-")),
@@ -469,6 +478,7 @@ export function swiftMeasures(measures) {
         [SWIFT_FORM_MEASURES]: swiftMeasureFile("PolkaFormMeasure", "for the windows' forms", those("form-")),
         [SWIFT_RECORD_MEASURES]: swiftMeasureFile("PolkaRecordMeasure", "for the screen of a recording", those("record-")),
         [SWIFT_TOOL_MEASURES]: swiftMeasureFile("PolkaToolMeasure", "for the cards of «Инструменты»", those("tool-")),
+        [SWIFT_TAKE_MEASURES]: swiftMeasureFile("PolkaTakeMeasure", "for recording oneself", those("take-")),
     };
 }
 

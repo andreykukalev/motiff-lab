@@ -1,24 +1,6 @@
 import Foundation
 import QuartzCore
 
-/// «Отсчёт перед записью» (kit rules, «Отсчёт»; canvas B-48, PD-12): whether a take is counted first. Before the notes it is the
-/// metronome that counts (`Metronome.counts`). One switch for every piece, off until the musician turns it on, then on until they turn it off; kept on this iPad.
-@MainActor
-final class CountInSwitch: ObservableObject {
-    static let shared = CountInSwitch()
-    static let key = "motiff.countIn"
-
-    @Published var on: Bool {
-        didSet { store.set(on, forKey: Self.key) }
-    }
-    private let store: UserDefaults
-
-    init(store: UserDefaults = .standard) {
-        self.store = store
-        on = store.bool(forKey: Self.key)
-    }
-}
-
 /// The count as it is heard, for the beats at the top of the screen: published only as the beat changes, never with each
 /// position report, so nothing but the beats is drawn again. The player's and a take's each have one.
 @MainActor

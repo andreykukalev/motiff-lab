@@ -113,6 +113,7 @@ const SPOKEN_BARS = new Map([
     ["polkaPiece.compare.alone.bars", "VoiceOver's label of «9–10: пары нет»"],
     ["polkaPiece.fromBar", "the hint of «+1 перед местом» for VoiceOver"],
     ["polkaPiece.addBar.hint", "VoiceOver's hint of «+1 после места»"],
+    ["polkaPiece.takes.from.spoken", "VoiceOver's words of «с 6.», where a take with no place begins"],
     ["polkaPiece.toolsLine.from.spoken", "VoiceOver's words of «с 6. и до конца» on a tool's card"],
     ["closed.differs.on", "the aria-label of the page's mark under a bar"],
     ["closed.differs.off", "the aria-label of the page's mark under a bar"],

@@ -23,7 +23,7 @@ enum WorkTrace {
     /// The stretches worked at, in the piece's order: the places of the piece's path memory (its doors «listen» and
     /// «tryFirst» say what was done; a place older versions kept by another door is worked at too) and the stretches
     /// that have a take on this iPad, one entry for one stretch. `address` tells where a stretch is; without it a place
-    /// of the path goes by the bars it names, and a take is left out.
+    /// of the path goes by the bars it names, and a take is left out, as is one with no place of its own.
     static func places(path: [PathAnswer.Place], takes: [Take], address: (Range<Double>) -> BarSpan?) -> [WorkTracePlace] {
         var found: [WorkTracePlace] = []
         for place in path {
@@ -31,7 +31,7 @@ enum WorkTrace {
             found.append(WorkTracePlace(span: place.span, address: address(place.span) ?? BarSpan(place.firstBar, place.lastBar),
                                         heardWhole: place.doors.contains("listen"), tried: place.doors.contains("tryFirst"), last: at))
         }
-        for take in takes {
+        for take in takes where take.end > take.onset {
             let span = Double(take.onset)..<Double(take.end)
             if let index = found.firstIndex(where: { $0.span == span }) {
                 found[index].recorded = true

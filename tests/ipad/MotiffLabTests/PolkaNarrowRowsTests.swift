@@ -156,8 +156,8 @@ final class PolkaNarrowRowsTests: XCTestCase {
         let take = Take(id: "a", onset: 0, end: 720, recorded: Date(), milliseconds: 9_000, click: click)
         let row = PolkaTakeRow(take: take, stretch: nil, wave: nil, playing: false, waits: nil, text: ru,
                                play: {}, compare: {}, remove: {}, hearClick: { _ in })
-        let room = PolkaSize.panelWidth - 2 * PolkaSpace.lg - PolkaMeasure.takeWaveWidth - PolkaSpace.sm
-        XCTAssertGreaterThan(OfferedSize.of(row, width: room).height, PolkaMeasure.takeRow + PolkaSpace.sm)
+        let room = PolkaSize.panelWidth - 2 * PolkaSpace.lg - PolkaTakeMeasure.waveWidth - PolkaSpace.sm
+        XCTAssertGreaterThan(OfferedSize.of(row, width: room).height, PolkaTakeMeasure.row + PolkaSpace.sm)
     }
 
     /// What is on for the place stands under its name within the shelf's target at the ordinary text size, so the place is

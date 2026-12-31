@@ -91,10 +91,14 @@ enum PdfTurn {
 }
 
 extension BarPdfView {
+    /// Their way from one view to another.
+    var way: PdfWay { PdfWay(pages: self) }
+
     /// The view for the screen's shape (PdfViewSettings), `beside` a panel the first of two, the pages `enlarged` from their
     /// whole size, or beside the panel with their `white` past the room's edges: PDFKit's layout for it, and the page in view
     /// stays in view (E-score-11, E-pdf-7). With no document yet, only the layout.
     func apply(_ shown: PageViewSettings.Shown, beside: Bool = false, enlarged: CGFloat = 1, white: CGFloat = 0) {
+        let sameRoom = pair.beside == beside
         pair.stands(beside: beside)
         // A page the musician has enlarged meanwhile stays as they hold it.
         let refits = beside && white != self.white && !zoomed && scroll?.isZooming != true
@@ -108,6 +112,13 @@ extension BarPdfView {
             if refits { showView(first) } else if begins { makeAhead() }
             return
         }
+        // In another room the pages go with the frame round them (PolkaFrameMotion).
+        if sameRoom { way.dissolve { lay(size, mode, enlarged) } } else { lay(size, mode, enlarged) }
+        focusPages()
+    }
+
+    /// The pages laid out anew at the chosen `size` in PDFKit's `mode`, the page in view staying in view.
+    private func lay(_ size: PageViewSettings.Size?, _ mode: PDFDisplayMode, _ enlarged: CGFloat) {
         hideAhead()
         let now = paging != nil ? first : currentPage.flatMap { page in document.map { $0.index(for: page) + 1 } } ?? first
         let inView = pair.begins(with: now, from: paging, to: size)
@@ -118,7 +129,6 @@ extension BarPdfView {
         if mode != .twoUp { displaysAsBook = false }
         autoScales = true
         if let page = document?.page(at: inView - 1) { rest(on: page) }
-        focusPages()
     }
 
     /// Shows the view that holds `page` (from 1; past the last, the last) at once, at the chosen size, `fraction` down its
@@ -198,7 +208,7 @@ extension BarPdfView {
         let part = aheadPart()
         let half = PdfAhead.aheadStep(half: ahead != nil, by: by, ahead: part != nil)
         if half.turn == 0 {
-            if half.half, let part { showAhead(part) } else { hideAhead() }
+            way.half(by) { if half.half, let part { showAhead(part) } else { hideAhead() } }
             rested()
             return
         }
@@ -210,19 +220,31 @@ extension BarPdfView {
         let step = zoomedIn || whole
             ? (turn: by.signum(), top: CGFloat(0)) : PdfTurn.within(top: scroll.contentOffset.y - rest, room: scroll.bounds.height, end: end, by: by)
         guard step.turn != 0 else {
-            scroll.setContentOffset(CGPoint(x: scroll.contentOffset.x, y: rest + step.top), animated: false)
+            way.ride { scroll.contentOffset.y = rest + step.top }
             return
         }
         let next = PdfTurn.turnedTo(first, by: step.turn, count: document.pageCount, size: paging)
         guard next != first || zoomedIn else { return }
         if next != first { pair.turnedByHand() }
-        showView(next, fraction: step.turn < 0 && next != first && !whole ? 1 : 0)
+        way.leaf(zoomedIn ? 0 : next - first) { showView(next, fraction: step.turn < 0 && next != first && !whole ? 1 : 0) }
+    }
+
+    /// Opens the view that begins with page `number` (from 1; past the last, the last), chosen by the musician; `led` by a finger, at once under it.
+    func turn(to number: Int, led: Bool = false) {
+        guard let document, let page = document.page(at: max(0, min(number, document.pageCount) - 1)) else { return }
+        pair.turnedByHand()
+        let by = paging.map { PdfTurn.viewStart(number, count: document.pageCount, size: $0) - first } ?? 0
+        guard !led else {
+            way.stop()
+            return rest(on: page)
+        }
+        way.leaf(by) { rest(on: page) }
     }
 
     /// Back to the chosen size after a pinch (two fingers tapped twice, «Вернуть размер»), at the same place on the page.
     func restoreSize() {
         guard paging != nil else { return }
-        showView(first, fraction: CGFloat(viewState()?.place.fraction ?? 0))
+        way.dissolve { showView(first, fraction: CGFloat(viewState()?.place.fraction ?? 0)) }
     }
 
     /// While the pages turn they take the keyboard's keys and the pedals whenever nothing is typed in (`keyCommands`), so a
@@ -263,10 +285,9 @@ extension PdfController {
     }
 
     /// Opens the view that begins with `page`, chosen by the musician; never while a stroke is being written, as a turn.
-    func turn(to page: Int) {
+    func turn(to page: Int, led: Bool = false) {
         guard !ink.down else { return }
-        pages?.pair.turnedByHand()
-        go(to: page)
+        pages?.turn(to: page, led: led)
     }
 
     func restoreSize() {
