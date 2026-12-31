@@ -45,6 +45,8 @@ final class StylusPalette: NSObject, ObservableObject {
     private var going: Task<Void, Never>?
     /// The touch that closed it chose something on the notes: what was chosen before shows again.
     var unchoose: () -> Void = {}
+    /// A tool or a colour chosen turned the pencil on.
+    var turnsOn: () -> Void = {}
     /// «Заметка»: a note at the bar under the tip, a point of the sheet's view; nil where it is not known.
     var note: (CGPoint?) -> Void = { _ in }
     private weak var stylus: (any SheetStylus)?
@@ -216,6 +218,7 @@ final class StylusPalette: NSObject, ObservableObject {
             pen?.pen.take(.fill)
         case .eraser:
             stylus?.takeEraser()
+            draws(with: .eraser)
             close()
         case .place:
             pen?.takePlace()
@@ -231,12 +234,22 @@ final class StylusPalette: NSObject, ObservableObject {
     private func take(_ hand: PenState.Hand) {
         guard let pen else { return }
         widths = pen.pen.inHand == hand && !pen.pen.placing && !widths
-        pen.pen.take(hand)
+        draws(with: hand)
     }
 
-    /// A colour or a thickness of the inner arc: taken, and the palette closes.
+    /// The stylus writes, or rubs out, with `hand` from here on: the pencil is on, as by its button in the top bar.
+    private func draws(with hand: PenState.Hand) {
+        guard let pen else { return }
+        let was = pen.fingerOn
+        pen.draw(with: hand)
+        if !was { turnsOn() }
+    }
+
+    /// A colour or a thickness of the inner arc: taken, and the palette closes. The fill's is for the next movement alone.
     func press(_ choice: Choice) {
-        pen?.pen.take(choice)
+        guard let pen else { return }
+        pen.pen.take(choice)
+        if pen.pen.filling == nil { draws(with: pen.pen.inHand) }
         close()
     }
 

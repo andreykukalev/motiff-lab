@@ -1,6 +1,6 @@
 // Whether the press just lifted was a short tap of one finger (kit «Полка», «Скрыть панели», «Жесты»): the empty paper
 // answers only that (sheet-taps.ts), never a swipe, a pinch, a hold or a drag, though a browser may send a click after
-// some of them, and never the stylus, which writes there (ST-01). The score's page and the lanes' (../roll) each have one.
+// some of them. Where the stylus writes its tap acts on nothing (page-taps.ts). The score's page and the lanes' (../roll) each have one.
 
 import { token } from "../layout/tokens.js";
 import { HOLD_MS, HOLD_SLOP } from "../selection/selection-gesture.js";
@@ -39,12 +39,12 @@ export class ShortPress {
         surface.addEventListener("pointercancel", (event) => this.cancelled(event as PointerEvent), true);
     }
 
-    /** A pointer came down: a finger or a mouse begins a press, a second beside it (a pinch) makes it no tap. */
+    /** A pointer came down: it begins a press, a second beside it (a pinch) makes it no tap. */
     down(event: PressEvent): void {
         if (event.isPrimary) {
             this.from = event;
         }
-        this.short = event.isPrimary && event.pointerType !== "pen";
+        this.short = event.isPrimary;
         this.late = false;
         this.held.add(event.pointerId);
     }

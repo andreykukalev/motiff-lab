@@ -76,7 +76,7 @@ change to the engraving options (`score-page.ts`) fails the run's fixture check 
 - `selection-place-layer.ts` (v0.6.2 S2): `PlaceLayer` takes the presses while `placesOn()` (`page-selection.ts`:
   `input.places` and Select), shows the gesture through `SelectionLayer.showPlaced`, posts `chosen`, `picked`,
   `cleared`, `zoomSelection`, `edgeTouched`; autoscroll in `view()` (`edge-scroll.ts`); `lead`, the app's stylus on an edge's ring or, `anew`, at a new place from anywhere, and `rings`, where they are; `selection-place-touches.ts` (`PlaceTouches`) keeps from
-  WebKit the stylus' touches while on, never where it writes (`takesStylus`: a touch kept from its start reaches no gesture over the
+  WebKit the stylus' touches while on, unless it goes as a finger (`stylusAsFinger`, the kit's `touch` rule for `pen`), never where it writes (`takesStylus`: a touch kept from its start reaches no gesture over the
   web view, the pen's `InkGesture` neither, #1381) (on a sign too, `OWN_TARGETS`, whose click is then the layer's) and a finger's on an edge, and the layer hands a tap of such a touch, which brings no
   click, to the page (`PlaceHost.tapped`: a click at its point); where a press landed is `selection-place-press.ts`
   (`pressedPlace`, `ringAt`, `ownTarget`, their `PressHost`; by the kit's gestures, `onNotes`, a tap off the notes is the page's by any pointer, and
@@ -89,7 +89,7 @@ change to the engraving options (`score-page.ts`) fails the run's fixture check 
   least `polka-size-paper-margin`; the slack gives way to it along the view's sides) or `neither` (a narrower gap). The one
   owner of the zones: the page's taps and the place layer (`PressHost.onNotes`) ask it through
   `ipad-page/page-sheet.ts`, and nobody measures a zone beside it. `short-press.ts`: `ShortPress`, whether the last press
-  was a short tap of one finger, never the stylus's (`follow` listens; the lanes' page has its own), and `tapSlop`, how far a tap may move (`drag-start`, 10), which the place layer goes by too; a press the app takes for a tap all the same is `forgive`n (`ipad-page/page-touch.ts`). Tests:
+  was a short tap of one finger or the stylus (`follow` listens; the lanes' page has its own), and `tapSlop`, how far a tap may move (`drag-start`, 10), which the place layer goes by too; a press the app takes for a tap all the same is `forgive`n (`ipad-page/page-touch.ts`). Tests:
   `sheet-taps` (a sweep over the whole view of both appearances of the page), `page-paper-tap` (what the page tells the app, over
   the shared stand-in `tests/shared/page-stand-in.mjs`).
 - `selection-boxes.ts` (`bandBoxes`, `setBox`, `ordered`, `onMusic`), `selection-beats.ts`

@@ -16,8 +16,8 @@ final class SheetTouch: UIGestureRecognizer, UIGestureRecognizerDelegate {
     /// The finger had led the sheet, which stands again as it stood: whatever the finger came down on, at the point, let its
     /// press go meanwhile. Told before `touched`.
     var returned: (CGPoint) -> Void = { _ in }
-    /// Whether a touch of the type counts now: not the pen's nor a pointer's that writes.
-    var takes: (UITouch.TouchType) -> Bool = { _ in true }
+    /// Whether a touch of the type counts now: not a pointer's that writes, and the stylus's only where whoever holds this says so (`takes`).
+    var takes: (UITouch.TouchType) -> Bool = { $0 != .pencil }
 
     /// What the system takes for a hold.
     static let hold = UILongPressGestureRecognizer().minimumPressDuration
@@ -43,9 +43,9 @@ final class SheetTouch: UIGestureRecognizer, UIGestureRecognizerDelegate {
         slip < PolkaMeasure.dragStart || (slip < PolkaBehavior.touchSlop && speed < PolkaTouchMeasure.flick)
     }
 
-    /// Whether a touch of the type is heard at all; the stylus's is never one (kit rules, «Жесты»; ST-01).
+    /// Whether a touch of the type is heard at all.
     func hears(_ type: UITouch.TouchType) -> Bool {
-        type != .pencil && takes(type)
+        takes(type)
     }
 
     /// Asked of each finger before any gesture hears of it, so before the scroll view stops for it.

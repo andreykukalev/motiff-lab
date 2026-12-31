@@ -63,15 +63,15 @@ extension SheetStylus {
         takesTool { $0.choose(.eraser) }
     }
 
-    /// The Pencil's double tap or squeeze where it writes, as the iPad's Settings say: another tool, or the palette at the tip.
-    /// None while a stroke is written: a finger slips on the barrel then, and the stroke keeps its tool.
+    /// The Pencil's double tap or squeeze on a sheet open for writing, as the iPad's Settings say: another tool, only while the pencil is
+    /// on, or the palette at the tip, which turns it on too. None while a stroke is written: a finger slips on the barrel then, and the stroke keeps its tool.
     func gestured(_ action: PencilGesture.Action, at pose: PencilPose) {
         guard let pen, let ink, pen.penOn, !ink.down else { return }
         switch action {
-        case .eraser: takesTool { $0.toggleEraser() }
-        case .previous: takesTool { $0.choosePrevious() }
+        case .eraser where pen.fingerOn: takesTool { $0.toggleEraser() }
+        case .previous where pen.fingerOn: takesTool { $0.choosePrevious() }
         case .palette: palette.squeezed(at: StylusPalette.Tip(at: pose.tip, barrel: pose.barrel))
-        case .nothing: return
+        case .eraser, .previous, .nothing: return
         }
     }
 
@@ -83,15 +83,14 @@ extension SheetStylus {
         if pen.tool == .eraser, !margin.shows { Task { await margin.place() } }
     }
 
-    /// The pen made a step, or took one back or did it again: the margin shows its buttons, unless the pencil's capsule has them, and
-    /// the stylus' very first stroke brings the hint.
+    /// The pen made a step, or took one back or did it again: the margin has its buttons, seen where the pencil's capsule is not
+    /// (PolkaStylusMargin), and the stylus' very first stroke brings the hint.
     func stepped(_ kind: InkStep.Kind, _ move: InkHistory.Move) {
         steppedOn()
-        let capsule = pen?.fingerOn == true
-        if !capsule { Task { await margin.show() } }
+        Task { await margin.show() }
         if move != .made {
             said(kind, move)
-        } else if kind == .stroke, !capsule {
+        } else if kind == .stroke, hint.byStylus {
             hint.wrote()
         }
     }
@@ -107,6 +106,7 @@ extension SheetStylus {
     /// A stroke of the stylus began, or a finger's: the hand's last touch goes before the stylus alone, and the margin learns which hand
     /// holds it. Whether it is the stylus's.
     func came(_ gesture: InkGesture, byPencil: Bool) -> Bool {
+        hint.byStylus = byPencil
         guard byPencil else { return false }
         hand.stylus(down: true)
         hint.squeezes = gesture.turns && PencilGestures.squeezeOpensPalette

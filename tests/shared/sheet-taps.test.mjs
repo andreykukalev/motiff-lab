@@ -151,7 +151,7 @@ test("only a short tap of one finger is a tap of the paper", () => {
     assert.equal(press(["down", at(5, 0)], ["lifted", at(5, 52)], ["lifted", at(5, 52, mouse)]), true, "a click as WebKit tells it: a finger's press, and a mouse lifted that never came down");
     assert.equal(press(["down", at(5, 0)], ["moved", at(300, 20, mouse)], ["lifted", at(5, 52)]), true, "a mouse resting elsewhere");
     const pen = { pointerType: "pen" };
-    assert.equal(press(["down", at(5, 0, pen)], ["lifted", at(5, 90, pen)]), false, "the stylus writes there");
+    assert.equal(press(["down", at(5, 0, pen)], ["lifted", at(5, 90, pen)]), true, "the stylus as a finger; where it writes the page's rules leave its tap alone");
     const writing = { ...pen, pointerId: 4 };
     assert.equal(press(["down", at(200, 0, writing)], ["down", at(5, 10)], ["moved", at(230, 40, writing)], ["lifted", at(5, 90)]), false, "a palm beside the stylus that writes");
 });

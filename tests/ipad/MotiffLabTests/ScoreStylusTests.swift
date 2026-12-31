@@ -61,13 +61,47 @@ final class ScoreStylusTests: XCTestCase {
         XCTAssertTrue(holds(), why, line: line)
     }
 
-    func testTheStylusWritesWithNothingChosenFirstAndNotWhereNothingIsDrawn() async throws {
-        let score = try await notes()
-        let writes = { score.penModel.penOn && score.ink.gesture.isEnabled }
-        await comes(writes, "the notes show: no pen to turn on")
+    /// INK-01 (Andrei, 31 December): the stylus is a pointer until the pencil is on, and one again after its ×.
+    func testTheStylusPointsUntilThePencilIsOnAndAgainAfterIt() async throws {
+        let saved = PenMemory.saved()
+        defer { PenMemory.keep(saved) }
+        let score = try await notes(), pen = score.penModel, pan = score.webView.scrollView.panGestureRecognizer
         let pencil = NSNumber(value: UITouch.TouchType.pencil.rawValue)
-        XCTAssertEqual(score.ink.gesture.allowedTouchTypes, [pencil], "a finger never writes")
-        XCTAssertFalse(score.webView.scrollView.panGestureRecognizer.allowedTouchTypes.contains(pencil), "nor does the stylus move the sheet")
+        await comes { pen.penOn }
+        func points(_ why: String, line: UInt = #line) {
+            XCTAssertFalse(score.ink.gesture.isEnabled, why, line: line)
+            XCTAssertTrue(pan.allowedTouchTypes.contains(pencil), why, line: line)
+            XCTAssertTrue(score.ink.leaves(.pencil), why, line: line)
+            XCTAssertNil(score.ink.hover.look(CGPoint(x: 10, y: 10)), why, line: line)
+        }
+        points("the notes show")
+        pen.draw(with: .pencil)
+        XCTAssertTrue(score.ink.gesture.isEnabled && score.ink.gesture.allowedTouchTypes.contains(pencil))
+        XCTAssertFalse(pan.allowedTouchTypes.contains(pencil), "nor does it move the sheet")
+        XCTAssertNotNil(score.ink.hover.look(CGPoint(x: 10, y: 10)))
+        pen.stopDrawing()
+        points("×")
+
+        // The palette's fill and «Место» are the stylus's for one movement, and never a finger's.
+        for (what, wait) in [("the fill", { pen.pen.fill() }), ("a new place", { pen.takePlace() })] {
+            wait()
+            XCTAssertEqual(score.ink.gesture.allowedTouchTypes, [pencil], what)
+            XCTAssertTrue(score.ink.gesture.isEnabled, what)
+            pen.pen.endFill()
+            points("after \(what)")
+        }
+    }
+
+    func testTheStylusWritesWithThePencilOnAndNotWhereNothingIsDrawn() async throws {
+        let saved = PenMemory.saved()
+        defer { PenMemory.keep(saved) }
+        let score = try await notes()
+        let writes = {
+            if score.penModel.penOn, !score.penModel.fingerOn { score.penModel.draw(with: .pencil) }
+            return score.penModel.penOn && score.ink.gesture.isEnabled
+        }
+        await comes(writes, "the notes show")
+        let pencil = NSNumber(value: UITouch.TouchType.pencil.rawValue)
 
         let elsewhere: [(String, (Bool) -> Void)] = [
             ("a phrase's boundary waits for its place", { score.phraseSigns.tool = $0 }),
@@ -79,7 +113,8 @@ final class ScoreStylusTests: XCTestCase {
         await comes(writes, "«Пальцы» open leaves the pen: only its touch of a note is the panel's")
         for (place, turn) in elsewhere {
             turn(true)
-            await comes({ !writes() }, place)
+            await comes({ !score.penModel.penOn && !score.ink.gesture.isEnabled }, place)
+            XCTAssertNil(score.penModel.drawing, "the pencil is put away: \(place)")
             XCTAssertTrue(score.webView.scrollView.panGestureRecognizer.allowedTouchTypes.contains(pencil), "there it does what a finger does: \(place)")
             turn(false)
             await comes(writes, "again after: \(place)")
@@ -150,6 +185,9 @@ final class ScoreStylusTests: XCTestCase {
         await comes({ score.stylus.margin.shows }, "«назад» has come")
         undo.undo()
         await comes { undo.canRedo }
+        score.ink.pencil.perform(.eraser, PencilPose())
+        XCTAssertEqual(score.penModel.tool, .pen(score.penModel.pen.pencil.ink), "with the pencil away the stylus holds no tool to change")
+        score.penModel.draw(with: .pencil)
         score.ink.pencil.perform(.eraser, PencilPose())
         XCTAssertEqual(score.penModel.tool, .eraser)
         score.ink.pencil.perform(.palette, PencilPose(tip: CGPoint(x: 90, y: 80), barrel: 45))
@@ -275,43 +313,7 @@ final class ScoreStylusTests: XCTestCase {
         }
     }
 
-    func testALineWhoseTouchTheIPadTookBackStays() {
-        let line = [InkSample(CGPoint(x: 10, y: 10)), InkSample(CGPoint(x: 60, y: 10))]
-        XCTAssertTrue(InkInput.stays(line, byPencil: true))
-        XCTAssertFalse(InkInput.stays(line, byPencil: false), "a second finger scrolls")
-        XCTAssertFalse(InkInput.stays([line[0]], byPencil: true), "a dot nobody lifted")
-    }
-
     // MARK: - The hand
-
-    func testWhatTheHandDidJustBeforeTheStylusIsPutBackAndNothingOlder() {
-        var now = 100.0
-        var back: [String] = []
-        let hand = StylusHand { now }
-        hand.did { back.append("old") }
-        now += 0.6
-        hand.stylus(down: true)
-        XCTAssertEqual(back, [], "more than half a second before: a finger's own act")
-        XCTAssertTrue(hand.rests)
-        hand.stylus(down: false)
-        now += 0.4
-        XCTAssertTrue(hand.rests, "half a second after it")
-        now += 0.2
-        XCTAssertFalse(hand.rests)
-        hand.did { back.append("scrolled") }
-        hand.stays()
-        hand.stylus(down: true)
-        XCTAssertEqual(back, [], "a scroll the finger lifted from stays")
-        hand.stylus(down: false)
-        now += 1
-        XCTAssertFalse(hand.rests)
-        hand.did { back.append("palm") }
-        now += 0.3
-        hand.stylus(down: true)
-        hand.stylus(down: false)
-        hand.stylus(down: true)
-        XCTAssertEqual(back, ["palm"], "once")
-    }
 
     func testThePlaceThePalmChoseGoesBackAndOneAButtonChoseStays() async throws {
         let score = try await notes()

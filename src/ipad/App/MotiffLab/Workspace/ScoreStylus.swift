@@ -2,14 +2,14 @@ import Combine
 import UIKit
 import WebKit
 
-/// The stylus on the notes (kit «Полка»: canvas ST-01; design/polka/behavior.ru.md, 4.11.9). It has no modes: it writes from
-/// its first touch wherever the notes are open for writing, with the last tool, the panels shown or away, and the finger does
-/// all the rest. A type of its own that the controller holds (`ScoreController.stylus`): it decides whether the notes are open
+/// The stylus on the notes (kit «Полка»: canvas ST-01; design/polka/behavior.ru.md, 4.11.9). It points as a
+/// finger does until a drawing tool of the pencil's capsule is on; then it writes wherever the notes are open for writing, the panels
+/// shown or away, and a finger with it, by the same rules (Andrei, 31 December). A type of its own that the controller holds (`ScoreController.stylus`): it decides whether the notes are open
 /// for writing (`opens`, the one writer of `PenModel.penOn`, which who takes a touch follows: InputRules), hands what was
 /// written to the pen in the page's pixels, tells a dot from a press of a sign, knows what the hand did just before (`hand`),
 /// takes back and does again what the pen did, by the buttons on the page's margin (`margin`), the iPad's gestures and the
 /// keyboard, for as long as the piece is open, and changes the tool by the palette at its tip (`palette`). What it does as on a PDF's
-/// pages is SheetStylus's. A finger writes with it, by the same rules, while a drawing tool of the pencil's capsule is on.
+/// pages is SheetStylus's.
 @MainActor
 final class ScoreStylus: SheetStylus {
     let hand = StylusHand()
@@ -81,10 +81,10 @@ final class ScoreStylus: SheetStylus {
     }
 
     /// Whether the notes are open for writing. Not while they are covered, or something stands in their place, or
-    /// read at sight; not on notes that are not the written ones (a draft, another source's, another key); nor while the app waits
+    /// read at sight; not on a piece opened only to read, nor on notes that are not the written ones (a draft, another source's, another key); nor while the app waits
     /// for a place to be shown (a phrase's boundary, a note for a digit of the fingers' tool, a label's new bar). There the stylus does what a finger does.
     var opens: Bool {
-        guard let score, score.shown, let piece = score.piece, !piece.shownOnly, piece.draft == nil else { return false }
+        guard let score, score.shown, let piece = score.piece, !piece.readOnly, !piece.shownOnly, piece.draft == nil else { return false }
         return score.penRefusal == nil && !notesAway && !score.covered && !score.concertWanted && !score.phraseSigns.tool
             && score.fingering.model.taking != .tool && score.labelSigns.moving == nil
     }
@@ -109,7 +109,7 @@ final class ScoreStylus: SheetStylus {
         rings.go()
     }
 
-    /// Looks again whether the stylus writes (`opens`), and turns the pen on or off as it does.
+    /// Looks again whether the notes are open for writing (`opens`), and turns the pen on or off as they are.
     func look() {
         guard let score else { return }
         // The capsule's tool waits for nothing: notes that open again are the stylus's.
@@ -201,7 +201,7 @@ final class ScoreStylus: SheetStylus {
 
     /// What the stylus over the glass would do at `point`: nothing to show where it does not write or while the palette is open.
     private func hovers(at point: CGPoint) -> InkHover.Look? {
-        guard let score, score.penModel.penOn, !score.ink.down, palette.open == nil, !lead.takes(point) else { return nil }
+        guard let score, score.penModel.writers.contains(.stylus), !score.ink.down, palette.open == nil, !lead.takes(point) else { return nil }
         return score.penModel.tool == .eraser ? .eraser : liveStyle.map(InkHover.Look.stroke)
     }
 

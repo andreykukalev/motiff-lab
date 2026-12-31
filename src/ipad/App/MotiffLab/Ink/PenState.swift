@@ -80,6 +80,9 @@ struct PenState: Equatable {
         return active.hand
     }
 
+    /// The next movement alone is the stylus's: it fills bars or chooses a place.
+    var waits: Bool { filling != nil || placing }
+
     /// The writing tool in hand, or the one before the eraser.
     var writing: ActiveTool {
         guard active == .eraser else { return active }

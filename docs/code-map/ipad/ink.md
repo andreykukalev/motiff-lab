@@ -14,7 +14,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Ink`.
 - `LastStroke.swift` (#1381): the stylus's last stroke and the step it came to, kept in the iPad's defaults for «О приложении».
   Written by `Workspace/ScoreStylus` alone, from what `PenModel.keep` answers; `isLost` is what the musician is told of.
 - `InputRules.swift`: whose a touch is, the one place that decides it (kit ST-01): `writers` are the pointers that write (the
-  stylus where the notes or the pages are open for it, `Workspace/SheetStylus`, and a finger too while the pencil's capsule draws, `writers(open:finger:pencilOnly:)`), every other pointer does what a finger
+  stylus and a finger while the pencil's capsule draws and the notes or the pages are open for it, `Workspace/SheetStylus`; the stylus alone for a fill's or «Место»'s one movement; `writers(open:drawing:waits:pencilOnly:)`, asked through `PenHolder.writers`), every other pointer does what a finger
   does by the kit's one gesture table. `InkInput.swift` follows it with the pen's gesture (`InkGesture.swift`; a stroke ends at the
   view's edge; `lean`, the hand's), the scroll view's pan and pinch (let go while the stylus writes and for `stylus-palm` after, `SheetStill.swift`) and the
   stroke drawn live (`LiveInkView.swift`, the eraser's ring too); `InkStray.swift` hears for the same gesture a stroke that comes down on the sheet inside a bar button's near-touch zone
@@ -52,7 +52,7 @@ page stay the root's, which hands the points in in the page's pixels.
 
 ## The state it owns
 
-- `PenModel`: the pen (`PenState`, kept on the device by `PenMemory`), `penOn` (whether the stylus writes on the notes now; written by `ScoreStylus`), the Pen's history
+- `PenModel`: the pen (`PenState`, kept on the device by `PenMemory`), `penOn` (whether the notes are open for writing now; written by `ScoreStylus`), `writers` (who writes there, from it, `fingerOn` and `PenState.waits`), the Pen's history
   (`PenSteps`, `canUndo`, `canRedo`; on the score its strokes and its colours), the eraser's points waiting and the ink queue.
 
 ## Baseline entries that protect it

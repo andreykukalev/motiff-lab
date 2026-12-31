@@ -17,10 +17,11 @@ enum PenSizes {
 }
 
 /// The pen on the score and on a PDF's pages: its state (one tool and each tool's settings, PenState, #495 UX-06), whether
-/// the stylus writes there now and a finger with it, through the pencil's capsule (#1135), and Undo and Redo (#533 9).
+/// the sheet is open for writing and the pencil's capsule draws there (#1135), and Undo and Redo (#533 9).
 @MainActor
 protocol PenHolder: ObservableObject {
     var pen: PenState { get set }
+    /// The sheet is open for writing (`SheetStylus`); who writes there now is `writers`.
     var penOn: Bool { get set }
     /// A drawing tool of the pencil's capsule is on, whatever the iPad lets a finger do (`InputRules.writers`).
     var fingerOn: Bool { get set }
@@ -35,6 +36,11 @@ protocol PenHolder: ObservableObject {
 extension PenHolder {
     /// What a stroke written now is, read from the one active tool and its settings.
     var tool: ScoreController.Tool { pen.stroke }
+
+    /// Whose touches of the sheet are the pen's now.
+    var writers: Set<InputRules.Pointer> {
+        InputRules.writers(open: penOn, drawing: fingerOn, waits: pen.waits, pencilOnly: InkInput.stylusPreferred)
+    }
 
     /// What the pencil's capsule draws with; nil while none of its drawing tools is on.
     var drawing: PenState.Hand? { fingerOn ? pen.inHand : nil }
@@ -51,7 +57,7 @@ extension PenHolder {
         pen.place()
     }
 
-    /// The capsule's tools are put away: a finger writes no more, and the fill with it.
+    /// The capsule's tools are put away: the stylus and a finger write no more, and the fill goes with them.
     func stopDrawing() {
         guard fingerOn else { return }
         fingerOn = false
