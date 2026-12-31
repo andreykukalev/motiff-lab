@@ -154,7 +154,7 @@ export class LaneEditor {
         for (const lane of view.lanes.filter((each) => each.note.id === told.selected)) {
             const part = partAt(lane, pointer, view);
             if (part !== null) {
-                this.held = { pointer, part, note: lane.note, before: this.asked, view, way: null };
+                this.held = { pointer, part, note: lane.note, before: this.asked?.id === lane.note.id ? this.asked : null, view, way: null };
                 return true;
             }
         }

@@ -99,6 +99,8 @@ final class PolkaTryNotes: ObservableObject {
 
     private func heard(_ asked: RollEdit.Asked) {
         switch asked {
+        // The one chosen may be on its way elsewhere.
+        case .pick(let id) where id != nil && id == chosen?.id: break
         case .pick(let id): choose(roll.notes?.placed.first { $0.id == id })
         case .change(let note):
             PolkaSpeed.untilDrawn(PolkaSpeed.tap)
@@ -193,7 +195,7 @@ final class PolkaTryNotes: ObservableObject {
         guard settled else { return }
         let id = coming.note ?? chosen?.id
         chosen = roll.notes?.placed.first { $0.id == id }
-        if coming.rings, let chosen, !draft.sound.playing { ring(chosen) }
+        if coming.rings, coming.note != nil, let chosen, !draft.sound.playing { ring(chosen) }
         coming.picked()
         tell()
     }

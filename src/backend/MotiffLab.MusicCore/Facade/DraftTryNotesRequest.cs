@@ -70,7 +70,7 @@ internal static class DraftTryNotesRequest
                 Was(json, change.Was, name);
             });
             json.WriteBoolean("undo", notes?.Recipe.Edits.IsEmpty == false);
-            json.WriteBoolean("redo", notes is not null && owner.Sources.TryNotes.Next(draft.Id, row, notes.Recipe.Edits) is not null);
+            json.WriteBoolean("redo", notes is not null && owner.Sources.TryNotes.Next(draft.Id, row, notes.Recipe) is not null);
         });
     }
 
@@ -94,11 +94,11 @@ internal static class DraftTryNotesRequest
         string answer = DraftRequest.Restructured(owner, request, draft, place.Id, id, _ => changed, (json, _) => json.WriteString("note", note));
         if (edit == TryNoteEdit.Undo)
         {
-            owner.Sources.TryNotes.Keep(draft.Id, row, notes.Recipe.Edits);
+            owner.Sources.TryNotes.Keep(draft.Id, row, notes.Recipe);
         }
         else if (edit == TryNoteEdit.Redo)
         {
-            owner.Sources.TryNotes.PutBack(draft.Id, row, edits);
+            owner.Sources.TryNotes.PutBack(draft.Id, row, notes.Recipe with { Edits = edits });
         }
 
         return answer;
@@ -121,7 +121,7 @@ internal static class DraftTryNotesRequest
                 return (with, added);
             case TryNoteEdit.Undo when !now.IsEmpty:
                 return (now.Undo(), now.Edits[^1] is { Before: not null } undone ? undone.NoteId : null);
-            case TryNoteEdit.Redo when owner.Sources.TryNotes.Next(draft, row, now) is { } next:
+            case TryNoteEdit.Redo when owner.Sources.TryNotes.Next(draft, row, notes.Recipe) is { } next:
                 return (new NoteEditLog([.. now.Edits, next]), next.After is null ? null : next.NoteId);
             default:
                 throw new InvalidOperationException(edit == TryNoteEdit.Undo

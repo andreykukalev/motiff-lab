@@ -91,6 +91,13 @@ public class DraftTryNotesFacadeTests
         Edit(facade, of + """ "edit": "undo" """);
         Edit(facade, of + $$""" "edit": "remove", "note": "{{note}}" """);
         Assert.Equal((1, true, false), State(facade, variant));
+
+        // At another pace the note put back would stand at another beat.
+        Edit(facade, of + """ "edit": "undo" """);
+        Edit(facade, of + """ "edit": "undo" """);
+        Assert.Equal((0, false, true), State(facade, variant));
+        Call(facade, "drafts.try", $$"""{ {{At}}, {{of}} "rhythm": "longer" }""");
+        Assert.Equal((0, false, false), State(facade, variant));
         Assert.Equal("unavailable", Error(facade, "drafts.tryNote", $$"""{ {{At}}, {{of}} "edit": "redo" }"""));
     }
 
