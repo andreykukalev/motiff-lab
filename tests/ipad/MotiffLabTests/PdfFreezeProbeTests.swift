@@ -42,7 +42,7 @@ final class MainWatch: @unchecked Sendable {
             usleep(5_000)
             lock.lock()
             let (stop, answered, away) = (self.stopped, self.answered, Double(DispatchTime.now().uptimeNanoseconds - pinged) / 1e9)
-            let full = said.count > 6
+            let full = said.count > 2
             lock.unlock()
             if stop { return }
             if answered {
@@ -142,8 +142,8 @@ final class PdfFreezeProbeTests: XCTestCase {
         }
     }
 
-    private func probe(_ title: String, _ page: CGSize, clips: Bool, differs: Bool) async throws {
-        (InkProbe.clips, InkProbe.differs) = (clips, differs)
+    private func probe(_ title: String, _ page: CGSize, strokes: Int, zoom: Double, differs: Bool = false, one: Bool = false) async throws {
+        (InkProbe.differs, InkProbe.one) = (differs, one)
         let saved = PenMemory.saved()
         defer { PenMemory.keep(saved) }
         PenMemory.keep(PenState())
@@ -172,57 +172,68 @@ final class PdfFreezeProbeTests: XCTestCase {
         func say(_ what: String) {
             let (gaps, stacks) = watch.take()
             report.append("\(title) \(what): \(gaps); \(InkProbe.take())")
-            report += stacks.prefix(3)
+            report += stacks.prefix(1)
         }
         let on = try XCTUnwrap(view.currentPage)
         let box = view.convert(on.bounds(for: .cropBox), from: on)
-        var worst = 0.0
-        for stroke in 0..<25 {
-            // A scribble of five seconds, 240 points a second, to and fro across the page.
+        for stroke in 0..<strokes {
+            // A dense scribble of five seconds, 240 points a second, to and fro across the page.
             let points = (0..<1_200).map { index -> InkSample in
-                let across = 0.5 + 0.4 * sin(Double(index) / 40), down = 0.05 + 0.03 * Double(stroke) + 0.15 * Double(index) / 1_200
+                let across = 0.5 + 0.4 * sin(Double(index) / 40), down = 0.25 + 0.01 * Double(stroke) + 0.15 * Double(index) / 1_200
                 return InkSample(CGPoint(x: box.minX + across * box.width, y: box.minY + down * box.height), pressure: 0.4 + 0.2 * sin(Double(index) / 15))
             }
-            let began = ContinuousClock.now
-            session.pdf.ink.live.show(points, style: try XCTUnwrap(session.stylus.writes.liveStyle(at: points[0].point)))
-            session.pdf.ink.live.finish()
             session.pdf.ink.ended(points)
             await session.stylus.writes.keepLast()
-            worst = max(worst, Double((ContinuousClock.now - began).components.attoseconds) / 1e18 + Double((ContinuousClock.now - began).components.seconds))
-            try await Task.sleep(for: .milliseconds(100))
+            try await Task.sleep(for: .milliseconds(30))
         }
-        XCTAssertEqual(session.pdf.strokes.count, 25)
-        say("25 strokes, the longest kept in \(worst)")
-        try await Task.sleep(for: .seconds(2))
-        say("rest")
-        for zoom in [1.0, 3.0] {
-            if zoom > 1 {
-                view.scaleFactor *= zoom
-                try await Task.sleep(for: .seconds(2))
-                say("zoomed in")
-            }
-            let began = ContinuousClock.now
-            for move in 0..<150 {
-                let at = CGPoint(x: 100 + 4 * CGFloat(move), y: 350 + 60 * sin(CGFloat(move) / 10))
-                session.stylus.writes.rub([at], reach: 6, lifted: false)
-                try await Task.sleep(for: .milliseconds(8))
-            }
-            session.stylus.writes.rub([], reach: 6, lifted: true)
-            await session.stylus.writes.keepLast()
-            say("eraser at zoom \(zoom), 150 moves in \(ContinuousClock.now - began), strokes now \(session.pdf.strokes.count)")
+        try await Task.sleep(for: .seconds(1))
+        say("\(strokes) strokes, \(memory())")
+        if zoom > 1 {
+            view.scaleFactor *= zoom
             try await Task.sleep(for: .seconds(2))
-            say("rest")
+            say("zoomed in \(zoom), \(memory())")
         }
+        let start = ContinuousClock.now
+        var most = 0
+        for press in 0..<8 where ContinuousClock.now - start < .seconds(60) {
+            let began = ContinuousClock.now
+            // Rubbed to and fro over the scribble, a fifth of the page in one frame.
+            for move in 0..<40 {
+                let from = CGPoint(x: move % 2 == 0 ? 150 : 650, y: 300 + 20 * CGFloat(press % 4) + 5 * CGFloat(move))
+                session.stylus.writes.rub([from, CGPoint(x: 400, y: from.y + 2)], reach: 6, lifted: false)
+                try await Task.sleep(for: .milliseconds(8))
+                most = max(most, footprint())
+            }
+            let shown = session.pdf.shown(session.pdf.strokes).count
+            session.stylus.writes.rub([], reach: 6, lifted: true)
+            let lifted = ContinuousClock.now
+            await session.stylus.writes.keepLast()
+            try await Task.sleep(for: .milliseconds(8))
+            say("press \(press): \(shown) pieces, 40 moves in \(lifted - began), kept in \(ContinuousClock.now - lifted), most \(most) MB")
+        }
+        try await Task.sleep(for: .seconds(3))
+        say("rest, \(memory())")
+    }
+
+    private func memory() -> String { "\(footprint()) MB" }
+
+    private func footprint() -> Int {
+        var info = task_vm_info_data_t()
+        var count = mach_msg_type_number_t(MemoryLayout<task_vm_info_data_t>.size / MemoryLayout<natural_t>.size)
+        let got = withUnsafeMutablePointer(to: &info) { pointer in
+            pointer.withMemoryRebound(to: integer_t.self, capacity: Int(count)) { task_info(mach_task_self_, task_flavor_t(TASK_VM_INFO), $0, &count) }
+        }
+        return got == KERN_SUCCESS ? Int(info.phys_footprint >> 20) : -1
     }
 
     func testTheMainThreadWhileLongStrokesAreRubbedOut() async throws {
-        let small = CGSize(width: 595, height: 842), large = CGSize(width: 2_480, height: 3_508)
-        try await probe("as it is, A4", small, clips: false, differs: false)
-        try await probe("as it is, large", large, clips: false, differs: false)
-        try await probe("clipped, A4", small, clips: true, differs: false)
-        try await probe("differing, A4", small, clips: false, differs: true)
-        try await probe("both, A4", small, clips: true, differs: true)
+        let page = CGSize(width: 595, height: 842)
+        for zoom in [1.0, 2.5] {
+            try await probe("AS IT IS x\(zoom)", page, strokes: 30, zoom: zoom)
+            try await probe("DIFFERS x\(zoom)", page, strokes: 30, zoom: zoom, differs: true)
+            try await probe("ONE x\(zoom)", page, strokes: 30, zoom: zoom, one: true)
+        }
         print("PROBE-BEGIN\n" + report.joined(separator: "\n") + "\nPROBE-END")
-        XCTFail("PROBE " + report.filter { !$0.hasPrefix("AWAY") }.joined(separator: " ## "))
+        XCTFail("PROBE is over")
     }
 }

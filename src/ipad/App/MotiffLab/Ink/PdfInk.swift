@@ -171,7 +171,8 @@ final class InkMark: PDFAnnotation {
     /// The marks a page's strokes are drawn as: each pen stroke on its own, the highlighter's strokes as one layer.
     static func marks(_ strokes: [DocumentStroke], on page: PDFPage) -> [InkMark] {
         let highlights = strokes.filter { $0.tool == "highlighter" }
-        let pens = strokes.filter { $0.tool != "highlighter" }.map { InkMark([$0], on: page) }
+        let written = strokes.filter { $0.tool != "highlighter" }
+        let pens = InkProbe.one ? (written.isEmpty ? [] : [InkMark(written, on: page)]) : written.map { InkMark([$0], on: page) }
         return highlights.isEmpty ? pens : [InkMark(highlights, on: page)] + pens
     }
 
@@ -224,6 +225,7 @@ final class InkMark: PDFAnnotation {
 enum InkProbe {
     nonisolated(unsafe) static var clips = false
     nonisolated(unsafe) static var differs = false
+    nonisolated(unsafe) static var one = false
     nonisolated(unsafe) private static var count = 0
     nonisolated(unsafe) private static var total: UInt64 = 0
     nonisolated(unsafe) private static var most: UInt64 = 0
