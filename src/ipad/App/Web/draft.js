@@ -18,9 +18,9 @@ function show({ notes, rows, open, text }) {
     sheet.show({ notes, rows, open, text });
 }
 
-/** The row chosen, by its variant. */
-function choose(variant) {
-    sheet.choose(variant);
+/** The row chosen and the one it is compared with, null: by their variants. */
+function choose({ variant, beside }) {
+    sheet.choose({ variant, beside });
 }
 
 /** Where the player is: { tick, playing, at }, `at` its own time in ms as it was there. */
@@ -32,9 +32,14 @@ function position({ tick, playing, at }) {
     sheet.draw();
 }
 
-/** The row's length in ticks, which sounds round and round or `once`. */
-function passage({ end, once }) {
+/** What sounds, round and round or `once`: its length in ticks, whose turn is when (draft-rows.ts, `Turn`), and where the player
+    is `now`, as `position` says it, as this takes the place of another; null: it is where it was. */
+function passage({ end, once, turns, now }) {
     clock.keepTo({ start: 0, end }, once);
+    if (now !== null) {
+        clock.hear(now, performance.now());
+    }
+    sheet.take(turns);
 }
 
 /** Whether the panels round the sheet are away. */

@@ -5167,6 +5167,20 @@ Brief 4.7.12, 4.7.13; canvas B-07, B-16, P-06, BP-13, C-07.
 - `E-draft-try-6` · The name of a try is left empty · it is called by its number again · self-decided · none
 - `E-draft-try-8` · A change is chosen while nothing sounds · the try starts to sound; a new try, a name, «Вернуть к написанному» do not start it · kit, «Слышно сразу» · none
 - `E-draft-try-7` · The window is narrow · «Новая проба» is its sign alone, the name of the draft stays · self-decided · none
+
+## A try compared with what is written (build 1.37, #1145)
+
+- `E-draft-compare-1` · «Сравнить» pressed · the pair compared last is back, whatever row was chosen since (instruction, part 3); nothing compared yet, or that try deleted: the try chosen, else the last one · the second half self-decided · `PolkaDraftCompareTests`
+- `E-draft-compare-2` · Bar by bar was chosen and the try has other bars · the tile is dashed with why, the pair is heard whole; bar by bar is back with a try of the same bars · canvas DR-06, the rest self-decided · `PolkaDraftCompareTests`, `DraftInTurnFacadeTests`
+- `E-draft-compare-3` · Another try is touched while two are compared · it takes the try's place in the pair; «Написано» chosen in the list is heard alone · self-decided · `PolkaDraftCompareTests`
+- `E-draft-compare-4` · «Играть» of a row while two are compared · the comparison is off and the row sounds from the same moment; the pause of the row whose turn it is stops both and keeps the comparison · instruction, part 3, the pause self-decided · none
+- `E-draft-compare-5` · The comparison is turned on or off while it sounds · the sound goes on at the same place of the same row; what was silent stays silent · self-decided · `PolkaDraftCompareTests`, `EngineRendererTests.testMessagesSentTogetherComeInOneBlock`
+- `E-draft-compare-6` · The try compared is deleted · the last one left takes its place; with none left to compare the comparison is off and the button pale · self-decided · `PolkaDraftCompareTests`
+- `E-draft-compare-7` · The try is changed, or a new one made, while two are compared · the pair is heard with it · self-decided · none
+- `E-draft-compare-8` · The try goes at a pace of its own (twice as long) · the sound's line is only in the row whose turn it is; the sheet follows it there · self-decided: no point of the two rows is the same · none
+- `E-draft-compare-9` · A note is held over a bar line and the turns are bars · it ends with its turn and is struck again as its row goes on · self-decided, as a passage started there · `DraftInTurnFacadeTests`
+- `E-draft-compare-10` · «Повтор» is off · the pair sounds once through and stops · self-decided, as a row alone · none
+- `E-draft-compare-11` · The iPad upright or a narrow window · «Сравнить» keeps its width; the shelf has two or three rows as the notes' · self-decided · `PolkaShelfLayoutTests.testADraftsSheetHasRoomForComparing`
 ## The stack of pieces (build 1.35, brief 4.1.22; what is kept, without the screens)
 
 - `E-stack-1` · The app ends in the middle of a replacement of a stack saved nowhere · its playlist is made first, then the stack is

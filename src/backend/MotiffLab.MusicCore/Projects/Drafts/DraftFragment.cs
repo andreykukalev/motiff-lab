@@ -85,6 +85,15 @@ internal static class DraftFragment
             throw new ArgumentException("The selection holds no notes of that part.", nameof(part));
         }
 
+        return Cut(music, span, taken);
+    }
+
+    /// <summary>
+    /// The notes <paramref name="taken"/> of <paramref name="span"/> of <paramref name="music"/>, from 0, with the bars cut at
+    /// the span's ends, and the tempo and key in force at its start with the changes inside it.
+    /// </summary>
+    public static SourceMusic Cut(SourceMusic music, TickSpan span, IEnumerable<Note> taken)
+    {
         long from = span.Onset.Value;
         Tick Moved(Tick tick) => new(Math.Max(0, tick.Value - from));
         PlaybackTempo[] tempos = [.. music.Tempos.Where(tempo => tempo.At <= span.Onset).TakeLast(1).Concat(music.Tempos.Where(tempo => tempo.At > span.Onset && tempo.At < span.End))];

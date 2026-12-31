@@ -31,7 +31,7 @@ test("the page offers exactly the functions the app's DraftCommand names, each w
 });
 
 test("an example has exactly the fields its function reads", () => {
-    for (const name of ["show", "position", "passage"]) {
+    for (const name of ["show", "choose", "position", "passage"]) {
         const top = readPaths(page, name).filter((path) => path !== "" && !path.includes("."));
         assert.deepEqual(sorted(top), sorted(Object.keys(contract.arguments[name])), name);
     }
@@ -41,6 +41,12 @@ test("the sheet shown and its rows have exactly the fields the sheet names", () 
     const { show } = contract.arguments;
     assert.deepEqual(sorted(Object.keys(show)), sorted(fieldsOf(sheet, "Sheet")));
     assert.deepEqual(sorted(Object.keys(show.rows[0])), sorted([...fieldsOf(sheet, "SheetRow"), ...fieldsOf(strip, "RowNotes")]));
+});
+
+test("the rows chosen and the turns told have exactly the fields the sheet names", () => {
+    const { choose, passage } = contract.arguments;
+    assert.deepEqual(sorted(Object.keys(choose)), sorted(fieldsOf(sheet, "Choice")));
+    for (const turn of passage.turns) assert.deepEqual(sorted(Object.keys(turn)), sorted(fieldsOf(read("src/shared/Scripts/score/draft-rows.ts"), "Turn")));
 });
 
 test("the messages are exactly what a press on the sheet is", () => {

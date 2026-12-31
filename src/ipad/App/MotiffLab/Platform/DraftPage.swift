@@ -72,17 +72,24 @@ final class DraftPage {
         try await call(.show, JSONSerialization.jsonObject(with: JSONEncoder().encode(sheet)))
     }
 
-    func choose(_ variant: String) async {
-        try? await call(.choose, variant)
+    /// The row chosen and the one it is compared with, nil for none.
+    func choose(_ variant: String, beside: String?) async {
+        try? await call(.choose, ["variant": variant, "beside": beside ?? NSNull()] as [String: Any])
     }
 
     func position(_ place: RollPosition) async {
-        try? await call(.position, ["tick": place.tick, "playing": place.playing, "at": place.at * 1000] as [String: Any])
+        try? await call(.position, Self.told(place))
     }
 
-    /// The row's length in ticks, which sounds round and round or `once`.
-    func passage(end: Double, once: Bool) async {
-        try? await call(.passage, ["end": end, "once": once] as [String: Any])
+    private static func told(_ place: RollPosition) -> [String: Any] {
+        ["tick": place.tick, "playing": place.playing, "at": place.at * 1000]
+    }
+
+    /// What sounds, round and round or `once`: its length in ticks, whose `turns` are when, and where it is `now` as it takes the place of
+    /// what sounded before; nil while it is the same.
+    func passage(end: Int, once: Bool, turns: [DraftTurn], now: RollPosition?) async {
+        let told = turns.map { ["variant": $0.variant, "onset": $0.onset, "end": $0.end, "at": $0.at] as [String: Any] }
+        try? await call(.passage, ["end": end, "once": once, "turns": told, "now": now.map(Self.told) ?? NSNull()] as [String: Any])
     }
 
     /// Whether the panels round the sheet are away.

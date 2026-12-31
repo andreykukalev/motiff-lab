@@ -1,7 +1,7 @@
 import Combine
 import Foundation
 
-/// The sound of the draft's sheet: a player of its own for the row chosen, which sounds round and round («Повтор») from its start. Another
+/// The sound of the draft's sheet: a player of its own for the row chosen or for the two compared, which sounds round and round («Повтор») from its start. Another
 /// row takes its place without a stop, at the same bar where both go by the same bars. The hands, the repeat and the place stay
 /// from row to row; the tempo's share is the piece's and goes back to it (`PolkaDraft`). The shelf observes this, not the player,
 /// which reports its position 30 times a second.
@@ -17,8 +17,10 @@ final class PolkaDraftSound: ObservableObject {
     /// The piece the draft is of, and the draft.
     private let piece: Int32
     private let draft: String
-    /// The row in the player and the number music-core opened its notes under; nil before the first.
-    private var open: (piece: Int32, row: PolkaDraftRow)?
+    /// What is in the player; nil before the first row.
+    @Published private(set) var heard: PolkaDraftHeard?
+    /// The number music-core opened its notes under.
+    private var open: Int32?
     /// How many rows are on their way to the player, and whether the last of them is to sound as it comes.
     private var coming = (rows: 0, sounds: false)
     private var closed = false
@@ -42,14 +44,17 @@ final class PolkaDraftSound: ObservableObject {
         return ready ? nil : text["polkaPiece.soundLoading.short"]
     }
 
-    /// The `next` row of the `place` sounds from here on, playing on if the one before played; `plays`: from its start or where it stood.
+    /// The row whose turn it is now, by its variant.
+    var sounding: String? { heard?.turn(at: player.tick)?.variant }
+
+    /// What is `asked` for of the `place` sounds from here on, playing on if the one before played; `plays`: from its start or where it stood.
     /// Read again too when its notes changed.
-    func turn(to next: PolkaDraftRow, of place: String, plays: Bool = false) {
+    func turn(to asked: PolkaDraftChoice.Asked, of place: String, plays: Bool = false) {
         coming.rows += 1
         if plays { coming.sounds = true }
         steps.then { [weak self] in
             guard let self, !closed else { return }
-            let came = await take(next, of: place)
+            let came = await take(asked, of: place)
             coming.rows -= 1
             guard coming.rows == 0, !closed else { return }
             failed = !came || player.soundFailed
@@ -59,24 +64,34 @@ final class PolkaDraftSound: ObservableObject {
         }
     }
 
-    /// The row's notes in the player, in place of those of the one before; false when they could not be read, the player as it was.
-    private func take(_ next: PolkaDraftRow, of place: String) async -> Bool {
-        guard let opened = await PieceCore(piece: piece).openVariant(next.variant, of: draft, place: place).value?.piece else { return false }
-        if open == nil { await player.load(piece: opened) } else { await player.reload(piece: opened) }
+    /// The notes asked for in the player, in place of those before; false when they could not be read, the player as it was.
+    private func take(_ asked: PolkaDraftChoice.Asked, of place: String) async -> Bool {
+        let inTurn = asked.beside == nil ? nil : asked.turns.rawValue
+        guard let answer = await PieceCore(piece: piece).openVariant(asked.row.variant, of: draft, place: place, inTurn: inTurn).value else { return false }
+        let opened = answer.piece, next = PolkaDraftHeard(asked, turns: answer.turns)
+        if open == nil {
+            await player.load(piece: opened)
+        } else {
+            await player.reload(piece: opened) {
+                let on = next.after(heard, at: player.tick)
+                heard = on
+                return (0..<Double(on.end), on.from)
+            }
+        }
         // The sheet went meanwhile, or its notes were not read: nobody holds this number.
         guard !closed, player.piece == opened else {
             await Self.close(opened)
             return false
         }
         let before = open
-        open = (opened, next)
-        if let before { await Self.close(before.piece) }
-        guard !closed else { return false }
-        let was = player.tick
-        let at = before.flatMap { $0.row.tick(was, in: next) } ?? 0
-        player.hold(selection: 0..<Double(next.end))
-        if abs(player.tick - at) >= 1 { player.apply(.seekInLoop(at)) }
-        return true
+        open = opened
+        if let before {
+            await Self.close(before)
+        } else {
+            player.hold(selection: 0..<Double(next.end))
+            heard = next
+        }
+        return !closed
     }
 
     /// Play or pause. While a row is on its way what sounds stops at once, and else it is kept whether the row is to sound.
@@ -100,7 +115,7 @@ final class PolkaDraftSound: ObservableObject {
         guard !closed else { return }
         closed = true
         player.shutdown()
-        if let open { Task { await Self.close(open.piece) } }
+        if let open { Task { await Self.close(open) } }
         open = nil
     }
 

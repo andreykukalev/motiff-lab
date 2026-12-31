@@ -120,28 +120,12 @@ public sealed partial class MusicCoreFacade
     /// place of "draft": a приём heard as the variant has it, over an occurrence's "inVariant" ticks; "result" with "place" is what
     /// the steps made of that place alone, as drafts.lanes names its row. Notes its places moved
     /// to another key are written as the notes they were (<see cref="DraftMusic.Spelling"/>, version 1.10).
+    /// With "inTurn" (build 1.37, #1145) beside "variant": what is written and that row in turn (<see cref="DraftShown"/>).
     /// </summary>
     private string OpenDraft(int number, OpenPiece owner, Request fields)
     {
-        string id = fields.Required("draft");
-        Draft? draft = owner.Project.FindDraft(id);
-        string? variant = fields.Text("variant");
-        return OpenShown(
-            owner,
-            () => owner.Project.ViewOfDraft(id, variant, fields.Text("place")),
-            new ShownView(number, id, Draft: true),
-            draft is null ? null : variant is null ? DraftMusic.SpellingOf(draft) : DraftTries.SpellingOf(draft, variant),
-            json =>
-            {
-                if (variant is null)
-                {
-                    DraftRequest.View(json, draft!, owner.Words);
-                }
-                else
-                {
-                    json.WriteString("variant", variant);
-                }
-            });
+        DraftShown draft = DraftShown.Of(owner, fields);
+        return OpenShown(owner, draft.Piece, new ShownView(number, draft.Id, Draft: true), draft.Spelling, draft.Write);
     }
 
     /// <summary>

@@ -197,13 +197,6 @@ struct DraftTechniquesAnswer: Decodable, Equatable, Sendable {
     let techniques: [Technique]
 }
 
-/// A variant's own music opened to be heard (`drafts.open` with "variant", c-4b): the number it is open under, read-only;
-/// the rest is `open`'s summary, which the app does not read here.
-struct DraftVariantAnswer: Decodable, Sendable {
-    let piece: Int32
-    let variant: String
-}
-
 /// A draft's seams (`drafts.seams`, DraftSeamRequest.Seams, c-5): each boundary of two places in order, where it is (the
 /// draft's tick and bars either side), the bar either side to hear it with the draft view's own playback ("listen"),
 /// whether the player kept it as it is ("left"), what differs ("key", "meter", "tempo", since v1.2 "register"), each side

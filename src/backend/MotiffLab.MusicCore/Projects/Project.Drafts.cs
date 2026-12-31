@@ -37,8 +37,13 @@ public sealed partial record Project
     public Project ViewOfDraft(string id, string? variant = null, string? place = null)
     {
         Draft draft = FindDraft(id) ?? throw new KeyNotFoundException($"There is no draft {id}.");
-        SourceMusic music = variant is null ? DraftMusic.Of(draft).Music
-            : DraftMusic.OfRow(draft, variant, place);
+        return ViewOf(draft, variant is null ? DraftMusic.Of(draft).Music : DraftMusic.OfRow(draft, variant, place));
+    }
+
+    /// <summary>The music <paramref name="music"/> of the draft <paramref name="draft"/> as a piece only to be shown and heard, as <see cref="ViewOfDraft"/> says.</summary>
+    /// <exception cref="InvalidOperationException">It has no notes.</exception>
+    internal Project ViewOf(Draft draft, SourceMusic music)
+    {
         if (music.Notes.Count == 0)
         {
             throw new InvalidOperationException($"The draft {draft.Name} has no notes to show yet: add a fragment to it first.");

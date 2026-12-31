@@ -405,15 +405,21 @@ final class Player: ObservableObject {
         setLoop(nil)
     }
 
-    /// The piece's notes again after they changed, as when bars of another version are taken into the score or restored
-    /// (0022), or another row's of the draft's sheet: the timeline and the notes are sent anew, and whatever plays or loops carries on.
-    func reload(piece: Int32) async {
+    /// Other notes in place of the piece's, as another row's of the draft's sheet: what plays plays on over the selection and from the tick
+    /// `onward` says, asked as they give way, `tick` still the old ones'. The engine gets all of it at once: never the new notes at the old place.
+    func reload(piece: Int32, onward: () -> (selection: Range<Double>, tick: Double)) async {
         let asked = notesRequest
         let answer = await PieceCore(piece: piece).playback(asked)
         guard let score = answer.value.map(PlaybackScore.init) else { return }
+        let next = onward()
         read(score, of: piece)
-        send(.timeline(score.timeline))
-        send(.source(id: Self.pieceSource, notes: score.notes))
+        renderer?.together {
+            send(.timeline(score.timeline))
+            send(.source(id: Self.pieceSource, notes: score.notes))
+            hold(selection: next.selection)
+            if abs(next.tick - tick) >= 1 { apply(.seekInLoop(next.tick)) }
+        }
+        (last, tick) = (nil, next.tick)
         Metronome.shared.pieceChanged(self)
         if asked != notesRequest { await applyNotes() }
     }

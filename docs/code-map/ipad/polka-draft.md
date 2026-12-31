@@ -1,6 +1,6 @@
 # Code map: iPad, the draft's sheet of «Полка»
 
-Part of [`ipad.md`](../ipad.md). Build 1.37 (#1146; canvas B-11, B-28, B-29, B-34, B-35, DR-21…DR-23; brief 4.10): a place of the
+Part of [`ipad.md`](../ipad.md). Build 1.37 (#1146, #1145; canvas B-11, DR-04, DR-06, B-28, B-29, B-34, B-35, DR-21…DR-23; brief 4.10): a place of the
 piece taken into a draft, its sheet of rows over the notes, the list of the piece's drafts. The tries themselves are music-core's
 ([`core.md`](../core.md), `DraftTries`); the kept draft's view on the score is [`workspace-drafts.md`](workspace-drafts.md).
 
@@ -12,12 +12,15 @@ piece taken into a draft, its sheet of rows over the notes, the list of the piec
 - `PolkaDraftTakePanel.swift` (B-28, the panel `.takeDraft`): what of the place is taken (`drafts.sheet`) and the name.
 - `PolkaDraftsPanel.swift` (B-34, the panel `.drafts`): the list, `PolkaDraftListRow`; `PolkaDraftMoreItems`, rename and delete for the list and the sheet;
   `PolkaDraftsRow`, «Черновики» of «Ещё», over `polkaOpensDrafts` of the environment.
-- `PolkaDraft.swift`: an open draft: the `rows`, the one `chosen`, where the place is `from`, its places; `read` asks music-core again after a change of the draft
-  (`choosing:` a row), `choose`, `play`, `neighbour`.
+- `PolkaDraft.swift`: an open draft: the `rows`, the `choice` of them, where the place is `from`, its places; `read` asks music-core again after a change of the draft
+  (`choosing:` a row), `choose`, `play`, `toggleComparison`, `compare`, `neighbour`.
+- `PolkaDraftChoice.swift` (#1145; pure): the row chosen, or the try compared with what is written and how the two take turns; `asks(of:)`, what is to be heard.
+- `PolkaDraftHeard.swift` (pure): what the player has, one row or the turns of two; whose turn it is at a tick, and the same moment in what sounds next.
+- `PolkaDraftCompare.swift`: «Сравнить» on the shelf, the window of its «^», the pair in the shelf's middle (`PolkaDraftPair`).
 - `PolkaDraftRows.swift`: `PolkaDraftRow`, a row in words, from `drafts.lanes`; `tick(_:in:)`, the same moment in another row.
 - `PolkaDraftNotes.swift`: the rows' notes engraved for the sheet's width and the words' size, and shown.
 - `PolkaDraftSheet.swift`: the page (`Web/draft.html`) as the app holds it: told again when it loads; `pressed`, `stands`.
-- `PolkaDraftSound.swift`: a `Player` of its own for the row chosen, opened by `drafts.open` with `variant`; the shelf observes it.
+- `PolkaDraftSound.swift`: a `Player` of its own for what is asked for, opened by `drafts.open` with `variant`, two in turn with `inTurn` as one piece; `heard`, what it has now; the shelf observes it.
 - `PolkaDraftScreen.swift`: the window over the piece in `PolkaPieceFrame`, its bar and notices; `PolkaDraftOver`, the modifier of `PolkaPieceScreen` that shows it and the dialog of the name.
 - `PolkaDraftTries.swift` (#1147; canvas B-30, B-32, B-33, B-46): what is done with the open draft's tries, one change after another
   (`drafts.try`, `drafts.removeTry`), what the panel offers for the row chosen (`offers`, from `drafts.tryOffers`, `Platform/DraftTryOffersAnswer.swift`) and the way back of a try deleted.
@@ -34,7 +37,8 @@ piece taken into a draft, its sheet of rows over the notes, the list of the piec
 - The page's functions and messages are `tests/contracts/draft-page.json` (`draft-page-contract.test.mjs`, `DraftPageContractTests`); no other file builds a
   call of it.
 - Nothing here changes the piece or its notes. «Поставить в пьесу» is another part's (#1148).
+- What is compared is always what is written with one try; the sheet's line and the rows' pause follow `heard`, what sounds, not what is chosen.
 - One player sounds: the notes' stops as the sheet comes (`coverNotes(.draft)`); the tempo's share goes to the sheet and back.
-- The accessibility ids: `ml-more-drafts`, `ml-draft-take`, `ml-draft`, `ml-draft-bar`, `ml-draft-play`, `ml-draft-rows`, `ml-draft-change`, `ml-draft-new`, `ml-draft-copies`, `ml-try-…` (a change or an item of the menu).
+- The accessibility ids: `ml-more-drafts`, `ml-draft-take`, `ml-draft`, `ml-draft-bar`, `ml-draft-play`, `ml-draft-rows`, `ml-draft-change`, `ml-draft-new`, `ml-draft-copies`, `ml-draft-compare`, `ml-draft-compare-settings`, `ml-draft-compare-choice`, `ml-draft-turns-…`, `ml-draft-pair`, `ml-try-…` (a change or an item of the menu).
 
-Tests: `PolkaDraftTests`, `DraftPageContractTests`; `tests/shared/draft-rows.test.mjs`; `DraftNotationFacadeTests`.
+Tests: `PolkaDraftTests`, `PolkaDraftCompareTests`, `DraftInTurnFacadeTests`, `DraftPageContractTests`; `tests/shared/draft-rows.test.mjs`; `DraftNotationFacadeTests`.

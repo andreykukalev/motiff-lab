@@ -1,7 +1,7 @@
 import Combine
 import Foundation
 
-/// An open draft on its sheet (canvas B-11, B-29, DR-21…DR-23; brief 4.10): the rows music-core compares, which one is chosen, the one that
+/// An open draft on its sheet (canvas B-11, B-29, DR-04, DR-21…DR-23; brief 4.10): the rows music-core lines up, which one is chosen or compared, what
 /// sounds, and its other places, which a draft of an earlier version may have. The one owner of these; `read` asks music-core
 /// again after a change of the draft. Nothing of it changes the piece.
 @MainActor
@@ -10,8 +10,8 @@ final class PolkaDraft: ObservableObject {
     @Published var name: String
     /// From the top; empty before they are read.
     @Published private(set) var rows: [PolkaDraftRow] = []
-    /// The row chosen, by its variant.
-    @Published private(set) var chosen: String?
+    /// The row chosen, or the two compared.
+    @Published private(set) var choice = PolkaDraftChoice()
     /// The bars it was taken from, and where it is in the piece's notes now: nil when they no longer hold it. Nil before it is read.
     @Published private(set) var from: (bars: BarSpan, inPiece: DraftLanesAnswer.Span?)?
     /// The draft's places when it has more than one, and the one shown.
@@ -41,12 +41,14 @@ final class PolkaDraft: ObservableObject {
         let sheet = PolkaDraftSheet(), player = sound.player
         notes = PolkaDraftNotes(sheet: sheet, text: text)
         player.$tick.combineLatest(player.$state).sink { tick, state in sheet.position(tick, playing: state == .playing) }.store(in: &following)
-        sound.$repeating.sink { [weak self] on in self?.tellPassage(once: !on) }.store(in: &following)
+        sound.$heard.combineLatest(sound.$repeating).sink { heard, on in if let heard { sheet.passage(heard, once: !on) } }.store(in: &following)
         panels.$away.sink { away in sheet.bare(away) }.store(in: &following)
         if draft.places > 1 { Task { await readPlaces() } }
     }
 
-    /// The row chosen.
+    var chosen: String? { choice.row }
+
+    /// The row chosen; the try while it is compared.
     var row: PolkaDraftRow? { rows.first { $0.variant == chosen } }
 
     /// The row `by` rows under the chosen one; nil past an end.
@@ -96,28 +98,48 @@ final class PolkaDraft: ObservableObject {
         }
     }
 
-    private func tellPassage(once: Bool) {
-        if let row { sheet.passage(end: Double(row.end), once: once) }
-    }
-
     // MARK: - The row chosen
 
-    /// The row chosen: the sheet marks it and the sound goes to it; `plays`: the sound starts. `again`: its notes may be others.
+    /// A row chosen: the sheet marks it and the sound goes to it; `plays`: the sound starts. `again`: its notes may be others. While two are
+    /// compared a try takes the other's place beside what is written.
     func choose(_ variant: String?, plays: Bool = false, again: Bool = false) {
-        guard let variant, let place, again || plays || variant != chosen else { return }
-        let another = variant != chosen
-        chosen = variant
-        guard let row else { return }
-        sheet.choose(variant)
-        tellPassage(once: !sound.repeating)
-        // One that did not come is asked for again.
-        if another || again || sound.failed { sound.turn(to: row, of: place, plays: plays) } else if plays { sound.press() }
+        guard let variant else { return }
+        turn(plays: plays, again: again) { $0.choose(variant, in: $1) }
     }
 
-    /// A row's round button: the row that sounds stops, another sounds.
+    /// A row's round button: the row that sounds stops, another sounds, alone.
     func play(_ variant: String) {
         PolkaSpeed.untilDrawn(PolkaSpeed.tap)
-        choose(variant, plays: true)
+        // Of the two compared the one whose turn it is stops them both.
+        if choice.comparing, sound.playing, sound.sounding == variant { return sound.press() }
+        turn(plays: true) { choice, rows in
+            choice.stop()
+            choice.choose(variant, in: rows)
+        }
+    }
+
+    /// «Сравнить»: what is written and the try in turn, or the try alone again.
+    func toggleComparison() {
+        PolkaSpeed.untilDrawn(PolkaSpeed.tap)
+        turn { choice, rows in if choice.comparing { choice.stop() } else { choice.compare(in: rows) } }
+    }
+
+    /// What is written and the try `variant`, or the one that was, in `turns`, or as they were.
+    func compare(with variant: String? = nil, turns: PolkaDraftChoice.Turns? = nil) {
+        PolkaSpeed.untilDrawn(PolkaSpeed.tap)
+        turn { $0.compare(with: variant, turns: turns, in: $1) }
+    }
+
+    /// The choice changed by `change`: the sheet marks it at once, and the sound goes to it where it is of something else.
+    private func turn(plays: Bool = false, again: Bool = false, _ change: (inout PolkaDraftChoice, [PolkaDraftRow]) -> Void) {
+        let was = choice.asks(of: rows)
+        var next = choice
+        change(&next, rows)
+        if next != choice { choice = next }
+        guard let place, let asked = next.asks(of: rows), again || plays || asked != was else { return }
+        sheet.choose(asked.row.variant, beside: asked.beside?.variant)
+        // One that did not come is asked for again.
+        if asked != was || again || sound.failed { sound.turn(to: asked, of: place, plays: plays) } else { sound.press() }
     }
 
     /// The sheet goes: the sound stops.

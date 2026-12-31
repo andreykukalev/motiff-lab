@@ -26,8 +26,13 @@ struct PolkaDraftRow: Equatable, Sendable, Identifiable {
     /// It has changes of its own.
     var changed = false
     var removable = false
+    /// It has the bars of what is written, so the two can be heard bar by bar in turn.
+    var sameBars = false
 
     var id: String { variant }
+
+    /// Its bars and meter, «≠» before those that are not the piece's.
+    var sizeShown: String { apart ? "≠ \(size)" : size }
 
     /// What a try's «•••» offers (canvas B-33).
     enum Action: String, CaseIterable, Sendable {
@@ -67,7 +72,7 @@ struct PolkaDraftRow: Equatable, Sendable, Identifiable {
         return PolkaDraftRow(variant: one.variant, number: one.number, title: title, own: one.name != nil, detail: detail, size: one.size, end: one.end, bars: one.bars,
                              differences: one.differences, apart: !one.fits,
                              spoken: [title, detail, text.count("polkaDraft.bars", one.bars.count), meters(one.bars), stands].joined(separator: ", "),
-                             changeable: one.changeable, changed: !one.changes.isEmpty || one.change?.octave != nil, removable: one.removable)
+                             changeable: one.changeable, changed: !one.changes.isEmpty || one.change?.octave != nil, removable: one.removable, sameBars: one.sameBars)
     }
 
     /// «3/8», or every meter there is, each once, in order.

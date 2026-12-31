@@ -2,8 +2,9 @@
 // bar under bar, on one sheet that a finger moves sideways under names and clefs that stand. The page itself scrolls, so
 // iPadOS draws its bar and its flick. music-core gives the rows and their notes, Verovio their picture, Swift the words;
 // this lays them out, draws the frames round what differs and the line of the sound, and goes after it (draft-rows.ts).
-import { type BarPlace, type Clef, type RowNotes, type Strip, strips } from "./draft-strip.js";
-import { clefInForce, Following, roomAt, scrollFor, soundAt } from "./draft-rows.js";
+import { element, show, type Standing, standing } from "./draft-stand.js";
+import { type BarPlace, type RowNotes, type Strip, strips } from "./draft-strip.js";
+import { clefInForce, Following, roomAt, scrollFor, soundAt, type Turn, turnAt } from "./draft-rows.js";
 import type { Box } from "./excerpt.js";
 
 export interface SheetRow extends RowNotes {
@@ -48,6 +49,12 @@ export interface More {
 /** What the musician does on the sheet: plays or stops a row, chooses one, opens the place in the notes, touches the paper, asks what a try can do. */
 export type SheetPress = { play: string } | { choose: string } | { open: true } | { paper: true } | { more: More };
 
+/** The row chosen and, while it is compared, the one it takes turns with (`beside`). */
+export interface Choice {
+    variant: string;
+    beside: string | null;
+}
+
 /** The kit's measures the sheet is laid out by, in pixels. */
 export interface Kit {
     notes: number;
@@ -66,13 +73,15 @@ interface Row {
     section: HTMLElement;
     play: HTMLButtonElement;
     line: HTMLElement;
-    /** The clefs that stand at the left while the notes go under them. */
-    stand: { room: HTMLElement; signs: SVGUseElement[]; width: number };
+    stand: Standing;
 }
 
 export class DraftSheet {
     private rows: Row[] = [];
-    private chosen = "";
+    private choice: Choice = { variant: "", beside: null };
+    /** What sounds, one turn after another, and the row whose turn it is; empty before anything is to be heard. */
+    private turns: readonly Turn[] = [];
+    private sounding = "";
     private readonly following = new Following();
     private frame = 0;
     private wasPlaying = false;
@@ -111,25 +120,39 @@ export class DraftSheet {
         this.rows.sort((one, other) => sheet.rows.indexOf(one.row) - sheet.rows.indexOf(other.row));
         this.rows.forEach((row, index) => this.lay(row, index === 0, sheet.open));
         this.root.replaceChildren(...this.rows.map((row) => row.section));
-        this.choose(this.chosen);
+        this.choose(this.choice);
         scrollTo(at);
         this.stand();
         this.draw();
     }
 
-    /** The row chosen, which the sound is of. */
-    choose(variant: string): void {
-        const moved = variant !== this.chosen;
-        this.chosen = variant;
+    /** The row chosen, or the two compared: any other steps back. */
+    choose(choice: Choice): void {
+        const moved = choice.variant !== this.choice.variant;
+        this.choice = choice;
         for (const { row, section } of this.rows) {
-            section.classList.toggle("chosen", row.variant === variant && this.rows.length > 1);
-            section.querySelector("button.name")?.setAttribute("aria-pressed", String(row.variant === variant));
+            const chosen = this.isChosen(row.variant);
+            section.classList.toggle("chosen", chosen && this.rows.length > 1);
+            section.classList.toggle("beside", row.variant === choice.beside);
+            section.classList.toggle("aside", choice.beside !== null && !chosen);
+            section.querySelector("button.name")?.setAttribute("aria-pressed", String(chosen));
         }
         if (moved) {
             this.goingTo = null;
             this.intoView();
         }
         this.draw();
+    }
+
+    /** What sounds from here on. */
+    take(turns: readonly Turn[]): void {
+        this.turns = turns;
+        this.draw();
+    }
+
+    /** Chosen, or compared with the row chosen. */
+    private isChosen(variant: string): boolean {
+        return variant === this.choice.variant || variant === this.choice.beside;
     }
 
     /** The panels round the sheet are away, and with them what is pressed on it. */
@@ -147,11 +170,15 @@ export class DraftSheet {
     draw(): void {
         cancelAnimationFrame(this.frame);
         const { playing } = this.clock;
-        if (playing !== this.wasPlaying) {
+        const now = performance.now();
+        const turn = turnAt(this.turns, this.clock.at(now));
+        const sounding = turn?.variant ?? "";
+        if (playing !== this.wasPlaying || sounding !== this.sounding) {
             this.wasPlaying = playing;
+            this.sounding = sounding;
             for (const each of this.rows) this.button(each);
         }
-        this.sound(performance.now());
+        this.sound(turn?.tick ?? 0, now);
         if (playing) this.frame = requestAnimationFrame(() => this.draw());
     }
 
@@ -229,7 +256,7 @@ export class DraftSheet {
 
     /** The row's button: a pause while the row sounds. */
     private button({ row, play }: Row): void {
-        const sounds = this.clock.playing && row.variant === this.chosen;
+        const sounds = this.clock.playing && row.variant === this.sounding;
         play.classList.toggle("sounds", sounds);
         play.setAttribute("aria-label", sounds ? row.pause : row.play);
     }
@@ -252,19 +279,21 @@ export class DraftSheet {
 
     // MARK: The sound
 
-    private sound(now: number): void {
-        const chosen = this.rows.find(({ row }) => row.variant === this.chosen);
-        const tick = this.clock.at(now);
-        const at = chosen && soundAt(chosen.strip.anchors, chosen.strip.lines.map((line) => line.x + line.width), tick);
+    /** The line at the same moment of every row that keeps time with the one that sounds; of two compared, bright in that one alone. */
+    private sound(tick: number, now: number): void {
+        const sounds = this.rows.find(({ row }) => row.variant === this.sounding);
+        const at = sounds && soundAt(sounds.strip.anchors, sounds.strip.lines.map((line) => line.x + line.width), tick);
+        const compared = this.choice.beside !== null;
         for (const { row, strip, line } of this.rows) {
-            const seen = at !== null && at !== undefined && row.document === chosen?.row.document;
+            const seen = at !== null && at !== undefined && row.document === sounds?.row.document && (!compared || this.isChosen(row.variant));
             line.hidden = !seen;
             if (!seen) continue;
+            line.classList.toggle("waits", compared && row.variant !== this.sounding);
             const room = strip.lines[at.line] ?? strip.lines[0]!;
             line.style.transform = `translate(${at.x}px, ${room.y}px)`;
             line.style.height = `${room.height}px`;
         }
-        if (chosen && at && this.clock.playing) this.follow(chosen, at, tick, now);
+        if (sounds && at && this.clock.playing) this.follow(sounds, at, tick, now);
     }
 
     private follow({ row, strip, stand }: Row, at: { x: number; line: number }, tick: number, now: number): void {
@@ -307,7 +336,7 @@ export class DraftSheet {
 
     /** The row chosen by the shelf comes into view, between «Написано», which stands, and the sheet's foot. */
     private intoView(): void {
-        const row = this.rows.find((each) => each.row.variant === this.chosen);
+        const row = this.rows.find((each) => each.row.variant === this.choice.variant);
         if (row === undefined || row.section.classList.contains("written") || this.rows.length === 1) return;
         const { top, bottom } = row.section.getBoundingClientRect();
         const over = this.rows[0]!.section.getBoundingClientRect().height;
@@ -321,8 +350,8 @@ export class DraftSheet {
         const button = target.closest("button");
         if (button !== null && !button.matches(".name")) return;
         if (variant === undefined || this.root.classList.contains("bare")) this.pressed({ paper: true });
-        else if (variant !== this.chosen) this.pressed({ choose: variant });
-        // The name of the row chosen says that it is and does nothing.
+        else if (!this.isChosen(variant)) this.pressed({ choose: variant });
+        // The name of a row chosen says that it is and does nothing.
         else if (button === null) this.pressed({ paper: true });
     }
 }
@@ -335,43 +364,6 @@ function frames(row: SheetRow, strip: Strip, pad: number): Box[] {
         const [first, last] = [bars[0], bars.at(-1)];
         return first && last && staff ? [{ x: first.left, y: staff.y - pad, width: last.right - first.left, height: staff.height + 2 * pad }] : [];
     });
-}
-
-/** The brace, the staves' beginning and their clefs, drawn once more to stand while the notes go under them. */
-function standing(strip: Strip): Row["stand"] {
-    const room = element("div", "stand");
-    const signs = strip.clefs.map((clefs) => clefs[0]?.sign.cloneNode() as SVGUseElement);
-    const picture = strip.picture.cloneNode(false) as SVGSVGElement;
-    const within = strip.picture.querySelector("svg.definition-scale")!.cloneNode(false) as SVGSVGElement;
-    const margin = strip.picture.querySelector("g.page-margin")!.cloneNode(false) as SVGGElement;
-    const lines = strip.picture.querySelector("g.measure")!.querySelectorAll(":scope > g.staff > path");
-    margin.append(...[...strip.picture.querySelectorAll("g.system")].slice(0, 1).flatMap((system) => [...system.querySelectorAll(":scope > path, :scope > g.grpSym")])
-        .concat([...lines]).map((part) => part.cloneNode(true)), ...signs.filter(Boolean));
-    within.append(margin);
-    picture.append(within);
-    room.append(picture);
-    const width = Math.max(0, ...strip.clefs.map((clefs) => clefs[0]?.right ?? 0)) + CLEF_ROOM;
-    Object.assign(room.style, { width: `${width}px`, height: `${strip.height}px`, marginBottom: `${-strip.height}px` });
-    return { room, signs, width };
-}
-
-/** The room between a clef that stands and its shadow, in pixels. */
-const CLEF_ROOM = 6;
-
-/** The clef `index` of a staff in the place of its first one, at that one's size. */
-function show(clefs: Clef[], index: number, sign: SVGUseElement | undefined): void {
-    const [from, first] = [clefs[index]?.sign, clefs[0]?.sign];
-    if (sign === undefined || from === undefined || first === undefined || sign.getAttribute("xlink:href") === from.getAttribute("xlink:href")) return;
-    const at = (clef: SVGUseElement): string[] => clef.getAttribute("transform")!.split(/[(,)]/);
-    const [, x, , , ...scale] = at(first);
-    sign.setAttribute("xlink:href", from.getAttribute("xlink:href")!);
-    sign.setAttribute("transform", `translate(${x}, ${at(from)[2]}) scale(${scale.filter(Boolean).join(",")})`);
-}
-
-function element<Name extends keyof HTMLElementTagNameMap>(name: Name, className: string): HTMLElementTagNameMap[Name] {
-    const made = document.createElement(name);
-    made.className = className;
-    return made;
 }
 
 function placed(className: string, box: Box): HTMLElement {

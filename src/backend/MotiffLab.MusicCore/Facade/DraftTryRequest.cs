@@ -23,7 +23,8 @@ internal static class DraftTryRequest
     /// "changes" («левая рука аккордами, пунктир», or what an older draft copied it from), "changeable" (false for a row a change
     /// makes a new try from), "change" (what drafts.try takes, only what is changed; null when not changeable), "removable"
     /// (whether drafts.removeTry takes it), "size", "end", "time" (same, beats, bars, own: <see cref="LaneTime"/>), "bars", "fits" (it can stand in the piece), "reason"
-    /// (why not, in words; null when it can), "differences" [{"hand", "onset", "end"}] (the row's bars to frame)}]; and
+    /// (why not, in words; null when it can), "sameBars" (it can be heard bar by bar with what is written, drafts.open's "inTurn"),
+    /// "differences" [{"hand", "onset", "end"}] (the row's bars to frame)}]; and
     /// "plain": one try and still as written, shown as ordinary notes with nothing to compare. "bars" [{"number", "onset",
     /// "end" (the row's ticks), "meter" [3, 8], "at", "atEnd"}]: the written row's ticks its ends stand under, left out where
     /// nothing corresponds.
@@ -65,6 +66,7 @@ internal static class DraftTryRequest
                 string? reason = away ?? TryFit.Reason(written, row.Music, words);
                 json.WriteBoolean("fits", reason is null);
                 json.WriteString("reason", reason);
+                json.WriteBoolean("sameBars", TryFit.SameBars(written, row.Music));
                 OwnReadingAnswer.List(json, "differences", lane.Differences, difference =>
                 {
                     json.WriteString("hand", JsonWrite.Name(difference.Hand));

@@ -744,6 +744,14 @@
   --polka-measure-tempo-handle-border: 2.5px;
   --polka-measure-shelf-count-width: 72px;
   --polka-measure-shelf-count-caption: 14px;
+  --polka-measure-shelf-compare: 96px;
+  --polka-measure-shelf-pair: 296px;
+  --polka-measure-shelf-pair-name: 18px;
+  --polka-measure-shelf-pair-sign: 22px;
+  --polka-measure-shelf-compare-panel: 392px;
+  --polka-measure-shelf-compare-tile: 96px;
+  --polka-measure-shelf-compare-picture-width: 120px;
+  --polka-measure-shelf-compare-picture-height: 38px;
   --polka-measure-message-text: 16px;
   --polka-measure-message-gap: 6px;
   --polka-measure-message-action-inset: 10px;
@@ -875,6 +883,9 @@
   --polka-measure-draft-chosen: 5px;
   --polka-measure-draft-clef-shadow: 12px;
   --polka-measure-draft-clef-shade: rgba(30,24,10,0.28);
+  --polka-measure-draft-beside: 67%;
+  --polka-measure-draft-aside: 0.38;
+  --polka-measure-draft-waits: 0.3;
   --polka-measure-record-eq: 96px;
   --polka-measure-record-view: 58px;
   --polka-measure-record-arrows: 512px;
