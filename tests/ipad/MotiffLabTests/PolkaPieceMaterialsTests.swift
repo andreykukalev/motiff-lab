@@ -1,4 +1,5 @@
 import Combine
+import SwiftUI
 import XCTest
 @testable import MotiffLab
 
@@ -55,6 +56,21 @@ final class PolkaPieceMaterialsTests: XCTestCase {
 
     private func materials(document: Bool = false, own: PieceSummary? = nil) -> PolkaPieceMaterials {
         PolkaPieceMaterials(piece: OpenPiece(id: 9_000_010, title: "Both", pages: [], timemap: "", isDocument: document, own: own))
+    }
+
+    /// The stack read at sight in a row: a recording over the notes gives way to them, a PDF stays.
+    func testThePagesToReadAtSightTakeARecordingsPlace() async throws {
+        let materials = materials(own: try summary(originals: ["a": "audio", OriginalEntry.documentId: "pdf"]))
+        materials.take(layers([pdf, original("a")]))
+        materials.show(recording: "a")
+        await until { materials.on == .recording("a") }
+        materials.showPages()
+        await until { materials.on == .notes }
+        XCTAssertEqual(materials.on, .notes)
+        materials.showPdf()
+        await until { materials.on == .pdf }
+        materials.showPages()
+        XCTAssertEqual(materials.on, .pdf)
     }
 
     func testNotesFromAFileAloneHaveNoPairAndOneButtonBesideARecording() {
@@ -263,6 +279,49 @@ final class PolkaPieceMaterialsTests: XCTestCase {
         notes.doubtful = { 6 }
         XCTAssertEqual(notes.state(of: notes.sources[0]), notes.text.count("polkaPiece.source.state.doubtful", 6))
         XCTAssertEqual(notes.state(of: notes.sources[1]), notes.text["polkaPiece.source.state.none"])
+    }
+
+    /// SP-06: in a third of the screen «Ещё» begins with the open source and its notes, then the others; what is on the screen is by
+    /// the notes' own origin, never the source they stand beside.
+    func testTheFirstRowsOfMoreAreTheOpenSourceItsNotesAndTheOthers() throws {
+        typealias Row = PolkaSourceNow.Row
+        let file = materials(), words = file.text
+        file.take(layers([original("a")]))
+        XCTAssertEqual(file.nowRows, [Row.notes(file.sources[0]), .original(file.sources[1])], "notes alone have no other side")
+        file.choose(file.sources[1])
+        XCTAssertEqual(file.nowRows, [Row.original(file.sources[1]), .notes(file.sources[1]), .notes(file.sources[0])])
+        XCTAssertEqual(file.nowName(ofNotesOf: file.sources[1]), words["polkaPiece.source.recognise"])
+        XCTAssertEqual(file.nowName(ofNotesOf: file.sources[0]), words["polkaPiece.materials.notes.file"])
+
+        let paper = materials(own: try summary(originals: [OriginalEntry.documentId: "pdf"]))
+        paper.take(layers([pdf]))
+        XCTAssertEqual(paper.nowRows, [Row.original(paper.sources[0]), .notes(paper.sources[0])])
+        XCTAssertEqual(paper.nowName(ofNotesOf: paper.sources[0]), words["polkaPiece.materials.notes.file"], "a file's notes beside a PDF")
+        paper.take(layers([pdf], from: "pdfRecognition", of: OriginalEntry.documentId))
+        XCTAssertEqual(paper.nowName(ofNotesOf: paper.sources[0]), words["polkaPiece.materials.notes.scan"])
+    }
+
+    /// PD-09, E-toprow-15: half the screen holds the pair while the title keeps room beside it, a third never does.
+    func testTheTopBarHoldsThePairWhileTheTitleHasRoom() {
+        typealias Bar = PolkaPieceTopBar<EmptyView>
+        let controls = 4 * PolkaSize.control
+        XCTAssertTrue(Bar.holdsPair(164, in: 590, controls: controls), "«PDF», the arrow, «Ноты» in half an 11″ screen")
+        XCTAssertTrue(Bar.holdsPair(237, in: 590, controls: controls), "«Запись», the arrow, «Распознать»")
+        XCTAssertTrue(Bar.holdsPair(164, in: 535, controls: controls), "half of the smallest iPad")
+        XCTAssertFalse(Bar.holdsPair(300, in: 590, controls: controls), "large text")
+        XCTAssertFalse(Bar.holdsPair(100, in: 375, controls: controls), "a third")
+        XCTAssertTrue(Bar.holdsPair(400, in: 744, controls: controls), "a whole iPad mini")
+        XCTAssertTrue(Bar.holdsPair(164, in: 590, controls: controls, plate: 140), "«Ноты спрятаны» under the title")
+        XCTAssertFalse(Bar.holdsPair(164, in: 590, controls: controls + PolkaSize.control, plate: 140), "the plate is not cut for the pair")
+    }
+
+    /// E-toprow-18: a third of an 11″ screen has «Закладки», but not while the pencil's capsule or the state's plate needs the room.
+    func testAThirdOfTheScreenGivesTheRoomOfBookmarksToTheCapsule() {
+        typealias Bar = PolkaPieceTopBar<EmptyView>
+        XCTAssertTrue(Bar.holdsBookmarks(in: 375, beside: false))
+        XCTAssertFalse(Bar.holdsBookmarks(in: 375, beside: true))
+        XCTAssertFalse(Bar.holdsBookmarks(in: 320, beside: false))
+        XCTAssertTrue(Bar.holdsBookmarks(in: 535, beside: true))
     }
 
     /// E-recscreen-24: a recording shown over the notes stops their sound, one sound at a time, and covers their page

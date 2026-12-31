@@ -53,6 +53,12 @@ struct PieceCore: Sendable {
         await MusicCore.run { FacadeAnswer.decode(ClickBarAnswer.self, MusicCore.call(piece: 0, "metronome.clicks", request), of: "metronome.clicks") }
     }
 
+    /// `recording.hints`, on piece 0: the hints to a stretch of a recording from the notes the request holds; nil for a refusal or an answer
+    /// that cannot be read.
+    static func recordingHints(_ request: String, isolation: isolated (any Actor)? = #isolation) async -> RecordingHintsAnswer? {
+        await MusicCore.run { FacadeAnswer.decode(RecordingHintsAnswer.self, MusicCore.call(piece: 0, "recording.hints", request), of: "recording.hints") }
+    }
+
     /// `guitar.view`: the piece's guitar version (ADR 0038, v1.9 и-1) for the request's level, capo, strategy, display and
     /// title, worked out from its notes and never saved.
     func guitarView(_ request: String, isolation: isolated (any Actor)? = #isolation) async -> Answer<GuitarViewAnswer> {
@@ -328,17 +334,11 @@ struct PieceCore: Sendable {
     }
 
     /// `recording.sound.set`: the settings given, each within `RecordingWorkAnswer.limits`; the others stay.
-    func setRecordingSound(_ original: String, speedPercent: Int? = nil, pauseMs: Int? = nil, semitones: Int? = nil, cents: Int? = nil, isolation: isolated (any Actor)? = #isolation) async -> Answer<RecordingWorkAnswer> {
-        let settings: [String: Int?] = ["speedPercent": speedPercent, "pauseMs": pauseMs, "semitones": semitones, "cents": cents]
+    func setRecordingSound(_ original: String, speedPercent: Int? = nil, semitones: Int? = nil, cents: Int? = nil, isolation: isolated (any Actor)? = #isolation) async -> Answer<RecordingWorkAnswer> {
+        let settings: [String: Int?] = ["speedPercent": speedPercent, "semitones": semitones, "cents": cents]
         var fields: [String: Any] = ["original": original]
         fields.merge(settings.compactMapValues { $0 }) { _, new in new }
         return await typed("recording.sound.set", facadeRequest(fields))
-    }
-
-    /// `recording.sound.reset`: the recording as it is («Вернуть как в записи»), or with `pitchOnly` its own pitch at the
-    /// speed and pause set («Сбросить»).
-    func resetRecordingSound(_ original: String, pitchOnly: Bool, isolation: isolated (any Actor)? = #isolation) async -> Answer<RecordingWorkAnswer> {
-        await typed("recording.sound.reset", facadeRequest(["original": original, "what": pitchOnly ? "pitch" : "all"]))
     }
 
     /// The call `name` on this piece and its typed answer, read on the core's thread. Every typed call above takes the

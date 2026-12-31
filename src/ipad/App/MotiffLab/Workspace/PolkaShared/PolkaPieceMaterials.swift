@@ -321,6 +321,11 @@ final class PolkaPieceMaterials: ObservableObject {
         }
     }
 
+    /// The pages to read at sight: the main notes or the PDF as they stand, in place of a recording or of other notes. Changes `on`.
+    func showPages() {
+        if piece.isDocument { showPdf() } else if on != .pdf { showNotes() }
+    }
+
     /// The main notes brought to the bar of the others on the screen, where they are.
     private func leavesOthers() async {
         if case .others = on { await otherNotes?.leave() }

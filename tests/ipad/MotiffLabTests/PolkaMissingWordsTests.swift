@@ -15,9 +15,6 @@ final class PolkaMissingWordsTests: XCTestCase {
         ("polkaPiece.strip.noPlace", "Место не выбрано", "No place chosen"),
         ("polkaPiece.noOwnPhrases", "Своих фраз нет", "No phrases of your own"),
         ("polkaPiece.chords.none", "Аккорд не найден", "No chord found"),
-        ("polkaRecording.segment.none", "Сохранённых отрезков нет", "No saved segments"),
-        ("polkaRecording.segment.unset", "Отрезок не задан", "No segment set"),
-        ("polkaRecording.segment.endUnset", "Конец не задан", "The end is not set"),
         ("polkaLibrary.labels.none", "Меток нет", "No labels"),
         ("polkaIntake.toPiece.none", "Пьес с нотами нет", "No pieces with notes"),
     ]
@@ -71,12 +68,5 @@ final class PolkaMissingWordsTests: XCTestCase {
         XCTAssertEqual(PolkaNoPlaceLine.waits(nil, russian), "Место не выбрано")
         XCTAssertEqual(PolkaNoPlaceLine.waits(nil, english), "No place chosen")
         XCTAssertNil(PolkaNoPlaceLine.waits(ScoreSelection(onset: 1_920, end: 2_400, firstBar: 5, lastBar: 5), russian))
-    }
-
-    /// What a recording's segment lacks for «Повтор» and for saving it.
-    func testASegmentLacksItselfOrItsEnd() {
-        XCTAssertEqual(PolkaSegmentLacks.words(nil, russian), "Отрезок не задан")
-        XCTAssertEqual(PolkaSegmentLacks.words(RecordingSegment(start: 1_000, end: nil), russian), "Конец не задан")
-        XCTAssertNil(PolkaSegmentLacks.words(RecordingSegment(start: 1_000, end: 3_000), russian))
     }
 }

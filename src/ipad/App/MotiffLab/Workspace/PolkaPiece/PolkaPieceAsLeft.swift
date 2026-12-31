@@ -78,6 +78,9 @@ final class PolkaPieceAsLeft: ObservableObject {
         return player.ready ? player.tick : player.selection?.lowerBound ?? player.tick
     }
 
+    /// Whether the piece has been brought back to where it was left, or could not be: nothing moves it any more by itself.
+    var isBack: Bool { back != .coming }
+
     /// Where the musician is, to keep as the place the piece was left at; nil while the piece is not back where it was left
     /// before, so that point is not written over by a piece still opening (E-phrase-open-6).
     var leaving: ResumePlace.Now? {

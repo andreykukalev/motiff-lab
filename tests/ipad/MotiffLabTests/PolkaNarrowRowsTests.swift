@@ -20,7 +20,7 @@ final class PolkaNarrowRowsTests: XCTestCase {
     /// Laid out in the very width it asked for, a notice keeps all of it: its action gives none of its words' room.
     func testANoticeInItsOwnWidthCutsNothing() {
         let notices = [notice("Место теперь 5–9", ru["polkaPiece.bringBack"]),
-                       notice("Закладка на 0:11,8", ru["polkaRecording.saved.name.mark"]),
+                       notice("Закладка на 0:11,8", "Назвать закладку"),
                        notice("Снято: 4.3–8", ru["polkaPiece.bringBack"])]
         for size in sizes {
             for notice in notices {
@@ -33,7 +33,7 @@ final class PolkaNarrowRowsTests: XCTestCase {
     /// Where one line is too narrow the words wrap, then the action goes under them; the notice stays in its room.
     func testANoticeInANarrowWindowGrowsInHeight() {
         let room = 6 * PolkaSize.control
-        let named = notice("Закладка на 0:11,8", ru["polkaRecording.saved.name.mark"])
+        let named = notice("Закладка на 0:11,8", "Назвать закладку")
         for size in sizes {
             let own = OfferedSize.of(named, width: nil, at: size)
             let narrow = OfferedSize.of(named, width: room, at: size)
@@ -66,13 +66,15 @@ final class PolkaNarrowRowsTests: XCTestCase {
     /// The pencil's capsule in the room the top bar leaves it in a third of the screen: its tools led under a finger, and
     /// «Отменить», «Вернуть» and × whole (E-shelf26-11).
     func testThePencilsCapsuleFitsAThirdOfTheScreen() {
-        let room = third - 3 * PolkaSize.control - 4 * PolkaSpace.xs - PolkaSpace.sm
+        // Of the bar: its margins, «Библиотека», the gaps, and the eye, the pencil and «Ещё»; «Закладки» stand back (E-toprow-18).
+        let controls = PolkaPieceTopBar<EmptyView>.holdsBookmarks(in: third, beside: true) ? 4 : 3
+        let room = third - PolkaSpace.sm - PolkaSpace.xs - PolkaSize.control - 2 * PolkaSpace.xs - CGFloat(controls) * PolkaSize.control
         for text in [ru, UIText.of("en")] {
             for tools in [PolkaPencilCapsule.onNotes(writing: .pencil), PolkaPencilCapsule.onPages] {
                 let step = PolkaPencilCapsule.Step(can: false) {}
                 let pencil = PolkaPencilCapsule(text: text, tools: tools, chosen: tools[0], choose: { _ in }, undo: step, redo: step, done: {})
                 XCTAssertLessThanOrEqual(OfferedSize.of(pencil.capsule(named: false, tight: true, led: true), width: room).width, room)
-                XCTAssertGreaterThan(room, 4 * PolkaSize.touchMin, "one of the tools is in view")
+                XCTAssertGreaterThan(room, 3 * PolkaSize.touchMin + PolkaSpace.xl, "some of the tools is in view")
             }
         }
     }

@@ -174,9 +174,9 @@ extension PolkaDialogButtons where Lead == PolkaDialogNote {
     }
 }
 
-/// A name asked for (a new playlist, a selection saved, a recording's segment or mark): one field, then «Отмена» and
+/// A name asked for (a new playlist, a selection saved, a piece's bookmark): one field, then «Отмена» and
 /// the action, which acts only on a name (the kit: an action that would do nothing is not offered, so it waits for
-/// one), unless the name `mayBeEmpty` (a segment is saved with none, and an emptied name is taken off): then `save`
+/// one), unless the name `mayBeEmpty` (a bookmark may have none, and an emptied name is taken off): then `save`
 /// gets "" for none. `initial` is the name the field opens with, once: what is typed stays when the dialog is drawn or
 /// shown again.
 struct PolkaNameDialog: View {

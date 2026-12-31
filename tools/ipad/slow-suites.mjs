@@ -17,6 +17,7 @@ export const SLOW_SUITES = {
   PencilTests: new RegExp(`${PAGES.source}|/Ink/|/Marks/`),
   PlaybackBaselineTests: SOUND,
   PlayerInterruptionTests: SOUND,
+  RecordingPlayerSegmentTests: SOUND,
   RecordingPlayerTests: SOUND,
   ScanTests: /Scan|Photo|\/Import\//,
   TranskunSourceTests: /\/RecordingNotes\/|\/Import\/Recording\.swift$|Instrument/,

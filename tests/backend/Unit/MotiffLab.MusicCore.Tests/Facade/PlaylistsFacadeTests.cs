@@ -38,6 +38,7 @@ public class PlaylistsFacadeTests
         JsonNode renamed = Call("playlists.rename", new() { ["file"] = File(removed), ["id"] = "list_0001", ["name"] = "Рояль" });
 
         Assert.Equal(["p_c", "p_b"], Pieces(renamed, 0));
+        Assert.Equal(["p_b", "p_d"], Pieces(Call("playlists.set", new() { ["file"] = File(renamed), ["id"] = "list_0001", ["pieces"] = new JsonArray("p_b", "p_d", "p_b") }), 0));
         Assert.Equal(["Рояль"], Names(Call("playlists", new() { ["file"] = File(renamed) })));
         Assert.False(renamed["readOnly"]!.GetValue<bool>());
         Assert.Empty(Names(Call("playlists.delete", new() { ["file"] = File(renamed), ["id"] = "list_0001" })));

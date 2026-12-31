@@ -27,6 +27,7 @@ import { forgetSignRooms, signsNeedRoom } from "./page-sign-room.js";
 import { placeAsked } from "./page-asked.js";
 import { placeTrace } from "./page-trace.js";
 import { keepView, turningPages } from "./page-turning.js";
+import { atEnd } from "./page-ends.js";
 import { forgetGone, keepTop, laidOut, newRoom, noteTop } from "./page-top.js";
 import { moveLines, otherPages, pagesCame } from "./page-lines-motion.js";
 import { ownMove } from "./page-lines-wait.js";
@@ -201,13 +202,14 @@ export function frames(): BarFrame[] {
 
 let reported = "";
 
-/** Tells Swift which pages the bar names, when they change. */
+/** Tells Swift which pages the bar names and whether they end the piece, when that changes. */
 function reportPages(): void {
     const pages = inView();
-    const key = `${pages.first}-${pages.last}-${pages.count}`;
+    const end = atEnd(pages);
+    const key = `${pages.first}-${pages.last}-${pages.count}-${end}`;
     if (key !== reported) {
         reported = key;
-        post({ pages });
+        post({ pages: { ...pages, end } });
     }
 }
 

@@ -92,7 +92,7 @@ keeps its kept part under its name and moves its views to a new file beside it (
 - Assistant: `AnswerLinks` (`AnswerText` parses, `AnswerLinkViews` draws), `AssistantDraftOffer` (its words in
   `AssistantDraftCard`), `Dictation` without words or views.
 - Piece and workspace (part 4): views out of their models' files into files of their own (`AssistantPracticeChip`,
-  `CircleDrawing`, `PdfNotesSwitch`, `NotesPictureView`, `MarkerPopover`, `RollPickSwitch`, `RecordingWaveView`,
+  `CircleDrawing`, `PdfNotesSwitch`, `MarkerPopover`, `RollPickSwitch`, `RecordingWaveView`,
   `FrameChoiceViews`, `ReferenceNotationView`, `AboutPanel` with `TestingSection`, `ProTag`, `EditsLayerSection`,
   `ReadingMarksViews`, `MarksViews`, `CheckDrawer`); the words left in the models to `MarksWords` (`Bookmark.bars`,
   `BookmarkCategory.color`, `MarksShelf.inkName`, `EditsLayerState.stateLine`, `ReadingMarkChoice.label`,
@@ -116,7 +116,7 @@ with the old interface (`Transcriber.Heard`, `PhotoReadings.Page.failed(message:
 
 - The piece: `OpenPiece`, `PieceCore` and the answers (Platform), `ProjectFiles` saving, `LibraryModel` and `LibrarySync`.
 - The engraving pipeline: `Engraver`, `ScoreRender` (`RenderQueue`), `ScoreLargerNotes` (layouts for the screen),
-  `NotesPicture` (the notes' last picture for the way back from the PDF), the score page's port (`ScorePage`,
+  `SheetPicture` (a picture of the notes' page, for a piece that comes to the screen), the score page's port (`ScorePage`,
   `PageEvent`, `PageCommand`), and the root `ScoreController` once split (below).
 - Selection: `SelectionModel` (once split), `SelectionHistory`, `Phrases`, `PlaceSelection` (once split),
   `SelectionNext` («Дальше», «С фразы N»), `StylusRules`.
@@ -220,7 +220,7 @@ file left `MIXED` and gave it a plan (above), and moved four `KEEP` files that s
 - `Reference/`: Reference, ReferenceExplorer, ReferenceNotation, ReferenceOpening
 - `Selection/`: Phrases, SelectionHistory
 - `Sources/`: KeptCopies, OtherPieceDrafts, RecordingFrameChoice, Versions (and the old recording player, gone in stage 2, above)
-- `Workspace/`: DraftVisitPieces, LibrarySync, NotesPicture, PieceIntro, RecordingWave, ScoreColouring, ScoreConcert, ScoreDraftPlaces, ScoreInput, ScoreLargerNotes, ScoreMarks, ScorePlayheads, ScorePractice, ScoreRender, ScoreScreenViews, ScoreVersions, SelectionNext
+- `Workspace/`: DraftVisitPieces, LibrarySync, SheetPicture, PieceIntro, RecordingWave, ScoreColouring, ScoreConcert, ScoreDraftPlaces, ScoreInput, ScoreLargerNotes, ScoreMarks, ScorePlayheads, ScorePractice, ScoreRender, ScoreScreenViews, ScoreVersions, SelectionNext
 
 ### SPLIT AT THE CUTOVER (55)
 

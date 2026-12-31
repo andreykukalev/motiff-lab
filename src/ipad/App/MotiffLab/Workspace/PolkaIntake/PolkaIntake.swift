@@ -243,7 +243,7 @@ final class PolkaIntake: ObservableObject {
                 failed = PolkaNotAdded.reason(failure)
             }
         case .piece(let file):
-            if library.piece?.file != file { failed = await open(file, in: library) }
+            if !library.isOpen(file) { failed = await open(file, in: library) }
             if failed == nil, let piece = library.piece {
                 switch await RecordingIntake.add(sound.url, to: piece, now: SourcesController.now()) {
                 case .success(let added):
@@ -280,7 +280,7 @@ final class PolkaIntake: ObservableObject {
         PolkaSpeed.beginOpening()
         library.showProblem(nil)
         await library.openProject(file)
-        if library.piece?.file == file { return nil }
+        if library.isOpen(file) { return nil }
         PolkaSpeed.endOpening()
         defer { library.showProblem(nil) }
         // Its PDF is not here to open it on: the library keeps no screen of it, which would come up under the dialog (E-toprow-13).

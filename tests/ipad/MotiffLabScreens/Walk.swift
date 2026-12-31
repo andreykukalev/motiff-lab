@@ -343,20 +343,22 @@ final class Walk {
         throw miss("«\(name)» is not in the strip touched open three times")
     }
 
-    /// «Вся запись» over the wave drawn close (B-146), not the whole recording's strip, a button of the same name
-    /// while it is thin (R-01).
-    func wholeRecording() -> XCUIElement {
-        app.buttons.matching(NSPredicate(format: "label == %@ AND identifier != %@", "Вся запись", "ml-strip")).firstMatch
-    }
-
     /// The first row of the recording's wave, «Запись с 0:00 по …» (as long as the screen's shape makes a row).
     func waveRow() -> XCUIElement {
         said("Запись с 0:00 по")
     }
 
-    /// The one row of the wave drawn close, «Запись с 0:10 по 0:30» (B-146).
-    func closeRow() -> XCUIElement {
-        said("Запись с ")
+    /// A finger led sideways along the wave's first row: the segment it drew, read once three looks see the same.
+    func drawSegment() throws -> Range<Int> {
+        let row = try need(waveRow(), "the wave's first row")
+        row.coordinate(withNormalizedOffset: CGVector(dx: 0.35, dy: 0.4))
+            .press(forDuration: 0.1, thenDragTo: row.coordinate(withNormalizedOffset: CGVector(dx: 0.7, dy: 0.4)))
+        var looks: [Range<Int>?] = []
+        let drawn = try until("a segment drawn by the finger") { probe in
+            looks = looks.suffix(2) + [probe.span("sel")]
+            return looks.count == 3 && looks.allSatisfy { $0 != nil && $0 == looks[0] }
+        }
+        return try XCTUnwrap(drawn.span("sel"), "the segment in the probe")
     }
 
     // MARK: - Pictures

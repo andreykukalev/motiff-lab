@@ -20,6 +20,8 @@ struct PolkaLibraryPieces<Footer: View>: View {
     var chosen: Set<URL>?
     /// The rows offer «Прочитать ноты» (`PolkaLibraryBrowser.offersReading`).
     var reads = false
+    /// The stack's sign of a piece's row.
+    let sign: (LibraryEntry) -> PolkaStackSign
     @ViewBuilder let footer: Footer
     /// The piece at the list's top, which only the index reads (docs/performance.md: no reader in a row).
     @State private var top = PolkaLibraryListTop()
@@ -32,6 +34,7 @@ struct PolkaLibraryPieces<Footer: View>: View {
                         PolkaLibraryColumnHeads(group: name(of: group).map { ($0, text.count("polkaLibrary.pieces", group.pieces.count)) },
                                                 first: text["polkaLibrary.column.piece"],
                                                 columns: group.id == list.groups.first?.id ? PolkaLibraryColumnHeads.ofPieces(compact: compact, reads: reads, text: text) : [],
+                                                lead: chosen == nil ? PolkaSize.stackSign : PolkaSpace.lg,
                                                 side: reads && !compact && chosen == nil ? PolkaLibraryReadButton.side : PolkaSize.touchMin + PolkaSpace.xxs)
                         ForEach(group.pieces) { row($0, in: group) }
                     }
@@ -61,7 +64,7 @@ struct PolkaLibraryPieces<Footer: View>: View {
         return PolkaLibraryRow(entry: entry, compact: compact,
                                place: PolkaLibraryRowPlace(first: entry.url == group.pieces.first?.url, last: entry.url == group.pieces.last?.url),
                                open: isOpen, marked: list.searched, choice: chosen.map { $0.contains(entry.url) },
-                               reads: reads, text: text, act: { act(entry) }, more: more(entry))
+                               reads: reads, sign: sign(entry), text: text, act: { act(entry) }, more: more(entry))
             .modifier(PolkaLibraryRowInView(row: isOpen ? openRow : nil))
             .id(entry.url)
     }

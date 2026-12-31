@@ -8,7 +8,7 @@ import SwiftUI
 /// with «Библиотека» and the shelf stay in view (IN-03). The panel comes from the side, the window from the foot, the bars go over the
 /// screen's edges, and the content goes to its new place as one page, all in one motion (PolkaFrameMotion). The strip has the room of the thin one (`strip-rest`) and is laid
 /// over the screen's foot above the shelf, so the open one grows up over the content, which keeps its size
-/// (PolkaStrip). A screen's notice
+/// (PolkaMap). A screen's notice
 /// stands on that line, laid there by the screen (PolkaOnLine). One layout for both orientations, so the
 /// content's view stays the same view through a turn of the iPad. What floats over (the dialogs) stands over the whole
 /// screen, which alone ignores the keyboard, so a dialog with a field moves into the room the keyboard leaves and the
@@ -334,7 +334,7 @@ private struct PolkaContentEdge: ViewModifier {
 
 /// A session's notice as a piece screen shows it (kit rules, «Сообщение»), the notes' or the recording's: the words,
 /// and the way back when the notice has one, by the name it gives («Убрать 9.») or «Вернуть», else what the screen
-/// offers with it (`offer`: a name for the mark a recording's notice tells of), or a removed material back.
+/// offers with it (`offer`), or a removed material back.
 struct PolkaPieceTold: View {
     let notice: PolkaSessionNotice
     let text: UIText

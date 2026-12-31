@@ -35,9 +35,8 @@ enum PolkaLibraryTagEdit: Equatable, Sendable {
             let tags = applied(to: summary.tags, library: library.tags)
             guard tags != summary.tags else { continue }
             do {
-                // The piece that sounds under the library is open: written past it, it would write its old tags back.
-                let open = library.piece?.file == url ? library.piece?.id : nil
-                try await PieceDetailsFile.save(url, open: open, title: summary.playersTitle, composer: summary.playersComposer, tags: tags)
+                // Written past a piece open under the library or aside, it would close it, or a sounding one write its old tags back.
+                try await PieceDetailsFile.save(url, open: library.held.piece(of: url, shown: library.piece)?.id, title: summary.playersTitle, composer: summary.playersComposer, tags: tags)
             } catch {
                 done = false
             }

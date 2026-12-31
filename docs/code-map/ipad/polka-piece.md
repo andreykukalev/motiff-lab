@@ -49,8 +49,7 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   (`starts`, asked of the page once for a layout); `PolkaPieceLeafToggle.swift`, the switch on the map.
 - `PolkaPieceMap.swift`: the notes' map (kit «Карта пьесы», NT-07, NT-08) on the shared `PolkaMap` ([polka-shared](polka-shared.md)): `sections`, `bars`;
   each part observes only what it draws, so under the finger only the frame moves (`PolkaPieceMapFrame`; the cursor, `PolkaPieceMapCursor`).
-  `PolkaMapPicture.swift`: what is drawn on it once, of notes and of a PDF: brackets, parts, the place, bookmarks' flags, bars' numbers,
-  `PolkaStripDoubts.swift` (PD-18: rings and dashed marks, from `ScoreDoubts`).
+  Its picture is the shared `PolkaMapPicture` under `PolkaStripDoubts.swift` (PD-18: rings and dashed marks, from `ScoreDoubts`).
 - The bookmarks (NT-02…NT-06, #1440): `PolkaPieceBookmarks.swift`: `PolkaPieceBookmarks` (`session.phrases.bookmarks`): the flag (`flip`), «Удалить»
   and «Вернуть», the names asked and given, a row's place taken in work, and what is told; the bookmarks themselves are `kept`, a `ContentsController`
   ([marks](marks.md)), which the shelf, the map and the list observe. `PolkaBookmarkEntry`, a row as the list, VoiceOver and the notices name it; `PolkaPlaceNaming`, a place that is no phrase, asked a name.
@@ -107,6 +106,9 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   root, which has the library's card of it read again (`PolkaLibraryFacts.want`);
   `coverNotes`, as a recording of the piece opens over the notes and as they show again: the notes' sound stops,
   and `ScoreController.cover` is written, there alone; under the piece's PDF their sound goes on.
+- `PolkaPieceUnderLibrary.swift`: `PolkaPieceUnderLibrary`, the notes' screen out of sight (takes, sound, metronome, the pages' memory), and
+  the same of a PDF's session. `PolkaPieceComesBack.swift`: what the screen does as it comes back (whose piece opens again, a place asked for
+  from a label), and `PolkaNotesRoom`, the notes' room told to `FirstSheets`.
 - `PolkaPieceScreen.swift`: the notes' screen on the frame, and over it, as a sibling frame, the recording's screen
   ([polka-recording](polka-recording.md)) of the recording chosen among the materials, or of the one just added
   from outside (`landing`, [polka-intake](polka-intake.md): the materials are read again and it is shown, once): the notes stay alive under it
@@ -154,7 +156,9 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   pages in view in words, `pagesInView`, for the map's and the notes' VoiceOver value; sight-reading's counter is
   `sightReadingPages`, D-01's «страница N из M», both from `pagesWords(page:)`; `returnToPlay`), `PolkaSightReading.swift` (B-27, PD-14: `PolkaNotesSightReading` and `PolkaPdfSightReading` over the one cover that turns
   by a tap or a swipe; the kit's exit slider at the top's middle, slid to its end, leaves, D-01…D-03; VoiceOver's
-  escape too; `PolkaSightPages`, the page's words under the notes, which end above them, E-sight-5), `PolkaPlaceWords.swift` (what the screen writes and VoiceOver says of a place by its bars, `session.placeWords`: `chosen` and `cleared` for VoiceOver alone, and the notices of an edge moved and a bar added, each with both; pure), `PolkaPieceShelf.swift` (kit «Полка „Место в центре“», PS-01…PS-08, P-01:
+  escape too; `PolkaSightPages`, the page's words under the notes, which end above them, E-sight-5), `PolkaSightArrival.swift` (1.35, SP-05: the stack read at sight in a row: `PolkaPagesAtSight`, what the
+  notes' and the PDF's sessions give; `PolkaSightArrival`, a piece that comes in its turn under clean paper until it stands at its first or last page; `PolkaSightUncovers`, what lay over its pages gone;
+  `PolkaSightFoot`, the words at the foot with «дальше»), `PolkaPlaceWords.swift` (what the screen writes and VoiceOver says of a place by its bars, `session.placeWords`: `chosen` and `cleared` for VoiceOver alone, and the notices of an edge moved and a bar added, each with both; pure), `PolkaPieceShelf.swift` (kit «Полка „Место в центре“», PS-01…PS-08, P-01:
   the light shelf in the kit's `PolkaShelfRows`: the sound, «Повтор» and the hands; the metronome, `PolkaShelfMetronome.swift`, on and off by
   one touch, its settings by «^»; the place between its arrows; the way back (`PolkaPieceShelfBack`); the speed; the side; `leadBar`, the bar
   «+1 перед местом» sounds from), `PolkaPieceShelfMiddle.swift` (`PolkaPieceShelfMiddle`, the only view here that follows the cursor: the
@@ -234,7 +238,7 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   phrase, «10–13» for any other), the cards themselves, one design for the notes and a PDF: `PolkaTool.swift` (`PolkaTool`, a new tool is a case here and its contents in the panel, and
   `PolkaToolOrder`, the one owner of the cards' order, `motiff.tools.order` on this iPad), `PolkaToolCards.swift` (the one owner of which cards are open and which act, a screen's
   `@State`; the tools' models are followed, `follow`, never told), `PolkaToolList.swift` (the list, its drag and where it comes open), `PolkaToolCard.swift` (`PolkaToolLook`, the card, `polkaToolRow`, a row
-  inside it, `PolkaToolLink`), `PolkaToolDrag.swift` (pure: a card on its way, `PolkaToolArrival`), `PolkaToolGrip.swift` (the grip, its touch in UIKit, the arrows and VoiceOver's actions); tests `PolkaToolCardsTests`;
+  inside it, `PolkaToolLink`), `PolkaToolArrival.swift` (pure: which card is in view as the panel opens); a card on its way and its grip are `PolkaRowDrag` and `PolkaRowGrip` ([polka-shared](polka-shared.md)); tests `PolkaToolCardsTests`;
   `PolkaPieceTools.swift` (stage 3's tools of the open piece, the session's `tools`: it makes `window`, `repeats`, `rhythm`,
   `hiding`, `takes`, `chords`, `trace`, `assistant`, `answersSound` and `drafts`, wires them to the piece, the player and each other (`wire`: a take stops as the notes play,
   hidden notes end as the lanes come, the chords leave the notes while they are hidden) and ends the hiding, a take

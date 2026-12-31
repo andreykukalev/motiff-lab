@@ -1,6 +1,7 @@
 import Combine
 
-/// A recording's sound going on under the library (PolkaLibrarySound): what the library asks of the recording's screen.
+/// A recording's screen out of sight: under the library, where its sound goes on (PolkaLibrarySound), or aside, another piece on the
+/// screen.
 @MainActor
 final class PolkaRecordingUnderLibrary: PolkaLibrarySounding {
     private let session: PolkaRecordingSession
@@ -12,8 +13,15 @@ final class PolkaRecordingUnderLibrary: PolkaLibrarySounding {
     var piece: OpenPiece { session.piece }
     var soundChanges: AnyPublisher<Bool, Never> { session.player.$state.map { $0 == .playing }.eraseToAnyPublisher() }
 
-    func covered(byLibrary: Bool) {
-        if byLibrary { session.left.keep() }
+    func stands(_ now: PolkaPieceStand) {
+        session.player.stands(now == .aside)
+        if now == .shown {
+            session.hearing.wake(.screen)
+            session.probe()
+        } else {
+            session.hearing.rest(.screen)
+            session.left.keep()
+        }
     }
 
     func pause() {

@@ -97,10 +97,8 @@ struct PolkaGalleryShelf: View {
                     }
                 }
             }
-            PolkaGallerySample(name: "«Отсюда» и «Досюда»; слева от стрелки: «+1 перед местом»") {
+            PolkaGallerySample(name: "Слева от стрелки: «+1 перед местом»") {
                 PolkaFlow {
-                    edge(.loopin, "Отсюда", lit: false)
-                    edge(.loopout, "Досюда", lit: true)
                     PolkaShelfIconButton(icon: .ctx, title: "Такт до места включён", selected: true) {}
                 }
             }
@@ -113,10 +111,6 @@ struct PolkaGalleryShelf: View {
     private func tempo(caption: String, compact: Bool) -> some View {
         PolkaTempo(value: "♪ = 101", caption: caption, captionIcon: .stopwatch, name: "Темп", slower: polkaGalleryAction("Медленнее"),
                    faster: polkaGalleryAction("Быстрее"), look: .shelf, compact: compact)
-    }
-
-    private func edge(_ icon: PolkaIconName, _ title: String, lit: Bool) -> some View {
-        PolkaShelfIconButton(icon: icon, title: title, selected: lit, pointerHint: "", iconSize: PolkaMeasure.iconShelfEdge) {}
     }
 }
 

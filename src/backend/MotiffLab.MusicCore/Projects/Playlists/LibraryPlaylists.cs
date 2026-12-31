@@ -158,6 +158,9 @@ internal sealed record LibraryPlaylists
         return Put(playlist with { Pieces = rest });
     }
 
+    /// <summary>The playlist holds exactly <paramref name="pieces"/> now, in their order: the stack's («Обновить плейлист», brief 4.1.22).</summary>
+    public LibraryPlaylists Set(string id, IEnumerable<string> pieces) => Put(Get(id) with { Pieces = Distinct(pieces) });
+
     /// <summary>The pieces the library no longer has taken off every playlist (a piece deleted, here or on another device).</summary>
     public LibraryPlaylists Forgotten(IEnumerable<string> pieces)
     {

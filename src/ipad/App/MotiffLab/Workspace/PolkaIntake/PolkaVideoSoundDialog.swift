@@ -101,7 +101,7 @@ struct PolkaVideoSoundWave: View {
     @ObservedObject var session: VideoSoundSession
     let text: UIText
 
-    private let look = PolkaRecordingRow.Look.rows
+    private let look = PolkaRecordingRow.Look.video
 
     var body: some View {
         GeometryReader { proxy in
@@ -125,8 +125,8 @@ struct PolkaVideoSoundWave: View {
             }
             Rectangle().fill(PolkaColor.controlBorder).frame(height: PolkaSize.lineWidth)
             if let wave = session.wave {
-                PolkaRecordingBars(wave: wave, rows: rows, row: 0, heard: false, look: look).equatable()
-                PolkaRecordingBars(wave: wave, rows: rows, row: 0, heard: true, look: look).equatable()
+                PolkaRecordingBars(wave: wave, rows: rows, row: 0, lit: false, look: look).equatable()
+                PolkaRecordingBars(wave: wave, rows: rows, row: 0, lit: true, look: look).equatable()
                     .mask(alignment: .leading) { Rectangle().frame(width: rows.x(of: session.heard, in: 0)) }
             } else if session.state == .reading {
                 Text(text["polkaIntake.video.reading"]).polkaText(PolkaType.body).foregroundStyle(PolkaColor.textMuted)

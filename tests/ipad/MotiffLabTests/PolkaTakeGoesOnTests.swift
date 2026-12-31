@@ -35,7 +35,7 @@ final class PolkaTakeGoesOnTests: XCTestCase {
         XCTAssertFalse(session.tools.takes.recording, "the notes covered or read at sight: kept, and the microphone off")
     }
 
-    /// Instruction of 30 December, part 11: the library does not break a take off; its strip has the plaque, and the piece is left once the take ends there.
+    /// Instruction of 30 December, part 11: the library does not break a take off; its strip has the plaque; another piece ends it, and it is kept.
     func testTheLibraryLeavesTheRecording() async throws {
         WalkMicrophone.asked = PretendedMicrophone()
         defer { WalkMicrophone.asked = nil }
@@ -45,24 +45,28 @@ final class PolkaTakeGoesOnTests: XCTestCase {
         let sound = PolkaLibrarySound(), takes = session.tools.takes
         var ended = 0
         sound.ended = { _ in ended += 1 }
-        sound.follow(session)
-        XCTAssertFalse(sound.stays(session.piece), "nothing goes on yet")
+        let screen = PolkaPieceUnderLibrary(session)
+        sound.follow(screen)
         let refused = await takes.run.start()
         XCTAssertNil(refused)
         XCTAssertNil(sound.plaque, "the piece's own screen shows it")
-        XCTAssertTrue(sound.stays(session.piece))
+        XCTAssertTrue(sound.goesUnder(session.piece))
         XCTAssertTrue(takes.recording)
         XCTAssertNotNil(sound.plaque)
         takes.togglePause()
-        XCTAssertTrue(sound.holds(session.piece), "a take that stands is still on")
+        XCTAssertTrue(sound.isHeard, "a take that stands is still on")
         sound.comeBack()
         XCTAssertNil(sound.plaque)
         XCTAssertTrue(takes.recording)
-        XCTAssertTrue(sound.stays(session.piece))
+        XCTAssertTrue(sound.goesUnder(session.piece))
         takes.stopOnPlaque()
         XCTAssertFalse(takes.recording)
         XCTAssertNil(sound.plaque)
-        XCTAssertEqual(ended, 1, "then it is left as any other")
+        XCTAssertEqual(ended, 1)
+        let again = await takes.run.start()
+        XCTAssertNil(again)
+        sound.goesAside()
+        XCTAssertFalse(takes.recording, "another piece on the screen: the take ends in its own piece")
     }
 
     /// The same of a piece that is only a PDF, which has nothing else to go on; and a take that failed is the library's to tell.
@@ -75,16 +79,15 @@ final class PolkaTakeGoesOnTests: XCTestCase {
         var failed: [String] = []
         let following = sound.takeFailed.sink { failed.append($0) }
         sound.follow(session)
-        XCTAssertFalse(sound.stays(session.piece))
         let refused = await takes.run.start()
         XCTAssertNil(refused)
-        XCTAssertTrue(sound.stays(session.piece))
+        XCTAssertTrue(sound.goesUnder(session.piece))
         XCTAssertTrue(takes.recording)
         XCTAssertNotNil(sound.plaque)
         // Nothing was heard: there is no take.
         microphone.cancel()
         takes.stopOnPlaque()
-        XCTAssertFalse(sound.holds(session.piece))
+        XCTAssertFalse(sound.isHeard)
         XCTAssertEqual(failed, [PolkaTakes.Problem.failed.said(session.text)])
         following.cancel()
     }

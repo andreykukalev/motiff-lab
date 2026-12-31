@@ -61,6 +61,7 @@
     "arrive",
     "arriveLines",
     "turn",
+    "showEnd",
     "concert",
     "notesOnly",
     "guitar",

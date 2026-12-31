@@ -1,12 +1,15 @@
 import SwiftUI
 
 /// «Ещё» at the top bar's end (canvas B-102), on the notes' screen and the recording's: the button and what it opens
-/// under it, which gets the way to close it.
+/// under it, which gets the way to close it. In a third of the screen the piece's sources come first in it (PolkaSourceNow).
 struct PolkaMoreButton<Content: View>: View {
     /// What VoiceOver calls the button.
     let name: String
+    /// Something in it is on that the screen says nowhere else.
+    var lit = false
     @ViewBuilder let content: (_ close: @escaping () -> Void) -> Content
     @State private var open = false
+    @Environment(\.polkaSourceInMore) private var source
 
     var body: some View {
         Button {
@@ -14,12 +17,20 @@ struct PolkaMoreButton<Content: View>: View {
             open = true
         } label: {
             PolkaIcon(.more, size: PolkaMeasure.iconLarge).frame(width: PolkaSize.control, height: PolkaSize.control)
+                .polkaBarLit(lit)
         }
-        .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md))
+        .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.lg))
         .accessibilityLabel(name)
         .help(name)
         .polkaPopover(isPresented: $open) {
-            content { open = false }
+            if let source {
+                VStack(alignment: .leading, spacing: PolkaSpace.lg) {
+                    PolkaSourceNow(materials: source.materials, ask: source.ask) { open = false }
+                    content { open = false }
+                }
+            } else {
+                content { open = false }
+            }
         }
     }
 }
@@ -188,6 +199,9 @@ struct PolkaMoreItem: View {
     var sign: Sign?
     /// It takes something away («Удалить разговор», B-132): its words and sign in `danger`.
     var danger = false
+    /// Said in the place of the arrow: why it cannot act («нужны ноты», IN-46; `polkaUnavailable` round it makes it pale), or how
+    /// what it is of stands («открыт», «3:02», SP-06).
+    var ending: String?
     let close: () -> Void
     let action: () -> Void
     @Environment(\.isEnabled) private var enabled
@@ -207,8 +221,12 @@ struct PolkaMoreItem: View {
                 }
                 .multilineTextAlignment(.leading)
                 Spacer(minLength: 0)
-                PolkaIcon(.right, size: PolkaMeasure.iconSmall).foregroundStyle(ink)
-                    .accessibilityHidden(true)
+                if let ending {
+                    Text(ending).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted).accessibilityHidden(true)
+                } else {
+                    PolkaIcon(.right, size: PolkaMeasure.iconSmall).foregroundStyle(ink)
+                        .accessibilityHidden(true)
+                }
             }
             .frame(maxWidth: .infinity, minHeight: PolkaSize.control, alignment: .leading)
             .padding(.horizontal, PolkaSpace.sm)

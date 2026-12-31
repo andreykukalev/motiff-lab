@@ -28,9 +28,13 @@
   `fillBars`, `recolour`): the change `Marks/HighlightPaint` works out, sent to
   music-core as `highlight.remove` (ids found by value) and `highlight.add`, drawn at its last call and answered to the
   pen for its history; `recolour` sends a step's change again for the Pen's Undo and Redo (v1.4 i-5).
+- `ScoreRest.swift` (1.35): `ScoreRest`, the page while its piece is out of sight and as it comes back: a picture of it and where it stands,
+  kept 1 s after the piece went (`goesAside`), the page emptied (`sleep`; its process ended by iPadOS counts so) and drawn again under the
+  picture at that place and zoom (`comesBack`, `standsAsLeft`, called by `render`); a piece made ready opens under `FirstSheets`' picture until
+  it stands where it was left (`opens`, `arrived`). Drawn by `PolkaPieceNotes`.
 - `ScoreController.swift` (574 lines since v1.6 i-10b): the root's own state (the piece, the pages in view, the playhead
   away, the problem and notice lines, `rendered`, the stored values the parts below read), the web view and its
-  `MessageRelay`, the notes' last picture (`picture`, `holdPicture`, `keepPicture`, `NotesPicture`, v1.12), `show`,
+  `MessageRelay`, `away` (the piece's whole screen is out of sight: as if `cover`ed) and `rest`, `show`,
   what the page reports (`handle`: the selection's events and
   the marks tapped), the notes engraved again (`setPieceTempo`, `notesDidChange`, `engraveScore`) and drawing Check's
   flags (`drawChecks`). The models: [`selection.md`](selection.md), [`playback.md`](playback.md), [`sources.md`](sources.md)

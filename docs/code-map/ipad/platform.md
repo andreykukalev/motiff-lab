@@ -12,12 +12,12 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
 - `Settled.swift`: `settled`, a wait of a second at most for what another part tells a moment after it was asked.
 - `DragAlong.swift` (v2.0 stage 2, Andrei 18.12; was `HoldThenDrag`): `View.onDragAlong`, one gesture whose first
   movement decides: along the view it acts, across it the scroll view scrolls; reported as `DragAlong.Phase` with its
-  place (`.began` with where the finger went down). A pan recognizer on iPadOS 18 and later, which fails at once
+  place (`.began` with where the finger went down). Where `takes` says so, any first movement acts. A pan recognizer on iPadOS 18 and later, which fails at once
   across and which a scroll view's pan waits for; a SwiftUI drag beside the scroll view's on 17, which tells
   `.cancelled` itself when its `@GestureState` is put back with no end told (SwiftUI calls no `onEnded` then).
 - `TouchesBegan.swift` (v2.0 «Лист на пюпитре»): `TouchesBegan`, every touch that begins in the view's window told with
   its place and type and never taken (a recognizer on the window that fails as the touch begins), for what closes by a touch
-  beside it while that touch still acts: a recording's open strip (`PolkaStrip`, [polka-recording](polka-recording.md)), and for a
+  beside it while that touch still acts, for the wave of a recording ([polka-recording](polka-recording.md)) and for a
   bar's buttons, which ask whether it is a finger's (`PolkaPress`).
 - `Connection.swift` (v1.8 с-1): `Connection.isOffline`, the one rule for «no connection on this iPad» of the sign-in
   (`AccessToken`) and the scan server (`ScanServer`); a file provider's own reachability stays `LinkProblem.isOffline`.
@@ -27,7 +27,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
   `facadeRequest`, `facadeObject`; `FacadeAnswer.decode` (B5) reads an answer once into its type (a missing field is
   logged, asserts in Debug, shows `.problem`), `FacadeAnswer.message` music-core's words. `PieceCore.swift`: the one way
   to a call by name (0031 step 1b), the typed calls answering `PieceCore.Answer` (v1.16: `path`, `keepPathStep`, answered
-  as `PathAnswer.swift`, the path memory's places as the work trace reads them (each with its doors, its time and its bars); 2.0 stage 3: `chords`, `playback.chords`, answered as `ChordRoundAnswer.swift` (the bars of a stretch with the chord each sounds in «Аккорды по кругу»; `span`, the request's stretch); v2.0, decision record 0042: `recordingWork`, `addRecordingSegment`, `restoreRecordingSegment`, `changeRecordingSegment`, `removeRecordingSegment`, `setRecordingSound`, `resetRecordingSound`, the `recording.*` calls on a recording of the piece by its original's id, each answering `RecordingWorkAnswer.swift`: the recording's length, its saved segments and marks in time order, its sound and the sound's limits, and after a removal the entry removed, which the restore sends back); `PieceCoreCalls.swift`: the calls not
+  as `PathAnswer.swift`, the path memory's places as the work trace reads them (each with its doors, its time and its bars); 2.0 stage 3: `chords`, `playback.chords`, answered as `ChordRoundAnswer.swift` (the bars of a stretch with the chord each sounds in «Аккорды по кругу»; `span`, the request's stretch); v2.0, decision record 0042: `recordingWork`, `addRecordingSegment`, `restoreRecordingSegment`, `changeRecordingSegment`, `removeRecordingSegment`, `setRecordingSound`, the `recording.*` calls on a recording of the piece by its original's id, each answering `RecordingWorkAnswer.swift`: the recording's length, its saved segments and marks in time order, its sound and the sound's limits, and after a removal the entry removed, which the restore sends back); `PieceCoreCalls.swift`: the calls not
   typed yet (`PieceCore.Call`, `PieceCore.NoPiece` by raw value); a helper takes a case, never a name. `ScorePage.swift`
   (`PageCommand`, `PageEvent`, `pageScript`), `DrawnPlaces.swift` (`HeadGrip`, `LabelSpot`, `DrawnPlaces` (what the page last reported of where it drew: the playheads' handles, `grips`, followed by VoiceOver's cursor, and how many times it laid the bars out, `layouts`, followed by VoiceOver's bars)) and `RollPage.swift` (`RollCommand`, `RollPage`, `RollPosition`, `RollZoomStep`) with `RollEvent.swift` (`RollEvent` with the roll's
   values; a message the page never sends goes to `RollEvent.broken`, a hook apart from
@@ -54,7 +54,8 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
   `opened`; 2.0 PR 7 its `labels`, `[PlaceLabelEntry]`). `PieceFileKeeper.swift` (2.0, build 1.25): `PieceFileKeeper`, the one writer of the open pieces' files: `keep`
   (the screens' sessions: from here on every change of the piece goes to its file), `edited`, `save` (one write of a file
   at a time, those asked for meanwhile one more), `settled` (every change so far is on the disk, for the app being left and for another piece taking the screen,
-  `ClosedPieces.close`; the screens are asked for theirs first, `PieceWorkKeeping`), `rest` and `goOn` (the same for the piece to open again from its file: its
+  `ClosedPieces.close`, which then forgets the piece here, `closed`; `isOwn`, whether the file is still what the piece was read from or wrote,
+  by `FileStamp.swift`'s inode, size and date; the screens are asked for theirs first, `PieceWorkKeeping`), `rest` and `goOn` (the same for the piece to open again from its file: its
   screens end what the hand is at and take no more work, #1496),
   `discard` and `takeBack` (an open piece being deleted: nothing writes its file); `PieceEdits`, which counts the changes
   as `MusicCore.call` gets their answers and tells the keeper (`calls`, the calls that change what the file keeps; `isWorked`, whether
@@ -75,7 +76,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
   `sources.original.add`), `add` (the one way a recording becomes an original whose sound this iPad keeps, for
   Sources, the intake and the walk's seed: added, its sound kept, taken out again when the sound could not be), and `request`, the one request of the calls that see the sources as this iPad has them; `kept`, this environment's folder of a kind of sound kept on the device. `TakesStore.swift` (2.0 stage 3, brief 4.9.6): `Take` and the musician's takes kept on this iPad only, `Takes/<environment>/<piece>/index.json` with each take's `<id>.m4a`; while a take is recorded `<id>.pcm` and `<id>.json` (`begin`, `finish`), so that one cut off is there as the piece is opened again (`tidy`, which also joins the takes over the PDF and drops the sounds of deleted ones); `add`, `remove` and `putBack`, `removeAll` (with a deleted piece, `LibraryModel.delete`), all over `TakesDesk`, off the main thread, one after another; `TakeSound.swift`: the samples as they are recorded and the m4a made of them; never in the project file, never sent. Test: `TakesStoreTests`. `ScanReview.swift`: a scan's Check bars kept on
   this iPad (`ScanReviewStore`), `ScanVariant`. `ChordCard.swift` (the Assistant links): `ChordCardRequest` and the environment's `chordCard`, the one chord card the Workspace gives (Reference's `ChordGlance`) to the answers that name a chord. `ReferenceStart.swift`: where the Reference opens when an answer opens it. `KeyArc.swift` (v1.19): a note's move on the keys, from one key to the one it went to, the map's move card's keys (`HarmonyScheme.Keys`) drawn by the Reference's `MiniKeyboard` marks. `BackgroundReading.swift`: the library's recognition as a piece's
-  screens see it (built by `Workspace/PieceScreen` from `Import/RecognitionQueue`). `EngineKeeper` (every sound's
+  screens see it (built by `Workspace/PieceScreen` from `Import/RecognitionQueue`). `EngineKeeper` (`stands`: paused, and nothing starts it, while its piece is aside; every sound's
   pauses; under the app's own tests, `silent`, nothing reaches the speakers), `Engraver` (the A4
   page's options `a4`; `Notation`, what music-core wrote of a piece for it).
 - `PieceLines.swift` (1.28, decision record 0047): a piece's notes on its own lines, whichever way the iPad is held.
@@ -152,7 +153,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
   `TypingShield`: a tap outside a field hides the keyboard). `SheetLook.swift` (v1.12, out of `Import/AddPiece`):
   `SheetCloseButton`, a sheet's ✕, and `fittedSheet()`, a sheet as tall as what it holds. `BundleSchemeHandler` (the
   app's files to the web views, counted for the probe's `served=`), `WebContentWatch` (a page loaded again when its
-  process ends; its load's steps are the switch's phases `nav`, `commit`, `loaded`, `lost`, the roll's with `roll` before
+  process ends, unless its controller emptied it, `rests`; its load's steps are the switch's phases `nav`, `commit`, `loaded`, `lost`, the roll's with `roll` before
   them), `ViewStates`, `BackgroundTime`.
 - `PolkaSpeed.swift`: the `os_signpost` intervals the screens of «Полка» and the kept score mark
   (`docs/performance-baseline.md` «2.0 stage 1»; subsystem `lab.motiff`, category `speed`): `tap`, `page-turn`,

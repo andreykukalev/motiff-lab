@@ -74,9 +74,16 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
         wayBack = PolkaWayBack(score: score, player: player)
         phrases.host = self
         labels.host = self
+        score.rest.opens(with: FirstSheets.shared.take(piece), project: piece.own?.id)
+        probe()
+    }
+
+    /// The UI tests' probe reads this piece from here on: as its screen is made, and as it comes back from behind another. Changes `ScreensProbe`.
+    func probe() {
         #if DEBUG
         // Other notes over the piece's have a session of their own for a while: the probe stays with the piece's.
         if !piece.shownOnly {
+            if score.piece != nil { ScreensProbe.score = score }
             ScreensProbe.sound = { [weak player = self.player, weak panels = tools.panels] in
                 player.map { (player: Player) -> String in
                     let sounds = player.selection.map { "\(Int($0.lowerBound))-\(Int($0.upperBound))" } ?? "none"

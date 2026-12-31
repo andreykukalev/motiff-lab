@@ -107,6 +107,8 @@ final class ScoreController: NSObject, ObservableObject, PenScore, FingerScore, 
         var count = 0
         /// Of which render (`RenderQueue.drawn`): the lines may stand elsewhere on as many pages.
         var layout = 0
+        /// The last screen of the last page: a turn forward has nowhere to go.
+        var atEnd = false
     }
 
     let webView: WKWebView
@@ -148,13 +150,20 @@ final class ScoreController: NSObject, ObservableObject, PenScore, FingerScore, 
     /// «Вид страницы» as the page was last told it for the screen's shape, sent again after each render; nil before the
     /// screen said (ScorePaging.swift).
     var pageViewWanted: PageViewSettings.Shown?
-    /// What stands over the notes (written by `PolkaPieceSession.coverNotes` and, for the library, `covered(byLibrary:)`): the page gives the
+    /// What of the piece stands over its notes (written by `PolkaPieceSession.coverNotes`): the page gives the
     /// keyboard's keys up and takes none until the notes show again (ScorePaging.swift).
     var cover: Cover? {
-        didSet { if covered != (oldValue != nil) { coverChanged() } }
+        didSet { if !away, covered != (oldValue != nil) { coverChanged() } }
     }
-    var covered: Bool { cover != nil }
-    enum Cover { case recording, others, pdf, draft, library }
+    /// The whole screen of the piece is out of sight, under the library or behind another piece (written as the piece's screen `stands`):
+    /// as if the notes were covered, whatever covers them.
+    var away = false {
+        didSet { if away != oldValue, cover == nil { coverChanged() } }
+    }
+    var covered: Bool { cover != nil || away }
+    enum Cover { case recording, others, pdf, draft }
+    /// The page while another piece is on the screen, and its picture as the piece comes (ScoreRest.swift).
+    let rest = ScoreRest()
     /// Concert mode as the page was last told it, sent again after each render (ScoreConcert.swift).
     var concertWanted = false
     /// What Esc or Cmd+. (`TurningWebView`) leaves now, asked of the screen over the notes (the piece screen's
@@ -204,6 +213,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, FingerScore, 
         labelSigns.score = self
         fingering.score = self
         reading.follow(self)
+        rest.follow(self)
         closedNotes.read = { [weak self] in await self?.readClosedNotes() ?? [] }
         webView.configuration.userContentController.add(MessageRelay(self), name: "score")
         webView.isOpaque = false
@@ -227,7 +237,10 @@ final class ScoreController: NSObject, ObservableObject, PenScore, FingerScore, 
         turning.pageKeys.steps.keeper = stylus
         applyInput()
 
-        let watch = WebContentWatch(phase: "") { [weak self] in self?.pageLost() }
+        let watch = WebContentWatch(phase: "") { [weak self] in
+            self?.forgetPage()
+            return self?.rest.pageLost() ?? false
+        }
         contentWatch = watch
         webView.navigationDelegate = watch
         if spare?.ready == true {
@@ -245,8 +258,8 @@ final class ScoreController: NSObject, ObservableObject, PenScore, FingerScore, 
         }
     }
 
-    /// The web view's process ended: nothing on the page is there any more, so it is drawn again in full once it loads.
-    private func pageLost() {
+    /// The web view's process ended or the page is emptied: nothing on it is there any more, so it is drawn again in full once it loads.
+    func forgetPage() {
         pageReady = false
         shown = false
         rendered = false
@@ -267,7 +280,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, FingerScore, 
             self.piece = piece
             checkModel.open(edits: piece.edits)
             #if DEBUG
-            if !piece.shownOnly { ScreensProbe.score = self }
+            if !piece.shownOnly, !away { ScreensProbe.score = self }
             #endif
             ProbeCounts.shared.mark("show")
             // The pages wait out of sight for the place they land on (#533 6), so the top of the first one never shows first.
@@ -349,8 +362,8 @@ final class ScoreController: NSObject, ObservableObject, PenScore, FingerScore, 
     /// handles are is kept for the pen (#495 UX-08).
     private func handleMarks(_ event: PageEvent) {
         switch event {
-        case let .pages(first, last, count):
-            pages = PagesInView(first: first, last: last, count: count, layout: renders.drawn)
+        case let .pages(first, last, count, end):
+            pages = PagesInView(first: first, last: last, count: count, layout: renders.drawn, atEnd: end)
             ProbeCounts.shared.mark("p\(first)-\(last)")
         case .noteMarker, .checkFlag, .unreadPage, .differBar, .performanceBar, .techniqueNumber, .seamDiamond, .anchorMark, .phraseMark, .partMark, .placeMark, .labelMark, .labelSpots, .labelMoved, .phraseBoundary, .phraseMoved, .finger, .sign:
             markEvent(event)
@@ -477,26 +490,6 @@ final class ScoreController: NSObject, ObservableObject, PenScore, FingerScore, 
     /// a piece comes and by `render`.
     var rendered = false
 
-    /// The notes' last picture (NotesPicture), shown over the pages held out of sight until they land in its place (the
-    /// lead's decision 3 of 1.12); nil once they have, or where there was none to show.
-    @Published private(set) var picture: NotesPicture.Kept?
-
-    /// The picture kept for `piece` as it opens again from its PDF, taken as its screen is made.
-    func holdPicture(for piece: OpenPiece) {
-        picture = NotesPicture.take(for: piece)
-    }
-
-    /// Asks for the page as it shows now, kept for the way back from the PDF once it comes (NotesPicture), not waited
-    /// for; none while the pages have not landed yet (switched again at once), whose place is not the one the way back
-    /// lands on.
-    func keepPicture() {
-        guard rendered, webView.alpha > 0.99 else {
-            NotesPicture.forget()
-            return
-        }
-        NotesPicture.keep(of: webView, file: piece?.file, project: piece?.own?.id)
-    }
-
     /// The beat lines a selection snaps to (#349): the player's while selecting by beats is on, none otherwise.
     var beatLines: [Double] = [] {
         didSet {
@@ -519,14 +512,12 @@ final class ScoreController: NSObject, ObservableObject, PenScore, FingerScore, 
         if piece != nil { scheduleRender() }
     }
 
-    /// Shows the pages held out of sight while they landed (#533 6), now that they stand where they open; the notes' last
-    /// picture over them goes (NotesPicture), and a piece opened from the library has its first pages on the screen
-    /// (`PolkaSpeed.endOpening`).
+    /// Shows the pages held out of sight while they landed (#533 6), now that they stand where they open; a piece opened
+    /// from the library has its first pages on the screen (`PolkaSpeed.endOpening`).
     func land() {
         ProbeCounts.shared.mark("land")
         webView.alpha = 1
-        picture = nil
-        PolkaSpeed.endOpening()
+        if !away { PolkaSpeed.endOpening() }
         // The next piece's page, made once this one's marks are drawn, not while it opens.
         ScorePageSpare.prepareAfterDrawing()
     }

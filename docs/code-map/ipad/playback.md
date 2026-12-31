@@ -10,7 +10,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Playback`.
 
 `ClickClock`, `ClickPattern`, `CountIn`, `CountInBeats`, `CountedNote`, `CycleControl`, `EngineClicks`, `EngineRenderer`, `EngineReport`, `FocusModel`, `Instrument`, `KeptTempo`, `Metronome`, `MetronomeChoices`, `MetronomeDots`, `MetronomePill`, `PlaybackEngine`,
 `PlaybackPosition`, `PlaybackScore`, `PlaybackWords`, `PlacesInTurn`, `Player`, `PlayheadDrag`,
-`PositionTransportView`, `Practice`, `RecordingPlayer`, `RecordingRun`, `RecordingScrub`, `RecordingSegment`, `RecordingSpeed`, `TakeClicks`, `TakeRecorder`, `TakeRun`, `TakeSink`, `TakeSplice`, `TakeSwitch`, `Tempo`, `TempoControl`,
+`PositionTransportView`, `Practice`, `RecordingOneSound`, `RecordingPlayer`, `RecordingRun`, `RecordingScrub`, `RecordingSegment`, `RecordingSoundFile`, `RecordingSpeed`, `TakeClicks`, `TakeRecorder`, `TakeRun`, `TakeSink`, `TakeSplice`, `TakeSwitch`, `Tempo`, `TempoControl`,
 `TempoRamp`, `TempoShare`, `TempoTaps` (`.swift`).
 
 - The count-in (NT-41, IN-27): the bars counted before the notes or a take. `CountIn.swift`: which beats, how long before the
@@ -43,15 +43,17 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Playback`.
   `ClickPattern`. No click rule here.
 
 - The recording picked up by ear (2.0 stage 2; brief 4.13.10, B-145 to B-147), no view and no words.
-  `RecordingPlayer.swift`: one recording from its file, `AVAudioPlayerNode` → `AVAudioUnitTimePitch` → mixer, the unit
+  `RecordingPlayerTrouble.swift`: `RecordingFailure`, `RecordingHalt`, why it does not sound or stopped. `RecordingPlayer.swift`: one recording from its file, `AVAudioPlayerNode` → `shaping` with the player's `AVAudioUnitTimePitch` → mixer, the unit
   kept inside the type (the stage brief's decision 1). `load` (off the main thread, the engine started, so Play is
   within its budget; `failure`: `.unreadable`, `.noSound`), `length` and `heard` in whole ms (`heard` read on demand
-  from the node's clock, less the latency, never published), `laps`, `tempo` (a `RecordingSpeed`: whole percents, 25–150, with R-05's ready values), `semitones`
-  (±12), `cents` (±50), `lapPause` (0–3000 ms of the listener's time), `shutdown`. It follows `PlaybackModel` with a
-  millisecond for its tick: `apply(_:)` as `Player.apply` (`.press`, `.cycle` «Повтор», `.place` a touch or a mark),
-  `model`, `cycle`, `leadIn`; its steps mean what they mean to `PlaybackEngine`. The segment is its own (`segment`),
-  changed only by `markStart` («Отсюда»), `markEnd` («Досюда»), `nudge`, `draw`, `hold(segment:)`, each a `.select`
-  to the model; `playOnce` holds a stretch and plays it once, its lap's end stopping the sound at its start (a draft's
+  from the node's clock, less the latency, never published), `laps`, `tempo` (a `RecordingSpeed`: whole percents, 25–150, with the five its popover offers, `choices`), `shaping`
+  (`RecordingShaping.swift`: `semitones` ±12, `cents` ±50, `tone`, `bassUp`; `connect` lays the way node → EQ → stretch → bass → mixer. `RecordingTone.swift`: the
+  EQ's one number and what each side loses. `BassOctave.swift`: the low notes an octave up, pure samples in and out; `BassOctaveUnit.swift` runs it as the app's own audio
+  unit; tests `RecordingShapingTests`), `lapPause` (0–3000 ms of the listener's time), `stands(_:)` (another piece on the screen), `shutdown`. It follows `PlaybackModel` with a
+  millisecond for its tick: `apply(_:)` as `Player.apply` (`.press`, `.place` a touch or a mark, a cursor dragged); its steps mean what they mean to `PlaybackEngine`. The segment and «Цикл» are its own, not the
+  model's (kit rules, «Цикл»): `segment`, changed only by `markStart`, `markEnd`, `nudge`, `draw`, `hold(segment:)`, and `cycle`, a state that
+  starts nothing (`turnCycle`); what plays (`passage`, `plays(from:)`) is the segment from inside it, else the recording, and at its end goes
+  round or stops back at its start; `playOnce` holds a stretch and plays it once with «Цикл» off (a draft's
   «Как на записи», `ScoreDraftPlaces.hearTechnique`). What a gesture sounds while the run is stopped: the model's `.scrub` a grain under the dragged cursor,
   `audition(_:)` an edge's second round (Andrei 18.12), both one buffer on the node, quiet at the next start; a grain heard to its end is no longer `aside` (`heard(aside:of:)`, E-reccursor-15). Every start is a new run (`start`: the node stopped, the stretch scheduled, played); with no
   pause the laps are queued ahead, with one a lap's end (`played`, the node's `.dataPlayedBack`, dropped for a run that
@@ -62,11 +64,14 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Playback`.
   frame heard (`RecordingRun.wait`; E-recloop-12, Andrei 18.12). Its own `EngineKeeper` pauses it; a route change starts the run anew (`engineChanged`).
   `halt` says why the sound stopped when the musician did not stop it (`.interrupted`, `.ended`), until the
   musician's next act on the sound: the recording's screen words it ([polka-recording](polka-recording.md)).
+  `RecordingOneSound.swift` (#1453): one sound by itself, `hear(one:again:)`, `change(one:)`, `comes(again:)`, `leaveOne()` of the player: the place at its
+  start, the transport playing in its silences too; `RecordingOneSoundCut`, pure, how it is cut and faded. Edge cases `E-onesound-8` to `10`.
+  `RecordingSoundFile.swift`: the file opened, a stretch of it read, silence in its format.
   `RecordingSegment.swift`: the segment's rules in ms, pure (an open end, `from`, `until`, `between`, `moved`,
   `within`; step and least length 100 ms). `RecordingRun.swift`: what the node plays since its last start, pure (frames
   played → the place and the laps, the laps to queue, `heard` less what the stretch unit holds, the silence behind the
   last stretch `flush`, the pause's `wait`, frames ↔ ms). `RecordingScrub.swift`: what a gesture sounds, pure (`grain`,
-  `edgeSecond`, `near`). Edge cases `E-recloop-1` to `14`, `E-reccursor-8`. Tests: `RecordingPlayerTests`,
+  `edgeSecond`, `near`). Edge cases `E-recloop-1` to `14`, `E-reccursor-8`. Tests: `RecordingPlayerTests`, `RecordingPlayerSegmentTests`,
   `RecordingSegmentTests`, `RecordingRunTests`, `PolkaRecordingTouchTests` (`RecordingScrub`).
 
 - `Metronome.swift`, `ClickClock.swift` (its own clock on the audio thread, a count before its bars too), `ClickPattern.swift`
@@ -179,7 +184,7 @@ the note of S3).
 
 `TempoSetting`: the pace and the ramp, ended by `Player.apply`/`applyLoop` looping another passage (E-ramp-4). `Player.instrument`, `sounding` (whose samples the engine has); `Instrument` the samples once read, for the app. The selection, Цикл and the lead-in (`Player`, written only from the model's
 decisions, the lead-in also ended in `poll` once the position reaches the selection). `RecordingPlayer`: the
-recording's segment, «Повтор», lead-in, place, speed, pitch and pause between laps; nothing of it is saved there (the
+recording's segment, «Цикл», place, speed, pitch and pause between laps; nothing of it is saved there (the
 project file is stage 2's lane «format»). The rest: not recorded yet.
 
 ## Baseline entries that protect it
