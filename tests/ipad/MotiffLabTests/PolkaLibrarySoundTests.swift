@@ -142,17 +142,14 @@ final class PolkaLibrarySoundTests: XCTestCase {
         XCTAssertEqual(screens.map(\.sleeps), [2, 1, 1])
     }
 
-    /// The strip shows while no row of the open piece is in view, and the row that comes counts before the one that goes.
-    func testTheOpenPiecesRowIsInViewWhileAnyOfItsRowsIs() {
-        let row = PolkaLibraryOpenRow()
-        let old = UUID(), new = UUID()
-        XCTAssertFalse(row.inView)
-        row.tell(old, inView: true)
-        row.tell(new, inView: true)
-        row.tell(old, inView: false)
-        XCTAssertTrue(row.inView)
-        row.tell(new, inView: false)
-        XCTAssertFalse(row.inView)
+    /// The strip with the way back to the notes stands as long as a piece is open, sounding or not (Andrei, 31.12).
+    func testTheStripStandsWhileThePieceIsStillToo() {
+        let entry = LibraryEntry(url: URL(fileURLWithPath: "/library/A.motiff.json"), title: "A", composer: nil, tags: [], modified: .now)
+        for sounding in [false, true] {
+            let strip = PolkaLibraryOpenBar(entry: entry, sounding: sounding, plaque: nil, narrow: false, text: .of("ru"), pause: {}, show: {})
+                .environmentObject(PolkaLibraryFacts(language: "ru"))
+            XCTAssertEqual(OfferedSize.of(strip, width: 700).height, PolkaSize.libraryOpenBar, accuracy: 1, "sounding: \(sounding)")
+        }
     }
 }
 

@@ -58,8 +58,6 @@ struct PolkaLibraryScreen: View {
     @State private var narrowScreen = false
     /// The list has less room than the rows' columns need, measured as `wideScreen` is.
     @State private var narrowList = false
-    /// Whether the row of the piece opened last is in view.
-    @State private var openRow = PolkaLibraryOpenRow()
     @Environment(\.dynamicTypeSize) private var typeSize
 
     private var text: UIText { UIText.of(library.language) }
@@ -126,7 +124,7 @@ struct PolkaLibraryScreen: View {
                 noticeView
                 PolkaLibraryObservationsTold(text: text)
                 if let last = openEntry {
-                    PolkaLibraryOpenBar(entry: last, sounding: sound.isHeard, plaque: sound.plaque, narrow: narrowList, row: openRow,
+                    PolkaLibraryOpenBar(entry: last, sounding: sound.isHeard, plaque: sound.plaque, narrow: narrowList,
                                         text: text, pause: sound.pause) { open(last) }
                 }
             }
@@ -138,7 +136,7 @@ struct PolkaLibraryScreen: View {
         browser.open.flatMap { file in library.entries.first { $0.url == file } }
     }
 
-    /// The room the strip takes from what is not a list with a row of the piece in it.
+    /// The room the strip takes from what is over it.
     private var stripRoom: CGFloat { openEntry == nil ? 0 : PolkaSize.libraryOpenBar }
 
     @ViewBuilder private func content(edge: CGFloat) -> some View {
@@ -162,7 +160,7 @@ struct PolkaLibraryScreen: View {
             .contentMargins(.bottom, stripRoom, for: .scrollContent)
         } else if browser.stackShown {
             PolkaLibraryStackSection(stack: stack, library: library, to: toStack, compact: compact, edge: edge, foot: stripRoom,
-                                     open: openEntry?.url, openRow: openRow, act: open, more: more)
+                                     open: openEntry?.url, act: open, more: more)
         } else if library.entries.isEmpty {
             ScrollView {
                 VStack(alignment: .leading, spacing: PolkaSpace.lg) {
@@ -187,7 +185,7 @@ struct PolkaLibraryScreen: View {
     }
 
     private func pieces(_ list: PolkaLibraryList, edge: CGFloat) -> some View {
-        PolkaLibraryPieces(list: list, compact: compact, edge: edge, text: text, open: openEntry?.url, openRow: openRow,
+        PolkaLibraryPieces(list: list, compact: compact, edge: edge, text: text, open: openEntry?.url,
                            act: { browser.chosen == nil ? open($0) : browser.tick($0) }, more: more, chosen: browser.chosen, reads: browser.offersReading,
                            sign: { toStack.sign(of: $0) }) {
             let others = StarterPieces.all.filter { library.copy(of: $0) == nil }
@@ -198,7 +196,7 @@ struct PolkaLibraryScreen: View {
     }
 
     private func starters(_ pieces: [StarterPiece], _ place: PolkaLibraryStarters.Place) -> some View {
-        PolkaLibraryStarters(pieces: pieces, place: place, compact: compact, copy: { library.copy(of: $0) }, open: openEntry?.url, openRow: openRow,
+        PolkaLibraryStarters(pieces: pieces, place: place, compact: compact, copy: { library.copy(of: $0) }, open: openEntry?.url,
                              text: text, act: openStarter)
     }
 

@@ -5,7 +5,7 @@ import SwiftUI
 /// each composer or date under its name; the letters beside it lead to a letter without scrolling the whole list, the
 /// letter of the piece at the top marked. Under the pieces, `footer` (the pieces the app carries, while the library is
 /// small). While pieces are chosen («Выбрать», `chosen` not nil) a tap on a row ticks it instead of opening it. `open` is
-/// the piece opened last, whose row tells `openRow` whether it is in view.
+/// the piece opened last.
 struct PolkaLibraryPieces<Footer: View>: View {
     let list: PolkaLibraryList
     let compact: Bool
@@ -13,7 +13,6 @@ struct PolkaLibraryPieces<Footer: View>: View {
     let edge: CGFloat
     let text: UIText
     let open: URL?
-    let openRow: PolkaLibraryOpenRow
     let act: (LibraryEntry) -> Void
     /// What a row's «⋯» offers for its piece.
     let more: (LibraryEntry) -> [PolkaAction]
@@ -60,12 +59,10 @@ struct PolkaLibraryPieces<Footer: View>: View {
     }
 
     private func row(_ entry: LibraryEntry, in group: PolkaLibraryList.Group) -> some View {
-        let isOpen = entry.url == open
-        return PolkaLibraryRow(entry: entry, compact: compact,
-                               place: PolkaLibraryRowPlace(first: entry.url == group.pieces.first?.url, last: entry.url == group.pieces.last?.url),
-                               open: isOpen, marked: list.searched, choice: chosen.map { $0.contains(entry.url) },
-                               reads: reads, sign: sign(entry), text: text, act: { act(entry) }, more: more(entry))
-            .modifier(PolkaLibraryRowInView(row: isOpen ? openRow : nil))
+        PolkaLibraryRow(entry: entry, compact: compact,
+                        place: PolkaLibraryRowPlace(first: entry.url == group.pieces.first?.url, last: entry.url == group.pieces.last?.url),
+                        open: entry.url == open, marked: list.searched, choice: chosen.map { $0.contains(entry.url) },
+                        reads: reads, sign: sign(entry), text: text, act: { act(entry) }, more: more(entry))
             .id(entry.url)
     }
 
@@ -83,39 +80,4 @@ struct PolkaLibraryPieces<Footer: View>: View {
 @MainActor
 final class PolkaLibraryListTop: ObservableObject {
     @Published var piece: URL?
-}
-
-/// Whether the row of the piece opened last is in view, for its strip (PolkaLibraryOpenBar), the one that reads it.
-@MainActor
-final class PolkaLibraryOpenRow: ObservableObject {
-    @Published private(set) var inView = false
-    /// The rows of the piece in view: as one section gives way to another, the row that comes is told before the one that
-    /// goes.
-    private var seen: Set<UUID> = []
-
-    func tell(_ row: UUID, inView now: Bool) {
-        if now { seen.insert(row) } else { seen.remove(row) }
-        if inView == seen.isEmpty { inView = !seen.isEmpty }
-    }
-}
-
-/// Tells `row` whether the view it is put on is in view over the strip's room at the list's foot, whether the strip stands
-/// there or not: counted without it, a row behind the strip would take it away and bring it back for ever.
-struct PolkaLibraryRowInView: ViewModifier {
-    let row: PolkaLibraryOpenRow?
-    @State private var id = UUID()
-
-    func body(content: Content) -> some View {
-        content.background {
-            if let row {
-                Color.clear
-                    .onGeometryChange(for: Bool.self) { proxy in
-                        guard let seen = proxy.bounds(of: .scrollView(axis: .vertical)) else { return false }
-                        let middle = proxy.size.height / 2
-                        return seen.minY <= middle && middle <= seen.maxY - PolkaSize.libraryOpenBar
-                    } action: { row.tell(id, inView: $0) }
-                    .onDisappear { row.tell(id, inView: false) }
-            }
-        }
-    }
 }

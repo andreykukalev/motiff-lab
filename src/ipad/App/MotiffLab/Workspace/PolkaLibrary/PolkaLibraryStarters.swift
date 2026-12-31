@@ -15,7 +15,6 @@ struct PolkaLibraryStarters: View {
     /// The file of a piece's copy in the library, and the one opened last.
     let copy: (StarterPiece) -> URL?
     let open: URL?
-    let openRow: PolkaLibraryOpenRow
     let text: UIText
     let act: (StarterPiece) -> Void
 
@@ -79,7 +78,6 @@ struct PolkaLibraryStarters: View {
                 .padding(.leading, PolkaSpace.sm)
                 .padding(.trailing, PolkaSpace.sm - PolkaSpace.xxs)
         } foot: { EmptyView() }
-        .modifier(PolkaLibraryRowInView(row: isOpen ? openRow : nil))
     }
 
     @ViewBuilder private func label(begins: Bool, here: Bool) -> some View {

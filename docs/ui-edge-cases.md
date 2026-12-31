@@ -2971,7 +2971,8 @@ IN-45): `Workspace/PolkaLibrary/PolkaLibraryRow`, `PolkaLibraryCardFacts`, `Polk
   in the file never takes the field, and «Сохранить» with the title untouched keeps the player's · #1377 ·
   `PolkaLibraryDetailsTests`
 - `E-polka-library-14` · A piece left for the library while it sounds · its screen stays open under the library, and the
-  strip at the foot says «Звучит»; paused there, or heard to its end, it stays there in silence as any other (E-aside-1). A tap on its row, on «К
+  strip at the foot says «Звучит»; paused there, or heard to its end, it stays there in silence as any other (E-aside-1). The strip with «К нотам» stands
+  for as long as a piece is open, its row in view or not (Andrei, 31.12, against behavior.ru.md, «Полоса открытой пьесы внизу»). A tap on its row, on «К
   нотам» or on its piece in «Классика» brings the same screen back; another piece opened takes its
   place, and one closed by the library (a label edited, it deleted) no longer says «Звучит» · kit rules,
   «Открытая пьеса»; a piece that is only its recording too · 1.31, #1426, mended in 1.32, amended in 1.35 · `PolkaLibrarySoundTests`
