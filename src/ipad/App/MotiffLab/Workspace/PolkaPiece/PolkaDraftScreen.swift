@@ -133,7 +133,7 @@ private struct PolkaDraftBar: View {
                 .buttonStyle(.polka(newOpen || panel == .accompaniment ? .main : .normal, place: .panel))
                 .accessibilityLabel(text["polkaDraft.new"])
                 .accessibilityIdentifier("ml-draft-new")
-                .polkaPopover(isPresented: $newOpen) { 
+                .polkaPopover(isPresented: $newOpen) {
                     PolkaNewTryList(tries: drafts.tries, offers: drafts.offers, draft: draft, text: text, accompany: {
                         PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame)
                         panel = .accompaniment
