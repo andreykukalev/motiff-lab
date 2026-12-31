@@ -262,6 +262,8 @@ final class PolkaRecordingSession: ObservableObject, PolkaRecordingPlacing {
 
     /// VoiceOver's way for two fingers on the wave: closer or farther, and it hears how much a row holds.
     func scale(closer: Bool) {
+        // Not laid out yet, the wave has no scale to go from.
+        guard sheet.shown != nil else { return }
         UIAccessibility.post(notification: .announcement, argument: text.count("polkaRecording.zoom.seconds", sheet.scale(closer: closer)))
     }
 

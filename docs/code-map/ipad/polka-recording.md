@@ -49,7 +49,7 @@ a piece with notes ([polka-piece](polka-piece.md), `PolkaPieceMaterials`). On th
 - `PolkaRecordingHearing.swift`: `PolkaRecordingHearing` (`session.hearing`), the owner of the keyboard and the hints (`keys`, `hints`) and of when the iPad
   listens for them and the dots: `rest(_:)`, `wake(_:)`, by why it is away (the app, the screen).
 - `PolkaRecordingKeyAction.swift`: the keys that do what a finger does on the wave: ⌘+ and ⌘− the scale, ⌘[ and ⌘] an edge at the cursor, ⌥ with an arrow
-  the start to the sound beside it, with ⇧ too the end, ⌘ with an arrow the bookmarks and the rows, ⌘J the cursor.
+  the start to the sound beside it, with ⇧ too the end, ⌘ with an arrow the bookmarks and a row of the wave, ⌘J the cursor.
 - `PolkaRecordingKeys.swift`: the pedal and Space (`PageTurnKey`) and those keys, the first responder while the screen is on top and no name is typed.
 - `PolkaRecordingScreen.swift`: `PolkaRecordingScreen` (header, wave, map, bar and one `Panel` of four), `PolkaRecordingTells` on the map's line,
   `PolkaRecordingHeader` («2:54 · Бетховен» under the title, `line(length:composer:)`; «Закладки» opens their list). Out of sight it is `PolkaRecordingUnderLibrary`'s: `stands(_:)` under the library or aside.
@@ -140,8 +140,8 @@ screen: which panel is open. The keyboard (`RecordingSoundingKeys`): whether it 
 
 None in `docs/ux-baseline.md` yet. Walk: `tests/ipad/MotiffLabScreens/PolkaRecordingUITests.swift` (landscape and
 portrait; the dark theme with the pictures; the journeys `exact`, `sound` and the notes with a recording) and
-`PolkaRecordingSegmentsUITests.swift` (the drawn segment, a mark, a segment saved, touched, renamed, removed and
-brought back, the flag, the piece opened again; landscape and portrait). Speed:
+`PolkaRecordingSegmentsUITests.swift` (a segment drawn, kept as a bookmark, named, chosen, renamed, removed and
+brought back, the piece opened again; landscape and portrait). Speed:
 `SpeedUITests.testRecordingOpen`, `testRecordingPlay`, `testRecordingTap`, `testRecordingSoundPanel`, `testRecordingSegmentsPanel`, `testRecordingSegmentPlay`,
 `testRecordingZoom`, `testNotesToRecording`, `testRecordingToNotes`. Tests: `MotiffLabTests/RecordingWaveRowsTests.swift`,
 `RecordingWaveLayoutTests.swift`, `PolkaRecordingSheetTests.swift`, `RecordingSoundingKeysTests.swift`, `RecordingHintsTests.swift`, `RecordingAttacksTests.swift`, `PolkaRecordingSoundsTests.swift`, `RecordingTimesTests.swift`, `PolkaRecordingSessionTests.swift`, `PolkaRecordingBookmarksTests.swift`, `PolkaRecordingTouchTests.swift` (the gesture's rules, the drawing, the cursor and the edges dragged), `RecordingEntriesTests.swift` (both on `RecordingSessionTestCase.swift`),

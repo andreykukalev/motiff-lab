@@ -40,6 +40,13 @@ final class PolkaRecordingSheetTests: XCTestCase {
         XCTAssertEqual(sheet.shown, 80_000..<100_000)
         sheet.turn(later: false)
         XCTAssertEqual(sheet.shown, 60_000..<80_000)
+        sheet.step(later: true)
+        XCTAssertEqual(sheet.shown, 70_000..<90_000, "the keyboard's step is a row")
+        sheet.step(later: false)
+        XCTAssertEqual(sheet.shown, 60_000..<80_000)
+        sheet.lead(to: 0)
+        sheet.step(later: false)
+        XCTAssertEqual(sheet.shown, 0..<20_000, "nothing before the start")
     }
 
     func testTheWaveDrawnCloserStaysWhereItWas() {

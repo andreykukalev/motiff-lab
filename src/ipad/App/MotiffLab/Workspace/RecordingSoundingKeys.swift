@@ -35,13 +35,13 @@ final class RecordingSoundingKeys: ObservableObject {
             guard let self, shown, !away else { return }
             look(again: true)
         }
-        if shown { look(again: true) }
+        if shown, !away { look(again: true) }
     }
 
     func show(_ on: Bool) {
         guard on != shown else { return }
         shown = on
-        if on { look(again: true) } else { notes?.rest() }
+        if !on { notes?.rest() } else if !away { look(again: true) }
     }
 
     /// The place heard is now `place`, the sound moved by `moved` semitones.

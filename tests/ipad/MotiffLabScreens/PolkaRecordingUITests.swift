@@ -1,20 +1,16 @@
 import UIKit
 import XCTest
 
-/// The recording's screen of the kit «Полка» (Workspace/PolkaRecording; version 2.0, stage 2; canvas B-145, B-118),
-/// launched on a library that holds one piece that is only a recording (`-ml-screens-recording`): the piece opens from
-/// the library on its screen (the top bar's «Запись», the wave, the shelf), a touch of the wave moves the sound, Play
-/// plays and the sound's place moves, «Отсюда» sets the segment's start and the place block says its end is not set,
-/// «Досюда» closes it and it goes round at once, «Повтор» (which waits for a whole segment) turns off and on, the speed
-/// goes a step of 5 % slower, Pause stops; the wave is stretched by its button, a segment set in it has its two cards and each
-/// «Чуть раньше» or «Чуть позже» moves its edge a tenth of a second, «Вся запись» brings the rows back (B-146); the speed's
-/// number opens its popover, whose presets set the speed (R-05); «Звук» opens «Звук записи», whose pitch and pause
-/// change what the probe hears, «Сбросить» takes the pitch back alone and «Вернуть как в записи» all, and a speed left
-/// set is there when the piece opens again (B-147); and «Библиотека»
-/// comes back. On a piece with notes and a recording (`-ml-screens-materials`): the materials button of the notes' top
-/// bar opens the recording inside the same piece, a page key pressed under it turns no page of the notes, and the
-/// button's menu brings the notes back where they were (B-10).
-/// Each asserts by the probe (`screen=recording … at= sel= loop= playing= tempo= wave= pitch= eq= bass= keys=`) and the
+/// The recording's screen of the kit «Полка» (Workspace/PolkaRecording; version 2.0; canvas ZV-01…ZV-37), launched on a
+/// library that holds one piece that is only a recording (`-ml-screens-recording`): the piece opens from the library on its
+/// screen (the wave, its map, the bar), a touch of the wave moves the sound, Play plays and the sound's place moves, a
+/// finger led sideways draws a segment that goes round, «Цикл» turns off and on, Pause stops, the cross takes the segment
+/// off; the keyboard draws the wave closer and back and moves the segment's edges, for which there are no buttons; the five
+/// speeds; «Звук записи», whose pitch and bass change what the probe hears; the keyboard under the wave; and the speed is
+/// kept when the piece opens again. On a piece with notes and a recording (`-ml-screens-materials`): the sources in the top
+/// bar open the recording inside the same piece, a page key pressed under it turns no page of the notes, and they bring the
+/// notes back where they were (B-10).
+/// Each asserts by the probe (`screen=recording … at= sel= loop= playing= tempo= wave= row= pitch= bass= keys=`) and the
 /// screen's names. Landscape and portrait always; the dark theme, and the pictures, when the pictures are asked for
 /// (SCREENS_DIR).
 @MainActor
@@ -51,139 +47,80 @@ final class PolkaRecordingUITests: XCTestCase {
         }
     }
 
-    /// The piece opened from the library: the frame's parts, the wave drawn, what waits for a segment, and a touch of the
-    /// wave that moves the sound.
+    /// The piece opened from the library: the screen's parts, the wave drawn, no segment, and a touch of the wave that moves
+    /// the sound.
     private func open(_ walk: Walk) throws {
         try walk.openRecording()
         try walk.need(walk.button("Библиотека"), "the top bar's way back")
-        let titled = NSPredicate(format: "label CONTAINS %@ AND label CONTAINS %@", "Запись", "Этюд на слух")
-        try walk.need(walk.app.descendants(matching: .any).matching(titled).firstMatch, "the top bar's «Запись» with the title")
-        try walk.need(walk.element(id: "ml-wave"), "the wave")
-        try walk.need(walk.element(id: "ml-shelf"), "the shelf")
-        // The arrows go between the saved segments (Andrei's answer 4 of 21.12): there with none saved, and say so.
-        try walk.need(walk.button("Предыдущий отрезок. Сохранённых отрезков нет"), "the arrow to the saved segment before")
-        try walk.need(walk.button("Следующий отрезок. Сохранённых отрезков нет"), "the arrow to the next saved segment")
-        let strip = try walk.need(walk.element(id: "ml-strip"), "the whole recording's strip, thin (R-01)")
-        XCTAssertEqual(strip.label, "Вся запись")
+        try walk.need(walk.said("Этюд на слух"), "the piece's name")
+        for id in ["ml-wave", "ml-map", "ml-shelf"] { try walk.need(walk.element(id: id), id) }
         try walk.until("the wave drawn", timeout: 30) { $0.on("wave") && ($0.int("length") ?? 0) > 0 }
-        try walk.need(walk.said("Слушать можно с любого места"), "the line under the wave")
-        try walk.need(walk.said("Отрезок не задан"), "no segment in the middle of the shelf")
-        XCTAssertFalse(walk.button(beginning: "Повтор").isEnabled, "«Повтор» waits for a whole segment")
-        XCTAssertEqual(walk.tempo().value as? String, "100 %")
+        XCTAssertFalse(walk.element(id: "ml-region").exists, "no segment in the middle of the bar")
+        XCTAssertEqual(walk.element(id: "ml-recording-speed").value as? String, "100 %")
         walk.shot("recording-open")
 
         let row = try walk.need(walk.waveRow(), "the wave's first row")
         row.coordinate(withNormalizedOffset: CGVector(dx: 0.25, dy: 0.4)).tap()
-        try walk.until("the sound where the wave was touched") { ($0.int("at") ?? 0) > 2_000 && !$0.on("playing") }
+        try walk.until("the sound where the wave was touched") { ($0.int("at") ?? 0) > 1_000 && !$0.on("playing") }
     }
 
-    /// Play, «Отсюда», «Досюда», «Повтор», slower, Pause.
+    /// Play, a segment drawn, «Цикл», Pause, the segment taken off.
     private func loop(_ walk: Walk) throws {
         let touched = walk.probe()?.int("at") ?? 0
-        try walk.press(walk.button("Слушать запись"), "Play")
+        let play = walk.element(id: "ml-recording-play")
+        try walk.press(play, "Play")
         try walk.until("the sound playing on from the touch") { $0.on("playing") && ($0.int("at") ?? 0) > touched + 300 }
+        try walk.press(play, "Pause")
+        try walk.until("the sound paused") { !$0.on("playing") }
 
-        try walk.press(walk.button("Отсюда"), "«Отсюда»")
-        try walk.until("the segment's start set, its end open") { $0["sel"]?.hasSuffix("-open") == true && $0.on("playing") }
-        try walk.need(walk.said("конец не задан"), "the place block of a segment with no end")
-        try walk.need(walk.said("Начало стоит на"), "the line that says what «Досюда» does")
-        walk.shot("recording-from-here", settle: 0)
-        walk.pause(1.5)
-
-        try walk.press(walk.button("Досюда"), "«Досюда»")
-        let whole = try walk.until("the segment whole and going round") { $0.span("sel") != nil && $0.on("loop") && $0.on("playing") }
-        guard let segment = whole.span("sel") else { throw walk.miss("the segment in the probe") }
-        try walk.until("the sound inside the segment") { probe in probe.int("at").map { segment.lowerBound <= $0 && $0 <= segment.upperBound } ?? false }
-        try walk.need(walk.said("отрезок записи"), "the place block of a whole segment")
-        try walk.need(walk.button("Отсюда"), "«Отсюда» again for the next segment")
+        let segment = try walk.drawSegment()
+        try walk.need(walk.element(id: "ml-region"), "the segment in the bar")
+        XCTAssertEqual(play.label, "Слушать участок")
+        try walk.press(play, "Play of the segment")
+        try walk.until("the sound inside the segment, going round") { probe in
+            probe.on("playing") && probe.on("loop") && probe.int("at").map { segment.lowerBound <= $0 && $0 <= segment.upperBound } ?? false
+        }
         walk.shot("recording-segment", settle: 0)
-
-        let again = walk.button(beginning: "Повтор")
-        try walk.press(again, "«Повтор»")
-        try walk.until("«Повтор» off") { !$0.on("loop") }
-        try walk.press(again, "«Повтор» again")
-        try walk.until("«Повтор» on") { $0.on("loop") }
-
-        // The speed is one adjustable element for VoiceOver (PolkaTempo): its − is at its left, a step of 5 %.
-        let tempo = try walk.need(walk.tempo(), "the speed")
-        tempo.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.5)).tap()
-        try walk.until("a step slower by 5 %") { $0.int("tempo") == 95 }
-
-        try walk.press(walk.button("Пауза"), "Pause")
+        let again = walk.element(id: "ml-recording-loop")
+        try walk.press(again, "«Цикл»")
+        try walk.until("«Цикл» off") { !$0.on("loop") }
+        try walk.press(again, "«Цикл» again")
+        try walk.until("«Цикл» on") { $0.on("loop") }
+        if walk.probe()?.on("playing") == true { try walk.press(play, "Pause") }
         let paused = try walk.until("the sound paused") { !$0.on("playing") }
         walk.pause(0.6)
         XCTAssertEqual(walk.probe()?.int("at"), paused.int("at"), "paused, the sound stays where it is")
-        try walk.need(walk.button("Слушать место"), "Play of the segment")
-        walk.shot("recording-paused")
-
-        try walk.press(walk.button("Снять место"), "«Снять место»")
-        try walk.until("no segment") { $0["sel"] == "none" }
-        try walk.need(walk.button("Слушать запись"), "Play of the recording")
     }
 
-    /// B-146: the wave stretched by its button, a segment set in the row drawn close, its edges moved by their cards,
-    /// and the whole recording back. The sound stands (paused) all the way.
+    /// The keyboard in place of two fingers and of an edge's handle: the scale and the segment's edges. The cross takes the
+    /// segment off.
     private func exact(_ walk: Walk) throws {
-        try walk.press(walk.button("Растянуть запись"), "«Растянуть запись»")
-        try walk.until("the wave drawn close") { ($0.int("zoom") ?? 0) > 0 }
-        try walk.need(walk.said("записи. Растянуть можно двумя пальцами или кнопками."), "the line that says how much is on the screen")
-        try walk.need(walk.wholeRecording(), "«Вся запись»")
-        let row = try walk.need(walk.closeRow(), "the row drawn close")
-
-        try touch(walk, row, at: 0.3)
-        try walk.press(walk.button("Отсюда"), "«Отсюда» in the row drawn close")
-        try touch(walk, row, at: 0.6)
-        try walk.press(walk.button("Досюда"), "«Досюда» in the row drawn close")
-        let set = try walk.until("a whole segment in the row drawn close") { $0.span("sel") != nil }
-        guard let before = set.span("sel") else { throw walk.miss("the segment in the probe") }
-        try walk.need(walk.element(id: "ml-recording-edge-start"), "the card of the segment's start")
-        try walk.need(walk.element(id: "ml-recording-edge-end"), "the card of the segment's end")
-        try walk.need(walk.said("Каждое касание сдвигает границу на десятую долю секунды"), "what a press of a card's button does")
-
-        try walk.press(walk.button("Начало отрезка: Чуть позже"), "«Чуть позже» of the start")
-        try walk.until("the start a tenth of a second later") { $0.span("sel") == (before.lowerBound + 100)..<before.upperBound }
-        try walk.press(walk.button("Конец отрезка: Чуть раньше"), "«Чуть раньше» of the end")
-        try walk.until("the end a tenth of a second earlier") { $0.span("sel") == (before.lowerBound + 100)..<(before.upperBound - 100) }
-        walk.shot("recording-close")
-
-        try walk.press(walk.button("Растянуть запись"), "«Растянуть запись» again")
-        let closer = try walk.until("a step closer") { probe in probe.int("zoom").map { $0 > 0 && $0 < (set.int("zoom") ?? 0) } ?? false }
-        try walk.press(walk.button("Показать больше записи"), "«Показать больше записи»")
-        try walk.until("a step back") { ($0.int("zoom") ?? 0) > (closer.int("zoom") ?? 0) }
-        try walk.press(walk.wholeRecording(), "«Вся запись»")
-        try walk.until("the whole recording in rows again") { $0.int("zoom") == 0 }
-        try walk.need(walk.waveRow(), "the wave's first row")
-        XCTAssertFalse(walk.element(id: "ml-recording-edge-start").exists, "the cards are the row drawn close's")
-        XCTAssertFalse(walk.button("Показать больше записи").isEnabled, "nothing more to show of a whole recording")
+        let before = try walk.until("a segment") { $0.span("sel") != nil }
+        guard let segment = before.span("sel") else { throw walk.miss("the segment in the probe") }
+        walk.app.typeKey("+", modifierFlags: .command)
+        try walk.until("the wave drawn closer") { ($0.int("row") ?? 0) < (before.int("row") ?? 0) }
+        walk.app.typeKey("-", modifierFlags: .command)
+        try walk.until("the wave as it was") { $0.int("row") == before.int("row") }
+        walk.app.typeKey(XCUIKeyboardKey.leftArrow.rawValue, modifierFlags: .option)
+        try walk.until("the segment's start earlier") { probe in
+            probe.span("sel").map { $0.lowerBound < segment.lowerBound && $0.upperBound == segment.upperBound } ?? false
+        }
+        try walk.press(walk.element(id: "ml-region-clear"), "«Снять участок»")
+        try walk.until("no segment") { $0["sel"] == "none" }
+        XCTAssertEqual(walk.element(id: "ml-recording-play").label, "Слушать запись")
     }
 
-    /// A touch of the row drawn close at `across` of its width, which puts the sound there: the miss names the row's
-    /// frame and the window's, for a touch that moved nothing.
-    private func touch(_ walk: Walk, _ row: XCUIElement, at across: CGFloat) throws {
-        let before = walk.probe()?.int("at")
-        // By points from the element's top, not by a share of its height: 80 pt down is in the row's bars whether the
-        // element has the row's own frame (the bars from its top, 250 pt high as B-146 draws them, 104 pt where the room
-        // is short) or the whole wave's, as it had (run 50052373296: 1044 pt high in portrait, the bars under 60 pt of
-        // headroom).
-        row.coordinate(withNormalizedOffset: CGVector(dx: across, dy: 0)).withOffset(CGVector(dx: 0, dy: 80)).tap()
-        let frames = "row \(row.frame) in window \(walk.app.windows.firstMatch.frame)"
-        try walk.until("the sound where the row drawn close was touched at \(across) (\(frames))") { $0.int("at") != before && !$0.on("playing") }
-    }
-
-    /// The speed's number opens its popover, as the notes' (kit rules, «Скорость (и у нот, и у записи)»; canvas R-05),
-    /// with the hint that the pitch stays; a preset sets the speed, and a touch outside closes the popover.
+    /// The bar's speed opens the five of them; one touched is the speed and closes them.
     private func speed(_ walk: Walk, to percent: Int) throws {
-        try walk.press(walk.tempo(), "the speed's number")
-        try walk.need(walk.said("Высота звука не меняется"), "the speed's popover with its hint")
-        try walk.press(walk.button("\(percent) %"), "the preset «\(percent) %»")
+        try walk.press(walk.element(id: "ml-recording-speed"), "the speed")
+        try walk.press(walk.element(id: "ml-speed-\(percent)"), "the speed of \(percent) %")
         try walk.until("the speed \(percent) %") { $0.int("tempo") == percent }
-        walk.outside()
-        try walk.see("the popover closed") { !walk.said("Высота звука не меняется").exists }
+        try walk.see("the speeds closed") { !walk.element(id: "ml-speed-\(percent)").exists }
     }
 
     /// ZV-17: «•••», «Звук записи»: the bass an octave up and the pitch change what is heard; a speed is left set for `leave`.
     private func sound(_ walk: Walk) throws {
-        try speed(walk, to: 70)
+        try speed(walk, to: 50)
         try walk.press(walk.button(beginning: "Ещё"), "«•••»")
         try walk.press(walk.element(id: "ml-recording-sound"), "«Звук записи»")
         let panel = try walk.need(walk.element(id: "ml-panel"), "«Звук записи»")
@@ -191,16 +128,16 @@ final class PolkaRecordingUITests: XCTestCase {
         try walk.until("the bass an octave up") { $0.int("bass") == 1 }
         walk.shot("recording-sound")
         // Each stepper is one adjustable element (PolkaTempo), its + at its right.
-        let semitones = try walk.need(walk.element("Высота, полутоны"), "the semitones")
+        let semitones = try walk.need(walk.element("Высота"), "the semitones")
         semitones.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
         try walk.until("a semitone up") { $0["pitch"] == "1/0" }
-        let cents = try walk.need(walk.element("Подстройка, центы"), "the cents")
+        let cents = try walk.need(walk.element("Подстройка"), "the cents")
         cents.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.5)).tap()
         try walk.until("a cent down") { $0["pitch"] == "1/-1" }
         panel.swipeDown()
         try walk.press(walk.button("Закрыть панель"), "the panel's close button")
         try walk.see("the panel gone") { !walk.element(id: "ml-panel").exists }
-        try speed(walk, to: 80)
+        try speed(walk, to: 75)
         try walk.press(walk.element(id: "ml-recording-view-keys"), "«Волна и клавиши»")
         try walk.need(walk.element(id: "ml-recording-keys"), "the keyboard under the wave")
         walk.shot("recording-keys")
@@ -215,7 +152,7 @@ final class PolkaRecordingUITests: XCTestCase {
             || walk.button("Продолжить: Этюд на слух").exists }
         walk.shot("recording-library")
         try walk.openRecording()
-        try walk.until("the speed kept with the piece") { $0.int("tempo") == 80 }
+        try walk.until("the speed kept with the piece") { $0.int("tempo") == 75 }
         try walk.press(walk.button("Библиотека"), "«Библиотека» again")
     }
 
@@ -244,7 +181,7 @@ final class PolkaRecordingUITests: XCTestCase {
             XCTAssertFalse(walk.button("Следующая страница").exists, "the notes' controls are out of reach under the recording")
             XCTAssertEqual(walk.app.buttons.matching(identifier: "ml-sources").count, 1, "one arrow: the recording's")
             try pageKeyUnderRecording(walk)
-            try walk.press(walk.button("Слушать запись"), "Play of the recording")
+            try walk.press(walk.element(id: "ml-recording-play"), "Play of the recording")
             try walk.until("the recording playing") { $0.on("playing") }
             walk.shot("materials-recording", settle: 0)
 

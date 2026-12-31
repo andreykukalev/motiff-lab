@@ -239,6 +239,8 @@ final class RecordingPlayer: ObservableObject {
     private var changes: NSObjectProtocol?
     private var asked = false
     private var shutDown = false
+    /// Another piece has the screen (`stands`), told before the sound is loaded too.
+    private var standing = false
 
     /// Source frames kept queued behind the stretch sounding when the laps follow with no pause: three seconds, so that a
     /// lap's end told late (the latency of wireless headphones, a busy main thread) never finds the node empty.
@@ -303,12 +305,14 @@ final class RecordingPlayer: ObservableObject {
         frames = opened.file.length
         length = RecordingRun.milliseconds(at: frames, rate: sampleRate)
         setSpeed(tempo.percent)
+        if standing { keeper?.stands(true) }
         ready = true
     }
 
     /// Another piece takes the screen, and the sound with it: what plays stops where it is heard, and the audio stands until the piece
     /// comes back (false), all that was chosen as it was.
     func stands(_ on: Bool) {
+        standing = on
         if on {
             quiet()
             perform([.pause])

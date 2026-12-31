@@ -2745,6 +2745,7 @@ Brief 4.13.11, canvas ZV-18 to ZV-24. All self-decided where the design is silen
 - `E-rechints-12` · A lone short soft note an octave or more past the rest · left out of the hints and told of under «Где играют» as perhaps an echo ·
   `RecordingHintsTests` (core)
 - `E-rechints-13` · The keyboard and the hints both ask the iPad to listen · the segment first; one letting go does not stop the other · `RecordingNotesTests`
+- `E-rechints-14` · The pitch moved after a home was chosen or a place named · the name is of the recording's own pitch, so the home and its keys move with the sound: «Am» over a sound 2 semitones up is home B · `RecordingHintsFacadeTests`
 
 ## The recording's segment, «Цикл» and bookmarks (#1452)
 
@@ -2776,7 +2777,7 @@ Kit rules, «Запись: участок и закладки», «Цикл», �
   self-decided · `PolkaRecordingSessionTests.testThePedalPlaysTheSegmentFromItsStart`
 - `E-recmark-11` · The keyboard in place of a finger, for which the screen has no buttons · ⌘+ and ⌘− closer and farther, ⌘[ and ⌘] an edge at the
   cursor, ⌥← and ⌥→ the start to the sound beside it, with ⇧ the end, a tenth of a second where none was heard; ⌘← and ⌘→ the bookmarks, ⌘↑ and ⌘↓
-  the wave by a screen, ⌘J the cursor; ⌘ held lists them · instruction, «То же без жестов»; the keys self-decided ·
+  the wave by a row, ⌘J the cursor; ⌘ held lists them · instruction, «То же без жестов»; the keys self-decided ·
   `PolkaRecordingSoundsTests.testTheKeyboardLeadsTheEdgesAndTheScaleAsAFingerDoes`
 
 ## One sound of a recording (#1453)

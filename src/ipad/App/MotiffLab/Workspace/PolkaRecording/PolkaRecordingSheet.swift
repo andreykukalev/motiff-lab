@@ -125,6 +125,13 @@ final class PolkaRecordingSheet: ObservableObject {
         lead(to: later ? shown.upperBound : 2 * shown.lowerBound - shown.upperBound)
     }
 
+    /// A row on or back, the keyboard's step.
+    func step(later: Bool) {
+        guard let shown else { return }
+        let row = Double(layout.rows.rowLength)
+        lead(to: max(0, shown.lowerBound + (later ? row : -row)))
+    }
+
     // MARK: - Closer and farther
 
     /// Two fingers spread or brought together about a point of the view: the moment under it stays there.

@@ -213,6 +213,9 @@ final class PolkaRecordingSoundsTests: RecordingSessionTestCase {
         XCTAssertGreaterThan(session.sheet.closer, before)
         try press("-", .command)
         XCTAssertEqual(session.sheet.closer, before)
+        session.sheet.laid(RecordingWaveLayout(length: 0, across: 0, height: 0, closer: 1), cursor: 0)
+        try press("+", .command)
+        XCTAssertEqual(session.sheet.closer, before, "a wave not laid out has no scale to go from")
         let keys = PolkaRecordingKeyAction.all.map { "\($0.modifiers.rawValue) \($0.input)" }
         XCTAssertEqual(Set(keys).count, keys.count, "a key does one thing")
     }

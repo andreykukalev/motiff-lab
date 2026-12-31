@@ -30,8 +30,8 @@ struct PolkaRecordingKeyAction {
              act: { $0.bookmarks.chooseNeighbour(after: false) }),
         Self(input: UIKeyCommand.inputRightArrow, modifiers: .command, title: { $0["polkaRecording.bookmark.next"] },
              act: { $0.bookmarks.chooseNeighbour(after: true) }),
-        Self(input: UIKeyCommand.inputUpArrow, modifiers: .command, title: { $0["polkaRecording.wave.up"] }, act: { $0.sheet.turn(later: false) }),
-        Self(input: UIKeyCommand.inputDownArrow, modifiers: .command, title: { $0["polkaRecording.wave.down"] }, act: { $0.sheet.turn(later: true) }),
+        Self(input: UIKeyCommand.inputUpArrow, modifiers: .command, title: { $0["polkaRecording.wave.up"] }, act: { $0.sheet.step(later: false) }),
+        Self(input: UIKeyCommand.inputDownArrow, modifiers: .command, title: { $0["polkaRecording.wave.down"] }, act: { $0.sheet.step(later: true) }),
         Self(input: "j", modifiers: .command, title: { $0["polkaRecording.wave.cursor"] }, act: { $0.sheet.follow($0.player.heard) }),
     ]
 

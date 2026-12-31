@@ -87,8 +87,8 @@ folders' maps do not repeat: `grep '"ipad-folder","file":"src/ipad/App/MotiffLab
 - `PolkaGalleryUITests.swift` pictures the kit's gallery (`-ml-polka-gallery`), `PolkaPieceUITests.swift` the piece
   screen in both orientations, its shelf with the speed's popover, «Ещё» and sight-reading ([polka-piece](ipad/polka-piece.md)),
   `PolkaLibraryUITests.swift` the library in both orientations and themes ([polka-library](ipad/polka-library.md)),
-  `PolkaRecordingUITests.swift` the recording's screen in both orientations: opened from the library, Play, «Отсюда»,
-  «Досюда», «Повтор», the speed, Pause and back; the wave drawn close with the edges nudged, «Звук записи», and the
+  `PolkaRecordingUITests.swift` the recording's screen in both orientations: opened from the library, Play, a segment
+  drawn, «Цикл», Pause and back; the scale and an edge by the keyboard, the five speeds, «Звук записи», and the
   notes and a recording of one piece changing places ([polka-recording](ipad/polka-recording.md)),
   `PolkaIntakeUITests.swift` a file that comes from another app: added to a piece or as a new one, a protected track
   refused, the stretch of a video's sound ([polka-intake](ipad/polka-intake.md)).
