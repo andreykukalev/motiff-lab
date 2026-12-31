@@ -47,7 +47,12 @@ const leaves = (page, other) => page.evaluate((other) => {
 }, other);
 
 export const goesTo = (page, share) => page.evaluate((share) => document.getAnimations().forEach((motion) => { motion.currentTime = motion.effect.getTiming().duration * share; }), share);
-export const ends = (page) => page.evaluate(() => { document.getAnimations().forEach((motion) => motion.finish()); return new Promise((done) => setTimeout(done, 60)); });
+/** Two frames of the page's: what ended or was scrolled is told in the first of them, however late a busy machine draws it. */
+export const frames = (page) => page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+export const ends = async (page) => {
+    await page.evaluate(() => { document.getAnimations().forEach((motion) => motion.finish()); return new Promise((done) => setTimeout(done, 60)); });
+    await frames(page);
+};
 
 /** What of the way is wrong at one moment: `way` is how far it is, the pieces are the pictures of the bars both layouts have. */
 const seenAt = (page) => page.evaluate(() => {

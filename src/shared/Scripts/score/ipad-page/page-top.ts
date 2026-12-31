@@ -3,7 +3,7 @@
 // stands at the height of the screen it stood at (#1351; page-kept-line.ts), as the iPad is turned at the same share of it;
 // where neither is in view, the first system stays the first. The scroll alone cannot: a page grown smaller ends sooner and begins lower, so
 // clean paper is held under it (`holdView`) and over it (`over`). The view's top is noted as the page scrolls, in the room
-// the pages were laid out in: by the time the new size is told, the browser may have moved a page grown shorter.
+// the pages were laid out in, and at once where the page scrolls itself (`scrollView`): by the time the new size is told, the browser may have moved a page grown shorter.
 import { anchorAt, type AnchorSpan, lineOf, systemSpans } from "../view-anchor.js";
 import { state } from "./page-state.js";
 import { holdView } from "./page-foot.js";
@@ -56,6 +56,12 @@ export function noteTop(): void {
     }
 }
 
+/** The page scrolls its view to `to` at once. Its new top is noted here: where the room changes before the next frame, the scroll is told only in the new room, and the notes would be kept as they stood before it. */
+export function scrollView(to: { left?: number; top: number }): void {
+    window.scrollTo({ ...to, behavior: "instant" });
+    noteTop();
+}
+
 /** `show` brings the view to a place gone to: seen on its way (page-travel.ts), or at once while it is shown again in another room (`goThere`). */
 export function rideTo(show: () => void): void {
     (atOnce ? show : () => travel(show))();
@@ -63,7 +69,7 @@ export function rideTo(show: () => void): void {
 
 /** The page goes to `to` (`rideTo`). */
 export function goTo(to: number): void {
-    rideTo(() => window.scrollTo({ top: to, behavior: "instant" }));
+    rideTo(() => { scrollView({ top: to }); });
 }
 
 /**

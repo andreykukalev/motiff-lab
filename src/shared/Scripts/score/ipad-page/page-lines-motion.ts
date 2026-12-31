@@ -15,6 +15,7 @@ import { keptLine, type KeptLine, standLine } from "./page-kept-line.js";
 import { drawnInView, lineStarts, linesSeen, pictureOf, type Sheet, sheetBefore, sheetNow, type ShownLine } from "./page-lines-seen.js";
 import { endAsViewGoes, motionOf, nowMoving, overNotes, stopMoving } from "./page-motion.js";
 import { lineAt, placeAt, standAt } from "./page-navigation.js";
+import { scrollView } from "./page-top.js";
 import { movedMeanwhile, ownMove, waitHere, waitNoMore } from "./page-lines-wait.js";
 import { cursorBefore, cursorOn, type CursorPlace, leadCursor, type SeenCursor } from "./page-lines-cursor.js";
 import { cursorTick } from "./page-playheads.js";
@@ -88,7 +89,7 @@ export function pagesCame(): void {
         waitNoMore();
         return;
     }
-    window.scrollTo({ left: window.scrollX, top: window.scrollY, behavior: "instant" });
+    scrollView({ left: window.scrollX, top: window.scrollY });
     keepView();
     waitHere();
 }
@@ -140,7 +141,7 @@ function standBy(place: ViewAnchor | null): void {
     }
     const line = lineAt(place);
     if (line !== null) {
-        window.scrollTo({ top: line, behavior: "instant" });
+        scrollView({ top: line });
     }
 }
 

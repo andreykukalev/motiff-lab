@@ -3,7 +3,7 @@
 // frame is what was seen, the last what is there, nothing jumps as another touch comes on the way, and the notes themselves are there
 // at once. The motion is stopped where it is looked at, so no speed of the machine matters. Run by run.mjs.
 import { laid, SHEETS } from "./new-lines.mjs";
-import { differ, ends, goesTo } from "./lines-motion.mjs";
+import { differ, ends, frames, goesTo } from "./lines-motion.mjs";
 
 /** So many pixels of a frame may differ: the seam of the half page, which does not travel. */
 const STRAY = 1_200;
@@ -11,9 +11,9 @@ const STRAY = 1_200;
 const STRAY_SIZED = 25_000;
 const PAGE = { turning: "pages", size: "page" }, WIDTH = { turning: "pages", size: "width" }, SCROLL = { turning: "scroll", size: "page" };
 
-/** The notes at a view, with nothing on its way. */
-async function stands(page, view, line = 0) {
-    await page.evaluate(({ view, line }) => {
+/** The notes at a view, with nothing on its way; `turned` is the room the iPad is turned to in the same script (`turnedAtOnceFaults`). */
+async function stands(page, view, line = 0, turned = null) {
+    await page.evaluate(({ view, line, turned }) => {
         const { motiff } = window;
         motiff.pageView(view);
         motiff.select(null);
@@ -22,7 +22,8 @@ async function stands(page, view, line = 0) {
         motiff.playing({ tick: bar.tick, playing: false });
         motiff.showTick({ tick: bar.tick, instant: true });
         motiff.returnToPlayhead();
-    }, { view, line });
+        if (turned !== null) Object.assign(window.frameElement.style, turned);
+    }, { view, line, turned });
     await ends(page);
 }
 
@@ -111,6 +112,7 @@ async function placeFaults(page, paper, view) {
     await page.evaluate(reveal, 14);
     if ((await page.evaluate(() => window.marked())) !== 1) faults.push("the place gone to is not marked");
     await page.evaluate(() => new Promise((done) => setTimeout(done, 1000)));
+    await frames(page);
     if ((await page.evaluate(() => window.marked())) !== 0) faults.push("the place gone to stays marked");
     return faults.map((fault) => `${view.turning} ${view.size}: ${fault}`);
 }
@@ -140,18 +142,19 @@ async function rotationFaults(page) {
     for (const view of [WIDTH, PAGE, SCROLL]) {
         for (const line of [1, 4, 8]) {
             await stands(page, view, line);
-            // Watched from the page itself: on a busy machine the notes have come there before the test asks.
+            // Looked at in the frame that finds the room, once the page's own observer has laid the notes out (page-layout.ts
+            // `listenResize`): what is painted first, however late a busy machine draws the next.
             await page.evaluate(() => {
-                window.turned = new Promise((done) => window.addEventListener("resize", () => {
-                    const began = performance.now();
-                    const look = () => {
-                        const moves = document.getElementById("moving") !== null;
-                        if (!moves && performance.now() - began < 1000) return requestAnimationFrame(look);
+                const width = window.innerWidth;
+                window.turned = new Promise((done) => {
+                    const watch = new ResizeObserver(() => {
+                        if (window.innerWidth === width) return;
+                        watch.disconnect();
                         const box = document.querySelector("body > .ph-black").getBoundingClientRect();
-                        done({ moves, top: box.top, bottom: box.bottom, left: box.left, room: [window.innerWidth, window.innerHeight] });
-                    };
-                    requestAnimationFrame(look);
-                }, { once: true }));
+                        done({ moves: document.getElementById("moving") !== null, top: box.top, bottom: box.bottom, left: box.left, room: [window.innerWidth, window.innerHeight] });
+                    });
+                    watch.observe(document.querySelector("body > .room"));
+                });
             });
             await page.setViewportSize({ width: room.height, height: room.width });
             const seen = await page.evaluate(() => window.turned);
@@ -159,8 +162,41 @@ async function rotationFaults(page) {
             if (seen.top < 0 || seen.bottom > seen.room[1] || seen.left < 0 || seen.left > seen.room[0]) faults.push(`${says}: the cursor is at ${JSON.stringify(seen)}`);
             if (!seen.moves) faults.push(`${says}: nothing moves`);
             await page.setViewportSize(room);
+            // The notes are laid out in this room again before the next turn.
+            await frames(page);
             await ends(page);
         }
+    }
+    return faults;
+}
+
+/**
+ * The notes at another place and the iPad turned before a frame is drawn between them: they come to stand as they do with one drawn.
+ * The page stands in a frame of the test's, whose size changes in the very script that shows the place.
+ */
+async function turnedAtOnceFaults(outer, comes) {
+    await outer.setViewportSize({ width: 1000, height: 1000 });
+    await outer.evaluate(() => new Promise((done) => {
+        const pad = document.body.appendChild(document.createElement("iframe"));
+        pad.style.cssText = "position: fixed; top: 0; left: 0; border: 0; width: 834px; height: 990px";
+        pad.onload = done;
+        pad.src = location.href;
+    }));
+    const page = outer.frames().find((each) => each !== outer.mainFrame());
+    await page.waitForFunction(() => window.motiff?.show !== undefined);
+    await comes(page);
+    const upright = { width: "834px", height: "990px" }, across = { width: "990px", height: "834px" };
+    const faults = [];
+    for (const view of [WIDTH, SCROLL]) {
+        const tops = [];
+        for (const drawn of [true, false]) {
+            await stands(page, view, 0, upright);
+            await stands(page, view, 4);
+            if (drawn) await stands(page, view, 1);
+            await stands(page, view, 1, across);
+            tops.push(await page.evaluate(() => Math.round(document.querySelector("body > .ph-black").getBoundingClientRect().top)));
+        }
+        if (tops[0] !== tops[1]) faults.push(`turned at once, ${view.turning} ${view.size}: the cursor is at ${tops[1]}, not ${tops[0]}`);
     }
     return faults;
 }
@@ -172,7 +208,7 @@ async function soundFaults(page) {
     await begun(page, () => window.motiff.reveal({ start: window.motiff.frames().find((bar) => bar.line === 6).tick }));
     const cursorAt = async (ticks) => {
         await page.evaluate((ticks) => window.motiff.playing({ tick: window.motiff.frames().find((bar) => bar.line === 2).tick + ticks, playing: true, auto: false }), ticks);
-        await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+        await frames(page);
         return page.evaluate(() => document.querySelector("#moving .sheet > .ph-black")?.getBoundingClientRect().left ?? NaN);
     };
     const [one, other] = [await cursorAt(120), await cursorAt(600)];
@@ -186,38 +222,44 @@ async function soundFaults(page) {
     return faults;
 }
 
-/** By the clock: a second touch gets its whole time though the first motion would end before, a scroll is seen at once, and the second of two places gone to is marked. */
+/** The motion not stopped: a second touch gets its whole time though the first motion would end before, a scroll is seen at once, and the second of two places gone to is marked. */
 async function clockFaults(page) {
     const faults = [];
     const passes = (does) => page.evaluate(async (does) => {
-        const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+        const frame = () => new Promise((done) => requestAnimationFrame(done));
         const covered = () => document.getElementById("moving") !== null, marked = () => document.querySelectorAll(".gone-to").length;
         const bar = (line) => ({ start: window.motiff.frames().find((each) => each.line === line).tick });
         if (does === "half") {
             window.motiff.turn({ by: 1 });
             const [first] = document.getAnimations();
-            await wait(120);
+            first.currentTime = 120;
             window.motiff.turn({ by: 1 });
             const newest = document.getAnimations().find((motion) => motion !== first);
             newest.pause();
             await first.finished;
-            await wait(60);
+            await frame();
+            await frame();
             return covered();
         }
         if (does === "scroll") {
             window.motiff.reveal(bar(8));
             document.getAnimations().forEach((motion) => motion.pause());
-            await wait(60);
+            await frame();
+            await frame();
             const before = covered();
             window.scrollBy({ top: 40, behavior: "instant" });
-            await wait(60);
+            // Gone by the first frame that shows the scroll, before it is painted.
+            await frame();
             return before && !covered();
         }
         window.motiff.reveal(bar(8));
         const [old] = document.getAnimations().filter((motion) => motion.effect.target.matches(".gone-to"));
         window.motiff.reveal(bar(1));
+        // The new mark stays however late the frames come; the old one ends of itself, else its end is never told.
+        document.getAnimations().filter((motion) => motion !== old).forEach((motion) => motion.pause());
         old.finish();
-        await wait(60);
+        await frame();
+        await frame();
         return marked() === 1;
     }, does);
     for (const [view, does, says] of [[{ ...PAGE, ahead: true }, "half", "the rest of the page ends with the half"], [SCROLL, "scroll", "a scroll is hidden by the pictures"], [SCROLL, "marks", "the second place gone to is not marked"]]) {
@@ -231,17 +273,18 @@ async function clockFaults(page) {
 /** What is wrong on the way; `open` opens the score's page in a page of the browser's. */
 export async function travelFaults(browser, open) {
     const [notes, paper] = await Promise.all([laid(SHEETS.usual), browser.newPage()]);
+    const comes = (page) => page.evaluate((notes) => { window.webkit = { messageHandlers: { score: { postMessage: () => {} } } }; window.motiff.pageView({ turning: "pages", size: "page" }); window.motiff.show(notes); window.motiff.arriveLines({}); }, notes);
     const one = async (look) => {
         const page = await browser.newPage({ viewport: { width: 834, height: 990 }, hasTouch: true });
         await open(page);
-        await page.evaluate((notes) => { window.webkit = { messageHandlers: { score: { postMessage: () => {} } } }; window.motiff.pageView({ turning: "pages", size: "page" }); window.motiff.show(notes); window.motiff.arriveLines({}); }, notes);
-        const faults = await look(page);
+        await comes(page);
+        const faults = await look(page, comes);
         await page.close();
         return faults;
     };
     const found = await Promise.all([
         (page) => againFaults(page, paper, PAGE), (page) => halfFaults(page, paper), (page) => placeFaults(page, paper, SCROLL), (page) => placeFaults(page, paper, WIDTH),
-        (page) => viewFaults(page, paper), rotationFaults, soundFaults, clockFaults,
+        (page) => viewFaults(page, paper), rotationFaults, turnedAtOnceFaults, soundFaults, clockFaults,
     ].map(one));
     await paper.close();
     return found.flat();

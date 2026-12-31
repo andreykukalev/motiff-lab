@@ -8,7 +8,7 @@ import { pictureHeight } from "../page-shape.js";
 import { READING_LINE_PX, state } from "./page-state.js";
 import { engravedPages, inView } from "./page-layout.js";
 import { besideView, showPlace, showView, turningPages, zoomed } from "./page-turning.js";
-import { goThere, goTo } from "./page-top.js";
+import { goThere, goTo, scrollView } from "./page-top.js";
 import { layOutWithoutOver } from "./page-kept-line.js";
 import { travel } from "./page-travel.js";
 import { markGoneTo } from "./page-gone-to.js";
@@ -73,7 +73,7 @@ export function showPage({ page, instant = false }: Parameters<PageCommands["sho
     }
     const top = element.getBoundingClientRect().top + window.scrollY - parseFloat(getComputedStyle(document.body).paddingTop);
     if (instant) {
-        window.scrollTo({ top: Math.max(0, top), behavior: "instant" });
+        scrollView({ top: Math.max(0, top) });
     } else {
         goTo(Math.max(0, top));
     }

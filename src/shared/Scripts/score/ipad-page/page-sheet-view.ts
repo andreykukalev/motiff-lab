@@ -7,6 +7,7 @@ import type { ScoreGeometry } from "../score-geometry.js";
 import { post, state } from "./page-state.js";
 import { pagesOfView, showView, turningPages, zoomed } from "./page-turning.js";
 import { turnedByHand } from "./page-following.js";
+import { scrollView } from "./page-top.js";
 
 /** Pages side by side: a view of the row while the pages turn, a row of the document in «Лентой». */
 interface Row {
@@ -174,7 +175,7 @@ export function showStretch({ start, end }: Parameters<PageCommands["showStretch
     if (turningPages()) {
         return showView(row.page, top);
     }
-    window.scrollTo({ top, behavior: "instant" });
+    scrollView({ top });
     return true;
 }
 
