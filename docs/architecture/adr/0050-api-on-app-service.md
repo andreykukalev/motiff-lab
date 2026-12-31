@@ -8,9 +8,9 @@ Status: accepted by Andrei for the test environment, 2026-12-31. Changes 0014 (w
 Both servers sleep when idle, and the first request pays for it: the API answered after 24 s, the scan server after 48 s
 (measured in December 2026), and the iPad showed «Не отвечает» or the Pro plan late. Andrei asked for a copy of the real
 production on cheaper resources, without a cold start, on a managed service with a clear bill, within the Visual Studio
-credit of $150 a month that his other project shares. The first form of this record moved both servers; told that a long
-PDF would then take up to four times longer, he chose the same day to move only the account, the plan and the pieces,
-which must be there at sign-in, and to leave scanning, which works in the background, where it reads pages in parallel.
+credit of $150 a month that his other project shares. The first form of this record moved both servers. Told that long
+material would then be read up to four times longer, he chose the same day to move only the account, the plan and the
+pieces, which must be there at sign-in, and to leave scanning, which works in the background, where it reads in parallel.
 
 ## Decision
 
@@ -21,9 +21,10 @@ image, Always On, a flat price and a health check. No image of ours, so Microsof
 
 ### 2. The scan server stays in Container Apps, woken ahead
 
-It keeps up to four copies of 4 cores, so up to four pages are read at once (0035), and sleeps when idle. So that a scan
-seldom waits for it, the iPad asks its `/health` as soon as the musician opens the choice of a file to read, while they
-still look for it; the question carries nothing of theirs. A wake that is not used costs about $0.04. No timer keeps the
+It keeps up to four copies of 4 cores and sleeps when idle. In 2.0 the iPad reads a PDF by itself and sends the server
+only a recording's sound, up to four parts at once; scanned pages (0035), up to four at once, have no screen yet. So
+that a reading waits less, the iPad asks the server's `/health` as soon as the musician opens «Распознать», while they
+still choose; the question carries nothing of theirs. A wake that is not used costs about $0.04. No timer keeps the
 server awake: always awake it costs from $95 a month.
 
 ### 3. Money starts only by Andrei's hand
@@ -40,8 +41,8 @@ host name (`TestLibrary.deletesOnline`), so a new address, a domain included, ch
 
 ## Rejected
 
-- **The scan server on App Service** (B3, $53): it never sleeps, but one page at a time makes a long PDF up to four times
-  longer, and four such copies pass the limit.
+- **The scan server on App Service** (B3, $53): it never sleeps, but one part or page at a time makes long material up to
+  four times longer, and four such copies pass the limit.
 - **The scan server always awake in Container Apps**: from $95 a month, up to $315 at work.
 - **A Premium plan now** (from $65): slots and zones matter for users, not for tests. Production takes it.
 
