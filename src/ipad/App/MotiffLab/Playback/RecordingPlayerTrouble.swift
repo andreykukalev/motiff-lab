@@ -10,6 +10,6 @@ enum RecordingFailure: Equatable, Sendable {
 enum RecordingHalt: Equatable, Sendable {
     /// A call, another app's sound, the background or the headphones gone paused it where it was (brief 6.6).
     case interrupted
-    /// The recording was heard to its end (E-recloop-10).
+    /// What played, the segment or the recording, was heard to its end with «Цикл» off (E-recloop-10).
     case ended
 }

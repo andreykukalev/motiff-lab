@@ -13,7 +13,7 @@ extension RecordingWorkAnswer.Segment {
 }
 
 extension RecordingWorkAnswer {
-    /// The saved segments, and the marks, counted apart for the panel's row («4 отрезка», B-148).
+    /// The saved segments, and the marks, counted apart (the UI tests' probe).
     var segmentCount: Int { segments.count - markCount }
     var markCount: Int { segments.filter(\.isMark).count }
 

@@ -1,11 +1,18 @@
 import XCTest
 @testable import MotiffLab
 
-/// What the tests of the recording's screen share (PolkaRecordingSessionTests, PolkaRecordingSavedTests): a piece that
+/// What the tests of the recording's screen share (PolkaRecordingSessionTests, PolkaRecordingBookmarksTests): a piece that
 /// is only a recording, made from a tone as «Добавить пьесу» makes one, its file opened as the library opens it, and
 /// a session on it whose sound is ready.
 @MainActor
 class RecordingSessionTestCase: XCTestCase {
+    /// What this iPad keeps for the test's sessions (the place stopped at, «Цикл»), none of another test's.
+    private(set) lazy var defaults: UserDefaults = {
+        let suite = "recording-\(UUID().uuidString)"
+        addTeardownBlock { UserDefaults.standard.removePersistentDomain(forName: suite) }
+        return UserDefaults(suiteName: suite) ?? .standard
+    }()
+
     /// A piece that is only a recording of `seconds` of a tone, opened, with its project file as the library gives it;
     /// its files and its sound go after the test.
     func piece(seconds: Int = 4) async throws -> OpenPiece {
@@ -38,8 +45,8 @@ class RecordingSessionTestCase: XCTestCase {
         try await ready(piece(seconds: seconds))
     }
 
-    func ready(_ piece: OpenPiece, original: String? = nil, defaults: UserDefaults = .standard) async throws -> PolkaRecordingSession {
-        let session = PolkaRecordingSession(piece: piece, original: original, defaults: defaults)
+    func ready(_ piece: OpenPiece, original: String? = nil, defaults: UserDefaults? = nil) async throws -> PolkaRecordingSession {
+        let session = PolkaRecordingSession(piece: piece, original: original, defaults: defaults ?? self.defaults)
         await session.appeared()
         XCTAssertEqual(session.sound, .ready)
         return session

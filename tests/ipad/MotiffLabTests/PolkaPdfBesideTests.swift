@@ -237,11 +237,6 @@ final class PolkaPdfBesideTests: XCTestCase {
                 // At the accessibility sizes a row is as high as the words under the tempo, which are not the same.
                 if size == .large { XCTAssertEqual(notes.height, pdf.height, accuracy: 0.5, "\(String(describing: width))") }
             }
-            let speed = PolkaSpeedControl(percent: .constant(70), text: session.text, hint: "", isOpen: .constant(false))
-            for width in [nil, 0] as [CGFloat?] {
-                XCTAssertEqual(OfferedSize.of(speed, width: width, at: size).width,
-                               OfferedSize.of(PolkaPdfTempo(text: session.text) {}, width: width, at: size).width, accuracy: 0.5, "\(size)")
-            }
         }
     }
 

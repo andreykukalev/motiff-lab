@@ -12,12 +12,12 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
 - `Settled.swift`: `settled`, a wait of a second at most for what another part tells a moment after it was asked.
 - `DragAlong.swift` (v2.0 stage 2, Andrei 18.12; was `HoldThenDrag`): `View.onDragAlong`, one gesture whose first
   movement decides: along the view it acts, across it the scroll view scrolls; reported as `DragAlong.Phase` with its
-  place (`.began` with where the finger went down). A pan recognizer on iPadOS 18 and later, which fails at once
+  place (`.began` with where the finger went down). Where `takes` says so, any first movement acts. A pan recognizer on iPadOS 18 and later, which fails at once
   across and which a scroll view's pan waits for; a SwiftUI drag beside the scroll view's on 17, which tells
   `.cancelled` itself when its `@GestureState` is put back with no end told (SwiftUI calls no `onEnded` then).
 - `TouchesBegan.swift` (v2.0 «Лист на пюпитре»): `TouchesBegan`, every touch that begins in the view's window told with
   its place and type and never taken (a recognizer on the window that fails as the touch begins), for what closes by a touch
-  beside it while that touch still acts: a recording's open strip (`PolkaStrip`, [polka-recording](polka-recording.md)), and for a
+  beside it while that touch still acts, for the wave of a recording ([polka-recording](polka-recording.md)) and for a
   bar's buttons, which ask whether it is a finger's (`PolkaPress`).
 - `Connection.swift` (v1.8 с-1): `Connection.isOffline`, the one rule for «no connection on this iPad» of the sign-in
   (`AccessToken`) and the scan server (`ScanServer`); a file provider's own reachability stays `LinkProblem.isOffline`.
@@ -27,7 +27,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
   `facadeRequest`, `facadeObject`; `FacadeAnswer.decode` (B5) reads an answer once into its type (a missing field is
   logged, asserts in Debug, shows `.problem`), `FacadeAnswer.message` music-core's words. `PieceCore.swift`: the one way
   to a call by name (0031 step 1b), the typed calls answering `PieceCore.Answer` (v1.16: `path`, `keepPathStep`, answered
-  as `PathAnswer.swift`, the path memory's places as the work trace reads them (each with its doors, its time and its bars); 2.0 stage 3: `chords`, `playback.chords`, answered as `ChordRoundAnswer.swift` (the bars of a stretch with the chord each sounds in «Аккорды по кругу»; `span`, the request's stretch); v2.0, decision record 0042: `recordingWork`, `addRecordingSegment`, `restoreRecordingSegment`, `changeRecordingSegment`, `removeRecordingSegment`, `setRecordingSound`, `resetRecordingSound`, the `recording.*` calls on a recording of the piece by its original's id, each answering `RecordingWorkAnswer.swift`: the recording's length, its saved segments and marks in time order, its sound and the sound's limits, and after a removal the entry removed, which the restore sends back); `PieceCoreCalls.swift`: the calls not
+  as `PathAnswer.swift`, the path memory's places as the work trace reads them (each with its doors, its time and its bars); 2.0 stage 3: `chords`, `playback.chords`, answered as `ChordRoundAnswer.swift` (the bars of a stretch with the chord each sounds in «Аккорды по кругу»; `span`, the request's stretch); v2.0, decision record 0042: `recordingWork`, `addRecordingSegment`, `restoreRecordingSegment`, `changeRecordingSegment`, `removeRecordingSegment`, `setRecordingSound`, the `recording.*` calls on a recording of the piece by its original's id, each answering `RecordingWorkAnswer.swift`: the recording's length, its saved segments and marks in time order, its sound and the sound's limits, and after a removal the entry removed, which the restore sends back); `PieceCoreCalls.swift`: the calls not
   typed yet (`PieceCore.Call`, `PieceCore.NoPiece` by raw value); a helper takes a case, never a name. `ScorePage.swift`
   (`PageCommand`, `PageEvent`, `pageScript`), `DrawnPlaces.swift` (`HeadGrip`, `LabelSpot`, `DrawnPlaces` (what the page last reported of where it drew: the playheads' handles, `grips`, followed by VoiceOver's cursor, and how many times it laid the bars out, `layouts`, followed by VoiceOver's bars)) and `RollPage.swift` (`RollCommand`, `RollPage`, `RollPosition`, `RollZoomStep`) with `RollEvent.swift` (`RollEvent` with the roll's
   values; a message the page never sends goes to `RollEvent.broken`, a hook apart from

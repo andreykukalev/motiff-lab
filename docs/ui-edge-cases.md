@@ -1,6 +1,6 @@
 # UI edge cases decided by pattern
 
-**Status (2026-12-30, recording oneself with the panel closed E-takes-14 to 19, E-takes-1, 3, 6, 7 and 12, E-pdf-57 and 58, E-mainnotes-14, E-rule19-2 amended; the count-in belongs to the metronome, «Когда щёлкает» and the beats' dots E-countin-14 to 18, E-dots-1 and 2, E-countin-1, 7 and 8, E-metro-1, 2, 9 and 12 amended; a new password checked on the iPad E-account-23 to 25, too many tries E-account-14 amended; the stylus as a piece opens again E-stylus-54 to 56; the sign-in's windows and the settings E-account-20 to 22, E-settings-ai-5; the piece's materials and its notes deleted with the PDF kept E-materials-1 to 18, E-toprow-11 amended; a phrase divided at the cursor E-phrase-divide-1 to 6 and the names of places E-placename-1 to 6; the signs over one bar E-sign-rows-1 to 5, E-phrase-name-1, E-label-2 and E-label-19 amended, E-phrase-name-4 removed; phrases anywhere E-phrase-apart-1 to 8, E-speed-8 amended; Andrei's findings in build 1.30: E-large-9 and E-fall-1 replaced, E-large-15 amended, E-fall-19 and E-large-25 to 27; the notes of PDFs read one after another E-polka-library-24 to 28, E-pdf-59 and 60, E-pdf-35, 36 and 55 amended; the main notes and the others E-mainnotes-1 to 14, E-toprow-5 amended; the fingers in the notes E-fingers-26 to 28, E-fingers-1, 3 to 5, 8, 10, 12, 15, 16, 18 and 19, E-polka-panel-8, 20, 21, 23 and 24 and E-reading-8 amended, E-fingers-2, 6, 7 and 20 removed; PDFs checked in the background E-polka-library-18 to 23, E-polka-library-10 amended; the eye and the tools with no place E-eye-1 to 6, E-toolsline-1 to 7 and E-pdf-56 to 58, E-metro-2, E-takes-1, E-rule19-2, E-shelf136-5 and E-toprow-12 amended; a piece a later build saved E-later-1 to 5, E-recsaved-11 amended, E-library-6 replaced in 2.0 by E-later-2, E-sync-9, E-sync-5 amended; the library's dense list E-polka-library-14 to 17, E-polka-library-1 to 4, 8, 11 and 12 amended; a message in one line E-notice-1 and 2, E-pupitr-rest-1 and 3, E-pupitr-lib-1 and 2, E-pupitr-9, E-label-21, E-ramp-4, E-beginning-1, E-trace-4 and E-near-1 amended, E-notice-3 and 4, E-paper-18 and E-closed-11 removed; a touch of a lane and the notes' names E-fall-2, 4 and E-paper-22 amended, E-fall-14 to 18; the window «Падающие ноты» E-large-14 to 24, E-large-1 to 3, 8, 9, 11 and 12, E-hidden-12 and E-assistant-21 amended; the way back to the place left E-back-1 to 18, E-ramp-4, E-leadbar-4, E-addbar-3 and 4, E-phrase-open-1, E-label-12 and 13, E-notice-2, E-whole-5, E-rule19-3 and E-rule19-10 amended; the top row and the list of sources E-toprow-1 to 14, E-pdf-21 and 35, E-recscreen-24 and 25, E-pupitr-top-1, 2 and 4 amended; the tempo as a number E-ramp-1, 3, 5 to 7, 9 and 10, E-speed-1 to 4 and 6 and E-assistant-18 rewritten, E-speed-5 removed, E-speed-7 to 11; panels that stay open and open as they were left E-polka-panel-21 to 23, E-dialog-1, E-pdf-55, E-polka-panel-8, E-fingers-7 and 20, E-assistant-15 and 19 amended; the map of the piece E-piecemap-1 to 14 and E-leaf-1 to 3, 5, 6, 10 and 11, E-pupitr-strip-1 to 3, E-pdf-13 and 22, E-pupitr-3, E-rule19-3 and 10, E-phrase-open-1 and 2 and E-notice-2 amended, the cases of the notes' strip E-strip-1 to 5, E-pupitr-strip-4 to 6, 8 and 9, E-phrase-cue-1 to 3, E-phrase-open-7 and E-whole-12 removed; 2026-12-29, the lanes' «Авто» E-fall-7 to 13, E-fall-5 amended, a finger that slips E-touch-1 to 5 and misses a button E-near-1 to 8, E-reccursor-1, E-paper-5 and E-pdf-11 amended; the shelf of build 1.30 E-shelf26-4, 5, 8, 13, 14 and 15, E-phrase-open-1, 3, 5 and 7, E-recscreen-31, E-pupitr-2 and 5, E-pdf-10, E-label-6 and E-metro-1 amended; 2026-12-26, the first notes of a PDF E-pdf-54, E-pdf-39 amended, a tempo under the cursor's head E-pagecursor-10, the first frame in another room E-paper-32, the recording's knob E-reccursor-16, its cursor let go E-reccursor-17, the last answers E-account-18 and 19, the player's title E-polka-library-13; 2026-12-25, the account's button and windows E-account-14 to 17, E-account-5, 7 and 13 amended; 2026-12-24, the panels away: an open one's room, rings, messages, what closes first and the stylus E-paper-15 to 23, 5, 8 and 10 amended, a tap on the lanes E-fall-2 and E-large-7 amended, E-notice-2 amended; the library's row of ovals E-polka-library-7 to 10, the beam at a closed stretch's edge E-closed-2 amended, the lead bar's words clear of the notes E-leadbar-5, a notice on the strip's line E-notice-2, the largest text E-row-4, E-shelf26-12, E-pupitr-top-4, an open piece's last seconds kept E-save-7, E-recscreen-33 amended, when a piece was opened last E-library-7, a phrase's number between close systems E-phrase-name-4, a PDF's pages as paper and its shelf upright E-pdf-9 to 16, the PDF and the notes of one piece E-pdf-18 to 21, a PDF's line of pages E-pdf-12, 13 and 22, a PDF beside a panel and in part of the screen E-pdf-10 amended, E-pdf-23, all its pages E-pdf-24, its «Ещё» and half a page ahead E-pdf-25 to 28, its metronome E-pdf-29 to 31, a file that does not open or is not here E-pdf-32 and 33, E-pdf-14 amended, sight-reading on it E-pdf-34, its slider and numbers clear of the pages E-sight-6, its notes read on the iPad E-pdf-35 to 41, what a PDF's reading left in doubt E-pdf-42 to 50, E-scan-1 and 12 amended, E-pdf-5 amended, the cursor led quickly E-pagecursor-8 and 9, the paper under a short page E-paper-14, the row let go while frames are late E-score-29, a mouse's click on the paper E-paper-13, VoiceOver's bars after a new layout E-vo-bars-1, E-pagecursor-7 amended; hidden notes read by the app's bars E-closed-15 amended; the shelf with the place in the middle E-shelf26-1 to 11, the panel in a lower room and the system over it, playing too, E-polka-panel-5 and 6, E-shelf136-3, 4 and 10, E-metro-1, E-sync54-1 and 3, E-pupitr-1 to 6 and 10 and E-recscreen-31 amended, E-shelf136-1, 2 and 11 removed; 2026-12-23, the panels put away with a touch of the paper E-paper-1 to 12, E-score-8, E-pagecursor-3 and 7 amended; an open piece saved as it is worked on E-save-1 to 6; a label's sign keeps to its own system E-label-2 and 19, «Повтор» lit in «Крупно» E-large-9 amended; words in narrow rows E-notice-1 and E-row-1 to 3, E-ramp-10; the number of «−, число, +» E-metro-11; a tap on the place's edge E-pagecursor-7; signs over the notes E-phrase-name-1 to 3, E-label-2 and 19 amended; review of build 1.25 E-edge-7, E-ramp-4, E-leadbar-2, E-large-9 and E-phrase-open-6 amended; a piece opened as it was left E-pupitr-strip-8, 9, E-phrase-open-3 to 7 and E-rule19-10, E-pupitr-strip-1, 5, E-phrase-open-1, 2 and E-rule19-3 amended; edges inside a bar E-edge-1 to 6, E-addbar-5, E-captions-1, 5, E-leadbar-4, E-strip-5 and E-place-name-1 amended; «Полка» of kit revision 136 E-shelf136-1 to 11, E-metro-1, E-sync54-1, E-pupitr-1, 2, 5, 6 and 10 and E-hidden-6 amended; review of the account, sign-in and observations E-account-9 to 11, E-sync-8, E-observations-8, E-account-2, 3 and 6 and E-observations-3 amended; 2026-12-22, «Такты числами» E-captions-1 to 5, E-strip-5 amended; stage 3 PR 3 E-hidden-1 to 10, E-takes-1 to 11; «Инструменты и метроном» E-metro-1 to 9; «Сверка с китом 54» E-sync54-1 to 4, E-strip-5 amended; «Лист на пюпитре» PR 3b E-pupitr-rest-1 to 5; 2026-12-21, «Лист на пюпитре» PR 2 E-pupitr-strip-1 to 7, E-pupitr-top-1 to 3, E-strip-1 to 5 rewritten; PR 1 E-pupitr-1 to 11; 2026-12-18, answers 18.12 E-recscreen-33, E-recsaved-16 and E-polka-library-1 amended; polish nits E-reccursor-15, E-speed-1, 2, 4, E-polka-library-4 and E-recsaved-16 amended; 2.0 lane P2 E-pagecursor-1 to 6, E-pagecursor-3 rewritten; 2.0 lanes T, S, D E-leadbar-1 to 4, E-addbar-1 to 4, E-strip-1 to 5, E-sight-1 to 3; 2.0 stage 2 screens fix E-recscreen-29 to 32, E-reccursor-14, E-recsaved-16, E-video-9, E-recsaved-13, E-polka-library-1 and E-intake-2 amended; 2.0 stage 1 lane library-redo E-polka-library-1 to 6, 2.0 lane speed control E-speed-1 to 5, with the kit's speed tokens; 2026-12-17, 2.0 stage 2 fix «the segment and the cursor» E-reccursor-1 to 13; 2.0 stage 2 lane segments E-recsaved-1 to 15; 2.0 stage 2 lane screen E-recscreen-1 to 27; 2026-12-16, 2.0 stage 2 lane sound E-recloop-1 to 11; 2026-12-15, 2.0 stage 1 kit update E-polka-panel-1 to 4; 2026-12-09, v1.19 scheme E-scheme-1 to 17; 2026-12-08, v1.17 fixes E-popover-1 to 3, v1.17 starter; 2026-12-07, v1.15 map and doors; v1.13 key-button; 2026-12-06, v1.12 first-run, switch-speed, dark-insights and more-settings; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
+**Status (2026-12-31, the recording's screen: its wave in rows E-recwave-1 to 9, its segment and bookmarks E-recmark-1 to 11, its sound and keyboard E-recsound-1 to 5, E-receq-1 and 2 and E-reckeys-1 to 8, the hints E-rechints-1 to 14, one sound E-onesound-1 to 13; recording oneself with the panel closed E-takes-14 to 19, E-takes-1, 3, 6, 7 and 12, E-pdf-57 and 58, E-mainnotes-14, E-rule19-2 amended; the count-in belongs to the metronome, «Когда щёлкает» and the beats' dots E-countin-14 to 18, E-dots-1 and 2, E-countin-1, 7 and 8, E-metro-1, 2, 9 and 12 amended; a new password checked on the iPad E-account-23 to 25, too many tries E-account-14 amended; the stylus as a piece opens again E-stylus-54 to 56; the sign-in's windows and the settings E-account-20 to 22, E-settings-ai-5; the piece's materials and its notes deleted with the PDF kept E-materials-1 to 18, E-toprow-11 amended; a phrase divided at the cursor E-phrase-divide-1 to 6 and the names of places E-placename-1 to 6; the signs over one bar E-sign-rows-1 to 5, E-phrase-name-1, E-label-2 and E-label-19 amended, E-phrase-name-4 removed; phrases anywhere E-phrase-apart-1 to 8, E-speed-8 amended; Andrei's findings in build 1.30: E-large-9 and E-fall-1 replaced, E-large-15 amended, E-fall-19 and E-large-25 to 27; the notes of PDFs read one after another E-polka-library-24 to 28, E-pdf-59 and 60, E-pdf-35, 36 and 55 amended; the main notes and the others E-mainnotes-1 to 14, E-toprow-5 amended; the fingers in the notes E-fingers-26 to 28, E-fingers-1, 3 to 5, 8, 10, 12, 15, 16, 18 and 19, E-polka-panel-8, 20, 21, 23 and 24 and E-reading-8 amended, E-fingers-2, 6, 7 and 20 removed; PDFs checked in the background E-polka-library-18 to 23, E-polka-library-10 amended; the eye and the tools with no place E-eye-1 to 6, E-toolsline-1 to 7 and E-pdf-56 to 58, E-metro-2, E-takes-1, E-rule19-2, E-shelf136-5 and E-toprow-12 amended; a piece a later build saved E-later-1 to 5, E-recsaved-11 amended, E-library-6 replaced in 2.0 by E-later-2, E-sync-9, E-sync-5 amended; the library's dense list E-polka-library-14 to 17, E-polka-library-1 to 4, 8, 11 and 12 amended; a message in one line E-notice-1 and 2, E-pupitr-rest-1 and 3, E-pupitr-lib-1 and 2, E-pupitr-9, E-label-21, E-ramp-4, E-beginning-1, E-trace-4 and E-near-1 amended, E-notice-3 and 4, E-paper-18 and E-closed-11 removed; a touch of a lane and the notes' names E-fall-2, 4 and E-paper-22 amended, E-fall-14 to 18; the window «Падающие ноты» E-large-14 to 24, E-large-1 to 3, 8, 9, 11 and 12, E-hidden-12 and E-assistant-21 amended; the way back to the place left E-back-1 to 18, E-ramp-4, E-leadbar-4, E-addbar-3 and 4, E-phrase-open-1, E-label-12 and 13, E-notice-2, E-whole-5, E-rule19-3 and E-rule19-10 amended; the top row and the list of sources E-toprow-1 to 14, E-pdf-21 and 35, E-recscreen-24 and 25, E-pupitr-top-1, 2 and 4 amended; the tempo as a number E-ramp-1, 3, 5 to 7, 9 and 10, E-speed-1 to 4 and 6 and E-assistant-18 rewritten, E-speed-5 removed, E-speed-7 to 11; panels that stay open and open as they were left E-polka-panel-21 to 23, E-dialog-1, E-pdf-55, E-polka-panel-8, E-fingers-7 and 20, E-assistant-15 and 19 amended; the map of the piece E-piecemap-1 to 14 and E-leaf-1 to 3, 5, 6, 10 and 11, E-pupitr-strip-1 to 3, E-pdf-13 and 22, E-pupitr-3, E-rule19-3 and 10, E-phrase-open-1 and 2 and E-notice-2 amended, the cases of the notes' strip E-strip-1 to 5, E-pupitr-strip-4 to 6, 8 and 9, E-phrase-cue-1 to 3, E-phrase-open-7 and E-whole-12 removed; 2026-12-29, the lanes' «Авто» E-fall-7 to 13, E-fall-5 amended, a finger that slips E-touch-1 to 5 and misses a button E-near-1 to 8, E-reccursor-1, E-paper-5 and E-pdf-11 amended; the shelf of build 1.30 E-shelf26-4, 5, 8, 13, 14 and 15, E-phrase-open-1, 3, 5 and 7, E-recscreen-31, E-pupitr-2 and 5, E-pdf-10, E-label-6 and E-metro-1 amended; 2026-12-26, the first notes of a PDF E-pdf-54, E-pdf-39 amended, a tempo under the cursor's head E-pagecursor-10, the first frame in another room E-paper-32, the recording's knob E-reccursor-16, its cursor let go E-reccursor-17, the last answers E-account-18 and 19, the player's title E-polka-library-13; 2026-12-25, the account's button and windows E-account-14 to 17, E-account-5, 7 and 13 amended; 2026-12-24, the panels away: an open one's room, rings, messages, what closes first and the stylus E-paper-15 to 23, 5, 8 and 10 amended, a tap on the lanes E-fall-2 and E-large-7 amended, E-notice-2 amended; the library's row of ovals E-polka-library-7 to 10, the beam at a closed stretch's edge E-closed-2 amended, the lead bar's words clear of the notes E-leadbar-5, a notice on the strip's line E-notice-2, the largest text E-row-4, E-shelf26-12, E-pupitr-top-4, an open piece's last seconds kept E-save-7, E-recscreen-33 amended, when a piece was opened last E-library-7, a phrase's number between close systems E-phrase-name-4, a PDF's pages as paper and its shelf upright E-pdf-9 to 16, the PDF and the notes of one piece E-pdf-18 to 21, a PDF's line of pages E-pdf-12, 13 and 22, a PDF beside a panel and in part of the screen E-pdf-10 amended, E-pdf-23, all its pages E-pdf-24, its «Ещё» and half a page ahead E-pdf-25 to 28, its metronome E-pdf-29 to 31, a file that does not open or is not here E-pdf-32 and 33, E-pdf-14 amended, sight-reading on it E-pdf-34, its slider and numbers clear of the pages E-sight-6, its notes read on the iPad E-pdf-35 to 41, what a PDF's reading left in doubt E-pdf-42 to 50, E-scan-1 and 12 amended, E-pdf-5 amended, the cursor led quickly E-pagecursor-8 and 9, the paper under a short page E-paper-14, the row let go while frames are late E-score-29, a mouse's click on the paper E-paper-13, VoiceOver's bars after a new layout E-vo-bars-1, E-pagecursor-7 amended; hidden notes read by the app's bars E-closed-15 amended; the shelf with the place in the middle E-shelf26-1 to 11, the panel in a lower room and the system over it, playing too, E-polka-panel-5 and 6, E-shelf136-3, 4 and 10, E-metro-1, E-sync54-1 and 3, E-pupitr-1 to 6 and 10 and E-recscreen-31 amended, E-shelf136-1, 2 and 11 removed; 2026-12-23, the panels put away with a touch of the paper E-paper-1 to 12, E-score-8, E-pagecursor-3 and 7 amended; an open piece saved as it is worked on E-save-1 to 6; a label's sign keeps to its own system E-label-2 and 19, «Повтор» lit in «Крупно» E-large-9 amended; words in narrow rows E-notice-1 and E-row-1 to 3, E-ramp-10; the number of «−, число, +» E-metro-11; a tap on the place's edge E-pagecursor-7; signs over the notes E-phrase-name-1 to 3, E-label-2 and 19 amended; review of build 1.25 E-edge-7, E-ramp-4, E-leadbar-2, E-large-9 and E-phrase-open-6 amended; a piece opened as it was left E-pupitr-strip-8, 9, E-phrase-open-3 to 7 and E-rule19-10, E-pupitr-strip-1, 5, E-phrase-open-1, 2 and E-rule19-3 amended; edges inside a bar E-edge-1 to 6, E-addbar-5, E-captions-1, 5, E-leadbar-4, E-strip-5 and E-place-name-1 amended; «Полка» of kit revision 136 E-shelf136-1 to 11, E-metro-1, E-sync54-1, E-pupitr-1, 2, 5, 6 and 10 and E-hidden-6 amended; review of the account, sign-in and observations E-account-9 to 11, E-sync-8, E-observations-8, E-account-2, 3 and 6 and E-observations-3 amended; 2026-12-22, «Такты числами» E-captions-1 to 5, E-strip-5 amended; stage 3 PR 3 E-hidden-1 to 10, E-takes-1 to 11; «Инструменты и метроном» E-metro-1 to 9; «Сверка с китом 54» E-sync54-1 to 4, E-strip-5 amended; «Лист на пюпитре» PR 3b E-pupitr-rest-1 to 5; 2026-12-21, «Лист на пюпитре» PR 2 E-pupitr-strip-1 to 7, E-pupitr-top-1 to 3, E-strip-1 to 5 rewritten; PR 1 E-pupitr-1 to 11; 2026-12-18, answers 18.12 E-recscreen-33, E-recsaved-16 and E-polka-library-1 amended; polish nits E-reccursor-15, E-speed-1, 2, 4, E-polka-library-4 and E-recsaved-16 amended; 2.0 lane P2 E-pagecursor-1 to 6, E-pagecursor-3 rewritten; 2.0 lanes T, S, D E-leadbar-1 to 4, E-addbar-1 to 4, E-strip-1 to 5, E-sight-1 to 3; 2.0 stage 2 screens fix E-recscreen-29 to 32, E-reccursor-14, E-recsaved-16, E-video-9, E-recsaved-13, E-polka-library-1 and E-intake-2 amended; 2.0 stage 1 lane library-redo E-polka-library-1 to 6, 2.0 lane speed control E-speed-1 to 5, with the kit's speed tokens; 2026-12-17, 2.0 stage 2 fix «the segment and the cursor» E-reccursor-1 to 13; 2.0 stage 2 lane segments E-recsaved-1 to 15; 2.0 stage 2 lane screen E-recscreen-1 to 27; 2026-12-16, 2.0 stage 2 lane sound E-recloop-1 to 11; 2026-12-15, 2.0 stage 1 kit update E-polka-panel-1 to 4; 2026-12-09, v1.19 scheme E-scheme-1 to 17; 2026-12-08, v1.17 fixes E-popover-1 to 3, v1.17 starter; 2026-12-07, v1.15 map and doors; v1.13 key-button; 2026-12-06, v1.12 first-run, switch-speed, dark-insights and more-settings; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
 
 The register of the iPad app's edge cases that no spec, approved mockup or `docs/ux-baseline.md` entry defines and a
 developer decided by a common pattern (`governance/roles/developer.md`, step 6; Andrei, 2026-11-26): a tap that misses
@@ -105,8 +105,7 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
 ## Settings: «ИИ»
 
 - `E-settings-ai-1` · The page «ИИ» in a narrow window (Split View, Slide Over), where its two cards have less than
-  `settings-card-least` each · one under the other, what the assistant gets first · as the recording's edge cards
-  (`PolkaRecordingEdges`) · device check
+  `settings-card-least` each · one under the other, what the assistant gets first · device check
 - `E-settings-ai-2` · The page with no consent given yet, or with one to an earlier list or another company (neither is
   drawn) · B-160's card without a day: «Согласие не дано»; «Нужно новое согласие», with the list as B-24d has it, «Новое»
   and «Как и раньше» · canvas B-160, B-24d · `AssistantConsentTests.testThePageAsksAConsentOf1xAgain`
@@ -2406,14 +2405,15 @@ are `Playback/RecordingSegment` and `RecordingPlayer`, following the notes' play
   stops there, 100 ms from the other edge at the nearest; the other edge never moves; an open end has nothing to move ·
   a stepper that stops at its limit (HIG: steppers), as the tempo's · 2.0 stage 2 lane sound
   (`RecordingSegmentTests.testAnEdgeMovesByAStepAndStopsAtTheRecordingAndTheOtherEdge`)
-- `E-recloop-5` · «Досюда» pressed while the sound is paused · the segment is set and «Повтор» turns on, nothing
-  starts to sound, and Play starts at the segment's start · a place chosen while the notes stand (the model's T9 and
-  T2): only Play starts a sound · 2.0 stage 2 lane sound
-  (`RecordingPlayerTests.testUntilHerePressedWhilePausedWaitsForPlayAtTheSegmentsStart`)
+- `E-recloop-5` · A segment set while the sound stands (its end put by VoiceOver, drawn, a bookmark chosen) · nothing starts to sound and
+  «Цикл» stays as it was; the cursor goes to the segment's start unless it is in it, and Play starts there; an end put at the cursor always takes it to
+  the start, and so does a pause at the very end of a segment played once · kit rules, «Цикл» ·
+  `RecordingPlayerSegmentTests.testUntilHerePressedWhilePausedWaitsForPlayAtTheSegmentsStart`, `.testUntilHereAfterAPauseGoesToTheSegmentsStart`,
+  `.testAPauseAtTheVeryEndOfTheSegmentGoesBackToItsStart`
 - `E-recloop-6` · A touch of the wave, or a mark, in the pause between laps · the wait is over and the sound plays
   from that place at once, by the rules of a touch while it plays (brief 6.8.4, rule 5); an edge moved in the pause
   the same · the touch asks for the sound there · 2.0 stage 2 lane sound
-  (`RecordingPlayerTests.testAPauseBetweenLapsWaitsAtTheSegmentsStart`)
+  (`RecordingPlayerSegmentTests.testAPauseBetweenLapsWaitsAtTheSegmentsStart`)
 - `E-recloop-7` · What the pause between laps is to Play and to the place · it is part of the playing: Play shows its
   pause, a press of it pauses and no lap follows; the place waits at the segment's start, where «Отсюда» and «Досюда»
   read it · the pauses of «Слушать подряд» (`PlacesInTurn`) · 2.0 stage 2 lane sound (the same test)
@@ -2424,12 +2424,9 @@ are `Playback/RecordingSegment` and `RecordingPlayer`, following the notes' play
 - `E-recloop-9` · The pause between laps changed while a lap sounds, or in the pause · the lap goes on from where it
   is and takes the new pause at its end; a pause under way runs out as it began · a setting applies from the next time
   it is used · 2.0 stage 2 lane sound
-- `E-recloop-10` · The recording's end reached while it plays (no segment, «Повтор» off, or the sound put after the
-  segment, where the loop waits) · the sound stops, back at the segment's start with «Повтор» on, else at the
-  recording's start; Play at the end starts from the start; a segment that ends at the recording's end goes round as
-  any other; a touch past the end is kept at the end · the notes' end (`PlaybackEngine.advancePlaying`, `play`) ·
-  2.0 stage 2 lane sound (`RecordingPlayerTests.testTheRecordingsEndStopsTheSoundBackAtTheStart`,
-  `testATouchBeforeTheSegmentLeadsIntoItAndOneAfterItPlaysOn`)
+- `E-recloop-10` · The recording's end reached while it plays (no segment, or the sound put outside it) · with «Цикл» on it goes on from the
+  recording's start; off, it stops back there; Play at the end starts from the start; a touch past the end is kept at the end · kit rules,
+  «Цикл» · `RecordingPlayerTests.testTheRecordingsEndStopsTheSoundBackAtTheStart`, `testATouchInTheSegmentGoesRoundItAndOneOutsidePlaysTheRecordingOn`
 - `E-recloop-11` · Headphones plugged in, or another change of the audio route, while the recording plays · the sound
   plays on from where it was heard (headphones gone pause it, brief 6.6) · the notes play on through an output added
   (`PlayerInterruptionTests`) · 2.0 stage 2 lane sound; no test on the device's route (the simulator has none)
@@ -2466,7 +2463,7 @@ stage.
   6.5) · 2.0 stage 2 lane screen
   (`PolkaRecordingSessionTests.testEachTroubleWithTheSoundHasItsOwnWordsAndPlayIsNamedInWords`)
 - `E-recscreen-3` · The sound stopped by itself: a call, another app's sound, the app in the background or the
-  headphones gone (brief 6.6), or the recording heard to its end · the line under the wave says why, where the sound
+  headphones gone (brief 6.6) · the line under the wave says why, where the sound
   waits and what to do, for as long as it is so: until the musician's next act on the sound; VoiceOver hears it once ·
   brief 6.6: «после возврата понятно, что на паузе и где»; a notice of four seconds would be gone before the musician
   is back · 2.0 stage 2 lane screen
@@ -2475,20 +2472,10 @@ stage.
 - `E-recscreen-4` · Play pressed while the iPad's audio is taken (a call goes on) · nothing starts, now or later, and
   a notice says why and to press again · a press never goes without an answer (kit rules, «Недоступное»: what cannot
   act says why) · 2.0 stage 2 lane screen; no test (the simulator has no call)
-- `E-recscreen-5` · «Отсюда» or «Досюда» pressed again within 0.3 s (a finger that bounced) · the second press is
-  dropped; the gap is counted for each button apart, from its own last press that counted (a quick «Отсюда» then
-  «Досюда» both count) · the edge is set where the sound is at the press, so
-  a bounce would move the edge just set or close a segment too short to hear · 2.0 stage 2 lane screen
-  (`RecordingWaveRowsTests.testAPressThatFollowsAnotherAtOnceDoesNotCount`,
-  `PolkaRecordingSessionTests`)
-- `E-recscreen-6` · A whole segment taken off: by «Снять выделение», or by «Отсюда», which starts the next one · a
+- `E-recscreen-6` · A whole segment taken off: by the cross, or by a new start set at the cursor (VoiceOver) · a
   notice says which segment went, with «Вернуть прежний» (so since Andrei's 18.12; «Вернуть прежнее» before), which
   makes it the segment again; a start alone goes with no words · a place of the notes replaced or cleared (kit rules, «Сообщение») · 2.0 stage 2 lane screen
   (`PolkaRecordingSessionTests.testAWholeSegmentTakenOffComesBackFromItsNotice`)
-- `E-recscreen-7` · (replaced by E-recscreen-12 in part 2) The playing sound enters a row that is out of view, or the
-  sound is moved to one (VoiceOver's step, a lap back to the segment's start) · the row is scrolled into view by as little as shows it, also when the
-  musician had scrolled away · the notes follow the sound on a new Play; a way to stay away while it plays
-  («Вернуться к игре» of the notes) waits for the owner's word · 2.0 stage 2 lane screen
 - `E-recscreen-8` · A segment that runs over the end of a row · it is tinted to the row's end and from the start of
   the next; each edge stands in its own row, and one at the very boundary at the start of the later row · a selection
   over a line break in the notes · 2.0 stage 2 lane screen
@@ -2509,49 +2496,15 @@ stage.
 
 ### Part 2: the wave drawn close, «Звук записи», the notes and the recordings of one piece
 
-Brief 4.13.10, 4.13.11, 4.16; canvas B-146, B-147, B-10, B-75. Rules: `Workspace/RecordingWaveZoom`,
-`RecordingSoundChoices`, `RecordingWorkKeeper` (then `RecordingSoundKeeper`), `PolkaShared/PolkaPieceMaterials`. E-recscreen-7 is replaced by
-E-recscreen-12.
+Brief 4.13.10, 4.13.12, 4.16; canvas ZV-17, B-10, B-75. Rules: `RecordingSoundChoices`, `RecordingWorkKeeper` (then
+`RecordingSoundKeeper`), `PolkaShared/PolkaPieceMaterials`. The wave's scale and scrolling are E-recwave-1 to 9 since build 1.34.
 
-- `E-recscreen-12` · The playing sound leaves the rows in view, or the musician scrolls away from its row · while the
-  sound's row is in view the rows follow it; once the musician has scrolled it out of view nothing moves and
-  «Вернуться к игре» stands over the wave, which brings the row back and follows again; a new Play, a touch of the
-  wave, an edge set and a sound setting changed while the sound stands bring its row into view · the notes' «Вернуться
-  к игре» (B-66; brief 4.13.10) · 2.0 stage 2 lane screen, part 2
-  (`RecordingWaveRowsTests.testTheRowsFollowThePlayingSoundUntilTheMusicianScrollsItsRowAway`; the close row:
-  `PolkaRecordingSessionTests.testTheRowDrawnCloseKeepsTheSoundAndAMovedEdgeInView`)
-- `E-recscreen-13` · The ends of the zoom · «Показать больше записи» at the whole recording and «Растянуть запись» at
-  the closest scale (a bar for each fine level) cannot act and say why («На экране уже вся запись», «Крупнее запись
-  не растянуть»); a pinch stops at the same two ends, and a pinch that ends within a step of the whole recording is the
-  whole recording · kit rules, «Недоступное»: what cannot act says why · 2.0 stage 2 lane screen, part 2
-  (`RecordingWaveZoomTests`)
-- `E-recscreen-14` · The first «Растянуть запись» from the whole recording · with a whole segment, the segment fills
-  three quarters of the row, in its middle (canvas B-146, «Отрезок крупно»), never closer than the closest scale;
-  with no whole segment, one step closer about the sound's place · B-146 draws the segment close, and a step about a
-  place the musician did not choose would show a stretch they did not ask for · 2.0 stage 2 lane screen, part 2
-  (`RecordingWaveZoomTests`)
-- `E-recscreen-15` · A recording shorter than the close row shows, and the close row at either end of a recording ·
-  the row never shows a time before 0:00 or past the end: it starts at 0:00, or ends at the recording's end, and a
-  recording shorter than the row is drawn from the row's start with the rest empty, as the last row of the whole view
-  (E-recscreen-9) · the last line of a paragraph · 2.0 stage 2 lane screen, part 2 (`RecordingWaveZoomTests`,
-  `RecordingWaveRowsTests`)
-- `E-recscreen-16` · The playing sound leaves the close row · the row pages on, the sound a tenth of the row from its
-  start, while the musician has not dragged the row away; once they have, «Вернуться к игре» as E-recscreen-12.
-  Under the finger that drags the row nothing follows: the row is not taken back to the sound, and the drag's end
-  says whether it follows on · a page turned as the sound reaches its end (the notes); a drag is the finger's until
-  it lifts · 2.0 stage 2 lane screen, part 2 (`RecordingWaveZoomTests.testTheRowPagesOnWhenTheSoundLeavesIt`,
-  `testALookForThePlayingSoundLeavesTheRowUnderTheFingerAlone`)
-- `E-recscreen-17` · «Чуть раньше» or «Чуть позже» with no room: the start at 0:00, the end at the recording's end,
-  the two edges a tenth of a second apart · the button cannot act and says why («Дальше границу не сдвинуть: она у края записи или вплотную к другой
-  границе»); a handle
-  dragged stops at the same places (`RecordingSegment.moved`, lane sound) · kit rules, «Недоступное» · 2.0 stage 2
-  lane screen, part 2 (`PolkaRecordingSessionTests.testAnEdgeMovesByATenthOfASecondAndStopsWhereItHasNoRoom`)
-- `E-recscreen-18` · The cards «Начало» and «Конец» before the segment has both ends · they are not shown: with a
-  start alone the shelf's «Досюда» is the next step (B-145), and a card for an edge that is not there would offer
-  buttons that cannot act · B-146 draws the cards for a whole segment only · 2.0 stage 2 lane screen, part 2
+- `E-recscreen-17` · An edge with no room to move by a tenth: the start at 0:00, the end at the recording's end, the two a tenth of a second
+  apart · it stays; a handle dragged stops at the same places (`RecordingSegment.moved`), VoiceOver's swipe changes nothing · a stepper at its
+  limit (`PolkaRecordingSessionTests.testAnEdgeMovesByATenthOfASecondAndStopsWhereItHasNoRoom`)
 - `E-recscreen-19` · An edge's handle under a finger in the whole view · since Andrei's 18.12 the handles are dragged
-  in the rows too, with the loupe for the exact place (E-reccursor-7). VoiceOver never drags: in the rows each handle,
-  and in the close row each card's time, is adjustable, a swipe up or down a tenth of a second · every gesture has a
+  in the rows too, with its time beside the finger (E-recmark-3). VoiceOver never drags: each handle
+  is adjustable, a swipe up or down a tenth of a second · every gesture has a
   button (kit rules) · 2.0 stage 2 lane screen, part 2; 2.0 stage 2 fix «the segment and the cursor»
 - `E-recscreen-20` · A sound setting past music-core's limits, or one it refuses · the stepper stops at the limit and
   says so; the value sent is the one the player took, and after a refusal the kept values are read again and the
@@ -2566,14 +2519,10 @@ E-recscreen-12.
   (`PolkaRecordingSessionTests.testAPieceOpenedReadOnlyChangesTheSoundAndItsFileIsNotWritten`)
 - `E-recscreen-22` · «Звук записи» when music-core gave no answer (the kept settings are read as the screen appears,
   before the panel can be asked for) · the panel opens at once with one line, «Настройки звука этой записи не
-  прочитались. Закройте пьесу и откройте её снова», and no control, since every limit is the answer's; «Вернуть как
-  в записи» cannot act; the shelf's speed still steps within the player's own range · a panel's first frame does not
+  прочитались. Закройте пьесу и откройте её снова», and no pitch, since every limit is the answer's; the bass an octave up,
+  which this iPad keeps, still works; the shelf's speed still steps within the player's own range · a panel's first frame does not
   wait for its content (`docs/performance.md`); a limit is never repeated in Swift (ADR 0042) · 2.0 stage 2 lane
   screen, part 2
-- `E-recscreen-23` · «Сбросить» and «Вернуть как в записи» with nothing to undo · each cannot act and says why
-  («Высота уже как в записи», «Звук уже как в записи»); «Сбросить» puts back the pitch alone, «Вернуть как в записи» the
-  speed, the pause and the pitch · kit rules, «Недоступное» · 2.0 stage 2 lane screen, part 2
-  (`PolkaRecordingSessionTests.testTheSoundsSettingsAreHeardAtOnceKeptAndThereOnTheNextOpening`)
 - `E-recscreen-24` · A recording opened over the piece's notes while the notes sound, and keys or a pedal pressed
   while the recording covers the notes · the notes' sound stops as the recording opens; the notes' page gives up the
   keyboard and takes it from no one who asks meanwhile (a render's end after a theme switch or «Ноты крупнее», a
@@ -2594,32 +2543,16 @@ E-recscreen-12.
   it was and, if they were zoomed, with the way back to their size · a screen that is not seen takes no input
   (E-recscreen-24) · 2.0 stage 2 lane screen, part 2 (the walk `PolkaRecordingUITests.testNotesAndRecording…`: no
   «Следующая страница», one materials button)
-- `E-recscreen-27` · VoiceOver on the row drawn close · the row's element has the row's own frame, so its frame and
-  a double tap at its middle are on the row: the room around the row takes a finger's drag as a layer behind the
-  row, not as the content shape of the row's container, which gave the element the whole wave's frame · kit rules,
-  «Имена и объявления» · 2.0 stage 2 lane screen, part 2 (the walk `PolkaRecordingUITests`, `touch(_:_:at:)`)
 - `E-recscreen-28` · A quiet stretch of the recording (a pedal's tail, a decay, a soft start) · the wave is drawn in
   decibels, a straight line from −60 dBFS (a dot) to full scale (the row's height), so a tail 50 dB down stands a sixth
   of the row; quieter than the floor and silence are a dot; a stretch drawn close keeps its heights; the levels kept on
   the iPad are the same numbers, only drawn anew, so nothing kept is read again · brief 7.26, kit «Запись: отрезок,
   курсор, скорость» (no range given: the floor is this fix's, asked of Andrei) · 18.12 fix
   (`RecordingWaveTests.testALevelStandsAsHighAsItsDecibelsAboveTheFloor`); a video's sound's wave is drawn the same
-- `E-recscreen-29` · The unit under a pitch stepper of «Звук записи» («полутонов», «центов») in a narrow panel or
-  with a large text size · it stands on one line between − and + where it fits (B-147, no side padding), else under
-  them across the whole stepper, never broken inside a word; the two steppers are as tall as each other · the stage 2
-  screens check B2 (18.12: «полутон / ов» in landscape) · stage 2 screens fix; the iPad's check
 - `E-recscreen-30` · A segment's edge near a time written under the row · the time that the edge's ring or its
   corner bracket would cover (with the kit's least gap, 4) is not written while it would, so no time stands half
-  hidden («0:1»); the edge's own time is in the place block and, close, on its card · R-01, B-146 (times readable),
+  hidden («0:1»); the edge's own time is in the middle of the bar · R-01, B-146 (times readable),
   the stage 2 screens check S2 · stage 2 screens fix (`RecordingWaveRowsTests.testATimeUnderARingOrABracketGivesWay`)
-- `E-recscreen-31` · The place in the middle of the recording's shelf as its words change («Отрезок не задан», «0:13–0:19»,
-  «0:12,7–0:19,5», a long name of a saved segment) · it is one width in every state (`size.shelf-place`, 244), the
-  cross at its end, a longer name or time cut with «…» (VoiceOver reads it whole), so the arrows and every control after
-  it stay under the finger · R-01…R-06 of 23.12, the stage 2 screens check S3 · `PolkaShelfLayoutTests`; the iPad's check
-- `E-recscreen-32` · The line under the wave of a recording of a piece with notes (opened from the notes' materials)
-  · it says how to listen and not that «Повтор» and the speed work without notes, which only a piece that is its
-  recording alone says · brief 4.13.9, the stage 2 screens check S10 · stage 2 screens fix
-  (`PolkaRecordingSessionTests.testOnlyARecordingAloneSaysItWorksWithoutNotes`)
 - `E-recscreen-33` · A recording opened again, alone or from the notes' materials · it opens where the musician
   stopped in it on this iPad, the cursor there and paused, its row in view, each recording of a piece its own place
   (kept once its sound was opened, `ViewStates.recordingPlace`; when, E-save-7); heard to its
@@ -2632,30 +2565,16 @@ E-recscreen-12.
 ## The recording's saved segments and marks of 2.0 «Полка» (stage 2, lane segments)
 
 Brief 4.13.10; canvas B-148, B-145; Andrei's answer 1 of 16 December; decision record 0042. Rules:
-`Workspace/RecordingEntries`, `RecordingWorkKeeper`, `PolkaRecording/PolkaRecordingSaved`, `PolkaRecording/PolkaRecordingTouch`, `Platform/DragAlong`.
+`Workspace/RecordingEntries`, `RecordingWorkKeeper`, `PolkaRecording/PolkaRecordingBookmarks`, `PolkaRecording/PolkaRecordingTouch`, `Platform/DragAlong`.
 The words written for these cases are in the lane's report for the stage.
 
-- `E-recsaved-1` · A segment or a mark with no name · it is saved with none; the list writes «Отрезок» or «Метка» in
-  the interface's type, the wave shows the kit's loop or flag icon, VoiceOver says where it stands; no name is made up
-  for it · kit rules: the musician's hand is for what the musician wrote · 2.0 stage 2 lane segments
-  (`PolkaRecordingSavedTests.testASegmentIsSavedWithANameGivenAtOnceOrLaterAndIsThereOnTheNextOpening`)
-- `E-recsaved-2` · «Сохранить выделенное как отрезок» with no segment, a segment with no end, or the segment in the
-  loop already saved · the button waits and says which («Этот отрезок уже сохранён») · kit rules, «Недоступное» · the
-  same test
-- `E-recsaved-3` · The name's dialog closed by «Отмена» while a segment is being saved · nothing is saved; with an
-  empty name and «Сохранить отрезок» it is saved without one · a dialog's «Отмена» does nothing (the library's name
-  dialog) · 2.0 stage 2 lane segments
-- `E-recsaved-4` · «Метка» pressed again within 0.3 s · the second press is dropped, as E-recscreen-5 · the same rule
-  (`RecordingMarkPresses`) (`PolkaRecordingSavedTests.testAMarkIsPutWhereTheSoundIsWithoutStoppingItAndItsNameIsOffered`)
-- `E-recsaved-5` · The notice of a mark · it offers «Назвать метку» while it shows and for that mark only; a mark
-  named meanwhile is offered none; the name can always be given in «Отрезки» · Andrei's answer 1: the name is offered,
-  never a block · the same test
-- `E-recsaved-6` · A saved segment or mark removed · nothing is asked; the notice says which went, with «Вернуть
-  прежнее», which puts it back under its id with its name and time; a removed segment that is in the loop stays the
-  loop and can be saved again · kit rules, «Сообщение»; E-recscreen-6
-  (`PolkaRecordingSavedTests.testARemovedEntryComesBackFromItsNoticeAsItWas`)
+- `E-recsaved-1` · A bookmark with no name · it is its number alone, in the list, over the wave, on the map and to VoiceOver; no name is made
+  up for it · kit rules: the musician's hand is for what the musician wrote · `PolkaRecordingBookmarksTests.testTheFlagKeepsTheSegmentAndAsksItsNameWhichMayStayEmpty`
+- `E-recsaved-6` · A bookmark deleted, by its flag or in the list · nothing is asked; the notice says which went, with «Вернуть», which puts it
+  back under its id with its name and time; its segment stays the segment and can be kept again · kit rules, «Сообщение» ·
+  `PolkaRecordingBookmarksTests.testADeletedBookmarkComesBackFromItsNoticeAsItWas`
 - `E-recsaved-7` · A finger draws a segment while the sound plays · no hold is needed since Andrei's 18.12; a touch
-  alone changes nothing; once the drawing starts (E-reccursor-1) the sound waits, and when the finger lifts it goes round the new segment from its start; a sound that
+  alone changes nothing; once the drawing starts (E-reccursor-1) the sound waits, and when the finger lifts it plays the new segment from its start; a sound that
   stood stays standing · a handle dragged moves an edge silently; a lap of a segment still changing under the finger
   would jump · 2.0 stage 2 lane segments
   (`PolkaRecordingTouchTests.testASegmentIsDrawnPastASlipWithTheRulesOfTheEdges`)
@@ -2670,44 +2589,29 @@ The words written for these cases are in the lane's report for the stage.
   touch that did nothing leaves nothing ·
   `PolkaRecordingTouchTests.testADrawingWhoseGestureNeverToldItsEndIsTakenBackByTheNext`; the gesture itself on
   the iPad
-- `E-recsaved-10` · A whole segment that was not saved, replaced by a drawn one or by a saved one opened · the notice
-  with «Вернуть прежний», as E-recscreen-6; a saved segment replaced goes with no words, the list has it ·
-  (`PolkaRecordingSavedTests.testATouchOfASavedSegmentLoopsAndPlaysItAndOfAMarkMovesTheSound`)
-- `E-recsaved-11` · A piece opened to read (a later version's file) · «Отрезки» shows what is kept and a touch plays
-  it; «Метка», «Сохранить выделенное как отрезок» and the rows' buttons and VoiceOver actions open the window of «Только чтение»
-  (E-later-3, 4; until 1.31 they waited with the reason), and the file is not written · 0026; «Звук записи» of such a piece
-  (`PolkaRecordingSavedTests.testAPieceOpenedReadOnlyShowsItsEntriesAndKeepsNothingNew`)
+- `E-recsaved-10` · A whole segment that is no bookmark, replaced by a drawn one or by a bookmark chosen · the notice with «Вернуть», as
+  E-recscreen-6; a bookmark replaced goes with no words, the list has it · `PolkaRecordingBookmarksTests.testABookmarkChosenStartsNoSoundAndAMarkTakesTheCursor`
+- `E-recsaved-11` · A piece opened to read (a later version's file) · its bookmarks are listed and can be chosen; the flag, «Переименовать»,
+  «Удалить» and a bookmark's edge moved open the window of «Только чтение» (E-later-3, 4), the edge moved making a segment of its own, and
+  the file is not written · 0026 · `PolkaRecordingBookmarksTests.testAPieceOpenedReadOnlyShowsItsBookmarksAndKeepsNothingNew`
 - `E-recsaved-12` · The player's length and music-core's differ by a rounding, or a kept entry lies past the sound on
   this iPad · what is saved is held to the length music-core knows before it is asked (`RecordingWorkAnswer.held`),
   and a kept segment is opened as far as the sound goes (`RecordingSegment.within`) · music-core refuses a segment
   past its length; a refusal for a millisecond would be a failure the musician cannot act on; a mark may stand at
   the recording's very end (`RecordingEntriesTests`)
-- `E-recsaved-13` · Flags close to each other, a name near the row's end, and a name over the cursor · past the row's
-  middle a name is written to the left of its line; a name that would meet one before it stands a lane higher, its
-  line going down behind the names under it, and the lowest lane stands over the cursor's knob, so no name covers
-  another or the knob; a lane is a touch zone (44) tall, the lowest one in the room between two rows (44) and the room
-  over the knob added under it, each lane more added over it, never over the times written under the row before ·
-  B-148 (names apart and clear of the cursor), the stage 2 screens check B1 (18.12: «тема первая» and «вход» drawn
-  over each other and under the knob) · 2.0 stage 2 lane segments, stage 2 screens fix
-  (`PolkaRecordingSavedTests.testFlagsThatWouldMeetStandInLanesOverTheCursorsKnob`); the iPad's check
+- `E-recsaved-13` · Names of saved segments and marks close to each other over a row, or at its end · they stand on one line, each from its
+  start (or a touch target past the one before) and no longer than up to the next, cut with «…»; one at the row's end is whole in the row.
+  VoiceOver reads each whole, «Закладки» lists them. Until 1.33 they stood in lanes and moved the rows apart · the rows' step is one, 188
+  (kit rules, «Запись: подбор на слух») · `PolkaRecordingBookmarksTests.testTheNamesOverARowKeepOffEachOther`
 - `E-recsaved-14` · music-core does not keep a change (the list was not read, a call failed) · a notice says it was
   not saved and what to do; the list is read again · a press never goes without an answer · 2.0 stage 2 lane segments
-- `E-recsaved-15` · The recording's sound is not on this iPad (the piece came by sync, which carries no sound) ·
-  «Отрезки» still lists the segments and marks the piece keeps, and they can be named and removed; what needs the
-  sound (a touch of a row or a flag, «Метка», «Сохранить выделенное как отрезок») waits with the reason · what the
-  piece keeps is the musician's work on any device; only listening needs the sound · 2.0 stage 2 lane segments
-  (`PolkaRecordingSavedTests.testARecordingWhoseSoundIsNotOnThisIPadStillListsWhatThePieceKeeps`)
-- `E-recsaved-16` · A saved segment's length in «Отрезки» beside its ends · written as R-01 writes it, to the tenth
-  of a second («13,4 с»), counted from the ends as their exact times write them (`RecordingSegment.length`), so
-  «0:12,4–0:25,8» is «13,4 с»; the ends are written to the tenth too, as R-01 writes them beside the length, so they
-  add up: one formatter, `PolkaRecordingSession.span(from:to:)` and `length(from:to:)`, wherever a segment of the
-  recording is written: «Отрезки», its dialogs, the shelf's place block (its length over its ends, «13,4 с»,
-  «0:12,4–0:25,8», as R-01 and R-06 lay it, so both fit the block's one width; a start alone «с 0:12,4»), the line
-  under the wave, the notice of a segment taken off and VoiceOver, the wave drawn close or not (Andrei's answer 2 of
-  18.12; before, whole seconds as B-148 lists them, and on the shelf until 18.12) · R-01, the stage 2 screens check S8
-  («0:09–0:23 · длина 0:13») · stage 2 screens fix, answers 18.12
-  (`RecordingWaveZoomTests.testASegmentsLengthAddsUpWithItsExactEnds`, `PolkaRecordingSavedTests`,
-  `PolkaRecordingSessionTests.testFromHereAndToHereMakeTheSegmentTheBlockAndTheHintSay`)
+- `E-recsaved-15` · The recording's sound is not on this iPad (the piece came by sync, which carries no sound) · «Закладки» still lists what the
+  piece keeps, and it can be named and deleted; what needs the sound (a bookmark chosen, the flag) waits with the reason · what the piece
+  keeps is the musician's work on any device · `PolkaRecordingBookmarksTests.testARecordingWhoseSoundIsNotOnThisIPadStillListsWhatThePieceKeeps`
+- `E-recsaved-16` · A segment's length beside its ends · all to the tenth of a second, the length counted from the ends as they are written
+  (`RecordingSegment.length`), so they add up: one formatter, `PolkaRecordingSession.span(from:to:)` and `length(from:to:)`, in the bar, beside
+  the finger, in the notices and for VoiceOver (Andrei's answer 2 of 18.12); the list writes where a bookmark starts (ZV-34) · R-01, the
+  stage 2 screens check S8
 
 ## The segment and the cursor anew, of 2.0 «Полка» (stage 2 fix, Andrei 18.12 item 1)
 
@@ -2733,8 +2637,6 @@ Format: id · the case · what the app does · source · tests.
 - `E-reccursor-6` · A drag of the cursor or of an edge taken away (the system takes the touch) · the cursor goes back
   where it was and the edge to the segment before; a sound that played plays on · E-recsaved-9 ·
   (`PolkaRecordingTouchTests.testTheCursorDraggedPausesThePlayingAndItGoesOnAtRelease`, the same edge test)
-- `E-reccursor-7` · The loupe of an edge near the wave's top or side · it stands below the finger when there is no
-  room above, and within the wave's width · the iPad's text loupe · the iPad's check
 - `E-reccursor-8` · The second at a dragged edge · it plays round; a segment shorter than a second plays whole; the
   sound starts again only when that second moved a tenth of a second or more, so a still finger hears no stutter ·
   R-03 · (`PolkaRecordingTouchTests.testWhatAGestureSounds`)
@@ -2750,7 +2652,8 @@ Format: id · the case · what the app does · source · tests.
 - `E-reccursor-12` · A drawing that replaces a whole segment · the old one shows dashed while the finger draws; the
   notice of the new one offers «Вернуть прежний» · R-02; kit rules, «Сообщение» · (`PolkaRecordingSessionTests`)
 - `E-reccursor-13` · Two fingers on the wave · they zoom only: the wave's one-finger gesture takes one finger, and a
-  pinch takes back what its first finger began to draw, scrub or move · kit rules, «Зоны касания и жесты» · (`PolkaRecordingTouchTests`)
+  pinch takes back what its first finger began to draw, scrub or move · kit rules, «Зоны касания и жесты» ·
+  `PolkaRecordingTouchTests.testAPinchTakesBackWhatItsFirstFingerBeganToDraw`; the pinch itself, the iPad's check
 - `E-reccursor-14` · A segment drawn by a finger while the sound stands · at the lift the cursor goes to the new
   segment's start, as it does while the sound plays, and Play starts there; a drawing taken away leaves the cursor
   where it was · kit rules, «Курсор звука, место и что звучит» (state rule: «Новое место любым путём: курсор в начало
@@ -2768,6 +2671,144 @@ Format: id · the case · what the app does · source · tests.
 - `E-reccursor-17` · The finger lifted from the cursor while the sound stands · «звук идёт за пальцем» goes at once: the screen
   is told of the finger itself, for the player has nothing to tell · found by the walk of 1.29 (F-5) ·
   `PolkaRecordingTouchTests.testTheScreenIsToldThatTheFingerLeftTheCursor`
+
+## The recording's wave in rows, its map and its bar (build 1.34, #1451)
+
+Kit rules, «Запись: подбор на слух»; canvas ZV-01, ZV-04, ZV-05, ZV-29, ZV-40. Rules: `Workspace/RecordingWaveLayout`,
+`PolkaRecording/PolkaRecordingSheet`, `PolkaShared/PolkaScrollStrip`. They replace the zoom, the rows that follow and the hints of stage 2.
+
+- `E-recwave-1` · The wave moved by hand while the sound plays (a finger, the strip, the map) · the sound plays on and the wave stays
+  where it was put until the next Play; the cursor put somewhere brings its row into view and no more · kit rules (four ways to scroll),
+  `behavior.ru.md` · `PolkaRecordingSheetTests.testTheMapLeadsTheWaveWhichThenFollowsTheSoundNoMoreUntilPlay`,
+  `PolkaRecordingTouchTests.testTheWaveMovedByHandStaysAsTheFingerLetsTheSoundGoOn`
+- `E-recwave-2` · The playing sound enters a row that does not show whole · the row comes to the top of the view, without motion where iPadOS reduces it ·
+  kit rules · `RecordingWaveLayoutTests.testAMomentsRowIsBroughtToTheTopUnlessItShows`
+- `E-recwave-3` · The iPad turned, the window's width changed or the wave drawn closer · the first row that showed is first again; the cursor's
+  row, if it showed, still does; between two pinching fingers their moment stays under them · as the notes keep their place ·
+  `PolkaRecordingSheetTests.testTheWaveDrawnCloserStaysWhereItWas`, `RecordingWaveLayoutTests.testAPinchKeepsTheMomentUnderTheFingers`
+- `E-recwave-4` · The ends of the scale · a row holds whole seconds, from the finest bars to a second of `wave-second-width`; a pinch past an end
+  stops there and turns back at once; VoiceOver has no «Растянуть» or «Показать больше» where there is nothing closer or farther ·
+  self-decided · `RecordingWaveLayoutTests.testTheScaleGoesByWholeSecondsAsFarAsTheBarsAndTheTimesAllow`
+- `E-recwave-5` · A recording whose rows all fit the view · the wave does not scroll, the strip has nothing to show and is not there, the map's frame holds the
+  whole line · `RecordingWaveLayoutTests.testTheMapsFrameHoldsTheRowsThatShowWholeFromEndToEnd`
+- `E-recwave-6` · The strip of a long recording · the thumb is never shorter than 56 and still goes from end to end; a touch beside it brings it there ·
+  kit rules · `PolkaMapTests.testTheStripThatStaysHasAThumbToTake`
+- `E-recwave-7` · A segment with only a start (VoiceOver sets the edges one after the other) · the bar says it as far as it has grown, its flag waits with the
+  reason, the cross takes it off · R-06 · `PolkaRecordingSessionTests.testTheEdgesAtTheCursorMakeTheSegmentTheBarSays`
+- `E-recwave-8` · Large text on the bar · its words grow one size over the ordinary one and stop, as its buttons keep theirs; a long name or time is made smaller, then
+  cut; VoiceOver reads it whole · self-decided; the iPad's check
+- `E-recwave-9` · The pitch or the bass is not the recording's own, and «Звук записи» is in «•••» · «•••» is lit · self-decided; the iPad's check
+
+### The recording's sound and its keyboard
+
+Kit rules, «Запись: подбор на слух»; canvas ZV-16, ZV-17, ZV-24, ZV-30, ZV-31; brief 4.13.11, 4.13.12. All self-decided where the design is silent.
+
+- `E-recsound-1` · «EQ» and «Бас на октаву выше» on the next opening · there again on this iPad, each recording its own; not in the piece's file, so not on
+  another device · `PolkaRecordingSessionTests`
+- `E-recsound-2` · A pause between laps kept by an older version · not heard: nothing on the screen would end it; the file keeps it as it was · `PolkaRecordingSessionTests`
+- `E-recsound-3` · How far the recording lies from the piano · said only over 10 cents, under or over, and no more once «Подстроить» or the musician has
+  brought it there; a recording whose tones do not agree (a voice, noise) says nothing · `RecordingSoundingKeysTests`, `RecordingShapingTests`
+- `E-recsound-4` · Back to the recording's own pitch · two touches of the number, for VoiceOver the action «Как в записи»; there is no button for it
+- `E-recsound-5` · The iPad has no bass unit to give (its making failed) · the recording plays without it, never not at all
+- `E-receq-1` · The end of the «EQ» slider · the other side is 24 dB quieter, still there; no side is ever made louder, so nothing is distorted ·
+  `RecordingShapingTests`
+- `E-receq-2` · The thumb near the middle · it stops at 0, as the speed's slider at 1×; two touches bring it there
+- `E-reckeys-1` · «Клавиши» where the iPad has not heard yet, hears too slowly or cannot hear · the keyboard stands with no key lit and the line over it
+  says why, never a guess · `RecordingSoundingKeysTests`
+- `E-reckeys-2` · Notes past the 26 white keys of the canvas · the keyboard grows to hold them, down to a C and up to a white key, and does not shrink again
+  while the recording is open · `RecordingSoundingKeysTests`
+- `E-reckeys-3` · The sound moved by semitones · the keys lit are those that sound now; the bass an octave up and the cents move no key
+- `E-reckeys-4` · The cursor stands · the keys of its place stay lit
+- `E-reckeys-5` · The next opening · the wave alone: «Клавиши» is not kept
+- `E-reckeys-6` · The app goes away, the screen closes, or the library or another piece takes its place · the hearing for the keys, the hints and the dots stops; back, it goes on from the place
+- `E-reckeys-7` · A panel at the side with «Клавиши» on · the keyboard ends at the panel
+- `E-reckeys-8` · The bar in a narrow window · the arrows are left out first, «EQ» loses its word, then all but the speed narrow to 44, so a window of 320 holds them; none is hidden
+
+### The hints to a segment
+
+Brief 4.13.11, canvas ZV-18 to ZV-24. All self-decided where the design is silent.
+
+- `E-rechints-1` · «Подсказки» with no whole segment · the panel says there is none and how to draw one; no row shows · the iPad's check
+- `E-rechints-2` · The segment is not heard yet, the iPad hears too slowly or cannot hear, or no piano note is in it · a line says which, in place of the rows ·
+  `RecordingHintsTests`
+- `E-rechints-3` · A hint with nothing to say (two notes have no home, a high segment no bass) · its row is not there · `RecordingHintsTests` (core)
+- `E-rechints-4` · One hint open and another touched · it takes its place: the keyboard shows one at a time · `RecordingHintsTests`
+- `E-rechints-5` · The panel closed with a hint open · the hint stays on the keys and the wave and «•••» is lit, until it is hidden or the segment changes ·
+  `RecordingHintsTests`
+- `E-rechints-6` · A hint opened with «Волна» · «Клавиши» comes on; «Волна» then only hides the keyboard, and the hint is still open
+- `E-rechints-7` · A finger draws the segment or moves its edge · the hint stays till the finger lifts, then closes with the segment it spoke of
+- `E-rechints-8` · The pitch moved or a place named with a hint open · the hint is worked out anew and stays open · `RecordingHintsTests`
+- `E-rechints-9` · «Дом A» chosen · remembered for that segment while the recording is open; a bookmark over the segment named «Am» or «ля» keeps it for good ·
+  `RecordingHintsTests` (both)
+- `E-rechints-10` · Basses nearer than a finger's touch · the later one keeps its line without a tag; the wave made closer gives it one · `RecordingHintsTests`
+- `E-rechints-11` · A place in the segment the musician named · the app puts no bass there, for the name is theirs · `RecordingHintsTests` (core)
+- `E-rechints-12` · A lone short soft note an octave or more past the rest · left out of the hints and told of under «Где играют» as perhaps an echo ·
+  `RecordingHintsTests` (core)
+- `E-rechints-13` · The keyboard and the hints both ask the iPad to listen · the segment first; one letting go does not stop the other · `RecordingNotesTests`
+- `E-rechints-14` · The pitch moved after a home was chosen or a place named · the name is of the recording's own pitch, so the home and its keys move with the sound: «Am» over a sound 2 semitones up is home B · `RecordingHintsFacadeTests`
+
+## The recording's segment, «Цикл» and bookmarks (#1452)
+
+Kit rules, «Запись: участок и закладки», «Цикл», «Скорость»; canvas ZV-06, ZV-07, ZV-29, ZV-32 to ZV-34, ZV-37. Rules: `RecordingPlayer`
+(`turnCycle`, `plays(from:)`), `PolkaRecording/PolkaRecordingBookmarks`, `RecordingWaveLayout.stands`.
+
+- `E-recmark-1` · «Цикл» touched while the sound goes on · what plays plays to its end, then goes round or stops back at its start; in the
+  pause between laps that end has come, so off stops there · self-decided for the pause ·
+  `RecordingPlayerSegmentTests.testTheEdgesPutWhileItPlaysGoRoundAndCycleOffStopsAtTheSegmentsEnd`, `testCycleIsAStateThatStartsNothingAndTheWholeRecordingGoesRound`
+- `E-recmark-2` · The sound put outside the segment with «Цикл» on · the recording plays on through the segment and past it, and at its end the
+  whole recording goes round; the segment stays · self-decided · `RecordingPlayerSegmentTests.testATouchInTheSegmentGoesRoundItAndOneOutsidePlaysTheRecordingOn`
+- `E-recmark-3` · The words beside a finger with no room at its right · they stand at its left, within the wave; VoiceOver reads none of them,
+  the edge says its time · self-decided; the iPad's check
+- `E-recmark-4` · The segment's signs, or a bookmark's name field, at the wave's edge, or a segment that runs over rows · they stand over the
+  middle of its part in the first row, whole within the wave, their tail at the segment; the field keeps over the keyboard and under the
+  top bar · self-decided · `RecordingWaveLayoutTests.testWhatStandsOverAStretchKeepsWithinTheWave`
+- `E-recmark-5` · The signs while the segment sounds · they are hidden, a touch of the segment brings them back till the next Play; the bar has
+  the same flag and cross all the time · kit rules · `PolkaRecordingSessionTests.testATouchOfTheSoundingSegmentCallsItsSigns`
+- `E-recmark-6` · An arrow of the bar with no bookmark on its side · pale, VoiceOver says why; with no bookmark at all its place is empty.
+  Within the bookmark chosen the neighbours are that one's, wherever in it the sound is, and a mark within it one more, gone through and on; at a bookmark's very start it is not «before» ·
+  kit rules; self-decided · `PolkaShelfTests.testOnARecordingAnArrowGoesToTheNeighbouringBookmark`, `PolkaRecordingBookmarksTests.testTheArrowsGoToTheNeighbouringBookmark`
+- `E-recmark-7` · An edge of a bookmark moved again before the last move was kept, or renamed meanwhile · the last edges and the last name stay:
+  each call takes what music-core has when its turn comes · self-decided · `PolkaRecordingBookmarksTests.testAnEdgeMovedChangesTheBookmark`
+- `E-recmark-8` · A name being typed as the musician touches beside the field, or presses «Готово» or Esc · the name typed so far is the name;
+  nothing typed is no name, an old one emptied is taken off · kit rules · `PolkaRecordingBookmarksTests.testTheFlagKeepsTheSegmentAndAsksItsNameWhichMayStayEmpty`
+- `E-recmark-9` · A speed kept by an older build that is none of the five · it plays and shows as it is, none of the five is chosen, and
+  VoiceOver's swipe goes to the next of them · self-decided; the iPad's check
+- `E-recmark-10` · The pedal's way forward with no segment, its way back, and any key while a name is typed · nothing; the field keeps its keys ·
+  self-decided · `PolkaRecordingSessionTests.testThePedalPlaysTheSegmentFromItsStart`
+- `E-recmark-11` · The keyboard in place of a finger, for which the screen has no buttons · ⌘+ and ⌘− closer and farther, ⌘[ and ⌘] an edge at the
+  cursor, ⌥← and ⌥→ the start to the sound beside it, with ⇧ the end, a tenth of a second where none was heard; ⌘← and ⌘→ the bookmarks, ⌘↑ and ⌘↓
+  the wave by a row, ⌘J the cursor; ⌘ held lists them · instruction, «То же без жестов»; the keys self-decided ·
+  `PolkaRecordingSoundsTests.testTheKeyboardLeadsTheEdgesAndTheScaleAsAFingerDoes`
+
+## One sound of a recording (#1453)
+
+Kit rules, «Плашка одного звука»; instruction of 29 December, part 2; canvas ZV-13, ZV-15, ZV-35, ZV-39; tests 51 to 53. Rules:
+`Workspace/RecordingAttacks`, `Playback/RecordingOneSound`, `PolkaRecording/PolkaRecordingSounds`. What the design is silent about is self-decided.
+
+- `E-onesound-1` · Two starts nearer than 22 pt or a tenth of a second · the stronger one shows, the weaker is in its hump; of two alike the earlier.
+  Closer it is a sound of its own · canvas ZV-35 · `RecordingAttacksTests`
+- `E-onesound-2` · The iPad has not heard all of the recording · the dots come window by window, what shows first; the last sound before what was not
+  heard ends there, and grows as the next window comes. An iPad that hears too slowly or not at all has the dots it has, and no words about it ·
+  `RecordingAttacksTests.testNothingIsKnownWhereNothingWasHeard`
+- `E-onesound-3` · The wave made closer or farther with the plate open · the sound chosen is the hump its start is in, the band and the label at once, what
+  is heard from the next round on; back, it is itself again · `PolkaRecordingSoundsTests.testFartherAWeakSoundIsTheHumpItWentInto`
+- `E-onesound-4` · The cursor before the first sound as the plate opens · the next sound is chosen, after the last heard the last one
+- `E-onesound-5` · A touch before the first sound, or where nothing was heard yet · the plate closes and the cursor goes there, silent
+- `E-onesound-6` · Another segment, an edge or the cursor led, a bookmark with another segment · the plate closes, as with its cross, and the wave
+  stays under the finger until it lifts. A finger that
+  slipped within the segment still touches the sound · `PolkaRecordingSoundsTests.testAnotherPlaceClosesThePlate`
+- `E-onesound-7` · «Цикл» pressed with the plate open, where it shows off · the plate closes and «Цикл» is on ·
+  `PolkaRecordingSoundsTests.testCycleShowsOffMeanwhileAndAPressTurnsItOn`
+- `E-onesound-8` · «Повторять звук» turned off in the silence · it is over; turned on while nothing sounds, the sound is heard at once ·
+  `RecordingOneSoundTests.testTheSoundComesAgainAfterItsSilenceWithTheCursorAtItsStart`
+- `E-onesound-9` · The start heard a little late · the sound is taken 20 ms early at both its ends and falls to silence over its last 75 ms, so neither the
+  next one nor a click is heard; the recording's own end is kept · `RecordingOneSoundTests`
+- `E-onesound-10` · A call or the headphones gone · the sound stops, the plate stays, Play goes on with it; another audio route plays it anew
+- `E-onesound-11` · The first or the last sound · the arrow with nowhere to go is pale and says why
+- `E-onesound-12` · The chosen sound's row under the plate · the row comes up from under it: the wave scrolls that much farther while the plate is open ·
+  `RecordingWaveLayoutTests.testARowUnderThePlateDoesNotShow`
+- `E-onesound-13` · An edge of a segment led or drawn within 14 pt of a dot · it stands at that sound's start; VoiceOver has the way there as an action of the
+  edge · `behavior.ru.md` · `PolkaRecordingSoundsTests.testAnEdgeLedNearASoundStandsAtItsStart`
 
 ## A recording that comes from outside, of 2.0 «Полка» (stage 2, lane intake)
 
@@ -3254,12 +3295,6 @@ Format: id · the case · what the app does · source · tests.
 - `E-pupitr-10` · The ramp running · the shelf's number keeps its one width with the target under it in the beat's place,
   «до 100 %», until the ramp comes to it; then the beat is back; VoiceOver's value says «75 % → 100» · Andrei's design of
   23.12; nothing moves (PS-01) · —
-- `E-pupitr-11` · A recording's arrow with nothing saved, at the last or first saved segment, or with a segment that is
-  not saved · dimmed, it says «Сохранённых отрезков нет»; at an end «Это последний отрезок» or «Это первый отрезок»;
-  from a segment not saved it counts by that segment's start, with no segment from where the sound is; a bookmark is
-  no segment · Andrei's answer 4 of 21.12 ·
-  `PolkaShelfTests.testOnARecordingAnArrowGoesToTheNeighbouringSavedSegment`,
-  `PolkaRecordingSavedTests.testTheShelfsArrowsOpenTheNeighbouringSavedSegment`
 
 ## The shelf, the place's panel and «Ещё» of kit revision 136, of 2.0 «Полка» (23 December)
 
@@ -4332,10 +4367,6 @@ Brief 7.1 rule 19 and 7.33; kit «Полка», «Работа музыкант�
   line · the frame follows; a line longer than a place may be (32 bars) offers its first 32, wherever on it the cursor stands · behaviour 4.4.3 of
   29.12, which here goes before the kit's older «до 32 от курсора», `ScoreSelection.mostBars` ·
   `PolkaPlaceAtCursorTests.testALineLongerThanAPlaceMayBeOffersItsFirstBars`
-- `E-rule19-4` · «Сохранить выделенное как отрезок» waits for more than one thing (the sound, a piece opened to read,
-  no segment) · the grey line over it says what the segment lacks only where that is why it waits; the sound and the
-  piece stay VoiceOver's hint, as before · `PolkaRecordingSession.cannotSave`'s order ·
-  `PolkaRecordingSavedTests.testASegmentIsSavedWithANameGivenAtOnceOrLaterAndIsThereOnTheNextOpening`
 - `E-rule19-5` · «Две фразы рядом» with one phrase, «Выбрать два места рядом» for a label on one place · not shown ·
   kit «Недоступное», rule 13 · device check
 - `E-rule19-7` · «Метки приёмов» with no label · «Меток нет» and under it «Открыть «К Элизе»», the piece opened last

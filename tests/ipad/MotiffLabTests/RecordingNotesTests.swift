@@ -122,6 +122,25 @@ final class RecordingNotesTests: XCTestCase {
         XCTAssertEqual(prepared, 2, "the engine was let go in between")
     }
 
+    /// The hints' segment is heard before what the keyboard asks for, and one letting go does not stop the other.
+    func testTwoAskEachForItself() async {
+        let engine = Engine(seconds: 0.05)
+        let notes = notes(engine)
+        notes.look(at: 30_000..<31_000)
+        notes.look(at: 10_000..<11_000, for: .hints)
+        await until { !notes.windows.isEmpty }
+        notes.rest()
+        XCTAssertEqual(notes.state, .hearing)
+        notes.look(at: 30_000..<31_000)
+        await until { notes.windows.count > 2 }
+        notes.rest(.hints)
+        XCTAssertEqual(notes.state, .hearing)
+        notes.rest()
+        XCTAssertNotEqual(notes.state, .hearing)
+        let heard = await engine.heard
+        XCTAssertEqual(Array(heard.prefix(2)), [0, 2])
+    }
+
     func testAWindowIsTriedTwice() async {
         let engine = Engine(failures: 1)
         let notes = notes(engine)
@@ -140,6 +159,19 @@ final class RecordingNotesTests: XCTestCase {
         failed.look(at: 0..<1)
         await until { failed.state == .heard }
         XCTAssertEqual(failed.state, .heard, "a new visit does")
+    }
+
+    /// The dots ask all the while the screen is there: «Клавиши» off and on still tries again (#1453).
+    func testAFailureIsTriedAgainWhileAnotherStillAsks() async {
+        let notes = notes(Engine(failures: 2))
+        notes.look(at: 0..<1, for: .sounds)
+        notes.look(at: 0..<1, for: .keys)
+        await until { notes.state == .failed }
+        notes.rest(.keys)
+        XCTAssertEqual(notes.state, .resting)
+        notes.look(at: 0..<1, for: .keys)
+        await until { notes.state == .heard }
+        XCTAssertEqual(notes.state, .heard)
     }
 
     /// The iPad is judged by its fastest window, the kept ones too, and gives up after two.

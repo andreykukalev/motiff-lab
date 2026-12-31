@@ -2,8 +2,7 @@ import Foundation
 
 /// The segment of a recording a musician picks up by ear (brief 4.13.10; canvas B-145, B-146), in whole milliseconds: its
 /// start and its end, the end open between «Отсюда» and «Досюда». Only the rules of its two edges, with no sound:
-/// `RecordingPlayer` owns the segment and hands its range to `PlaybackModel` as the selection, which decides what loops
-/// and where a touch puts the sound.
+/// `RecordingPlayer` owns the segment and decides what plays and goes round.
 struct RecordingSegment: Equatable, Sendable {
     var start: Int
     /// Nil while only «Отсюда» was pressed.
@@ -18,7 +17,7 @@ struct RecordingSegment: Equatable, Sendable {
     /// E-recloop-3: the edges come no nearer than one step, so a segment is never empty or turned inside out.
     static let least = 100
 
-    /// The stretch that plays and loops, as the playback model's selection; nil while the end is open.
+    /// The stretch that plays and loops, in milliseconds; nil while the end is open.
     var range: Range<Double>? {
         guard let end, end > start else { return nil }
         return Double(start)..<Double(end)
@@ -66,5 +65,25 @@ struct RecordingSegment: Equatable, Sendable {
     /// The segment as a recording `length` long holds it: one read back from where it was kept, whatever its numbers.
     func within(_ length: Int) -> RecordingSegment {
         end.map { Self.between(start, $0, length: length) } ?? Self.from(start, length: length)
+    }
+}
+
+extension RecordingSegment {
+    /// The tenths of a second past a moment's whole second, for the exact time of an edge, «0:12,4» (B-146).
+    static func tenth(of moment: Int) -> Int {
+        max(0, moment) % 1000 / 100
+    }
+
+    /// A stretch's length in whole seconds and a tenth, from its ends as their exact times write them (`tenth(of:)`):
+    /// «0:12,4–0:25,8» is 13 and 4, «13,4 с» (R-01), so the length and the ends add up (the stage 2 screens check, S8).
+    static func length(from start: Int, to end: Int) -> (seconds: Int, tenth: Int) {
+        let tenths = max(0, max(0, end) / 100 - max(0, start) / 100)
+        return (tenths / 10, tenths % 10)
+    }
+
+    /// That length as a moment, in milliseconds of whole tenths, for a length written as a time, «1:05,4».
+    static func lengthMoment(from start: Int, to end: Int) -> Int {
+        let whole = Self.length(from: start, to: end)
+        return whole.seconds * 1000 + whole.tenth * 100
     }
 }

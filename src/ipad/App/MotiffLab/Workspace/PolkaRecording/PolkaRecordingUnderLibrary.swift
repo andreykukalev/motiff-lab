@@ -15,7 +15,13 @@ final class PolkaRecordingUnderLibrary: PolkaLibrarySounding {
 
     func stands(_ now: PolkaPieceStand) {
         session.player.stands(now == .aside)
-        if now == .shown { session.probe() } else { session.left.keep() }
+        if now == .shown {
+            session.hearing.wake(.screen)
+            session.probe()
+        } else {
+            session.hearing.rest(.screen)
+            session.left.keep()
+        }
     }
 
     func pause() {
