@@ -209,14 +209,17 @@ jobs:
           ASSISTANT_ALLOWED: ${{ vars.ASSISTANT_ALLOWED }}
           ASSISTANT_API_KEY: ${{ secrets.ASSISTANT_API_KEY }}
         run: |
-          read -r name url < <(az deployment group create \
+          outputs="$(az deployment group create \
             --resource-group "$RESOURCE_GROUP" \
             --name "api-app-${{ github.run_number }}" \
             --template-file infra/api-app.bicep \
             --parameters authAuthority="$AUTH_AUTHORITY" authAudience="$AUTH_AUDIENCE" cosmosEndpoint="$COSMOS_ENDPOINT" \
               assistantProvider="$ASSISTANT_PROVIDER" assistantModel="$ASSISTANT_MODEL" assistantEndpoint="$ASSISTANT_ENDPOINT" \
               assistantAllowed="$ASSISTANT_ALLOWED" assistantKey="$ASSISTANT_API_KEY" \
-            --query '[properties.outputs.name.value, properties.outputs.url.value]' --output tsv | paste --serial --delimiters ' ')
-          az webapp deploy --resource-group "$RESOURCE_GROUP" --name "$name" --type zip --src-path "$RUNNER_TEMP/api.zip" --output none
+            --query '[properties.outputs.name.value, properties.outputs.url.value]' --output tsv)"
+          { read -r name; read -r url; } <<< "$outputs"
+          # Changed settings restart the site's deployment service too, so the first upload may meet it on its way up.
+          upload() { az webapp deploy --resource-group "$RESOURCE_GROUP" --name "$name" --type zip --src-path "$RUNNER_TEMP/api.zip" --output none; }
+          upload || { sleep 60; upload; }
           curl --fail --silent --show-error --retry 20 --retry-delay 5 --retry-all-errors "$url/health"
           echo "API (develop, App Service): $url" | tee -a "$GITHUB_STEP_SUMMARY"

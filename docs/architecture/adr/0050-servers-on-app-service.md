@@ -40,7 +40,8 @@ with a budget that e-mails him at 80 % and 100 % of $150. The workflows deploy o
 The Container Apps of `develop` are no longer deployed to and sleep at no cost. Builds that name their addresses keep
 working, and the way back is one repository variable. Each scan server has its own job storage, so neither reads the
 other's jobs. They are deleted once no installed build names them. The addresses are Azure's own until the app has its
-new name; the iPad takes them from `Account.json` only, so a domain changes that file.
+new name. The iPad takes them from `Account.json`; «Очистить всё» also recognises Test's API by its host name
+(`TestLibrary.deletesOnline`), so a new address, a domain included, changes both.
 
 ## Rejected
 
@@ -53,4 +54,5 @@ new name; the iPad takes them from `Account.json` only, so a domain changes that
 - About $66 a month more, about $117 with what the subscription spends already. At $150 everything in it stops.
 - Basic has no slots: a deploy or Azure's maintenance can pause a server for a short time. The credit subscription has no
   guarantee of service and is for tests, not for users.
-- Production will be the same files with `branch=main` and a Premium plan, in a paid subscription.
+- Production will be the same files with `branch=main` and a Premium plan, in a paid subscription. Azure cannot rename a
+  resource, so production's names are chosen after the app's new name.
