@@ -156,6 +156,52 @@ final class PolkaPlayNowTests: XCTestCase {
         XCTAssertEqual(player.sound.now, .chords(sure))
     }
 
+    /// E-now-9: the chords and the basses are read from what is written, so none are offered or sound where a try stands, put in under the open panel too.
+    func testWhereATryStandsOnlyTheMelodyIsOffered() async throws {
+        let (kit, now) = try await opened(.chords)
+        defer { kit.close() }
+        let session = kit.session, standing = session.tools.drafts.standing
+        let ticks = try XCTUnwrap(now.place?.ticks)
+        now.play(together: false)
+        await until { session.player.sound.now == .chords(ticks) }
+        try await putTry(in: session)
+        await until { now.place?.offers.basses.isEmpty == true }
+        XCTAssertEqual(now.place?.offers.chords, [])
+        XCTAssertNil(session.player.sound.now)
+        XCTAssertEqual(now.place?.theirs, false, "the line stays the app's, taken for the tools")
+
+        standing.takeOut(try XCTUnwrap(standing.tries.first))
+        await until { now.place?.offers.basses.isEmpty == false }
+        XCTAssertEqual(session.player.sound.now, .chords(ticks))
+    }
+
+    /// «Вернуть написанное» stands over the melody's card: the melody goes on, and the panel's place is the same.
+    func testWhatIsWrittenComesBackUnderTheMelody() async throws {
+        let (kit, now) = try await opened()
+        defer { kit.close() }
+        let session = kit.session, standing = session.tools.drafts.standing
+        let ticks = try XCTUnwrap(now.place?.ticks)
+        try await putTry(in: session)
+        await until { now.place?.offers.basses.isEmpty == true }
+        now.press(.melody)
+        await until { session.player.state == .playing }
+        standing.takeOut(try XCTUnwrap(standing.tries.first))
+        await until { now.place?.offers.basses.isEmpty == false }
+        XCTAssertEqual(now.place?.offers.basses.count, PlayNowAnswer.Bass.Kind.allCases.count)
+        XCTAssertEqual(now.place?.ticks, ticks)
+        XCTAssertEqual(now.part, .melody)
+    }
+
+    /// A try over the first bars, an octave up, stands in the piece.
+    private func putTry(in session: PolkaPieceSession) async throws {
+        let sources = SourcesController(piece: session.piece.id, file: nil)
+        let added = await sources.change(.draftsAdd, ["bars": ["first": 1, "last": 2], "now": SourcesController.now()])
+        let draft = try XCTUnwrap(added?["draft"] as? String), place = try XCTUnwrap(added?["place"] as? String)
+        let tried = await sources.change(.draftsTry, ["draft": draft, "place": place, "octave": 1, "now": SourcesController.now()])
+        _ = await sources.change(.draftsPutIn, ["draft": draft, "place": place, "variant": try XCTUnwrap(tried?["variant"] as? String), "now": SourcesController.now()])
+        await session.tools.drafts.standing.read()
+    }
+
     /// Their own place is left as a bar outside it is touched, and the place taken is the touched bar's, not the one the cursor was in.
     func testABarOutsideTheirPlaceTakesThePlaceAtTheTouch() async throws {
         let (kit, now) = try await opened()

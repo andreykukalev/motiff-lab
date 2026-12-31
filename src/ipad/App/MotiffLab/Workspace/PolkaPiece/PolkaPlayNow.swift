@@ -161,7 +161,12 @@ final class PolkaPlayNow: ObservableObject {
         let (core, cursor, language) = (core, took ? player.tick : nil, language)
         Task { [weak self] in
             let answer = await core.playNow(ticks, cursor: cursor, semitones: asks.semitones, language: language).value
-            guard let self, reading == asks, score.selectionModel.selection == chosen else { return }
+            guard let self, reading == asks else { return }
+            guard score.selectionModel.selection == chosen, score.selectionModel.took(chosen) == took else {
+                // The same stretch, now of other notes or the musician's own, is told by no other read.
+                if score.selectionModel.selection.map({ $0.onset..<$0.end }) == ticks { readAnew() }
+                return
+            }
             guard let answer else { return leave() }
             let section = took && answer.place.section ? answer.place.ticks : nil
             reading?.section = section
@@ -170,6 +175,24 @@ final class PolkaPlayNow: ObservableObject {
             place = Place(chosen: chosen, theirs: isTheirs(ticks, took: took), offers: answer)
             if part == .melody || screen == .cards && answer.basses.isEmpty { end() } else { sound() }
         }
+    }
+
+    /// What the place offers read again, as a try was put into the piece or taken out: the place itself and a melody that sounds stay.
+    func readAgain() {
+        guard let place else { return readAnew() }
+        let (core, language, semitones) = (core, language, player.sound.semitones)
+        Task { [weak self] in
+            let cursor = place.offers.place.section ? place.ticks.lowerBound : nil
+            let answer = await core.playNow(place.ticks, cursor: cursor, semitones: semitones, language: language).value
+            guard let self, let answer, screen != nil, let now = self.place, now.ticks == place.ticks, player.sound.semitones == semitones else { return }
+            self.place = Place(chosen: now.chosen, theirs: now.theirs, offers: answer)
+            if screen == .cards, part != .melody, answer.basses.isEmpty { stop() } else { sound() }
+        }
+    }
+
+    private func readAnew() {
+        reading = nil
+        read()
     }
 
     private func isTheirs(_ ticks: Range<Double>, took: Bool) -> Bool { !took || place?.theirs == true && place?.ticks == ticks }
@@ -210,7 +233,8 @@ final class PolkaPlayNow: ObservableObject {
         sound()
         // The engine has the part's notes before it starts, so the piece's own are not heard first.
         await player.soundApplied?.value
-        guard !Task.isCancelled, screen != nil, self.part == part else { return end() }
+        // Something else, a draft opened from its plate, may cover the notes by now.
+        guard !Task.isCancelled, screen != nil, self.part == part, !score.covered else { return end() }
         if !player.cycle { player.apply(.cycle) }
         host.playPlaceFromStart(from: nil)
     }

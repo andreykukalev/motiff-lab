@@ -33,17 +33,20 @@ internal static class PlayNowRequest
     /// playback.now of "span" {onset, end}, or of the musician's own section that holds "at" where one does: {"place": {"onset",
     /// "end", "section" (whether it is their section), "name" (the section's, "" without one)}, "chords": [{"symbol", "name"}] (the chords it is built
     /// on, the most held first), "basses": [{"kind", "mei" (its first bars, engraved alone)}] (none where fewer than half of
-    /// the bars hold a chord read surely: only the melody is offered then), "melody": {"onset", "end", "first", "last"} (the place's beginning)}.
+    /// the bars hold a chord read surely or a try stands in the place, no chords then either: only the melody is offered then), "melody": {"onset", "end", "first", "last"} (the place's beginning)}.
     /// </summary>
-    public static string Answer(SessionPiece state, KeyView view, Request request)
+    public static string Answer(OpenPiece piece, KeyView view, Request request)
     {
+        SessionPiece state = piece.State;
         MeterMap meter = state.Piece.Meter;
         TickSpan span = ChordRoundRequest.Span(request);
         (OwnSection? section, TickSpan place) = Place(request, span, state, meter);
         Words words = request.Text("language") is { } language ? Words.For(language) : state.Words;
         PieceDna harmony = ChordRoundRequest.HarmonyOf(state, view);
         IReadOnlyList<ChordRoundBar> bars = ChordRound.Of(harmony, meter, place, words);
-        bool clear = MainChords.AreClear(harmony, bars[0].Bar, bars[^1].Bar) && bars.Any(static bar => bar.State == ChordRoundState.Sounds);
+        // Read from what is written, they do not go with a try that sounds in its place (<see cref="TriesView"/>).
+        bool tried = TriesView.Standing(piece).Any(standing => standing.Span.Overlaps(place));
+        bool clear = !tried && MainChords.AreClear(harmony, bars[0].Bar, bars[^1].Bar) && bars.Any(static bar => bar.State == ChordRoundState.Sounds);
         TickSpan melody = PlayNow.Beginning(bars);
         return Facade.Answer.Write(json =>
         {

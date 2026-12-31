@@ -4958,6 +4958,8 @@ Brief 4.7.6, 4.7.9; canvas VP-14, B-113, B-112.
   with it, until the panel closes · B-112; the way there self-decided, as the canvas shows none · `PolkaPlayNowTests.testAPauseKeepsThePartWhilePlayingByTheChords`
 - `E-now-8` · What a chord does is not read surely, or the notes are hidden · no word beside the chord; no chords over hidden notes · self-decided ·
   `PolkaPlayNowTests.testTheWordsOfTheChords`
+- `E-now-9` · A try stands in the place · as E-try-in-piece-6: no chords and no basses, «На месте стоит ваша проба» and the way back in their place, and the melody, which is the
+  try's; put in or taken out under the open panel, the panel follows · behavior.ru.md, line 218 · `StandingTriesFacadeTests`, `PolkaPlayNowTests.testWhereATryStandsOnlyTheMelodyIsOffered`
 
 ## The stylus writes at once (#1138, 24.12; canvas ST-01, brief 4.11.9)
 

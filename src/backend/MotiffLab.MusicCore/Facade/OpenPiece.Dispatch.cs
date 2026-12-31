@@ -24,7 +24,7 @@ internal sealed partial class OpenPiece
             new("playback", static (piece, request) => piece.Playback(request), CallFlags.Showing | CallFlags.OpenFirst),
             new("playback.clicks", static (piece, request) => piece.Clicks(request), CallFlags.Showing),
             new("playback.chords", static (piece, request) => ChordRoundRequest.Answer(piece.State, piece.InKey(request), request), CallFlags.Showing),
-            new("playback.now", static (piece, request) => PlayNowRequest.Answer(piece.State, piece.InKey(request), request), CallFlags.Showing),
+            new("playback.now", static (piece, request) => PlayNowRequest.Answer(piece, piece.InKey(request), request), CallFlags.Showing),
             new("tempo.set", static (piece, request) => piece.SetTempo(request), CallFlags.Showing),
             new("beginning", static (piece, _) => BeginningAnswer.Of(piece.State), CallFlags.Showing),
             new("roll", static (piece, request) => piece.Roll(request), CallFlags.Showing | CallFlags.OpenFirst),

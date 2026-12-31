@@ -17,12 +17,13 @@ struct PolkaStructurePanel: View {
 
 /// «Сыграть сразу» (canvas VP-14, B-113; brief 4.7.9): the place, the chords it seems to be built on, and a card each for the bass of
 /// three kinds, the chords and the beginning of the melody, whose Play goes round; and whether the app plays the melody meanwhile. Where the
-/// chords are not read surely only the melody is there, and a line says so. PolkaPlayNow owns it all; `byChords` opens «Играть по
+/// chords are not read surely, or a try stands in the place, only the melody is there, and a line says so. PolkaPlayNow owns it all; `byChords` opens «Играть по
 /// аккордам» at the notes, where the chords sound.
 struct PolkaPlayNowPanel: View {
     @ObservedObject var session: PolkaPieceSession
     @ObservedObject private var now: PolkaPlayNow
     @ObservedObject private var line: PolkaToolsLine
+    @ObservedObject private var standing: PolkaStandingTries
     let layout: PolkaPiecePanelLayout
     let byChords: () -> Void
     let close: () -> Void
@@ -31,6 +32,7 @@ struct PolkaPlayNowPanel: View {
         self.session = session
         now = session.offers.playNow
         line = session.offers.line
+        standing = session.tools.drafts.standing
         self.layout = layout
         self.byChords = byChords
         self.close = close
@@ -42,7 +44,11 @@ struct PolkaPlayNowPanel: View {
         PolkaPiecePanelHost(layout: layout, title: text["polkaPiece.playNow"], icon: .keys, place: now.place?.row(in: session), text: text, close: close) {
             VStack(alignment: .leading, spacing: PolkaSpace.md) {
                 if let place = now.place {
-                    chords(place.offers)
+                    if let tried = standing.over(place.ticks) {
+                        PolkaTryStandsLine(standing: standing, one: tried, text: text)
+                    } else {
+                        chords(place.offers)
+                    }
                     if !place.offers.basses.isEmpty {
                         bass(place.offers)
                         card(.chords, detail: text["polkaPiece.playNow.chords.detail"]) {
