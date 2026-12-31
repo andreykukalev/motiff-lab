@@ -5182,7 +5182,7 @@ Brief 4.7.12, 4.7.13; canvas B-07, B-16, P-06, BP-13, C-07.
 - `E-draft-compare-1` · «Сравнить» pressed · the pair compared last is back, whatever row was chosen since (instruction, part 3); nothing compared yet, or that try deleted: the try chosen, else the last one · the second half self-decided · `PolkaDraftCompareTests`
 - `E-draft-compare-2` · Bar by bar was chosen and the try has other bars · the tile is dashed with why, the pair is heard whole; bar by bar is back with a try of the same bars · canvas DR-06, the rest self-decided · `PolkaDraftCompareTests`, `DraftInTurnFacadeTests`
 - `E-draft-compare-3` · Another try is touched while two are compared · it takes the try's place in the pair; «Написано» chosen in the list is heard alone · self-decided · `PolkaDraftCompareTests`
-- `E-draft-compare-4` · «Играть» of a row while two are compared · the comparison is off and the row sounds from the same moment; the pause of the row whose turn it is stops both and keeps the comparison, pressed as the turn changes too, for the page says which of the two it showed · instruction, part 3, the pause self-decided · none
+- `E-draft-compare-4` · «Играть» of a row while two are compared · the comparison is off and the row sounds from the same moment; the pause of the row whose turn it is stops both and keeps the comparison, pressed as the turn changes too, for the button does what it showed as the finger landed · instruction, part 3, the pause self-decided · `draft-head.test.mjs`
 - `E-draft-compare-5` · The comparison is turned on or off while it sounds · the sound goes on at the same place of the same row; what was silent stays silent · self-decided · `PolkaDraftCompareTests`, `EngineRendererTests.testMessagesSentTogetherComeInOneBlock`
 - `E-draft-compare-6` · The try compared is deleted · the last one left takes its place; with none left to compare the comparison is off and the button pale · self-decided · `PolkaDraftCompareTests`
 - `E-draft-compare-7` · The try is changed, or a new one made, while two are compared · the pair is heard with it · self-decided · none
@@ -5190,6 +5190,7 @@ Brief 4.7.12, 4.7.13; canvas B-07, B-16, P-06, BP-13, C-07.
 - `E-draft-compare-9` · A note is held over a bar line and the turns are bars · it ends with its turn and is struck again as its row goes on · self-decided, as a passage started there · `DraftInTurnFacadeTests`
 - `E-draft-compare-10` · «Повтор» is off · the pair sounds once through and stops · self-decided, as a row alone · none
 - `E-draft-compare-11` · The iPad upright or a narrow window · «Сравнить» keeps its width; the shelf has two or three rows as the notes' · self-decided · `PolkaShelfLayoutTests.testADraftsSheetHasRoomForComparing`
+
 ## A try put into the piece (build 1.37, #1148)
 
 - `E-try-in-piece-1` · The eye closed, sight-reading · the plate and the dashed line stay: the notes there are not those written · instruction of 30 December, part 3; sight-reading
@@ -5209,11 +5210,12 @@ Brief 4.7.12, 4.7.13; canvas B-07, B-16, P-06, BP-13, C-07.
 - `E-try-in-piece-9` · A try over two phrases, or in no phrase · the map names its bars, «Такты 2–5: стоит проба», in place of the phrase · self-decided · `PolkaStandingTriesTests`
 - `E-try-in-piece-10` · The assistant's comparison, the rhythm of a place, the bars shown beside another place · of what is written, whatever try stands there · self-decided ·
   `StandingTriesFacadeTests`
+
 ## An accompaniment, the recording and the assistant in a draft (build 1.37, #1152, #1149)
 
 - `E-draft-acc-1` · A bar of the place has no chord, or one the app is not sure of · the bar is silent and its label says «тишина» or «без имени»; a touch gives it a chord · brief 4.10.25, canvas B-51 · `AccompanimentTests`, `PolkaDraftOffersTests.testAPatternShownBeforeItIsPut`
 - `E-draft-acc-2` · No chord of the place is known · «Новая проба» and the panel say why in the place of the patterns · self-decided · `DraftAccompanimentFacadeTests`
-- `E-draft-acc-3` · The panel is closed with a pattern shown and not put · the tries are back with the one chosen before; nothing was kept · canvas B-50, the rest self-decided · none
+- `E-draft-acc-3` · The panel is closed with a pattern shown and not put · the tries are back with the one chosen before; nothing was kept; a comparison goes on with the last try. Another change of the draft made with the pattern shown takes the pattern off, and what that change made stays chosen · canvas B-50, the rest self-decided · none
 - `E-draft-acc-4` · A chord is changed in a try that does not sound · that try is chosen and sounds with the new chord; the piece's chords stay · canvas B-52, brief 4.10.25 · `DraftAccompanimentFacadeTests`
 - `E-draft-acc-5` · The app's name of a chord is wider than its bar, in large words · it is cut at the bar's end, VoiceOver says it whole · self-decided · none
 - `E-draft-beside-1` · The recording's notes were never recognised, or none of them is this place · «Выбрать участок» shows the whole recording between its edges, which the musician then moves · self-decided, the canvas has only a found stretch · `DraftBesideFacadeTests`

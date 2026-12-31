@@ -25,6 +25,7 @@ final class PolkaDraftOffers: ObservableObject {
     init(piece: Int32, tries: PolkaDraftTries) {
         self.piece = piece
         self.tries = tries
+        tries.changed = { [weak self] in self?.rest() }
     }
 
     /// The sheet goes.
@@ -79,14 +80,16 @@ final class PolkaDraftOffers: ObservableObject {
     /// The try the assistant's next question is about: the one chosen, or chosen before the offer shown; nil on what is written.
     var asked: String? { shown == nil ? draft?.built : built }
 
-    /// Nothing is offered any more: the tries are back, the one chosen before among them.
+    /// Nothing is offered any more: the tries are back, the one chosen before among them. What is written or the recording's notes, on the sheet
+    /// all along, do not come back into a pair being compared: that would end the comparison, which goes on with the last try.
     func clear() {
         guard let draft, shown != nil else { return }
-        let back = before
+        let back = draft.choice.comparing && draft.rows.contains { $0.variant == before } ? nil : before
         rest()
         Task { await draft.read(choosing: back) }
     }
 
+    /// The sheet is read without the offer next: closed, put, or another change of the draft is made (`PolkaDraftTries.changed`).
     private func rest() { (shown, before, built) = (nil, nil, nil) }
 
     /// The offer becomes a try (`PolkaDraftTries.put`); refused, it leaves the sheet, where the tries are back.

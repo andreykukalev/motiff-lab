@@ -21,6 +21,11 @@ struct PolkaDraftChoice: Equatable, Sendable {
         rows.contains { $0.number == nil && !$0.heard } ? rows.filter { $0.number != nil } : []
     }
 
+    /// The row chosen among `rows` just read: the first of `wanted` that is there, else the last try; never the recording's notes, which nobody chose.
+    static func settled(on wanted: [String?], in rows: [PolkaDraftRow]) -> String? {
+        wanted.lazy.compactMap { one in rows.first { $0.variant == one } }.first?.variant ?? rows.last { !$0.heard }?.variant
+    }
+
     /// The try a comparison is with, or would be: the one compared last, else the row chosen, else the last one.
     func partner(in rows: [PolkaDraftRow]) -> PolkaDraftRow? {
         let tries = Self.tries(of: rows)

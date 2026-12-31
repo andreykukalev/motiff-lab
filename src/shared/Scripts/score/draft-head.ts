@@ -16,8 +16,7 @@ export interface Around {
 
 export function headOf(row: SheetRow, play: HTMLButtonElement, around: Around, pressed: (press: SheetPress) => void): HTMLElement {
     const head = element("div", "head");
-    // What it shows is what it does, even as the turn goes to the other of two compared.
-    play.addEventListener("click", () => pressed(play.classList.contains("sounds") ? { pause: true } : { play: row.variant }));
+    onPlay(play, row.variant, pressed);
     const name = element("button", row.own ? "name own" : "name");
     name.textContent = row.title;
     const changed = !row.written && !row.offer && !around.alone;
@@ -28,6 +27,19 @@ export function headOf(row: SheetRow, play: HTMLButtonElement, around: Around, p
     else if (row.heard) head.append(...around.beside);
     else head.append(row.offer ? size(row) : card(row, { put: () => pressed({ put: row.variant }), takeOut: () => pressed({ takeOut: row.variant }) }), ...(row.more === "" ? [] : [more(row, pressed)]));
     return head;
+}
+
+/** A row's round button does what it showed as the finger landed, even if the turn goes to the other of two compared before it lifts. */
+export function onPlay(play: Pick<HTMLElement, "addEventListener" | "classList">, variant: string, pressed: (press: SheetPress) => void): void {
+    let landed: boolean | null = null;
+    play.addEventListener("pointerdown", () => (landed = play.classList.contains("sounds")));
+    play.addEventListener("pointercancel", () => (landed = null));
+    play.addEventListener("click", () => {
+        // VoiceOver and a keyboard press with no finger.
+        const sounded = landed ?? play.classList.contains("sounds");
+        landed = null;
+        pressed(sounded ? { pause: true } : { play: variant });
+    });
 }
 
 /** A button that leaves the sheet, with an arrow; not seen without `words`. */

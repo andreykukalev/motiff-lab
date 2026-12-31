@@ -55,6 +55,21 @@ public class DraftAccompanimentFacadeTests
     }
 
     [Fact]
+    public void The_assistant_is_told_what_a_try_changes_and_never_the_musicians_name_for_it()
+    {
+        MusicCoreFacade facade = Elise();
+        string variant = Try(facade, """ "variant": "v_0001", "pattern": "leftChords", "name": "Для Ани" """);
+
+        string sent = Call(facade, "drafts.context", $$"""{"draft": "d_0001", "place": "pl_0001", "variant": "{{variant}}"}""").GetProperty("context").GetRawText();
+        string techniques = facade.Call(1, "drafts.call", $$$"""{"draft": "d_0001", "place": "pl_0001", "variant": "{{{variant}}}", "tool": "place.techniques", "parameters": {}}""");
+
+        Assert.Contains("\"source.variant\"", sent, StringComparison.Ordinal);
+        Assert.DoesNotContain("Для Ани", System.Text.RegularExpressions.Regex.Unescape(sent), StringComparison.Ordinal);
+        Assert.Contains("\"ok\":true", techniques, StringComparison.Ordinal);
+        Assert.DoesNotContain("Для Ани", System.Text.RegularExpressions.Regex.Unescape(techniques), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void An_offer_is_shown_written_and_opened_and_nothing_of_it_is_kept()
     {
         MusicCoreFacade facade = Elise();

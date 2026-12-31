@@ -41,8 +41,9 @@ final class PolkaDraftSheet: NSObject {
         webView.scrollView.bounces = false
         webView.scrollView.contentInsetAdjustmentBehavior = .never
         let watch = WebContentWatch(phase: "draft") { [weak self] in
-            self?.ready = false
-            self?.shows = false
+            guard let self else { return false }
+            (ready, shows) = (false, false)
+            return true
         }
         self.watch = watch
         webView.navigationDelegate = watch

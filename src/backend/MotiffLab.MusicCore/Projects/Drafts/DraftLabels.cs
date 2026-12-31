@@ -69,9 +69,10 @@ internal static class DraftLabels
     /// A variant on the draft's map: what it was copied from with the bars there, and the part taken when not all:
     /// «Запись 9–12 · правая рука», "Recording 9–12 · right hand"; a bridge candidate by its kind, «Доминанта»; a carried
     /// приём by its kind, «Перенесённый приём: октава», "Carried technique: octave"; a try by its name and changes, «Проба
-    /// «тяжёлый бас»: левая рука аккордами».
+    /// «тяжёлый бас»: левая рука аккордами». Not <paramref name="named"/>, without the musician's own name for it, as the
+    /// assistant is told of it: no consent names a try's name (0045).
     /// </summary>
-    public static string Variant(DraftVariant variant, Words words)
+    public static string Variant(DraftVariant variant, Words words, bool named = true)
     {
         ArgumentNullException.ThrowIfNull(variant);
         if (DraftBridges.KindOf(variant) is { } bridge)
@@ -86,7 +87,7 @@ internal static class DraftLabels
 
         if (TryRecipe.Of(variant) is { } recipe)
         {
-            string[] told = [recipe.Name is { } name ? words.T($"Try “{name}”", $"Проба «{name}»") : Name(DraftSourceKind.Try, words), TryLabels.Changes(recipe, variant.Music, words)];
+            string[] told = [named && recipe.Name is { } name ? words.T($"Try “{name}”", $"Проба «{name}»") : Name(DraftSourceKind.Try, words), TryLabels.Changes(recipe, variant.Music, words)];
             return string.Join(": ", told.Where(static each => each.Length > 0));
         }
 
