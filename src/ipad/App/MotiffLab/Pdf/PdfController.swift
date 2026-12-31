@@ -216,7 +216,7 @@ final class PdfController: NSObject, ObservableObject {
         for number in markedPages.union(now) where (1...document.pageCount).contains(number) {
             guard let page = document.page(at: number - 1) else { continue }
             if InkProbe.differs {
-                differ(page, inked[number] ?? [])
+                InkMark.put(inked[number] ?? [], on: page)
                 continue
             }
             for annotation in page.annotations where annotation is BookmarkTab || annotation is InkMark {
@@ -237,7 +237,7 @@ final class PdfController: NSObject, ObservableObject {
     func markInk(on number: Int) {
         guard let page = document?.page(at: number - 1) else { return }
         if InkProbe.differs {
-            differ(page, shown(strokes).filter { $0.page == number })
+            InkMark.put(shown(strokes).filter { $0.page == number }, on: page)
             view?.annotationsChanged(on: page)
             return
         }
@@ -248,12 +248,6 @@ final class PdfController: NSObject, ObservableObject {
             page.addAnnotation(mark)
         }
         view?.annotationsChanged(on: page)
-    }
-
-    private func differ(_ page: PDFPage, _ strokes: [DocumentStroke]) {
-        let change = InkMark.change(page.annotations.compactMap { $0 as? InkMark }, to: strokes, on: page)
-        change.gone.forEach(page.removeAnnotation)
-        change.new.forEach(page.addAnnotation)
     }
 
     nonisolated static func bookmarks(_ marks: Any?) -> [PageBookmarkEntry] {

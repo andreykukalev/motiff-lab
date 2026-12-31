@@ -142,79 +142,6 @@ final class PdfFreezeProbeTests: XCTestCase {
         }
     }
 
-    private func probe(_ title: String, _ page: CGSize, strokes: Int, zoom: Double, differs: Bool = false, one: Bool = false) async throws {
-        (InkProbe.differs, InkProbe.one) = (differs, one)
-        let saved = PenMemory.saved()
-        defer { PenMemory.keep(saved) }
-        PenMemory.keep(PenState())
-        let piece = try await OpenPiece.open(fileName: "Photos.pdf", data: photos(page), language: "ru").get()
-        defer { _ = MusicCore.close(piece: piece.id) }
-        let session = PolkaPdfSession(piece: piece)
-        await session.appeared()
-        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 834, height: 1_194))
-        window.windowScene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
-        let view = BarPdfView(frame: CGRect(x: 0, y: 100, width: 834, height: 900))
-        window.addSubview(view)
-        window.makeKeyAndVisible()
-        defer { window.isHidden = true }
-        view.apply(PageViewSettings.Shown(turning: .pages, size: .page))
-        view.document = session.pdf.document
-        view.showView(1)
-        session.pdf.view = view
-        session.pdf.attachTurns(to: view)
-        session.pdf.attach(to: view)
-        session.pdf.shown(first: 1, last: 1)
-        session.stylus.away = false
-        try await Task.sleep(for: .seconds(1))
-        let watch = MainWatch()
-        watch.start()
-        defer { watch.stop() }
-        func say(_ what: String) {
-            let (gaps, stacks) = watch.take()
-            report.append("\(title) \(what): \(gaps); \(InkProbe.take())")
-            report += stacks.prefix(1)
-        }
-        let on = try XCTUnwrap(view.currentPage)
-        let box = view.convert(on.bounds(for: .cropBox), from: on)
-        for stroke in 0..<strokes {
-            // A dense scribble of five seconds, 240 points a second, to and fro across the page.
-            let points = (0..<1_200).map { index -> InkSample in
-                let across = 0.5 + 0.4 * sin(Double(index) / 40), down = 0.25 + 0.01 * Double(stroke) + 0.15 * Double(index) / 1_200
-                return InkSample(CGPoint(x: box.minX + across * box.width, y: box.minY + down * box.height), pressure: 0.4 + 0.2 * sin(Double(index) / 15))
-            }
-            session.pdf.ink.ended(points)
-            await session.stylus.writes.keepLast()
-            try await Task.sleep(for: .milliseconds(30))
-        }
-        try await Task.sleep(for: .seconds(1))
-        say("\(strokes) strokes, \(memory())")
-        if zoom > 1 {
-            view.scaleFactor *= zoom
-            try await Task.sleep(for: .seconds(2))
-            say("zoomed in \(zoom), \(memory())")
-        }
-        let start = ContinuousClock.now
-        var most = 0
-        for press in 0..<8 where ContinuousClock.now - start < .seconds(60) {
-            let began = ContinuousClock.now
-            // Rubbed to and fro over the scribble, a fifth of the page in one frame.
-            for move in 0..<40 {
-                let from = CGPoint(x: move % 2 == 0 ? 150 : 650, y: 300 + 20 * CGFloat(press % 4) + 5 * CGFloat(move))
-                session.stylus.writes.rub([from, CGPoint(x: 400, y: from.y + 2)], reach: 6, lifted: false)
-                try await Task.sleep(for: .milliseconds(8))
-                most = max(most, footprint())
-            }
-            let shown = session.pdf.shown(session.pdf.strokes).count
-            session.stylus.writes.rub([], reach: 6, lifted: true)
-            let lifted = ContinuousClock.now
-            await session.stylus.writes.keepLast()
-            try await Task.sleep(for: .milliseconds(8))
-            say("press \(press): \(shown) pieces, 40 moves in \(lifted - began), kept in \(ContinuousClock.now - lifted), most \(most) MB")
-        }
-        try await Task.sleep(for: .seconds(3))
-        say("rest, \(memory())")
-    }
-
     private func memory() -> String { "\(footprint()) MB" }
 
     private func footprint() -> Int {
@@ -227,7 +154,11 @@ final class PdfFreezeProbeTests: XCTestCase {
     }
 
     /// The whole app: a PDF of photographs opened from the library beside «Распознать ноты», drawn on, rubbed, left for the library, back.
-    func testTheAppItselfDrawnOnAndLeft() async throws {
+    func testTheAppItselfDifferingMarks() async throws { try await drawn("DIFFERS", one: false) }
+    func testTheAppItselfOneMark() async throws { try await drawn("ONE", one: true) }
+
+    private func drawn(_ title: String, one: Bool) async throws {
+        (InkProbe.differs, InkProbe.one) = (true, one)
         InkProbe.opensNotes = true
         defer { InkProbe.opensNotes = false }
         for _ in 0..<100 where InkProbe.library == nil { try await Task.sleep(for: .milliseconds(100)) }
@@ -241,7 +172,7 @@ final class PdfFreezeProbeTests: XCTestCase {
         defer { watch.stop() }
         func say(_ what: String) {
             let (gaps, stacks) = watch.take()
-            print("PROBE-LINE \(what), \(memory()): \(gaps); \(InkProbe.take())")
+            print("PROBE-LINE \(title) \(what), \(memory()): \(gaps); \(InkProbe.take())")
             stacks.prefix(2).forEach { print("PROBE-STACK \($0)") }
             fflush(stdout)
         }
@@ -249,7 +180,7 @@ final class PdfFreezeProbeTests: XCTestCase {
         let piece = try XCTUnwrap(library.piece), file = try XCTUnwrap(piece.file)
         try await Task.sleep(for: .seconds(3))
         say("opened")
-        for round in 0..<4 {
+        for round in 0..<3 {
             let pdf = try XCTUnwrap(ScreensProbe.pdf), view = try XCTUnwrap(pdf.view as? BarPdfView)
             let stylus = try XCTUnwrap(view.pageKeys.steps.keeper as? PdfStylus)
             print("PROBE-LINE round \(round): view \(view.bounds.size), window \(view.window?.bounds.size ?? .zero), scale \(view.scaleFactor), white \(view.white), beside \(view.pair.beside), open \(stylus.writes.penOn)")
@@ -258,7 +189,8 @@ final class PdfFreezeProbeTests: XCTestCase {
             try await Task.sleep(for: .milliseconds(500))
             say("round \(round) pencil taken")
             let on = try XCTUnwrap(view.currentPage), box = view.convert(on.bounds(for: .cropBox), from: on)
-            for stroke in 0..<10 {
+            for stroke in 0..<12 {
+                stylus.writes.draw(with: stroke % 4 == 3 ? .marker : .pencil)
                 let points = (0..<1_000).map { index -> InkSample in
                     let across = 0.5 + 0.35 * sin(Double(index) / 40), down = 0.2 + 0.03 * Double(stroke) + 0.15 * Double(index) / 1_000
                     return InkSample(CGPoint(x: box.minX + across * box.width, y: box.minY + down * box.height), pressure: 0.5)
@@ -278,17 +210,20 @@ final class PdfFreezeProbeTests: XCTestCase {
             stylus.writes.draw(with: .eraser)
             pdf.ink.hold(true, pencil: true)
             var gone: [InkSample] = []
+            var rubbing = Duration.zero
             for move in 0..<100 {
                 let at = CGPoint(x: box.minX + (0.2 + 0.006 * Double(move)) * box.width, y: box.minY + (0.4 + 0.05 * sin(Double(move) / 4)) * box.height)
                 gone.append(InkSample(at))
+                let began = ContinuousClock.now
                 pdf.ink.rubbed([at], 6, false, gone)
+                rubbing += ContinuousClock.now - began
                 try await Task.sleep(for: .milliseconds(8))
             }
-            if round != 3 {
+            do {
                 pdf.ink.rubbed([], 6, true, gone)
                 pdf.ink.hold(false, pencil: true)
             }
-            say("round \(round) rubbed, strokes \(pdf.strokes.count), white \(view.white), scale \(view.scaleFactor)")
+            say("round \(round) rubbed, itself \(rubbing), shown \(pdf.shown(pdf.strokes).count), strokes \(pdf.strokes.count), white \(view.white), scale \(view.scaleFactor)")
             InkProbe.leave(piece)
             try await Task.sleep(for: .seconds(4))
             say("round \(round) left for the library")

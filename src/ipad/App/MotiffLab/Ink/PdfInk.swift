@@ -177,12 +177,12 @@ final class InkMark: PDFAnnotation {
     }
 
     /// The strokes as one mark, all of the first one's tool, each in its colour.
-    init(_ strokes: [DocumentStroke], on page: PDFPage) {
+    init(_ strokes: [DocumentStroke], on page: PDFPage, made: [String: InkPaint.Outline] = [:]) {
         let box = page.bounds(for: .cropBox)
         let highlighter = strokes.first?.tool == "highlighter"
         // The page is paper in both appearances, so the inks are the daylight ones.
         let outlines = strokes.map { stroke in
-            InkPaint.Outline(path: InkOutline.path(stroke.samples(in: box), radius: stroke.radius(in: box), followsPressure: !highlighter),
+            made[stroke.id] ?? InkPaint.Outline(path: InkOutline.path(stroke.samples(in: box), radius: stroke.radius(in: box), followsPressure: !highlighter),
                              colour: (highlighter ? InkPaint.marker(stroke.colour) : InkPaint.pen(stroke.colour)).uiColor.cgColor)
         }
         let bounds = outlines.reduce(CGRect.null) { $0.union($1.path.boundingBoxOfPath) }.insetBy(dx: -2, dy: -2)
@@ -213,12 +213,19 @@ final class InkMark: PDFAnnotation {
         InkProbe.drew(DispatchTime.now().uptimeNanoseconds - began, context.boundingBoxOfClipPath, context.ctm.a)
     }
 
-    /// Of the marks `have` on the page, those that go, and the new ones that come, for the `strokes` to show.
-    static func change(_ have: [InkMark], to strokes: [DocumentStroke], on page: PDFPage) -> (gone: [InkMark], new: [InkMark]) {
-        let highlights = strokes.filter { $0.tool == "highlighter" }
-        let wanted = (highlights.isEmpty ? [] : [highlights]) + strokes.filter { $0.tool != "highlighter" }.map { [$0] }
-        let kept = Set(have.map { $0.strokes.map(\.id) }), asked = Set(wanted.map { $0.map(\.id) })
-        return (have.filter { !asked.contains($0.strokes.map(\.id)) }, wanted.filter { !kept.contains($0.map(\.id)) }.map { InkMark($0, on: page) })
+    /// The page with these strokes: what of its marks is the same stays.
+    static func put(_ strokes: [DocumentStroke], on page: PDFPage) {
+        let have = page.annotations.compactMap { $0 as? InkMark }
+        let highlights = strokes.filter { $0.tool == "highlighter" }, written = strokes.filter { $0.tool != "highlighter" }
+        var wanted = highlights.isEmpty ? [] : [highlights]
+        if InkProbe.one { wanted += written.isEmpty ? [] : [written] } else { wanted += written.map { [$0] } }
+        var asked = Set(wanted.map { $0.map(\.id) })
+        // The highlighter's layer lies under the pen's strokes: where it changes, they go over it again.
+        if !highlights.isEmpty, !have.contains(where: { $0.strokes.map(\.id) == highlights.map(\.id) }) { asked = [] }
+        let kept = have.filter { asked.contains($0.strokes.map(\.id)) }, stays = Set(kept.map { $0.strokes.map(\.id) })
+        let made = Dictionary(have.flatMap { mark in zip(mark.strokes.map(\.id), mark.outlines) }) { first, _ in first }
+        have.filter { !asked.contains($0.strokes.map(\.id)) }.forEach(page.removeAnnotation)
+        wanted.filter { !stays.contains($0.map(\.id)) }.forEach { page.addAnnotation(InkMark($0, on: page, made: made)) }
     }
 }
 
