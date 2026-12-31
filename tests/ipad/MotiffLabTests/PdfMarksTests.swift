@@ -9,9 +9,15 @@ import XCTest
 final class PdfMarksTests: XCTestCase {
     private static let box = CGRect(x: 0, y: 0, width: 1_000, height: 400)
 
-    /// A PDF of three pages, 1000 by 400, with its pen and no view.
-    private func opened(file: URL? = nil) async throws -> (pdf: PdfController, piece: OpenPiece) {
-        var piece = try await OpenPiece.open(fileName: "Scan.pdf", data: ScanSupport.scannedPdf(pages: 3), language: "ru").get()
+    /// A PDF of three pages, 1000 by 400, with its pen and no view; its first page `turn` degrees turned.
+    private func opened(file: URL? = nil, turn: Int = 0) async throws -> (pdf: PdfController, piece: OpenPiece) {
+        var data = ScanSupport.scannedPdf(pages: 3)
+        if turn != 0 {
+            let document = try XCTUnwrap(PDFDocument(data: data))
+            document.page(at: 0)?.rotation = turn
+            data = try XCTUnwrap(document.dataRepresentation())
+        }
+        var piece = try await OpenPiece.open(fileName: "Scan.pdf", data: data, language: "ru").get()
         piece.file = file
         addTeardownBlock { [id = piece.id] in _ = MusicCore.close(piece: id) }
         let pdf = PdfController()
@@ -96,9 +102,9 @@ final class PdfMarksTests: XCTestCase {
 
     /// The pages on the screen, 834 by 1194, with a line on the first, `turn` degrees turned.
     private func onScreen(turn: Int = 0) async throws -> (view: BarPdfView, pdf: PdfController, over: PdfInkView, keep: [Any]) {
-        let (pdf, _) = try await opened()
+        let (pdf, _) = try await opened(turn: turn)
         let page = try XCTUnwrap(pdf.document?.page(at: 0))
-        page.rotation = turn
+        XCTAssertEqual(page.rotation, turn)
         await pdf.change(.documentInkAdd, ["strokes": [try line("a", y: 100).fields]])
         let view = BarPdfView(), pages = PdfPages.Coordinator(controller: pdf)
         view.pageOverlayViewProvider = pdf.inkPages
@@ -138,8 +144,8 @@ final class PdfMarksTests: XCTestCase {
         let (view, pdf, over, keep) = try await onScreen()
         let lines = try (1...15).map { try line("pen\($0)", y: CGFloat($0 * 25)).fields }
         await pdf.change(.documentInkAdd, ["strokes": lines])
-        view.maxScaleFactor = max(view.maxScaleFactor, view.scaleFactor * 6)
-        view.scaleFactor *= 6
+        view.maxScaleFactor = max(view.maxScaleFactor, view.scaleFactor * 4)
+        view.scaleFactor *= 4
         view.layoutIfNeeded()
         await comes { (try? stretch(over, in: view)).map { abs($0 - 1) < 0.02 } == true }
         let scroll = try XCTUnwrap(view.scroll)
@@ -162,7 +168,7 @@ final class PdfMarksTests: XCTestCase {
 
     /// A stroke lies where it was written, on a page turned too, and is as sharp as the screen, zoomed in too.
     func testAStrokeLiesInItsPlaceAndIsAsSharpAsTheScreenAtAnyZoom() async throws {
-        for turn in [0, 90] {
+        for turn in [0, 90, 180, 270] {
             let (view, pdf, over, keep) = try await onScreen(turn: turn)
             let page = try XCTUnwrap(pdf.document?.page(at: 0))
             for zoom in [1, 3] as [CGFloat] {

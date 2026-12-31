@@ -63,12 +63,23 @@ struct PdfInkLook {
 }
 
 extension PDFPage {
-    /// From the page's own coordinates to those of a view that shows the page whole, `size` big, turned as the page is turned.
+    /// The page's size as it is shown, turned as it is (`rotation`), in its own points. `transform(for:)` leaves the turn out.
+    var shownSize: CGSize {
+        let size = bounds(for: .cropBox).size
+        return rotation % 180 == 0 ? size : CGSize(width: size.height, height: size.width)
+    }
+
+    /// From the page's own coordinates, up from its bottom before it is turned, to those of a view that shows the page whole, `size` big.
     func shown(in size: CGSize) -> CGAffineTransform {
-        let upright = transform(for: .cropBox), box = bounds(for: .cropBox).applying(upright)
+        let box = bounds(for: .cropBox), whole = shownSize
         guard box.width > 0, box.height > 0 else { return .identity }
-        return upright.concatenating(CGAffineTransform(translationX: -box.minX, y: -box.maxY))
-            .concatenating(CGAffineTransform(scaleX: size.width / box.width, y: -size.height / box.height))
+        let turned = switch (rotation % 360 + 360) % 360 {
+        case 90: CGAffineTransform(a: 0, b: 1, c: 1, d: 0, tx: -box.minY, ty: -box.minX)
+        case 180: CGAffineTransform(a: -1, b: 0, c: 0, d: 1, tx: box.maxX, ty: -box.minY)
+        case 270: CGAffineTransform(a: 0, b: -1, c: -1, d: 0, tx: box.maxY, ty: box.maxX)
+        default: CGAffineTransform(a: 1, b: 0, c: 0, d: -1, tx: -box.minX, ty: box.maxY)
+        }
+        return turned.concatenating(CGAffineTransform(scaleX: size.width / whole.width, y: size.height / whole.height))
     }
 }
 
@@ -195,8 +206,7 @@ final class PdfInkView: UIView {
     /// Lays the tiles so that a pixel of theirs is one of the screen's, if they are not.
     private func sharpen() {
         guard let pages, bounds.width > 0, bounds.height > 0 else { return }
-        let box = page.bounds(for: .cropBox).applying(page.transform(for: .cropBox))
-        let wanted = traitCollection.displayScale * pages.scaleFactor * box.width / bounds.width
+        let wanted = traitCollection.displayScale * pages.scaleFactor * page.shownSize.width / bounds.width
         let sharpness = min(wanted, Self.most / max(bounds.width, bounds.height))
         guard sharpness > 0, laid.size != bounds.size || abs(sharpness - laid.sharpness) > sharpness / 100 else { return }
         laid = (bounds.size, sharpness)
