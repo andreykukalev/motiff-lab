@@ -2979,10 +2979,8 @@ IN-45): `Workspace/PolkaLibrary/PolkaLibraryRow`, `PolkaLibraryCardFacts`, `Polk
 - `E-polka-library-15` · What changes the file of the piece that sounds under the library · «Сведения о пьесе» and the tags
   are written through the open piece; deleting it, and renaming or deleting a label, close it first (its sound stops)
   with every change in its file · nothing the musician did is lost or written back · self-decided, 1.31
-- `E-polka-library-16` · The strip and the row of the piece opened last · the row counts as in view when its middle is
-  above the strip's room, whether the strip stands there or not, so the two never take turns; in «Метки приёмов» and
-  «Мои наблюдения» the strip always stands, and what they show ends above it · self-decided, 1.31 ·
-  `PolkaLibrarySoundTests.testTheOpenPiecesRowIsInViewWhileAnyOfItsRowsIs`
+- `E-polka-library-16` · The strip and the row of the piece opened last · both show: the strip stands in every section while a piece is open, and what
+  each section shows ends above it · Andrei, 31.12 (E-polka-library-14) · `PolkaLibrarySoundTests.testTheStripStandsWhileThePieceIsStillToo`
 - `E-polka-library-17` · A recording or a PDF beside a piece's notes, or a recording shown over them, left for the library ·
   only what the piece's own screen plays goes on; the recording or the other notes stop where they are and stand there as the piece comes back · self-decided, 1.31, amended in 1.35
 - `E-polka-library-18` · The PDFs being checked while a piece is opened or on the screen · the check rests, a PDF half read
