@@ -202,7 +202,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, FingerScore, 
         focusModel = FocusModel(selection: selecting)
         sourcesModel = sourcing
         penModel = PenModel()
-        marksModel = MarksModel(selection: selecting) { DeviceSettings.shared.resolved(overrides: $0) }
+        marksModel = MarksModel { DeviceSettings.shared.resolved(overrides: $0) }
         checkModel = CheckModel(selection: selecting) { ScanServer.jobs }
         super.init()
         penModel.score = self
@@ -404,7 +404,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, FingerScore, 
     private func markEvent(_ event: PageEvent) {
         switch event {
         case .noteMarker(let id):
-            marksModel.openNote(id)
+            marksModel.desk.open(id)
         case .checkFlag, .unreadPage:
             doubts.took(event)
         case .differBar(let bar):

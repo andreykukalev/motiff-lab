@@ -11,7 +11,7 @@
 // selects what the rectangle covers (selection-rect.ts); the stylus never moves the page while the rule is on. What it
 // shows is drawn by selection-place-draw.ts.
 
-import type { ScoreBar, ScoreGeometry } from "./score-geometry.js";
+import type { ScoreGeometry } from "./score-geometry.js";
 import type { ScoreBeats } from "./selection-beats.js";
 import { barLines, keyLines } from "./selection-beats.js";
 import { MUSIC_REACH, bandBoxes } from "./selection-boxes.js";
@@ -19,7 +19,6 @@ import { HOLD_MS, HOLD_SLOP, type SelectionChange, type TickRange, extendedRange
 import { barlines, tickAt } from "./selection-handles.js";
 import {
     type PlaceEnd,
-    type PlaceGesture,
     type PlaceRule,
     type Tap,
     doubleTap,
@@ -36,7 +35,7 @@ import { EdgeScroll } from "./edge-scroll.js";
 import { tapSlop } from "./short-press.js";
 import { type PlacePress, PlaceTouches } from "./selection-place-touches.js";
 import { clearOverlays, drawEdges, drawOverlays, edgeRings } from "./selection-place-draw.js";
-import { type PressHost, type PressPoint, ownTarget, pressedPlace, ringAt } from "./selection-place-press.js";
+import { type PlaceDrag, type PressHost, type PressPoint, ownTarget, pressedPlace, ringAt } from "./selection-place-press.js";
 
 /** What the layer needs from the page. */
 export interface PlaceHost extends PressHost {
@@ -74,27 +73,6 @@ export interface PlaceHost extends PressHost {
     grid?(geometry: ScoreGeometry): readonly number[] | null;
     /** Whether the layer draws the selection's edges; false for the stylus' filled bars (page-colouring.ts), which has no selection. */
     readonly edges?: boolean;
-}
-
-interface PlaceDrag {
-    pointerId: number;
-    pointerType: string;
-    /** Where the press began, in content pixels and in the window, and where the pointer is now in the window. */
-    x: number;
-    y: number;
-    pressY: number;
-    clientX: number;
-    clientY: number;
-    gesture: PlaceGesture;
-    /** How far it may move and still be a tap or a hold: `tapSlop` under the kit's `touch` rule. */
-    slop: number;
-    id: string;
-    selection: TickRange | null;
-    pressTick: number;
-    bar: ScoreBar | undefined;
-    /** What the gesture would select now; null while it shows nothing new. */
-    preview: TickRange | null;
-    timer: number;
 }
 
 /** The pointer of `lead`, no browser's. */
@@ -172,16 +150,17 @@ export class PlaceLayer {
 
     /**
      * A step of the app's own pointer, the stylus on an edge's ring where it writes, whose touches the page never hears
-     * (ipad-page/page-lead.ts): the edge moves as by a finger; a layer without edges is led from anywhere. Whether it has something.
+     * (ipad-page/page-lead.ts): the edge moves as by a finger; a layer without edges is led from anywhere, and so is a new place,
+     * `anew`: a tap takes the one bar. Whether it has something.
      */
-    lead(step: "down" | "move" | "up" | "cancel", at: Pick<PointerEvent, "clientX" | "clientY">): boolean {
+    lead(step: "down" | "move" | "up" | "cancel", at: Pick<PointerEvent, "clientX" | "clientY">, anew = false): boolean {
         const event = { pointerId: LED_POINTER, pointerType: "touch", isPrimary: true, button: 0, timeStamp: performance.now(), target: this.root, ...at };
         if (step === "down") {
             this.end();
-            if (this.host.edges !== false && ringAt(this.root, this.host, this.point(at.clientX, at.clientY)) === undefined) {
+            if (!anew && this.host.edges !== false && ringAt(this.root, this.host, this.point(at.clientX, at.clientY)) === undefined) {
                 return false;
             }
-            this.onDown(event);
+            this.press(event, anew);
         } else if (this.drag?.pointerId !== LED_POINTER) {
             return false;
         } else if (step === "move") {
@@ -244,13 +223,15 @@ export class PlaceLayer {
         return beats !== null ? keyLines(beats, geometry.bars) : barlines(geometry.bars);
     }
 
-    private readonly onDown = (event: PlacePress): void => {
+    private readonly onDown = (event: PlacePress): void => this.press(event, false);
+
+    private press(event: PlacePress, anew: boolean): void {
         // A click that comes after this press is this press's own, never the last gesture's.
         this.swallowNextClick = false;
         if (this.drag !== null && staleGesture(this.drag, event)) {
             this.end();
         }
-        const rule = this.host.rule(event.pointerType);
+        const rule = anew ? "now" : this.host.rule(event.pointerType);
         const geometry = this.host.geometry();
         if (this.drag !== null || !this.host.on() || rule === "none" || geometry === null || (event.pointerType === "mouse" && event.button !== 0)) {
             return;
@@ -261,16 +242,16 @@ export class PlaceLayer {
         }
         const at = this.point(event.clientX, event.clientY);
         const selection = this.selection();
-        const place = pressedPlace(this.root, this.host, geometry, selection, at, rule);
+        const place = pressedPlace(this.root, this.host, geometry, anew ? null : selection, at, rule);
         const drag: PlaceDrag = {
             pointerId: event.pointerId, pointerType: event.pointerType, x: at.x, y: at.y, pressY: event.clientY, clientX: event.clientX, clientY: event.clientY,
-            gesture: placePress(place, rule), slop: rule === "touch" ? tapSlop() : HOLD_SLOP, id: nextGestureId(), selection, pressTick: tickAt(geometry, at.x, at.y), bar: geometry.barNear(at.x, at.y), preview: null, timer: 0,
+            gesture: placePress(place, rule), slop: rule === "touch" ? tapSlop() : HOLD_SLOP, id: nextGestureId(), selection, pressTick: tickAt(geometry, at.x, at.y), bar: geometry.barNear(at.x, at.y), anew, preview: null, timer: 0,
         };
         if (rule === "longPress" || rule === "touch") {
             drag.timer = window.setTimeout(() => this.step(drag, placeHeld(drag.gesture)), HOLD_MS);
         }
         this.drag = drag;
-    };
+    }
 
     private readonly onMove = (event: PlacePress): void => {
         const drag = this.drag;
@@ -392,7 +373,12 @@ export class PlaceLayer {
             // pointer lifts, so it is swallowed whenever it comes, until the next press.
             this.swallowNextClick = true;
         }
-        this.finish(drag, end, this.point(event.clientX, event.clientY), event.timeStamp);
+        const at = this.point(event.clientX, event.clientY);
+        if (drag.anew) {
+            this.finishAnew(drag, end, at);
+        } else {
+            this.finish(drag, end, at, event.timeStamp);
+        }
         if (end === "touchTap" && clickless && !this.swallowNextClick) {
             this.host.tapped?.(event);
         }
@@ -465,6 +451,16 @@ export class PlaceLayer {
         return paired;
     }
 
+    /** A new place led from anywhere: what the movement went over, a tap the bar, though it is the place already; off the notes nothing. */
+    private finishAnew(drag: PlaceDrag, end: PlaceEnd, at: { x: number; y: number }): void {
+        const how = placeChange(end, drag.selection !== null);
+        if (end === "tap") {
+            this.barTapped(at, how, drag.id, true);
+        } else if (end === "draw" && drag.preview !== null) {
+            this.host.chosen(drag.preview, how, drag.id, true);
+        }
+    }
+
     /** A tap outside the selection: the note head under it, else the bar. */
     private tap(at: { x: number; y: number }, how: SelectionChange, gesture: string): void {
         const geometry = this.host.geometry();
@@ -480,14 +476,14 @@ export class PlaceLayer {
     }
 
     /** The bar under a tap, chosen whole. */
-    private barTapped(at: { x: number; y: number }, how: SelectionChange, gesture: string): void {
+    private barTapped(at: { x: number; y: number }, how: SelectionChange, gesture: string, led = false): void {
         const geometry = this.host.geometry();
         if (geometry === null) {
             return;
         }
         const bar = geometry.barNear(at.x, at.y);
         if (bar !== undefined && Number.isFinite(bar.end)) {
-            this.host.chosen({ start: bar.tick, end: bar.end }, how, gesture, false);
+            this.host.chosen({ start: bar.tick, end: bar.end }, how, gesture, led);
         }
     }
 

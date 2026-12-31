@@ -5,7 +5,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Marks`.
 ## Files
 
 `BookmarkShelf`, `Bookmarks`, `Check`, `CheckDrawer`, `CheckModel`, `EditsLayer`, `EditsLayerSection`, `HighlightPaint`, `Marks`,
-`MarksModel`, `MarksViews`, `MarksWords`, `ReadingMarks`, `ReadingMarksViews`, `ScanReviewBlock` (`.swift`). v2.0 stage 0:
+`MarksModel`, `MarksViews`, `MarksWords`, `NoteDesk`, `ReadingMarks`, `ReadingMarksViews`, `ScanReviewBlock` (`.swift`). v2.0 stage 0:
 the models keep their files, their views moved to `CheckDrawer`, `EditsLayerSection`, `MarksViews` (`NoteCard`,
 `LayersList`, `NotesList`) and `ReadingMarksViews`, their words to `MarksWords` (`docs/v20-kept-layer.md`).
 
@@ -23,12 +23,16 @@ the models keep their files, their views moved to `CheckDrawer`, `EditsLayerSect
   selection menu's «Выделить цветом» (`HighlightRow`) is gone with it.
 
 - `MarksModel.swift` (S6, ADR 0031 section 3, v0.10 d-4): `MarksModel`, the marks' state and their own rules; it reads
-  `SelectionModel` and is given the device's settings resolved for a piece (`DeviceSettings.resolved`). Since v1.6
+  nothing of the selection and is given the device's settings resolved for a piece (`DeviceSettings.resolved`). Since v1.6
   i-10b it draws and changes the marks (`draw`, `changeMarks`), the bookmarks' flags and margin notes, the layers and the
   settings followed, and what the page hides (`applyLayers`), through `MarksScore` (what Marks may not name: Check's
   drawer, the versions). The lists of layers and of the kinds of extra information (`layers`,
   `extra`) are here, which `tests/shared/i18n.test.mjs` reads. Tests: `MotiffLabTests/MarksModelTests` (fake score);
   the baseline calls `score.marksModel`.
+- `NoteDesk.swift` (`MarksModel.desk`, B-67, #1305): the musician's note in words that is open: a new one over a bar (`start`, by
+  `ScoreController.startNote`) or a kept one by its sign (`open`), its words (`write`), and what its closing, emptying, deleting and the way
+  back do to the piece (`note.*` through `changeMarks`, one after another by `InkQueue`); its words go to the piece a second after
+  they are typed; a `PieceWorkKeeping`: an open note is in the piece's file as the app is left, and nothing new is taken while the piece opens again (`rests`). `asked` brings its panel. The page draws its sign and frame (`MarksModel.notesChanged`); the panel is `PolkaPiece/PolkaNotePanel`. Tests: `NoteDeskTests`.
 
 - `CheckModel.swift` (S6, ADR 0031 section 3, v1.6 i-8): `CheckModel`, Check's state and calls out of `ScoreController`:
   the shelf (`check`), the drawer open (`drawerOpen`), the scan's variants and crops, the variant chosen, Fix notes
@@ -73,10 +77,11 @@ too). The note editor's calls send the selection's first bar, else none, and mus
 ## The state it owns
 
 `CheckModel`: the Check shelf (with the marks «что не так» music-core keeps), the drawer open, the scan's review and crops, the variant chosen, the bar listed to correct,
-`EditsLayerState`, the note editor (`NoteEditorState`, Platform). `MarksModel`: the marks (`MarksShelf`, `markCount`), the note being written (`noteDraft`), the
-layers hidden, the piece's own settings, whether the phrases' marks are hidden (`phraseMarksHidden`, kept on the device,
+`EditsLayerState`, the note editor (`NoteEditorState`, Platform). `MarksModel`: the marks (`MarksShelf`, `markCount`), the layers hidden, the piece's own settings, whether the phrases' marks are hidden (`phraseMarksHidden`, kept on the device,
 `motiff.phraseMarks.hidden`; the old `motiff.phrases.hidden` is not read) and the player's fingering
 (`fingeringHidden`, `motiff.fingering.hidden`, v1.10; hidden with all the marks too, `fingeringShown`), the bookmarks as drawn and the one gone to. The rest: not recorded yet.
+
+`NoteDesk`: the note open (`draft`) and the one that went last.
 
 ## Baseline entries that protect it
 

@@ -7,6 +7,8 @@ struct PolkaDecisionButtons: View {
     let accept: PolkaAction
     /// What VoiceOver says of `accept`; nil: its title.
     var acceptSpoken: String?
+    /// The sign of `refuse` where it does something of its own («Удалить» of a note, B-67).
+    var refuseSign: PolkaIconName?
     /// Whether there is nothing to accept yet.
     var waits = false
     /// The start of the buttons' identifiers, before "-no" and "-yes".
@@ -20,7 +22,13 @@ struct PolkaDecisionButtons: View {
     }
 
     @ViewBuilder private var buttons: some View {
-        Button(action: refuse.perform) { Text(refuse.title).lineLimit(1).frame(maxWidth: .infinity) }
+        Button(action: refuse.perform) {
+            HStack(spacing: PolkaSpace.sm) {
+                if let refuseSign { PolkaIcon(refuseSign, size: PolkaMeasure.iconMedium) }
+                Text(refuse.title).lineLimit(1)
+            }
+            .frame(maxWidth: .infinity)
+        }
             .buttonStyle(.polka(.normal))
             .accessibilityIdentifier(id + "-no")
         Button(action: accept.perform) {

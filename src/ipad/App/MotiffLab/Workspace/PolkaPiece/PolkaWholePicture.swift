@@ -29,10 +29,10 @@ final class PolkaWholePicture: ObservableObject {
         }
 
         /// The sheet as the page takes it: over a line there is room for a phrase's bracket, over a column's first one for the name
-        /// that stands on it too, under a line for the dots of the work.
+        /// that stands on it too, under a line for the dots of the work and a place's name on them.
         var fields: [String: Any] {
             ["page": page, "columns": columns, "gap": Double(PolkaSize.wholePieceGap), "between": Double(PolkaSpace.md),
-             "over": Double(PolkaSpace.md), "under": Double(PolkaSpace.sm), "above": Double(PolkaSpace.lg)]
+             "over": Double(PolkaSpace.md), "under": Double(PolkaSpace.md), "above": Double(PolkaSpace.lg)]
         }
     }
 
@@ -40,6 +40,8 @@ final class PolkaWholePicture: ObservableObject {
         let image: UIImage
         let size: CGSize
         let bars: PolkaWholeBars
+        /// The numbers of the lines' first bars and of the endings, which a phrase's bracket goes round.
+        var numbers: [CGRect] = []
         /// The notes it leaves out.
         let hidden: Set<String>
     }
@@ -82,6 +84,6 @@ final class PolkaWholePicture: ObservableObject {
         guard let answer = try? await page.call(.wholePicture, key.sheet.fields.merging(["scale": scale]) { $1 }) as? [String: Any],
               let image = pagePicture(answer["picture"]), let width = (answer["width"] as? NSNumber)?.doubleValue,
               let height = (answer["height"] as? NSNumber)?.doubleValue, let bars = PolkaWholeBars(answer: answer["bars"]) else { return nil }
-        return Drawn(image: image, size: CGSize(width: width, height: height), bars: bars, hidden: key.hidden)
+        return Drawn(image: image, size: CGSize(width: width, height: height), bars: bars, numbers: PolkaWholeBars.rects(answer["numbers"]), hidden: key.hidden)
     }
 }

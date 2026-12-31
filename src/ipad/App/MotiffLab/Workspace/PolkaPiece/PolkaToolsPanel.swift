@@ -1,8 +1,9 @@
 import SwiftUI
 
 /// «Инструменты» (canvas TL-01, IN-29, IN-32; brief 7.1 rule 18), opened by its icon on the shelf's right: a card for each tool that is
-/// built, in the musician's order (PolkaToolList), whose settings unfold in it. «Падающие ноты» opens its window and «Взять в черновик» its panel; «Спрятать ноты»
-/// hides the place's notes at once (brief 4.9.1), and its card is then the way back, with the hand that is hidden. Under the header is
+/// built, in the musician's order (PolkaToolList), whose settings unfold in it. «Падающие ноты» opens its window; «Взять в черновик» and «Имя или
+/// заметка» (B-06, PolkaNamingPanel) open their panels; «Спрятать ноты» hides the place's notes at once (brief 4.9.1), and its card is then the way
+/// back, with the hand that is hidden. Under the header is
 /// what is chosen; with nothing chosen a card says which bars it takes, the line with the cursor (PolkaToolsLine) or the piece from it on. A
 /// card is pale only where there are no notes to take, or over notes that are not the main ones, and says so. Over
 /// the piece's PDF nothing is unfolded but what acts, and a card touched brings the notes back.
@@ -67,7 +68,7 @@ struct PolkaToolsPanel: View {
     private func look(_ tool: PolkaTool) -> PolkaToolLook {
         if cards.acting.contains(tool) { return .acting }
         if let why = PolkaToolWaits.why(tool, at: place, shownOnly: session.piece.shownOnly, noChord: chords.noChord) { return .waits(text[why]) }
-        if tool == .falling || tool == .draft { return .leads }
+        if tool == .falling || tool == .draft || tool == .naming { return .leads }
         if tool == .hide { return .does }
         return cards.opened.contains(tool) && !leads.overPdf ? .open : .folded
     }
@@ -86,7 +87,7 @@ struct PolkaToolsPanel: View {
             let from = PolkaTakes.atCursor(bar: bar, text)
             return PolkaToolDetail(shown: from.shown, spoken: from.spoken)
         }
-        case .hide, .chords, .draft: return takenLine
+        case .hide, .chords, .draft, .naming: return takenLine
         case .rhythm, .reading: return nil
         }
     }
@@ -120,6 +121,10 @@ struct PolkaToolsPanel: View {
             guard session.piece.triesChange() else { return }
             leads.toNotes()
             Task { if await line.take() { leads.draft() } }
+        case .naming:
+            leads.toNotes()
+            // Its line is taken there (PolkaToolsCardsFollow), once nothing sounds.
+            leads.naming()
         case .takes, .rhythm, .chords, .reading:
             if leads.overPdf {
                 leads.toNotes()
@@ -139,7 +144,7 @@ struct PolkaToolsPanel: View {
 
     @ViewBuilder private func contents(_ tool: PolkaTool, _ scroll: ScrollViewProxy) -> some View {
         switch tool {
-        case .falling, .draft: EmptyView()
+        case .falling, .draft, .naming: EmptyView()
         case .hide: hidden
         case .takes: PolkaTakesContents(session: session)
         case .rhythm:
@@ -183,6 +188,8 @@ struct PolkaToolsLeads {
     let facts: () -> Void
     /// Opens «Взять в черновик» in the panel's place.
     let draft: () -> Void
+    /// Opens «Имя или заметка» there.
+    let naming: () -> Void
     let close: () -> Void
 }
 
@@ -191,11 +198,11 @@ enum PolkaToolWaits {
     /// The chosen place or the line at the cursor.
     enum Place { case withNotes, withoutNotes, nowhere }
 
-    /// The words' key of the reason; nil where the tool can act. A recording and the falling notes need neither notes nor a place.
+    /// The words' key of the reason; nil where the tool can act. A recording and the falling notes need neither notes nor a place, a name and a note a place alone.
     static func why(_ tool: PolkaTool, at place: Place, shownOnly: Bool, noChord: Bool) -> String? {
         if tool == .falling { return nil }
         if shownOnly, tool != .chords { return "polkaPiece.tools.mainOnly" }
-        if place != .withNotes, tool != .takes { return "polkaPiece.tools.needNotes" }
+        if place != .withNotes, tool != .takes, tool != .naming || place == .nowhere { return "polkaPiece.tools.needNotes" }
         return tool == .chords && noChord ? "polkaPiece.chords.none" : nil
     }
 }

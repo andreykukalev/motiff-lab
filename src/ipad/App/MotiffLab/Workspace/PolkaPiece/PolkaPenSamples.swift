@@ -55,7 +55,12 @@ extension StylusPalette.Choice {
     }
 }
 
-private extension HighlightInk {
+extension HighlightInk {
+    /// The colour of a highlight by its name in the project file, an earlier app's carmine and ochre the pink and the yellow (score.css `.hl`).
+    init?(kept colour: String) {
+        self.init(rawValue: ["carmine": "pink", "ochre": "amber"][colour] ?? colour)
+    }
+
     /// The kit's fill it lies in on the page (score.css `.hl`).
     var paint: PolkaRGBA {
         switch self {

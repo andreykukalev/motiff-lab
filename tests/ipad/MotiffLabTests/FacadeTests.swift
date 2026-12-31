@@ -203,7 +203,7 @@ final class FacadeTests: XCTestCase {
         let note = try XCTUnwrap(added.notes.last)
         XCTAssertEqual([note.firstBar, note.lastBar], [4, 5])
         XCTAssertEqual(note.addressSpoken, "такты 4–5")
-        XCTAssertEqual(added.number(of: note), 2)
+        XCTAssertEqual(added.numbered().last, NumberedNote(number: 2, note: note))
         let changed = MarksShelf(object: try call("note.change", "{\"id\": \"\(note.id)\", \"text\": \"Легче\"}"))
         XCTAssertEqual(changed.notes.last?.text, "Легче")
 

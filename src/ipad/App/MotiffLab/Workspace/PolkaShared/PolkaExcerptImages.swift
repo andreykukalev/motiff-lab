@@ -18,6 +18,8 @@ final class PolkaExcerptImages {
         let notes: Int
         let bars: ClosedRange<Int>
         let semitones: Int
+        /// Notes music-core wrote for these bars in place of the piece's own (the basses of «Сыграть сразу»); nil: the piece's.
+        var written: String?
 
         /// The bars that show where a place of `bars` starts: its first two, or its one. Every list's row asks by it.
         static func start(of bars: ClosedRange<Int>) -> ClosedRange<Int> {
@@ -36,7 +38,7 @@ final class PolkaExcerptImages {
     private let engrave: @Sendable (Key) -> PolkaNotesExcerpt?
 
     init(page: ScorePage, engrave: @escaping @Sendable (Key) -> PolkaNotesExcerpt? = { key in
-        PolkaNotesExcerpt.engrave(piece: key.piece, bars: key.bars, layout: .start, semitones: key.semitones)
+        key.written.map { PolkaNotesExcerpt.engrave(mei: $0, layout: .start) } ?? PolkaNotesExcerpt.engrave(piece: key.piece, bars: key.bars, layout: .start, semitones: key.semitones)
     }) {
         self.page = page
         self.engrave = engrave
@@ -89,11 +91,12 @@ final class PolkaExcerptImages {
 }
 
 /// The start of a place in notes in a row of a list (canvas F-04, F-12): its picture from `images`, cut at
-/// `PolkaMeasure.phraseRowNotes`; until it is made, and where it cannot be, its room stays empty (E-compare-5).
+/// `PolkaMeasure.phraseRowNotes`, or at the room there is (`wide`); until it is made, and where it cannot be, its room stays empty (E-compare-5).
 /// Hidden from VoiceOver: the row says what it shows.
 struct PolkaExcerptStart: View {
     let images: PolkaExcerptImages
     let key: PolkaExcerptImages.Key
+    var wide = false
     /// The key whose picture came while the row stood, so the row is drawn again with it.
     @State private var came: PolkaExcerptImages.Key?
 
@@ -105,7 +108,8 @@ struct PolkaExcerptStart: View {
                 Color.clear.frame(height: PolkaSize.touchMin)
             }
         }
-        .frame(width: PolkaMeasure.phraseRowNotes, alignment: .leading)
+        .frame(width: wide ? nil : PolkaMeasure.phraseRowNotes, alignment: .leading)
+        .frame(maxWidth: wide ? .infinity : nil, alignment: .leading)
         .clipped()
         .polkaNotesCard(images.kept(key) != nil)
         .task(id: key) {

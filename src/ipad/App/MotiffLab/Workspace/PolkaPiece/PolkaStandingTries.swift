@@ -39,6 +39,7 @@ final class PolkaStandingTries: ObservableObject {
             // The place the piece was left at may have been chosen before they were read.
             guard !now.isEmpty else { return }
             session.tools.chords.readAgain()
+            session.offers.playNow.readAgain()
             session.score.fingering.follow()
         }
     }
@@ -63,8 +64,10 @@ final class PolkaStandingTries: ObservableObject {
             await session.player.reload(piece: piece.id)
             session.tools.window.falling.roll.reload()
             session.tools.chords.readAgain()
-            guard let place = session.score.selectionModel.selection else { return }
-            await session.score.select(place.onset, place.end, step: false)
+            session.offers.playNow.readAgain()
+            let model = session.score.selectionModel
+            guard let place = model.selection else { return }
+            await session.score.select(request: ScoreController.spanRequest(place.onset, place.end), step: false, byTool: model.took(place))
             session.tools.hiding.readAgain()
         }
     }

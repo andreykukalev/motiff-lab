@@ -9,7 +9,10 @@ import UIKit
 final class StylusPalette: NSObject, ObservableObject {
     /// The outer arc's buttons, in turn: one more is a line here (#1303, ST-21).
     enum Item: String, CaseIterable {
-        case back, pencil, marker, eraser, fill
+        case back, pencil, marker, eraser, fill, place, note
+
+        /// Those a PDF's pages have: no bars to fill, choose or write about.
+        static let onPdf: [Item] = [.back, .pencil, .marker, .eraser]
     }
 
     /// The inner arc's: the colours of the tool in hand or, by its second touch, its thicknesses.
@@ -42,6 +45,8 @@ final class StylusPalette: NSObject, ObservableObject {
     private var going: Task<Void, Never>?
     /// The touch that closed it chose something on the notes: what was chosen before shows again.
     var unchoose: () -> Void = {}
+    /// «Заметка»: a note at the bar under the tip, a point of the sheet's view; nil where it is not known.
+    var note: (CGPoint?) -> Void = { _ in }
     private weak var stylus: (any SheetStylus)?
     private var pen: (any PenHolder)? { stylus?.pen }
     private let stays: TimeInterval
@@ -116,7 +121,7 @@ final class StylusPalette: NSObject, ObservableObject {
         case .chosen, .bar, .cleared, .picked:
             close()
             unchoose()
-        case .place, .blank, .wayBack, .edgeTouched, .zoomSelection, .phraseMark, .partMark, .placeMark, .labelMark, .checkFlag, .unreadPage, .differBar, .sign, .finger:
+        case .place, .blank, .wayBack, .edgeTouched, .zoomSelection, .phraseMark, .partMark, .placeMark, .labelMark, .noteMarker, .checkFlag, .unreadPage, .differBar, .sign, .finger:
             close()
         default:
             return false
@@ -183,14 +188,15 @@ final class StylusPalette: NSObject, ObservableObject {
 
     // MARK: - What it holds
 
-    /// The inner arc's buttons now, in turn: none for the eraser.
+    /// The inner arc's buttons now, in turn: none for the eraser, nor while a place is chosen.
     var choices: [Choice] {
-        guard let pen = pen?.pen else { return [] }
+        guard let pen = pen?.pen, !pen.placing else { return [] }
         return widths && pen.width != nil ? PenState.widths : pen.colours
     }
 
     func isChosen(_ item: Item) -> Bool {
-        pen?.pen.inHand.rawValue == item.rawValue
+        guard let pen = pen?.pen else { return false }
+        return pen.placing ? item == .place : pen.inHand.rawValue == item.rawValue
     }
 
     func isChosen(_ choice: Choice) -> Bool {
@@ -198,7 +204,7 @@ final class StylusPalette: NSObject, ObservableObject {
     }
 
     /// A button of the outer arc: «назад» takes one step back, a tool is taken, touched again it shows its thicknesses or its
-    /// colours again; the eraser closes the palette.
+    /// colours again; the eraser, «Место» and «Заметка» close the palette.
     func press(_ item: Item) {
         waits()
         switch item {
@@ -211,12 +217,20 @@ final class StylusPalette: NSObject, ObservableObject {
         case .eraser:
             stylus?.takeEraser()
             close()
+        case .place:
+            pen?.takePlace()
+            close()
+        case .note:
+            let tip = open?.at
+            pen?.pen.endPlacing()
+            close()
+            note(tip)
         }
     }
 
     private func take(_ hand: PenState.Hand) {
         guard let pen else { return }
-        widths = pen.pen.inHand == hand && !widths
+        widths = pen.pen.inHand == hand && !pen.pen.placing && !widths
         pen.pen.take(hand)
     }
 
