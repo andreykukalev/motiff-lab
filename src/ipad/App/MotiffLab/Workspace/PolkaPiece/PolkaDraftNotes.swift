@@ -9,8 +9,8 @@ final class PolkaDraftNotes {
         let lanes: DraftLanesAnswer
         let notes: DraftNotationAnswer
         let rows: [PolkaDraftRow]
-        /// The row chosen once they show.
-        let chosen: String?
+        /// The row chosen once they show, or as its notes began to be changed by hand.
+        var chosen: String?
     }
 
     let sheet: PolkaDraftSheet
@@ -39,9 +39,10 @@ final class PolkaDraftNotes {
         return await engrave()
     }
 
-    /// The notes of the row chosen are changed by hand (canvas B-31), or the rows stand again (nil). False when they could not be laid out.
-    func edits(_ byHand: PolkaTryNotes?) async -> Bool {
+    /// The notes of the row `chosen` are changed by hand (canvas B-31), or the rows stand again (nil). False when they could not be laid out.
+    func edits(_ byHand: PolkaTryNotes?, of chosen: String?) async -> Bool {
         self.byHand = byHand
+        read?.chosen = chosen
         if let read { await byHand?.read(read) }
         return await engrave()
     }

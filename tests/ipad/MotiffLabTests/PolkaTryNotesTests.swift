@@ -42,7 +42,8 @@ final class PolkaTryNotesTests: XCTestCase {
     }
 
     func testOnlyTheNotesTurnedToAfterTheLastAnswerHaveEveryChange() {
-        var coming = PolkaTryNotesComing()
+        var coming = PolkaTryNotesComing(turned: 1)
+        XCTAssertFalse(coming.came(with: 0), "two rows in turn still sound, the try alone is on its way")
         XCTAssertTrue(coming.came(with: 1))
         coming.sent()
         coming.sent()

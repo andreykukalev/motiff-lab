@@ -116,7 +116,7 @@ final class PolkaDraft: ObservableObject {
     /// The row chosen stands alone while its notes are changed by hand, or the rows stand again (nil).
     func edits(_ byHand: PolkaTryNotes?) {
         Task {
-            let shows = await notes.edits(byHand)
+            let shows = await notes.edits(byHand, of: chosen)
             if !rows.isEmpty { problem = shows ? nil : text["polkaDraft.unread"] }
         }
     }

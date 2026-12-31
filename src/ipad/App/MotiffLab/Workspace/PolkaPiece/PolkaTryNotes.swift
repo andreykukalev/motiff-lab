@@ -21,7 +21,7 @@ final class PolkaTryNotes: ObservableObject {
     private let tries: PolkaDraftTries
     private let text: UIText
     private var player: Player { draft.sound.player }
-    private var coming = PolkaTryNotesComing()
+    private var coming: PolkaTryNotesComing
     private var dark = false
     private var following: Set<AnyCancellable> = []
 
@@ -29,6 +29,7 @@ final class PolkaTryNotes: ObservableObject {
         self.draft = draft
         self.tries = tries
         self.text = text
+        coming = PolkaTryNotesComing(turned: draft.sound.turned)
         let player = draft.sound.player
         draft.sound.$open.sink { [weak self] open in self?.show(open) }.store(in: &following)
         roll.$loaded.filter { $0 }.sink { [weak self] _ in self?.notesCame() }.store(in: &following)
@@ -236,7 +237,10 @@ struct PolkaTryNotesComing {
     private(set) var rings = false
     private var changes = 0
     /// How many rows the sheet had turned to at the last answer: the notes with that change come after them.
-    private var turned = 0
+    private var turned: Int
+
+    /// The row turned to last, the `turned`th, may still be on its way as the changing begins.
+    init(turned: Int) { self.turned = turned - 1 }
 
     mutating func sent() {
         changes += 1

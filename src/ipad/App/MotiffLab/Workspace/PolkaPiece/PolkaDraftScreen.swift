@@ -57,8 +57,10 @@ struct PolkaDraftScreen: View {
     private func beginByHand() {
         PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame)
         panel = nil
-        // The try alone is heard and led.
+        // The try alone is heard and led, and no way back takes it away meanwhile.
         if draft.choice.comparing { draft.toggleComparison() }
+        draft.beside.pause()
+        drafts.tries.keepRemoved()
         byHand = PolkaTryNotes(draft: draft, tries: drafts.tries, text: text)
     }
 

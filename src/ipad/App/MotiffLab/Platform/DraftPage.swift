@@ -126,7 +126,7 @@ struct DraftSheetShown: Encodable, Equatable, Sendable {
     /// How much larger than usual the musician reads the words.
     let text: Double
 
-    private enum CodingKeys: String, CodingKey { case notes, rows, beside, open, text }
+    private enum CodingKeys: String, CodingKey { case notes, rows, beside, open, editing, text }
 
     /// The page reads null for no recording beside, not a field left out.
     func encode(to encoder: any Encoder) throws {
@@ -135,6 +135,7 @@ struct DraftSheetShown: Encodable, Equatable, Sendable {
         try fields.encode(rows, forKey: .rows)
         try fields.encode(beside, forKey: .beside)
         try fields.encode(open, forKey: .open)
+        try fields.encode(editing, forKey: .editing)
         try fields.encode(text, forKey: .text)
     }
 }
