@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// «Инструменты» (canvas TL-01, IN-29, IN-32; brief 7.1 rule 18), opened by its icon on the shelf's right: a card for each tool that is
-/// built, in the musician's order (PolkaToolList), whose settings unfold in it. «Падающие ноты» opens its window; «Спрятать ноты»
+/// built, in the musician's order (PolkaToolList), whose settings unfold in it. «Падающие ноты» opens its window and «Взять в черновик» its panel; «Спрятать ноты»
 /// hides the place's notes at once (brief 4.9.1), and its card is then the way back, with the hand that is hidden. Under the header is
 /// what is chosen; with nothing chosen a card says which bars it takes, the line with the cursor (PolkaToolsLine) or the piece from it on. A
 /// card is pale only where there are no notes to take, or over notes that are not the main ones, and says so. Over
@@ -67,7 +67,7 @@ struct PolkaToolsPanel: View {
     private func look(_ tool: PolkaTool) -> PolkaToolLook {
         if cards.acting.contains(tool) { return .acting }
         if let why = PolkaToolWaits.why(tool, at: place, shownOnly: session.piece.shownOnly, noChord: chords.noChord) { return .waits(text[why]) }
-        if tool == .falling { return .leads }
+        if tool == .falling || tool == .draft { return .leads }
         if tool == .hide { return .does }
         return cards.opened.contains(tool) && !leads.overPdf ? .open : .folded
     }
@@ -82,7 +82,7 @@ struct PolkaToolsPanel: View {
         guard selection.chosen == nil, look != .acting, look.movable else { return nil }
         switch tool {
         case .falling: return session.tools.window.place == nil ? fromBar : takenLine
-        case .hide, .takes, .chords: return takenLine
+        case .hide, .takes, .chords, .draft: return takenLine
         case .rhythm, .reading: return nil
         }
     }
@@ -112,6 +112,10 @@ struct PolkaToolsPanel: View {
         case .hide:
             leads.toNotes()
             Task { if await line.take() { hide() } }
+        case .draft:
+            guard session.piece.triesChange() else { return }
+            leads.toNotes()
+            Task { if await line.take() { leads.draft() } }
         case .takes, .rhythm, .chords, .reading:
             if leads.overPdf {
                 leads.toNotes()
@@ -131,7 +135,7 @@ struct PolkaToolsPanel: View {
 
     @ViewBuilder private func contents(_ tool: PolkaTool, _ scroll: ScrollViewProxy) -> some View {
         switch tool {
-        case .falling: EmptyView()
+        case .falling, .draft: EmptyView()
         case .hide: hidden
         case .takes: PolkaTakesContents(session: session)
         case .rhythm:
@@ -173,6 +177,8 @@ struct PolkaToolsLeads {
     let fall: (PolkaFallingWindow.View) -> Void
     /// Opens «Ритм места» in the panel's place.
     let facts: () -> Void
+    /// Opens «Взять в черновик» in the panel's place.
+    let draft: () -> Void
     let close: () -> Void
 }
 

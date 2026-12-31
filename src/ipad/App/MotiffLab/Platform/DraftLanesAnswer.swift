@@ -1,0 +1,115 @@
+import Foundation
+
+// The draft's sheet as music-core tells it (`Projects/Drafts/TryLane`, `Facade/DraftNotationRequest`): the rows, what is
+// written and the tries under it, and their notes.
+
+/// `drafts.lanes`: a place of the draft as the rows of its sheet. A row's ticks are its own, from 0.
+struct DraftLanesAnswer: Decodable, Equatable, Sendable {
+    /// A bar of a row. To the page it is written with the fields the page reads (`draft-rows.ts`).
+    struct Bar: Codable, Equatable, Sendable {
+        let number: Int
+        let onset: Int
+        let end: Int
+        /// The meter: beats and their unit.
+        let meter: [Int]
+        /// Where the bar stands in the ticks of what is written; nil in a row at a pace of its own.
+        let at: Int?
+        let atEnd: Int?
+
+        private enum CodingKeys: String, CodingKey { case number, onset, end, meter, at, atEnd }
+
+        func encode(to encoder: any Encoder) throws {
+            var fields = encoder.container(keyedBy: CodingKeys.self)
+            try fields.encode(number, forKey: .number)
+            try fields.encode(onset, forKey: .onset)
+            try fields.encode(end, forKey: .end)
+        }
+    }
+
+    /// Whole bars of a row where a hand ("right", "left") plays something other than what is written.
+    struct Difference: Codable, Equatable, Sendable {
+        let hand: String
+        let onset: Int
+        let end: Int
+    }
+
+    struct Span: Decodable, Equatable, Sendable {
+        let onset: Int
+        let end: Int
+    }
+
+    struct Written: Decodable, Equatable, Sendable {
+        /// The id `drafts.open` takes.
+        let variant: String
+        /// "4 × 3/8".
+        let size: String
+        let end: Int
+        let bars: [Bar]
+        /// Where it is in the piece's notes now; nil when they no longer hold it.
+        let inPiece: Span?
+    }
+
+    struct Try: Decodable, Equatable, Sendable {
+        /// The id `drafts.open` takes: a variant's, "result" for what an older draft's steps made, or the written row's own
+        /// for «Проба 1» not changed yet.
+        let variant: String
+        let number: Int
+        /// The musician's own name for it.
+        let name: String?
+        /// What differs, in music-core's words; empty while nothing does.
+        let changes: String
+        let size: String
+        let end: Int
+        let bars: [Bar]
+        let fits: Bool
+        /// Why it cannot stand in the piece, in words.
+        let reason: String?
+        let differences: [Difference]
+    }
+
+    let draft: String
+    let place: String
+    let written: Written
+    let tries: [Try]
+    /// Nothing to compare yet: one try, as written, shown as ordinary notes.
+    let plain: Bool
+}
+
+/// `drafts.notation`: the notes of the rows. The first document holds what is written with every row lined up under it;
+/// a row at a pace of its own has one to itself.
+struct DraftNotationAnswer: Decodable, Equatable, Sendable {
+    struct Row: Decodable, Equatable, Sendable {
+        let variant: String
+        let document: Int
+        let staves: Int
+        /// The id of what draws each bar's right line.
+        let lines: [String]
+        let onsets: [DraftOnset]
+    }
+
+    /// MEI, for the engraver.
+    let documents: [String]
+    let rows: [Row]
+}
+
+/// A tick of a row and the id of a note that begins there, written as a pair: [480, "r0_n_0001"].
+struct DraftOnset: Codable, Equatable, Sendable {
+    let tick: Int
+    let note: String
+
+    init(tick: Int, note: String) {
+        (self.tick, self.note) = (tick, note)
+    }
+
+    init(from decoder: any Decoder) throws {
+        var pair = try decoder.unkeyedContainer()
+        tick = try pair.decode(Int.self)
+        note = try pair.decode(String.self)
+    }
+
+    func encode(to encoder: any Encoder) throws {
+        var pair = encoder.unkeyedContainer()
+        try pair.encode(tick)
+        try pair.encode(note)
+    }
+}

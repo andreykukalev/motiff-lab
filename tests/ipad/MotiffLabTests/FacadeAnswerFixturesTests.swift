@@ -211,7 +211,8 @@ final class FacadeAnswerFixturesTests: FacadeFixturesCase {
     func testTheCollageDecodes() throws {
         let answers = try Self.answers("drafts.collage")
         let drafts = try XCTUnwrap(FacadeAnswer.decode(PieceDraftsAnswer.self, answers[0].text, of: "project.drafts"), "\(reported)")
-        XCTAssertEqual(drafts.drafts.map { SourceLayers.Draft($0) }, [SourceLayers.Draft(id: "d_0001", name: "Ode", caption: "from the file's notes", places: 1, shelf: 0)])
+        XCTAssertEqual(drafts.drafts.map { SourceLayers.Draft($0) }, [SourceLayers.Draft(id: "d_0001", name: "Ode", caption: "from the file's notes", places: 1, shelf: 0,
+                                                                                             madeAt: VersionEntry.date("2026-11-20T08:30:00.0000000+00:00"))])
         XCTAssertEqual(PieceSummary(answer: answers[0].text)?.shownTitle(else: "Ode"), "Ode to Joy, theme", "the score names it")
         let added = try XCTUnwrap(FacadeAnswer.decode(DraftAddedElsewhereAnswer.self, answers[1].text, of: "drafts.add"), "\(reported)")
         XCTAssertEqual(added.draft, "d_0001")

@@ -1,8 +1,8 @@
 import Combine
 import Foundation
 
-/// Stage 3's tools of one open piece, each the one owner of its state: the place's rhythm (PolkaRhythmModel),
-/// the window «Падающие ноты» (PolkaFallingWindow), how that rhythm is made (PolkaRhythmFindings), «Спрятать ноты» for the chosen place and what
+/// Stage 3's tools of one open piece, each the one owner of its state: the place's rhythm and how it is made (PolkaRhythmModel),
+/// the window «Падающие ноты» (PolkaFallingWindow), «Спрятать ноты» for the chosen place and what
 /// ends it (PolkaHiddenNotes), the musician's takes of the place (PolkaTakes), «Аккорды по кругу» (PolkaChordRound),
 /// the trace of the musician's work (PolkaWorkTrace), whether the panels round the notes are away (PolkaPanelsAway), the
 /// piece's assistant (AssistantController), what its answers let hear (PolkaHeardAlone) and what it does by the
@@ -12,7 +12,6 @@ import Foundation
 final class PolkaPieceTools {
     let rhythm: PolkaRhythmModel
     let window: PolkaFallingWindow
-    let findings: PolkaRhythmFindings
     let hiding: PolkaHiddenNotes
     let takes: PolkaTakes
     let chords: PolkaChordRound
@@ -24,6 +23,8 @@ final class PolkaPieceTools {
     /// The answer's action that sounds («Сыграть 1–8», «Сыграть оба варианта»), by its place in the conversation.
     let answersSound: PolkaHeardAlone<String>
     let acts = PolkaAssistantActs()
+    /// The piece's drafts, and the one open on its sheet.
+    let drafts: PolkaDrafts
     private let score: ScoreController
     private let player: Player
     /// The count before the notes and before a take, for the beats at the top (PolkaTopBeats).
@@ -41,13 +42,13 @@ final class PolkaPieceTools {
         self.player = player
         rhythm = PolkaRhythmModel(piece: piece, score: score, player: player)
         window = PolkaFallingWindow(piece: piece, score: score, player: player, text: text)
-        findings = PolkaRhythmFindings(piece: piece, score: score, player: player)
         hiding = PolkaHiddenNotes(score: score, text: text)
         takes = PolkaTakes()
         chords = PolkaChordRound(piece: piece, score: score, player: player, text: text)
         trace = PolkaWorkTrace(piece: piece, score: score, player: player, text: text)
         assistant = AssistantController(consent: consent)
         answersSound = PolkaHeardAlone(player: player)
+        drafts = PolkaDrafts(piece: piece, text: text)
         PolkaPieceNames.follow(for: piece, language: text.language, shown: [
             score.reading.renamed, score.fingering.renamed, window.falling.roll.reload, hiding.renamed,
         ]).store(in: &following)
@@ -65,7 +66,6 @@ final class PolkaPieceTools {
               goBack: @escaping @MainActor () -> Void, eyeOpened: @escaping @MainActor () -> Void) {
         rhythm.wire()
         window.wire(moved: cursorMoved)
-        findings.alone.wire()
         answersSound.wire()
         hiding.wire(piece: piece)
         takes.wire(piece: piece, score: score)
@@ -125,7 +125,7 @@ final class PolkaPieceTools {
         window.leave()
         hiding.end()
         answersSound.forget()
-        findings.alone.forget()
+        rhythm.findings.alone.forget()
         takes.leave()
         trace.show(false)
         panels.bringBack()

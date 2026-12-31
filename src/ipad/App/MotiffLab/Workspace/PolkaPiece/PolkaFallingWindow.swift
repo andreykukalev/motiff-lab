@@ -50,7 +50,7 @@ final class PolkaFallingWindow: ObservableObject {
 
     /// The hands that play of those the notes hold: the `chosen` one where they can be told apart.
     nonisolated static func playing(_ chosen: PlayerHands, of held: HandsHeld) -> [PlayerHands] {
-        let hands = PolkaPieceHands.sounding(chosen, apart: held.canSeparate)
+        let hands = PolkaShelfHands.sounding(chosen, apart: held.canSeparate)
         return [held.left && hands != .right ? .left : nil, held.right && hands != .left ? .right : nil].compactMap { $0 }
     }
 

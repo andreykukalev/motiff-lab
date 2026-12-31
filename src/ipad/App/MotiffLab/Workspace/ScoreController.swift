@@ -154,7 +154,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, FingerScore, 
         didSet { if covered != (oldValue != nil) { coverChanged() } }
     }
     var covered: Bool { cover != nil }
-    enum Cover { case recording, others, pdf, library }
+    enum Cover { case recording, others, pdf, draft, library }
     /// Concert mode as the page was last told it, sent again after each render (ScoreConcert.swift).
     var concertWanted = false
     /// What Esc or Cmd+. (`TurningWebView`) leaves now, asked of the screen over the notes (the piece screen's

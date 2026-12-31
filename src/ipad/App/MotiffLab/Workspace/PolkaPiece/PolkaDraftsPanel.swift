@@ -1,0 +1,171 @@
+import SwiftUI
+
+/// «Черновики пьесы» (canvas B-34, B-35; brief 4.10.10), from «Ещё»: every draft of the piece by its name with the bars it was taken from, how many
+/// tries it has and when it was made; a touch opens its sheet, «⋯» renames or deletes it. With none it says what a
+/// draft is and offers the chosen place.
+struct PolkaDraftsPanel: View {
+    @ObservedObject var drafts: PolkaDrafts
+    @ObservedObject var selection: SelectionModel
+    let text: UIText
+    let layout: PolkaPiecePanelLayout
+    /// Opens «Взять в черновик».
+    let take: () -> Void
+    let close: () -> Void
+    @Environment(\.polkaPanelLeave) private var leave
+
+    var body: some View {
+        PolkaPiecePanelHost(layout: layout, title: text["polkaDraft.list"], icon: .draft, text: text, close: close) {
+            VStack(alignment: .leading, spacing: PolkaSpace.md) {
+                if let why = drafts.refused { PolkaMissingLine(words: why) }
+                if let listed = drafts.listed {
+                    if listed.isEmpty { none } else { list(listed) }
+                }
+            }
+        }
+        .task { await drafts.read() }
+    }
+
+    @ViewBuilder private func list(_ listed: [PolkaDrafts.Listed]) -> some View {
+        PolkaPanelHeading(title: text["polkaDraft.list.here"], count: listed.count)
+        VStack(spacing: 0) {
+            ForEach(listed) { one in
+                if one.id != listed.first?.id { PolkaRule() }
+                PolkaDraftListRow(listed: one, text: text, show: {
+                    drafts.show(one.draft)
+                    leave?()
+                }, rename: { drafts.naming = one.draft }, delete: { drafts.remove(one.draft) })
+            }
+        }
+        .polkaDraftCard()
+    }
+
+    /// Nothing yet: what a draft is, and the way to the first (B-35).
+    @ViewBuilder private var none: some View {
+        VStack(alignment: .leading, spacing: PolkaSpace.sm) {
+            Text(text["polkaDraft.none"]).polkaText(PolkaType.label).foregroundStyle(PolkaColor.ink)
+            Text(text["polkaDraft.none.line"]).polkaText(PolkaType.small).foregroundStyle(PolkaColor.textMuted)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(PolkaSpace.lg)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .polkaDraftCard()
+        .accessibilityElement(children: .combine)
+        if selection.selection != nil {
+            Button(action: take) {
+                Label { Text(text["polkaDraft.take"]) } icon: { PolkaIcon(.draft, size: PolkaMeasure.iconMedium) }.frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.polka(.main, place: .panel))
+        }
+    }
+}
+
+private extension View {
+    /// The white card of the panel's rows.
+    func polkaDraftCard() -> some View {
+        let shape = RoundedRectangle(cornerRadius: PolkaRadius.lg)
+        return background(PolkaColor.paper)
+            .clipShape(shape)
+            .overlay { shape.strokeBorder(PolkaColor.line, lineWidth: PolkaSize.lineWidth).allowsHitTesting(false) }
+    }
+}
+
+/// A draft of the list.
+struct PolkaDraftListRow: View {
+    let listed: PolkaDrafts.Listed
+    let text: UIText
+    let show: () -> Void
+    let rename: () -> Void
+    let delete: () -> Void
+
+    /// Its name is only its bars: they stand once, not as a name in the musician's hand.
+    private var namedByBars: Bool { listed.draft.name == listed.bars?.text }
+
+    var body: some View {
+        HStack(spacing: 0) {
+            Button(action: show) {
+                HStack(spacing: PolkaSpace.md) {
+                    PolkaIcon(.draft, size: PolkaMeasure.iconMedium)
+                        .frame(width: PolkaToolMeasure.draftTile, height: PolkaToolMeasure.draftTile)
+                        .background(PolkaColor.surface3, in: RoundedRectangle(cornerRadius: PolkaRadius.md))
+                    VStack(alignment: .leading, spacing: PolkaSpace.xxs) {
+                        name
+                        Text(Self.line(listed, text)).polkaText(PolkaType.small).foregroundStyle(PolkaColor.textMuted)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    PolkaIcon(.right, size: PolkaMeasure.iconSmall)
+                }
+                .foregroundStyle(PolkaColor.ink)
+                .padding(.leading, PolkaSpace.md)
+                .padding(.vertical, PolkaSpace.sm)
+                .frame(minHeight: PolkaToolMeasure.draftRow)
+            }
+            .buttonStyle(PolkaPressStyle(cornerRadius: 0))
+            .accessibilityElement(children: .ignore)
+            .accessibilityAddTraits(.isButton)
+            .accessibilityLabel(spoken)
+            .accessibilityIdentifier("ml-draft")
+            PolkaRowMenu(name: text["polkaDraft.more"], of: listed.draft.name) { PolkaDraftMoreItems(text: text, close: $0, rename: rename, delete: delete) }
+        }
+        .padding(.trailing, PolkaSpace.xs)
+    }
+
+    @ViewBuilder private var name: some View {
+        if namedByBars {
+            Text(listed.draft.name).polkaText(PolkaType.label)
+        } else {
+            HStack(alignment: .firstTextBaseline, spacing: PolkaSpace.sm) {
+                Text(listed.draft.name).polkaText(PolkaType.handMark).lineLimit(1)
+                if let bars = listed.bars { Text(bars.text).polkaText(PolkaType.small).foregroundStyle(PolkaColor.textMuted).fixedSize() }
+            }
+        }
+    }
+
+    private var spoken: String {
+        [namedByBars ? nil : listed.draft.name, listed.bars?.words(text), Self.line(listed, text)].compactMap { $0 }.joined(separator: ", ")
+    }
+
+    /// «2 пробы · взят 7 декабря».
+    static func line(_ listed: PolkaDrafts.Listed, now: Date = Date(), zone: TimeZone = .current, _ text: UIText) -> String {
+        [listed.tries > 0 ? text.count("polkaDraft.tries", listed.tries) : nil,
+         listed.draft.madeAt.map { text.format("polkaDraft.made.on", text.day($0, now: now, zone: zone)) }].compactMap { $0 }.joined(separator: " · ")
+    }
+}
+
+/// What «⋯» does with a draft, in the list and on its sheet.
+struct PolkaDraftMoreItems: View {
+    let text: UIText
+    let close: () -> Void
+    let rename: () -> Void
+    let delete: () -> Void
+
+    var body: some View {
+        PolkaMoreItem(title: text["polkaDraft.rename"], sign: .icon(.text), close: close, action: rename)
+        PolkaRule(colour: PolkaColor.hair)
+        PolkaMoreItem(title: text["polkaDraft.delete"], sign: .icon(.trash), danger: true, close: close, action: delete)
+    }
+}
+
+private struct PolkaOpensDraftsKey: EnvironmentKey {
+    static let defaultValue: (() -> Void)? = nil
+}
+
+extension EnvironmentValues {
+    /// Opens «Черновики пьесы» on the screen of the piece's main notes; nil elsewhere.
+    var polkaOpensDrafts: (() -> Void)? {
+        get { self[PolkaOpensDraftsKey.self] }
+        set { self[PolkaOpensDraftsKey.self] = newValue }
+    }
+}
+
+/// «Черновики ›» in «Ещё» (B-102).
+struct PolkaDraftsRow: View {
+    let text: UIText
+    let close: () -> Void
+    @Environment(\.polkaOpensDrafts) private var open
+
+    var body: some View {
+        if let open {
+            PolkaMoreRow(title: text["polkaDraft.list.row"], sign: .icon(.draft), close: close, action: open).accessibilityIdentifier("ml-more-drafts")
+        }
+    }
+}

@@ -3,7 +3,7 @@ import Foundation
 /// One of the tools of «Инструменты», each a card of the panel (canvas TL-01), in the order the cards stand in until the musician
 /// moves one. A tool of a later stage has no case.
 enum PolkaTool: String, CaseIterable, Identifiable, Sendable {
-    case falling, hide, takes, rhythm, chords, reading
+    case falling, hide, takes, rhythm, chords, reading, draft
 
     var id: Self { self }
 
@@ -16,6 +16,7 @@ enum PolkaTool: String, CaseIterable, Identifiable, Sendable {
         case .rhythm: "polkaPiece.rhythm"
         case .chords: "polkaPiece.chords"
         case .reading: "polkaPiece.reading"
+        case .draft: "polkaDraft.take"
         }
     }
 
@@ -27,6 +28,7 @@ enum PolkaTool: String, CaseIterable, Identifiable, Sendable {
         case .rhythm: .rhythm
         case .chords: .loop
         case .reading: .read
+        case .draft: .draft
         }
     }
 }

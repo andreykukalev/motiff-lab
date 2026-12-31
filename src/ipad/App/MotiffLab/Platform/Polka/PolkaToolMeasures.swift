@@ -41,4 +41,10 @@ enum PolkaToolMeasure {
     static let whereTold: TimeInterval = 2.6
     /// предложено 30.12: у края панели список прокручивается под карточкой на 360 в секунду; у кита числа нет
     static let scrollSpeed: CGFloat = 360
+    /// canvas B-28: плитка «Что взять» 66
+    static let takePart: CGFloat = 66
+    /// canvas B-34: строка черновика не ниже 72
+    static let draftRow: CGFloat = 72
+    /// canvas B-34: плитка со значком у строки черновика 40
+    static let draftTile: CGFloat = 40
 }

@@ -1,0 +1,37 @@
+{
+  "note": "The draft's sheet (Web/draft.js over Scripts/score/draft-sheet.ts) as the iPad app sees it: the functions of window.draft, the app's DraftCommand; the kinds of the messages the page posts, the app's DraftEvent.Kind (its first message, the string \"ready\", is no event); an example of each function's argument, with exactly the fields of draft-sheet.ts's Sheet and SheetRow, and of each message. No function answers anything. Checked by tests/shared/draft-page-contract.test.mjs and tests/ipad/MotiffLabTests/DraftPageContractTests.swift.",
+  "commands": ["show", "choose", "position", "passage", "bare"],
+  "events": ["play", "choose", "open", "paper"],
+  "arguments": {
+    "show": {
+      "notes": ["<svg></svg>"],
+      "rows": [
+        {
+          "variant": "v_0001",
+          "document": 0,
+          "staves": 2,
+          "lines": ["r0-bar-1"],
+          "onsets": [[0, "r0-n_0001"]],
+          "bars": [{ "number": 9, "onset": 0, "end": 720 }],
+          "differences": [{ "hand": "left", "onset": 0, "end": 720 }],
+          "title": "Try 1",
+          "own": false,
+          "detail": "left hand in chords",
+          "written": false,
+          "size": "1 × 3/8",
+          "apart": false,
+          "spoken": "Try 1, left hand in chords, 1 bar, 3/8, as in the piece",
+          "play": "Play, Try 1",
+          "pause": "Pause, Try 1"
+        }
+      ],
+      "open": "Open in the notes",
+      "text": 1
+    },
+    "choose": "v_0001",
+    "position": { "tick": 960, "playing": true, "at": 125000 },
+    "passage": { "end": 2160, "once": false },
+    "bare": true
+  },
+  "messages": [{ "play": "v_0001" }, { "choose": "v_0001" }, { "open": true }, { "paper": true }]
+}

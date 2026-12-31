@@ -1,0 +1,75 @@
+import Foundation
+
+/// The rows of the draft's sheet in the musician's words (canvas DR-21, DR-22): «Написано» with its bars and the tries under it,
+/// or the one try while nothing is changed. Pure, from `drafts.lanes`: the sheet, the shelf and VoiceOver say the same.
+struct PolkaDraftRow: Equatable, Sendable, Identifiable {
+    /// The id `drafts.open` takes.
+    let variant: String
+    /// A try's number, from 1; nil for what is written.
+    let number: Int?
+    let title: String
+    /// The title is the musician's own name for it.
+    let own: Bool
+    /// The bars of what is written, or what the try changes.
+    let detail: String
+    let size: String
+    let end: Int
+    let bars: [DraftLanesAnswer.Bar]
+    let differences: [DraftLanesAnswer.Difference]
+    /// It cannot stand in the piece.
+    let apart: Bool
+    /// «Проба 1, левая рука аккордами, 8 тактов, 3/8, как в пьесе».
+    let spoken: String
+
+    var id: String { variant }
+
+    /// The rows from the top.
+    static func rows(of lanes: DraftLanesAnswer, _ text: UIText) -> [PolkaDraftRow] {
+        let tries = lanes.tries.map { row(of: $0, text) }
+        return lanes.plain ? tries : [written(lanes.written, text)] + tries
+    }
+
+    private static func written(_ row: DraftLanesAnswer.Written, _ text: UIText) -> PolkaDraftRow {
+        let bars = PolkaDraftPlace.bars(of: row)
+        let title = text["polkaDraft.written"]
+        return PolkaDraftRow(variant: row.variant, number: nil, title: title, own: false, detail: bars.text, size: row.size, end: row.end, bars: row.bars,
+                             differences: [], apart: false, spoken: [title, bars.words(text), meters(row.bars)].joined(separator: ", "))
+    }
+
+    private static func row(of one: DraftLanesAnswer.Try, _ text: UIText) -> PolkaDraftRow {
+        let title = one.name ?? text.format("polkaDraft.try", String(one.number))
+        let detail = one.changes.isEmpty ? text["polkaDraft.unchanged"] : one.changes
+        let stands = one.fits ? text["polkaDraft.fits"] : one.reason ?? text["polkaDraft.apart"]
+        return PolkaDraftRow(variant: one.variant, number: one.number, title: title, own: one.name != nil, detail: detail, size: one.size, end: one.end, bars: one.bars,
+                             differences: one.differences, apart: !one.fits,
+                             spoken: [title, detail, text.count("polkaDraft.bars", one.bars.count), meters(one.bars), stands].joined(separator: ", "))
+    }
+
+    /// «3/8», or every meter there is, each once, in order.
+    private static func meters(_ bars: [DraftLanesAnswer.Bar]) -> String {
+        bars.map { $0.meter.map(String.init).joined(separator: "/") }.reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }
+            .joined(separator: ", ")
+    }
+
+    /// Where the tick of this row is in `other`: the same written moment; nil where one of them goes at a pace of its own.
+    func tick(_ tick: Double, in other: PolkaDraftRow) -> Double? {
+        guard let bar = bars.last(where: { Double($0.onset) <= tick }), let at = bar.at, let atEnd = bar.atEnd else { return nil }
+        let written = Double(at) + (tick - Double(bar.onset)) * Double(atEnd - at) / Double(max(bar.end - bar.onset, 1))
+        guard let there = other.bars.last(where: { $0.at.map { Double($0) <= written } ?? false }), let from = there.at, let to = there.atEnd else { return nil }
+        return Double(there.onset) + (written - Double(from)) * Double(there.end - there.onset) / Double(max(to - from, 1))
+    }
+
+    /// The row on the sheet, with where its notes are.
+    func shown(_ notes: DraftNotationAnswer.Row, _ text: UIText) -> DraftSheetShown.Row {
+        DraftSheetShown.Row(variant: variant, document: notes.document, staves: notes.staves, lines: notes.lines, onsets: notes.onsets, bars: bars,
+                            differences: differences, title: title, own: own, detail: detail, written: number == nil, size: size, apart: apart, spoken: spoken,
+                            play: text.format("polkaDraft.play", title), pause: text.format("polkaDraft.pause", title))
+    }
+}
+
+/// The bars of the piece a draft's place was taken from.
+enum PolkaDraftPlace {
+    static func bars(of written: DraftLanesAnswer.Written) -> BarSpan {
+        BarSpan(written.bars.first?.number ?? 1, written.bars.last?.number ?? 1)
+    }
+}

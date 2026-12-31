@@ -1,0 +1,123 @@
+import Foundation
+import WebKit
+
+// The draft's sheet (`Web/draft.js` over `Scripts/score/draft-sheet.ts`) as the app sees it, through one port, as `RollPage`
+// is the falling notes': the functions the page offers (`window.draft`) and the messages it posts. The contract is
+// `tests/contracts/draft-page.json` (tests/shared/draft-page-contract.test.mjs, DraftPageContractTests).
+
+/// The functions of `window.draft`; the only place that names them.
+enum DraftCommand: String, CaseIterable {
+    case show, choose, position, passage, bare
+}
+
+/// What the sheet shows: the engraved notes and the rows over them, and the words the page writes (`draft-sheet.ts`, Sheet).
+struct DraftSheetShown: Encodable, Equatable, Sendable {
+    struct Row: Encodable, Equatable, Sendable {
+        let variant: String
+        /// Which of `notes` the row is in; the rows of the first stand under one another in time.
+        let document: Int
+        let staves: Int
+        let lines: [String]
+        let onsets: [DraftOnset]
+        let bars: [DraftLanesAnswer.Bar]
+        let differences: [DraftLanesAnswer.Difference]
+        let title: String
+        /// The title is the musician's own name.
+        let own: Bool
+        let detail: String
+        let written: Bool
+        let size: String
+        /// It cannot stand in the piece.
+        let apart: Bool
+        let spoken: String
+        let play: String
+        let pause: String
+    }
+
+    let notes: [String]
+    let rows: [Row]
+    let open: String
+    /// How much larger than usual the musician reads the words.
+    let text: Double
+}
+
+/// Calls the functions of the draft's page, one typed method each. A call whose failure does not matter (the page is told
+/// again on its next load) swallows it; only `show` throws.
+@MainActor
+final class DraftPage {
+    /// Runs a function's body in the page and answers what it returns.
+    typealias Run = @MainActor (_ script: String, _ arguments: [String: Any]) async throws -> Any?
+
+    private let run: Run
+
+    init(run: @escaping Run) {
+        self.run = run
+    }
+
+    /// The page in the draft's web view, in the page's world.
+    convenience init(_ webView: WKWebView) {
+        self.init { script, arguments in
+            try await webView.callAsyncJavaScript(script, arguments: arguments, contentWorld: .page)
+        }
+    }
+
+    private func call(_ command: DraftCommand, _ argument: Any) async throws {
+        let (script, arguments) = pageScript("draft", command.rawValue, argument)
+        _ = try await run(script, arguments)
+    }
+
+    func show(_ sheet: DraftSheetShown) async throws {
+        try await call(.show, JSONSerialization.jsonObject(with: JSONEncoder().encode(sheet)))
+    }
+
+    func choose(_ variant: String) async {
+        try? await call(.choose, variant)
+    }
+
+    func position(_ place: RollPosition) async {
+        try? await call(.position, ["tick": place.tick, "playing": place.playing, "at": place.at * 1000] as [String: Any])
+    }
+
+    /// The row's length in ticks, which sounds round and round or `once`.
+    func passage(end: Double, once: Bool) async {
+        try? await call(.passage, ["end": end, "once": once] as [String: Any])
+    }
+
+    /// Whether the panels round the sheet are away.
+    func bare(_ away: Bool) async {
+        try? await call(.bare, away)
+    }
+}
+
+/// What the musician does on the sheet (`draft-sheet.ts`, SheetPress); the page's first message, "ready", is no event.
+enum DraftEvent: Equatable {
+    /// Where a broken contract of the page goes (`RollEvent.broken`).
+    static var broken: (String) -> Void = FacadeAnswer.loud
+
+    enum Kind: String, CaseIterable {
+        case play, choose, open, paper
+    }
+
+    /// A row's round button, by the row's variant.
+    case play(String)
+    case choose(String)
+    /// «Открыть в нотах».
+    case open
+    /// The chosen row, or the empty paper, touched.
+    case paper
+
+    /// The event of a message; one that is not of the contract is reported.
+    init?(_ message: [String: Any]) {
+        let kind = Kind.allCases.first { message[$0.rawValue] != nil }
+        let variant = kind.flatMap { message[$0.rawValue] as? String }
+        switch (kind, variant) {
+        case (.play, let variant?): self = .play(variant)
+        case (.choose, let variant?): self = .choose(variant)
+        case (.open, _): self = .open
+        case (.paper, _): self = .paper
+        default:
+            Self.broken("the draft's page posted what the app does not know: \(message.keys.sorted())")
+            return nil
+        }
+    }
+}

@@ -45,6 +45,7 @@ public sealed partial class MusicCoreFacade
         new("drafts.carryPlaces", static (call, fields) => DraftCarryRequest.Places(call.Owner, fields)),
         new("drafts.carry", static (call, fields) => DraftCarryRequest.Carry(call.Owner, fields)),
         new("drafts.lanes", static (call, fields) => DraftTryRequest.Lanes(call.Owner, fields)),
+        new("drafts.notation", static (call, fields) => DraftNotationRequest.Rows(call.Owner, fields)),
         new("drafts.try", static (call, fields) => DraftTryRequest.Change(call.Owner, fields)),
         new("drafts.removeTry", static (call, fields) => DraftTryRequest.Remove(call.Owner, fields)),
         new("drafts.techniques", static (call, fields) => DraftTakeRequest.Techniques(call.Owner, fields, call.Facade.Working)),
@@ -115,7 +116,8 @@ public sealed partial class MusicCoreFacade
     /// summary is that of the score as an imported MIDI ("origin" imported, kind midi), as a version's view is: where the
     /// draft came from is in "draft" (its places' labels), never in those fields. A draft with no notes yet is unavailable.
     /// With "variant" (version 1.1, the iPad's step 6), that variant's own music alone, answered with "variant", its id, in
-    /// place of "draft": a приём heard as the variant has it, over an occurrence's "inVariant" ticks. Notes its places moved
+    /// place of "draft": a приём heard as the variant has it, over an occurrence's "inVariant" ticks; "result" with "place" is what
+    /// the steps made of that place alone, as drafts.lanes names its row. Notes its places moved
     /// to another key are written as the notes they were (<see cref="DraftMusic.Spelling"/>, version 1.10).
     /// </summary>
     private string OpenDraft(int number, OpenPiece owner, Request fields)
@@ -125,7 +127,7 @@ public sealed partial class MusicCoreFacade
         string? variant = fields.Text("variant");
         return OpenShown(
             owner,
-            () => owner.Project.ViewOfDraft(id, variant),
+            () => owner.Project.ViewOfDraft(id, variant, fields.Text("place")),
             new ShownView(number, id, Draft: true),
             draft is null ? null : variant is null ? DraftMusic.SpellingOf(draft) : DraftTries.SpellingOf(draft, variant),
             json =>

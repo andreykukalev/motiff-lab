@@ -55,15 +55,15 @@ final class PolkaShelfTests: XCTestCase {
 
     /// Issue #1200: the left hand, both, the right, as they lie on the keyboard.
     func testTheThreeHandsStandInTheOrderOfTheKeyboardAndTheOneThatSoundsIsChosen() {
-        XCTAssertEqual(PolkaPieceHands.order, [.left, .both, .right])
+        XCTAssertEqual(PolkaShelfHands.order, [.left, .both, .right])
         for hands in PlayerHands.allCases {
-            XCTAssertEqual(PolkaPieceHands.sounding(hands, apart: true), hands)
-            XCTAssertEqual(PolkaPieceHands.sounding(hands, apart: false), .both, "the hands cannot be heard apart")
+            XCTAssertEqual(PolkaShelfHands.sounding(hands, apart: true), hands)
+            XCTAssertEqual(PolkaShelfHands.sounding(hands, apart: false), .both, "the hands cannot be heard apart")
         }
         let names = ["ru": ["Левая рука", "Обе руки", "Правая рука"], "en": ["Left hand", "Both hands", "Right hand"]]
         for (language, spoken) in names {
             let text = UIText(language: language)
-            XCTAssertEqual(PolkaPieceHands.order.map { text["polkaPiece.hands.\($0.rawValue).spoken"] }, spoken)
+            XCTAssertEqual(PolkaShelfHands.order.map { text["polkaPiece.hands.\($0.rawValue).spoken"] }, spoken)
         }
     }
 

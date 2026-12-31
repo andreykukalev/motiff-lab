@@ -4,23 +4,15 @@ import SwiftUI
 /// sounds and its share of the piece's; over «до 144» while the ramp has not come to its target. − and + go by a metronome's
 /// marks, faster the longer they are held; the number opens the tempo's window and is lit while it is open. The
 /// number alone where the shelf has no room for − and + (a third of the screen), whose −1 and +1 are the window's. Set by
-/// hand, the tempo ends the ramp (TempoSetting).
+/// hand, the tempo ends the ramp (TempoSetting). The draft's sheet has it too (PolkaDraftShelf), with no `session`: its window is then the tempo alone.
 struct PolkaPieceTempo: View {
-    let session: PolkaPieceSession
+    let text: UIText
     @ObservedObject var tempo: TempoSetting
+    let session: PolkaPieceSession?
     /// Why the tempo cannot change now (the sound not ready).
     let unavailable: String?
     /// Kept by the shelf, whose rows change as the iPad turns, so that the window stays open (E-speed-4).
     @Binding var open: Bool
-
-    init(session: PolkaPieceSession, unavailable: String?, open: Binding<Bool>) {
-        self.session = session
-        tempo = session.player.tempo
-        self.unavailable = unavailable
-        _open = open
-    }
-
-    private var text: UIText { session.text }
 
     var body: some View {
         // «− N +» where the shelf gives it the room, else the number alone (PolkaShelfLayout decides the room).
@@ -28,7 +20,7 @@ struct PolkaPieceTempo: View {
             control(compact: false)
             control(compact: true)
         }
-        .polkaPopover(isPresented: $open, arrowEdge: .bottom) { PolkaPieceTempoWindow(session: session) }
+        .polkaPopover(isPresented: $open, arrowEdge: .bottom) { PolkaPieceTempoWindow(text: text, tempo: tempo, session: session) }
     }
 
     private func control(compact: Bool) -> some View {
@@ -66,6 +58,8 @@ struct PolkaPieceTempoAhead: View {
     let session: PolkaPieceSession
 
     var body: some View {
-        PolkaMadeAhead(once: .speedPopover, ready: session.score.whenRendered) { PolkaPieceTempoWindow(session: session) }
+        PolkaMadeAhead(once: .speedPopover, ready: session.score.whenRendered) {
+            PolkaPieceTempoWindow(text: session.text, tempo: session.player.tempo, session: session)
+        }
     }
 }

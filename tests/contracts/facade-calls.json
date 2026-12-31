@@ -75,6 +75,7 @@
     { "name": "drafts.movePlace", "on": ["piece"] },
     { "name": "drafts.newGuitar", "on": ["piece"] },
     { "name": "drafts.newInKey", "on": ["piece"] },
+    { "name": "drafts.notation", "on": ["piece"] },
     { "name": "drafts.open", "on": ["piece"] },
     { "name": "drafts.place", "on": ["piece"] },
     { "name": "drafts.proposal", "on": ["piece"] },

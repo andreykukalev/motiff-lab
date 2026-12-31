@@ -97,7 +97,8 @@ through the facade; the API references it.
   into another place as a variant); a place's order is `Draft.WithPlaceAt` (`Draft.Reshaped` drops what a seam lost);
   the tries of a place (1.35): `DraftTries` (the rows; a try changed, copied, taken away) over `TryRecipe` (what is changed, in the
   variant's provenance), `TryMusic` (its notes), `TryBars` (its bars), `TryLane` (bar under bar and what differs), `TryFit` (whether it can
-  stand in the piece, the sizes in words) and `TryLabels`, sent by `Facade/DraftTryRequest`;
+  stand in the piece, the sizes in words) and `TryLabels`, sent by `Facade/DraftTryRequest`; their notes for the draft's sheet are
+  `Notation/RowsNotation` (the rows lined up in one MEI, a row at its own pace in one apart), sent by `Facade/DraftNotationRequest`;
   the guitar draft (v1.9 я-2, 0038 section 8): `GuitarDraft` (`Start`, `Of`: its version with the draft's places over
   the engine's, `Moved`: «другая струна», `Joined`: the other copy's in the sync) over `DraftGuitar` (`GuitarPlace`) and
   the step `DraftString`.

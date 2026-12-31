@@ -31,6 +31,15 @@ internal sealed record DraftMusic(SourceMusic Music, IReadOnlyList<DraftPlaceSpa
     /// <summary>The draft's <see cref="Spelling"/>, its places rebuilt only when a step of its journal moves one to another key.</summary>
     public static TransposedSpelling? SpellingOf(Draft draft) => draft.Steps.Any(static step => step is DraftTranspose) ? Of(draft).Spelling : null;
 
+    /// <summary>
+    /// The music of the variant <paramref name="variant"/> alone, or, with <see cref="TryRecipe.Result"/> for it, what the steps
+    /// made of the place <paramref name="place"/>.
+    /// </summary>
+    /// <exception cref="KeyNotFoundException">The draft has no such variant or place.</exception>
+    public static SourceMusic OfRow(Draft draft, string variant, string? place) => variant == TryRecipe.Result
+        ? draft.ResultOf((draft.Places.FirstOrDefault(each => each.Id == place) ?? throw new KeyNotFoundException($"The draft has no place {place}.")).Id).Music
+        : (draft.Variants.FirstOrDefault(each => each.Id == variant) ?? throw new KeyNotFoundException($"The draft has no variant {variant}.")).Music;
+
     public static DraftMusic Of(Draft draft)
     {
         ArgumentNullException.ThrowIfNull(draft);

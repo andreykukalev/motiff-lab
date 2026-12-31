@@ -541,5 +541,21 @@
   "tool-hints": { "$type": "dimension", "$value": "384px", "$source": "canvas B-09 (30.12): карточка подсказок над полкой 400 с полями по 8" },
   "tool-where-segment": { "$type": "dimension", "$value": "50px", "$source": "instruction 30.12, part 10; canvas TL-03: «Где показывать», сегмент 50" },
   "tool-where-told": { "$type": "duration", "$value": "2.6s", "$source": "instruction 30.12, part 10; canvas TL-03: «Сначала дважды коснитесь такта в нотах» на 2,6 с" },
-  "tool-scroll-speed": { "$type": "dimension", "$value": "360px", "$source": "предложено 30.12: у края панели список прокручивается под карточкой на 360 в секунду; у кита числа нет" }
+  "tool-scroll-speed": { "$type": "dimension", "$value": "360px", "$source": "предложено 30.12: у края панели список прокручивается под карточкой на 360 в секунду; у кита числа нет" },
+  "tool-take-part": { "$type": "dimension", "$value": "66px", "$source": "canvas B-28: плитка «Что взять» 66" },
+  "tool-draft-row": { "$type": "dimension", "$value": "72px", "$source": "canvas B-34: строка черновика не ниже 72" },
+  "tool-draft-tile": { "$type": "dimension", "$value": "40px", "$source": "canvas B-34: плитка со значком у строки черновика 40" },
+  "draft-play": { "$type": "dimension", "$value": "32px", "$source": "canvas B-11, DR-22: круг «Играть» у строки листа 32, касание 44" },
+  "draft-play-icon": { "$type": "dimension", "$value": "18px", "$source": "canvas DR-22: значок в круге 18" },
+  "draft-edge": { "$type": "dimension", "$value": "40px", "$source": "canvas DR-22: зона касания «Играть» от края листа 40, круг от 46" },
+  "draft-name": { "$type": "dimension", "$value": "16.5px", "$source": "canvas DR-22: имя строки 16,5" },
+  "draft-hand": { "$type": "dimension", "$value": "26px", "$source": "canvas DR-22: своё имя пробы рукописным 26" },
+  "draft-notes": { "$type": "dimension", "$value": "32px", "$source": "canvas DR-22, DR-23: ноты дорожки от края листа 32" },
+  "draft-numbers": { "$type": "dimension", "$value": "16px", "$source": "canvas DR-22: номера тактов над «Написано»" },
+  "draft-frame": { "$type": "dimension", "$value": "1.5px", "$source": "kit rules, «Дорожки»; canvas DR-22: рамка отличий 1,5" },
+  "draft-frame-radius": { "$type": "dimension", "$value": "8px", "$source": "canvas DR-22: скругление рамки отличий 8" },
+  "draft-frame-pad": { "$type": "dimension", "$value": "4px", "$source": "canvas DR-22: рамка отличий вокруг нот руки" },
+  "draft-chosen": { "$type": "dimension", "$value": "5px", "$source": "canvas DR-22: полоса слева у выбранной строки 5" },
+  "draft-clef-shadow": { "$type": "dimension", "$value": "12px", "$source": "canvas DR-23: тень справа от ключа, пока лист сдвинут" },
+  "draft-clef-shade": { "$type": "color", "$value": "rgba(30,24,10,0.28)", "$source": "canvas DR-23: тень справа от ключа" }
 }

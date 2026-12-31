@@ -108,7 +108,7 @@ final class PolkaLanesModel {
     }
 
     /// Whose notes come down: the hand chosen on the shelf, where the piece's notes tell the hands apart.
-    private var hand: PlayerHands { PolkaPieceHands.sounding(player.sound.hands, apart: player.handsHeld.canSeparate) }
+    private var hand: PlayerHands { PolkaShelfHands.sounding(player.sound.hands, apart: player.handsHeld.canSeparate) }
 
     /// The notes and their names in the key and of the hand chosen now, when either is another one.
     private func notesChanged() {

@@ -108,7 +108,8 @@ internal static class DraftTryRequest
         return DraftRequest.Restructured(owner, request, draft, place.Id, row, each => DraftCarryRequest.Refused(() => DraftTries.Without(each, place.Id, row, owner.Words)));
     }
 
-    private static (Draft Draft, DraftPlace Place) PlaceOf(OpenPiece owner, Request request)
+    /// <summary>The draft "draft" and its place "place", its first when none.</summary>
+    internal static (Draft Draft, DraftPlace Place) PlaceOf(OpenPiece owner, Request request)
     {
         string id = request.Required("draft");
         Draft draft = owner.Project.FindDraft(id) ?? throw FacadeException.BadRequest($"There is no draft {id}.");

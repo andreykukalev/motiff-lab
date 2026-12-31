@@ -1,0 +1,51 @@
+/* The draft's sheet (Scripts/score/draft-sheet.ts; kit «Полка», «Дорожки»; canvas B-11, B-29, DR-21…DR-23): the page's
+   white in both themes. The page scrolls; the names, the buttons and the clefs in force stand at its left, «Написано» at its top. */
+html, body { margin: 0; background: var(--polka-color-page); color: var(--polka-color-ink); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-text-size-adjust: none; }
+main { --text: 1; min-height: 100vh; padding-bottom: var(--polka-space-lg); box-sizing: border-box; width: max-content; min-width: 100%; }
+button { margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; -webkit-tap-highlight-color: transparent; }
+button:focus-visible { outline: var(--polka-measure-focus-ring) solid var(--polka-color-app); border-radius: var(--polka-radius-sm); }
+.engraving { position: absolute; visibility: hidden; }
+
+/* `--under` is the row's ground, opaque: the clefs that stand and «Написано» cover the notes that go under them. */
+.row { --under: var(--polka-color-page); position: relative; background: var(--under); }
+.row.chosen { --under: linear-gradient(var(--polka-color-band), var(--polka-color-band)), var(--polka-color-page); }
+.mark { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+.chosen > .mark::before { content: ""; position: sticky; left: 0; display: block; width: var(--polka-measure-draft-chosen); height: 100%; background: var(--polka-color-edge); }
+.row.written { position: sticky; top: 0; z-index: 5; }
+
+.head { position: sticky; left: 0; z-index: 3; box-sizing: border-box; display: flex; align-items: center; gap: calc(var(--polka-space-sm) * var(--text)); width: 100vw; height: calc(var(--polka-size-draft-row-head) * var(--text)); padding: 0 var(--polka-space-xl) 0 var(--polka-measure-draft-edge); white-space: nowrap; }
+.play { position: relative; flex: none; width: var(--polka-size-touch-min); height: var(--polka-size-touch-min); }
+.play::before { content: ""; position: absolute; inset: calc((var(--polka-size-touch-min) - var(--polka-measure-draft-play)) / 2); border-radius: 50%; background: var(--polka-color-ink); }
+.play::after { content: ""; position: absolute; inset: calc((var(--polka-size-touch-min) - var(--polka-measure-draft-play-icon)) / 2); background: var(--polka-color-page); -webkit-mask: var(--polka-icon-play) center / contain no-repeat; mask: var(--polka-icon-play) center / contain no-repeat; }
+.play.sounds::after { -webkit-mask-image: var(--polka-icon-pause); mask-image: var(--polka-icon-pause); }
+.name { min-width: 0; height: var(--polka-size-touch-min); overflow: hidden; text-overflow: ellipsis; font: var(--polka-type-lead); font-size: calc(var(--polka-measure-draft-name) * var(--text)); font-weight: 700; }
+.name.own { color: var(--polka-color-pencil); font: var(--polka-type-hand-place); font-size: calc(var(--polka-measure-draft-hand) * var(--text)); }
+.detail { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--polka-color-text-muted); font: var(--polka-type-page-number); font-size: calc(1em * var(--text)); }
+.detail.changed { color: var(--polka-color-app); font: var(--polka-type-preset); }
+.between { flex: 1; }
+.size { flex: none; font: var(--polka-type-label); font-variant-numeric: tabular-nums; }
+.size.apart { padding: var(--polka-space-sm); border: var(--polka-measure-draft-frame) dashed var(--polka-color-nodata); border-radius: var(--polka-radius-md); color: var(--polka-color-text-muted); }
+.open { flex: none; display: inline-flex; align-items: center; height: var(--polka-size-touch-min); font: var(--polka-type-label-sm); }
+.open[hidden] { display: none; }
+.open::after { content: ""; width: 1em; height: 1em; margin-left: var(--polka-space-xs); background: currentColor; -webkit-mask: var(--polka-icon-right) center / contain no-repeat; mask: var(--polka-icon-right) center / contain no-repeat; }
+
+.notes { position: relative; padding-bottom: var(--polka-space-sm); }
+.numbers { position: relative; height: var(--polka-measure-draft-numbers); }
+.number { position: absolute; color: var(--polka-color-text-muted); font: var(--polka-type-shelf-label); font-variant-numeric: tabular-nums; }
+.strip { position: relative; }
+.strip > svg { display: block; margin-left: var(--polka-measure-draft-notes); overflow: visible; }
+.strip svg.definition-scale { color: var(--polka-color-ink); fill: var(--polka-color-ink); overflow: visible; }
+/* The numbers of bars are the sheet's own, over the line of notes. */
+.engraving g.mNum, .strip g.mNum { display: none; }
+.differs, .sound { position: absolute; pointer-events: none; }
+.differs { box-sizing: border-box; margin-left: var(--polka-measure-draft-notes); border: var(--polka-measure-draft-frame) solid var(--polka-color-app); border-radius: var(--polka-measure-draft-frame-radius); }
+.sound { left: calc(var(--polka-measure-draft-notes) - var(--polka-measure-sound-line) / 2); top: 0; width: var(--polka-measure-sound-line); background: var(--polka-color-playhead); will-change: transform; }
+
+/* The clefs in force stand over the notes with a shadow while the sheet is moved. */
+.stand { position: sticky; left: 0; z-index: 2; box-sizing: content-box; padding-left: var(--polka-measure-draft-notes); overflow: hidden; background: var(--under); box-shadow: var(--polka-measure-draft-clef-shadow) 0 var(--polka-measure-draft-clef-shadow) calc(-1 * var(--polka-space-sm)) var(--polka-measure-draft-clef-shade); visibility: hidden; pointer-events: none; }
+.cover { position: sticky; left: 0; z-index: 1; height: 100%; box-sizing: content-box; padding-left: var(--polka-measure-draft-notes); background: var(--under); visibility: hidden; }
+.moved :is(.stand, .cover) { visibility: visible; }
+.stand > svg { display: block; overflow: visible; }
+
+/* With the panels away the notes, the names and what differs stay; nothing is pressed (BP-04). */
+.bare :is(.play, .open) { visibility: hidden; }

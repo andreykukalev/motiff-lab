@@ -1,0 +1,35 @@
+# Code map: iPad, the draft's sheet of «Полка»
+
+Part of [`ipad.md`](../ipad.md). Build 1.37 (#1146; canvas B-11, B-28, B-29, B-34, B-35, DR-21…DR-23; brief 4.10): a place of the
+piece taken into a draft, its sheet of rows over the notes, the list of the piece's drafts. The tries themselves are music-core's
+([`core.md`](../core.md), `DraftTries`); the kept draft's view on the score is [`workspace-drafts.md`](workspace-drafts.md).
+
+## Files (`Workspace/PolkaPiece/`, all else named)
+
+- `PolkaDrafts.swift`: `PolkaPieceTools.drafts`, the one owner of the list (`listed`), of the draft `open` and of the one whose
+  name is asked (`naming`); `take`, `show`, `close(at:)`, `rename`, `remove` with its way back. It asks nothing while no one opens the list or a sheet. A draft deleted
+  leaves the file only when «Вернуть» is over (`PieceWorkKeeping.keepLast`). The file's changes go through its `SourcesController`.
+- `PolkaDraftTakePanel.swift` (B-28, the panel `.takeDraft`): what of the place is taken (`drafts.sheet`) and the name.
+- `PolkaDraftsPanel.swift` (B-34, the panel `.drafts`): the list, `PolkaDraftListRow`; `PolkaDraftMoreItems`, rename and delete for the list and the sheet;
+  `PolkaDraftsRow`, «Черновики» of «Ещё», over `polkaOpensDrafts` of the environment.
+- `PolkaDraft.swift`: an open draft: the `rows`, the one `chosen`, where the place is `from`, its places; `read` asks music-core again after a change of the draft
+  (`choosing:` a row), `choose`, `play`, `neighbour`.
+- `PolkaDraftRows.swift`: `PolkaDraftRow`, a row in words, from `drafts.lanes`; `tick(_:in:)`, the same moment in another row.
+- `PolkaDraftNotes.swift`: the rows' notes engraved for the sheet's width and the words' size, and shown.
+- `PolkaDraftSheet.swift`: the page (`Web/draft.html`) as the app holds it: told again when it loads; `pressed`, `stands`.
+- `PolkaDraftSound.swift`: a `Player` of its own for the row chosen, opened by `drafts.open` with `variant`; the shelf observes it.
+- `PolkaDraftScreen.swift`: the window over the piece in `PolkaPieceFrame`, its bar and notices; `PolkaDraftOver`, the modifier of `PolkaPieceScreen` that shows it and the dialog of the name.
+- `PolkaDraftShelf.swift`: the shelf, by `PolkaShelfRows`, and the list of rows its middle opens.
+- `Platform/DraftPage.swift` (`DraftCommand`, `DraftEvent`, `DraftSheetShown`), `Platform/DraftLanesAnswer.swift` (`drafts.lanes`, `drafts.notation`),
+  `Platform/DraftEngraver.swift` (Verovio's options for the rows).
+- The page: `Scripts/score/draft-*.ts` ([`score.md`](../score.md)), `Web/draft.css`, `draft.js`.
+
+## Rules
+
+- The page's functions and messages are `tests/contracts/draft-page.json` (`draft-page-contract.test.mjs`, `DraftPageContractTests`); no other file builds a
+  call of it.
+- Nothing here changes the piece or its notes. «Поставить в пьесу» is another part's (#1148).
+- One player sounds: the notes' stops as the sheet comes (`coverNotes(.draft)`); the tempo's share goes to the sheet and back.
+- The accessibility ids: `ml-more-drafts`, `ml-draft-take`, `ml-draft`, `ml-draft-bar`, `ml-draft-play`, `ml-draft-rows`.
+
+Tests: `PolkaDraftTests`, `DraftPageContractTests`; `tests/shared/draft-rows.test.mjs`; `DraftNotationFacadeTests`.

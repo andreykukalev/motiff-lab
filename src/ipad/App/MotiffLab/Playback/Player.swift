@@ -127,11 +127,11 @@ final class Player: ObservableObject {
             sounding = sound
             renderer.send(.timeline(score.timeline))
             renderer.send(.rate(tempo.share))
-            read(score)
-            self.piece = piece
+            read(score, of: piece)
             renderer.send(.source(id: "piece", notes: score.notes))
             renderer.send(.activeSources(["piece"]))
             ready = true
+            soundFailed = false
             pieceKey = key
             Metronome.shared.attach(self)
             startPolling()
@@ -399,18 +399,21 @@ final class Player: ObservableObject {
     }
 
     /// The piece's notes again after they changed, as when bars of another version are taken into the score or restored
-    /// (0022): the timeline and the notes are sent anew, and whatever plays or loops carries on.
+    /// (0022), or another row's of the draft's sheet: the timeline and the notes are sent anew, and whatever plays or loops carries on.
     func reload(piece: Int32) async {
-        let answer = await PieceCore(piece: piece).playback(notesRequest)
+        let asked = notesRequest
+        let answer = await PieceCore(piece: piece).playback(asked)
         guard let score = answer.value.map(PlaybackScore.init) else { return }
-        read(score)
+        read(score, of: piece)
         send(.timeline(score.timeline))
         send(.source(id: Self.pieceSource, notes: score.notes))
         Metronome.shared.pieceChanged(self)
+        if asked != notesRequest { await applyNotes() }
     }
 
-    /// Keeps what the views and the metronome read of the piece from music-core's `score`.
-    private func read(_ score: PlaybackScore) {
+    /// Keeps what the views and the metronome read of the `piece` from music-core's `score` of it.
+    private func read(_ score: PlaybackScore, of piece: Int32) {
+        self.piece = piece
         tempo.reading = score.tempo
         barNumbers = score.barNumbers
         noteStarts = Set(score.notes.map(\.onset))
@@ -424,8 +427,8 @@ final class Player: ObservableObject {
         guard let piece else { return }
         let chosen = notesRequest
         let answer = await PieceCore(piece: piece).playback(chosen)
-        // Another choice came while music-core answered: the newer one sends its own notes.
-        guard chosen == notesRequest, let score = answer.value.map(PlaybackScore.init) else { return }
+        // Another choice, or other notes, came while music-core answered: the newer one sends its own notes.
+        guard chosen == notesRequest, piece == self.piece, let score = answer.value.map(PlaybackScore.init) else { return }
         send(.source(id: Self.pieceSource, notes: score.notes))
     }
 

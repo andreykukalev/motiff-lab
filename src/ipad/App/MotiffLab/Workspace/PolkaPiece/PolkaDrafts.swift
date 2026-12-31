@@ -1,0 +1,190 @@
+import Combine
+import Foundation
+
+/// The drafts of the piece on the screen (brief 4.10; canvas B-28, B-34): a place taken into a new one, the list of them, and the one
+/// open on its sheet over the notes (PolkaDraft). The one owner of the list and of which is open; music-core keeps the drafts themselves, in
+/// the piece's file (SourcesController). While the musician only plays and turns pages it asks and says nothing. A
+/// draft deleted leaves the list at once and the file only when the way back is over, so «Вернуть» has nothing to restore.
+@MainActor
+final class PolkaDrafts: ObservableObject {
+    /// A draft in the list: the bars it was taken from and how many tries it has.
+    struct Listed: Identifiable, Equatable {
+        let draft: SourceLayers.Draft
+        let bars: BarSpan?
+        let tries: Int
+
+        var id: String { draft.id }
+    }
+
+    /// nil before they are read; the newest first.
+    @Published private(set) var listed: [Listed]?
+    /// The draft on the screen.
+    @Published private(set) var open: PolkaDraft?
+    /// The draft whose name is asked in a dialog.
+    @Published var naming: SourceLayers.Draft?
+    /// Why the last thing asked was not done, in words.
+    @Published private(set) var refused: String?
+    /// The notices of the open draft, on its own screen.
+    let told = PolkaTold()
+
+    private let text: UIText
+    private let sources: SourcesController
+    private weak var session: PolkaPieceSession?
+    /// Deleted by the musician and still in the file: until «Вернуть» is over.
+    private var leaving: SourceLayers.Draft?
+    /// Its going from the file, which everyone who asks for it waits for.
+    private var going: Task<Void, Never>?
+    private var following: AnyCancellable?
+
+    init(piece: OpenPiece, text: UIText) {
+        self.text = text
+        sources = SourcesController(piece: piece.id, file: piece.file)
+    }
+
+    /// The screen the drafts are of. Once, from the session's `wire`.
+    func wire(_ session: PolkaPieceSession) {
+        self.session = session
+        PieceFileKeeper.shared.keep(session.piece, with: self)
+        // Its way back gone from the screen, by its time or by another notice, a deleted draft leaves the file too.
+        following = session.told.$notice.map { $0?.offer == .putDraftBack }.removeDuplicates().dropFirst().filter { !$0 }
+            .sink { [weak self] _ in Task { await self?.keepLast() } }
+    }
+
+    // MARK: - The list
+
+    /// Reads the drafts, with the bars and tries of each.
+    func read() async {
+        await sources.refresh()
+        await list()
+    }
+
+    /// The drafts as `sources` has them, but the one deleted.
+    private func list() async {
+        let core = PieceCore(piece: sources.piece)
+        var listed: [Listed] = []
+        for draft in sources.layers.drafts.reversed() where draft.id != leaving?.id {
+            let lanes = await core.draftLanes(draft.id).value
+            listed.append(Listed(draft: draft, bars: lanes.map { PolkaDraftPlace.bars(of: $0.written) }, tries: lanes?.tries.count ?? 0))
+        }
+        // One that went while they were read is not among them.
+        self.listed = listed.filter { $0.id != leaving?.id && sources.layers.draft($0.id) != nil }
+    }
+
+    /// The draft renamed, on its sheet too.
+    func rename(_ draft: SourceLayers.Draft, to name: String) async {
+        await sources.renameDraft(draft, to: name)
+        refused = sources.status
+        if let now = sources.layers.draft(draft.id)?.name, open?.id == draft.id { open?.name = now }
+        await list()
+    }
+
+    /// The draft deleted, with a way back on the piece's line; its sheet goes first.
+    func remove(_ draft: SourceLayers.Draft) {
+        guard let session, session.piece.triesChange() else { return }
+        if open?.id == draft.id { close() }
+        Task {
+            while leaving != nil { await keepLast() }
+            leaving = draft
+            listed?.removeAll { $0.id == draft.id }
+            session.show(PolkaSessionNotice(text: text.format("polkaDraft.removed", draft.name), offer: .putDraftBack))
+        }
+    }
+
+    /// «Вернуть» of a deleted draft.
+    func putBack() {
+        leaving = nil
+        session?.closeNotice()
+        Task { await list() }
+    }
+
+    // MARK: - The sheet
+
+    /// «Взять в черновик»: the notes of `span` that `part` names go into a new draft named `name` (music-core's own name when empty),
+    /// whose sheet opens with a way back. False, with why in `refused`, when music-core refused it.
+    func take(_ part: String, of span: Range<Double>, named name: String) async -> Bool {
+        guard session?.piece.triesChange() == true else { return false }
+        let choice = DraftChoice(part: part, into: .new, way: DraftChoice.Way(drop: .place))
+        guard let id = await sources.createDraft(choice, span: span, from: sources.piece), let made = sources.layers.draft(id) else {
+            refused = sources.status
+            return false
+        }
+        await sources.renameDraft(made, to: name)
+        refused = nil
+        guard let draft = sources.layers.draft(id) else { return false }
+        show(draft)
+        told.show(PolkaSessionNotice(text: text.format("polkaDraft.made", draft.name), bringsBack: true, backTitle: text["polkaPiece.pencil.undo"]))
+        return true
+    }
+
+    /// The draft's sheet over the notes, whose sound stops; the notes give way to it as to another view of the piece.
+    func show(_ draft: SourceLayers.Draft) {
+        guard let session, open == nil else { return }
+        PolkaSpeed.untilDrawn(PolkaSpeed.tap)
+        let opened = PolkaDraft(draft, piece: sources.piece, text: text)
+        opened.sound.player.tempo.share = session.player.tempo.share
+        let run = PolkaViewCrossing.shared.begin(in: session.score.webView.window)
+        opened.sheet.stands = { PolkaViewCrossing.shared.arrive(run) }
+        opened.sheet.pressed = { [weak self, weak opened] event in
+            switch event {
+            case .play(let variant): opened?.play(variant)
+            case .choose(let variant): opened?.choose(variant)
+            case .open: self?.close(at: opened?.from?.inPiece)
+            case .paper: opened?.panels.paperTouched()
+            }
+        }
+        session.coverNotes(.draft)
+        open = opened
+        Task { await opened.read() }
+    }
+
+    /// Back to the notes as they were left, or, with a `place`, at it, chosen («Открыть в нотах»). The tempo set on the sheet stays the piece's.
+    func close(at place: DraftLanesAnswer.Span? = nil) {
+        guard let closed = open, let session else { return }
+        let score = session.score
+        let run = PolkaViewCrossing.shared.begin(in: score.webView.window)
+        closed.close()
+        told.close()
+        open = nil
+        session.coverNotes(nil)
+        session.player.tempo.share = closed.sound.player.tempo.share
+        Metronome.shared.attach(session.player)
+        guard let place else { return PolkaViewCrossing.shared.arrive(run) }
+        Task {
+            await PolkaCarriedScore(score: score).still {
+                await score.select(Double(place.onset), Double(place.end), replaces: true)
+                await score.reveal(Double(place.onset))
+            }
+            PolkaViewCrossing.shared.arrive(run)
+        }
+    }
+
+    /// «Отменить» of a draft just made: deleted as any other, so what was tried in it meanwhile has a way back.
+    func undoMade() {
+        guard let id = open?.id, let draft = sources.layers.draft(id) else { return }
+        remove(draft)
+    }
+
+    /// The open draft as the list has it, for its name and for deleting it.
+    var openDraft: SourceLayers.Draft? { open.flatMap { sources.layers.draft($0.id) } }
+
+    /// The piece's screen goes, and the sheet with it.
+    func leave() {
+        open?.close()
+        open = nil
+    }
+}
+
+extension PolkaDrafts: PieceWorkKeeping {
+    /// A deleted draft leaves the file, and nothing brings it back any more.
+    func keepLast() async {
+        if going == nil, let gone = leaving {
+            going = Task {
+                session?.told.close(offering: .putDraftBack)
+                await sources.change(.draftsRemove, ["draft": gone.id])
+                refused = sources.status
+                (leaving, going) = (nil, nil)
+            }
+        }
+        await going?.value
+    }
+}

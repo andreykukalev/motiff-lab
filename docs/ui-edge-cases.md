@@ -5087,3 +5087,19 @@ Brief 4.7.12, 4.7.13; canvas B-07, B-16, P-06, BP-13, C-07.
   playlists yet there is only the field · self-decided
 - `E-form-13` · What is typed as a video's link is no such link (the test build) · nothing is said while it is typed; the field is refused, with
   the line under it, once the typing ends, and a failed download is said the same way · self-decided, as `E-form-3`
+
+## The draft's sheet (build 1.37, #1146)
+
+- `E-draft-sheet-1` · The bars were taken from the notes long ago and those no longer hold them · «Открыть в нотах» is not shown · self-decided: it would lead to another place · `DraftNotationFacadeTests`
+- `E-draft-sheet-2` · A draft of an earlier version has several places · each place is a sheet of its own; the others are under the rows in the shelf's middle list ·
+  self-decided: no draft made before is lost · none (needs such a file)
+- `E-draft-sheet-3` · A try at a pace of its own (twice as long) · its notes are engraved apart and end where they end; the sheet still moves as one, and the sound of another
+  row begins it from the start · instruction, part 3 · `PolkaDraftTests.testTheSoundKeepsItsPlaceFromRowToRow`
+- `E-draft-sheet-4` · The sheet is led by a hand while the sound plays · it stays with the hand; it follows the sound again once it is at rest with the sound in view, or on Play · self-decided ·
+  `draft-rows.test.mjs`
+- `E-draft-sheet-5` · «Удалить черновик» · it goes from the list at once with «Вернуть», and from the file when that is over; the open sheet closes first · self-decided, as a conversation · none
+- `E-draft-sheet-6` · «Отменить» after a draft was made, something tried in it meanwhile · the draft is deleted, with «Вернуть» · self-decided: nothing tried is lost · none
+- `E-draft-sheet-7` · A draft has no name of its own · its name is its bars, written once in the list and in the bar · self-decided · none
+- `E-draft-sheet-8` · The melody or a hand the place has no notes of · not offered in «Что взять» · canvas B-28, the rest self-decided · none
+- `E-draft-sheet-9` · The words are read larger, the iPad turned or the window narrowed · ordinary notes fill the width anew; rows to compare keep one line · brief 4.10.6 · `PolkaDraftTests.testOnlyOrdinaryNotesBreakIntoLines`
+- `E-draft-sheet-10` · The arrows of the shelf at the first or the last row · dimmed, «дальше некуда» · canvas DR-21 · none

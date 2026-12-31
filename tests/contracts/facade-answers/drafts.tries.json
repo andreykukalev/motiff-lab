@@ -632,6 +632,333 @@
    }
   },
   {
+   "call": "drafts.notation",
+   "request": {
+    "draft": "d_0001",
+    "place": "pl_0001"
+   },
+   "answer": {
+    "draft": "d_0001",
+    "place": "pl_0001",
+    "documents": [
+     "<?xml version=\"1.0\" encoding=\"UTF-8\"?><mei meiversion=\"5.1\" xmlns=\"http://www.music-encoding.org/ns/mei\"><meiHead><fileDesc><titleStmt><title>Generated notation</title></titleStmt><pubStmt /></fileDesc></meiHead><music><body><mdiv><score><scoreDef><staffGrp><staffGrp><staffGrp symbol=\"brace\" bar.thru=\"true\"><staffDef n=\"1\" lines=\"5\" clef.shape=\"G\" clef.line=\"2\" meter.count=\"3\" meter.unit=\"8\" keysig=\"0\" /><staffDef n=\"2\" lines=\"5\" clef.shape=\"F\" clef.line=\"4\" meter.count=\"3\" meter.unit=\"8\" keysig=\"0\" /></staffGrp></staffGrp><staffGrp><staffGrp symbol=\"brace\" bar.thru=\"true\"><staffDef n=\"3\" lines=\"5\" clef.shape=\"G\" clef.line=\"2\" meter.count=\"3\" meter.unit=\"8\" keysig=\"0\" /><staffDef n=\"4\" lines=\"5\" clef.shape=\"G\" clef.line=\"2\" meter.count=\"3\" meter.unit=\"8\" keysig=\"0\" /></staffGrp></staffGrp></staffGrp></scoreDef><section><measure xml:id=\"m0\" n=\"1\" metcon=\"false\"><staff n=\"1\"><layer n=\"1\"><beam><note xml:id=\"r0_n_0003\" dur=\"16\" pname=\"e\" oct=\"5\" /><note xml:id=\"r0_n_0004\" dur=\"16\" pname=\"d\" oct=\"5\" accid=\"s\" /><note xml:id=\"r0_n_0005\" dur=\"16\" pname=\"e\" oct=\"5\" /><note xml:id=\"r0_n_0006\" dur=\"16\" pname=\"b\" oct=\"4\" /><note xml:id=\"r0_n_0007\" dur=\"16\" pname=\"d\" oct=\"5\" accid=\"n\" /><note xml:id=\"r0_n_0008\" dur=\"16\" pname=\"c\" oct=\"5\" /></beam></layer></staff><staff n=\"2\"><layer n=\"1\"><mRest /></layer></staff><staff n=\"3\"><layer n=\"1\"><beam><note xml:id=\"r1_n_0003\" dur=\"16\" pname=\"e\" oct=\"6\" /><note xml:id=\"r1_n_0004\" dur=\"16\" pname=\"d\" oct=\"6\" accid=\"s\" /><note xml:id=\"r1_n_0005\" dur=\"16\" pname=\"e\" oct=\"6\" /><note xml:id=\"r1_n_0006\" dur=\"16\" pname=\"b\" oct=\"5\" /><note xml:id=\"r1_n_0007\" dur=\"16\" pname=\"d\" oct=\"6\" accid=\"n\" /><note xml:id=\"r1_n_0008\" dur=\"16\" pname=\"c\" oct=\"6\" /></beam></layer></staff><staff n=\"4\"><layer n=\"1\"><mRest /></layer></staff></measure><measure xml:id=\"m1\" n=\"2\" metcon=\"false\"><staff n=\"1\"><layer n=\"1\"><note xml:id=\"r0_n_0010\" dur=\"8\" pname=\"a\" oct=\"4\" /><rest dur=\"16\" /><beam><note xml:id=\"r0_n_0013\" dur=\"16\" pname=\"c\" oct=\"4\" /><note xml:id=\"r0_n_0014\" dur=\"16\" pname=\"e\" oct=\"4\" /><note xml:id=\"r0_n_0015\" dur=\"16\" pname=\"a\" oct=\"4\" /></beam></layer></staff><staff n=\"2\"><layer n=\"1\"><beam><note xml:id=\"r0_n_0009\" dur=\"16\" pname=\"a\" oct=\"2\" /><note xml:id=\"r0_n_0011\" dur=\"16\" pname=\"e\" oct=\"3\" /><note xml:id=\"r0_n_0012\" dur=\"16\" pname=\"a\" oct=\"3\" /></beam><rest dur=\"16\" dots=\"1\" /><rest dur=\"16\" dots=\"1\" /></layer></staff><staff n=\"3\"><layer n=\"1\"><note xml:id=\"r1_n_0010\" dur=\"8\" pname=\"a\" oct=\"5\" /><rest dur=\"16\" /><beam><note xml:id=\"r1_n_0013\" dur=\"16\" pname=\"c\" oct=\"5\" /><note xml:id=\"r1_n_0014\" dur=\"16\" pname=\"e\" oct=\"5\" /><note xml:id=\"r1_n_0015\" dur=\"16\" pname=\"a\" oct=\"5\" /></beam></layer></staff><staff n=\"4\"><layer n=\"1\"><chord xml:id=\"r1_c_n_0009_x007E_p1\" dur=\"4\" dots=\"1\"><note xml:id=\"r1_n_0009_x007E_p1\" pname=\"a\" oct=\"3\" /><note xml:id=\"r1_n_0011_x007E_p1\" pname=\"e\" oct=\"4\" /><note xml:id=\"r1_n_0012_x007E_p1\" pname=\"a\" oct=\"4\" /></chord></layer></staff></measure><measure xml:id=\"m2\" n=\"3\" metcon=\"false\"><staff n=\"1\"><layer n=\"1\"><note xml:id=\"r0_n_0017\" dur=\"8\" pname=\"b\" oct=\"4\" /><rest dur=\"16\" /><beam><note xml:id=\"r0_n_0020\" dur=\"16\" pname=\"e\" oct=\"4\" /><note xml:id=\"r0_n_0021\" dur=\"16\" pname=\"g\" oct=\"4\" accid=\"s\" /><note xml:id=\"r0_n_0022\" dur=\"16\" pname=\"b\" oct=\"4\" /></beam></layer></staff><staff n=\"2\"><layer n=\"1\"><beam><note xml:id=\"r0_n_0016\" dur=\"16\" pname=\"e\" oct=\"2\" /><note xml:id=\"r0_n_0018\" dur=\"16\" pname=\"e\" oct=\"3\" /><note xml:id=\"r0_n_0019\" dur=\"16\" pname=\"g\" oct=\"3\" accid=\"s\" /></beam><rest dur=\"16\" dots=\"1\" /><rest dur=\"16\" dots=\"1\" /></layer></staff><staff n=\"3\"><layer n=\"1\"><note xml:id=\"r1_n_0017\" dur=\"8\" pname=\"b\" oct=\"5\" /><rest dur=\"16\" /><beam><note xml:id=\"r1_n_0020\" dur=\"16\" pname=\"e\" oct=\"5\" /><note xml:id=\"r1_n_0021\" dur=\"16\" pname=\"g\" oct=\"5\" accid=\"s\" /><note xml:id=\"r1_n_0022\" dur=\"16\" pname=\"b\" oct=\"5\" /></beam></layer></staff><staff n=\"4\"><layer n=\"1\"><chord xml:id=\"r1_c_n_0016_x007E_p1\" dur=\"4\" dots=\"1\"><note xml:id=\"r1_n_0016_x007E_p1\" pname=\"e\" oct=\"3\" /><note xml:id=\"r1_n_0018_x007E_p1\" pname=\"e\" oct=\"4\" /><note xml:id=\"r1_n_0019_x007E_p1\" pname=\"g\" oct=\"4\" accid=\"s\" /></chord></layer></staff></measure><measure xml:id=\"m3\" n=\"4\" metcon=\"false\"><staff n=\"1\"><layer n=\"1\"><note xml:id=\"r0_n_0024\" dur=\"8\" pname=\"c\" oct=\"5\" /><rest dur=\"16\" /><beam><note xml:id=\"r0_n_0027\" dur=\"16\" pname=\"e\" oct=\"4\" /><note xml:id=\"r0_n_0028\" dur=\"16\" pname=\"e\" oct=\"5\" /><note xml:id=\"r0_n_0029\" dur=\"16\" pname=\"d\" oct=\"5\" accid=\"s\" /></beam></layer></staff><staff n=\"2\"><layer n=\"1\"><beam><note xml:id=\"r0_n_0023\" dur=\"16\" pname=\"a\" oct=\"2\" /><note xml:id=\"r0_n_0025\" dur=\"16\" pname=\"e\" oct=\"3\" /><note xml:id=\"r0_n_0026\" dur=\"16\" pname=\"a\" oct=\"3\" /></beam><rest dur=\"16\" dots=\"1\" /><rest dur=\"16\" dots=\"1\" /></layer></staff><staff n=\"3\"><layer n=\"1\"><note xml:id=\"r1_n_0024\" dur=\"8\" pname=\"c\" oct=\"6\" /><rest dur=\"16\" /><beam><note xml:id=\"r1_n_0027\" dur=\"16\" pname=\"e\" oct=\"5\" /><note xml:id=\"r1_n_0028\" dur=\"16\" pname=\"e\" oct=\"6\" /><note xml:id=\"r1_n_0029\" dur=\"16\" pname=\"d\" oct=\"6\" accid=\"s\" /></beam></layer></staff><staff n=\"4\"><layer n=\"1\"><chord xml:id=\"r1_c_n_0023_x007E_p1\" dur=\"4\" dots=\"1\"><note xml:id=\"r1_n_0023_x007E_p1\" pname=\"a\" oct=\"3\" /><note xml:id=\"r1_n_0025_x007E_p1\" pname=\"e\" oct=\"4\" /><note xml:id=\"r1_n_0026_x007E_p1\" pname=\"a\" oct=\"4\" /></chord></layer></staff></measure></section></score></mdiv></body></music></mei>",
+     "<?xml version=\"1.0\" encoding=\"UTF-8\"?><mei meiversion=\"5.1\" xmlns=\"http://www.music-encoding.org/ns/mei\"><meiHead><fileDesc><titleStmt><title>Generated notation</title></titleStmt><pubStmt /></fileDesc></meiHead><music><body><mdiv><score><scoreDef><staffGrp><staffGrp><staffGrp symbol=\"brace\" bar.thru=\"true\"><staffDef n=\"1\" lines=\"5\" clef.shape=\"G\" clef.line=\"2\" meter.count=\"3\" meter.unit=\"8\" keysig=\"0\" /><staffDef n=\"2\" lines=\"5\" clef.shape=\"F\" clef.line=\"4\" meter.count=\"3\" meter.unit=\"8\" keysig=\"0\" /></staffGrp></staffGrp></staffGrp></scoreDef><section><measure xml:id=\"m0\" n=\"1\" metcon=\"false\"><staff n=\"1\"><layer n=\"1\"><beam><note xml:id=\"r0_n_0003\" dur=\"8\" pname=\"e\" oct=\"5\" /><note xml:id=\"r0_n_0004\" dur=\"8\" pname=\"d\" oct=\"5\" accid=\"s\" /><note xml:id=\"r0_n_0005\" dur=\"8\" pname=\"e\" oct=\"5\" /></beam></layer></staff><staff n=\"2\"><layer n=\"1\"><mRest /></layer></staff></measure><measure xml:id=\"m1\" n=\"2\" metcon=\"false\"><staff n=\"1\"><layer n=\"1\"><beam><note xml:id=\"r0_n_0006\" dur=\"8\" pname=\"b\" oct=\"4\" /><note xml:id=\"r0_n_0007\" dur=\"8\" pname=\"d\" oct=\"5\" /><note xml:id=\"r0_n_0008\" dur=\"8\" pname=\"c\" oct=\"5\" /></beam></layer></staff><staff n=\"2\"><layer n=\"1\"><mRest /></layer></staff></measure><measure xml:id=\"m2\" n=\"3\" metcon=\"false\"><staff n=\"1\"><layer n=\"1\"><note xml:id=\"r0_n_0010\" dur=\"4\" pname=\"a\" oct=\"4\" /><rest dur=\"8\" /></layer></staff><staff n=\"2\"><layer n=\"1\"><beam><note xml:id=\"r0_n_0009\" dur=\"8\" pname=\"a\" oct=\"2\" /><note xml:id=\"r0_n_0011\" dur=\"8\" pname=\"e\" oct=\"3\" /><note xml:id=\"r0_n_0012\" dur=\"8\" pname=\"a\" oct=\"3\" /></beam></layer></staff></measure><measure xml:id=\"m3\" n=\"4\" metcon=\"false\"><staff n=\"1\"><layer n=\"1\"><beam><note xml:id=\"r0_n_0013\" dur=\"8\" pname=\"c\" oct=\"4\" /><note xml:id=\"r0_n_0014\" dur=\"8\" pname=\"e\" oct=\"4\" /><note xml:id=\"r0_n_0015\" dur=\"8\" pname=\"a\" oct=\"4\" /></beam></layer></staff><staff n=\"2\"><layer n=\"1\"><mRest /></layer></staff></measure><measure xml:id=\"m4\" n=\"5\" metcon=\"false\"><staff n=\"1\"><layer n=\"1\"><note xml:id=\"r0_n_0017\" dur=\"4\" pname=\"b\" oct=\"4\" /><rest dur=\"8\" /></layer></staff><staff n=\"2\"><layer n=\"1\"><beam><note xml:id=\"r0_n_0016\" dur=\"8\" pname=\"e\" oct=\"2\" /><note xml:id=\"r0_n_0018\" dur=\"8\" pname=\"e\" oct=\"3\" /><note xml:id=\"r0_n_0019\" dur=\"8\" pname=\"g\" oct=\"3\" accid=\"s\" /></beam></layer></staff></measure><measure xml:id=\"m5\" n=\"6\" metcon=\"false\"><staff n=\"1\"><layer n=\"1\"><beam><note xml:id=\"r0_n_0020\" dur=\"8\" pname=\"e\" oct=\"4\" /><note xml:id=\"r0_n_0021\" dur=\"8\" pname=\"g\" oct=\"4\" accid=\"s\" /><note xml:id=\"r0_n_0022\" dur=\"8\" pname=\"b\" oct=\"4\" /></beam></layer></staff><staff n=\"2\"><layer n=\"1\"><mRest /></layer></staff></measure><measure xml:id=\"m6\" n=\"7\" metcon=\"false\"><staff n=\"1\"><layer n=\"1\"><note xml:id=\"r0_n_0024\" dur=\"4\" pname=\"c\" oct=\"5\" /><rest dur=\"8\" /></layer></staff><staff n=\"2\"><layer n=\"1\"><beam><note xml:id=\"r0_n_0023\" dur=\"8\" pname=\"a\" oct=\"2\" /><note xml:id=\"r0_n_0025\" dur=\"8\" pname=\"e\" oct=\"3\" /><note xml:id=\"r0_n_0026\" dur=\"8\" pname=\"a\" oct=\"3\" /></beam></layer></staff></measure><measure xml:id=\"m7\" n=\"8\" metcon=\"false\"><staff n=\"1\"><layer n=\"1\"><beam><note xml:id=\"r0_n_0027\" dur=\"8\" pname=\"e\" oct=\"4\" /><note xml:id=\"r0_n_0028\" dur=\"8\" pname=\"e\" oct=\"5\" /><note xml:id=\"r0_n_0029\" dur=\"8\" pname=\"d\" oct=\"5\" accid=\"s\" /></beam></layer></staff><staff n=\"2\"><layer n=\"1\"><mRest /></layer></staff></measure></section></score></mdiv></body></music></mei>"
+    ],
+    "rows": [
+     {
+      "variant": "v_0001",
+      "document": 0,
+      "ids": "r0_",
+      "staves": 2,
+      "lines": [
+       "m0",
+       "m1",
+       "m2",
+       "m3"
+      ],
+      "onsets": [
+       [
+        0,
+        "r0_n_0003"
+       ],
+       [
+        120,
+        "r0_n_0004"
+       ],
+       [
+        240,
+        "r0_n_0005"
+       ],
+       [
+        360,
+        "r0_n_0006"
+       ],
+       [
+        480,
+        "r0_n_0007"
+       ],
+       [
+        600,
+        "r0_n_0008"
+       ],
+       [
+        720,
+        "r0_n_0009"
+       ],
+       [
+        840,
+        "r0_n_0011"
+       ],
+       [
+        960,
+        "r0_n_0012"
+       ],
+       [
+        1080,
+        "r0_n_0013"
+       ],
+       [
+        1200,
+        "r0_n_0014"
+       ],
+       [
+        1320,
+        "r0_n_0015"
+       ],
+       [
+        1440,
+        "r0_n_0016"
+       ],
+       [
+        1560,
+        "r0_n_0018"
+       ],
+       [
+        1680,
+        "r0_n_0019"
+       ],
+       [
+        1800,
+        "r0_n_0020"
+       ],
+       [
+        1920,
+        "r0_n_0021"
+       ],
+       [
+        2040,
+        "r0_n_0022"
+       ],
+       [
+        2160,
+        "r0_n_0023"
+       ],
+       [
+        2280,
+        "r0_n_0025"
+       ],
+       [
+        2400,
+        "r0_n_0026"
+       ],
+       [
+        2520,
+        "r0_n_0027"
+       ],
+       [
+        2640,
+        "r0_n_0028"
+       ],
+       [
+        2760,
+        "r0_n_0029"
+       ]
+      ]
+     },
+     {
+      "variant": "v_0002",
+      "document": 0,
+      "ids": "r1_",
+      "staves": 2,
+      "lines": [
+       "m0",
+       "m1",
+       "m2",
+       "m3"
+      ],
+      "onsets": [
+       [
+        0,
+        "r1_n_0003"
+       ],
+       [
+        120,
+        "r1_n_0004"
+       ],
+       [
+        240,
+        "r1_n_0005"
+       ],
+       [
+        360,
+        "r1_n_0006"
+       ],
+       [
+        480,
+        "r1_n_0007"
+       ],
+       [
+        600,
+        "r1_n_0008"
+       ],
+       [
+        720,
+        "r1_n_0009_x007E_p1"
+       ],
+       [
+        1080,
+        "r1_n_0013"
+       ],
+       [
+        1200,
+        "r1_n_0014"
+       ],
+       [
+        1320,
+        "r1_n_0015"
+       ],
+       [
+        1440,
+        "r1_n_0016_x007E_p1"
+       ],
+       [
+        1800,
+        "r1_n_0020"
+       ],
+       [
+        1920,
+        "r1_n_0021"
+       ],
+       [
+        2040,
+        "r1_n_0022"
+       ],
+       [
+        2160,
+        "r1_n_0023_x007E_p1"
+       ],
+       [
+        2520,
+        "r1_n_0027"
+       ],
+       [
+        2640,
+        "r1_n_0028"
+       ],
+       [
+        2760,
+        "r1_n_0029"
+       ]
+      ]
+     },
+     {
+      "variant": "v_0003",
+      "document": 1,
+      "ids": "r0_",
+      "staves": 2,
+      "lines": [
+       "m0",
+       "m1",
+       "m2",
+       "m3",
+       "m4",
+       "m5",
+       "m6",
+       "m7"
+      ],
+      "onsets": [
+       [
+        0,
+        "r0_n_0003"
+       ],
+       [
+        240,
+        "r0_n_0004"
+       ],
+       [
+        480,
+        "r0_n_0005"
+       ],
+       [
+        720,
+        "r0_n_0006"
+       ],
+       [
+        960,
+        "r0_n_0007"
+       ],
+       [
+        1200,
+        "r0_n_0008"
+       ],
+       [
+        1440,
+        "r0_n_0009"
+       ],
+       [
+        1680,
+        "r0_n_0011"
+       ],
+       [
+        1920,
+        "r0_n_0012"
+       ],
+       [
+        2160,
+        "r0_n_0013"
+       ],
+       [
+        2400,
+        "r0_n_0014"
+       ],
+       [
+        2640,
+        "r0_n_0015"
+       ],
+       [
+        2880,
+        "r0_n_0016"
+       ],
+       [
+        3120,
+        "r0_n_0018"
+       ],
+       [
+        3360,
+        "r0_n_0019"
+       ],
+       [
+        3600,
+        "r0_n_0020"
+       ],
+       [
+        3840,
+        "r0_n_0021"
+       ],
+       [
+        4080,
+        "r0_n_0022"
+       ],
+       [
+        4320,
+        "r0_n_0023"
+       ],
+       [
+        4560,
+        "r0_n_0025"
+       ],
+       [
+        4800,
+        "r0_n_0026"
+       ],
+       [
+        5040,
+        "r0_n_0027"
+       ],
+       [
+        5280,
+        "r0_n_0028"
+       ],
+       [
+        5520,
+        "r0_n_0029"
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  {
    "call": "drafts.removeTry",
    "request": {
     "device": "ipad",

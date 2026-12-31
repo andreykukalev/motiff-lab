@@ -182,7 +182,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
   facade's answers by `FacadeAnswersContractTests`.
 - `PageCommand`, `PageEvent` are `tests/contracts/score-page.json` (`score-page-contract.test.mjs`,
   `ScorePageContractTests`); `RollCommand`, `RollEvent` are `roll-page.json` (`roll-page-contract.test.mjs`,
-  `RollPageContractTests`); no other file builds a roll call.
+  `RollPageContractTests`); `DraftCommand`, `DraftEvent` are `draft-page.json` ([polka-draft](polka-draft.md)); no other file builds a roll's or a draft's call.
 - Every `language:` sent to music-core or the assistant is `text.language`.
 - music-core's calls run in the order `MusicCore.run` is reached: an async helper around it that would hop off the
   caller's actor first takes `isolation: isolated (any Actor)? = #isolation` (as `PieceCore`

@@ -13,6 +13,7 @@ sessions drive, and models a later stage shows. Here the folder's files by map a
 - What the screens of «Полка» share ([polka-shared](polka-shared.md)): `PolkaShared/`, with the one frame both screens
   of a piece are laid out by. The screens stand in a line (library, intake, notes, recording, shared), each using only
   those after it, which the `dependencies` check keeps.
+- The draft's sheet of «Полка» ([polka-draft](polka-draft.md)): `PolkaPiece/PolkaDraft*.swift`.
 - The recording's screen of «Полка» ([polka-recording](polka-recording.md)): `PolkaRecording/`.
 - A recording that comes from outside ([polka-intake](polka-intake.md)): `PolkaIntake/` with `VideoSoundSession.swift`:
   a file shared or opened with the app, a video's sound, a protected file refused, the sound brought back.

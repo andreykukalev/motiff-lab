@@ -1,0 +1,110 @@
+import Combine
+import Foundation
+
+/// The sound of the draft's sheet: a player of its own for the row chosen, which sounds round and round («Повтор») from its start. Another
+/// row takes its place without a stop, at the same bar where both go by the same bars. The hands, the repeat and the place stay
+/// from row to row; the tempo's share is the piece's and goes back to it (`PolkaDraft`). The shelf observes this, not the player,
+/// which reports its position 30 times a second.
+@MainActor
+final class PolkaDraftSound: ObservableObject {
+    let player = Player()
+    @Published private(set) var playing = false
+    @Published private(set) var ready = false
+    @Published private(set) var failed = false
+    @Published private(set) var repeating = true
+    @Published private(set) var hands = PlayerHands.both
+    @Published private(set) var handsApart = false
+    /// The piece the draft is of, and the draft.
+    private let piece: Int32
+    private let draft: String
+    /// The row in the player and the number music-core opened its notes under; nil before the first.
+    private var open: (piece: Int32, row: PolkaDraftRow)?
+    /// How many rows are on their way to the player, and whether the last of them is to sound as it comes.
+    private var coming = (rows: 0, sounds: false)
+    private var closed = false
+    /// One row after another, however fast they are chosen.
+    private let steps = InkQueue()
+
+    init(piece: Int32, draft: String) {
+        self.piece = piece
+        self.draft = draft
+        player.$state.map { $0 == .playing }.removeDuplicates().assign(to: &$playing)
+        player.$ready.removeDuplicates().assign(to: &$ready)
+        player.$soundFailed.removeDuplicates().assign(to: &$failed)
+        player.$cycle.removeDuplicates().assign(to: &$repeating)
+        player.$sound.map(\.hands).removeDuplicates().assign(to: &$hands)
+        player.$handsHeld.map(\.canSeparate).removeDuplicates().assign(to: &$handsApart)
+    }
+
+    /// Why nothing can sound yet, in `text`'s words; nil when it can.
+    func waits(_ text: UIText) -> String? {
+        if failed { return text["polkaPiece.soundFailed"] }
+        return ready ? nil : text["polkaPiece.soundLoading.short"]
+    }
+
+    /// The `next` row of the `place` sounds from here on, playing on if the one before played; `plays`: from its start or where it stood.
+    /// Read again too when its notes changed.
+    func turn(to next: PolkaDraftRow, of place: String, plays: Bool = false) {
+        coming.rows += 1
+        if plays { coming.sounds = true }
+        steps.then { [weak self] in
+            guard let self, !closed else { return }
+            let came = await take(next, of: place)
+            coming.rows -= 1
+            guard coming.rows == 0, !closed else { return }
+            failed = !came || player.soundFailed
+            // A row that did not come is not heard under another's name: what sounds stops.
+            if came ? coming.sounds && !playing : playing { player.apply(.press) }
+            coming.sounds = false
+        }
+    }
+
+    /// The row's notes in the player, in place of those of the one before; false when they could not be read, the player as it was.
+    private func take(_ next: PolkaDraftRow, of place: String) async -> Bool {
+        guard let opened = await PieceCore(piece: piece).openVariant(next.variant, of: draft, place: place).value?.piece else { return false }
+        if open == nil { await player.load(piece: opened) } else { await player.reload(piece: opened) }
+        // The sheet went meanwhile, or its notes were not read: nobody holds this number.
+        guard !closed, player.piece == opened else {
+            await Self.close(opened)
+            return false
+        }
+        let before = open
+        open = (opened, next)
+        if let before { await Self.close(before.piece) }
+        guard !closed else { return false }
+        let was = player.tick
+        let at = before.flatMap { $0.row.tick(was, in: next) } ?? 0
+        player.hold(selection: 0..<Double(next.end))
+        if abs(player.tick - at) >= 1 { player.apply(.seekInLoop(at)) }
+        return true
+    }
+
+    /// Play or pause. While a row is on its way what sounds stops at once, and else it is kept whether the row is to sound.
+    func press() {
+        PolkaSpeed.untilDrawn(PolkaSpeed.tap)
+        if coming.rows == 0 || playing {
+            coming.sounds = false
+            player.apply(.press)
+        } else {
+            coming.sounds.toggle()
+        }
+    }
+
+    func toggleRepeat() {
+        PolkaSpeed.untilDrawn(PolkaSpeed.tap)
+        player.apply(.cycle)
+    }
+
+    /// The sheet goes: the sound stops and music-core lets the row's notes go.
+    func close() {
+        guard !closed else { return }
+        closed = true
+        player.shutdown()
+        if let open { Task { await Self.close(open.piece) } }
+        open = nil
+    }
+
+    private static func close(_ piece: Int32) async {
+        await MusicCore.run { _ = MusicCore.close(piece: piece) }
+    }
+}
