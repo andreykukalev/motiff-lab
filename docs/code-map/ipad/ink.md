@@ -4,7 +4,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Ink`.
 
 ## Files
 
-`InkGeometry`, `InkGesture`, `InkHover`, `InkInput`, `InkJournal`, `InkSteps`, `InkStray`, `InputRules`, `InteractionMode`, `LabelStep`, `LastStroke`, `LiveInkView`, `PdfInk`, `PenModel`, `PenState`,
+`InkGeometry`, `InkGesture`, `InkHover`, `InkInput`, `InkJournal`, `InkSteps`, `InkStray`, `InputRules`, `InteractionMode`, `LabelStep`, `LastStroke`, `LiveInkView`, `PdfInk`, `PdfInkPages`, `PenModel`, `PenState`,
 `PenSteps`, `PenTools`, `PencilGestures`, `SheetStill`, `StylusHand` (`.swift`).
 
 - `PenModel.swift` (S6, ADR 0031 section 3, v0.10 d-4): `PenModel`, the score's pen (a `PenHolder`, as `Workspace/PdfPen`
@@ -34,8 +34,9 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Ink`.
   piece that comes back from behind another writes its own there again (`goOn`). Tests: `InkJournalTests`, `SelectionHistoryTests`.
 - `PenSteps.swift`: `PenSteps`, a pen's steps on one sheet: the history, its journal while the piece is open and who is told of each; what a step does to the marks is the pen's.
 - `InkGeometry.swift`: `InkSplit`, the eraser's cut of a stroke on a PDF's page, at the ring's very edge, as `Scripts/score/eraser.ts` cuts on the notes.
-- `PdfInk.swift`: `DocumentStroke`, a stroke on a PDF's page, `PageEraser`, a press of the eraser there, and `InkMark`, how PDFKit draws the strokes: two
-  annotations a page at most (E-pdf-61), changed by `put` alone; never one a stroke, for each is a layer drawn on the main thread. Test: `PdfMarksTests`.
+- `PdfInk.swift`: `DocumentStroke`, a stroke on a PDF's page, `PageEraser`, a press of the eraser there. `PdfInkPages.swift`: the strokes over the pages: `PdfInkPages`, PDFKit's provider of
+  the view over a page (`put`, the one way they change, E-pdf-61; `placed`: the pages show or stand otherwise), `PdfInkLook`, how a page's strokes look and are drawn (in `Pdf/PdfHalves`' pictures too, through `Platform/PdfOver`), and `PdfInkView`, tiles as
+  sharp as the screen (E-stylus-64); never annotations, which PDFKit draws at one pixel a point. Test: `PdfMarksTests`.
 
 ## The contract others may rely on
 
