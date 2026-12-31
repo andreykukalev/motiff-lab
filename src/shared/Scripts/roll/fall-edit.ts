@@ -27,6 +27,8 @@ export interface LaneEdit {
     names: string[];
     /** What stands before the name of the note written: «написано». */
     written: string;
+    /** A change asked for has not come yet: the note stays where the finger left it. */
+    waits: boolean;
 }
 
 /** A note asked for: where the finger left it. */
@@ -78,12 +80,22 @@ export class LaneEditor {
     was: ReadonlyMap<string, WrittenNote | null> = new Map();
     private ghosts: { bars: readonly RollBar[]; model: RollModel } | null = null;
 
-    /** Another word of the app: what was asked and not made is let go. */
+    /** Another word of the app. The finger keeps the note chosen; once nothing `waits`, what was asked before has come or is refused, and is let go. */
     tell(told: LaneEdit | null): void {
         this.told = told;
         this.was = new Map(told?.changed.map(({ id, was }) => [id, was]));
         this.ghosts = null;
-        this.drop();
+        const held = this.held?.note.id === told?.selected ? this.held : null;
+        this.held = held;
+        if (told?.waits === true) {
+            return;
+        }
+        if (held === null || this.asked === held.before) {
+            this.asked = null;
+        }
+        if (held !== null) {
+            held.before = null;
+        }
     }
 
     /** The notes changed as they were written, over the same `bars`. */
@@ -96,15 +108,24 @@ export class LaneEditor {
         return this.ghosts.model;
     }
 
-    /** The notes came anew: nothing is held of those before. */
-    drop(): void {
-        this.held = null;
-        this.asked = null;
+    /** The notes came anew: one no longer among them is not held. */
+    came(model: RollModel): void {
+        if (this.held !== null && !model.has(this.held.note.id)) {
+            this.held = null;
+        }
+        if (this.asked !== null && !model.has(this.asked.id)) {
+            this.asked = null;
+        }
     }
 
     /** The pointer that holds the note; null when none does. */
     get pointer(): number | null {
         return this.held?.pointer.id ?? null;
+    }
+
+    /** Whether the pointer that holds the note leads it already. */
+    get leads(): boolean {
+        return this.held !== null && this.held.way !== null;
     }
 
     /** The key the note held is over; null when it is not held or goes along the time. */

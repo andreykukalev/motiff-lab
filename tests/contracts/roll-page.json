@@ -21,7 +21,8 @@
       "selected": "n_0002",
       "changed": [{ "id": "n_0002", "was": { "pitch": 75, "onset": 240, "length": 240, "name": "D♯" } }, { "id": "n_0009", "was": null }],
       "names": ["C", "C♯"],
-      "written": "written"
+      "written": "written",
+      "waits": false
     },
     "tempo": 404,
     "zoom": "timeOut",

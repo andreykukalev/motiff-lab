@@ -21,8 +21,7 @@ final class PolkaTryNotes: ObservableObject {
     private let tries: PolkaDraftTries
     private let text: UIText
     private var player: Player { draft.sound.player }
-    /// How many changes music-core has not answered yet, and what the last answered one left: the note to choose as its notes come, and whether it is to be heard then.
-    private var coming = (changes: 0, note: String?.none, rings: false)
+    private var coming = PolkaTryNotesComing()
     private var dark = false
     private var following: Set<AnyCancellable> = []
 
@@ -73,7 +72,7 @@ final class PolkaTryNotes: ObservableObject {
     }
 
     /// The notes still there whose heads the sheet marks.
-    var marked: [String] { answer?.changed.filter { !$0.removed }.map(\.id) ?? [] }
+    var marked: [String] { answer?.changed.filter { !$0.removed }.map(\.element) ?? [] }
 
     /// What the note chosen was before it was changed; nil for one not changed or put in.
     var was: DraftTryNotesAnswer.Changed.Was? { change?.was }
@@ -111,6 +110,7 @@ final class PolkaTryNotes: ObservableObject {
     private func choose(_ note: RollAnswer.Placed?) {
         PolkaSpeed.untilDrawn(PolkaSpeed.tap)
         chosen = note
+        coming.picked()
         tell()
     }
 
@@ -161,17 +161,18 @@ final class PolkaTryNotes: ObservableObject {
     // MARK: - One change after another
 
     private func send(_ edit: String, _ fields: [String: Any] = [:], rings: Bool = true) {
-        coming.changes += 1
+        coming.sent()
+        let before = chosen?.id
         tries.note(fields.merging(["edit": edit]) { $1 }) { [weak self] done in
             guard let self else { return }
-            coming.changes -= 1
             if let done {
-                (coming.note, coming.rings) = (done["note"] as? String, rings)
+                // Another note chosen meanwhile stays chosen.
+                let stays = chosen?.id != before
+                coming.answered(stays ? nil : done["note"] as? String, rings: rings && !stays, turned: draft.sound.turned)
             } else {
                 // The lanes let go of what was asked and is not done.
-                (coming.note, coming.rings) = (chosen?.id, false)
+                coming.refused()
                 notesCame()
-                tell()
             }
         }
     }
@@ -179,7 +180,7 @@ final class PolkaTryNotes: ObservableObject {
     // MARK: - The lanes
 
     /// The row's notes on the lanes, with what was changed in them.
-    private func show(_ open: (piece: Int32, row: PolkaDraftRow)?) {
+    private func show(_ open: (piece: Int32, row: PolkaDraftRow, turn: Int)?) {
         guard let open else { return }
         roll.edit(edit(coming.note ?? chosen?.id), with: roll.shown.piece != open.piece)
         roll.show(open.piece, semitones: 0, hand: .both, dark: dark)
@@ -187,16 +188,18 @@ final class PolkaTryNotes: ObservableObject {
         tellTempo()
     }
 
-    /// The notes on the lanes are others: the note chosen is as they have it, unless more changes are on their way, and what was done to it is heard.
+    /// The notes on the lanes are others: once they are those of the last change, the note chosen is as they have it, and what was done to it is heard.
     private func notesCame() {
-        guard coming.changes == 0 else { return }
-        let id = coming.note ?? chosen?.id, found = roll.notes?.placed.first { $0.id == id }
-        // The notes before the last change came late: those with the note put in are still on their way.
-        if coming.note != nil, found == nil { return }
-        chosen = found
-        if coming.rings, coming.note != nil, let chosen, !draft.sound.playing { ring(chosen) }
-        (coming.note, coming.rings) = (nil, false)
+        guard settled else { return }
+        let id = coming.note ?? chosen?.id
+        chosen = roll.notes?.placed.first { $0.id == id }
+        if coming.rings, let chosen, !draft.sound.playing { ring(chosen) }
+        coming.picked()
+        tell()
     }
+
+    /// No change is on its way to the lanes.
+    private var settled: Bool { coming.came(with: draft.sound.open?.turn ?? 0) }
 
     /// The note heard alone, as long as it is, but no longer than a second.
     private func ring(_ note: RollAnswer.Placed) {
@@ -209,7 +212,7 @@ final class PolkaTryNotes: ObservableObject {
     }
 
     private func edit(_ selected: String?) -> RollEdit {
-        RollEdit(step: step, selected: selected, changed: answer?.changed ?? [], written: text["polkaDraft.notes.was"]) { [weak self] in self?.heard($0) }
+        RollEdit(step: step, selected: selected, changed: answer?.changed ?? [], written: text["polkaDraft.notes.was"], waits: !settled) { [weak self] in self?.heard($0) }
     }
 
     private func tell() { roll.edit(edit(chosen?.id)) }
@@ -222,4 +225,32 @@ final class PolkaTryNotes: ObservableObject {
     private func tellTempo() {
         if let pace = player.pace(at: 0) { roll.tempo(pace) }
     }
+}
+
+/// The changes of a try's notes on their way (PolkaTryNotes): asked of music-core, answered, and shown by the lanes with the row the sheet turned to after the answer.
+struct PolkaTryNotesComing {
+    /// What the last change left: the note to choose as its notes come, nil: the one chosen; and whether it is to be heard then.
+    private(set) var note: String?
+    private(set) var rings = false
+    private var changes = 0
+    /// How many rows the sheet had turned to at the last answer: the notes with that change come after them.
+    private var turned = 0
+
+    mutating func sent() {
+        changes += 1
+        picked()
+    }
+
+    mutating func answered(_ note: String?, rings: Bool, turned: Int) {
+        changes -= 1
+        (self.note, self.rings, self.turned) = (note, rings, turned)
+    }
+
+    mutating func refused() { changes -= 1 }
+
+    /// The musician chose, or the notes came: nothing more is to be chosen or heard.
+    mutating func picked() { (note, rings) = (nil, false) }
+
+    /// Whether the notes of the row turned to `turn`th have every change in them.
+    func came(with turn: Int) -> Bool { changes == 0 && turn > turned }
 }

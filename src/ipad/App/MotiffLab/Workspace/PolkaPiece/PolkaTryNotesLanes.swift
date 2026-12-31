@@ -49,7 +49,7 @@ struct PolkaTryNotesLanes: View {
                 tools
             }
             VStack(alignment: .leading, spacing: PolkaSpace.sm) {
-                PolkaTryNotesLegend(text: text).minimumScaleFactor(PolkaLaneMeasure.editGhostFaint)
+                PolkaTryNotesLegend(text: text).minimumScaleFactor(PolkaBar.leastScale)
                 PolkaTryNoteButton(notes: notes, text: text)
                 zoom
             }
@@ -96,7 +96,7 @@ private struct PolkaTryNotesLegend: View {
     private func item(_ name: String, @ViewBuilder sign: () -> some View) -> some View {
         HStack(spacing: PolkaSpace.xs) {
             sign().frame(minWidth: PolkaLaneMeasure.editSwatchWidth, minHeight: PolkaLaneMeasure.editSwatchHeight).fixedSize()
-            Text(text["polkaDraft.notes.legend.\(name)"]).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.ink).lineLimit(1).fixedSize()
+            Text(text["polkaDraft.notes.legend.\(name)"]).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.ink).lineLimit(1)
         }
     }
 }

@@ -25,15 +25,31 @@ internal sealed record TryNotes(TryRecipe Recipe, SourceMusic Before, Words Word
         ? throw new InvalidOperationException(words.T("Only the rhythm is left in this try. To change its notes, turn off “Rhythm only”.", "В этой пробе оставлен только ритм. Чтобы править ноты, выключите «Только ритм»."))
         : new TryNotes(recipe, TryMusic.BeforeEdits(start, recipe, words), words);
 
-    /// <summary>The <paramref name="notes"/> with the <paramref name="edits"/>, every one laid on the note it was made for.</summary>
-    /// <exception cref="InvalidOperationException">One of them has no such note any more, its message the musician's.</exception>
-    public static IReadOnlyList<Note> Laid(IReadOnlyList<Note> notes, NoteEditLog edits, Words words)
+    /// <summary>The notes of the <paramref name="music"/> with the <paramref name="edits"/>, every one laid on the note it was made for.</summary>
+    /// <exception cref="InvalidOperationException">One of them has no such note any more or lies past the music's end, its message the musician's.</exception>
+    public static IReadOnlyList<Note> Laid(SourceMusic music, NoteEditLog edits, Words words)
     {
-        EditsApplied laid = edits.ApplyEach(notes);
-        return laid.AllFit ? laid.Notes : throw new InvalidOperationException(words.T(
-            "It would change notes you have changed by hand. Undo those changes, or do it in a new try.",
-            "Это затронет ноты, которые вы изменили руками. Отмените те правки или сделайте это в новой пробе."));
+        EditsApplied laid = edits.ApplyEach(music.Notes);
+        HashSet<string> edited = [.. edits.EditedIds];
+        return laid.AllFit && !laid.Notes.Any(note => note.Span.Onset >= music.End && edited.Contains(note.Id)) ? laid.Notes : throw Lost(words);
     }
+
+    /// <summary>Checks that the notes put in by hand keep their place in the bar when <paramref name="was"/> becomes <paramref name="now"/>: another pace of the bars would leave them at another beat.</summary>
+    /// <exception cref="InvalidOperationException">They would not, its message the musician's.</exception>
+    public static void Keep(TryRecipe was, TryRecipe now, Words words)
+    {
+        if (now.Edits == was.Edits && Pace(now.Rhythm) != Pace(was.Rhythm)
+            && was.Edits.Edits.Where(static edit => edit.IsAddition).Any(added => was.Edits.Edits.Last(edit => edit.NoteId == added.NoteId).After is not null))
+        {
+            throw Lost(words);
+        }
+    }
+
+    private static int Pace(TryRhythm rhythm) => rhythm switch { TryRhythm.Longer => -1, TryRhythm.Shorter => 1, _ => 0 };
+
+    private static InvalidOperationException Lost(Words words) => new(words.T(
+        "It would change notes you have changed by hand. Undo those changes, or do it in a new try.",
+        "Это затронет ноты, которые вы изменили руками. Отмените те правки или сделайте это в новой пробе."));
 
     /// <summary>What is not as it was, in the order it was first changed: a note put back where it was is not changed.</summary>
     public IReadOnlyList<TryNoteChange> Changed()
@@ -52,7 +68,8 @@ internal sealed record TryNotes(TryRecipe Recipe, SourceMusic Before, Words Word
     public NoteEditLog Change(string id, int? pitch, long? onset, long? length)
     {
         Note note = Now().FirstOrDefault(each => each.Id == id) ?? throw new ArgumentException($"The try has no note {id}.", nameof(id));
-        TickSpan span = Inside(onset ?? note.Span.Onset.Value, length ?? note.Span.Duration, note.Span.End);
+        TickSpan span = Inside(onset ?? note.Span.Onset.Value, length ?? note.Span.Duration,
+            Before.Notes.FirstOrDefault(each => each.Id == id) is { } was && was.Span.End > note.Span.End ? was.Span.End : note.Span.End);
         return Recipe.Edits.Change(Before.Notes, id, new NoteValues(pitch is { } to ? Unmoved(to) : note.Pitch, span, note.Velocity));
     }
 
@@ -92,7 +109,7 @@ internal sealed record TryNotes(TryRecipe Recipe, SourceMusic Before, Words Word
     /// <summary>The loudness of a note put into a try with no notes left.</summary>
     private const int DefaultVelocity = 80;
 
-    private IReadOnlyList<Note> Now() => Laid(Before.Notes, Recipe.Edits, Words);
+    private IReadOnlyList<Note> Now() => Laid(Before, Recipe.Edits, Words);
 
     private Pitch Free(IReadOnlyList<Note> notes, TickSpan span)
     {
@@ -110,7 +127,7 @@ internal sealed record TryNotes(TryRecipe Recipe, SourceMusic Before, Words Word
             ? new Pitch(pitch)
             : throw TryMusic.OffKeyboard(Words);
 
-    /// <summary>The span asked for: inside the place, but a note that sounded past its end already, until <paramref name="was"/>, may go on doing so.</summary>
+    /// <summary>The span asked for: inside the place, but a note that sounded past its end already, until <paramref name="was"/> now or as written, may go on doing so.</summary>
     private TickSpan Inside(long onset, long length, Tick was) =>
         length <= 0 ? throw new ArgumentOutOfRangeException(nameof(length), length, "A note lasts.")
         : onset < 0 || onset >= Before.End.Value || onset + length > Math.Max(Before.End.Value, was.Value)

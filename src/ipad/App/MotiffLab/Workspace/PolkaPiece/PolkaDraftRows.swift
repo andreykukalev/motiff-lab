@@ -90,7 +90,7 @@ struct PolkaDraftRow: Equatable, Sendable, Identifiable {
     }
 
     /// The row on the sheet, with where its notes are.
-    /// `edited`: the notes changed by hand.
+    /// `edited`: the elements of the notes changed by hand, after its `ids`.
     func shown(_ notes: DraftNotationAnswer.Row, edited: [String], _ text: UIText) -> DraftSheetShown.Row {
         DraftSheetShown.Row(variant: variant, document: notes.document, staves: notes.staves, lines: notes.lines, onsets: notes.onsets, bars: bars,
                             edited: edited.map { notes.ids + $0 }, differences: differences, title: title, own: own, detail: detail, written: number == nil, more: more(text), size: size, apart: apart, spoken: spoken,

@@ -20,7 +20,7 @@ internal static class TryMusic
         ArgumentNullException.ThrowIfNull(start);
         ArgumentNullException.ThrowIfNull(recipe);
         SourceMusic music = BeforeEdits(start, recipe, words);
-        music = music with { Notes = TryNotes.Laid(music.Notes, recipe.Edits, words) };
+        music = music with { Notes = TryNotes.Laid(music, recipe.Edits, words) };
         music = recipe.RhythmOnly ? music with { Notes = TryRhythmOnly.Of(music.Notes, words) } : music;
         music = Moved(music, recipe, words);
         return music with { Notes = [.. music.Notes.OrderBy(static note => note.Span.Onset).ThenBy(static note => note.Pitch.MidiNumber).ThenBy(static note => note.Id, StringComparer.Ordinal)] };

@@ -61,7 +61,7 @@ final class RollPageContractTests: XCTestCase {
         await page.passage(720..<2160, once: false, from: 1440)
         await page.names(shown: true)
         let was = DraftTryNotesAnswer.Changed.Was(pitch: 75, onset: 240, length: 240, name: "D♯")
-        let edit = RollEdit(step: .sixteenths, selected: "n_0002", changed: [.init(id: "n_0002", removed: false, was: was), .init(id: "n_0009", removed: false, was: nil)],
+        let edit = RollEdit(step: .sixteenths, selected: "n_0002", changed: [.init(id: "n_0002", element: "n_0002", removed: false, was: was), .init(id: "n_0009", element: "n_0009", removed: false, was: nil)],
                             written: "written") { _ in }
         await page.edit(edit, names: ["C", "C♯"])
         await page.tempo(404)

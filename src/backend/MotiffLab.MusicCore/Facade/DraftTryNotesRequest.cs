@@ -3,6 +3,7 @@ using System.Text.Json;
 using MotiffLab.MusicCore.Assembly;
 using MotiffLab.MusicCore.Events;
 using MotiffLab.MusicCore.Import.Transcription;
+using MotiffLab.MusicCore.Notation;
 using MotiffLab.MusicCore.Pieces;
 using MotiffLab.MusicCore.Playback;
 using MotiffLab.MusicCore.Projects.Drafts;
@@ -30,7 +31,7 @@ internal static class DraftTryNotesRequest
     /// What the musician changed by hand in the row "variant" (as drafts.lanes names it, what is written when none) of the
     /// place "place" (its first when none) of the draft "draft", nothing changed: "draft", "place", "variant"; "reason", why
     /// its notes cannot be changed, in words, null when they can; "changed" [{"id" (the note's, as drafts.open's notes have
-    /// it), "removed", "was" {"pitch", "onset", "length", "name" (as the score writes it, without the octave)} (what stood
+    /// it), "element" (what its element of drafts.notation is called after the row's "ids"), "removed", "was" {"pitch", "onset", "length", "name" (as the score writes it, without the octave)} (what stood
     /// there before, in the row's ticks; null for a note added)}]; "undo" and "redo", whether drafts.tryNote takes them.
     /// </summary>
     public static string Notes(OpenPiece owner, Request request)
@@ -38,10 +39,12 @@ internal static class DraftTryNotesRequest
         (Draft draft, DraftPlace place) = DraftTryRequest.PlaceOf(owner, request);
         string row = request.Text("variant") ?? place.Base;
         TryNotes? notes = null;
+        IReadOnlyList<TryNoteChange> changes = [];
         string? reason = null;
         try
         {
             notes = Of(draft, place, row, owner.Words);
+            changes = notes.Changed();
         }
         catch (KeyNotFoundException missing)
         {
@@ -59,9 +62,10 @@ internal static class DraftTryNotesRequest
             json.WriteString("place", place.Id);
             json.WriteString("variant", row);
             json.WriteString("reason", reason);
-            OwnReadingAnswer.List(json, "changed", notes?.Changed() ?? [], change =>
+            OwnReadingAnswer.List(json, "changed", changes, change =>
             {
                 json.WriteString("id", change.Id);
+                json.WriteString("element", MeiWriter.ElementId(change.Id, 0));
                 json.WriteBoolean("removed", change.Removed);
                 Was(json, change.Was, name);
             });

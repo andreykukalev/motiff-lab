@@ -89,10 +89,11 @@ final class RollController: NSObject, ObservableObject {
     /// Shows a piece's notes `semitones` from the written ones (the key shown); the same notes again only take the
     /// appearance.
     func show(_ piece: Int32, semitones: Int, hand: PlayerHands, dark: Bool) {
-        let same = shown.piece == piece && shown.semitones == semitones && shown.hand == hand
+        let before = shown
         shown.piece = piece
         shown.hand = hand
         shown.semitones = semitones
+        let same = shown.sameNotes(as: before)
         let turned = shown.dark != dark
         shown.dark = dark
         if !same || !loaded {
@@ -183,14 +184,15 @@ final class RollController: NSObject, ObservableObject {
         let asked = shown
         guard let piece = asked.piece else { return }
         let answer = await PieceCore(piece: piece).roll(facadeRequest(KeyChoice.fields([:], moved: asked.semitones)))
-        // Other notes asked for while music-core answered: their own load shows them.
-        guard asked.piece == shown.piece, asked.semitones == shown.semitones, asked.hand == shown.hand else { return }
+        // Other notes asked for while music-core answered, or the page took these: their own load shows them.
+        guard asked.sameNotes(as: shown) else { return }
         guard let roll = answer.value?.of(asked.hand) else {
             problem = answer.message ?? "music-core gave no notes for the lanes."
             return
         }
         do {
             try await page.load(roll, dark: shown.dark)
+            guard asked.sameNotes(as: shown) else { return }
             notes = roll
             problem = nil
             loaded = true
@@ -223,6 +225,8 @@ struct RollShown {
     var from: Double?
     var position: RollPosition?
     var edit: RollEdit?
+
+    func sameNotes(as other: RollShown) -> Bool { piece == other.piece && semitones == other.semitones && hand == other.hand }
 }
 
 /// What the musician holds on the page: the keys pressed, and whether the lanes are led.

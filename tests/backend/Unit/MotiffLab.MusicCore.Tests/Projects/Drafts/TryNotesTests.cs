@@ -104,6 +104,36 @@ public class TryNotesTests
     }
 
     [Fact]
+    public void A_note_put_in_is_never_left_past_the_end_or_at_another_beat()
+    {
+        long end = s_start.End.Value;
+        TryRecipe added = s_as with { Edits = Notes(s_as).Add(null, end - Quarter, 120, out string id) };
+        static string? Why(TryRecipe recipe, TryRhythm rhythm) => new TryOffers(recipe, s_start, Words.Russian).Rhythms().Single(offer => offer.Change == rhythm).Reason;
+
+        Assert.Contains("изменили руками", Why(added, TryRhythm.Shorter)!);
+        Assert.Contains("изменили руками", Why(added, TryRhythm.Longer)!);
+        Assert.Null(Why(added with { Edits = Notes(added).Remove(id) }, TryRhythm.Longer));
+        Assert.Throws<InvalidOperationException>(() => TryMusic.Of(s_start, added with { Rhythm = TryRhythm.Shorter }, Words.English));
+
+        TryRecipe slow = s_as with { Rhythm = TryRhythm.Longer };
+        slow = slow with { Edits = Notes(slow).Add(null, end + Quarter, 120, out _) };
+        Assert.Contains("изменили руками", Why(slow, TryRhythm.AsWritten)!);
+    }
+
+    [Fact]
+    public void A_note_that_rang_past_the_end_can_be_put_back_after_it_was_shortened()
+    {
+        Note last = s_start.Notes.Single(static note => note.Id == "n1r3");
+        SourceMusic rings = s_start with { Notes = [.. s_start.Notes.Select(note => note == last ? note with { Span = new(note.Span.Onset, Quarter * 2) } : note)] };
+        TryRecipe shorter = s_as with { Edits = TryNotes.Of(s_as, rings, Words.English).Change("n1r3", null, null, 120) };
+        TryRecipe back = shorter with { Edits = TryNotes.Of(shorter, rings, Words.English).Change("n1r3", null, null, Quarter * 2) };
+
+        Assert.Empty(TryNotes.Of(back, rings, Words.English).Changed());
+        Assert.Equal("", TryLabels.Changes(back, rings, Words.English));
+        Assert.Equal("notes changed by you", TryLabels.Changes(shorter, rings, Words.English));
+    }
+
+    [Fact]
     public void The_changes_come_back_from_the_file_as_they_were()
     {
         TryRecipe made = s_as with { Pattern = TryPattern.BassOctaves };

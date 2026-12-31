@@ -54,6 +54,7 @@ internal static class DraftTries
 
         TryRecipe was = TryRecipe.Of(variant) ?? throw Later(words);
         TryRecipe now = Settled(draft, place, change(was));
+        TryNotes.Keep(was, now, words);
         if (now == was)
         {
             return (draft, variant.Id);
@@ -83,7 +84,9 @@ internal static class DraftTries
             place = PlaceOf(draft, placeId);
         }
 
-        return Put(draft, place, change(recipe), at, ids, words, copied);
+        TryRecipe changed = change(recipe);
+        TryNotes.Keep(recipe, changed, words);
+        return Put(draft, place, changed, at, ids, words, copied);
     }
 
     /// <summary>Whether the row <paramref name="row"/> can be taken away: not what is written (nor a «Проба 1» not changed yet), nor what the steps of an older draft's journal made.</summary>

@@ -64,6 +64,7 @@ internal sealed class TryOffers
     {
         try
         {
+            TryNotes.Keep(Recipe, recipe, _words);
             return new TryOffer<T>(change, null, TryMusic.Of(_start, recipe, _words));
         }
         catch (InvalidOperationException refused)

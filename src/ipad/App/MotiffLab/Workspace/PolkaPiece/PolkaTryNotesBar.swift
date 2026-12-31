@@ -118,8 +118,8 @@ struct PolkaTryNotesBar: View {
                 PolkaIcon(.down, size: PolkaMeasure.iconSmall)
             }
             .padding(.horizontal, PolkaSpace.md)
-            .frame(width: PolkaLaneMeasure.editStepWidth)
-            .frame(minHeight: PolkaSize.controlCompact)
+            .frame(minWidth: PolkaLaneMeasure.editStepWidth, minHeight: PolkaSize.controlCompact)
+            .fixedSize(horizontal: true, vertical: false)
             .overlay { shape.strokeBorder(PolkaColor.controlBorder, lineWidth: PolkaMeasure.controlBorderWidth) }
         }
         .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md))

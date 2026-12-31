@@ -32,7 +32,7 @@ function editing(told = {}) {
     view.setPace(768);
     view.setPassage({ start: 0, end: 3840 });
     view.position({ tick: 0, playing: false, at: 0 });
-    view.edit({ step: 120, selected: null, changed: [], names: NAMES, written: "written", ...told });
+    view.edit({ step: 120, selected: null, changed: [], names: NAMES, written: "written", waits: false, ...told });
     page.frame();
     posted.length = 0;
     const [, lanes, marks] = page.host.children;
@@ -57,9 +57,9 @@ test("a tap on a note chooses it and moves no sound; a tap beside the notes lets
     const fall = editing();
     led(fall, [fall.x(64), fall.y(700)], [fall.x(64), fall.y(700)]);
     assert.deepEqual(fall.posted, [["pick", "b"]]);
-    fall.view.edit({ step: 120, selected: "b", changed: [], names: NAMES, written: "written" });
+    fall.view.edit({ step: 120, selected: "b", changed: [], names: NAMES, written: "written", waits: false });
     led(fall, [fall.x(76), 100], [fall.x(76), 100]);
-    fall.view.edit({ step: 120, selected: null, changed: [], names: NAMES, written: "written" });
+    fall.view.edit({ step: 120, selected: null, changed: [], names: NAMES, written: "written", waits: false });
     led(fall, [fall.x(76), 100], [fall.x(76), 100]);
     assert.deepEqual(fall.posted.slice(1), [["pick", null], ["paper"]]);
 });
@@ -90,9 +90,9 @@ test("its ends make it longer and shorter, never shorter than a step", () => {
     const fall = editing({ selected: "b" });
     const x = fall.x(64);
     led(fall, [x, fall.y(960) - 15], [x, fall.y(960 + 230) - 15]);
-    fall.view.edit({ step: 120, selected: "b", changed: [], names: NAMES, written: "written" });
+    fall.view.edit({ step: 120, selected: "b", changed: [], names: NAMES, written: "written", waits: false });
     led(fall, [x, fall.y(480) + 15], [x, fall.y(480 + 130) + 15]);
-    fall.view.edit({ step: 120, selected: "b", changed: [], names: NAMES, written: "written" });
+    fall.view.edit({ step: 120, selected: "b", changed: [], names: NAMES, written: "written", waits: false });
     led(fall, [x, fall.y(960) - 15], [x, fall.y(0) - 15]);
     assert.deepEqual(fall.posted, [["change", "b", 64, 480, 720], ["change", "b", 64, 600, 360], ["change", "b", 64, 480, 120]]);
 });
@@ -116,6 +116,33 @@ test("a press taken away leaves the note as it was, and quiet", () => {
     fall.cancel(1, fall.x(67), fall.y(700));
     assert.deepEqual(fall.posted, [["key", 67, true], ["key", 67, false]]);
     assert.equal(fall.view.scene(fall.view.layout).lanes.find((lane) => lane.note.id === "b").note.pitch, 64);
+});
+
+test("a tap inside the touch of the note chosen is that of the lane under the finger", () => {
+    const fall = editing({ selected: "c" });
+    fall.view.load(packed([...NOTES, { id: "e", name: "G", onset: 1050, length: 90, pitch: 67 }]));
+    const x = fall.x(67);
+    led(fall, [x, fall.y(1050) - 20], [x, fall.y(1050) - 20]);
+    led(fall, [x, fall.y(1005)], [x, fall.y(1005)]);
+    assert.deepEqual(fall.posted, [["pick", "e"], ["pick", "c"]]);
+});
+
+test("the notes of an earlier change coming under the finger take nothing from it", () => {
+    const fall = editing({ selected: "b" });
+    const told = (waits) => ({ step: 120, selected: "b", changed: [], names: NAMES, written: "written", waits });
+    const at = () => fall.view.scene(fall.view.layout).lanes.find((lane) => lane.note.id === "b").note;
+    led(fall, [fall.x(64), fall.y(700)], [fall.x(67), fall.y(700)]);
+    fall.view.edit(told(true));
+    assert.equal(at().pitch, 67, "it stays while its change is on its way");
+    fall.down(1, fall.x(67), fall.y(700));
+    fall.move(1, fall.x(67), fall.y(820));
+    fall.view.load(packed(NOTES.map((note) => note.id === "b" ? { ...note, pitch: 67 } : note)));
+    fall.view.edit(told(false));
+    fall.move(1, fall.x(67), fall.y(940));
+    fall.up(1, fall.x(67), fall.y(940));
+    assert.deepEqual(without(fall.posted, "key"), [["change", "b", 67, 480, 480], ["change", "b", 67, 720, 480]]);
+    fall.view.edit(told(false));
+    assert.deepEqual([at().pitch, at().onset], [67, 480], "one refused is back where it was");
 });
 
 test("a note not chosen is not led: the lanes go under the finger, as they do anywhere", () => {
@@ -152,7 +179,7 @@ test("the step's lines stand in the lanes, eighths whole and the finer ones dott
     const fall = editing();
     const lines = () => fall.view.scene(fall.view.layout);
     assert.deepEqual([lines().beats.length, lines().steps.length], [14, 16]);
-    fall.view.edit({ step: 160, selected: null, changed: [], names: NAMES, written: "written" });
+    fall.view.edit({ step: 160, selected: null, changed: [], names: NAMES, written: "written", waits: false });
     assert.deepEqual([lines().beats.length, lines().steps.length], [6, 16], "triplets meet the eighths on the beats alone");
     fall.view.edit(null);
     assert.deepEqual([lines().beats.length, lines().steps.length], [6, 0]);

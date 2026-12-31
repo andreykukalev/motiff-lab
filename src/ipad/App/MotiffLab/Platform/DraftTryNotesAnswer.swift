@@ -14,6 +14,8 @@ struct DraftTryNotesAnswer: Decodable, Equatable, Sendable {
 
         /// The note's, as the row's own notes have it.
         let id: String
+        /// What its element on the sheet is called after the row's `ids`.
+        let element: String
         let removed: Bool
         /// nil for a note put in.
         let was: Was?

@@ -14,6 +14,7 @@ export interface EditedView {
     notes(): RollModel;
     key(pitch: number, down: boolean): void;
     change(note: NoteAsked): void;
+    tap(x: number, y: number): void;
     wake(): void;
 }
 
@@ -52,7 +53,12 @@ export class EditTouch implements Hears {
             this.input.up(pointer, cancelled);
             return;
         }
+        const tapped = !cancelled && !this.editor.leads;
         const asked = this.sounding(() => this.editor.up(cancelled));
+        if (tapped) {
+            // Its touch reaches over the notes beside it: a tap is that of the lane under the finger.
+            this.view.tap(pointer.x, pointer.y);
+        }
         if (asked !== null) {
             this.view.change(asked);
         }

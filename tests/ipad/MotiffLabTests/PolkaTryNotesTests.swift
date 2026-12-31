@@ -11,7 +11,7 @@ final class PolkaTryNotesTests: XCTestCase {
         let text = try FacadeAnswerFixturesTests.answers("drafts.tries")[10].text
         let answer = try XCTUnwrap(FacadeAnswer.decode(DraftTryNotesAnswer.self, text, of: "drafts.tryNotes"))
         XCTAssertNil(answer.reason)
-        XCTAssertEqual(answer.changed, [.init(id: "n_0003", removed: false, was: .init(pitch: 88, onset: 0, length: 120, name: "E"))])
+        XCTAssertEqual(answer.changed, [.init(id: "n_0003", element: "n_0003", removed: false, was: .init(pitch: 88, onset: 0, length: 120, name: "E"))])
         XCTAssertTrue(answer.undo)
         XCTAssertTrue(answer.redo)
     }
@@ -39,6 +39,25 @@ final class PolkaTryNotesTests: XCTestCase {
         XCTAssertEqual(roll.placed.map(\.id), ["a", "b"])
         XCTAssertEqual(roll.name(of: roll.placed[0]), "C")
         XCTAssertEqual(roll.name(of: Placed(id: "a", pitch: 62, onset: 0, length: 240)), "D")
+    }
+
+    func testOnlyTheNotesTurnedToAfterTheLastAnswerHaveEveryChange() {
+        var coming = PolkaTryNotesComing()
+        XCTAssertTrue(coming.came(with: 1))
+        coming.sent()
+        coming.sent()
+        coming.answered("a", rings: true, turned: 1)
+        XCTAssertFalse(coming.came(with: 2), "the second is not answered")
+        coming.answered("b", rings: true, turned: 2)
+        XCTAssertFalse(coming.came(with: 2), "the first one's notes")
+        XCTAssertTrue(coming.came(with: 3))
+        XCTAssertEqual(coming.note, "b")
+        coming.picked()
+        XCTAssertNil(coming.note)
+        XCTAssertFalse(coming.rings, "another note chosen meanwhile stays chosen, and nothing is heard")
+        coming.sent()
+        coming.refused()
+        XCTAssertTrue(coming.came(with: 3), "one refused changes nothing")
     }
 
     func testEveryStepHasItsWords() {

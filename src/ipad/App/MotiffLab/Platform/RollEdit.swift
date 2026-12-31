@@ -18,6 +18,8 @@ struct RollEdit {
     var changed: [DraftTryNotesAnswer.Changed]
     /// What stands before the name of the note that was written: «написано».
     let written: String
+    /// A change asked for is on its way: the note stays where the finger left it.
+    var waits = false
     let heard: @MainActor (Asked) -> Void
 
     /// The page's argument; `names` are the keys' names by their pitch.
@@ -26,7 +28,7 @@ struct RollEdit {
             let was = one.was.map { ["pitch": $0.pitch, "onset": $0.onset, "length": $0.length, "name": $0.name] as [String: Any] }
             return ["id": one.id, "was": was ?? NSNull()]
         }
-        return ["step": step.rawValue, "selected": selected ?? NSNull(), "changed": changed, "names": names, "written": written]
+        return ["step": step.rawValue, "selected": selected ?? NSNull(), "changed": changed, "names": names, "written": written, "waits": waits]
     }
 }
 

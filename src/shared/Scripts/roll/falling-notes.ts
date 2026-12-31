@@ -74,8 +74,8 @@ export class FallingNotes implements LaneTarget, EditedView {
 
     load(payload: RollPayload): void {
         this.input.cancel();
-        this.touch.sounding(() => this.editor.drop());
         this.model = RollModel.fromPayload(payload);
+        this.touch.sounding(() => this.editor.came(this.model));
         this.zoom.show(this.stretch.place());
         this.arrange();
     }

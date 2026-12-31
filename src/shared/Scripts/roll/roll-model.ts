@@ -92,6 +92,10 @@ export class RollModel {
         return RollModel.of(this.notes.map((each) => each.id === note.id ? note : each), this.bars);
     }
 
+    has(id: string): boolean {
+        return this.notes.some((note) => note.id === id);
+    }
+
     /** Indexes of the notes that overlap [from, to), for drawing what is in view. */
     inRange(from: number, to: number): number[] {
         const found: number[] = [];

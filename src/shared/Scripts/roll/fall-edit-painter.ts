@@ -4,12 +4,12 @@
 
 import type { LaneEdit } from "./fall-edit.js";
 import type { Lane } from "./fall-scene.js";
-import { palette } from "./roll-palette.js";
+import { measures, palette } from "./roll-palette.js";
 
-/** The rim of a lane changed by hand: from the lane, its corners, its line (canvas B-31: 34.9 round 26.9, 7, 1.8). */
-const RIM = { away: 4, radius: 7, line: 1.8 };
-/** The lane as written (canvas B-31). */
-const GHOST = { radius: 4, line: 1.6, dash: [4, 4], faint: 0.75 };
+/** The rim of a lane changed by hand: from the lane, its corners (canvas B-31: 34.9 round 26.9, 7). */
+const RIM = { away: 4, radius: 7 };
+/** The corners of the lane as written (canvas B-31). */
+const GHOST = { radius: 4 };
 /** The frame of the lane chosen and its handles (canvas B-31: 42.9 round 26.9, 10, 2.5; circles 6.5 in a rim of 2). */
 const FRAME = { away: 8, radius: 10, line: 2.5 };
 const HANDLE = { radius: 6.5, rim: 2 };
@@ -22,10 +22,10 @@ export type WasOf = ReadonlyMap<string, LaneEdit["changed"][number]["was"]>;
 /** Under the lanes: where the notes changed were written. */
 export function drawWritten(context: CanvasRenderingContext2D, ghosts: readonly Lane[]): void {
     context.save();
-    context.globalAlpha = GHOST.faint;
-    context.setLineDash(GHOST.dash);
+    context.globalAlpha = measures.editGhostFaint;
+    context.setLineDash([measures.editGhostDash, measures.editGhostDash]);
     context.strokeStyle = palette.ink;
-    context.lineWidth = GHOST.line;
+    context.lineWidth = measures.editGhostLine;
     for (const { left, top, width, bottom } of ghosts) {
         outline(context, { left, top, width, bottom }, 0, GHOST.radius);
     }
@@ -35,7 +35,7 @@ export function drawWritten(context: CanvasRenderingContext2D, ghosts: readonly 
 /** Over the lanes: the rims, and the frame of the one chosen. */
 export function drawEdited(context: CanvasRenderingContext2D, lanes: readonly Lane[], was: WasOf, selected: string | null): void {
     context.strokeStyle = palette.ink;
-    context.lineWidth = RIM.line;
+    context.lineWidth = measures.editRimLine;
     for (const lane of lanes.filter((each) => was.has(each.note.id))) {
         outline(context, lane, RIM.away, RIM.radius);
     }

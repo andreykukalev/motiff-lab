@@ -28,7 +28,7 @@ internal static class TryLabels
             changes.Add(Rhythm(recipe.Rhythm, words));
         }
 
-        if (!recipe.Edits.IsEmpty)
+        if (recipe.Edits.EditedIds.Any(id => recipe.Edits.Edits.First(edit => edit.NoteId == id).Before != recipe.Edits.Edits.Last(edit => edit.NoteId == id).After))
         {
             changes.Add(words.T("notes changed by you", "ноты изменены вами"));
         }

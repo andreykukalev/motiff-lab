@@ -76,6 +76,11 @@ export interface RollMeasures {
     rhythmGutter: number;
     rhythmStroke: number;
     rhythmBridge: number;
+    /** The notes changed by hand (`lane-edit-*`): the rim's line, and the line, the dashes and the strength of a lane as written. */
+    editRimLine: number;
+    editGhostLine: number;
+    editGhostDash: number;
+    editGhostFaint: number;
 }
 
 export const palette: RollPalette = {
@@ -91,6 +96,7 @@ export const measures: RollMeasures = {
     keyboard: 104, keyGap: 10, keyRadius: 4,
     soundLine: 3, soundLineHeld: 3.5, headWidth: 18, headHeight: 13,
     rhythmRow: 52, rhythmBetween: 34, rhythmOver: 43, rhythmGutter: 62, rhythmStroke: 7, rhythmBridge: 8,
+    editRimLine: 1.8, editGhostLine: 1.6, editGhostDash: 4, editGhostFaint: 0.75,
 };
 
 /** The token each measure is. */
@@ -104,6 +110,7 @@ const MEASURE_TOKENS: Record<keyof RollMeasures, string> = {
     headWidth: "measure-playhead-head-width", headHeight: "measure-playhead-head-height",
     rhythmRow: "measure-lane-rhythm-row", rhythmBetween: "measure-lane-rhythm-between", rhythmOver: "measure-lane-rhythm-over",
     rhythmGutter: "measure-lane-rhythm-gutter", rhythmStroke: "measure-lane-rhythm-stroke", rhythmBridge: "measure-lane-rhythm-bridge",
+    editRimLine: "measure-lane-edit-rim-line", editGhostLine: "measure-lane-edit-ghost-line", editGhostDash: "measure-lane-edit-ghost-dash", editGhostFaint: "measure-lane-edit-ghost-faint",
 };
 
 /** Reads the palette and the measures from the tokens. */

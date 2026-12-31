@@ -52,6 +52,23 @@ public class DraftTryNotesFacadeTests
         Assert.Empty(row.GetProperty("change").EnumerateObject());
     }
 
+    /// <summary>A note the pattern made is called on the sheet as its element is, not as its id.</summary>
+    [Fact]
+    public void A_note_the_pattern_made_is_named_as_the_sheet_has_it()
+    {
+        MusicCoreFacade facade = Elise();
+        string variant = Text(Call(facade, "drafts.try", $$"""{ {{At}}, "pattern": "bassOctaves" }"""), "variant");
+        string octave = Saved(facade).FindDraft("d_0001")!.Variants.Single(each => each.Id == variant).Music.Notes.First(static note => note.Id.Contains('~', StringComparison.Ordinal)).Id;
+
+        Edit(facade, $$""" "variant": "{{variant}}", "edit": "change", "note": "{{octave}}", "length": 60 """);
+
+        JsonElement change = Assert.Single(Notes(facade, variant).GetProperty("changed").EnumerateArray());
+        JsonElement written = Call(facade, "drafts.notation", """{"draft": "d_0001"}""");
+        string prefix = Text(written.GetProperty("rows").EnumerateArray().Single(row => Text(row, "variant") == variant), "ids");
+        Assert.NotEqual(octave, Text(change, "element"));
+        Assert.Contains($"\"{prefix}{Text(change, "element")}", written.GetRawText().Replace("\u0022", "\"", StringComparison.Ordinal), StringComparison.Ordinal);
+    }
+
     [Fact]
     public void Undo_and_redo_go_back_and_forth_until_another_change_is_made()
     {

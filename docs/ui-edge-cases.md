@@ -5167,13 +5167,14 @@ Brief 4.7.12, 4.7.13; canvas B-07, B-16, P-06, BP-13, C-07.
 - `E-draft-try-6` · The name of a try is left empty · it is called by its number again · self-decided · none
 - `E-draft-try-8` · A change is chosen while nothing sounds · the try starts to sound; a new try, a name, «Вернуть к написанному» do not start it · kit, «Слышно сразу» · none
 - `E-draft-try-7` · The window is narrow · «Новая проба» is its sign alone, the name of the draft stays · self-decided · none
-- `E-draft-try-9` · Notes were changed by hand and a pattern or a rhythm is chosen after · the hand's changes stay over it; a change that would leave no such note or time is pale with why · self-decided · `TryNotesTests`
+- `E-draft-try-9` · Notes were changed by hand and a pattern or a rhythm is chosen after · the hand's changes stay over it; a change that would leave no such note, put one past the end or at another beat («Вдвое длиннее» over a note put in) is pale with why · self-decided · `TryNotesTests`
 - `E-draft-try-10` · «Только ритм» is on · «Править ноты руками» is pale with why: such a try has no pitches to change · self-decided · `DraftTryNotesFacadeTests`
 - `E-draft-try-11` · A note is led past the place's edge, the piano's keys or shorter than a step · it stops at the last place there is · self-decided · `TryNotesTests`, `fall-edit.test.mjs`
 - `E-draft-try-12` · A second finger comes while a note is touched · before the note has moved the two change the scale; after, the second does nothing · self-decided · `fall-edit.test.mjs`
-- `E-draft-try-13` · «Вернуть» is pressed several times quickly, or a note led again before its last change has shown · each is done after the one before; the note chosen stays chosen · self-decided · none
+- `E-draft-try-13` · «Вернуть» is pressed several times quickly, or a note led again before its last change has shown · each is done after the one before; the finger keeps the note when the earlier change's notes come under it; another note chosen meanwhile stays chosen · self-decided · `PolkaTryNotesTests`, `fall-edit.test.mjs`
 - `E-draft-try-14` · «Добавить ноту» at the place's very end, or where keys sound already · the note is a step long inside the place, on the nearest free key · self-decided · `TryNotesTests`
 - `E-draft-try-15` · The musician taps empty lanes · with a note chosen it is let go; with none the panels hide, as over the notes · self-decided, kit BP-06 · `fall-edit.test.mjs`
+- `E-draft-try-17` · A tap beside the note chosen, inside its 44 pt · it is that of the lane under the finger: a neighbour a semitone away is chosen · self-decided · `fall-edit.test.mjs`
 - `E-draft-try-16` · The try plays while its notes are changed · it plays on with the change in it; when nothing plays the changed note alone is heard · kit, «Слышно сразу» · none
 ## The stack of pieces (build 1.35, brief 4.1.22; what is kept, without the screens)
 
