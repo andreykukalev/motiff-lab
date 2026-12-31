@@ -660,5 +660,17 @@
   "stack-name": { "$type": "dimension", "$value": "300px", "$source": "canvas SP-02, «Сохранили плейлистом»: поле имени от 300" },
   "stack-next": { "$type": "dimension", "$value": "19px", "$source": "canvas SP-05: имя следующей пьесы внизу 19/700" },
   "stack-recent": { "$type": "number", "$value": 4, "$source": "instruction 30.12, часть 11: «Недавние», до четырёх" },
-  "stack-choice": { "$type": "dimension", "$value": "76px", "$source": "canvas SP-04: «Заменить стопку» и «Объединить» не ниже 76" }
+  "stack-choice": { "$type": "dimension", "$value": "76px", "$source": "canvas SP-04: «Заменить стопку» и «Объединить» не ниже 76" },
+  "record-turns-row": { "$type": "dimension", "$value": "74px", "$source": "canvas ZV-28: строки «Запись» и «Вы» не ниже 74" },
+  "record-turns-inset": { "$type": "dimension", "$value": "6px", "$source": "canvas ZV-28: строки «Запись» и «Вы», поля сверху и снизу 6" },
+  "record-turns-name": { "$type": "dimension", "$value": "17px", "$source": "canvas ZV-28: «Запись» и «Вы» 17/700" },
+  "record-turns-detail": { "$type": "dimension", "$value": "14px", "$source": "canvas ZV-28: длина участка и день записи 14" },
+  "record-turns-sounding": { "$type": "color", "$value": "#F8ECD4", "$dark": "#3A3226", "$source": "canvas ZV-28: строка, которая сейчас звучит; цвета нет в tokens.json" },
+  "record-capsule-width": { "$type": "dimension", "$value": "250px", "$source": "canvas ZV-27: капсула записи 250×92" },
+  "record-capsule-height": { "$type": "dimension", "$value": "92px", "$source": "canvas ZV-27: капсула записи 250×92" },
+  "record-capsule-foot": { "$type": "dimension", "$value": "34px", "$source": "canvas ZV-27: капсула записи в 34 от низа экрана" },
+  "record-capsule-lead": { "$type": "dimension", "$value": "28px", "$source": "canvas ZV-27: капсула записи, поле слева 28" },
+  "record-capsule-time": { "$type": "dimension", "$value": "28px", "$source": "canvas ZV-27: время записи 28/700" },
+  "record-capsule-button": { "$type": "dimension", "$value": "76px", "$source": "canvas ZV-27: круглая кнопка «Стоп» 76" },
+  "record-capsule-stop": { "$type": "dimension", "$value": "26px", "$source": "canvas ZV-27: квадрат «Стоп» 26" }
 }

@@ -53,6 +53,7 @@ extension PolkaRecordingSession {
     func beginDraw(_ taken: RecordingWaveTouch = .draw, at moment: Int, finger: Bool = true, knob: Bool = false) {
         endDraw(cancelled: true)
         guard sound == .ready else { return }
+        turns.end()
         drawing = Drawing(taken: taken, anchor: moment, before: player.segment, cursor: player.heard, finger: finger,
                           picks: sounds.open && taken == .cursor && !knob)
     }

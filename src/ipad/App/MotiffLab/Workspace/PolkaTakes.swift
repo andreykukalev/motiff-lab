@@ -26,10 +26,12 @@ final class PolkaTakes: ObservableObject {
         case unreadable
     }
 
-    /// Where a take is recorded: a stretch in whole ticks, empty where only its start is known, and the page of a PDF.
+    /// Where a take is recorded: a stretch in whole ticks, empty where only its start is known, and the page of a PDF or the
+    /// segment of a recording, in its milliseconds.
     struct Spot: Equatable {
         var span: Range<Int>
         var page: Int?
+        var moments: Range<Int>?
     }
 
     /// The take ended from the plaque, which offers to hear it; `kept` once it can be heard.
@@ -94,6 +96,13 @@ final class PolkaTakes: ObservableObject {
     func wire(pdf piece: OpenPiece, page: @escaping @MainActor () -> Int) {
         list.open(TryFirstMemory.project(of: piece))
         open = { Spot(span: 0..<0, page: page()) }
+    }
+
+    /// The takes made beside one recording of the piece (PolkaRecordingTurns), a list of their own: each belongs to the `segment` there was as it
+    /// began. Once, from the recording's session.
+    func wire(recording original: String, of piece: OpenPiece, segment: @escaping @MainActor () -> Range<Int>?) {
+        list.open(TryFirstMemory.project(of: piece).map { TakesStore.recording(original, of: $0) })
+        open = { Spot(span: 0..<0, moments: segment()) }
     }
 
     /// A place's start and end in whole ticks, as a take keeps them.
@@ -175,7 +184,7 @@ final class PolkaTakes: ObservableObject {
 
     /// «Ещё раз» of the plaque: at the place chosen now, else where the take it offers began.
     func again() {
-        let before = made.map { Spot(span: $0.take.onset..<$0.take.end, page: $0.take.page) }
+        let before = made.map { Spot(span: $0.take.onset..<$0.take.end, page: $0.take.page, moments: $0.take.moments) }
         Task { await start(as: before) }
     }
 
@@ -195,11 +204,11 @@ final class PolkaTakes: ObservableObject {
     private func began() {
         guard var take = going else { return }
         let spot = spot
-        (take.onset, take.end, take.page) = (spot.span.lowerBound, spot.span.upperBound, spot.page)
+        (take.onset, take.end, take.page, take.moments) = (spot.span.lowerBound, spot.span.upperBound, spot.page, spot.moments)
         (take.click, take.number) = (run.click, list.next)
         going = take
         list.begin(take)
-        if TakeSwitch.withSound.on, spot.page == nil { playNotes(Double(take.onset)) }
+        if TakeSwitch.withSound.on, spot.page == nil, spot.moments == nil { playNotes(Double(take.onset)) }
     }
 
     private func stop(offered: Bool = false) {

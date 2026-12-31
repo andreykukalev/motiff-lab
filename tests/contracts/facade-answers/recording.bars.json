@@ -1,0 +1,1389 @@
+{
+ "note": "What music-core answers these calls on the example piece. Written and checked by tests/backend/Unit/MotiffLab.MusicCore.Tests/Facade/FacadeAnswersContractTests.cs (MOTIFF_UPDATE_SNAPSHOTS=1 writes it); decoded into the iPad's typed answers by tests/ipad/MotiffLabTests/FacadeAnswerFixturesTests.swift.",
+ "fixture": "FurElise.musicxml",
+ "answers": [
+  {
+   "call": "recording.bars",
+   "request": {
+    "milliseconds": 200000,
+    "parts": [
+     {
+      "index": 0,
+      "midi": "<played>"
+     }
+    ],
+    "sentFromMs": 3000,
+    "tempo": "live",
+    "language": "ru"
+   },
+   "answer": {
+    "signature": {
+     "text": "3/8",
+     "inferred": true
+    },
+    "key": {
+     "fifths": 0,
+     "mode": "minor",
+     "name": "ля минор",
+     "inferred": true
+    },
+    "bars": [
+     {
+      "number": null,
+      "startMs": 3000,
+      "endMs": 3750,
+      "chord": null,
+      "melody": "E",
+      "bass": null
+     },
+     {
+      "number": 1,
+      "startMs": 3750,
+      "endMs": 4500,
+      "chord": null,
+      "melody": "E",
+      "bass": null
+     },
+     {
+      "number": 2,
+      "startMs": 4500,
+      "endMs": 5250,
+      "chord": "Am",
+      "melody": "A",
+      "bass": "A"
+     },
+     {
+      "number": 3,
+      "startMs": 5250,
+      "endMs": 6000,
+      "chord": "E",
+      "melody": "B",
+      "bass": "E"
+     },
+     {
+      "number": 4,
+      "startMs": 6000,
+      "endMs": 6750,
+      "chord": "Am",
+      "melody": "C",
+      "bass": "A"
+     },
+     {
+      "number": 5,
+      "startMs": 6750,
+      "endMs": 7500,
+      "chord": null,
+      "melody": "D",
+      "bass": null
+     },
+     {
+      "number": 6,
+      "startMs": 7500,
+      "endMs": 8250,
+      "chord": "Am",
+      "melody": "A",
+      "bass": "A"
+     },
+     {
+      "number": 7,
+      "startMs": 8250,
+      "endMs": 9000,
+      "chord": "E",
+      "melody": "B",
+      "bass": "E"
+     },
+     {
+      "number": 8,
+      "startMs": 9000,
+      "endMs": 9500,
+      "chord": null,
+      "melody": "A",
+      "bass": "A"
+     },
+     {
+      "number": 9,
+      "startMs": 9500,
+      "endMs": 10250,
+      "chord": "Am",
+      "melody": "A",
+      "bass": "A"
+     },
+     {
+      "number": 10,
+      "startMs": 10250,
+      "endMs": 11000,
+      "chord": "C",
+      "melody": "E",
+      "bass": "C"
+     },
+     {
+      "number": 11,
+      "startMs": 11000,
+      "endMs": 11750,
+      "chord": "Em7",
+      "melody": "D",
+      "bass": "G"
+     },
+     {
+      "number": 12,
+      "startMs": 11750,
+      "endMs": 12500,
+      "chord": "Am",
+      "melody": "C",
+      "bass": "A"
+     },
+     {
+      "number": 13,
+      "startMs": 12500,
+      "endMs": 13250,
+      "chord": null,
+      "melody": "B",
+      "bass": "E"
+     },
+     {
+      "number": 14,
+      "startMs": 13250,
+      "endMs": 14000,
+      "chord": null,
+      "melody": "E",
+      "bass": null
+     },
+     {
+      "number": 15,
+      "startMs": 14000,
+      "endMs": 14750,
+      "chord": null,
+      "melody": "E",
+      "bass": null
+     },
+     {
+      "number": 16,
+      "startMs": 14750,
+      "endMs": 15500,
+      "chord": null,
+      "melody": "E",
+      "bass": null
+     },
+     {
+      "number": 17,
+      "startMs": 15500,
+      "endMs": 16250,
+      "chord": "Am",
+      "melody": "A",
+      "bass": "A"
+     },
+     {
+      "number": 18,
+      "startMs": 16250,
+      "endMs": 17000,
+      "chord": "E",
+      "melody": "B",
+      "bass": "E"
+     },
+     {
+      "number": 19,
+      "startMs": 17000,
+      "endMs": 17750,
+      "chord": "Am",
+      "melody": "C",
+      "bass": "A"
+     },
+     {
+      "number": 20,
+      "startMs": 17750,
+      "endMs": 18500,
+      "chord": null,
+      "melody": "E",
+      "bass": null
+     },
+     {
+      "number": 21,
+      "startMs": 18500,
+      "endMs": 19250,
+      "chord": "Am",
+      "melody": "A",
+      "bass": "A"
+     },
+     {
+      "number": 22,
+      "startMs": 19250,
+      "endMs": 20000,
+      "chord": "E",
+      "melody": "B",
+      "bass": "E"
+     },
+     {
+      "number": 23,
+      "startMs": 20000,
+      "endMs": 20750,
+      "chord": "Am",
+      "melody": "A",
+      "bass": "A"
+     },
+     {
+      "number": 24,
+      "startMs": 20750,
+      "endMs": 21500,
+      "chord": "C7",
+      "melody": "A",
+      "bass": "A"
+     },
+     {
+      "number": 25,
+      "startMs": 21500,
+      "endMs": 22250,
+      "chord": null,
+      "melody": "C",
+      "bass": null
+     },
+     {
+      "number": 26,
+      "startMs": 22250,
+      "endMs": 23000,
+      "chord": null,
+      "melody": "E",
+      "bass": null
+     },
+     {
+      "number": 27,
+      "startMs": 23000,
+      "endMs": 23750,
+      "chord": null,
+      "melody": "A",
+      "bass": null
+     },
+     {
+      "number": 28,
+      "startMs": 23750,
+      "endMs": 24500,
+      "chord": null,
+      "melody": "A♯",
+      "bass": null
+     },
+     {
+      "number": 29,
+      "startMs": 24500,
+      "endMs": 25250,
+      "chord": null,
+      "melody": "C",
+      "bass": null
+     },
+     {
+      "number": 30,
+      "startMs": 25250,
+      "endMs": 26000,
+      "chord": "Dm7",
+      "melody": "E",
+      "bass": "D"
+     },
+     {
+      "number": 31,
+      "startMs": 26000,
+      "endMs": 26750,
+      "chord": null,
+      "melody": "C",
+      "bass": null
+     },
+     {
+      "number": 32,
+      "startMs": 26750,
+      "endMs": 27000,
+      "chord": null,
+      "melody": "G",
+      "bass": null
+     },
+     {
+      "number": 33,
+      "startMs": 27000,
+      "endMs": 27750,
+      "chord": null,
+      "melody": "B",
+      "bass": null
+     },
+     {
+      "number": 34,
+      "startMs": 27750,
+      "endMs": 28500,
+      "chord": null,
+      "melody": "G",
+      "bass": null
+     },
+     {
+      "number": 35,
+      "startMs": 28500,
+      "endMs": 29250,
+      "chord": null,
+      "melody": "B",
+      "bass": null
+     },
+     {
+      "number": 36,
+      "startMs": 29250,
+      "endMs": 30000,
+      "chord": null,
+      "melody": "G",
+      "bass": null
+     },
+     {
+      "number": 37,
+      "startMs": 30000,
+      "endMs": 30750,
+      "chord": null,
+      "melody": "E",
+      "bass": null
+     },
+     {
+      "number": 38,
+      "startMs": 30750,
+      "endMs": 31500,
+      "chord": null,
+      "melody": "E",
+      "bass": null
+     },
+     {
+      "number": 39,
+      "startMs": 31500,
+      "endMs": 32250,
+      "chord": null,
+      "melody": "E",
+      "bass": null
+     },
+     {
+      "number": 40,
+      "startMs": 32250,
+      "endMs": 32750,
+      "chord": null,
+      "melody": "E",
+      "bass": null
+     },
+     {
+      "number": 41,
+      "startMs": 32750,
+      "endMs": 33500,
+      "chord": null,
+      "melody": "E",
+      "bass": null
+     },
+     {
+      "number": 42,
+      "startMs": 33500,
+      "endMs": 34250,
+      "chord": "Am",
+      "melody": "A",
+      "bass": "A"
+     },
+     {
+      "number": 43,
+      "startMs": 34250,
+      "endMs": 35000,
+      "chord": "E",
+      "melody": "B",
+      "bass": "E"
+     },
+     {
+      "number": 44,
+      "startMs": 35000,
+      "endMs": 35750,
+      "chord": "Am",
+      "melody": "C",
+      "bass": "A"
+     },
+     {
+      "number": 45,
+      "startMs": 35750,
+      "endMs": 36500,
+      "chord": null,
+      "melody": "E",
+      "bass": null
+     },
+     {
+      "number": 46,
+      "startMs": 36500,
+      "endMs": 37250,
+      "chord": "Am",
+      "melody": "A",
+      "bass": "A"
+     },
+     {
+      "number": 47,
+      "startMs": 37250,
+      "endMs": 38000,
+      "chord": "E",
+      "melody": "B",
+      "bass": "E"
+     },
+     {
+      "number": 48,
+      "startMs": 38000,
+      "endMs": 38750,
+      "chord": "Am",
+      "melody": "A",
+      "bass": "A"
+     },
+     {
+      "number": 49,
+      "startMs": 38750,
+      "endMs": 39500,
+      "chord": "C",
+      "melody": "E",
+      "bass": "C"
+     },
+     {
+      "number": 50,
+      "startMs": 39500,
+      "endMs": 40250,
+      "chord": "Em7",
+      "melody": "D",
+      "bass": "G"
+     },
+     {
+      "number": 51,
+      "startMs": 40250,
+      "endMs": 41000,
+      "chord": "Am",
+      "melody": "C",
+      "bass": "A"
+     },
+     {
+      "number": 52,
+      "startMs": 41000,
+      "endMs": 41750,
+      "chord": null,
+      "melody": "B",
+      "bass": "E"
+     },
+     {
+      "number": 53,
+      "startMs": 41750,
+      "endMs": 42500,
+      "chord": null,
+      "melody": "E",
+      "bass": null
+     },
+     {
+      "number": 54,
+      "startMs": 42500,
+      "endMs": 43250,
+      "chord": null,
+      "melody": "E",
+      "bass": null
+     },
+     {
+      "number": 55,
+      "startMs": 43250,
+      "endMs": 44000,
+      "chord": null,
+      "melody": "E",
+      "bass": null
+     },
+     {
+      "number": 56,
+      "startMs": 44000,
+      "endMs": 44750,
+      "chord": "Am",
+      "melody": "A",
+      "bass": "A"
+     },
+     {
+      "number": 57,
+      "startMs": 44750,
+      "endMs": 45500,
+      "chord": "E",
+      "melody": "B",
+      "bass": "E"
+     },
+     {
+      "number": 58,
+      "startMs": 45500,
+      "endMs": 46250,
+      "chord": "Am",
+      "melody": "C",
+      "bass": "A"
+     },
+     {
+      "number": 59,
+      "startMs": 46250,
+      "endMs": 47000,
+      "chord": null,
+      "melody": "E",
+      "bass": null
+     },
+     {
+      "number": 60,
+      "startMs": 47000,
+      "endMs": 47750,
+      "chord": "Am",
+      "melody": "A",
+      "bass": "A"
+     },
+     {
+      "number": 61,
+      "startMs": 47750,
+      "endMs": 48500,
+      "chord": "E",
+      "melody": "B",
+      "bass": "E"
+     },
+     {
+      "number": 62,
+      "startMs": 48500,
+      "endMs": 49250,
+      "chord": null,
+      "melody": "A",
+      "bass": "A"
+     },
+     {
+      "number": 63,
+      "startMs": 49250,
+      "endMs": 50000,
+      "chord": "A7",
+      "melody": "C♯",
+      "bass": "A"
+     },
+     {
+      "number": 64,
+      "startMs": 50000,
+      "endMs": 50750,
+      "chord": "Dm",
+      "melody": "D",
+      "bass": "A"
+     },
+     {
+      "number": 65,
+      "startMs": 50750,
+      "endMs": 51500,
+      "chord": "Dm",
+      "melody": "F",
+      "bass": "A"
+     },
+     {
+      "number": 66,
+      "startMs": 51500,
+      "endMs": 52250,
+      "chord": "Am",
+      "melody": "E",
+      "bass": "A"
+     },
+     {
+      "number": 67,
+      "startMs": 52250,
+      "endMs": 53000,
+      "chord": "Dm7",
+      "melody": "D",
+      "bass": "D"
+     },
+     {
+      "number": 68,
+      "startMs": 53000,
+      "endMs": 53500,
+      "chord": "D♯dim",
+      "melody": "A",
+      "bass": "D♯"
+     },
+     {
+      "number": 69,
+      "startMs": 53500,
+      "endMs": 54250,
+      "chord": "Am",
+      "melody": "C",
+      "bass": "D♯"
+     },
+     {
+      "number": 70,
+      "startMs": 54250,
+      "endMs": 55000,
+      "chord": "E7",
+      "melody": "A",
+      "bass": "A"
+     },
+     {
+      "number": 71,
+      "startMs": 55000,
+      "endMs": 55250,
+      "chord": null,
+      "melody": null,
+      "bass": "A"
+     },
+     {
+      "number": 72,
+      "startMs": 55250,
+      "endMs": 56000,
+      "chord": "A7",
+      "melody": "C♯",
+      "bass": "A"
+     },
+     {
+      "number": 73,
+      "startMs": 56000,
+      "endMs": 56500,
+      "chord": "Dm",
+      "melody": "D",
+      "bass": "A"
+     },
+     {
+      "number": 74,
+      "startMs": 56500,
+      "endMs": 57250,
+      "chord": "Dm",
+      "melody": "F",
+      "bass": "A"
+     },
+     {
+      "number": 75,
+      "startMs": 57250,
+      "endMs": 58000,
+      "chord": "B♭maj7",
+      "melody": "F",
+      "bass": "A"
+     },
+     {
+      "number": 76,
+      "startMs": 58000,
+      "endMs": 58750,
+      "chord": "E♭",
+      "melody": "D♯",
+      "bass": "A♯"
+     },
+     {
+      "number": 77,
+      "startMs": 58750,
+      "endMs": 59500,
+      "chord": "B♭",
+      "melody": "A♯",
+      "bass": "A♯"
+     },
+     {
+      "number": 78,
+      "startMs": 59500,
+      "endMs": 60250,
+      "chord": "B♭7",
+      "melody": "G♯",
+      "bass": "A♯"
+     },
+     {
+      "number": 79,
+      "startMs": 60250,
+      "endMs": 60500,
+      "chord": "Fdim",
+      "melody": "G♯",
+      "bass": "B"
+     },
+     {
+      "number": 80,
+      "startMs": 60500,
+      "endMs": 61250,
+      "chord": "Am",
+      "melody": "A",
+      "bass": "C"
+     },
+     {
+      "number": 81,
+      "startMs": 61250,
+      "endMs": 62000,
+      "chord": "E",
+      "melody": "B",
+      "bass": "E"
+     },
+     {
+      "number": 82,
+      "startMs": 62000,
+      "endMs": 62750,
+      "chord": "Am",
+      "melody": "E",
+      "bass": "A"
+     },
+     {
+      "number": 83,
+      "startMs": 62750,
+      "endMs": 63500,
+      "chord": null,
+      "melody": "E",
+      "bass": null
+     },
+     {
+      "number": 84,
+      "startMs": 63500,
+      "endMs": 64250,
+      "chord": null,
+      "melody": "E",
+      "bass": null
+     },
+     {
+      "number": 85,
+      "startMs": 64250,
+      "endMs": 65000,
+      "chord": null,
+      "melody": "G♯",
+      "bass": null
+     },
+     {
+      "number": 86,
+      "startMs": 65000,
+      "endMs": 65750,
+      "chord": null,
+      "melody": "B",
+      "bass": null
+     },
+     {
+      "number": 87,
+      "startMs": 65750,
+      "endMs": 66500,
+      "chord": null,
+      "melody": "E",
+      "bass": null
+     },
+     {
+      "number": 88,
+      "startMs": 66500,
+      "endMs": 67250,
+      "chord": "Am",
+      "melody": "A",
+      "bass": "A"
+     },
+     {
+      "number": 89,
+      "startMs": 67250,
+      "endMs": 68000,
+      "chord": "E",
+      "melody": "B",
+      "bass": "E"
+     },
+     {
+      "number": 90,
+      "startMs": 68000,
+      "endMs": 68750,
+      "chord": "Am",
+      "melody": "C",
+      "bass": "A"
+     },
+     {
+      "number": 91,
+      "startMs": 68750,
+      "endMs": 69500,
+      "chord": null,
+      "melody": "E",
+      "bass": null
+     },
+     {
+      "number": 92,
+      "startMs": 69500,
+      "endMs": 70250,
+      "chord": "Am",
+      "melody": "A",
+      "bass": "A"
+     },
+     {
+      "number": 93,
+      "startMs": 70250,
+      "endMs": 71000,
+      "chord": "E",
+      "melody": "B",
+      "bass": "E"
+     },
+     {
+      "number": 94,
+      "startMs": 71000,
+      "endMs": 71750,
+      "chord": "Am",
+      "melody": "A",
+      "bass": "A"
+     },
+     {
+      "number": 95,
+      "startMs": 71750,
+      "endMs": 72500,
+      "chord": "C",
+      "melody": "E",
+      "bass": "C"
+     },
+     {
+      "number": 96,
+      "startMs": 72500,
+      "endMs": 73250,
+      "chord": "Em7",
+      "melody": "D",
+      "bass": "G"
+     },
+     {
+      "number": 97,
+      "startMs": 73250,
+      "endMs": 74000,
+      "chord": "Am",
+      "melody": "C",
+      "bass": "A"
+     },
+     {
+      "number": 98,
+      "startMs": 74000,
+      "endMs": 74750,
+      "chord": null,
+      "melody": "B",
+      "bass": "E"
+     },
+     {
+      "number": 99,
+      "startMs": 74750,
+      "endMs": 75500,
+      "chord": null,
+      "melody": "E",
+      "bass": null
+     },
+     {
+      "number": 100,
+      "startMs": 75500,
+      "endMs": 76250,
+      "chord": null,
+      "melody": "E",
+      "bass": null
+     },
+     {
+      "number": 101,
+      "startMs": 76250,
+      "endMs": 77000,
+      "chord": null,
+      "melody": "E",
+      "bass": null
+     },
+     {
+      "number": 102,
+      "startMs": 77000,
+      "endMs": 77750,
+      "chord": "Am",
+      "melody": "A",
+      "bass": "A"
+     },
+     {
+      "number": 103,
+      "startMs": 77750,
+      "endMs": 78500,
+      "chord": "E",
+      "melody": "B",
+      "bass": "E"
+     },
+     {
+      "number": 104,
+      "startMs": 78500,
+      "endMs": 79250,
+      "chord": "Am",
+      "melody": "C",
+      "bass": "A"
+     },
+     {
+      "number": 105,
+      "startMs": 79250,
+      "endMs": 80000,
+      "chord": null,
+      "melody": "E",
+      "bass": null
+     },
+     {
+      "number": 106,
+      "startMs": 80000,
+      "endMs": 80750,
+      "chord": "Am",
+      "melody": "A",
+      "bass": "A"
+     },
+     {
+      "number": 107,
+      "startMs": 80750,
+      "endMs": 81500,
+      "chord": "E",
+      "melody": "B",
+      "bass": "E"
+     },
+     {
+      "number": 108,
+      "startMs": 81500,
+      "endMs": 203000,
+      "chord": null,
+      "melody": "A",
+      "bass": "A"
+     }
+    ]
+   }
+  },
+  {
+   "call": "recording.bars",
+   "request": {
+    "milliseconds": 200000,
+    "parts": [
+     {
+      "index": 0,
+      "midi": "<played>"
+     }
+    ],
+    "entered": {
+     "signature": "3/4"
+    },
+    "key": {
+     "fifths": 0,
+     "mode": "minor"
+    },
+    "language": "en"
+   },
+   "answer": {
+    "signature": {
+     "text": "3/4",
+     "inferred": false
+    },
+    "key": {
+     "fifths": 0,
+     "mode": "minor",
+     "name": "A minor",
+     "inferred": false
+    },
+    "bars": [
+     {
+      "number": null,
+      "startMs": 0,
+      "endMs": 1500,
+      "chord": null,
+      "melody": "E",
+      "bass": null
+     },
+     {
+      "number": 1,
+      "startMs": 1500,
+      "endMs": 3000,
+      "chord": "E",
+      "melody": "B",
+      "bass": "E"
+     },
+     {
+      "number": 2,
+      "startMs": 3000,
+      "endMs": 4500,
+      "chord": "Am",
+      "melody": "C",
+      "bass": "A"
+     },
+     {
+      "number": 3,
+      "startMs": 4500,
+      "endMs": 6000,
+      "chord": "Am",
+      "melody": "B",
+      "bass": "E"
+     },
+     {
+      "number": 4,
+      "startMs": 6000,
+      "endMs": 6500,
+      "chord": null,
+      "melody": "A",
+      "bass": "A"
+     },
+     {
+      "number": 5,
+      "startMs": 6500,
+      "endMs": 8000,
+      "chord": "Am7",
+      "melody": "E",
+      "bass": "A"
+     },
+     {
+      "number": 6,
+      "startMs": 8000,
+      "endMs": 9500,
+      "chord": "Am7",
+      "melody": "D",
+      "bass": "G"
+     },
+     {
+      "number": 7,
+      "startMs": 9500,
+      "endMs": 11000,
+      "chord": "Emaj7",
+      "melody": "B",
+      "bass": "E"
+     },
+     {
+      "number": 8,
+      "startMs": 11000,
+      "endMs": 12500,
+      "chord": null,
+      "melody": "E",
+      "bass": null
+     },
+     {
+      "number": 9,
+      "startMs": 12500,
+      "endMs": 14000,
+      "chord": "E",
+      "melody": "B",
+      "bass": "E"
+     },
+     {
+      "number": 10,
+      "startMs": 14000,
+      "endMs": 15500,
+      "chord": "Am",
+      "melody": "C",
+      "bass": "A"
+     },
+     {
+      "number": 11,
+      "startMs": 15500,
+      "endMs": 17000,
+      "chord": "Am",
+      "melody": "B",
+      "bass": "E"
+     },
+     {
+      "number": 12,
+      "startMs": 17000,
+      "endMs": 18500,
+      "chord": "C7",
+      "melody": "A",
+      "bass": "A"
+     },
+     {
+      "number": 13,
+      "startMs": 18500,
+      "endMs": 20000,
+      "chord": null,
+      "melody": "C",
+      "bass": null
+     },
+     {
+      "number": 14,
+      "startMs": 20000,
+      "endMs": 21500,
+      "chord": null,
+      "melody": "A♯",
+      "bass": null
+     },
+     {
+      "number": 15,
+      "startMs": 21500,
+      "endMs": 23000,
+      "chord": "Dm7",
+      "melody": "C",
+      "bass": "D"
+     },
+     {
+      "number": 16,
+      "startMs": 23000,
+      "endMs": 23250,
+      "chord": null,
+      "melody": "C",
+      "bass": null
+     },
+     {
+      "number": 17,
+      "startMs": 23250,
+      "endMs": 24750,
+      "chord": null,
+      "melody": "D",
+      "bass": null
+     },
+     {
+      "number": 18,
+      "startMs": 24750,
+      "endMs": 26250,
+      "chord": null,
+      "melody": "B",
+      "bass": null
+     },
+     {
+      "number": 19,
+      "startMs": 26250,
+      "endMs": 27750,
+      "chord": null,
+      "melody": "E",
+      "bass": null
+     },
+     {
+      "number": 20,
+      "startMs": 27750,
+      "endMs": 29000,
+      "chord": null,
+      "melody": "E",
+      "bass": null
+     },
+     {
+      "number": 21,
+      "startMs": 29000,
+      "endMs": 30500,
+      "chord": null,
+      "melody": "E",
+      "bass": null
+     },
+     {
+      "number": 22,
+      "startMs": 30500,
+      "endMs": 32000,
+      "chord": "E",
+      "melody": "B",
+      "bass": "E"
+     },
+     {
+      "number": 23,
+      "startMs": 32000,
+      "endMs": 33500,
+      "chord": "Am",
+      "melody": "C",
+      "bass": "A"
+     },
+     {
+      "number": 24,
+      "startMs": 33500,
+      "endMs": 35000,
+      "chord": "Am",
+      "melody": "B",
+      "bass": "E"
+     },
+     {
+      "number": 25,
+      "startMs": 35000,
+      "endMs": 36500,
+      "chord": "Am7",
+      "melody": "E",
+      "bass": "A"
+     },
+     {
+      "number": 26,
+      "startMs": 36500,
+      "endMs": 38000,
+      "chord": "Am7",
+      "melody": "D",
+      "bass": "G"
+     },
+     {
+      "number": 27,
+      "startMs": 38000,
+      "endMs": 39500,
+      "chord": "Emaj7",
+      "melody": "B",
+      "bass": "E"
+     },
+     {
+      "number": 28,
+      "startMs": 39500,
+      "endMs": 41000,
+      "chord": null,
+      "melody": "E",
+      "bass": null
+     },
+     {
+      "number": 29,
+      "startMs": 41000,
+      "endMs": 42500,
+      "chord": "E",
+      "melody": "B",
+      "bass": "E"
+     },
+     {
+      "number": 30,
+      "startMs": 42500,
+      "endMs": 44000,
+      "chord": "Am",
+      "melody": "C",
+      "bass": "A"
+     },
+     {
+      "number": 31,
+      "startMs": 44000,
+      "endMs": 45500,
+      "chord": "Am",
+      "melody": "B",
+      "bass": "E"
+     },
+     {
+      "number": 32,
+      "startMs": 45500,
+      "endMs": 47000,
+      "chord": "A7",
+      "melody": "C♯",
+      "bass": "A"
+     },
+     {
+      "number": 33,
+      "startMs": 47000,
+      "endMs": 48500,
+      "chord": "Dm",
+      "melody": "F",
+      "bass": "A"
+     },
+     {
+      "number": 34,
+      "startMs": 48500,
+      "endMs": 50000,
+      "chord": "Dm7",
+      "melody": "E",
+      "bass": "D"
+     },
+     {
+      "number": 35,
+      "startMs": 50000,
+      "endMs": 51500,
+      "chord": "Emaj7",
+      "melody": "A",
+      "bass": "D♯"
+     },
+     {
+      "number": 36,
+      "startMs": 51500,
+      "endMs": 52000,
+      "chord": null,
+      "melody": "A",
+      "bass": "A"
+     },
+     {
+      "number": 37,
+      "startMs": 52000,
+      "endMs": 53500,
+      "chord": "A7",
+      "melody": "C♯",
+      "bass": "A"
+     },
+     {
+      "number": 38,
+      "startMs": 53500,
+      "endMs": 55000,
+      "chord": "B♭maj7",
+      "melody": "F",
+      "bass": "A"
+     },
+     {
+      "number": 39,
+      "startMs": 55000,
+      "endMs": 56500,
+      "chord": "E♭maj7",
+      "melody": "D♯",
+      "bass": "A♯"
+     },
+     {
+      "number": 40,
+      "startMs": 56500,
+      "endMs": 58000,
+      "chord": "Dm7",
+      "melody": "A",
+      "bass": "A♯"
+     },
+     {
+      "number": 41,
+      "startMs": 58000,
+      "endMs": 59500,
+      "chord": "Am",
+      "melody": "B",
+      "bass": "A"
+     },
+     {
+      "number": 42,
+      "startMs": 59500,
+      "endMs": 61000,
+      "chord": null,
+      "melody": "E",
+      "bass": null
+     },
+     {
+      "number": 43,
+      "startMs": 61000,
+      "endMs": 62000,
+      "chord": null,
+      "melody": "B",
+      "bass": null
+     },
+     {
+      "number": 44,
+      "startMs": 62000,
+      "endMs": 63500,
+      "chord": null,
+      "melody": "E",
+      "bass": null
+     },
+     {
+      "number": 45,
+      "startMs": 63500,
+      "endMs": 65000,
+      "chord": "E",
+      "melody": "B",
+      "bass": "E"
+     },
+     {
+      "number": 46,
+      "startMs": 65000,
+      "endMs": 66500,
+      "chord": "Am",
+      "melody": "C",
+      "bass": "A"
+     },
+     {
+      "number": 47,
+      "startMs": 66500,
+      "endMs": 68000,
+      "chord": "Am",
+      "melody": "B",
+      "bass": "E"
+     },
+     {
+      "number": 48,
+      "startMs": 68000,
+      "endMs": 69500,
+      "chord": "Am7",
+      "melody": "E",
+      "bass": "A"
+     },
+     {
+      "number": 49,
+      "startMs": 69500,
+      "endMs": 71000,
+      "chord": "Am7",
+      "melody": "D",
+      "bass": "G"
+     },
+     {
+      "number": 50,
+      "startMs": 71000,
+      "endMs": 72500,
+      "chord": "Emaj7",
+      "melody": "B",
+      "bass": "E"
+     },
+     {
+      "number": 51,
+      "startMs": 72500,
+      "endMs": 74000,
+      "chord": null,
+      "melody": "E",
+      "bass": null
+     },
+     {
+      "number": 52,
+      "startMs": 74000,
+      "endMs": 75500,
+      "chord": "E",
+      "melody": "B",
+      "bass": "E"
+     },
+     {
+      "number": 53,
+      "startMs": 75500,
+      "endMs": 77000,
+      "chord": "Am",
+      "melody": "C",
+      "bass": "A"
+     },
+     {
+      "number": 54,
+      "startMs": 77000,
+      "endMs": 78500,
+      "chord": "Am",
+      "melody": "B",
+      "bass": "E"
+     },
+     {
+      "number": 55,
+      "startMs": 78500,
+      "endMs": 200000,
+      "chord": null,
+      "melody": "A",
+      "bass": "A"
+     }
+    ]
+   }
+  }
+ ]
+}

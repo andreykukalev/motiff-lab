@@ -21,6 +21,7 @@ final class PolkaRecordingUnderLibrary: PolkaLibrarySounding {
         } else {
             session.hearing.rest(.screen)
             session.left.keep()
+            session.turns.end()
         }
     }
 

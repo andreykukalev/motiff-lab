@@ -231,4 +231,28 @@ enum PolkaRecordMeasure {
     static let soundAgainWidth: CGFloat = 36
     /// canvas ZV-13: крестик плашки одного звука 56×60
     static let soundCross: CGFloat = 56
+    /// canvas ZV-28: строки «Запись» и «Вы» не ниже 74
+    static let turnsRow: CGFloat = 74
+    /// canvas ZV-28: строки «Запись» и «Вы», поля сверху и снизу 6
+    static let turnsInset: CGFloat = 6
+    /// canvas ZV-28: «Запись» и «Вы» 17/700
+    static let turnsName: CGFloat = 17
+    /// canvas ZV-28: длина участка и день записи 14
+    static let turnsDetail: CGFloat = 14
+    /// canvas ZV-28: строка, которая сейчас звучит; цвета нет в tokens.json
+    static let turnsSounding = Color(polka: PolkaColorPair(light: PolkaRGBA(0xF8ECD4), dark: PolkaRGBA(0x3A3226)))
+    /// canvas ZV-27: капсула записи 250×92
+    static let capsuleWidth: CGFloat = 250
+    /// canvas ZV-27: капсула записи 250×92
+    static let capsuleHeight: CGFloat = 92
+    /// canvas ZV-27: капсула записи в 34 от низа экрана
+    static let capsuleFoot: CGFloat = 34
+    /// canvas ZV-27: капсула записи, поле слева 28
+    static let capsuleLead: CGFloat = 28
+    /// canvas ZV-27: время записи 28/700
+    static let capsuleTime: CGFloat = 28
+    /// canvas ZV-27: круглая кнопка «Стоп» 76
+    static let capsuleButton: CGFloat = 76
+    /// canvas ZV-27: квадрат «Стоп» 26
+    static let capsuleStop: CGFloat = 26
 }
