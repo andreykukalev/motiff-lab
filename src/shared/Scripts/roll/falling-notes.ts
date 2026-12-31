@@ -8,9 +8,12 @@ import type { Span } from "../playback/playback-model.js";
 import { THEME_CHANGED } from "../layout/theme.js";
 import { ShortPress, tapSlop } from "../score/short-press.js";
 import { type Heard, SoundClock } from "./fall-clock.js";
-import { FallInput, type LaneTarget } from "./fall-input.js";
+import { type EditView, type LaneEdit, LaneEditor, type NoteAsked } from "./fall-edit.js";
+import { type EditedView, EditTouch } from "./fall-edit-touch.js";
+import { eased, GLIDE_MS, ScaleGlide, stillness } from "./fall-glide.js";
+import { FallInput, type LaneTarget, listen } from "./fall-input.js";
 import { KeyLayout, type KeyRange } from "./fall-keys.js";
-import { type FallLayout, FallPainter, keysAt } from "./fall-painter.js";
+import { type EditedLanes, type FallLayout, FallPainter, keysAt } from "./fall-painter.js";
 import { type Course, type FallScene, fallScene, laneNear } from "./fall-scene.js";
 import { FallStretch, TOLD_MS } from "./fall-stretch.js";
 import { FallZoom, type ZoomReport, type ZoomStep } from "./fall-zoom.js";
@@ -19,7 +22,7 @@ import { measures, readPalette } from "./roll-palette.js";
 
 /**
  * What the view tells its host: the sound led (PlayheadDrag), put at a tick, the empty paper touched (kit rules, «Скрыть
- * панели»), a key pressed or let go, what is in view.
+ * панели»), a key pressed or let go, what is in view; while notes are changed by hand, the one chosen (none: null) and what is asked of it.
  */
 export interface FallingHost {
     drag(message: DragMessage): void;
@@ -27,21 +30,23 @@ export interface FallingHost {
     paper(): void;
     key(pitch: number, down: boolean): void;
     zoom(report: ZoomReport): void;
+    pick(id: string | null): void;
+    change(note: NoteAsked): void;
 }
 
-/** How long the lanes take to a place tapped while the sound stands, and to another scale, in ms; none under Reduce Motion. */
-const GLIDE_MS = 200;
 /** The clock may fall back by less than this as it takes up a difference; by more, the place has begun again. */
 const BACK_TICKS = 120;
 
-export class FallingNotes implements LaneTarget {
+export class FallingNotes implements LaneTarget, EditedView {
     private readonly painter = new FallPainter();
     private readonly clock = new SoundClock();
     private readonly zoom = new FallZoom(() => measures);
     private readonly input = new FallInput(this);
     private readonly press = new ShortPress(tapSlop);
     private readonly drag: PlayheadDrag;
-    private model = RollModel.fromPayload({ ids: [], notes: [], bars: [], names: [] });
+    private model = RollModel.of([], []);
+    private readonly editor = new LaneEditor();
+    private readonly touch = new EditTouch(this.editor, this.input, this);
     /** Whether the notes' names are written on the lanes. */
     private named = true;
     private readonly stretch = new FallStretch(() => this.model);
@@ -49,8 +54,7 @@ export class FallingNotes implements LaneTarget {
     /** The tick at the line as the lanes were taken, and what fell then. */
     private taken: { at: number; course: Course } | null = null;
     private glide: { from: number; to: number; since: number; course: Course | null } | null = null;
-    /** The scale on its way from the one shown before. */
-    private rescale: { from: number; since: number } | null = null;
+    private readonly rescale = new ScaleGlide();
     /** The tick at the line as another tempo came and the furthest since, until the view is fitted to it at the next bar line. */
     private due: { since: number; furthest: number } | null = null;
     private readonly pressed = new Set<number>();
@@ -62,16 +66,23 @@ export class FallingNotes implements LaneTarget {
     constructor(private readonly root: HTMLElement, private readonly host: FallingHost) {
         this.drag = new PlayheadDrag((message) => host.drag(message));
         root.append(this.painter.ground, this.painter.lanes, this.painter.marks);
-        this.listen(this.painter.marks);
+        this.press.follow(this.painter.marks);
+        listen(this.painter.marks, this.touch);
         new ResizeObserver(() => this.arrange()).observe(root);
         document.addEventListener(THEME_CHANGED, () => this.arrange());
     }
 
     load(payload: RollPayload): void {
         this.input.cancel();
+        this.touch.sounding(() => this.editor.drop());
         this.model = RollModel.fromPayload(payload);
         this.zoom.show(this.stretch.place());
         this.arrange();
+    }
+
+    /** The notes are changed by hand, as the app says; null: they are only played. */
+    edit(edit: LaneEdit | null): void {
+        this.touch.sounding(() => this.editor.tell(edit));
     }
 
     /** Writes the notes' names on the lanes, or takes them away. */
@@ -115,17 +126,30 @@ export class FallingNotes implements LaneTarget {
 
     step(step: ZoomStep): void {
         this.zoom.step(step);
-        this.rescale = null;
+        this.rescale.end();
         this.arrange();
+    }
+
+    // MARK: EditedView, for a note changed by hand
+
+    editView(): EditView | null {
+        const { layout } = this;
+        return layout && { lanes: this.scene(layout).lanes, keys: layout.keys, scale: this.scale, line: layout.line, slop: this.slop, touch: measures.touch };
+    }
+
+    notes(): RollModel {
+        return this.model;
+    }
+
+    change(note: NoteAsked): void {
+        this.host.change(note);
     }
 
     // MARK: LaneTarget, what the fingers do
 
     /** The scale shown now: the zoom's, or on the way to it. */
     get scale(): number {
-        const { rescale, zoom } = this;
-        const share = rescale === null ? 1 : (performance.now() - rescale.since) / GLIDE_MS;
-        return rescale === null || share >= 1 ? zoom.scale : rescale.from + (zoom.scale - rescale.from) * eased(share);
+        return this.rescale.scale(this.zoom.scale);
     }
 
     get range(): KeyRange {
@@ -192,10 +216,17 @@ export class FallingNotes implements LaneTarget {
             return;
         }
         const lane = laneNear(this.scene(layout).lanes, x, y, measures.laneReach);
+        const picked = this.editor.told?.selected ?? null;
         if (lane === undefined) {
-            if (this.press.wasTap()) {
+            if (picked !== null) {
+                this.host.pick(null);
+            } else if (this.press.wasTap()) {
                 this.host.paper();
             }
+            return;
+        }
+        if (this.editor.told !== null) {
+            this.host.pick(lane.note.id);
             return;
         }
         if (!this.stretch.holds(lane.note.onset)) {
@@ -209,7 +240,7 @@ export class FallingNotes implements LaneTarget {
 
     pinchTime(scale: number): void {
         this.zoom.scaleTo(scale);
-        this.rescale = null;
+        this.rescale.end();
         this.arrange();
     }
 
@@ -263,7 +294,7 @@ export class FallingNotes implements LaneTarget {
         this.arrange();
     }
 
-    private wake(): void {
+    wake(): void {
         if (this.frame === 0) {
             this.frame = requestAnimationFrame(() => {
                 this.frame = 0;
@@ -291,16 +322,22 @@ export class FallingNotes implements LaneTarget {
     private scaled(change: () => void): void {
         const from = this.scale;
         change();
-        this.rescale = from === this.zoom.scale || from === 0 || stillness() ? null : { from, since: performance.now() };
+        this.rescale.begin(from, this.zoom.scale);
         this.arrange();
     }
 
-    /** What falls now. */
-    private scene({ line, keys }: FallLayout): FallScene {
+    /** What falls now; `model`: other notes than those shown. */
+    private scene({ line, keys }: FallLayout, model = this.editor.notes(this.model)): FallScene {
         const lane = { gap: measures.laneGap, width: LANE_WIDTH };
         const tick = this.tickNow();
         const course = this.courseAt(tick);
-        return course === null ? { lanes: [], bars: [], beats: [] } : fallScene(this.model, { ...course, tick, scale: this.scale, line, keys, lane });
+        return course === null ? { lanes: [], bars: [], beats: [], steps: [] }
+            : fallScene(model, { ...course, tick, scale: this.scale, line, keys, lane, step: this.editor.told?.step });
+    }
+
+    private edited(layout: FallLayout): EditedLanes | null {
+        const { told } = this.editor;
+        return told && { ghosts: this.scene(layout, this.editor.written(this.model.bars)).lanes, was: this.editor.was, selected: told.selected, written: told.written };
     }
 
     /** What falls with `tick` at the line: on the way to a place tapped what fell as it began, whose next laps are past the place's end (E-fall-2). */
@@ -315,12 +352,9 @@ export class FallingNotes implements LaneTarget {
         }
         const held = this.drag.handle !== null;
         const scene = this.scene(layout);
-        this.painter.drawLanes(layout, scene, this.named);
+        this.painter.drawLanes(layout, scene, this.named, this.edited(layout));
         this.drawMarks(layout, scene, held);
-        if (this.rescale !== null && performance.now() - this.rescale.since >= GLIDE_MS) {
-            this.rescale = null;
-        }
-        if (this.stretch.span !== null && (held || this.glide !== null || this.rescale !== null || this.clock.playing)) {
+        if (this.stretch.span !== null && (held || this.glide !== null || this.rescale.runs() || this.clock.playing)) {
             this.wake();
         }
     }
@@ -359,30 +393,6 @@ export class FallingNotes implements LaneTarget {
         this.glide = this.clock.playing || stillness() ? null : { from, to, since: performance.now(), course: this.courseAt(from) };
         this.wake();
     }
-
-    private listen(surface: HTMLCanvasElement): void {
-        const at = (event: PointerEvent) => {
-            const box = surface.getBoundingClientRect();
-            return { id: event.pointerId, x: event.clientX - box.left, y: event.clientY - box.top };
-        };
-        this.press.follow(surface);
-        surface.addEventListener("pointerdown", (event) => {
-            surface.setPointerCapture(event.pointerId);
-            this.input.down(at(event));
-        });
-        surface.addEventListener("pointermove", (event) => this.input.move(at(event)));
-        surface.addEventListener("pointerup", (event) => this.input.up(at(event)));
-        surface.addEventListener("pointercancel", (event) => this.input.up(at(event), true));
-    }
-}
-
-/** How far a glide has come at a share of its time: fast first, then slower. */
-function eased(share: number): number {
-    return 1 - (1 - share) ** 3;
-}
-
-function stillness(): boolean {
-    return matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
 /** A lane's width as a share of a white key's, over a white key and a black one alike (kit rules: 0,64). */

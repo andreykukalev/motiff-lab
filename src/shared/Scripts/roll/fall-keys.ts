@@ -131,6 +131,11 @@ export class KeyLayout {
         return this.left + (whiteIndex(pitch) - this.first + (isBlackKey(pitch) ? 1 : 0.5)) * this.white;
     }
 
+    /** The key whose middle is nearest to `x`. */
+    nearest(x: number): number {
+        return this.boxes.reduce((near, { pitch }) => Math.abs(this.centre(pitch) - x) < Math.abs(this.centre(near) - x) ? pitch : near, this.range.low);
+    }
+
     /** The key under a point of the keyboard; `upper` where the black keys reach. */
     keyAt(x: number, upper: boolean): number | undefined {
         const under = (black: boolean) => this.boxes.find((key) => key.black === black && x >= key.left && x < key.left + key.width)?.pitch;

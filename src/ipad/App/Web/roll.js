@@ -1,7 +1,8 @@
 // The falling notes of the window «Падающие ноты» (Scripts/roll/falling-notes.ts) and the two hands' rhythm
 // (roll-rhythm.ts) in the iPad app. Swift drives the page through window.roll, and what the musician does comes back as a
 // message: the lanes led under the line of the sound (`drag`), a lane tapped (`seek`), the empty paper touched (`blank`),
-// a key pressed or let go (`key`), how much is in view, of the lanes or of the rhythm (`zoom`) and Space (`space`). Swift
+// a key pressed or let go (`key`), while notes are changed by hand the one chosen (`pick`) and where the finger left it
+// (`change`), how much is in view, of the lanes or of the rhythm (`zoom`) and Space (`space`). Swift
 // says where the player is about 30 times a second (`position`); the view goes on between.
 // The contract of both sides: tests/contracts/roll-page.json.
 import { FallingNotes } from "../roll/falling-notes.js";
@@ -19,6 +20,8 @@ const view = new FallingNotes(root, {
     paper: () => post({ blank: true }),
     key: (pitch, down) => post({ key: { pitch, down } }),
     zoom: (report) => post({ zoom: report }),
+    pick: (id) => post({ pick: { id } }),
+    change: ({ id, pitch, onset, length }) => post({ change: { id, pitch, onset, length } }),
 });
 // The two hands' rhythm (B-42), shown in the lanes' place while Swift hands one in; a tap on it moves the sound there.
 const rhythmView = new RollRhythm(document.body, {
@@ -67,6 +70,11 @@ function names(shown) {
     view.showNames(shown);
 }
 
+/** The notes are changed by hand (fall-edit.ts, `LaneEdit`): the step, the note chosen, those changed; null: they are only played. */
+function edit(told) {
+    view.edit(told);
+}
+
 /** The tempo the stretch sounds at now, in ticks a second, by which «Авто» shows a few seconds ahead. */
 function tempo(pace) {
     view.setPace(pace);
@@ -90,5 +98,5 @@ function rhythm({ hands, words }) {
     }
 }
 
-window.roll = { load, theme, position, passage, names, tempo, zoom, rhythm };
+window.roll = { load, theme, position, passage, names, edit, tempo, zoom, rhythm };
 post("ready");
