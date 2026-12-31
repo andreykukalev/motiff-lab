@@ -5176,6 +5176,7 @@ Brief 4.7.12, 4.7.13; canvas B-07, B-16, P-06, BP-13, C-07.
 - `E-draft-try-15` · The musician taps empty lanes · with a note chosen it is let go; with none the panels hide, as over the notes · self-decided, kit BP-06 · `fall-edit.test.mjs`
 - `E-draft-try-17` · A tap beside the note chosen, inside its 44 pt · it is that of the lane under the finger: a neighbour a semitone away is chosen · self-decided · `fall-edit.test.mjs`
 - `E-draft-try-16` · The try plays while its notes are changed · it plays on with the change in it; when nothing plays the changed note alone is heard · kit, «Слышно сразу» · none
+- `E-draft-try-18` · «Бас одной нотой» or «Бас октавами» over a broken chord (Alberti, an arpeggio) · the bass is the written note the chord starts from, in an inversion too; a bar has as many as its bass has notes. In single notes it is held in place of the chord, no further than both hands sound. A bar where a note could as well be a bass of its own, a waltz and a bass held under a figure keep every note: only octaves below the bass come or go · self-decided · `BrokenBassTests`, `TryBassTests`
 
 ## A try compared with what is written (build 1.37, #1145)
 

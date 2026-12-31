@@ -96,7 +96,7 @@ through the facade; the API references it.
   music, «Найти на записи»), `PlaceLength` (a place's base cut again over other bars), `TechniqueCarry` (a приём carried
   into another place as a variant); a place's order is `Draft.WithPlaceAt` (`Draft.Reshaped` drops what a seam lost);
   the tries of a place (1.35): `DraftTries` (the rows; a try changed, copied, taken away) over `TryRecipe` (what is changed, in the
-  variant's provenance), `TryMusic` (its notes, over one type a kind of change: `TryBass`, `TryOrnaments`, `TryPairs` (dotted, swing, even), `TryShift`,
+  variant's provenance), `TryMusic` (its notes, over one type a kind of change: `TryBass` (1.38: the bass of a broken chord comes from `Analysis/BrokenBass`), `TryOrnaments`, `TryPairs` (dotted, swing, even), `TryShift`,
   `TryRhythmOnly`), `TryBars` (its bars), `TryLane` (bar under bar and what differs), `TryFit` (whether it can
   stand in the piece, the sizes in words) and `TryLabels`, sent by `Facade/DraftTryRequest`; what «Изменить пробу» can do
   with a row (1.37), `TryOffers` and the chosen rhythm in words `TryExplained`, sent by `Facade/DraftTryOffersRequest`; the tries put in the piece (1.37, #1148), `StandingTries`, put in, taken out and told of by `Facade/StandingTriesRequest`, and the piece as it is read and heard with them `Facade/TriesView` (analysis reads `OpenPiece.Notes`, the written notes); a try's notes

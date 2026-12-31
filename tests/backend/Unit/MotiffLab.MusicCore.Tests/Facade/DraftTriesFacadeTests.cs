@@ -104,7 +104,17 @@ public class DraftTriesFacadeTests
 
         // Bar 2, A minor: A2 with A1 below it, E3 and A3 as written.
         Assert.Equal([33, 45, 52, 57], Variant(facade, octaves).Music.Notes.Where(static note => note.Span.Onset.Value is >= 720 and < 1440 && note.Pitch.MidiNumber < 60).Select(static note => note.Pitch.MidiNumber));
-        Assert.Contains("бас здесь и так одной нотой", Call(facade, "drafts.tryOffers", """{"draft": "d_0001"}""").GetProperty("patterns").EnumerateArray().Single(static each => Text(each, "change") == "bassSingle").GetProperty("reason").GetString(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_bass_in_single_notes_holds_the_note_each_figure_starts_from()
+    {
+        MusicCoreFacade facade = Elise();
+
+        string single = Try(facade, """ "pattern": "bassSingle" """);
+
+        // Bar 2, A minor: A2 for A2, E3 and A3.
+        Assert.Equal([(45, 720L)], Variant(facade, single).Music.Notes.Where(static note => note.Span.Onset.Value is >= 720 and < 1440 && note.Pitch.MidiNumber < 60).Select(static note => (note.Pitch.MidiNumber, note.Span.Duration)));
     }
 
     [Theory]
@@ -136,7 +146,7 @@ public class DraftTriesFacadeTests
 
         Assert.Equal(["asWritten", "simpler", "leftChords", "bassOctaves", "bassSingle"], offers.GetProperty("patterns").EnumerateArray().Select(static each => Text(each, "change")));
         Assert.Equal(["earlier null", "later null", "dotted null", "swing null", "straight null", "longer [1,16]", "shorter [1,4]", "otherMeter null"], offers.GetProperty("rhythms").EnumerateArray().Skip(1).Select(static each => $"{Text(each, "change")} {(each.GetProperty("bars").ValueKind == JsonValueKind.Null ? "null" : each.GetProperty("bars").GetRawText())}"));
-        Assert.Equal(["bassSingle"], Refused("patterns"));
+        Assert.Empty(Refused("patterns"));
         Assert.Equal(["straight"], Refused("rhythms"));
         Assert.Equal("[6,8]", offers.GetProperty("meters")[0].GetRawText());
         Assert.False(offers.GetProperty("rhythmOnly").GetProperty("on").GetBoolean());
