@@ -151,6 +151,9 @@ struct PolkaShelfArrow: View {
                 .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 if way == .forward { PolkaIcon(.right, size: PolkaMeasure.iconShelfQuiet) }
             }
+            // «стр.» is wider than the arrow's target: it stands clear of the place, and what does not fit goes the other way.
+            .padding(way == .back ? .trailing : .leading, caption == nil ? 0 : PolkaSpace.xs)
+            .frame(width: caption == nil ? nil : width, alignment: way == .back ? .trailing : .leading)
         }
         .buttonStyle(PolkaShelfIconStyle(selected: false, dimmed: why != nil ? PolkaColor.nodata : nil,
                                          size: CGSize(width: width, height: PolkaSize.reach)))
