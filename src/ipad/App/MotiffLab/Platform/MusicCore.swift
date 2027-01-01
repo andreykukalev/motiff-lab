@@ -2,7 +2,7 @@ import Foundation
 import MotiffLabCore
 import os
 
-/// The native music-core (src/ipad/Core): the facade of decision record 0020 through its five C functions. Everything
+/// The native music-core (src/ipad/Core): the facade of decision record 0020 through its five C functions (a sixth is `PackageCore`'s). Everything
 /// musical the app shows comes from here (0019): import, phrases, facts, Try chips, variations, notation, playback
 /// and the project file. Every answer is the facade's JSON text.
 ///
@@ -105,7 +105,8 @@ enum MusicCore {
         return text.withCString { body($0) }
     }
 
-    private static func take(_ text: UnsafeMutablePointer<CChar>?) -> String {
+    /// A C function's answer as text, its memory freed (`PackageCore`'s calls too).
+    static func take(_ text: UnsafeMutablePointer<CChar>?) -> String {
         guard let text else { return #"{"error":"internal","message":"The library returned nothing."}"# }
         defer { ml_free(text) }
         return String(cString: text)

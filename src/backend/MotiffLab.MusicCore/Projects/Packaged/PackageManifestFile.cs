@@ -3,6 +3,7 @@ using System.Text.Json;
 
 using MotiffLab.MusicCore.Pieces;
 using MotiffLab.MusicCore.Projects.File;
+using MotiffLab.MusicCore.Time;
 
 namespace MotiffLab.MusicCore.Projects.Packaged;
 
@@ -21,6 +22,8 @@ internal static class PackageManifestFile
 
     private const string PieceVersion = "pieceVersion";
 
+    private const string PageStarts = "pageStarts";
+
     private static readonly LibraryFile s_file = new(FormatName, "package", Version, MinReader);
 
     public static byte[] Write(PackageManifest manifest)
@@ -28,33 +31,45 @@ internal static class PackageManifestFile
         ArgumentNullException.ThrowIfNull(manifest);
         return s_file.Write(null, json =>
         {
-            PackageHeader header = manifest.Header;
             json.WriteNumber(PieceVersion, manifest.PieceVersion);
-            json.WriteString("app", header.App);
-            json.WriteString("createdAt", header.CreatedAt.ToString("O", CultureInfo.InvariantCulture));
-            json.WriteString("for", JsonWrite.Name(header.For));
-            WriteIfAny(json, "playlist", header.Playlist);
-            WriteIfAny(json, "signature", header.Signature);
-            json.WriteStartArray("pieces");
-            foreach (PackagedPiece piece in manifest.Pieces)
-            {
-                WritePiece(json, piece);
-            }
-
-            json.WriteEndArray();
-            json.WriteStartArray("files");
-            foreach (PackagedFile file in manifest.Files)
-            {
-                json.WriteStartObject();
-                json.WriteString("sha256", file.Sha256);
-                json.WriteNumber("bytes", file.Bytes);
-                json.WriteString("kind", JsonWrite.Name(file.Kind));
-                json.WriteString("name", file.Name);
-                json.WriteEndObject();
-            }
-
-            json.WriteEndArray();
+            WriteList(json, manifest);
         });
+    }
+
+    /// <summary>
+    /// What a package holds, as the file says it and as the calls answer it; <paramref name="more"/> adds what a call knows of a
+    /// piece by its place in the list.
+    /// </summary>
+    public static void WriteList(Utf8JsonWriter json, PackageManifest manifest, Action<int>? more = null)
+    {
+        PackageHeader header = manifest.Header;
+        json.WriteString("app", header.App);
+        json.WriteString("createdAt", header.CreatedAt.ToString("O", CultureInfo.InvariantCulture));
+        json.WriteString("for", JsonWrite.Name(header.For));
+        WriteIfAny(json, "playlist", header.Playlist);
+        WriteIfAny(json, "signature", header.Signature);
+        json.WriteStartArray("pieces");
+        for (int index = 0; index < manifest.Pieces.Count; index++)
+        {
+            json.WriteStartObject();
+            WritePiece(json, manifest.Pieces[index]);
+            more?.Invoke(index);
+            json.WriteEndObject();
+        }
+
+        json.WriteEndArray();
+        json.WriteStartArray("files");
+        foreach (PackagedFile file in manifest.Files)
+        {
+            json.WriteStartObject();
+            json.WriteString("sha256", file.Sha256);
+            json.WriteNumber("bytes", file.Bytes);
+            json.WriteString("kind", JsonWrite.Name(file.Kind));
+            json.WriteString("name", file.Name);
+            json.WriteEndObject();
+        }
+
+        json.WriteEndArray();
     }
 
     /// <exception cref="PackageException">Made by a later version this one may not read, or damaged.</exception>
@@ -81,13 +96,21 @@ internal static class PackageManifestFile
 
     private static void WritePiece(Utf8JsonWriter json, PackagedPiece piece)
     {
-        json.WriteStartObject();
         json.WriteString("title", piece.Title);
         WriteIfAny(json, "composer", piece.Composer);
         json.WriteBoolean("notes", piece.HasNotes);
         json.WriteBoolean("marks", piece.Marks);
         JsonWrite.Texts(json, "files", piece.Files);
-        json.WriteEndObject();
+        if (piece.Pages is { } pages)
+        {
+            json.WriteStartArray(PageStarts);
+            foreach (Tick start in pages.Starts)
+            {
+                json.WriteNumberValue(start.Value);
+            }
+
+            json.WriteEndArray();
+        }
     }
 
     private static void WriteIfAny(Utf8JsonWriter json, string name, string? text)
@@ -109,7 +132,10 @@ internal static class PackageManifestFile
         JsonRead.OptionalText(piece, "composer"),
         JsonRead.Boolean(piece, "notes"),
         JsonRead.Boolean(piece, "marks"),
-        [.. JsonRead.Property(piece, "files", JsonValueKind.Array).EnumerateArray().Select(static sha => sha.ValueKind == JsonValueKind.String ? sha.GetString()! : throw JsonRead.Damaged("files"))]);
+        [.. JsonRead.Property(piece, "files", JsonValueKind.Array).EnumerateArray().Select(static sha => sha.ValueKind == JsonValueKind.String ? sha.GetString()! : throw JsonRead.Damaged("files"))])
+    {
+        Pages = piece.TryGetProperty(PageStarts, out JsonElement starts) ? NotesCodec.ReadPageMap(starts, PageStarts) : null,
+    };
 
     private static PackagedFile ReadFile(JsonElement file) =>
         new(JsonRead.Text(file, "sha256"), JsonRead.Long(file, "bytes"), JsonRead.LowerName<OriginalKind>(file, "kind"), JsonRead.Text(file, "name"));

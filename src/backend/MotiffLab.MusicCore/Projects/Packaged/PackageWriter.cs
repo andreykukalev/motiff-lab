@@ -57,7 +57,7 @@ internal sealed class PackageWriter(Stream to, PackageHeader header, Func<Projec
 
         _pieceVersion = Math.Max(_pieceVersion, FileVersion.Of(copy));
         PieceDetails details = copy.Details;
-        _pieces.Add(new PackagedPiece(details.Title.Value, details.Composer?.Value, copy.HasNotes, SharedPiece.HasMarks(copy), files));
+        _pieces.Add(new PackagedPiece(details.Title.Value, details.Composer?.Value, copy.HasNotes, SharedPiece.HasMarks(copy), files) { Pages = originals.Contains(PieceOriginal.DocumentId) && copy.HasNotes ? project.DocumentPages : null });
     }
 
     /// <summary>Adds only the files of a piece that comes to the musician's other iPad by itself, saved online («Файлы для моего iPad»).</summary>

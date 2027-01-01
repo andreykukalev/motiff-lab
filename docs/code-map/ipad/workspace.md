@@ -22,6 +22,10 @@ sessions drive, and models a later stage shows. Here the folder's files by map a
   `RecordingWaveRows`, `RecordingWaveLayout`, `RecordingSoundChoices`, `RecordingWorkKeeper`, `RecordingEntries`
   and the walk's `RecordingSeed`; `WorkedPieceSeed`, the walk's piece worked at, and its takes `WorkedTakesSeed`, and `WalkMicrophone`, a microphone that
   hears a tone for the walk (`-ml-screens-microphone`).
+- Packages of pieces (0051, [package-file](../../package-file.md)), no screen yet: `PackageSending.swift` (`PackageItem`, what of a
+  piece is on this iPad; `PackageChoice`; `PackageSending.make`, the one way a package is made) and `PackageArrivals.swift`
+  (`PackageArrivals`: `contents(of:)`, `add`, `takeBack`, `unmark`; the one writer of a package's project files, sounds and playlist into the
+  library; `PackageAdded`, what to show and take back; `PackageContents.room`, the space it needs). Tests: `PackageLibraryTests`, `PackageCoreTests`.
 - Controller ([controller](workspace-controller.md)): `ScoreController`, `ScoreColouring`, `ScoreDoubts`, `ScoreInput`,
   `ScoreMarks`, `ScorePageLayout`, `PalmTouches`, `PhraseSignsModel` (with `PhraseBoundaryEdit`), `LabelSignsModel`, `PlaceRings`, `ScorePlayheads`, `ScorePractice`,
   `ScoreRender`, `ScoreScreenViews`, `ScoreSelecting`, `ScoreStylus`, `SheetStylus`, `PdfStylus`, `PdfPen`, `StylusLead`, `PencilPanel`, `StylusSide`, `StylusPalette`, `PaletteArc`, `StylusHint`, `ScoreUnreadPages`, `ScoreMarkedReading`, `ScoreVersions`.

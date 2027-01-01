@@ -13,6 +13,9 @@ struct SyncRecord: Codable, Equatable, Sendable {
     /// ETag above, unless it changed online since (`project.sync` "deleteOnline"). Optional, so that the records an earlier
     /// build wrote, without it, still read: a key missing for a plain field makes the whole file unreadable.
     var deletedHere: Bool?
+    /// The hash of the project file the API refused as too large to keep online, sent again only once it changes here. Apart from
+    /// `hash`, which says what both sides agreed on: that is still the copy before. Optional as `deletedHere` is.
+    var tooLarge: String?
     /// The account the online copy is of (`Account.accountId`): said to another one, the record holds only as `told` has it.
     /// Optional as `deletedHere` is; a record with none is of the account signed in when it is next saved.
     var account: String?

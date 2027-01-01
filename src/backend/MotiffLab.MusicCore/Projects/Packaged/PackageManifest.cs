@@ -34,7 +34,14 @@ internal sealed record PackagedFile(string Sha256, long Bytes, OriginalKind Kind
 /// <summary>A piece of a package as the window shows it before anything is added, without reading the piece.</summary>
 /// <param name="Marks">Whether marks of the sender are in it.</param>
 /// <param name="Files">The fingerprints of its files, each in <see cref="PackageManifest.Files"/>.</param>
-internal sealed record PackagedPiece(string Title, string? Composer, bool HasNotes, bool Marks, IReadOnlyList<string> Files);
+internal sealed record PackagedPiece(string Title, string? Composer, bool HasNotes, bool Marks, IReadOnlyList<string> Files)
+{
+    /// <summary>
+    /// Where each page of the PDF that goes with the piece starts in its notes: its project file says it only beside the PDF's
+    /// bytes. Null when no PDF goes, or the sender's piece does not say; the pages are then spread evenly.
+    /// </summary>
+    public PageMap? Pages { get; init; }
+}
 
 /// <summary>What a package holds (docs/package-file.md): who made it and for whom, its pieces in order and its files.</summary>
 internal sealed record PackageManifest(PackageHeader Header, IReadOnlyList<PackagedPiece> Pieces, IReadOnlyList<PackagedFile> Files)

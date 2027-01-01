@@ -426,6 +426,31 @@ final class CloudSyncTests: XCTestCase {
         XCTAssertEqual(SyncRecords.load(from: records)[id]?.overQuota, true)
     }
 
+    /// The API refuses a piece over its size (413): it stays here, the library is told which, and it goes again only once it
+    /// changes, with the copy both sides agreed on still known.
+    func testAPieceTooLargeToKeepOnlineStaysHereAndIsNotSentAgainUntilItChanges() async throws {
+        let id = "p_" + String(repeating: "q", count: 32)
+        let file = folder.appendingPathComponent("Elise.motiff.json")
+        try Data(try projectFile(id: id).utf8).write(to: file)
+        let put = try "PUT " + url("projects/" + id)
+        StubAPI.reset([try url("projects"): .init(status: 200, body: Data("[]".utf8)), put: .init(status: 413, body: Data(#"{"message":"large"}"#.utf8))])
+
+        let first = await sync().run()
+        let second = await sync().run()
+
+        XCTAssertEqual(first.tooLarge, [id])
+        XCTAssertEqual(second.tooLarge, [id])
+        XCTAssertEqual(StubAPI.requests.filter { $0.httpMethod == "PUT" }.count, 1)
+        XCTAssertNil(SyncRecords.load(from: records)[id]?.hash)
+
+        try Data(try projectFile(id: id, tags: ["Less"]).utf8).write(to: file)
+        StubAPI.reset([try url("projects"): .init(status: 200, body: Data("[]".utf8)), put: .init(status: 204, body: Data(), headers: ["ETag": "\"e1\""])])
+        let third = await sync().run()
+
+        XCTAssertEqual(third.tooLarge, [])
+        XCTAssertEqual(SyncRecords.load(from: records)[id]?.etag, "\"e1\"")
+    }
+
     func testNothingIsSentWhileSignedOut() async throws {
         try Data(try projectFile(id: "p_" + String(repeating: "e", count: 32)).utf8).write(to: folder.appendingPathComponent("Elise.motiff.json"))
         let online = OnlineProjects(session: StubAPI.session()) { _ in nil }

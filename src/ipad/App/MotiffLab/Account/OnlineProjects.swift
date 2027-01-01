@@ -84,6 +84,8 @@ struct OnlineProjects {
         case saved(etag: String?)
         /// A free account keeps `Plans.FreeProjectsOnline` pieces online and this new one is beyond them (0025 section 8).
         case overQuota
+        /// Too large to be kept online (413), its drawn marks and drafts as a rule: it stays on this iPad.
+        case tooLarge
         /// Changed on another device since this one saw it (412): the next pass fetches it and keeps both.
         case changedOnline
         case failed(OnlineFailure)
@@ -197,6 +199,7 @@ struct OnlineProjects {
         case .success(let done): return .saved(etag: done.response.value(forHTTPHeaderField: "ETag"))
         case .failure(.changedOnline): return .changedOnline
         case .failure(.overQuota): return .overQuota
+        case .failure(.tooLarge): return .tooLarge
         case .failure(let refused): return .failed(Self.failure(refused))
         }
     }
@@ -244,13 +247,13 @@ struct OnlineProjects {
         switch refused {
         case .failed(let failure): return failure
         case .missing: return .notFound
-        case .changedOnline, .overQuota: return .problem
+        case .changedOnline, .overQuota, .tooLarge: return .problem
         }
     }
 
-    /// Why the API refused a request: an OnlineFailure, nothing there (404, as it answered), or what a save meets (412, the quota).
+    /// Why the API refused a request: an OnlineFailure, nothing there (404, as it answered), or what a save meets (412, the quota, 413).
     private enum Refused: Error {
-        case failed(OnlineFailure), missing(HTTPURLResponse), changedOnline, overQuota
+        case failed(OnlineFailure), missing(HTTPURLResponse), changedOnline, overQuota, tooLarge
     }
 
     private func send(_ path: String, _ shape: (inout URLRequest) -> Void) async -> Result<(data: Data, response: HTTPURLResponse), Refused> {
@@ -265,6 +268,7 @@ struct OnlineProjects {
             case 401: return .failure(.failed(.signedOut))
             case 404: return .failure(.missing(response))
             case 412: return .failure(.changedOnline)
+            case 413: return .failure(.tooLarge)
             case 403 where Self.code(data) == "quota": return .failure(.overQuota)
             default: return .failure(.failed(.problem))
             }
