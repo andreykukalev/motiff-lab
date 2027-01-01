@@ -46,6 +46,17 @@ test('the speed test is a part of its own, and every part has a name and a log o
   for (const key of ['name', 'suffix']) assert.equal(new Set(matrix.map((part) => part[key])).size, matrix.length);
 });
 
+test('the pictures of one journey run alone, and an unknown or malformed one is refused', () => {
+  const classes = [{ name: 'LibraryUITests', tests: 2 }];
+  for (const journey of ['LibraryUITests', 'LibraryUITests/testShelf']) {
+    assert.deepEqual(parts(['pictures', `only=${journey}`], classes).map(({ kind, only: flags }) => [kind, flags]),
+      [['pictures', `-only-testing:MotiffLabScreens/${journey}`]]);
+  }
+  for (const wrong of ['ShelfUITests', 'LibraryUITests/testShelf -quiet', 'LibraryUITests/shelf']) {
+    assert.throws(() => parts([`only=${wrong}`], classes), /No such journey/);
+  }
+});
+
 test('the journeys are shared evenly, and fewer classes than parts leave no part empty', () => {
   const classes = [['A', 5], ['B', 4], ['C', 3], ['D', 2]].map(([name, tests]) => ({ name, tests }));
   assert.deepEqual(share(classes, 2), [['A', 'D'], ['B', 'C']]);

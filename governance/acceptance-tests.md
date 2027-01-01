@@ -84,6 +84,6 @@ But like this:
   (`roles/product-lead.md`, "A milestone", step 2).
 - **Two copies.** Andrei reads and corrects the Russian document, with the Russian names of the buttons; the milestone's
   description links it. The issue holds the same test in English, step for step, with the names of
-  `src/ipad/App/MotiffLab/Workspace/Words/Workspace.en.json`. The lead carries his correction into the issue the same
+  `src/ipad/App/MotiffLab/Workspace/Words/*.en.json`, one file a screen. The lead carries his correction into the issue the same
   day. Where the two differ, the Russian document is right.
 - The tester's detailed checks (`roles/tester.md`) come from these tests and do not replace them.
