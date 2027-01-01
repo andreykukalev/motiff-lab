@@ -5,7 +5,7 @@ import SwiftUI
 /// or part it is («тема», «Фраза 2», «Часть 3б»; `PlaceName`), with the flag of its bookmark and the cross; a touch of its words opens
 /// its panel; none chosen, the own phrase or the line at the cursor stands there dashed and a touch takes it
 /// (PolkaPlaceAtCursor), also while the piece sounds, the offer following the sound; «Повтор» makes it stand out (PolkaNoPlaceOffer). As the piece opens as it was left, the middle asks
-/// where to begin instead (PolkaWhereToBegin). While «Аккорды по кругу» or «Ритм без
+/// where to begin instead (PolkaWhereToBegin). The count before the music stands over the place (PolkaCountOverPlace). While «Аккорды по кругу» or «Ритм без
 /// высоты» is on, «звучат аккорды» or «звучит только ритм» is under the bars, which VoiceOver hears after the place; with
 /// both on the chords sound (`PlayerSound.request`), so it says them; with neither, «ноты спрятаны» while they are (B-09), then «стоит проба» where one stands in the piece (B-39); else, while «+1 перед местом» sounds a bar (`leadBar`), «+1 · с 21.» stands
 /// in the name's place (NE-27…NE-29). It alone observes what follows the cursor, so a
@@ -79,6 +79,7 @@ struct PolkaPieceShelfMiddle: View {
             arrow(.back)
         } place: {
             place
+                .modifier(PolkaCountOverPlace(session.tools.counting))
                 .polkaPopover(isPresented: Binding(get: { labelling || placePanel }, set: { if !$0 { closeOver() } }),
                               arrowEdge: .bottom, modal: labelling) {
                     if labelling, let catalogue = session.labels.catalogue {
@@ -97,7 +98,7 @@ struct PolkaPieceShelfMiddle: View {
         if labelling { labelling = false } else { placePanel = false }
     }
 
-    /// Whether the arrows turn pages: not in the window «Падающие ноты», whose sheet is one strip (E-leaf-10).
+    /// Whether the arrows turn pages: not in the panel «Падающие ноты», whose sheet is one strip (E-leaf-10).
     nonisolated static func turnsPages(by: PolkaPieceLeafing.By, inWindow: Bool) -> Bool { by == .pages && !inWindow }
 
     /// An arrow to the next page or phrase that way.

@@ -207,7 +207,7 @@ final class PolkaPiecePhrases: ObservableObject {
     // MARK: - The pencil
 
     /// The pencil's lens on or off (kit «Лист на пюпитре»): on, the sheet shows the boundaries of the phrases to tap
-    /// and drag and the top bar the pencil's capsule, and the pencil's first-open line goes. Changes
+    /// and drag and the pencil's panel stands over the map, and the pencil's first-open line goes. Changes
     /// `PhraseSignsModel.tool` and `pencilHint`.
     func setPencil(_ on: Bool) {
         PolkaSpeed.untilDrawn(PolkaSpeed.tap)
@@ -215,7 +215,7 @@ final class PolkaPiecePhrases: ObservableObject {
         score.phraseSigns.tool = on
     }
 
-    /// The pencil put away by what takes the notes (the window «Падающие ноты»): its lens off if it is on. Changes `PhraseSignsModel.tool`.
+    /// The pencil put away by what takes the notes (the panel «Падающие ноты»): its lens off if it is on. Changes `PhraseSignsModel.tool`.
     func putPencilAway() {
         if score.phraseSigns.tool { score.phraseSigns.tool = false }
     }

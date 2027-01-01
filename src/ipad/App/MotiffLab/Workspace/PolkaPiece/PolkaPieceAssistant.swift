@@ -116,7 +116,7 @@ struct PolkaPieceAssistant {
     }
 
     /// A place an answer names, ringed in the notes and brought into view, over the piece's PDF and in
-    /// place of what stands over the notes (PolkaPlacesBeside, the window «Падающие ноты») the notes with it; the musician's own place
+    /// place of what stands over the notes (PolkaPlacesBeside, the panel «Падающие ноты») the notes with it; the musician's own place
     /// stays. The whole piece's sound stops.
     func show(_ place: BarSpan) {
         show(place, among: [])

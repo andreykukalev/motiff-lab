@@ -158,7 +158,7 @@ final class PolkaPieceAsLeftTests: XCTestCase {
         XCTAssertEqual(left?.at ?? -1, second.span.lowerBound, accuracy: 1)
     }
 
-    /// The second phrase in the window «Падающие ноты», opened with «Повтор» off, and the `cursor` inside it.
+    /// The second phrase in the panel «Падающие ноты», opened with «Повтор» off, and the `cursor` inside it.
     private func inTheWindow(cursor: Double, _ kit: OpenedKitSession) async {
         let (session, second) = (kit.session, PhrasePlace(unit: kit.units[1]))
         session.score.shown = true
@@ -171,7 +171,7 @@ final class PolkaPieceAsLeftTests: XCTestCase {
         await until { abs(session.player.tick - cursor) < 1 }
     }
 
-    /// Left with the window «Падающие ноты» open the piece keeps «Повтор» as it was, off (E-large-9): opened again it is in its usual notes, with the cursor where it was.
+    /// Left with the panel «Падающие ноты» open the piece keeps «Повтор» as it was, off (E-large-9): opened again it is in its usual notes, with the cursor where it was.
     func testLeftInTheWindowThePieceKeepsTheMusiciansOwnRepeat() async throws {
         let kit = try await opened()
         let second = PhrasePlace(unit: kit.units[1])

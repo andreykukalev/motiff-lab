@@ -22,7 +22,7 @@ struct PolkaPiecePanels: View {
     let materials: PolkaPieceMaterials
     let details: PolkaPieceDetails?
     let cards: PolkaToolCards
-    /// The piece's PDF is over its notes, and what opens the window «Падающие ноты», from it or from the notes.
+    /// The piece's PDF is over its notes, and what opens the panel «Падающие ноты», from it or from the notes.
     let overPdf: Bool
     let fall: (PolkaFallingWindow.View) -> Void
 

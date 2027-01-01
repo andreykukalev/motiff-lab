@@ -2,7 +2,7 @@ import Combine
 import Foundation
 import QuartzCore
 
-/// The falling notes of the window «Падающие ноты» (brief 4.4.9; canvas IN-05 to IN-08): what sounds, coming down onto the keyboard. It owns the
+/// The falling notes of the panel «Падающие ноты» (brief 4.4.9; canvas IN-05 to IN-08): what sounds, coming down onto the keyboard. It owns the
 /// lanes' page (RollController), made with the piece's session so that its notes are loaded before they are asked for, and
 /// tells it what the player does: the stretch that sounds round and round, its tempo, the place with the time it was
 /// there, and whether the notes' names show (`namesSetting`). What the musician does on the lanes goes to the player: led, tapped, a key

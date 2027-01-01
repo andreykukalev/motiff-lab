@@ -1,13 +1,15 @@
 import SwiftUI
 
 /// The line over the shelf of the whole piece: that the musician has no sections yet, with the two ways to have them (canvas B-16), and while they mark them
-/// what to do, or the section chosen (VP-05…VP-09).
+/// what to do, or the section chosen, in the panel at the foot (PolkaFootPanel; VP-05…VP-09).
 struct PolkaWholeFoot: View {
     let session: PolkaPieceSession
     @Binding var panel: PolkaPieceScreen.Panel?
     @ObservedObject var structure: PolkaStructure
     @ObservedObject var own: PolkaOwnReading
     @ObservedObject var marking: PolkaSectionMarking
+    @Environment(\.horizontalSizeClass) private var width
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     init(session: PolkaPieceSession, panel: Binding<PolkaPieceScreen.Panel?>) {
         self.session = session
@@ -21,16 +23,59 @@ struct PolkaWholeFoot: View {
 
     var body: some View {
         if marking.on {
-            line(PolkaSectionLine(marking: marking, own: own, session: session)).overlay(alignment: .top) {
-                Rectangle().fill(PolkaColor.line).frame(height: PolkaSize.lineWidth)
-            }
-            .polkaAboveKeyboard()
+            marks.polkaAboveKeyboard()
         } else if panel == nil, structure.answer != nil, own.sections.isEmpty {
             line(HStack(spacing: PolkaSpace.lg) {
                 PolkaMissingLine(words: text["polkaPiece.sections.none"])
                 PolkaSectionWays(session: session, panel: $panel, place: .screen, signs: true)
                 Spacer(minLength: 0)
             })
+        }
+    }
+
+    /// The panel of the marking (canvas VP-05): what it is, its line, and its own steps and ×. In a narrow window, and with the largest texts, the line
+    /// has a row of its own (kit rules, «Панель карандаша»: «В узком окне два ряда»).
+    private var marks: some View {
+        PolkaFootPanel {
+            if width == .compact || typeSize.isAccessibilitySize {
+                HStack(spacing: PolkaSpace.md) {
+                    sign
+                    Spacer(minLength: 0)
+                    steps
+                }
+                .frame(minHeight: PolkaSize.reach)
+                sections.padding(.horizontal, PolkaSpace.sm).frame(minHeight: PolkaSize.reach)
+            } else {
+                HStack(spacing: PolkaSpace.md) {
+                    sign
+                    sections
+                    steps
+                }
+                .frame(minHeight: PolkaSize.reach)
+            }
+        }
+        .accessibilityLabel(text["polkaPiece.sections"])
+        .accessibilityIdentifier("ml-sections-panel")
+    }
+
+    private var sign: some View {
+        HStack(spacing: PolkaSpace.sm) {
+            PolkaIcon(.section, size: PolkaMeasure.iconMedium)
+            Text(text["polkaPiece.sections"]).polkaText(PolkaType.label).lineLimit(1)
+        }
+        .foregroundStyle(PolkaColor.ink)
+        .padding(.leading, PolkaSpace.sm)
+        .accessibilityHidden(true)
+    }
+
+    private var sections: some View {
+        PolkaSectionLine(marking: marking, own: own, session: session).frame(maxWidth: .infinity)
+    }
+
+    private var steps: some View {
+        HStack(spacing: 0) {
+            PolkaCapsuleSteps(undo: .init(can: own.canUndo) { marking.step(redo: false) }, redo: .init(can: own.canRedo) { marking.step(redo: true) }, text: text)
+            PolkaCapsuleButton(icon: .x, title: text["polkaPiece.sections.done.spoken"], action: marking.end).accessibilityIdentifier("ml-sections-done")
         }
     }
 

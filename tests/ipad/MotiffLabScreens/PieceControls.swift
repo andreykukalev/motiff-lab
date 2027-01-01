@@ -147,7 +147,7 @@ struct PieceControls {
 
     func takePencil() throws {
         try walk.press(walk.element(id: "ml-pencil"), "the pencil")
-        try walk.need(walk.element(id: "ml-pencil-capsule"), "its panel in the title's place")
+        try walk.need(walk.element(id: "ml-pencil-capsule"), "its tools over the map")
         // The pencil comes with its last drawing tool: a touch of the notes sets a boundary only with the phrases'.
         try walk.press(walk.element(id: "ml-pencil-phrase"), "the phrases' tool")
     }

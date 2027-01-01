@@ -148,7 +148,7 @@ final class PlayerInterruptionTests: XCTestCase {
         XCTAssertNotNil(player.counting.shown)
         NotificationCenter.default.post(name: UIApplication.didEnterBackgroundNotification, object: nil)
         await Task.yield()
-        XCTAssertNil(player.counting.shown, "the title is back at once")
+        XCTAssertNil(player.counting.shown, "the place is back at once")
         XCTAssertEqual(player.state, .stopped)
         try await Task.sleep(for: .milliseconds(2600))
         XCTAssertEqual(player.state, .stopped, "and nothing comes in where the count would have ended")

@@ -2,7 +2,7 @@ import SwiftUI
 
 /// What «Ритм» holds in its card of «Инструменты» (canvas B-41, B-43; brief 4.4.12–4.4.14): «Ритм без высоты» sounds the chosen place
 /// as its rhythm alone, each hand on one sound (PolkaRhythmModel; the shelf's repeat, speed and hand work on as usual); «Счёт над
-/// нотами» writes the count over the notes, where its switch says (B-43, TL-03; PolkaWhereShown); «Ритм двух рук одной полосой» is a view of the window «Падающие ноты»; «Как устроен
+/// нотами» writes the count over the notes, where its switch says (B-43, TL-03; PolkaWhereShown); «Ритм двух рук одной полосой» is a view of the panel «Падающие ноты»; «Как устроен
 /// ритм этого места» opens what the app reads of it (B-45, PolkaRhythmFacts), and stands only where the app has something to say. The rhythm
 /// alone is the place's, so without one it cannot act and the first line says so with the way to choose one
 /// (PolkaNoPlaceLine).

@@ -22,7 +22,7 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
     /// The musician's phrases on the screen (PolkaPiecePhrases): their edits told, the
     /// pencil's lens and its first-open line; the one owner of its state.
     let phrases: PolkaPiecePhrases
-    /// Stage 3's tools, each the one owner of its state: the window «Падающие ноты» and the rhythm, hidden notes, takes, the chords'
+    /// Stage 3's tools, each the one owner of its state: the panel «Падающие ноты» and the rhythm, hidden notes, takes, the chords'
     /// round, the work's trace, the assistant (PolkaPieceTools).
     let tools: PolkaPieceTools
     /// The notice on the piece's line and how long it stays (PolkaTold), the one owner of both; the notices' view observes it.

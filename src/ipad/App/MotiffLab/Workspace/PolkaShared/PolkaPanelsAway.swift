@@ -81,40 +81,12 @@ private struct PolkaPutAway: ViewModifier {
     }
 }
 
-/// How the top bar is put away, for the count before the music, which stays where it always stands.
-struct PolkaBarAway: Equatable {
-    /// How far up the bar is carried.
-    var lift: CGFloat = 0
-    /// What is seen in its place lies on the notes' page.
-    var onPage = false
-}
-
-private struct PolkaBarAwayKey: EnvironmentKey {
-    static let defaultValue = PolkaBarAway()
-}
-
-extension View {
-    /// Of the top bar, but still seen in its place while it is away (kit rules, «Скрыть панели»).
-    func polkaStaysAsTheBarGoes() -> some View { modifier(PolkaStaysAsTheBarGoes()) }
-}
-
-private struct PolkaStaysAsTheBarGoes: ViewModifier {
-    @Environment(\.polkaBarAway) private var bar
-
-    func body(content: Content) -> some View { content.offset(y: bar.lift).polkaOnPage(bar.onPage) }
-}
-
 private struct PolkaPanelsAwayKey: EnvironmentKey {
     static let defaultValue = false
 }
 
 extension EnvironmentValues {
-    var polkaBarAway: PolkaBarAway {
-        get { self[PolkaBarAwayKey.self] }
-        set { self[PolkaBarAwayKey.self] = newValue }
-    }
-
-    /// The panels are away, for the top bar, whose count before the music is still seen (PolkaPieceTopBar), the strip's
+    /// The panels are away, for the top bar (PolkaPieceTopBar), the strip's
     /// line, whose notice is the clean paper's then (PolkaPieceLine), and the open panel, whose microphone stops
     /// (PolkaAssistantFoot).
     var polkaPanelsAway: Bool {

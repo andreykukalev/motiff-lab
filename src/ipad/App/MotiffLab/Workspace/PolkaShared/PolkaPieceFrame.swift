@@ -14,14 +14,14 @@ import SwiftUI
 /// screen, which alone ignores the keyboard, so a dialog with a field moves into the room the keyboard leaves and the
 /// content keeps its shape. Under another screen of the piece (`covered`: the notes under a recording) it builds the
 /// content alone, where it stands. While the panels are away (`away`, PolkaPanelsAway) the top bar, the strip
-/// and the shelf are out of sight, a page of notes (`notes`) stands in the top bar's place at the size it has, but where a count's beats took it, and whatever else is
+/// and the shelf are out of sight, a page of notes (`notes`) stands in the top bar's place at the size it has, and whatever else is
 /// the content where it was; a touch of the clean paper there brings them back. An open panel is kept as it is, unseen, and the content has its room too: the size it has with no
 /// panel open (BP-02; Andrei, 24 December). The page being white in both themes, the whole screen is white then, as it is
 /// in sight-reading, and what is still seen there lies on the page (`onPage`; BP-10); beside a content that is no page at
 /// that end, the lanes or two places side by side, it follows the theme as they do (`PolkaThemedEnds`).
 /// A content that is all paper, a PDF's pages, takes the whole screen meanwhile (`fills`; PS-14).
-/// While a window stands over the notes (`behind`; «Падающие ноты», IN-05) the top bar's place is its bar, as high,
-/// and the content is pulled down with it over the notes as they were, a side panel, the strip and the shelf staying.
+/// What stands at the foot of the content (`foot`; «Падающие ноты», IN-05), over the piece's line, takes its room from the content, which goes
+/// to its new one in the same motion; the top bar, the strip and the shelf stay. It and a panel never stand together (PolkaFootOrPanel).
 /// It only places: every state is its slots' owners'.
 struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Shelf: View, Over: View>: View {
     /// Only the content shows, with nothing around it (sight-reading, B-27).
@@ -51,8 +51,8 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
     let bringBack: () -> Void
     /// What stands at the notes' top right corner, while a panel's window lies over them at its foot; the notes stand lower by its height. Nil: no room is kept.
     let plaque: PolkaFramePlaque?
-    /// The notes behind the window the header and the content are; nil: they are no window.
-    let behind: PolkaNotesBehind?
+    /// What stands at the content's foot; nil: nothing, and the content has its whole room.
+    let foot: PolkaFrameFoot?
     /// The screen's shape as laid out, first and after each turn of the iPad.
     let turned: (_ landscape: Bool) -> Void
     let header: (_ landscape: Bool) -> Header
@@ -66,18 +66,17 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
     @State private var shelfHeight = PolkaSize.shelf
     /// The ends of the screen where the content is no page of notes now.
     @State private var themed: VerticalEdge.Set = []
-    /// The beats of a count or of the metronome show at the top.
-    @State private var counts = false
-    /// They took the top while the panels are away: the notes leave it free until these are back, so nothing moves as the music starts.
-    @State private var countedAway = false
+    /// The strip's height as it lays itself out: the map's, or more with the pencil's panel over it.
+    @State private var stripHeight = PolkaSize.strip
     @StateObject private var motion = PolkaFrameMotion()
-    /// The panel as it was built last, which goes away after it is closed.
+    /// The panel and what stands at the foot as they were built last, which go away after they are closed.
     @State private var last = PolkaLastPanel<Panel>()
+    @State private var lastFoot = PolkaLastPanel<PolkaFrameFoot>()
     @Environment(\.accessibilityReduceMotion) private var still
 
     init(bare: Bool = false, covered: Bool = false, panelOpen: Bool = false, panelBehind: Bool = false,
          leave: (() -> Void)? = nil, hasStrip: Bool = false, away: Bool = false, notes: PolkaCarriedNotes? = nil, fills: Bool = false, clear: EdgeInsets = EdgeInsets(),
-         bringBack: @escaping () -> Void = {}, plaque: PolkaFramePlaque? = nil, behind: PolkaNotesBehind? = nil,
+         bringBack: @escaping () -> Void = {}, plaque: PolkaFramePlaque? = nil, foot: PolkaFrameFoot? = nil,
          turned: @escaping (_ landscape: Bool) -> Void = { _ in },
          @ViewBuilder header: @escaping (_ landscape: Bool) -> Header,
          @ViewBuilder content: @escaping (_ layout: PolkaPiecePanelLayout, _ beside: Bool) -> Content,
@@ -97,7 +96,7 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
         self.clear = clear
         self.bringBack = bringBack
         self.plaque = plaque
-        self.behind = behind
+        self.foot = foot
         self.turned = turned
         self.header = header
         self.content = content
@@ -111,11 +110,6 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
         ZStack {
             screen.ignoresSafeArea(.keyboard)
                 .onPreferenceChange(PolkaThemedEnds.self) { themed = $0 }
-                .onPreferenceChange(PolkaCountShows.self) { now in
-                    counts = now
-                    if now { countedAway = away }
-                }
-                .onChange(of: away) { countedAway = away && counts }
                 .transformPreference(PolkaPopoverKey.self) { $0?.away = away }
             if !covered { over().polkaOnPage(onPage(.bottom)).animation(still ? nil : PolkaMotion.panelMove, value: away) }
         }
@@ -127,9 +121,6 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
 
     /// The content takes the whole screen now.
     private var filled: Bool { fills && away }
-
-    /// With the panels away the beats have the top bar's place.
-    private var beatsAway: Bool { away && (counts || countedAway) }
 
     /// Where the panels were at this end of the screen is the notes' page now.
     private func onPage(_ end: VerticalEdge) -> Bool { !fills && (away || bare) && !themed.contains(VerticalEdge.Set(end)) }
@@ -147,8 +138,8 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
                         .modifier(PolkaContentEdge(clips: !fills))
                         .offset(y: -stand.raised)
                 }
-                .modifier(PolkaWindowOverNotes(behind: behind, seen: !away && !covered, on: proxy))
                 // Here in the tree, so VoiceOver reads the panel after the notes and before the strip and the shelf (the kit's order).
+                .overlay(alignment: .bottom) { rises(stand) }
                 .overlay(alignment: .topTrailing) { comes(stand) }
                 if !stand.alone { bottom(stand) }
             }
@@ -158,7 +149,9 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
             // Told that it is away too: a notice on its line is the clean paper's then (PolkaPieceLine).
             .overlay(alignment: .bottom) {
                 if hasStrip, !stand.alone {
-                    strip().environment(\.polkaPanelsAway, away).polkaAway(away, slides: true).padding(.bottom, shelfHeight)
+                    strip().environment(\.polkaPanelsAway, away).polkaAway(away, slides: true)
+                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { stripHeight = $0 }
+                        .padding(.bottom, shelfHeight)
                         .offset(y: stand.sunk)
                 }
             }
@@ -192,6 +185,8 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
         let sunk: CGFloat
         /// The whole screen's height: past it nothing is seen.
         let foot: CGFloat
+        /// How high what stands at the content's foot is.
+        let footHeight: CGFloat
     }
 
     private struct Wanted: Equatable {
@@ -210,15 +205,17 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
                                            density: ScreenDensity.now)
         let seen = panelOpen && !bare && !panelBehind
         let window = layout.covers(panel: seen)
+        let footHeight = foot?.height(layout.room) ?? 0
         // Covered, it is not laid out again for panels that go and come over what covers it.
         let room = PolkaFrameMotion.Room(beside: seen && (covered || !away) && !window, filled: filled,
-                                         lowered: plaque != nil && !alone && (away || !window) ? PolkaFramePlaque.room + (filled && beatsAway ? PolkaSize.topbar : 0) : 0)
-        let wanted = PolkaFrameMotion.Shape(room: room, panel: seen && !away, bars: !away || alone,
-                                            raised: notes != nil && !fills && !alone && away && !beatsAway, beats: beatsAway)
+                                         lowered: plaque != nil && !alone && (away || !window) ? PolkaFramePlaque.room : 0,
+                                         foot: covered || !away ? footHeight : 0)
+        let wanted = PolkaFrameMotion.Shape(room: room, panel: seen && !away, foot: foot != nil && !alone && !away, bars: !away || alone,
+                                            raised: notes != nil && !fills && !alone && away)
         let shown = motion.seen ?? wanted
         return Stand(layout: layout, safe: safe, alone: alone, window: window, wanted: wanted, shown: shown, laid: motion.laid ?? room,
-                     raised: shown.raised ? PolkaSize.topbar : 0, sunk: shown.bars ? 0 : shelfHeight + (hasStrip ? PolkaSize.strip : 0) + safe.bottom,
-                     foot: safe.top + size.height + safe.bottom)
+                     raised: shown.raised ? PolkaSize.topbar : 0, sunk: shown.bars ? 0 : shelfHeight + (hasStrip ? max(stripHeight, PolkaSize.strip) : 0) + safe.bottom,
+                     foot: safe.top + size.height + safe.bottom, footHeight: footHeight)
     }
 
     /// The screen is wanted otherwise: all of it goes there together, or is there at once where the screen itself is another.
@@ -241,6 +238,7 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
         guard laid.filled else {
             var left = laid.beside ? stand.layout.notesInset : EdgeInsets()
             left.top += laid.lowered
+            left.bottom += laid.foot
             return left
         }
         let safe = stand.safe, top = max(clear.top, laid.lowered)
@@ -261,7 +259,7 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
         }
         .padding(.leading, PolkaTakeMeasure.plaqueEnd)
         .padding(.trailing, PolkaTakeMeasure.plaqueEnd + (window ? 0 : beside))
-        .padding(.top, window ? 0 : (stand.shown.bars || stand.shown.beats ? PolkaSize.topbar : 0) + PolkaFramePlaque.gap)
+        .padding(.top, window ? 0 : (stand.shown.bars ? PolkaSize.topbar : 0) + PolkaFramePlaque.gap)
         .padding(.bottom, window ? shelfHeight + stripRest + PolkaFramePlaque.gap : 0)
     }
 
@@ -270,7 +268,6 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
         let lift = stand.shown.bars ? 0 : PolkaSize.topbar + stand.safe.top
         return header(stand.layout.landscape)
             .environment(\.polkaPanelsAway, away)
-            .environment(\.polkaBarAway, PolkaBarAway(lift: lift, onPage: onPage(.top) || filled && stand.laid.lowered == 0))
             .offset(y: -lift)
             .overlay { if stand.raised == 0 { paper } }
             // Over the content as it goes; and its buttons take a touch a little under them (PolkaPress), before the content.
@@ -305,6 +302,21 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
         }
     }
 
+    /// What stands at the content's foot, in its place or on its way there from under the screen's foot, or out, closed already.
+    private func rises(_ stand: Stand) -> some View {
+        let unseen = away || foot == nil
+        return ZStack {
+            if let foot = lastFoot.panel(alone ? nil : foot, held: motion.holdsFoot && !alone) {
+                foot.view
+                    .environment(\.polkaPanelsAway, unseen)
+                    .frame(width: stand.layout.room.width, height: foot.height(stand.layout.room))
+                    .polkaSurface(.popover, in: UnevenRoundedRectangle(topLeadingRadius: PolkaRadius.xl, topTrailingRadius: PolkaRadius.xl))
+                    .polkaAway(unseen, slides: true)
+                    .offset(y: stand.shown.foot ? 0 : stand.foot)
+            }
+        }
+    }
+
     /// The clean paper over a place whose panel is away.
     @ViewBuilder private var paper: some View {
         if away, !fills { PolkaCleanPaper(touched: bringBack) }
@@ -313,7 +325,7 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
 
 /// The panel a frame built last, held while it goes away though its screen has closed it.
 @MainActor
-private final class PolkaLastPanel<Panel: View> {
+private final class PolkaLastPanel<Panel> {
     private var last: Panel?
 
     /// The panel to draw: the open one (`now`), else the last one while it is `held`. Keeps it.

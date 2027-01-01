@@ -1,7 +1,7 @@
 import XCTest
 @testable import MotiffLab
 
-/// The window «Падающие ноты» (PolkaFallingWindow, PolkaHandsRhythm): what it shows with a place and
+/// The panel «Падающие ноты» (PolkaFallingWindow, PolkaHandsRhythm): what it shows with a place and
 /// with none, where its closing leads, «Повтор» in it and the page keys.
 @MainActor
 final class PolkaFallingWindowTests: XCTestCase {
@@ -51,7 +51,6 @@ final class PolkaFallingWindowTests: XCTestCase {
         defer { kit.close() }
         var back = 0
         window.present { back += 1 }
-        XCTAssertNil(window.behind, "the notes were not seen under it")
         window.close()
         XCTAssertEqual(back, 1)
         window.present { back += 1 }
@@ -60,6 +59,41 @@ final class PolkaFallingWindowTests: XCTestCase {
         window.present()
         window.close()
         XCTAssertEqual(back, 1, "the former way back is forgotten")
+    }
+
+    /// The cursor is brought into view in the notes' lower room once, and not by a panel closed meanwhile.
+    func testTheCursorIsBroughtIntoViewOnceAsItOpens() async throws {
+        let (kit, window) = try await opened()
+        defer { kit.close() }
+        window.present(at: 480)
+        XCTAssertEqual(window.takeCursor(), 480)
+        XCTAssertNil(window.takeCursor())
+        window.close()
+        window.present(at: 960)
+        window.close()
+        XCTAssertNil(window.takeCursor())
+    }
+
+    /// A panel at the side and the falling notes are never there together: the one opened last is seen, the other closes.
+    func testThePanelOpenedLastIsTheOneSeen() {
+        XCTAssertTrue(PolkaFootOrPanel.seesFoot(true, panel: true, stood: false), "opened over a panel")
+        XCTAssertFalse(PolkaFootOrPanel.seesFoot(true, panel: true, stood: true), "a panel opened beside them")
+        XCTAssertTrue(PolkaFootOrPanel.seesFoot(true, panel: false, stood: true))
+        XCTAssertFalse(PolkaFootOrPanel.seesFoot(false, panel: false, stood: true))
+    }
+
+    /// The pencil taken closes the falling notes, whose place its panel takes, and they put the pencil away (E-large-11, E-large-28).
+    func testThePencilAndTheFallingNotesAreNeverTogether() async throws {
+        let (kit, window) = try await opened()
+        defer { kit.close() }
+        let pencil = PolkaPencil(kit.session)
+        window.present()
+        pencil.take(.boundary)
+        XCTAssertFalse(window.open)
+        XCTAssertEqual(pencil.tool, .boundary)
+        window.present()
+        XCTAssertTrue(window.open)
+        XCTAssertNil(pencil.tool)
     }
 
     /// VoiceOver's step on the lanes moves the sound as a tap there does: with no place anywhere in the piece, in a place

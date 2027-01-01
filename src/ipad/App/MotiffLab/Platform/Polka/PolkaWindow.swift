@@ -107,15 +107,14 @@ private struct PolkaPullsWindow: ViewModifier {
 }
 
 /// The window's place on the screen and its way down with the finger; `on` false: a panel at the side, which does not move.
-/// One that takes the screen from its top edge (`whole`) has no corners at rest, shows what is `under` it as it goes down, and
+/// One that takes the screen from its top edge (`whole`) has no corners at rest, and
 /// while it is `seen` the first swipe from the screen's top is its own, not iPadOS's, for its bar starts under the clock.
-private struct PolkaWindowed<Under: View>: ViewModifier {
+private struct PolkaWindowed: ViewModifier {
     let on: Bool
     let seen: Bool
     let top: CGFloat
     let screen: CGFloat
     let whole: Bool
-    @ViewBuilder let under: () -> Under
     @StateObject private var pull = PolkaWindowPull()
 
     func body(content: Content) -> some View {
@@ -127,7 +126,6 @@ private struct PolkaWindowed<Under: View>: ViewModifier {
             .clipShape(shape)
             .background { if pull.down > 0 { shape.fill(PolkaColor.paper).polkaShadow(PolkaShadow.popover.upward) } }
             .offset(y: on ? pull.down : 0)
-            .background { if whole, on, pull.down > 0 { under() } }
             .defersSystemGestures(on: whole && on && seen ? .top : [])
             .onChange(of: [top, screen], initial: true) { pull.stands(at: top, of: screen) }
             // One pulled down and gone stays down while it is carried out of sight; the next time it is seen it is at its place.
@@ -161,11 +159,11 @@ extension EnvironmentValues {
 extension View {
     /// A window its bar (PolkaWindowBar) pulls down, with its top edge at `top` of a screen `screen` high (PolkaWindowed).
     func polkaWindow(_ on: Bool = true, seen: Bool = true, top: CGFloat, screen: CGFloat) -> some View {
-        modifier(PolkaWindowed(on: on, seen: seen, top: top, screen: screen, whole: false) { EmptyView() })
+        modifier(PolkaWindowed(on: on, seen: seen, top: top, screen: screen, whole: false))
     }
 
-    /// A window from the screen's `top` down, over what is `under` it (PolkaWindowed).
-    func polkaWholeWindow<Under: View>(_ on: Bool, seen: Bool, top: CGFloat, screen: CGFloat, @ViewBuilder under: @escaping () -> Under) -> some View {
-        modifier(PolkaWindowed(on: on, seen: seen, top: top, screen: screen, whole: true, under: under))
+    /// A window from the screen's `top` down (PolkaWindowed).
+    func polkaWholeWindow(top: CGFloat, screen: CGFloat) -> some View {
+        modifier(PolkaWindowed(on: true, seen: true, top: top, screen: screen, whole: true))
     }
 }

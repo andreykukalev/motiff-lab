@@ -23,7 +23,7 @@ extension PolkaPieceSession {
 
     // MARK: - Repeat and what sounds
 
-    /// «Повтор»: the place loops, or the piece plays on past its end; in the window «Падающие ноты» too (E-large-9).
+    /// «Повтор»: the place loops, or the piece plays on past its end; in the panel «Падающие ноты» too (E-large-9).
     func toggleRepeat() {
         PolkaSpeed.untilDrawn(PolkaSpeed.tap)
         player.apply(.cycle)

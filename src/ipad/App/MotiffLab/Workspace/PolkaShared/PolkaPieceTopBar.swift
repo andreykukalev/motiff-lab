@@ -5,17 +5,14 @@ import SwiftUI
 /// recording; the piece's title in `title-page` with its composer under it, in the middle of the bar, in an upright iPad's right
 /// after the pair, on `paper` over a `line` hairline; and the controls at its end (`trailing`: the pencil, «Ещё»), each always in its
 /// place (PolkaBarPlace). In a window of half the screen the controls stand close together; in a third, and where the pair would leave the
-/// title no room (`holdsPair`), the pair is not here but first in «Ещё» (`polkaSourceInMore`). While the
-/// pencil's lens is on, its capsule stands in the title's place (`middle`), in the room between what stands before it
-/// and the controls and never over them; on an upright iPad and in a window it takes the pair's room too (E-toprow-4). Nothing else of
+/// title no room (`holdsPair`), the pair is not here but first in «Ещё» (`polkaSourceInMore`). It is never moved and nothing ever takes its
+/// place: not the pencil, a count, a state or a panel (kit rules, «Верхняя строка», 1 January). Nothing else of
 /// the piece stands here: its key, metre and tempo are in «Сведения о
 /// пьесе» (Andrei's answer 7 of 21.12). A title longer than its room is cut, the title alone and never a control's
 /// name, whole for VoiceOver and a pointer (E-pupitr-top-1); it grows with the text to the first accessibility size, what
 /// the bar has the height for (E-pupitr-top-4). The screen's state stands before the title on a light
 /// plate, in the middle with it (`plate`; kit rules, «Состояние экрана светлой плашкой»), in half the screen and less under it (E-toprow-18). While the panels are away
-/// (PolkaPanelsAway) the screen's frame carries it over the edge, all but the count before the music and the dots of the metronome, which
-/// stay where they always stand (kit rules, «Скрыть панели», «Метроном»): in the middle of the bar, in the title's place. Not over what
-/// closes by a × («Два места рядом»), whose title they would hide.
+/// (PolkaPanelsAway) the screen's frame carries it over the edge.
 struct PolkaPieceTopBar<Trailing: View>: View {
     let title: String
     /// The title for VoiceOver where it writes bars in numerals («5–8» is said «такты 5–8»); nil: the title as shown.
@@ -27,10 +24,6 @@ struct PolkaPieceTopBar<Trailing: View>: View {
     /// The screen's state told before the title: «Два места рядом», «Ноты показаны» (canvas B-08b,
     /// B-21): `ink` on a light plate, in the middle with the title.
     var plate: String?
-    /// What stands in the title's place instead of it (the pencil's capsule), in the title's room alone.
-    var middle: AnyView?
-    /// The count before the music, whose beats stand in the title's place while it goes (PS-06); nil: none is counted here.
-    var counting: PolkaCounting?
     let way: PolkaTopBarWay
     @ViewBuilder let trailing: Trailing
     @State private var width = CGFloat.infinity
@@ -56,8 +49,7 @@ struct PolkaPieceTopBar<Trailing: View>: View {
         return width - before - PolkaSpace.xs - controls - PolkaSpace.xs >= max(PolkaBarMeasure.titleLeast, plate)
     }
 
-    /// Whether a bar `width` wide has room for «Закладки»: in a third of the screen it is the pencil's capsule's, or the plate's, while
-    /// one stands there (`beside`; E-toprow-18).
+    /// Whether a bar `width` wide has room for «Закладки»: in a third of the screen it is the plate's while one stands there (`beside`; E-toprow-18).
     static func holdsBookmarks(in width: CGFloat, beside: Bool) -> Bool {
         width >= (beside ? PolkaBarMeasure.composerLeast : PolkaBarMeasure.bookmarksLeast)
     }
@@ -68,29 +60,21 @@ struct PolkaPieceTopBar<Trailing: View>: View {
             HStack(spacing: PolkaSpace.sm) {
                 if case .library(let library) = way { PolkaLibraryButton(library: library, worded: width >= PolkaSize.libraryWordMin) }
                 if case .back(let back) = way { PolkaPanelBackButton(back: back).padding(.leading, PolkaSpace.sm) }
-                if let pair, holds, middle == nil || !upright { inset(pair) }
+                if let pair, holds { inset(pair) }
             }
             .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             .polkaAway(away, slides: true)
             heading
                 // Two lines of the bar's height, the plate the second, have less room to grow.
                 .dynamicTypeSize(...(half && plate != nil ? DynamicTypeSize.xLarge : .accessibility1))
-                .opacity(middle == nil ? 1 : 0)
-                .polkaAway(away || middle != nil, slides: true)
-            ZStack {
-                middle.polkaAway(away, slides: true)
-                if let counted { PolkaBeatsCover(notes: counted.notes, take: counted.take, taken: middle != nil) }
-            }
+                .polkaAway(away, slides: true)
             HStack(spacing: half ? 0 : PolkaSpace.sm) {
                 trailing.environment(\.polkaTopBarWidth, width).environment(\.polkaSourceInMore, holds ? nil : pair)
-                    .environment(\.polkaBarHoldsBookmarks, Self.holdsBookmarks(in: width, beside: middle != nil || plate != nil))
+                    .environment(\.polkaBarHoldsBookmarks, Self.holdsBookmarks(in: width, beside: plate != nil))
                 if case .close(let close) = way { PolkaCloseButton(title: close.title, close: close.perform) }
             }
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { controlsWidth = $0 }
             .polkaAway(away, slides: true)
-            ZStack {
-                if let counted { PolkaTopBeats(counted, taken: middle != nil && !away).polkaStaysAsTheBarGoes() }
-            }
         }
         .polkaCatches(overNotes: true)
         .foregroundStyle(PolkaColor.ink)
@@ -115,11 +99,6 @@ struct PolkaPieceTopBar<Trailing: View>: View {
             Rectangle().fill(PolkaColor.line).frame(height: PolkaSize.lineWidth)
         }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
-    }
-
-    /// The counts whose beats stand here with the metronome's dots; nil where neither does.
-    private var counted: PolkaCounting? {
-        if case .library = way { counting ?? .nothing } else { counting }
     }
 
     /// The pair with the room round its words that this width has.
@@ -197,8 +176,6 @@ enum PolkaTopBarWay {
     case back(PolkaPanelBack)
     /// By the × at the right: what stands in the notes' place closes, and the notes are seen.
     case close(PolkaAction)
-    /// By the × of what stands in the title's place (the sections' capsule): the bar has none of its own.
-    case within
 }
 
 /// The books and «Библиотека» beside them; on a narrow screen the books alone, named for VoiceOver and a pointer.
@@ -221,8 +198,7 @@ private struct PolkaLibraryButton: View {
     }
 }
 
-/// The top bar's row: the way to the library with the pair, the title, what stands over the title's room, the controls and the
-/// beats, in the middle of the bar as the title is. The title is in the
+/// The top bar's row: the way to the library with the pair, the title and the controls. The title is in the
 /// middle of the whole bar, so it does not move with the controls (Andrei, 26.12, № 8); one too wide for that moves only as
 /// far as its room between that and the controls asks, and is cut there; `leading`, it begins at its room's start. Controls that can be shorter (a recording's
 /// name) leave it its width, or half of what the way out leaves.
@@ -236,8 +212,7 @@ struct PolkaTopBarRow: Layout {
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let sizes = subviews.map { $0.sizeThatFits(.unspecified) }
-        // What stands over the title's room takes none of its own.
-        let width = [0, 1, 3].map { sizes[$0].width }.reduce(2 * PolkaSpace.xs, +)
+        let width = sizes.map(\.width).reduce(2 * PolkaSpace.xs, +)
         return CGSize(width: proposal.width ?? width, height: proposal.height ?? sizes.map(\.height).max() ?? 0)
     }
 
@@ -245,13 +220,10 @@ struct PolkaTopBarRow: Layout {
         let from = bounds.minX + subviews[0].sizeThatFits(.unspecified).width + PolkaSpace.xs
         let both = max(bounds.maxX - PolkaSpace.xs - from, 0)
         let controls = ProposedViewSize(width: both - min(subviews[1].sizeThatFits(.unspecified).width, both / 2), height: bounds.height)
-        let room = ProposedViewSize(width: max(both - subviews[3].sizeThatFits(controls).width, 0), height: bounds.height)
+        let room = ProposedViewSize(width: max(both - subviews[2].sizeThatFits(controls).width, 0), height: bounds.height)
         let (to, title) = (from + (room.width ?? 0), subviews[1].sizeThatFits(room).width)
         subviews[0].place(at: CGPoint(x: bounds.minX, y: bounds.midY), anchor: .leading, proposal: .unspecified)
         subviews[1].place(at: CGPoint(x: leading ? from : Self.title(title, middle: bounds.midX, from: from, to: to), y: bounds.midY), anchor: .leading, proposal: room)
-        subviews[2].place(at: CGPoint(x: (from + to) / 2, y: bounds.midY), anchor: .center, proposal: room)
-        subviews[3].place(at: CGPoint(x: bounds.maxX, y: bounds.midY), anchor: .trailing, proposal: controls)
-        let beats = subviews[4].sizeThatFits(room).width
-        subviews[4].place(at: CGPoint(x: Self.title(beats, middle: bounds.midX, from: from, to: to), y: bounds.midY), anchor: .leading, proposal: room)
+        subviews[2].place(at: CGPoint(x: bounds.maxX, y: bounds.midY), anchor: .trailing, proposal: controls)
     }
 }

@@ -39,7 +39,7 @@ enum PolkaActTrouble: Equatable {
     /// Notes that are not the main ones are on the screen.
     case othersOpen
     case sightReading
-    /// The window «Падающие ноты» stands over the notes.
+    /// The panel «Падающие ноты» stands over the notes.
     case windowOpen
     case noPlaceToRepeat
     /// In the words the shelf says it.

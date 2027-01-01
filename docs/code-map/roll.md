@@ -1,6 +1,6 @@
 # Code map: the falling notes (`src/shared/Scripts/roll`)
 
-The window «Падающие ноты» (brief 4.4.9; kit rules «Полосы на клавиатуре: ноты падают сверху на клавиши»; canvas IN-05 to IN-10):
+The panel «Падающие ноты» (brief 4.4.9; kit rules «Полосы на клавиатуре: ноты падают сверху на клавиши»; canvas IN-05 to IN-10):
 the keyboard at the bottom, the pitches from left to right, the place's notes coming down onto their keys. The folder
 keeps its old name, `roll`, as the facade's call and the page do. Until 2026-12-23 it was a horizontal piano roll.
 Tests: `tests/shared/fall-*.test.mjs`, `falling-notes.test.mjs` (the whole view over the fake page of

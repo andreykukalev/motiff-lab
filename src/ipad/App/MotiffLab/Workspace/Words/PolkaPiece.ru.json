@@ -330,7 +330,6 @@
   "polkaPiece.hands.together": "В этих нотах руки не разделены",
   "polkaPiece.falling": "Падающие ноты",
   "polkaPiece.falling.view": "Что показать",
-  "polkaPiece.falling.noPlace": "место не выбрано",
   "polkaPiece.zoom.bars": "Сколько тактов видно",
   "polkaPiece.zoom.bars.one": "такт",
   "polkaPiece.zoom.bars.few": "такта",

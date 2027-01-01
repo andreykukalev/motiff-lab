@@ -4,9 +4,8 @@ import SwiftUI
 /// are made from with those notes open (PolkaSourcePair), the piece's title and composer, «Закладки» (PolkaBookmarksButton), the pencil and «Ещё» (B-102). The title is
 /// the one of the piece's line in the library (`details`), so what «Сведения о пьесе» writes while the piece is open shows at once.
 /// The pencil is always there, but on a piece opened only to read («Только чтение», PolkaReadOnlySign, NE-34); a touch
-/// turns its lens on (canvas B-17): the shelf stays, and in the title's place stands the pencil's one capsule
-/// (PolkaPencilCapsule) with the phrases' boundary tool, the drawing tools, the fingers' tool (B-93), «Отменить», «Вернуть» and ×; nothing
-/// lies over the notes. Which tool is on is read from the three models (`PolkaPencil.tool`). Hidden notes that show again by
+/// turns its lens on (canvas B-17): the bar and the shelf stay as they are, and its tools stand in the panel over the map (PolkaPieceFoot).
+/// Which tool is on is read from the three models (`PolkaPencil.tool`). Hidden notes that show again by
 /// themselves are told on a light plate before the title for a moment (PolkaHiddenNotes.endedNow); while they are hidden the shelf says it. Between
 /// «Закладки» and the pencil is the eye (PolkaEyeButton).
 struct PolkaPieceHeader: View {
@@ -17,8 +16,7 @@ struct PolkaPieceHeader: View {
     @ObservedObject var signs: PhraseSignsModel
     /// Observed for the pencil's fingers' tool (`FingeringModel.taking`).
     @ObservedObject var fingering: FingeringModel
-    @ObservedObject var selection: SelectionModel
-    /// Observed for the pencil's drawing tools and their steps.
+    /// Observed for the pencil's drawing tools.
     @ObservedObject var pen: PenModel
     let landscape: Bool
     let details: PolkaPieceDetails?
@@ -48,7 +46,6 @@ struct PolkaPieceHeader: View {
         self.hiding = hiding
         signs = session.score.phraseSigns
         fingering = session.score.fingering.model
-        selection = session.score.selectionModel
         pen = session.score.penModel
         self.landscape = landscape
         self.details = details
@@ -72,10 +69,9 @@ struct PolkaPieceHeader: View {
         let lens = tool != nil
         PolkaPieceTopBar(title: details?.title ?? session.score.piece?.title ?? session.piece.title, composer: details?.composer,
                          pair: materials.paired ? PolkaSourcePair(materials: materials) : nil, plate: hiding.endedNow ? text["polkaPiece.hidden.ended"] : nil,
-                         middle: tool.map { AnyView(capsule($0)) }, counting: session.tools.counting,
                          way: .library(PolkaAction(title: text["polkaPiece.library"], perform: back))) {
             PolkaReadOnlySign(piece: session.piece, text: text)
-            PolkaBookmarksButton(text: text, open: bookmarksOpen, worded: !lens, press: bookmarks)
+            PolkaBookmarksButton(text: text, open: bookmarksOpen, press: bookmarks)
             PolkaEyeButton(text: text, eye: session.sheet.eye)
             if session.piece.readOnly {
                 PolkaReadOnlySign(piece: session.piece, text: text, inPencilPlace: true)
@@ -88,29 +84,20 @@ struct PolkaPieceHeader: View {
             }
         }
     }
-
-    /// The pencil's capsule with its `tool` on.
-    private func capsule(_ tool: PolkaPencilTool) -> some View {
-        let taken = PolkaPencil(session)
-        let canUndo = PolkaPencil.canUndo(tool, digits: fingering.digits.count, phraseSteps: selection.phraseSteps.canUndo, strokes: pen.canUndo)
-        let canRedo = PolkaPencil.canRedo(tool, phraseSteps: selection.phraseSteps.canRedo, strokes: pen.canRedo)
-        return PolkaPencilCapsule(text: session.text, tools: PolkaPencilCapsule.onNotes(writing: pen.pen.writing.hand), chosen: tool,
-                                  refused: session.score.penRefusal.map { session.text[$0] }, choose: { pencil($0) }, note: taken.note,
-                                  undo: .init(can: canUndo) { taken.undo(tool) }, redo: .init(can: canRedo) { taken.redo(tool) }) { pencil(nil) }
-    }
 }
 
 /// The pencil of the top bar, on the notes and on a PDF, whose `name` says what it does there.
 struct PolkaPencilButton: View {
     let text: UIText
     var name = "polkaPiece.pencil.open"
-    /// Its lens is on the notes.
+    /// It is taken, and lit: the bar stays as it is (canvas PS-05).
     let on: Bool
     let press: () -> Void
 
     var body: some View {
         Button(action: press) {
             PolkaIcon(.pencil, size: PolkaMeasure.iconLarge).frame(width: PolkaSize.control, height: PolkaSize.control)
+                .polkaBarLit(on)
         }
         .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md))
         .accessibilityLabel(text[name])

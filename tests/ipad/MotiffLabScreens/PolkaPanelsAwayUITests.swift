@@ -122,8 +122,8 @@ final class PolkaPanelsAwayUITests: XCTestCase {
         }
     }
 
-    /// П4 of milestone 01, steps 1 and 2: over the lanes the panels go with a touch of the empty margin beside them, the notes,
-    /// the lanes and the sound staying, and are back with a touch of the margin beside the notes.
+    /// П4 of milestone 01, steps 1 and 2: over the lanes everything but the notes goes with a touch of the empty margin beside them, the lanes
+    /// too, the sound staying, and is back as it was with a touch of the margin beside the notes.
     func testThePanelsGoOverTheLanes() throws {
         try WorkedPiece.journey("away-lanes", .light, of: self) { piece in
             let walk = piece.walk, paper = SheetPaper(walk: walk)
@@ -134,12 +134,9 @@ final class PolkaPanelsAwayUITests: XCTestCase {
             let lanes = try walk.settled(walk.element(id: "ml-lanes"), "the lanes").frame
             try paper.hide(paper.point(lanes.minX + SheetPaper.edge, lanes.minY + lanes.height * 0.4))
             try walk.until("the place still sounds round") { $0.on("playing") && $0.span("sel") == WorkedPiece.second }
-            XCTAssertEqual(walk.element(id: "ml-lanes").frame, lanes, "the lanes where they were")
             walk.shot("away-lanes-alone")
-            // Where the row's controls were is paper: they are put away and stay in the tree.
-            try paper.show(paper.point(lanes.midX, lanes.minY + 24))
-            try paper.hide()
             try paper.show()
+            XCTAssertEqual(try walk.settled(walk.element(id: "ml-lanes"), "the lanes").frame, lanes, "the lanes as high as they were")
             try walk.until("it sounds on") { $0.on("playing") }
             try walk.press(walk.button("Закрыть"), "the ×")
             try piece.pause()

@@ -38,7 +38,7 @@ struct PolkaDraftScreen: View {
         GeometryReader { proxy in
             let safe = proxy.safeAreaInsets
             PolkaPanelsReader(panels: draft.panels, content: screen)
-                .polkaWholeWindow(true, seen: true, top: safe.top, screen: safe.top + proxy.size.height + safe.bottom) { EmptyView() }
+                .polkaWholeWindow(top: safe.top, screen: safe.top + proxy.size.height + safe.bottom)
         }
         .accessibilityAction(.escape, byHand == nil ? close : endByHand)
         // What a panel offered goes with it.
