@@ -52,7 +52,7 @@ struct PolkaStylusMargin<Pen: PenHolder, Stylus: SheetStylus>: View {
             PolkaIcon(icon, size: PolkaStylusMeasure.backIcon)
                 .foregroundStyle(eraser ? PolkaColor.ink : PolkaColor.pencil)
                 .frame(width: PolkaStylusMeasure.back, height: PolkaStylusMeasure.back)
-                .background(PolkaColor.paper, in: Circle())
+                .background(PolkaColor.raised, in: Circle())
                 .overlay {
                     Circle().strokeBorder(eraser ? PolkaColor.edge : PolkaColor.controlBorder,
                                           lineWidth: eraser ? PolkaStylusMeasure.eraserBorder : PolkaSize.lineWidth)

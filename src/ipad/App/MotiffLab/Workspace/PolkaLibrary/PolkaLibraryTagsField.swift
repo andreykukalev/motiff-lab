@@ -49,7 +49,7 @@ struct PolkaLibraryTagsField: View {
             .frame(minHeight: PolkaSize.touchMin)
         }
         .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.sm))
-        .background(PolkaColor.surface3, in: RoundedRectangle(cornerRadius: PolkaRadius.sm))
+        .background(PolkaColor.track, in: RoundedRectangle(cornerRadius: PolkaRadius.sm))
         .accessibilityLabel(text.format("polkaLibrary.details.removeTag", tag))
     }
 

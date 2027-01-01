@@ -16,7 +16,6 @@ struct PolkaReadingContents: View {
                 PolkaOption(value: ReadingHelp.fingers, title: text["polkaPiece.reading.fingers"]),
                 PolkaOption(value: ReadingHelp.signs, title: text["polkaPiece.reading.signs"]),
             ], selection: $cards.help)
-                .environment(\.polkaWindowTones, true)
                 .accessibilityIdentifier("ml-reading-helps")
                 .polkaToolRow()
             switch cards.help {
@@ -115,7 +114,7 @@ struct PolkaSignsHelp: View {
     private func rows(_ signs: [Understanding.Sign]) -> some View {
         VStack(spacing: 0) {
             ForEach(Array(signs.enumerated()), id: \.offset) { index, sign in
-                if index > 0 { PolkaRule(colour: PolkaColor.hair) }
+                if index > 0 { PolkaRule(colour: PolkaColor.line) }
                 PolkaSignRow(sign: sign, picture: reading.pictures.indices.contains(index) ? reading.pictures[index] : nil,
                              chosen: reading.chosenSign == index, hint: text["polkaPiece.signs.row.hint"]) {
                     session.score.reading.chooseSign(index)
@@ -173,7 +172,7 @@ struct PolkaSignRowStyle: PolkaPressable {
     func face(_ label: Configuration.Label, _ state: PolkaControlState) -> some View {
         let shape = RoundedRectangle(cornerRadius: PolkaRadius.md)
         return label
-            .background(state.pressed ? PolkaColor.surface2 : Color.clear, in: shape)
+            .background(state.pressed ? PolkaColor.track : Color.clear, in: shape)
             .overlay { shape.strokeBorder(chosen ? PolkaColor.app : Color.clear, lineWidth: PolkaMeasure.selectedBorder) }
             .polkaFocusRing(state.focused, cornerRadius: PolkaRadius.md)
     }

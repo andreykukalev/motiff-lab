@@ -83,7 +83,7 @@ test("every text allowed a never-said word still says one, so the list keeps no 
  * none of the screens of version 2.0 so far.
  */
 const MOTIFF_SERVER_TEXTS = new Set([]);
-const namesMotiffServer = (text) => /сервер\S*\s+Motiff Lab|Motiff Lab(?:'s)? server/i.test(text);
+const namesMotiffServer = (text) => /сервер\S*\s+\{app\}|\{app\}(?:'s)? server/i.test(text);
 
 test("only the saving and assistant texts name Motiff Lab's server; scanning says the scan server", () => {
     const named = texts.filter(([, , text]) => namesMotiffServer(text)).map(([language, key]) => `${language} ${key}`);
@@ -124,6 +124,13 @@ const SPOKEN_BARS = new Map([
     ["drafts.anchorLabel", "the aria-label of the page's mark of an anchor"],
     ["performance.markerLabel", "the aria-label of the page's marker of a version"],
 ]);
+/** Words the shelf writes on the screen, the one place the kit gives the word to («Порядок на полке, 1194», «Кнопка возврата»; canvas NT-02, NE-27). */
+const ON_THE_SHELF = new Map([
+    ["polkaPiece.place.bars", "the place in the middle of the shelf, «Такты 4–8»"],
+    ["polkaPiece.place.bar", "the place in the middle of the shelf, «Такт 22»"],
+    ["polkaPiece.wayBack.bars", "the way back, «Назад к тактам 4–8»"],
+    ["polkaPiece.wayBack.bar", "the way back, «Назад к такту 25»"],
+]);
 /** Texts of the interface before 2.0 that no screen of «Полка» shows yet: each is rewritten with the screen that shows it. */
 const NOT_ON_A_SCREEN_YET = new Map([
     ["sources.appWrittenBars.one", "«Как напечатано»: the sources' screen is a later stage"],
@@ -140,11 +147,11 @@ const NUMBERED_BAR = {
     en: /\bbars?:? \{\d\}|\{\d\} bars?\b|pickup to \{\d\}/i,
 };
 
-test("no text on the screen writes a bar's number with the word «такт»: only VoiceOver's do", () => {
+test("no text on the screen writes a bar's number with the word «такт»: only VoiceOver's and the shelf's do", () => {
     const worded = [...new Set(texts.filter(([language, , text]) => NUMBERED_BAR[language].test(text)).map(([, key]) => key))];
-    const unlisted = worded.filter((key) => !SPOKEN_BARS.has(key) && !NOT_ON_A_SCREEN_YET.has(key));
+    const unlisted = worded.filter((key) => !SPOKEN_BARS.has(key) && !ON_THE_SHELF.has(key) && !NOT_ON_A_SCREEN_YET.has(key));
     assert.deepEqual(unlisted, [], "write the bar in numerals (barsSpan: «8.», «5–8»), or list the text as VoiceOver's with where it is said");
-    const needless = [...SPOKEN_BARS.keys(), ...NOT_ON_A_SCREEN_YET.keys()].filter((key) => !worded.includes(key));
+    const needless = [...SPOKEN_BARS.keys(), ...ON_THE_SHELF.keys(), ...NOT_ON_A_SCREEN_YET.keys()].filter((key) => !worded.includes(key));
     assert.deepEqual(needless, [], "a listed text that names no bar's number any more leaves the list");
 });
 
@@ -226,4 +233,17 @@ test("the fields read are there: a renamed field does not pass by being empty", 
     assert.equal(CORE_NUMBERED_BAR.test("3 position shifts (in bars 2–3)."), true);
     assert.equal(CORE_NUMBERED_BAR.test("3 position shifts (in 2–3)."), false);
     assert.equal(CORE_NUMBERED_BAR.test("по аккорду на такт"), false, "the word as a concept stays");
+});
+
+/** Swift that writes Russian and is no text of a screen: the language's own data, what the assistant's model reads, the DEBUG samples. */
+const RUSSIAN_IN_SWIFT = [
+    "Library/LibraryShelf.swift", // the alphabet of the shelf's letters
+    "Assistant/Dictation.swift", // the terms speech recognition listens for
+    "Assistant/AssistantTurns.swift", "Assistant/AssistantActing.swift", // words to the model, never shown
+];
+
+test("no text of a screen stands in the code: it is in a file of each language", () => {
+    const written = readdirSync(swiftDir, { recursive: true }).filter((file) => file.endsWith(".swift") && !/PolkaGallery\w*\.swift$|Seed\.swift$/.test(file))
+        .filter((file) => (readFileSync(new URL(file, swiftDir), "utf8").replace(/(?<!:)\/\/.*$/gm, "").match(/"(?:[^"\\]|\\.)*"/g) ?? []).some((text) => /[а-яё]/i.test(text)));
+    assert.deepEqual(written.sort(), [...RUSSIAN_IN_SWIFT].sort(), "put the text into the folder's Words/*.json and read it by its key");
 });

@@ -43,7 +43,7 @@ struct PolkaRecordingSigns: View {
             sign(text["polkaRecording.segment.clear"], .x, session.clearSegment)
                 .accessibilityIdentifier("ml-signs-clear")
         }
-        .background { shape.fill(PolkaColor.paper).polkaShadow(PolkaShadow.cue) }
+        .background { shape.fill(PolkaColor.raised).polkaShadow(PolkaShadow.cue) }
         .overlay { shape.stroke(PolkaColor.controlBorder, lineWidth: PolkaMeasure.controlBorderWidth).allowsHitTesting(false) }
         .accessibilityElement(children: .contain)
     }
@@ -56,7 +56,7 @@ struct PolkaRecordingSigns: View {
         Button(action: action) {
             PolkaIcon(icon, size: PolkaRecordMeasure.iconStep).frame(width: PolkaRecordMeasure.signsZone).frame(maxHeight: .infinity)
         }
-        .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRecordMeasure.buttonRadius))
+        .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md))
         .accessibilityLabel(title)
         .help(title)
     }
@@ -67,7 +67,7 @@ private struct PolkaRecordingPlate: Shape {
     let tail: Double
 
     func path(in rect: CGRect) -> Path {
-        let radius = PolkaRecordMeasure.buttonRadius, half = PolkaRecordMeasure.signsTail
+        let radius = PolkaRadius.md, half = PolkaRecordMeasure.signsTail
         let at = min(max(rect.minX + tail, rect.minX + radius + half), rect.maxX - radius - half)
         return Path(roundedRect: rect, cornerRadius: radius).union(Path { path in
             path.move(to: CGPoint(x: at - half, y: rect.maxY))

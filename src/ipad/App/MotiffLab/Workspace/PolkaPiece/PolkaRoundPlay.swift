@@ -11,7 +11,7 @@ struct PolkaRoundPlay: View {
     var body: some View {
         Button(action: press) {
             PolkaIcon(sounding ? .pause : .play, size: PolkaMeasure.iconLarge)
-                .foregroundStyle(PolkaColor.paper)
+                .foregroundStyle(PolkaColor.onInk)
                 .frame(width: size, height: size)
                 .background(enabled ? PolkaColor.ink : PolkaColor.nodata, in: Circle())
         }

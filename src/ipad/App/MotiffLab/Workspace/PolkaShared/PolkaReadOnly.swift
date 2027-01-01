@@ -31,7 +31,7 @@ struct PolkaReadOnlySign: View {
             }
             .padding(.horizontal, worded ? PolkaSpace.md : 0)
             .frame(minWidth: PolkaSize.touchMin, minHeight: PolkaSize.touchMin)
-            .background(PolkaColor.surface3, in: RoundedRectangle(cornerRadius: PolkaRadius.md))
+            .background(PolkaColor.track, in: RoundedRectangle(cornerRadius: PolkaRadius.md))
         }
         .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md))
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)

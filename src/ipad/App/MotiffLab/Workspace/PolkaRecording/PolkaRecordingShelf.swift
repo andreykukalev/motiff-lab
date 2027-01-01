@@ -33,8 +33,8 @@ struct PolkaRecordingShelf: View {
             rows(edge: PolkaSpace.sm, speed: PolkaRecordMeasure.speedNarrow, arrows: false).frame(idealWidth: 0, maxWidth: .infinity)
         }
         .polkaCatches(overNotes: true)
-        .background(PolkaColor.shelf.ignoresSafeArea(edges: .bottom))
-        .overlay(alignment: .top) { PolkaRule(colour: PolkaColor.hair).accessibilityHidden(true) }
+        .background(PolkaColor.paper.ignoresSafeArea(edges: .bottom))
+        .overlay(alignment: .top) { PolkaRule(colour: PolkaColor.line).accessibilityHidden(true) }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("ml-shelf")
     }
@@ -202,7 +202,6 @@ struct PolkaRecordingRegion: View {
 
     var body: some View {
         let text = session.text
-        let shape = RoundedRectangle(cornerRadius: PolkaRadius.xl)
         HStack(spacing: 0) {
             let kept = words.mark != nil
             side(text[kept ? "polkaRecording.bookmark.remove" : "polkaRecording.bookmark.add"], kept ? .save1 : .save0,
@@ -229,15 +228,14 @@ struct PolkaRecordingRegion: View {
                 .accessibilityIdentifier("ml-region-clear")
         }
         .frame(maxHeight: .infinity)
-        .background(PolkaColor.band, in: shape)
-        .overlay { shape.strokeBorder(PolkaColor.edge, lineWidth: PolkaMeasure.placeEdge).allowsHitTesting(false) }
+        .polkaFace(on: true, in: RoundedRectangle(cornerRadius: PolkaRadius.md))
     }
 
     private func side(_ title: String, _ icon: PolkaIconName, _ size: CGFloat, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
             PolkaIcon(icon, size: size).frame(width: PolkaRecordMeasure.regionSide, height: PolkaRecordMeasure.button)
         }
-        .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.xl))
+        .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md))
         .accessibilityLabel(title)
         .help(title)
     }

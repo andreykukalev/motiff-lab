@@ -82,7 +82,7 @@ struct PolkaRecordingTouches: ViewModifier {
         if let finger, let words = session.fingerWords {
             let right = finger.x + PolkaRecordMeasure.bubbleGap
             Text(words).polkaText(PolkaType.label.sized(PolkaRecordMeasure.word)).monospacedDigit()
-                .foregroundStyle(PolkaColor.paper)
+                .foregroundStyle(PolkaColor.onInk)
                 .padding(.horizontal, PolkaRecordMeasure.bubbleInset)
                 .fixedSize()
                 .frame(height: PolkaRecordMeasure.bubble)

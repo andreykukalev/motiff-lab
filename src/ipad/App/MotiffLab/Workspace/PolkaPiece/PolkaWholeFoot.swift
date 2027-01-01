@@ -22,7 +22,7 @@ struct PolkaWholeFoot: View {
     var body: some View {
         if marking.on {
             line(PolkaSectionLine(marking: marking, own: own, session: session)).overlay(alignment: .top) {
-                Rectangle().fill(PolkaColor.hair).frame(height: PolkaSize.lineWidth)
+                Rectangle().fill(PolkaColor.line).frame(height: PolkaSize.lineWidth)
             }
             .polkaAboveKeyboard()
         } else if panel == nil, structure.answer != nil, own.sections.isEmpty {

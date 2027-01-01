@@ -38,7 +38,7 @@ struct PolkaSearchField: View {
             }
         }
         .padding(.leading, PolkaSpace.md)
-        .polkaField(focused: focused, opensEmpty: true, height: height)
+        .polkaField(focused: focused, opensEmpty: true, height: height ?? PolkaSize.field)
         .onTapGesture { focused = true }
     }
 }

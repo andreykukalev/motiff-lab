@@ -120,7 +120,6 @@ struct PolkaLibraryTop: View {
                          height: PolkaLibraryMeasure.searchHeight) {
             Task { if let first = await browser.firstFound() { open(first) } }
         }
-        .polkaWindowTones()
     }
 
     /// The row of plates, one line that is scrolled sideways where it has no room for the filters (design/polka/behavior.ru.md,
@@ -220,7 +219,7 @@ private struct PolkaLibraryTabs: View {
                         .padding(.trailing, PolkaSpace.lg)
                 }
                 .polkaScrollsInBar()
-                .background(PolkaColor.track, in: UnevenRoundedRectangle(topLeadingRadius: PolkaRadius.lg, bottomLeadingRadius: PolkaRadius.lg))
+                .background(PolkaColor.track, in: UnevenRoundedRectangle(topLeadingRadius: PolkaRadius.md, bottomLeadingRadius: PolkaRadius.md))
                 .onChange(of: shown, initial: true) { _, shown in if let shown { proxy.scrollTo(shown) } }
             }
             .padding(.trailing, -PolkaSpace.lg)
@@ -266,9 +265,9 @@ private struct PolkaLibraryTabs: View {
             .foregroundStyle(PolkaColor.ink)
             .padding(.horizontal, PolkaSpace.md)
             .frame(minHeight: PolkaSize.touchMin)
-            .background { if on { RoundedRectangle(cornerRadius: PolkaRadius.md).fill(PolkaColor.paper).polkaShadow(PolkaShadow.pill) } }
+            .background { if on { RoundedRectangle(cornerRadius: PolkaRadius.sm).fill(PolkaColor.raised).polkaShadow(PolkaShadow.raised) } }
         }
-        .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md))
+        .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.sm, fill: PolkaColor.line))
         .polkaSelected(on)
         .id(tab)
     }

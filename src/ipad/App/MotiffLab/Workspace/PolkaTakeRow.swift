@@ -55,7 +55,7 @@ struct PolkaTakeRow: View {
         let name = words.name
         let said = text.format(playing ? "polkaPiece.takes.pause" : "polkaPiece.takes.listen", name)
         VStack(spacing: 0) {
-            PolkaRule(colour: PolkaColor.hair)
+            PolkaRule(colour: PolkaColor.line)
             HStack(spacing: PolkaSpace.md) {
                 Button(action: play) {
                     PolkaIcon(playing ? .pause : .play, size: PolkaMeasure.iconLarge)
@@ -114,11 +114,11 @@ struct PolkaTakeRow: View {
                 if let compare {
                     PolkaMoreItem(title: compareTitle ?? text["polkaPiece.takes.compare"], sign: .icon(.swap), close: { moreOpen = false }, action: compare)
                         .polkaUnavailable(waits)
-                    PolkaRule(colour: PolkaColor.hair)
+                    PolkaRule(colour: PolkaColor.line)
                 }
                 if let click = self.take.click {
                     clickRow(click)
-                    PolkaRule(colour: PolkaColor.hair)
+                    PolkaRule(colour: PolkaColor.line)
                 }
                 PolkaMoreItem(title: text["polkaPiece.takes.delete"], sign: .icon(.trash), close: { moreOpen = false }, action: remove)
             }
@@ -133,14 +133,13 @@ struct PolkaTakeRow: View {
         return HStack(spacing: PolkaSpace.md) {
             PolkaIcon(.metro, size: PolkaMeasure.moreIcon).foregroundStyle(PolkaColor.ink)
                 .frame(width: PolkaMeasure.moreIconTile, height: PolkaMeasure.moreIconTile)
-                .background(PolkaColor.surface3, in: Circle())
+                .background(PolkaColor.track, in: Circle())
                 .accessibilityHidden(true)
             Text(title).polkaText(PolkaType.label).foregroundStyle(PolkaColor.ink).multilineTextAlignment(.leading)
                 .accessibilityHidden(true)
             Spacer(minLength: 0)
             PolkaSwitch(isOn: Binding(get: { click.heard }, set: hearClick), name: title, hint: nil)
                 .fixedSize()
-                .polkaSwitchFrame()
         }
         .frame(maxWidth: .infinity, minHeight: PolkaSize.control, alignment: .leading)
         .padding(.horizontal, PolkaSpace.sm)

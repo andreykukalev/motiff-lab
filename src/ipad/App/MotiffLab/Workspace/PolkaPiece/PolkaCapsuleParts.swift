@@ -14,8 +14,7 @@ struct PolkaCapsuleButton: View {
         Button(action: action) {
             PolkaIcon(icon, size: PolkaMeasure.iconLarge)
                 .frame(width: PolkaSize.touchMin, height: PolkaMeasure.capsuleToolHeight)
-                .background(selected ? PolkaColor.paper : Color.clear, in: shape)
-                .overlay { if selected { shape.strokeBorder(PolkaColor.edge, lineWidth: PolkaMeasure.capsuleToolBorder) } }
+                .polkaFace(on: selected, quiet: true, in: shape)
                 .frame(minHeight: PolkaSize.touchMin)
         }
         .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.sm))

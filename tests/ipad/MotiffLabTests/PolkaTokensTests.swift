@@ -23,16 +23,16 @@ final class PolkaTokensTests: XCTestCase {
         XCTAssertEqual(PolkaPalette.ink.value(in: .dark), PolkaRGBA(0xF4EFE4))
         XCTAssertEqual(PolkaPalette.ink.value(in: .light), PolkaRGBA(0x141414))
         XCTAssertEqual(PolkaPalette.nodata.value(in: .dark), PolkaPalette.nodata.light, "kit rules: no dark pair, the light value")
-        XCTAssertEqual(PolkaPalette.byName.count, 54, "49 colours, the eight of 28 and 29 December among them, and 5 states")
-        XCTAssertEqual(PolkaPalette.questionBubble.value(in: .dark), PolkaRGBA(0x403A30), "kit revision 103: the dark question bubble")
+        XCTAssertEqual(PolkaPalette.byName.count, 61, "the colours of 1 January 2027, their names of before, and 5 states")
+        XCTAssertEqual(PolkaPalette.on.value(in: .dark), PolkaRGBA(0x5E4919), "what is on, open or chosen")
         XCTAssertEqual(PolkaPalette.sourceReading.value(in: .dark), PolkaRGBA(0xE3B65B), "kit revision 103: the dark «Прочтение»")
         XCTAssertEqual(PolkaPalette.byName["text-2"], PolkaPalette.text2)
     }
 
     func testAColourFollowsTheThemeItIsDrawnIn() {
         let paper = UIColor(PolkaColor.paper)
-        XCTAssertEqual(rgb(paper.resolvedColor(with: light)), [1, 1, 1])
-        XCTAssertEqual(rgb(paper.resolvedColor(with: dark)), [0x1B, 0x19, 0x16].map { CGFloat($0) / 255 })
+        XCTAssertEqual(rgb(paper.resolvedColor(with: light)), [0xF8, 0xF1, 0xEA].map { CGFloat($0) / 255 })
+        XCTAssertEqual(rgb(paper.resolvedColor(with: dark)), [0x26, 0x20, 0x1B].map { CGFloat($0) / 255 })
         let ledge2 = UIColor(PolkaColor.ledge2)
         XCTAssertEqual(rgb(ledge2.resolvedColor(with: light)), rgb(ledge2.resolvedColor(with: dark)))
     }
@@ -42,10 +42,10 @@ final class PolkaTokensTests: XCTestCase {
         XCTAssertEqual(PolkaPalette.statePrimaryPressed.light, PolkaPalette.text2.light)
         XCTAssertEqual(PolkaPalette.statePrimaryPressed.dark, PolkaPalette.text2.dark)
         XCTAssertEqual(PolkaPalette.statePlayPressed.dark, PolkaPalette.edge.dark)
-        XCTAssertEqual(PolkaPalette.stateStepperPressed.value(in: .dark), PolkaPalette.ledge3.light, "the shelf is dark in both themes")
-        XCTAssertEqual(PolkaPalette.stateToggleOn.light, PolkaPalette.ink.light)
-        XCTAssertEqual(PolkaPalette.stateToggleOn.dark, PolkaPalette.brass.dark, "a brass track in the dark theme")
-        XCTAssertEqual(PolkaPalette.stateToggleThumb.dark, PolkaPalette.ledge.dark)
+        XCTAssertEqual(PolkaPalette.stateStepperPressed.value(in: .dark), PolkaPalette.track.dark)
+        XCTAssertEqual(PolkaPalette.stateToggleOn.light, PolkaPalette.edge.light, "on is always amber")
+        XCTAssertEqual(PolkaPalette.stateToggleOn.dark, PolkaPalette.edge.dark)
+        XCTAssertEqual(PolkaPalette.stateToggleThumb.dark, PolkaRGBA(0xFFFFFF), "white in both themes")
         XCTAssertEqual(PolkaPalette.byName["state.toggle-thumb"], PolkaPalette.stateToggleThumb)
     }
 

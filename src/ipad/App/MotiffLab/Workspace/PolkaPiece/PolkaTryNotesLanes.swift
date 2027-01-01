@@ -18,9 +18,9 @@ struct PolkaTryNotesLanes: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            PolkaRule(colour: PolkaColor.hair)
+            PolkaRule(colour: PolkaColor.line)
             top
-            PolkaRule(colour: PolkaColor.hair)
+            PolkaRule(colour: PolkaColor.line)
             if roll.failed {
                 PolkaLanesFailure(roll: roll, text: text)
             } else {

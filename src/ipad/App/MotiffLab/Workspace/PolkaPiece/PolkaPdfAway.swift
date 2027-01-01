@@ -130,7 +130,7 @@ struct PolkaPdfAwayScreen: View {
                     if pages > 0 { Text(text.format("polkaPdf.away.pages", String(pages))).polkaText(PolkaType.speedValue).foregroundStyle(PolkaColor.ink) }
                     Text(text["polkaPdf.away.none"]).polkaText(PolkaType.small).foregroundStyle(PolkaColor.textMuted)
                 }
-                .modifier(PolkaPdfPagesRoom())
+                .polkaPagesRoom()
                 .accessibilityElement(children: .combine)
             } forward: {
                 PolkaShelfArrow(way: .forward, title: text["polkaPdf.forward"], why: text["polkaPdf.nowhere"], printed: true) {}

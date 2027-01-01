@@ -280,7 +280,7 @@ private struct PolkaSignInBanner: View {
         let key = "polkaSettings.problem." + problem.rawValue
         // The same is said under a field too, where there is no title over it.
         let (title, line) = (text[key + ".title"], text[problem == .tooManyTries ? key + ".framed" : key])
-        let shape = RoundedRectangle(cornerRadius: PolkaRadius.lg)
+        let shape = RoundedRectangle(cornerRadius: PolkaRadius.md)
         HStack(alignment: .top, spacing: PolkaSpace.sm) {
             PolkaIcon(problem == .offline ? .wifioff : .info, size: PolkaMeasure.iconSmall).foregroundStyle(PolkaColor.danger)
             VStack(alignment: .leading, spacing: PolkaSpace.xs) {

@@ -15,7 +15,7 @@ struct PolkaNoteNamesPage: View {
                 .accessibilityIdentifier("ml-settings-lane-names")
                 .polkaSettingsCell()
         }
-        .polkaRaised(cornerRadius: PolkaRadius.lg)
+        .polkaRaised()
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityIdentifier("ml-settings-notes")
     }

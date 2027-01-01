@@ -9,49 +9,49 @@ enum PolkaPalette {
     static let ink = PolkaColorPair(light: PolkaRGBA(0x141414), dark: PolkaRGBA(0xF4EFE4))
     /// Второстепенный текст средней важности
     static let text2 = PolkaColorPair(light: PolkaRGBA(0x3F3B34), dark: PolkaRGBA(0xD8D1C3))
-    /// Подписи, пояснения. 7,4:1 на белом
-    static let textMuted = PolkaColorPair(light: PolkaRGBA(0x5A554B), dark: PolkaRGBA(0xBDB5A5))
-    /// Полка, верх, панели, карточки, поля ввода; страница нот и PDF отдельно, color.page
-    static let paper = PolkaColorPair(light: PolkaRGBA(0xFFFFFF), dark: PolkaRGBA(0x1B1916))
-    /// Страница нот, PDF и нот черновика. Белая в обеих темах (24.12); всё, что на ней лежит, берёт светлые значения
+    /// Подписи, пояснения. 6,7:1 на paper, 7,5:1 на raised
+    static let textMuted = PolkaColorPair(light: PolkaRGBA(0x5E5348), dark: PolkaRGBA(0xC4B6A6))
+    /// Один тёплый тон: верх, карта пьесы, полка, панели, окна, меню, библиотека. Не страница (color.page) и не то, что нажимают (color.raised)
+    static let paper = PolkaColorPair(light: PolkaRGBA(0xF8F1EA), dark: PolkaRGBA(0x26201B))
+    /// Страница нот, PDF и нот черновика. Белая в обеих темах
     static let page = PolkaColorPair(light: PolkaRGBA(0xFFFFFF))
     /// Тёплая бумага: один слой поверх страницы с умножением (multiply), яркость 84 %. В светлой теме на весь экран пьесы, в тёмной только на страницу. Предложено 24.12, выключено по умолчанию (PS-18…PS-20)
     static let pageWarm = PolkaColorPair(light: PolkaRGBA(0xF6EBD2))
-    /// Фон боковой панели
-    static let ground = PolkaColorPair(light: PolkaRGBA(0xEFECE3), dark: PolkaRGBA(0x22201B))
-    /// Боковое меню библиотеки, блоки пояснений
-    static let surface2 = PolkaColorPair(light: PolkaRGBA(0xF4F2EC), dark: PolkaRGBA(0x26221A))
-    /// Плитка значка, выбранная строка
-    static let surface3 = PolkaColorPair(light: PolkaRGBA(0xF1EEE6), dark: PolkaRGBA(0x2C2821))
-    /// Фон выбранной радиокнопки и плитки
-    static let surfaceSelected = PolkaColorPair(light: PolkaRGBA(0xF7F5EF), dark: PolkaRGBA(0x3A3226))
-    /// Тонкие разделители на бумаге (не граница элемента управления)
-    static let hair = PolkaColorPair(light: PolkaRGBA(0xE6E2D9), dark: PolkaRGBA(0x34302A))
-    /// Рамки карточек и панелей (декоративные)
-    static let line = PolkaColorPair(light: PolkaRGBA(0xD9D5CA), dark: PolkaRGBA(0x3A352C))
-    /// Граница кнопок, полей, переключателей. 3,7:1 — годится как граница элемента управления
-    static let controlBorder = PolkaColorPair(light: PolkaRGBA(0x8C8576), dark: PolkaRGBA(0x7A7365))
-    /// Только декоративно. 1,7:1 — НЕ использовать как единственную границу кнопки
-    static let borderSoft = PolkaColorPair(light: PolkaRGBA(0xC9C4B8))
-    /// Основная тёмная кнопка, тёмные подсказки, игра с листа; полка теперь color.shelf
-    static let ledge = PolkaColorPair(light: PolkaRGBA(0x16140F), dark: PolkaRGBA(0x0E0D0A))
-    /// Приподнятые элементы на полке (поле темпа, сегменты)
+    /// То же, что paper: фон библиотеки и панелей
+    static let ground = PolkaColorPair(light: PolkaRGBA(0xF8F1EA), dark: PolkaRGBA(0x26201B))
+    /// То же, что track; нажатое состояние белой кнопки
+    static let surface2 = PolkaColorPair(light: PolkaRGBA(0xECE0D5), dark: PolkaRGBA(0x18130F))
+    /// То же, что track
+    static let surface3 = PolkaColorPair(light: PolkaRGBA(0xECE0D5), dark: PolkaRGBA(0x18130F))
+    /// То же, что on: выбранная строка и плитка
+    static let surfaceSelected = PolkaColorPair(light: PolkaRGBA(0xF4D696), dark: PolkaRGBA(0x5E4919))
+    /// То же, что line
+    static let hair = PolkaColorPair(light: PolkaRGBA(0xDFD2C5), dark: PolkaRGBA(0x40372E))
+    /// Разделители и край белых карточек и кнопок полки (не граница, по которой узнают кнопку)
+    static let line = PolkaColorPair(light: PolkaRGBA(0xDFD2C5), dark: PolkaRGBA(0x40372E))
+    /// Рамка 1,5 обычной кнопки, выключенный переключатель. 3,4:1 на paper, 3,8:1 на raised
+    static let controlBorder = PolkaColorPair(light: PolkaRGBA(0x91806F), dark: PolkaRGBA(0x857767))
+    /// То же, что line, только украшение
+    static let borderSoft = PolkaColorPair(light: PolkaRGBA(0xDFD2C5))
+    /// Тёмные подсказки и ручка выхода из игры с листа. К полке не относится
+    static let ledge = PolkaColorPair(light: PolkaRGBA(0x141414), dark: PolkaRGBA(0x18130F))
+    /// Нажатое на ledge
     static let ledge2 = PolkaColorPair(light: PolkaRGBA(0x26221A))
-    /// Разделители на полке
+    /// Разделители на ledge
     static let ledge3 = PolkaColorPair(light: PolkaRGBA(0x34302A))
-    /// Текст и значки на полке и на тёмной кнопке. 16:1
+    /// Текст и значки на ledge. 16:1
     static let onLedge = PolkaColorPair(light: PolkaRGBA(0xF4EFE4), dark: PolkaRGBA(0xF4EFE4))
-    /// Подписи на полке. 9:1
+    /// Вторичный текст на ledge. 9:1
     static let onLedgeMuted = PolkaColorPair(light: PolkaRGBA(0xBDB5A5))
-    /// Выбранное место, кнопка Play, активный пункт полки, акцентная кнопка
-    static let brass = PolkaColorPair(light: PolkaRGBA(0xE3B65B), dark: PolkaRGBA(0xE3B65B))
-    /// Текст на латуни. 9,7:1
-    static let onBrass = PolkaColorPair(light: PolkaRGBA(0x16140F))
+    /// То же, что on: звучащая кнопка ▶
+    static let brass = PolkaColorPair(light: PolkaRGBA(0xF4D696), dark: PolkaRGBA(0x5E4919))
+    /// Текст и значок на on. 13,1:1
+    static let onBrass = PolkaColorPair(light: PolkaRGBA(0x141414))
     /// Латунный текст на светлом: метка Pro, «действует» у инструмента, 5,1:1 на context-chip
     static let brassText = PolkaColorPair(light: PolkaRGBA(0x74500F), dark: PolkaRGBA(0xE3B65A))
-    /// Края и ручки выбранного места, пунктир тональности пьесы
+    /// Края и ручки выбранного места, включённый переключатель, кольцо знака карандаша. Рамкой у включённых кнопок не бывает
     static let edge = PolkaColorPair(light: PolkaRGBA(0xA87820), dark: PolkaRGBA(0xC99A3C))
-    /// Заливка выбранного места поверх нот, вдвое тоньше прежней; уголки только снизу (правило 18 «Лист на пюпитре», 20.12, PS-01…PS-05)
+    /// Заливка выбранного места на странице нот, больше нигде
     static let band = PolkaColorPair(light: PolkaRGBA(0xE3B65B, alpha: 0.12), dark: PolkaRGBA(0xE3B65B, alpha: 0.2))
     /// Всё, что пишет или предполагает приложение: подписи нот, предположения, ссылки в справку, отличия. 8,2:1
     static let app = PolkaColorPair(light: PolkaRGBA(0x2B3FBF), dark: PolkaRGBA(0xAEB8FF))
@@ -65,8 +65,8 @@ enum PolkaPalette {
     static let ok = PolkaColorPair(light: PolkaRGBA(0x2E7D4F), dark: PolkaRGBA(0x6CC092))
     /// Удаление, необратимое. 6,5:1
     static let danger = PolkaColorPair(light: PolkaRGBA(0xB3261E), dark: PolkaRGBA(0xFF8A80))
-    /// Полоса «не хватает данных» у ответа
-    static let nodata = PolkaColorPair(light: PolkaRGBA(0xA39C8C))
+    /// Нет данных и недоступное; только рядом со словами
+    static let nodata = PolkaColorPair(light: PolkaRGBA(0xA99A8A))
     /// Затемнение под диалогом
     static let scrim = PolkaColorPair(light: PolkaRGBA(0x16140F, alpha: 0.38))
     /// Курсор звука в нотах и в полосе всей пьесы; единственное этого цвета. 4,86:1 на белом, 4,19 на заливке места. Текст этим цветом на surface-2: #B8301A
@@ -75,14 +75,14 @@ enum PolkaPalette {
     static let playheadText = PolkaColorPair(light: PolkaRGBA(0xB8301A))
     /// Окно видимого в полосе всей пьесы; рамка ink 2 px, скругление 7
     static let viewportFill = PolkaColorPair(light: PolkaRGBA(0x141414, alpha: 0.07))
-    /// Полка внизу: цвет бумаги; ledge остаётся для тёмных кнопок и подсказок (правило 18 «Лист на пюпитре», 20.12, PS-01…PS-05)
-    static let shelf = PolkaColorPair(light: PolkaRGBA(0xFFFFFF), dark: PolkaRGBA(0x1B1916))
+    /// Полка внизу, светлая; в тёмной теме dark.paper
+    static let shelf = PolkaColorPair(light: PolkaRGBA(0xF8F1EA), dark: PolkaRGBA(0x26201B))
     /// Знак «Прочтение» в ответе ассистента: латунь темнее brass, 5,35:1 на белом (правило 20, B-24)
     static let sourceReading = PolkaColorPair(light: PolkaRGBA(0x8A6420), dark: PolkaRGBA(0xE3B65B))
-    /// Вопрос музыканта в разговоре: светлая плашка, текст ink (было ink с белым текстом; правило 18, 22.12)
-    static let questionBubble = PolkaColorPair(light: PolkaRGBA(0xE7E2D6), dark: PolkaRGBA(0x403A30))
-    /// О чём вопрос к ассистенту: место или «Вся пьеса». Текст ink 13,1:1
-    static let contextChip = PolkaColorPair(light: PolkaRGBA(0xF4D696), dark: PolkaRGBA(0x574318))
+    /// То же, что on: вопрос музыканта в разговоре, без рамки. Текст ink 13,1:1
+    static let questionBubble = PolkaColorPair(light: PolkaRGBA(0xF4D696), dark: PolkaRGBA(0x5E4919))
+    /// То же, что on: о чём вопрос к ассистенту, шапка места
+    static let contextChip = PolkaColorPair(light: PolkaRGBA(0xF4D696), dark: PolkaRGBA(0x5E4919))
     /// Кнопки входа через Apple, Google, Microsoft: заливка в обеих темах (AC-04, AC-21)
     static let providerFill = PolkaColorPair(light: PolkaRGBA(0xFFFFFF))
     /// Рамка 1 тех же кнопок в светлой теме; в тёмной рамки нет. 4,5:1
@@ -93,26 +93,40 @@ enum PolkaPalette {
     static let trial = PolkaColorPair(light: PolkaRGBA(0x1F6F5C))
     /// Заливка на карте пьесы там, где стоит проба
     static let trialTint = PolkaColorPair(light: PolkaRGBA(0x1F6F5C, alpha: 0.13))
-    /// Фон окна, его шапки и низа (28.12, B-119). Тот же тон, что surface-2
-    static let window = PolkaColorPair(light: PolkaRGBA(0xF4F2EC), dark: PolkaRGBA(0x22201B))
-    /// Подложка в окне: то, что только читают (пояснение, файл, список, состояние), и дорожка переключателя (28.12)
-    static let track = PolkaColorPair(light: PolkaRGBA(0xE7E2D6), dark: PolkaRGBA(0x15130F))
-    /// Левый столбец настроек и регистрации (28.12, B-96, AC-05)
-    static let side = PolkaColorPair(light: PolkaRGBA(0xEAE6DB), dark: PolkaRGBA(0x1B1916))
-    /// В окне только то, что нажимают: поле, строка, вариант, плашка переключателя (28.12)
-    static let raised = PolkaColorPair(light: PolkaRGBA(0xFFFFFF), dark: PolkaRGBA(0x343027))
+    /// То же, что paper: фон окна, его шапки и низа
+    static let window = PolkaColorPair(light: PolkaRGBA(0xF8F1EA), dark: PolkaRGBA(0x26201B))
+    /// Дорожка переключателя, боковой столбец, подложка под тем, что только читают
+    static let track = PolkaColorPair(light: PolkaRGBA(0xECE0D5), dark: PolkaRGBA(0x18130F))
+    /// То же, что track: левый столбец настроек, регистрации, библиотеки в окне
+    static let side = PolkaColorPair(light: PolkaRGBA(0xECE0D5), dark: PolkaRGBA(0x18130F))
+    /// Только то, что нажимают: кнопка, поле, строка, карточка, выбранный сегмент
+    static let raised = PolkaColorPair(light: PolkaRGBA(0xFFFFFF), dark: PolkaRGBA(0x3A3129))
     /// Звучащая клавиша в «Падающих нотах», целиком, белая и чёрная (29.12, IN-06)
     static let keyOn = PolkaColorPair(light: PolkaRGBA(0xEDC673))
-    /// Главная тёмная кнопка (фон ink) при нажатии; текст paper, 11.13:1
+    /// Включено, открыто, выбрано: кнопка, строка, плашка. Всегда заливка без рамки. Текст ink 13,1:1
+    static let on = PolkaColorPair(light: PolkaRGBA(0xF4D696), dark: PolkaRGBA(0x5E4919))
+    /// Действующее, когда площадь большая: карточка действующего инструмента, строка открытой пьесы
+    static let onSoft = PolkaColorPair(light: PolkaRGBA(0xFBF0D9), dark: PolkaRGBA(0x3B321F))
+    /// Текст и значок на главной чёрной кнопке
+    static let onInk = PolkaColorPair(light: PolkaRGBA(0xFFFFFF), dark: PolkaRGBA(0x26201B))
+    /// Знак «в стопке» с минусом; рисунок внутри color.stack-in-mark
+    static let stackIn = PolkaColorPair(light: PolkaRGBA(0xE6B03A))
+    /// Рисунок на stack-in. 6,1:1
+    static let stackInMark = PolkaColorPair(light: PolkaRGBA(0x4A3305))
+    /// Знак «положить в стопку» с плюсом: серая плашка, плюс белый
+    static let stackOut = PolkaColorPair(light: PolkaRGBA(0x968E80))
+    /// Главная чёрная кнопка при нажатии; текст on-ink, 11,1:1
     static let statePrimaryPressed = PolkaColorPair(light: PolkaRGBA(0x3F3B34), dark: PolkaRGBA(0xD8D1C3))
-    /// Play (фон brass) при нажатии; значок on-brass, 4.71:1
+    /// Включённая кнопка при нажатии; значок ink, 4,7:1
     static let statePlayPressed = PolkaColorPair(light: PolkaRGBA(0xA87820), dark: PolkaRGBA(0xC99A3C))
-    /// − и + в поле темпа на полке при нажатии; текст on-ledge, 11.43:1
-    static let stateStepperPressed = PolkaColorPair(light: PolkaRGBA(0x34302A), dark: PolkaRGBA(0x34302A))
-    /// Дорожка включённого переключателя
-    static let stateToggleOn = PolkaColorPair(light: PolkaRGBA(0x141414), dark: PolkaRGBA(0xE3B65B))
-    /// Бегунок переключателя
-    static let stateToggleThumb = PolkaColorPair(light: PolkaRGBA(0xFFFFFF), dark: PolkaRGBA(0x0E0D0A))
+    /// − и + и любая белая кнопка при нажатии; текст ink, 14,2:1
+    static let stateStepperPressed = PolkaColorPair(light: PolkaRGBA(0xECE0D5), dark: PolkaRGBA(0x18130F))
+    /// Дорожка включённого переключателя, 52×32
+    static let stateToggleOn = PolkaColorPair(light: PolkaRGBA(0xA87820), dark: PolkaRGBA(0xC99A3C))
+    /// Бегунок 26, отступ 3
+    static let stateToggleThumb = PolkaColorPair(light: PolkaRGBA(0xFFFFFF), dark: PolkaRGBA(0xFFFFFF))
+    /// Дорожка выключенного переключателя
+    static let stateToggleOff = PolkaColorPair(light: PolkaRGBA(0x91806F), dark: PolkaRGBA(0x857767))
     /// Кольцо фокуса на тёмных поверхностях (полка, тёмные кнопки, тёмная тема). Предложено 15.12.
     static let darkFocus = PolkaRGBA(0xAEB8FF)
 
@@ -167,11 +181,18 @@ enum PolkaPalette {
         "side": side,
         "raised": raised,
         "key-on": keyOn,
+        "on": on,
+        "on-soft": onSoft,
+        "on-ink": onInk,
+        "stack-in": stackIn,
+        "stack-in-mark": stackInMark,
+        "stack-out": stackOut,
         "state.primary-pressed": statePrimaryPressed,
         "state.play-pressed": statePlayPressed,
         "state.stepper-pressed": stateStepperPressed,
         "state.toggle-on": stateToggleOn,
         "state.toggle-thumb": stateToggleThumb,
+        "state.toggle-off": stateToggleOff,
     ]
 }
 
@@ -226,11 +247,18 @@ enum PolkaColor {
     static let side = Color(polka: PolkaPalette.side)
     static let raised = Color(polka: PolkaPalette.raised)
     static let keyOn = Color(polka: PolkaPalette.keyOn)
+    static let on = Color(polka: PolkaPalette.on)
+    static let onSoft = Color(polka: PolkaPalette.onSoft)
+    static let onInk = Color(polka: PolkaPalette.onInk)
+    static let stackIn = Color(polka: PolkaPalette.stackIn)
+    static let stackInMark = Color(polka: PolkaPalette.stackInMark)
+    static let stackOut = Color(polka: PolkaPalette.stackOut)
     static let statePrimaryPressed = Color(polka: PolkaPalette.statePrimaryPressed)
     static let statePlayPressed = Color(polka: PolkaPalette.statePlayPressed)
     static let stateStepperPressed = Color(polka: PolkaPalette.stateStepperPressed)
     static let stateToggleOn = Color(polka: PolkaPalette.stateToggleOn)
     static let stateToggleThumb = Color(polka: PolkaPalette.stateToggleThumb)
+    static let stateToggleOff = Color(polka: PolkaPalette.stateToggleOff)
 }
 
 /// The pen's colours (`color.pen`), the musician's to choose from: the same in both themes, as the page is.

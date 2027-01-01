@@ -62,7 +62,7 @@ struct PolkaRemoveNotesDialog: View {
         }
         .padding(PolkaSpace.lg)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(PolkaColor.surface3, in: RoundedRectangle(cornerRadius: PolkaRadius.lg))
+        .background(PolkaColor.track, in: RoundedRectangle(cornerRadius: PolkaRadius.md))
         .accessibilityElement(children: .contain)
     }
 

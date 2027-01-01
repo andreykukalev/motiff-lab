@@ -78,7 +78,7 @@ struct PolkaEyeButton: View {
                 .frame(width: PolkaSize.control, height: PolkaSize.control)
                 .polkaBarLit(eye.on)
         }
-        .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.lg))
+        .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md))
         .accessibilityLabel(name)
         .accessibilityHint(text["polkaPiece.notesOnly.hint"])
         .help(name)

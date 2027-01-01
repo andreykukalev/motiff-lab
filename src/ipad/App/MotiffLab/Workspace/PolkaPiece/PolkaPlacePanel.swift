@@ -45,18 +45,18 @@ struct PolkaPlacePanel: View {
         VStack(alignment: .leading, spacing: 0) {
             if labels.catalogue != nil {
                 labelRow
-                PolkaRule(colour: PolkaColor.hair)
+                PolkaRule(colour: PolkaColor.line)
             }
             leadBarRow
-            PolkaRule(colour: PolkaColor.hair)
+            PolkaRule(colour: PolkaColor.line)
             addBarRow
             if let chosen = selection.selection {
                 let phrase = asPhrase(chosen)
                 if let phrase {
-                    PolkaRule(colour: PolkaColor.hair)
+                    PolkaRule(colour: PolkaColor.line)
                     PolkaPlacePhraseRow(place: phrase, text: text, make: { session.phrases.make(chosen) }, remove: session.phrases.remove)
                 }
-                PolkaRule(colour: PolkaColor.hair)
+                PolkaRule(colour: PolkaColor.line)
                 HStack(spacing: PolkaSpace.sm) {
                     let named = !session.phrases.nameGiven(to: chosen).isEmpty
                     foot(.pencil, text[named ? "polkaPiece.name.change" : "polkaPiece.name"], main: phrase?.refusal(text) != nil) {
@@ -97,7 +97,6 @@ struct PolkaPlacePanel: View {
                 if on != session.leadBar { session.toggleLeadBar() }
             }), name: title, hint: [does, note].compactMap { $0 }.joined(separator: ". "))
                 .fixedSize()
-                .polkaSwitchFrame()
                 .disabled(why != nil)
         }
     }

@@ -214,7 +214,7 @@ private struct PolkaStackOffer: View {
             content
                 .padding(.horizontal, PolkaSpace.sm)
                 .frame(maxWidth: .infinity, minHeight: PolkaStackMeasure.add)
-                .background(PolkaColor.surface2, in: RoundedRectangle(cornerRadius: PolkaRadius.md))
+                .background(PolkaColor.track, in: RoundedRectangle(cornerRadius: PolkaRadius.md))
         }
     }
 }

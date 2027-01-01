@@ -37,8 +37,6 @@ enum PolkaBarMeasure {
     static let titleLeast: CGFloat = 72
     /// kit rules 30.12, «Верхняя строка»: у названия серая стрелка 14 справа
     static let titleArrow: CGFloat = 14
-    /// canvas SP-01: кнопка названия открытого списка, скругление 15, рамка edge 2 на band
-    static let titleRadius: CGFloat = 15
     /// canvas PD-09 (30.12): на трети экрана 375 «Закладки» значком; уже их место у названия (предложено)
     static let bookmarksLeast: CGFloat = 375
     /// canvas B-75: список источников 420 шириной

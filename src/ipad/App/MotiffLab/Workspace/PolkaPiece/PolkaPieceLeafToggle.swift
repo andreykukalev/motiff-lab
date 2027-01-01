@@ -16,7 +16,7 @@ struct PolkaPieceLeafToggle: View {
                 segment(.phrases, text["polkaPiece.phrases"], spoken: text["polkaPiece.leaf.phrases.spoken"], width: PolkaSize.lineTogglePhrases)
             }
             .background(alignment: .bottom) {
-                RoundedRectangle(cornerRadius: PolkaMapMeasure.toggleRadius).fill(PolkaColor.surface2).frame(height: PolkaSize.lineToggleHeight)
+                RoundedRectangle(cornerRadius: PolkaMapMeasure.toggleRadius).fill(PolkaColor.track).frame(height: PolkaSize.lineToggleHeight)
             }
             .padding(.leading, PolkaSize.lineToggleLeft)
             .padding(.bottom, (PolkaSize.stripRest - PolkaSize.lineToggleHeight) / 2)
@@ -46,7 +46,7 @@ private struct PolkaPieceLeafStyle: PolkaPressable {
     let chosen: Bool
 
     func face(_ label: Configuration.Label, _ state: PolkaControlState) -> some View {
-        PolkaPlateStyle(chosen: chosen, cornerRadius: PolkaMapMeasure.toggleRadius).face(label, state)
+        PolkaSegmentStyle(chosen: chosen, cornerRadius: PolkaMapMeasure.toggleRadius - PolkaFormMeasure.trackInset, inset: PolkaFormMeasure.trackInset).face(label, state)
             .frame(height: PolkaSize.lineToggleHit, alignment: .bottom)
             .contentShape(Rectangle())
     }

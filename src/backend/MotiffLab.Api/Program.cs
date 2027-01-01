@@ -28,7 +28,8 @@ builder.Services
         options.MapInboundClaims = false;
     });
 builder.Services.AddAuthorizationBuilder()
-    .AddPolicy(Player.Policy, policy => policy.RequireAuthenticatedUser().RequireClaim("oid").RequireAssertion(context => Player.HasScope(context.User)));
+    .AddPolicy(Player.Policy, policy => policy.RequireAuthenticatedUser().RequireClaim("oid").RequireAssertion(context => Player.HasScope(context.User, Player.Scope)))
+    .AddPolicy(Player.UsagePolicy, policy => policy.RequireAuthenticatedUser().RequireClaim("oid").RequireAssertion(context => Player.HasScope(context.User, Player.ScanScope)));
 
 builder.Services.AddCors(options => options.AddDefaultPolicy(policy => policy
     .SetIsOriginAllowed(AllowedOrigins(config))
@@ -37,8 +38,8 @@ builder.Services.AddCors(options => options.AddDefaultPolicy(policy => policy
     .WithExposedHeaders("ETag", TestReset.Header)
     .SetPreflightMaxAge(TimeSpan.FromMinutes(10))));
 
-// Created on first use, so the tests can put their own store in its place.
-builder.Services.AddSingleton<IProjectStore>(_ =>
+// Created on first use, so the tests can put their own stores in its place.
+builder.Services.AddSingleton(_ =>
 {
     string endpoint = config["Cosmos:Endpoint"] ?? throw new InvalidOperationException("Cosmos:Endpoint is not set.");
     // Signs in as the app's managed identity (AZURE_CLIENT_ID); no account key is used.
@@ -47,8 +48,11 @@ builder.Services.AddSingleton<IProjectStore>(_ =>
         UseSystemTextJsonSerializerWithOptions = new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web),
         ApplicationName = "motiff-lab-api",
     });
-    return new CosmosProjectStore(client.GetContainer(config["Cosmos:Database"] ?? "motifflab", config["Cosmos:Container"] ?? "projects"));
+    return client.GetContainer(config["Cosmos:Database"] ?? "motifflab", config["Cosmos:Container"] ?? "projects");
 });
+builder.Services.AddSingleton<IProjectStore, CosmosProjectStore>();
+builder.Services.AddSingleton<IUsageStore, CosmosUsageStore>();
+builder.Services.AddSingleton<UsageBook>();
 
 builder.Services.AddAssistant(config);
 builder.Services.AddSingleton(TimeProvider.System);
@@ -62,6 +66,7 @@ app.UseAuthorization();
 app.MapGet("/health", () => Results.Ok(new { service = "motiff-lab-api" }));
 app.MapProjects();
 app.MapAccount();
+app.MapUsage();
 app.MapProfile();
 app.MapAssistant();
 app.MapFeedback();

@@ -78,6 +78,12 @@ public sealed record TurnReply
     /// <summary>Why there is no answer; null for the other kinds.</summary>
     public UnansweredReason? Reason { get; private init; }
 
+    /// <summary>
+    /// When the strong model answers again, in a reply of the simple one after the month's strong answers were used (0053);
+    /// null when the strong one answered.
+    /// </summary>
+    public DateTimeOffset? StrongAgain { get; init; }
+
     public static TurnReply NotConfigured { get; } = new(TurnReplyKind.NotConfigured);
 
     /// <param name="shown">What this turn showed of the answer before the model asked for the tools (<see cref="AnswerAsWritten.Shown"/>); null when nothing.</param>
@@ -112,6 +118,11 @@ public sealed record TurnReply
         if (Reason is { } reason)
         {
             json.WriteString("reason", ToolSchema.Camel(reason.ToString()));
+        }
+
+        if (StrongAgain is { } again)
+        {
+            json.WriteString("strongAgain", again.UtcDateTime);
         }
 
         json.WriteEndObject();

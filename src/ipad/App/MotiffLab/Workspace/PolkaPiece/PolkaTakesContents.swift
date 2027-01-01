@@ -68,7 +68,7 @@ struct PolkaTakesContents: View {
             rows(groups.own) { _ in nil }
         }
         if takes.newAndPrevious != nil {
-            PolkaRule(colour: PolkaColor.hair)
+            PolkaRule(colour: PolkaColor.line)
             PolkaMoreItem(title: text["polkaPiece.takes.both"], sign: .icon(.swap), close: {}, action: takes.playNewAndPrevious)
                 .polkaUnavailable(takes.busy(text))
                 .accessibilityIdentifier("ml-takes-both")

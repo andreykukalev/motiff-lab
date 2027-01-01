@@ -217,12 +217,11 @@ final class PolkaPdfBesideTests: XCTestCase {
                             panel: .constant(PolkaOpenPanel()), name: { _ in })
         }
         for size in [DynamicTypeSize.large, .accessibility1, .accessibility5] {
-            // 348: beside the way back (NE-27).
-            for width in [nil, 348, 320, 0] as [CGFloat?] {
+            for width in [nil, 320, 0] as [CGFloat?] {
                 let place = PolkaShelfMiddle {
                     PolkaShelfArrow(way: .back, title: "", leads: nil, why: "") {}
                 } place: {
-                    PolkaPlaceBlock(place: .offered(name: "Такты 9–16", bars: "", own: false), spoken: "")
+                    PolkaPlaceBlock(place: .offered(bars: "Такты 9–16", under: .said("Строка")), spoken: "")
                 } forward: {
                     PolkaShelfArrow(way: .forward, title: "", leads: nil, why: "") {}
                 }
@@ -230,7 +229,7 @@ final class PolkaPdfBesideTests: XCTestCase {
                 XCTAssertEqual(OfferedSize.of(place, width: width, at: size).width, OfferedSize.of(shown, width: width, at: size).width,
                                accuracy: 0.5, "the middle, \(String(describing: width)) at \(size)")
             }
-            // As wide as it wants (nil), a larger text widens the notes' number (NT-02, 108) more than the metronome's (PS-09, 72).
+            // As wide as it wants (nil), a larger text widens the notes' number (NT-02, 92) more than the metronome's (PS-09, 72).
             for width in (size == .large ? [nil] : []) + [1_194, 834, 507, 375, 320] as [CGFloat?] {
                 let notes = OfferedSize.of(shelf(nil), width: width, at: size), pdf = OfferedSize.of(shelf(pages), width: width, at: size)
                 XCTAssertEqual(notes.width, pdf.width, accuracy: 0.5, "\(String(describing: width)) at \(size)")

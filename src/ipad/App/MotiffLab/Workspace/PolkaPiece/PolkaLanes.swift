@@ -18,9 +18,9 @@ struct PolkaLanes: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            PolkaRule(colour: PolkaColor.hair)
+            PolkaRule(colour: PolkaColor.line)
             top
-            PolkaRule(colour: PolkaColor.hair)
+            PolkaRule(colour: PolkaColor.line)
             if roll.failed { PolkaLanesFailure(roll: roll, text: text) } else { lanes }
         }
         .background(PolkaColor.paper)
@@ -141,7 +141,7 @@ private struct PolkaLaneHand: View {
     var body: some View {
         let colour = hand == .left ? PolkaLaneMeasure.left : PolkaColor.ink
         if half {
-            sign(PolkaLaneMeasure.handIcon).foregroundStyle(PolkaColor.paper)
+            sign(PolkaLaneMeasure.handIcon).foregroundStyle(PolkaColor.onInk)
                 .frame(width: PolkaLaneMeasure.handSquare, height: PolkaLaneMeasure.handSquare)
                 .background(colour, in: RoundedRectangle(cornerRadius: PolkaLaneMeasure.handRadius))
         } else {

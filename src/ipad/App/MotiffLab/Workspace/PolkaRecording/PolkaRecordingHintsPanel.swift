@@ -46,9 +46,7 @@ struct PolkaRecordingHintsPanel: View {
                 PolkaRecordingHintRow(hint: hint, open: hints.open == hint.kind, session: session)
             }
         }
-        .background(PolkaColor.paper)
-        .clipShape(RoundedRectangle(cornerRadius: PolkaRadius.lg))
-        .overlay { RoundedRectangle(cornerRadius: PolkaRadius.lg).strokeBorder(PolkaColor.line, lineWidth: PolkaSize.lineWidth) }
+        .polkaRaised()
     }
 
     /// The hints there are, in the canvas's order.
@@ -117,7 +115,7 @@ private struct PolkaRecordingHintRow: View {
             hint.sign.drawn(PolkaRecordMeasure.hintIcon)
                 .foregroundStyle(open ? PolkaColor.app : PolkaColor.ink)
                 .frame(width: PolkaRecordMeasure.hintTile, height: PolkaRecordMeasure.hintTile)
-                .background(open ? PolkaColor.appBg : PolkaColor.surface2, in: RoundedRectangle(cornerRadius: PolkaRecordMeasure.hintTileRadius))
+                .background(open ? PolkaColor.appBg : PolkaColor.track, in: RoundedRectangle(cornerRadius: PolkaRecordMeasure.hintTileRadius))
             VStack(alignment: .leading, spacing: PolkaSpace.xs) {
                 Text(text["polkaRecording.hints.\(hint.kind.rawValue)"]).polkaText(PolkaType.label.sized(PolkaRecordMeasure.hintTitle))
                     .foregroundStyle(PolkaColor.ink)
@@ -173,7 +171,7 @@ private struct PolkaRecordingHintRow: View {
     }
 }
 
-/// «Дом A»: a home to choose; the one chosen in an `ink` frame, as the kit's choices are.
+/// «Дом A»: a home to choose.
 private struct PolkaRecordingHomeStyle: PolkaPressable {
     let chosen: Bool
 
@@ -184,10 +182,7 @@ private struct PolkaRecordingHomeStyle: PolkaPressable {
             .foregroundStyle(PolkaColor.ink)
             .padding(.horizontal, PolkaRecordMeasure.hintInset)
             .frame(minHeight: PolkaRecordMeasure.hintHome)
-            .background(chosen ? PolkaColor.surfaceSelected : state.pressed ? state.pressFill : PolkaColor.paper, in: shape)
-            .overlay {
-                shape.strokeBorder(chosen ? PolkaColor.ink : PolkaColor.controlBorder, lineWidth: chosen ? PolkaMeasure.selectedBorder : PolkaMeasure.controlBorderWidth)
-            }
+            .polkaFace(on: chosen, pressed: state.pressed, in: shape)
             .polkaFocusRing(state.focused, cornerRadius: PolkaRadius.md)
     }
 }

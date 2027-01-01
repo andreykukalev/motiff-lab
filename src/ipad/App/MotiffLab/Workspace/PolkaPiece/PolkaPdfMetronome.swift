@@ -99,7 +99,6 @@ struct PolkaPdfMetronomePanel: View {
                 PolkaOption(value: true, title: text["polkaPdf.metronome.silence.on"]),
             ], selection: Binding(get: { pattern.silence }, set: { on in metronome.edit { $0.silence = on } }))
         }
-        .polkaWindowTones()
         if pattern.silence {
             PolkaCard {
                 VStack(alignment: .leading, spacing: PolkaSpace.sm) { PolkaClickSilence(text: text) }
@@ -108,7 +107,6 @@ struct PolkaPdfMetronomePanel: View {
         PolkaListField(label: text["polkaPiece.metronome.sense"], options: ClickSense.allCases.map {
             PolkaOption(value: $0, title: text["polkaPiece.metronome.sense.\($0.rawValue)"])
         }, selection: $choices.sense)
-        .polkaWindowTones()
     }
 }
 

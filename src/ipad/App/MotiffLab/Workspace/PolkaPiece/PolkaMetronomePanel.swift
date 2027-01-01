@@ -60,7 +60,7 @@ struct PolkaMetronomePanel: View {
         return PolkaCard(row: true) {
             VStack(alignment: .leading, spacing: PolkaSpace.sm) {
                 PolkaToggle(title: text["polkaPiece.metronome.silence"], detail: text["polkaPiece.metronome.silence.note"],
-                            isOn: Binding(get: { pattern.silence }, set: { on in metronome.edit { $0.silence = on } }), framed: true)
+                            isOn: Binding(get: { pattern.silence }, set: { on in metronome.edit { $0.silence = on } }))
                 if pattern.silence { PolkaClickSilence(text: text) }
             }
         }
@@ -125,7 +125,6 @@ struct PolkaMetronomeSwitchRow<Words: View>: View {
                 if on != metronome.running { metronome.toggle() }
             }), name: text["polkaPiece.metronome"], hint: hint)
                 .fixedSize()
-                .polkaSwitchFrame()
         }
         .padding(.horizontal, PolkaSpace.lg)
         .padding(.vertical, PolkaSpace.sm)
@@ -305,7 +304,7 @@ private struct PolkaClickCycle: View {
         HStack(spacing: PolkaSpace.xs) {
             ForEach(Array((turn + turn).enumerated()), id: \.offset) { _, clicks in
                 Capsule()
-                    .fill(clicks ? PolkaColor.ink : PolkaColor.paper)
+                    .fill(clicks ? PolkaColor.ink : PolkaColor.raised)
                     .overlay { Capsule().strokeBorder(clicks ? PolkaColor.ink : PolkaColor.controlBorder, lineWidth: PolkaSize.lineWidth) }
                     .frame(maxWidth: .infinity)
                     .frame(height: PolkaSpace.sm)

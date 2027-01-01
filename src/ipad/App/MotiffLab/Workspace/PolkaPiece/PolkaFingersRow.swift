@@ -38,7 +38,7 @@ struct PolkaFingersRow: View {
         .padding(.vertical, PolkaSpace.sm)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(PolkaColor.paper)
-        .overlay(alignment: .top) { Rectangle().fill(PolkaColor.hair).frame(height: PolkaSize.lineWidth) }
+        .overlay(alignment: .top) { Rectangle().fill(PolkaColor.line).frame(height: PolkaSize.lineWidth) }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(text["polkaPiece.fingers.tool"])
         .accessibilityIdentifier("ml-fingers-row")
@@ -49,7 +49,6 @@ struct PolkaFingersRow: View {
             PolkaSwitch(isOn: Binding(get: { marks.fingeringShown }, set: { marks.showFingering($0) }),
                         name: text["polkaPiece.fingers.row.showOwn"], hint: nil)
                 .fixedSize()
-                .polkaSwitchFrame()
             Text(text["polkaPiece.fingers.row.showOwn"]).polkaText(PolkaType.label).foregroundStyle(PolkaColor.ink)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityHidden(true)

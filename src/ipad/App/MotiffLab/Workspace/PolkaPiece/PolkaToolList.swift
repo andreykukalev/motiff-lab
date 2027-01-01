@@ -52,7 +52,7 @@ struct PolkaToolList<Content: View>: View {
     }
 
     private func row(_ tool: PolkaTool, _ face: PolkaToolFace) -> some View {
-        let shape = RoundedRectangle(cornerRadius: PolkaToolMeasure.radius), lifted = drag?.row == tool
+        let shape = RoundedRectangle(cornerRadius: PolkaRadius.md), lifted = drag?.row == tool
         return PolkaToolCard(tool: tool, look: face.look, detail: face.detail, text: text, press: face.press) {
             PolkaRowGrip(label: text.format("polkaPiece.tools.move", text[tool.title]), up: text["polkaPiece.tools.move.up"], down: text["polkaPiece.tools.move.down"],
                       onAmber: face.look == .acting, canRise: tool != order.tools.first, canSink: tool != order.tools.last,
@@ -62,7 +62,7 @@ struct PolkaToolList<Content: View>: View {
             content(tool)
         }
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { heights[tool] = $0 }
-        .background { if lifted { shape.fill(PolkaColor.paper).polkaShadow(PolkaShadow.cue) } }
+        .background { if lifted { shape.fill(PolkaColor.raised).polkaShadow(PolkaShadow.cue) } }
         .offset(y: drag?.shift(of: tool) ?? 0)
         .animation(lifted || drag == nil || still ? nil : .easeOut(duration: PolkaMotion.reorder), value: drag?.order)
         .background {

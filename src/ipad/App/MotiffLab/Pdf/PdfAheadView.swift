@@ -53,7 +53,7 @@ private struct PdfAheadSeam: View {
             .lineLimit(1)
             .padding(.horizontal, PolkaSpace.sm)
             .frame(minHeight: PolkaPdfMeasure.aheadName)
-            .background(PolkaColor.surface2, in: RoundedRectangle(cornerRadius: PolkaRadius.sm))
+            .background(PolkaColor.track, in: RoundedRectangle(cornerRadius: PolkaRadius.sm))
             .fixedSize()
             .padding(.trailing, PolkaSpace.lg)
     }

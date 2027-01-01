@@ -110,7 +110,7 @@ struct PolkaSignInWindow: View {
         .padding(.horizontal, PolkaSpace.xxxl)
         .padding(.top, PolkaSpace.xxl)
         .padding(.bottom, form == .create ? PolkaSpace.xl : 0)
-        .background(form == .create ? PolkaColor.side : Color.clear)
+        .background(form == .create ? PolkaColor.track : Color.clear)
         .overlay(alignment: .bottom) { if form == .create { PolkaRule() } }
         .overlay(alignment: .topTrailing) {
             PolkaCloseButton(title: text["polkaLibrary.close"], close: close).padding([.top, .trailing], PolkaSpace.md)
@@ -226,7 +226,7 @@ struct PolkaNewAccountSide: View {
         }
         .padding(PolkaSpace.xxxl)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(PolkaColor.side)
+        .background(PolkaColor.track)
         .overlay(alignment: .trailing) { PolkaColor.line.frame(width: PolkaSize.lineWidth) }
     }
 
@@ -234,7 +234,7 @@ struct PolkaNewAccountSide: View {
         HStack(alignment: .top, spacing: PolkaSpace.md) {
             PolkaIcon(icon, size: PolkaMeasure.iconSmall).foregroundStyle(PolkaColor.ink)
                 .frame(width: PolkaSigninMeasure.sideTile, height: PolkaSigninMeasure.sideTile)
-                .background(PolkaColor.paper, in: RoundedRectangle(cornerRadius: PolkaRadius.sm))
+                .background(PolkaColor.raised, in: RoundedRectangle(cornerRadius: PolkaRadius.sm))
             PolkaTitleAndDetail(title: text[title], detail: line)
         }
         .accessibilityElement(children: .combine)

@@ -65,7 +65,7 @@ private struct PolkaSourceRow: View {
             HStack(spacing: PolkaSpace.md) {
                 PolkaIcon(source.sign, size: PolkaMeasure.iconMedium)
                     .frame(width: PolkaBarMeasure.sourceTile, height: PolkaBarMeasure.sourceTile)
-                    .background(open ? PolkaColor.paper : PolkaColor.surface3, in: RoundedRectangle(cornerRadius: PolkaRadius.sm))
+                    .background(open ? PolkaColor.raised : PolkaColor.track, in: RoundedRectangle(cornerRadius: PolkaRadius.sm))
                 VStack(alignment: .leading, spacing: PolkaBarMeasure.sourceLineGap) {
                     words
                     if source.main, typeSize.isAccessibilitySize { mark }
@@ -78,7 +78,7 @@ private struct PolkaSourceRow: View {
             .padding(.horizontal, PolkaSpace.md)
             .padding(.vertical, PolkaSpace.sm)
             .frame(minHeight: PolkaBarMeasure.sourceRow)
-            .background(open ? PolkaColor.surface3 : Color.clear, in: RoundedRectangle(cornerRadius: PolkaRadius.md))
+            .background(open ? PolkaColor.on : Color.clear, in: RoundedRectangle(cornerRadius: PolkaRadius.md))
         }
         .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md))
         .accessibilityElement(children: .combine)

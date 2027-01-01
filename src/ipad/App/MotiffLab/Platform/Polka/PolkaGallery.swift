@@ -48,7 +48,7 @@ struct PolkaGalleryScreen: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
-        .background(PolkaColor.ground)
+        .background(PolkaColor.paper)
         .polkaPopoverHost()
         .preferredColorScheme(PolkaGallery.appearance.colorScheme)
     }

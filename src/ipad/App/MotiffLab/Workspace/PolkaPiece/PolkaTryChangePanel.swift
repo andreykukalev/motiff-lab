@@ -79,7 +79,7 @@ private struct PolkaTryChanges: View {
                 .padding(.vertical, PolkaSpace.sm)
                 .frame(minHeight: PolkaSize.control)
             }
-            .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.lg))
+            .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md))
             .polkaUnavailable(why)
             .accessibilityIdentifier("ml-try-notes-open")
         }
@@ -117,7 +117,7 @@ private struct PolkaTryChanges: View {
             HStack(spacing: PolkaSpace.md) {
                 PolkaSign(.ornaments, size: CGSize(width: PolkaMeasure.iconMedium, height: PolkaMeasure.iconMedium)).accessibilityHidden(true)
                 PolkaToggle(title: text["polkaDraft.adds.ornaments"], detail: offers.ornaments.reason, isOn: Binding { offers.ornaments.on } set: { tries.ornaments($0) },
-                            unavailable: offers.ornaments.reason, framed: true)
+                            unavailable: offers.ornaments.reason)
             }
         }
     }
@@ -201,7 +201,7 @@ private struct PolkaTryRhythms: View {
                 .padding(.vertical, PolkaSpace.sm)
                 .frame(minHeight: PolkaSize.control)
             }
-            .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.lg))
+            .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md))
             .background(only.on ? PolkaColor.appBg : Color.clear)
             .polkaUnavailable(only.reason)
             .polkaSelected(only.on)
@@ -228,16 +228,13 @@ struct PolkaTryCard<Item, ID: Hashable, Row: View>: View {
     @ViewBuilder let row: (Item) -> Row
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: PolkaRadius.lg)
         VStack(spacing: 0) {
             ForEach(items, id: id) { item in
                 if item[keyPath: id] != items.first?[keyPath: id] { PolkaRule() }
                 row(item)
             }
         }
-        .background(PolkaColor.paper)
-        .clipShape(shape)
-        .overlay { shape.strokeBorder(PolkaColor.line, lineWidth: PolkaSize.lineWidth).allowsHitTesting(false) }
+        .polkaRaised()
     }
 }
 
@@ -261,8 +258,9 @@ struct PolkaTryChoice: View {
             }
             .padding(.horizontal, PolkaSpace.md)
             .padding(.vertical, PolkaSpace.sm)
+            .frame(minHeight: PolkaSize.control)
         }
-        .buttonStyle(PolkaChoiceRowStyle(chosen: chosen, framed: false))
+        .buttonStyle(PolkaPressStyle(cornerRadius: 0))
         .background(chosen ? PolkaColor.appBg : Color.clear)
         .polkaUnavailable(off)
         .polkaSelected(chosen)

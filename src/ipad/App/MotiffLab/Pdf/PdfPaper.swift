@@ -53,7 +53,7 @@ final class PdfDivider: UIView {
     init() {
         super.init(frame: .zero)
         backgroundColor = PolkaPalette.page.light.uiColor
-        line.backgroundColor = PolkaPalette.hair.light.uiColor
+        line.backgroundColor = PolkaPalette.line.light.uiColor
         addSubview(line)
     }
 

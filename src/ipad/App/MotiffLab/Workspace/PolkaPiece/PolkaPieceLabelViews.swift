@@ -92,7 +92,6 @@ struct PolkaPieceLabelMenu: View {
     }
 
     private func plate(_ menu: PolkaPieceLabelsModel.Menu, names: [String]) -> some View {
-        let shape = RoundedRectangle(cornerRadius: PolkaRadius.lg)
         let counts = labels.catalogue?.listed.labels ?? []
         return VStack(alignment: .leading, spacing: 0) {
             ForEach(names, id: \.self) { name in
@@ -117,9 +116,8 @@ struct PolkaPieceLabelMenu: View {
             }
         }
         .frame(width: PolkaMeasure.labelMenuWidth, alignment: .leading)
-        .background(PolkaColor.paper, in: shape)
-        .clipShape(shape)
-        .polkaShadow(PolkaShadow.popover)
+        .clipShape(PolkaSurface.popover.shape)
+        .polkaSurface(.popover)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(text.format("polkaPiece.label.menu", names.joined(separator: ", ")))
         .accessibilityAddTraits(.isModal)

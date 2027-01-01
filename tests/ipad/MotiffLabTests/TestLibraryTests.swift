@@ -102,7 +102,7 @@ final class TestLibraryTests: XCTestCase {
             authority: "https://motifflab.ciamlogin.com/tenant", clientId: "client", apiScope: "api://api/Projects.ReadWrite",
             scanScope: "api://api/Scan", api: "https://ca-motifflab-api.example.io", scan: "https://ca-motifflab-scan.example.io")
         var test = main
-        test.api = "https://ca-motifflab-api-dev.example.io"
+        test.api = "https://app-motifflab-api-dev.example.io"
         let setup = EnvironmentSetup(main: main, test: test, buildDefault: .test)
         XCTAssertTrue(TestLibrary.deletesOnline(setup, in: .test))
         XCTAssertFalse(TestLibrary.deletesOnline(setup, in: .main))
@@ -124,7 +124,7 @@ final class TestLibraryTests: XCTestCase {
         let main = AccountOptions(
             authority: "https://motifflab.ciamlogin.com/tenant", clientId: "client", apiScope: "s", scanScope: "", api: "https://a.example", scan: "")
         var test = main
-        test.api = "https://ca-motifflab-api-dev.example"
+        test.api = "https://app-motifflab-api-dev.example"
         XCTAssertTrue(TestLibrary.offered(Account(setup: EnvironmentSetup(main: main, test: test, buildDefault: .test), defaults: defaults)))
         XCTAssertFalse(TestLibrary.offered(Account(setup: EnvironmentSetup(main: main, test: test, buildDefault: .main), defaults: defaults)))
         XCTAssertFalse(TestLibrary.offered(Account(options: main, defaults: defaults)), "a build that knows only Main")
@@ -164,7 +164,7 @@ final class TestLibraryTests: XCTestCase {
         let main = AccountOptions(
             authority: "https://motifflab.ciamlogin.com/tenant", clientId: "client", apiScope: "s", scanScope: "", api: "https://a.example", scan: "")
         var test = main
-        test.api = "https://ca-motifflab-api-dev.example"
+        test.api = "https://app-motifflab-api-dev.example"
         let setup = EnvironmentSetup(main: main, test: test, buildDefault: .test)
         XCTAssertTrue(TestReset.applies(setup, in: .test))
         XCTAssertFalse(TestReset.applies(setup, in: .main))

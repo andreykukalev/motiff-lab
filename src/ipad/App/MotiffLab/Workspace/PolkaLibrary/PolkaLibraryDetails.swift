@@ -108,7 +108,7 @@ struct PolkaLibraryDetails: View {
             .buttonStyle(.polka(.danger))
             .accessibilityHint(text["polkaLibrary.delete.hint"])
             .padding(PolkaSpace.xl)
-            .overlay(alignment: .top) { PolkaRule(colour: PolkaColor.hair) }
+            .overlay(alignment: .top) { PolkaRule(colour: PolkaColor.line) }
         }
         .task { await readFile() }
         .task { lines = await LinesAnswer.read(entry.url, open: open) }
@@ -205,7 +205,7 @@ struct PolkaLibraryDetails: View {
             HStack(spacing: PolkaSpace.md) {
                 PolkaIcon(.plus, size: PolkaMeasure.iconSmall)
                     .frame(width: PolkaMeasure.iconLarge, height: PolkaMeasure.iconLarge)
-                    .background(PolkaColor.surface3, in: Circle())
+                    .background(PolkaColor.track, in: Circle())
                 Text(text["polkaLibrary.details.newPlaylist"]).polkaText(PolkaType.label).multilineTextAlignment(.leading)
                 Spacer(minLength: 0)
             }

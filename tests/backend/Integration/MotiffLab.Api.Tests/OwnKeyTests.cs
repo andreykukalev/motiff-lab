@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 
 using MotiffLab.Api.Assistant;
+using MotiffLab.MusicCore.Accounts;
 using MotiffLab.MusicCore.Assistant.Conversation;
 
 namespace MotiffLab.Api.Tests;
@@ -44,6 +45,10 @@ public sealed class OwnKeyTests
         return (response.StatusCode, await response.Content.ReadAsStringAsync());
     }
 
+    /// <summary>How many strong answers of the month (0053) the player of these tests used.</summary>
+    private static async Task<int> StrongAnswersAsync(OwnKeyApi api) =>
+        (await api.Services.GetRequiredService<UsageBook>().NowAsync("allowed-1", default)).Used(ProCounter.StrongAnswers);
+
     private static string? Of(string answer, string name) => JsonDocument.Parse(answer).RootElement.TryGetProperty(name, out JsonElement value) ? value.GetString() : null;
 
     [Fact]
@@ -60,6 +65,7 @@ public sealed class OwnKeyTests
         Assert.Equal("https://api.anthropic.com/v1/messages", provider.Uri!.GetLeftPart(UriPartial.Path));
         Assert.Contains(Key, provider.Header("Authorization") + provider.Header("x-api-key"), StringComparison.Ordinal);
         Assert.Equal("claude-opus-5-6", provider.Body.GetProperty("model").GetString());
+        Assert.Equal(0, await StrongAnswersAsync(api));
     }
 
     [Fact]
@@ -74,6 +80,7 @@ public sealed class OwnKeyTests
         Assert.Equal(HttpStatusCode.OK, status);
         Assert.StartsWith("The app's.", Of(text, "text"), StringComparison.Ordinal);
         Assert.Equal(0, provider.Requests);
+        Assert.Equal(1, await StrongAnswersAsync(api));
     }
 
     [Theory]

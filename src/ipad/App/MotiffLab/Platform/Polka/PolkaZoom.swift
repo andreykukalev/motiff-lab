@@ -41,7 +41,7 @@ struct PolkaZoomCount: View {
             step(.plus, more, enabled: canAdd)
         }
         .padding(PolkaSpace.xxs)
-        .background(PolkaColor.surface2, in: RoundedRectangle(cornerRadius: PolkaRadius.md))
+        .background(PolkaColor.track, in: RoundedRectangle(cornerRadius: PolkaRadius.md))
         .accessibilityElement(children: .contain)
         .accessibilityLabel(name)
     }
@@ -60,13 +60,12 @@ struct PolkaZoomCount: View {
         .frame(minWidth: PolkaLaneMeasure.countWidth, minHeight: PolkaSize.touchMin)
     }
 
-    /// The number as the button of its menu, in `band` with an `edge` frame while that is open (canvas IN-07).
+    /// The number as the button of its menu, filled `on` while that is open (canvas IN-07).
     private func number(opening menu: PolkaZoomMenu) -> some View {
         let shape = RoundedRectangle(cornerRadius: PolkaRadius.sm)
         return Button { open.toggle() } label: { number }
             .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.sm, fill: PolkaColor.line))
-            .background { if open { shape.fill(PolkaColor.band) } }
-            .overlay { if open { shape.strokeBorder(PolkaColor.edge, lineWidth: PolkaMeasure.selectedBorder) } }
+            .polkaFace(on: open, quiet: true, in: shape)
             .help(menu.name)
             .accessibilityLabel(menu.name)
             .accessibilityValue("\(amount.number) \(amount.word)")
@@ -78,7 +77,7 @@ struct PolkaZoomCount: View {
             PolkaIcon(icon).frame(width: PolkaSize.touchMin, height: PolkaSize.touchMin)
         }
         .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.sm, fill: PolkaColor.line))
-        .background { if enabled { PolkaZoomPlate(cornerRadius: PolkaRadius.sm) } }
+        .polkaFace(quiet: !enabled, in: RoundedRectangle(cornerRadius: PolkaRadius.sm))
         .disabled(!enabled)
         .help(action.title)
         .accessibilityLabel(action.title)
@@ -108,7 +107,7 @@ private struct PolkaZoomMenuList: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             ForEach(menu.rows) { row in
-                if row.id != menu.rows.first?.id { PolkaRule(colour: PolkaColor.hair) }
+                if row.id != menu.rows.first?.id { PolkaRule(colour: PolkaColor.line) }
                 Button(action: row.action) {
                     HStack(spacing: PolkaSpace.md) {
                         PolkaIcon(row.icon)
@@ -127,7 +126,7 @@ private struct PolkaZoomMenuList: View {
     }
 }
 
-/// «Авто»: the best view, chosen by the app, in `band` with an `edge` frame while it is shown (kit rules, «Падающие ноты»).
+/// «Авто»: the best view, chosen by the app, filled `on` while it is shown (kit rules, «Падающие ноты»).
 /// Any change of the musician's switches it off, a touch of it brings it back.
 struct PolkaAutoButton: View {
     let title: String
@@ -155,7 +154,7 @@ struct PolkaAutoButton: View {
     }
 }
 
-/// The eye with the letter «А»: the notes' names on the lanes, shown in `band` with an `edge` frame, hidden crossed out.
+/// The eye with the letter «А»: the notes' names on the lanes, shown filled `on`, hidden crossed out.
 struct PolkaNamesButton: View {
     let title: String
     let isOn: Bool
@@ -175,24 +174,13 @@ struct PolkaNamesButton: View {
     }
 }
 
-/// What is on in the row over the lanes stands in `band` with an `edge` frame, what is off on the white plate.
+/// What is on in the row over the lanes stands filled `on`, what is off on the white plate.
 private struct PolkaZoomChoice: ViewModifier {
     let isOn: Bool
 
     func body(content: Content) -> some View {
-        let shape = RoundedRectangle(cornerRadius: PolkaRadius.md)
         content
-            .background { if isOn { shape.fill(PolkaColor.band) } else { PolkaZoomPlate(cornerRadius: PolkaRadius.md) } }
-            .overlay { if isOn { shape.strokeBorder(PolkaColor.edge, lineWidth: PolkaMeasure.selectedBorder) } }
+            .polkaFace(on: isOn, in: RoundedRectangle(cornerRadius: PolkaRadius.md))
             .polkaSelected(isOn)
-    }
-}
-
-/// The white plate under a button of the scale that is not on.
-private struct PolkaZoomPlate: View {
-    let cornerRadius: CGFloat
-
-    var body: some View {
-        RoundedRectangle(cornerRadius: cornerRadius).fill(PolkaColor.paper).polkaShadow(PolkaShadow.pill)
     }
 }
