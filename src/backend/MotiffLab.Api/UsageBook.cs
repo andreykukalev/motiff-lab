@@ -1,7 +1,4 @@
-using Azure.Identity;
-
-using Microsoft.Azure.Cosmos;
-
+using MotiffLab.Api.Subscriptions;
 using MotiffLab.MusicCore.Accounts;
 
 namespace MotiffLab.Api;
@@ -21,70 +18,41 @@ internal interface IUsageStore
 
 internal sealed record StoredUsage(ProUsage Usage, string ETag);
 
-/// <summary>The counter did not answer in time or at all: whoever asked goes on without it (0053, section 2).</summary>
-internal sealed class UsageUnavailableException(Exception cause) : Exception("What the account used could not be read or kept.", cause);
-
 /// <summary>
-/// Reads and adds to what an account used of Pro this month, however many requests do so at once. It answers within
-/// <see cref="Longest"/> or throws <see cref="UsageUnavailableException"/>: a database that is down would otherwise hold a
-/// request for minutes.
+/// Reads and adds to what an account used of Pro this month, however many requests do so at once (<see cref="InTime"/>). The
+/// months are those of the player's subscription, or run from the first use when Pro was given without one.
 /// </summary>
-internal sealed class UsageBook(IUsageStore store, TimeProvider clock)
+internal sealed class UsageBook(IUsageStore store, SubscriptionBook subscriptions, TimeProvider clock)
 {
-    /// <summary>More than a player's devices and the parts of a recording in flight ever collide.</summary>
-    private const int MostTries = 20;
-
-    /// <summary>Enough for the first request after a start, which also signs in to the database.</summary>
-    public static readonly TimeSpan Longest = TimeSpan.FromSeconds(5);
-
     /// <summary>What the player used this month; nothing is written.</summary>
-    /// <exception cref="UsageUnavailableException"/>
+    /// <exception cref="RecordUnavailableException"/>
     public Task<ProUsage> NowAsync(string player, CancellationToken cancel) =>
-        InTimeAsync(async limit => Current(await store.GetAsync(player, limit), clock.GetUtcNow()), cancel);
+        InTime.DoAsync(async limit => (await ReadAsync(player, limit)).Now, cancel);
 
     /// <summary>Adds to the player's month and returns it (<see cref="ProUsage.Take"/>).</summary>
-    /// <exception cref="UsageUnavailableException"/>
+    /// <exception cref="RecordUnavailableException"/>
     public Task<ProUsage> TakeAsync(string player, ProCounter counter, int amount, string? receipt, CancellationToken cancel) =>
-        InTimeAsync(limit => AddAsync(player, usage => usage.Take(counter, amount, receipt), limit), cancel);
-
-    private static async Task<ProUsage> InTimeAsync(Func<CancellationToken, Task<ProUsage>> work, CancellationToken cancel)
-    {
-        using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancel);
-        limit.CancelAfter(Longest);
-        try
-        {
-            return await work(limit.Token).WaitAsync(limit.Token);
-        }
-        catch (Exception error) when (!cancel.IsCancellationRequested
-            && error is CosmosException or HttpRequestException or AuthenticationFailedException or OperationCanceledException or ConflictException)
-        {
-            throw new UsageUnavailableException(error);
-        }
-    }
-
-    private async Task<ProUsage> AddAsync(string player, Func<ProUsage, ProUsage> take, CancellationToken cancel)
-    {
-        for (int tries = 1; ; tries++)
-        {
-            StoredUsage? kept = await store.GetAsync(player, cancel);
-            ProUsage now = Current(kept, clock.GetUtcNow());
-            ProUsage taken = take(now);
-            if (ReferenceEquals(taken, now))
+        InTime.ChangeAsync(
+            async limit =>
             {
-                return now;
-            }
+                (ProUsage now, string? etag) = await ReadAsync(player, limit);
+                ProUsage taken = now.Take(counter, amount, receipt);
+                if (!ReferenceEquals(taken, now))
+                {
+                    await store.PutAsync(player, taken, etag, limit);
+                }
 
-            try
-            {
-                await store.PutAsync(player, taken, kept?.ETag, cancel);
                 return taken;
-            }
-            catch (ConflictException) when (tries < MostTries)
-            {
-                // Another request was counted in between: read again and add to that.
-            }
-        }
-    }
+            },
+            cancel);
 
-    private static ProUsage Current(StoredUsage? kept, DateTimeOffset now) => kept?.Usage.At(now) ?? ProUsage.Begin(now);
+    private async Task<(ProUsage Now, string? ETag)> ReadAsync(string player, CancellationToken cancel)
+    {
+        DateTimeOffset now = clock.GetUtcNow();
+        StoredUsage? kept = await store.GetAsync(player, cancel);
+        DateTimeOffset since = (await subscriptions.OfAsync(player, cancel))?.Began ?? kept?.Usage.Since ?? now;
+        // Another day to count from, as after a new subscription, begins a month of its own.
+        ProUsage usage = kept?.Usage is { } counted && counted.Since == since ? counted : ProUsage.Begin(since);
+        return (usage.At(now), kept?.ETag);
+    }
 }

@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.RegularExpressions;
 
+using MotiffLab.Api.Subscriptions;
 using MotiffLab.MusicCore.Accounts;
 
 namespace MotiffLab.Api;
@@ -54,20 +55,13 @@ internal static partial class UsageEndpoints
             return ProjectEndpoints.Problem(StatusCodes.Status400BadRequest, "A receipt has up to 64 letters, digits, - and _ only.");
         }
 
-        if (Player.Plan(http).Plan != Plan.Pro)
+        if ((await http.RequestServices.GetRequiredService<PlanBook>().OfAsync(http, http.RequestAborted)).Plan != Plan.Pro)
         {
             return ProjectEndpoints.Problem(StatusCodes.Status403Forbidden, "Reading music on Motiff Lab's server is part of Pro.", "pro");
         }
 
-        try
-        {
-            ProUsage usage = await ask(Player.Id(http.User), read);
-            return Results.Ok(new { left = usage.Left(read), renews = usage.Renews.UtcDateTime, counted = receipt is not null && usage.Receipts.Contains(receipt) });
-        }
-        catch (UsageUnavailableException)
-        {
-            return ProjectEndpoints.Problem(StatusCodes.Status503ServiceUnavailable, "The counter does not answer.", "usage");
-        }
+        ProUsage usage = await ask(Player.Id(http.User), read);
+        return Results.Ok(new { left = usage.Left(read), renews = usage.Renews.UtcDateTime, counted = receipt is not null && usage.Receipts.Contains(receipt) });
     }
 
     private sealed record Taken(int Amount, string? Receipt);

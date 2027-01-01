@@ -31,7 +31,7 @@ internal interface IProjectStore
 
     /// <summary>
     /// Deletes everything the player keeps here, their profile and playlists too, and returns how many projects that was.
-    /// What Pro used this month is not theirs to delete and stays (<see cref="IUsageStore"/>).
+    /// Their subscription and what Pro used this month stay (0053).
     /// </summary>
     Task<int> DeleteAllAsync(string ownerId, CancellationToken cancellationToken);
 

@@ -51,8 +51,7 @@ builder.Services.AddSingleton(_ =>
     return client.GetContainer(config["Cosmos:Database"] ?? "motifflab", config["Cosmos:Container"] ?? "projects");
 });
 builder.Services.AddSingleton<IProjectStore, CosmosProjectStore>();
-builder.Services.AddSingleton<IUsageStore, CosmosUsageStore>();
-builder.Services.AddSingleton<UsageBook>();
+builder.Services.AddPro();
 
 builder.Services.AddAssistant(config);
 builder.Services.AddSingleton(TimeProvider.System);
@@ -63,10 +62,9 @@ WebApplication app = builder.Build();
 app.UseCors();
 app.UseAuthentication();
 app.UseAuthorization();
+app.MapPro();
 app.MapGet("/health", () => Results.Ok(new { service = "motiff-lab-api" }));
 app.MapProjects();
-app.MapAccount();
-app.MapUsage();
 app.MapProfile();
 app.MapAssistant();
 app.MapFeedback();

@@ -423,7 +423,7 @@ public sealed class ProjectApiTests : IClassFixture<ProjectApiTests.Api>
 
             builder.ConfigureTestServices(services =>
             {
-                services.AddSingleton<IProjectStore, InMemoryProjectStore>().AddSingleton<IUsageStore, InMemoryUsageStore>();
+                services.AddInMemoryStores();
                 services.PostConfigure<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme, options =>
                 {
                     options.Authority = null;
