@@ -48,7 +48,7 @@ internal static class ExperimentCatalogue
     {
         // The passage came from a selection the app made, so it may be a structure selected whole (0013).
         MotifSelection selection = MotifSelector.Select(notes, meter, span, filter, MotifSelection.MaxStructureBars);
-        reason = selection.NoteIds.Count == 0 ? words.T("The passage has no notes.", "В отрывке нет нот.") : null;
+        reason = selection.NoteIds.Count == 0 ? words.Say("experiments.experimentCatalogue.thePassageHasNoNotes") : null;
         if (reason is not null)
         {
             return null;

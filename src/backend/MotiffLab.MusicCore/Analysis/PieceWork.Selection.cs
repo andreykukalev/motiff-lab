@@ -30,24 +30,24 @@ public sealed partial record PieceWork
     {
         ArgumentNullException.ThrowIfNull(own);
         WorkPlace[] places = [.. WorkPlaces.Of(chosen, meter, tempoTenths, hands)];
-        string basis = w.T($"Counted: {Counted(w)}.", $"Считаем {Counted(w)}.");
+        string basis = w.Say("analysis.pieceWorkSelection.counted", ("counted", Counted(w)));
         if (places.Length == 0)
         {
-            string none = w.T("No fast runs, jumps or dense chords here", "Быстрых пробегов, прыжков и плотных аккордов здесь нет");
-            return new MotifFact(FactId, FactLens.Character, FactCertainty.Detected, none + (figures ? w.T(": it is all made of the hands' figures.", ": всё складывается из рисунков рук.") : "."), basis);
+            string none = w.Say("analysis.pieceWorkSelection.noFastRunsJumpsOr");
+            return new MotifFact(FactId, FactLens.Character, FactCertainty.Detected, w.Say("analysis.pieceWorkSelection.itIsAllMadeOf", ("none", none), ("figures", figures)), basis);
         }
 
         WorkPlace[] shown = [.. places.OrderByDescending(static place => place.Kinds.Count).ThenByDescending(static place => place.Count).ThenBy(static place => place.Span.Onset)
             .Take(MostInSelection).OrderBy(static place => place.Span.Onset)];
         string[] labels = [.. shown.Select(place => own.NameOf(place.Span) is { } name ? $"{name}: {What(place, w)}" : Words.Capitalize(What(place, w)))];
         bool inferred = shown.Any(static place => place.Inferred);
-        string more = places.Length > shown.Length ? " " + w.T($"And {w.Count(places.Length - shown.Length, "more smaller place", "more smaller places", "", "", "")}.", $"И ещё {w.Count(places.Length - shown.Length, "", "", "место", "места", "мест")} поменьше.") : "";
+        string more = places.Length > shown.Length ? w.Say("analysis.pieceWorkSelection.andMoreSmallerPlaces", ("placesCount", places.Length - shown.Length)) : "";
         return new MotifFact(
             FactId,
             FactLens.Character,
             inferred ? FactCertainty.Inferred : FactCertainty.Detected,
             string.Join("; ", labels) + "." + more,
-            inferred ? $"{basis} {w.T("The hands were worked out by the app: check them.", "Руки определены приложением, проверьте.")}" : basis)
+            inferred ? w.Say("analysis.handFigures.theHandsWereWorkedOut", ("basis", basis)) : basis)
         {
             Places = [.. shown.Select((place, i) => new FactPlace(labels[i], place.Span, place.NoteIds) { Bars = w.Bars(place.FirstBar, place.LastBar) })],
         };

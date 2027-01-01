@@ -82,8 +82,8 @@ internal static class ScaleReference
 
     private static string Short(ScaleForm form, Words words) => form switch
     {
-        ScaleForm.MajorPentatonic => words.T("major", "мажорная"),
-        ScaleForm.MinorPentatonic => words.T("minor", "минорная"),
+        ScaleForm.MajorPentatonic => words.Say("analysis.scaleReference.majorScale"),
+        ScaleForm.MinorPentatonic => words.Say("analysis.scaleReference.minor"),
         _ => Title(form, words),
     };
 
@@ -100,17 +100,17 @@ internal static class ScaleReference
     /// <summary>The scale's name alone: "harmonic minor", "Dorian"; «гармонический минор», «дорийский».</summary>
     public static string Title(ScaleForm form, Words words = default) => form switch
     {
-        ScaleForm.Major => words.T("major", "мажор"),
-        ScaleForm.NaturalMinor => words.T("natural minor", "натуральный минор"),
-        ScaleForm.HarmonicMinor => words.T("harmonic minor", "гармонический минор"),
-        ScaleForm.MelodicMinor => words.T("melodic minor", "мелодический минор"),
-        ScaleForm.Dorian => words.T("Dorian", "дорийский"),
-        ScaleForm.Phrygian => words.T("Phrygian", "фригийский"),
-        ScaleForm.Lydian => words.T("Lydian", "лидийский"),
-        ScaleForm.Mixolydian => words.T("Mixolydian", "миксолидийский"),
-        ScaleForm.Locrian => words.T("Locrian", "локрийский"),
-        ScaleForm.MajorPentatonic => words.T("major pentatonic", "мажорная пентатоника"),
-        _ => words.T("minor pentatonic", "минорная пентатоника"),
+        ScaleForm.Major => words.Say("analysis.scaleReference.major"),
+        ScaleForm.NaturalMinor => words.Say("analysis.scaleReference.naturalMinor"),
+        ScaleForm.HarmonicMinor => words.Say("analysis.scaleReference.harmonicMinor"),
+        ScaleForm.MelodicMinor => words.Say("analysis.scaleReference.melodicMinor"),
+        ScaleForm.Dorian => words.Say("analysis.scaleReference.dorian"),
+        ScaleForm.Phrygian => words.Say("analysis.scaleReference.phrygian"),
+        ScaleForm.Lydian => words.Say("analysis.scaleReference.lydian"),
+        ScaleForm.Mixolydian => words.Say("analysis.scaleReference.mixolydian"),
+        ScaleForm.Locrian => words.Say("analysis.scaleReference.locrian"),
+        ScaleForm.MajorPentatonic => words.Say("analysis.scaleReference.majorPentatonic"),
+        _ => words.Say("analysis.scaleReference.minorPentatonic"),
     };
 
     /// <summary>The scale's notes up from <paramref name="tonic"/>, each on its own letter: D♯ Lydian has F𝄪 and G𝄪.</summary>

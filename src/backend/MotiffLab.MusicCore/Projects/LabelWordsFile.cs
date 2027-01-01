@@ -12,7 +12,7 @@ namespace MotiffLab.MusicCore.Projects;
 /// </summary>
 internal static class LabelWordsFile
 {
-    private static readonly LibraryFile s_file = new("motiff-lab-labels", "labels", "метки", Version: 1, MinReader: 1);
+    private static readonly LibraryFile s_file = new("motiff-lab-labels", "labels", Version: 1, MinReader: 1);
     private static readonly HashSet<string> s_rootFields = new(StringComparer.Ordinal) { "format", "version", "minReader", "labels" };
     private static readonly HashSet<string> s_fields = new(StringComparer.Ordinal) { "name", "at" };
 

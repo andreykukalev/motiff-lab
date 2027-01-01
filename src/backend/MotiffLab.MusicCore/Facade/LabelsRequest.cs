@@ -281,9 +281,7 @@ internal static class LabelsRequest
     }
 
     /// <summary>The refusal of a step over labels that have changed since.</summary>
-    private static FacadeException Changed(Words words) => FacadeException.Unavailable(words.T(
-        "The labels have changed since, so this step can no longer be undone.",
-        "Метки с тех пор изменились, этот шаг уже не отменить."));
+    private static FacadeException Changed(Words words) => FacadeException.Unavailable(words.Say("facade.labels.theLabelsHaveChangedSince"));
 
     /// <summary>A "sign" {tick, above} of a request.</summary>
     private static LabelSign SignOf(Request sign) =>

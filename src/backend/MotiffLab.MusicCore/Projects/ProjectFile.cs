@@ -230,9 +230,8 @@ public static class ProjectFile
     }
 
     /// <summary>Why a project a later build saved is neither kept nor changed here, and what the musician can do.</summary>
-    internal static ProjectFileException SavedByLaterBuild() => new("This project was saved by a newer version of Motiff Lab: it opens read-only here and is not saved. Update the app to work on it.")
+    internal static ProjectFileException SavedByLaterBuild() => new(static w => w.Say("projects.projectFile.thisProjectWasSavedBy"))
     {
-        RussianMessage = "Этот проект сохранён более новой версией Motiff Lab: здесь он открыт только для чтения и не сохраняется. Обновите приложение, чтобы работать с ним.",
         ReadOnly = true,
     };
 
@@ -275,10 +274,7 @@ public static class ProjectFile
         int newest = version > Version ? Readable : Version;
         if (minReader > newest || (version > Version && minReader is null))
         {
-            throw new ProjectFileException("This project was saved by a newer version of Motiff Lab. Update the app and try again.")
-            {
-                RussianMessage = "Этот проект сохранён более новой версией Motiff Lab. Обновите приложение и попробуйте ещё раз.",
-            };
+            throw new ProjectFileException(static w => w.Say("projects.projectFile.thisProjectWasSavedByA"));
         }
 
         if (version < 1)

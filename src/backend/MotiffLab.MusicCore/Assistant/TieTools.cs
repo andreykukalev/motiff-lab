@@ -41,21 +41,19 @@ internal static class TieTools
         string? text = parameters.GetProperty("address").GetString();
         if (piece.Addresses.Resolve(text, w, out string? reason) is not { } first)
         {
-            return ToolResult.Refused(reason ?? w.T("Joining needs the first note's address.", "Чтобы связать ноты, нужен адрес первой."));
+            return ToolResult.Refused(reason ?? w.Say("assistant.tieTools.joiningNeedsTheFirstNotes"));
         }
 
         RangeReading reading = piece.Read(from, to);
         IReadOnlyList<Note> before = reading.NotesOf(piece.Notes);
         if (!before.Any(note => note.Id == first.Id))
         {
-            return ToolResult.Refused(w.T($"Note {text} is outside the bars of the draft.", $"Нота {text} вне тактов черновика."));
+            return ToolResult.Refused(w.Say("assistant.noteTools.noteIsOutsideTheBars", ("text", text)));
         }
 
         if (Next(before, first) is not { } second)
         {
-            return ToolResult.Refused(w.T(
-                $"No note of the same pitch starts where {text} ends, in the same hand and within the bars of the draft.",
-                $"В тактах черновика нет ноты той же высоты в той же руке, которая начинается там, где кончается {text}."));
+            return ToolResult.Refused(w.Say("assistant.tieTools.noNoteOfTheSame", ("text", text)));
         }
 
         Note held = first with { Span = TickSpan.FromBounds(first.Span.Onset, second.Span.End), Attribution = Attribution.UserEdited };

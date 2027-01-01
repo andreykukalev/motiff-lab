@@ -38,7 +38,11 @@ public enum OccurrenceKind
 }
 
 /// <summary>A section of the form strip (A, A′, B, Coda), with the sections it shares material with.</summary>
-public sealed record DnaSection(string Id, string Label, TickSpan Span, int FirstBar, int LastBar, IReadOnlyList<string> SharesWith);
+public sealed record DnaSection(string Id, string Label, TickSpan Span, int FirstBar, int LastBar, IReadOnlyList<string> SharesWith)
+{
+    /// <summary>"Section A′, bars 17–32", the name of its bookmark.</summary>
+    internal string TitleIn(Words words) => words.Say("analysis.pieceDna.section", ("label", Label), ("bars", words.Bars(FirstBar, LastBar)));
+}
 
 /// <summary>One place where an idea is heard.</summary>
 /// <param name="Transposition">Semitones from the idea, 0 for the original and exact repeats.</param>
@@ -354,7 +358,7 @@ public sealed partial record PieceDna(
         var parts = new List<string>();
         if (form.Count > 0)
         {
-            parts.Add(w.T("Form ", "Форма ") + string.Join(" ", form.Select(section => section.Label)));
+            parts.Add(w.Say("analysis.pieceDna.form", ("form", string.Join(" ", form.Select(section => section.Label)))));
         }
 
         string[] names = [.. keys.Select(key => key.Key.NameIn(w)).Where((name, index) => index == 0 || name != keys[index - 1].Key.NameIn(w))];
@@ -369,8 +373,8 @@ public sealed partial record PieceDna(
         [
             .. new[]
             {
-                full > 0 ? w.Count(full, "full close", "full closes", "полный каданс", "полных каданса", "полных кадансов") : null,
-                half > 0 ? w.Count(half, "half close", "half closes", "половинный каданс", "половинных каданса", "половинных кадансов") : null,
+                full > 0 ? w.Say("analysis.pieceDna.fullCloses", ("full", full)) : null,
+                half > 0 ? w.Say("analysis.pieceDna.halfCloses", ("half", half)) : null,
             }.OfType<string>(),
         ];
         if (closes.Length > 0)
@@ -380,7 +384,7 @@ public sealed partial record PieceDna(
 
         if (density.Count > 0 && density.MaxBy(level => level.Value) is { Value: > 0 } busiest)
         {
-            parts.Add(w.T($"busiest in bar {busiest.Bar}", $"плотнее всего такт {busiest.Bar}"));
+            parts.Add(w.Say("analysis.pieceDna.busiestInBar", ("bar", busiest.Bar)));
         }
 
         return string.Join(" · ", parts);
@@ -434,20 +438,22 @@ public sealed partial record PieceDna(
         occurrences.Sort((a, b) => a.Span.Onset.CompareTo(b.Span.Onset));
 
         string bars = w.Bars(firstBar, lastBar);
-        string title = w.T($"Your selection, {bars}", $"Ваше выделение, {bars}");
+        string title = w.Say("analysis.pieceDna.yourSelection", ("bars", bars));
 
         int exact = structure.Recurrences.Count(recurrence => recurrence.IsExact);
         int changed = structure.Recurrences.Count(static recurrence => recurrence.Changes > 0);
         int transposed = structure.Recurrences.Count - exact - changed;
         string summary = structure.Recurrences.Count == 0
-            ? w.T("Not heard again with the same rhythm.", "Больше не звучит с тем же ритмом.")
-            : w.T("Heard again ", "Звучит ещё ") + w.Times(structure.Recurrences.Count) + ": "
-                + w.Joined([.. new[]
+            ? w.Say("analysis.pieceDna.notHeardAgainWithThe")
+            : w.Say(
+                "analysis.pieceDna.heardAgainTimes",
+                ("recurrencesCount", structure.Recurrences.Count),
+                ("value", w.Joined([.. new[]
                 {
-                    exact > 0 ? w.Count(exact, "exact", "exact", "точно", "точно", "точно") : null,
-                    transposed > 0 ? w.Count(transposed, "transposed", "transposed", "в другой высоте", "в другой высоте", "в другой высоте") : null,
-                    changed > 0 ? w.Count(changed, "changed", "changed", "с изменениями", "с изменениями", "с изменениями") : null,
-                }.OfType<string>()]) + ".";
+                    exact > 0 ? w.Say("analysis.pieceDna.exact", ("exact", exact)) : null,
+                    transposed > 0 ? w.Say("analysis.pieceDna.transposed", ("transposed", transposed)) : null,
+                    changed > 0 ? w.Say("analysis.pieceDna.changed", ("changed", changed)) : null,
+                }.OfType<string>()])));
 
         return new DnaIdea("idea_1", true, span, firstBar, lastBar, [.. motif.Select(note => note.Id)], occurrences, title, summary);
     }

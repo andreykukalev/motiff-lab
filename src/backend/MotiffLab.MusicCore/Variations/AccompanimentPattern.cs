@@ -88,26 +88,22 @@ internal sealed class AccompanimentPattern : VariationOperation<AccompanimentPat
         Note[] accompaniment = [.. notes.Where(note => !melody.Contains(note.Id))];
         if (accompaniment.Length == 0)
         {
-            return context.Words.T(
-                $"{Name} needs an accompaniment under the melody, and this selection has none, so it is not available.",
-                $"Для этого выделения «{NameIn(context.Words)}» не подходит: под мелодией нет аккомпанемента.");
+            return context.Words.Say("variations.accompanimentPattern.needsAnAccompanimentUnderThe", ("nameIn", NameIn(context.Words)));
         }
 
         if (parameters.Kind == AccompanimentPatternKind.Alberti && Bars(accompaniment, context).Any(static bar => bar.Pitches.Length < 3))
         {
-            return context.Words.T(
-                "Alberti needs three different accompaniment notes in each bar, so it is not available for this selection.",
-                "Для этого выделения альбертиев бас не подходит: в каждом такте нужны три разные ноты аккомпанемента.");
+            return context.Words.Say("variations.accompanimentPattern.albertiNeedsThreeDifferentAccompaniment");
         }
 
         Note[] pattern = Pattern(accompaniment, context, parameters);
         if (pattern.Any(added => texture.Melody.Any(note => note.Span.Contains(added.Span.Onset) && note.Pitch.MidiNumber <= added.Pitch.MidiNumber)))
         {
-            return NotAvailable(context.Words, "would put an accompaniment note at or above the melody", "нота аккомпанемента оказалась бы на уровне мелодии или выше");
+            return NotAvailable(context.Words, context.Words.Say("variations.reharmonise.wouldPutAnAccompanimentNote"));
         }
 
         return accompaniment.Select(OperationTemplates.Shape).Order().SequenceEqual(pattern.Select(OperationTemplates.Shape).Order())
-            ? context.Words.T($"The accompaniment already plays this pattern, so {Name} has nothing to change.", $"Аккомпанемент уже играет этот рисунок: «{NameIn(context.Words)}» ничего не изменит.")
+            ? context.Words.Say("variations.accompanimentPattern.theAccompanimentAlreadyPlaysThis", ("nameIn", NameIn(context.Words)))
             : null;
     }
 

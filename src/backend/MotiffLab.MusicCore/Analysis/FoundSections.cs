@@ -47,17 +47,16 @@ internal enum SectionCueKind
 }
 
 /// <summary>
-/// One fact a found boundary rests on, in both languages, with how much it counts towards the boundary's confidence.
+/// One fact a found boundary rests on, with how much it counts towards the boundary's confidence.
 /// Its text states what the score or the recording shows ("double bar line", "key changes to D minor"), nothing more.
 /// </summary>
 /// <param name="Weight">From 0 to 1: how strongly this fact alone says a new section starts.</param>
 /// <param name="Label">For a heading, the heading as written; null for any other cue.</param>
-internal sealed record SectionCue(SectionCueKind Kind, double Weight, string English, string Russian, string? Label = null)
+internal sealed record SectionCue(SectionCueKind Kind, double Weight, Func<Words, string> In, string? Label = null)
 {
     /// <summary>For a silence, how long it lasts in microseconds; null for any other cue.</summary>
     public long? Microseconds { get; init; }
 
-    public string In(Words words) => words.T(English, Russian);
 }
 
 /// <summary>
@@ -80,7 +79,7 @@ internal sealed record FoundSection(int Number, TickSpan Span, int FirstBar, int
     public Attribution Attribution => Attribution.Inferred(Confidence);
 
     /// <summary>Its title: the heading, else "Piece 2"; "Пьеса 2".</summary>
-    public string PieceTitleIn(Words words) => Heading ?? words.T($"Piece {Number}", $"Пьеса {Number}");
+    public string PieceTitleIn(Words words) => Heading ?? words.Say("analysis.foundSections.piece", ("number", Number));
 
     /// <summary>Why it was proposed, facts only: "double bar line, key changes to D minor".</summary>
     public string ReasonIn(Words words) => string.Join(", ", Cues.Select(cue => cue.In(words)));
@@ -88,9 +87,9 @@ internal sealed record FoundSection(int Number, TickSpan Span, int FirstBar, int
     /// <summary>"likely", "possible", "uncertain"; "вероятно", "возможно", "не уверено".</summary>
     public string ConfidenceIn(Words words) => Confidence switch
     {
-        >= 0.7 => words.T("likely", "вероятно"),
-        >= 0.5 => words.T("possible", "возможно"),
-        _ => words.T("uncertain", "не уверено"),
+        >= 0.7 => words.Say("analysis.foundSections.likely"),
+        >= 0.5 => words.Say("analysis.foundSections.possible"),
+        _ => words.Say("analysis.foundSections.uncertain"),
     };
 }
 

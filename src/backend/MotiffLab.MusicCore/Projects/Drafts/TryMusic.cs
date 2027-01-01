@@ -56,7 +56,7 @@ internal static class TryMusic
         Note[] left = LeftHandOf(start.Notes);
         if (left.Length == 0)
         {
-            throw Refused(TryLabels.Pattern(pattern, words), words.T("the left hand plays nothing here", "левая рука здесь не играет"), words);
+            throw Refused(TryLabels.Pattern(pattern, words), words.Say("projects.tryMusic.theLeftHandPlaysNothing"), words);
         }
 
         IReadOnlyList<Note> changed = pattern switch
@@ -66,9 +66,9 @@ internal static class TryMusic
             _ => TryBass.Single(start),
         };
         return TryLane.SameNotes(start.Notes, changed) ? throw Refused(TryLabels.Pattern(pattern, words), pattern == TryPattern.BassSingle
-                ? words.T("the bass is one note at a time here already", "бас здесь и так одной нотой")
-                : words.T("it is written so already", "здесь уже так написано"), words)
-            : OperationRules.Check(start.Notes, changed, words).Violation is { } violation ? throw Refused(TryLabels.Pattern(pattern, words), words.T($"it {violation}", violation), words)
+                ? words.Say("projects.tryMusic.theBassIsOneNote")
+                : words.Say("projects.tryMusic.itIsWrittenSoAlready"), words)
+            : OperationRules.Check(start.Notes, changed, words).Violation is { } violation ? throw Refused(TryLabels.Pattern(pattern, words), words.Say("projects.tryMusic.it", ("violation", violation)), words)
             : changed;
     }
 
@@ -116,7 +116,7 @@ internal static class TryMusic
         TryRhythm.Earlier or TryRhythm.Later => music with { Notes = TryShift.Of(music, recipe.Rhythm == TryRhythm.Earlier) },
         TryRhythm.Longer => Scaled(music, RhythmReshapeKind.HalfTime, TryBars.Longer(music.Bars), static at => new Tick(at.Value * 2), words),
         TryRhythm.Shorter => music.Bars.Any(static bar => bar.Span.Duration % 2 != 0)
-            ? throw Refused(TryLabels.Rhythm(TryRhythm.Shorter, words), words.T("a bar here cannot be halved", "такт здесь не делится пополам"), words)
+            ? throw Refused(TryLabels.Rhythm(TryRhythm.Shorter, words), words.Say("projects.tryMusic.aBarHereCannotBe"), words)
             : Scaled(music, RhythmReshapeKind.DoubleTime, TryBars.Shorter(music.Bars), static at => new Tick(at.Value / 2), words),
         TryRhythm.OtherMeter when recipe.Meter is { } meter => music with { Bars = TryBars.InMeter(music, meter) },
         TryRhythm.OtherMeter => throw new ArgumentException("Another meter names its time signature.", nameof(recipe)),
@@ -150,7 +150,7 @@ internal static class TryMusic
     }
 
     internal static InvalidOperationException OffKeyboard(Words words) =>
-        new(words.T("A note would leave the piano's keyboard.", "Нота вышла бы за клавиатуру фортепиано."));
+        new(words.Say("projects.tryMusic.aNoteWouldLeaveThe"));
 
     private static VariationContext Context(SourceMusic music, Words words) =>
         new(new TickSpan(Tick.Zero, Math.Max(1, music.End.Value)), new HashSet<KeepProperty>(), Key: KeyOf(music), Meter: music.Meter, Words: words);
@@ -160,7 +160,7 @@ internal static class TryMusic
         KeySignature.InForce(music.Keys, Tick.Zero) is { } key ? DraftBridges.KeyOf(key) : MusicalKey.OfHeard(music.Notes);
 
     internal static TryRefusedException Refused(string change, string why, Words words) =>
-        new(words.T($"“{change}” does not suit this place: {why}.", $"Для этого места «{change}» не подходит: {why}."), change, why);
+        new(words.Say("projects.tryMusic.doesNotSuitThisPlace", ("change", change), ("why", why)), change, why);
 }
 
 /// <summary>A change these notes cannot take: the whole sentence, and <see cref="Why"/> alone for the row that names <see cref="Change"/> itself.</summary>

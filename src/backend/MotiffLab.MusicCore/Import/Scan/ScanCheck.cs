@@ -254,28 +254,14 @@ public sealed record ScanBar(int Bar, string? Measure, TickSpan Span, IReadOnlyL
 
     public static string Describe(ScanFlag flag, Words words) => flag switch
     {
-        ScanFlag.BarTooLong => words.T(
-            "The notes add up to more than the time signature allows: a note or rest was probably read too long.",
-            "Ноты в сумме длиннее, чем позволяет размер: вероятно, какую-то ноту или паузу прочитали слишком длинной."),
-        ScanFlag.BarTooShort => words.T(
-            "The notes add up to less than the time signature: a note or rest was probably missed or read too short.",
-            "Ноты в сумме короче, чем требует размер: вероятно, какую-то ноту или паузу пропустили или прочитали слишком короткой."),
-        ScanFlag.StavesDiffer => words.T("The two hands do not add up to the same length.", "У двух рук получается разная длина такта."),
-        ScanFlag.OutOfPianoRange => words.T(
-            "A note is outside the piano's range, so a clef or ledger line was probably misread.",
-            "Одна из нот выходит за диапазон фортепиано: вероятно, неверно прочитали ключ или добавочную линейку."),
-        ScanFlag.GraceNotes => words.T(
-            "The bar has grace notes, which are often misread, and Motiff Lab does not play them yet.",
-            "В такте есть форшлаги: их часто читают неверно, и Motiff Lab пока их не играет."),
-        ScanFlag.PageQuality => words.T(
-            "The page this bar is on was too dark, too soft or could not be read, so any note in it may be wrong. Compare it with the page, or photograph the page again.",
-            "Страница с этим тактом слишком тёмная, нечёткая или не прочиталась, поэтому любая нота в такте может быть неверной. Сверьте такт со страницей или переснимите её."),
-        ScanFlag.EnginesDisagree => words.T(
-            "The engines that read the page disagree on this bar: no two of them read one of its staves alike. Compare the bar with the page.",
-            "Движки распознавания, читавшие страницу, разошлись в этом такте: никакие два не прочитали один из нотоносцев одинаково. Сверьте такт со страницей."),
-        ScanFlag.ReadAgain => words.T(
-            "You marked this bar as read badly, so this reading takes another engine's reading of it than the one taken before. Compare it with the page and the other readings.",
-            "Вы отметили этот такт как прочитанный плохо, поэтому здесь взято чтение другого движка, а не прежнее. Сверьте такт со страницей и с другими чтениями."),
+        ScanFlag.BarTooLong => words.Say("import.scanCheck.theNotesAddUpTo"),
+        ScanFlag.BarTooShort => words.Say("import.scanCheck.theNotesAddUpToLess"),
+        ScanFlag.StavesDiffer => words.Say("import.scanCheck.theTwoHandsDoNot"),
+        ScanFlag.OutOfPianoRange => words.Say("import.scanCheck.aNoteIsOutsideThe"),
+        ScanFlag.GraceNotes => words.Say("import.scanCheck.theBarHasGraceNotes"),
+        ScanFlag.PageQuality => words.Say("import.scanCheck.thePageThisBarIs"),
+        ScanFlag.EnginesDisagree => words.Say("import.scanCheck.theEnginesThatReadThe"),
+        ScanFlag.ReadAgain => words.Say("import.scanCheck.youMarkedThisBarAs"),
         _ => throw new ArgumentOutOfRangeException(nameof(flag), flag, "Unknown scan flag."),
     };
 }

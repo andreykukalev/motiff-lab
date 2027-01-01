@@ -76,7 +76,7 @@ public sealed class DraftScope
             : place.Find(variantId) ?? throw new KeyNotFoundException($"The place {placeId} has no variant {variantId}.");
         if (variant?.Id == place.Base)
         {
-            throw new ArgumentException(words.T("The variant built from is not the place's base.", "Вариант, из которого собирают, — не основа места."), nameof(variantId));
+            throw new ArgumentException(words.Say("assistant.draftScope.theVariantBuiltFromIs"), nameof(variantId));
         }
 
         var scope = new DraftScope(draft, place, variant, id => Piece(project, draftId, id, words), () => chords(place), at, words, ids);
@@ -85,7 +85,7 @@ public sealed class DraftScope
             if (piece.LastBar - piece.FirstBar + 1 > MotifSelection.MaxBars)
             {
                 throw new ArgumentException(
-                    words.T($"The assistant takes a place of at most {MotifSelection.MaxBars} bars.", $"Ассистент берёт место не длиннее {MotifSelection.MaxBars} тактов."),
+                    words.Say("assistant.draftScope.theAssistantTakesAPlace", ("maxBars", MotifSelection.MaxBars)),
                     nameof(placeId));
             }
         }

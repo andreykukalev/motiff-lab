@@ -80,14 +80,14 @@ internal sealed class Ornament : VariationOperation<OrnamentParameters>
         Note[] ornamented = [.. texture.Melody.Where(Fits)];
         if (ornamented.Length == 0)
         {
-            return NotAvailable(w, "needs a melody note a quarter or longer to ornament", "нужна нота мелодии длиной не меньше четверти");
+            return NotAvailable(w, w.Say("variations.ornament.needsAMelodyNoteA"));
         }
 
         var line = texture.Melody.Select(static note => note.Id).ToHashSet(StringComparer.Ordinal);
         Note[] under = [.. notes.Where(note => !line.Contains(note.Id))];
         Note[] added = [.. ornamented.SelectMany(note => Figure(note, context.Key, parameters.Kind))];
         return added.Any(note => under.Any(other => other.Span.Contains(note.Span.Onset) && other.Pitch.MidiNumber >= note.Pitch.MidiNumber))
-            ? NotAvailable(w, "would put an ornament note at or below the accompaniment", "нота орнамента оказалась бы на уровне аккомпанемента или ниже")
+            ? NotAvailable(w, w.Say("variations.ornament.wouldPutAnOrnamentNote"))
             : null;
     }
 

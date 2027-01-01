@@ -70,7 +70,7 @@ public class ObservationsFileTests
         ProjectFileException refused = Assert.Throws<ProjectFileException>(() => Read("""{"format":"motiff-lab-observations","version":3,"minReader":2,"observations":[]}"""));
 
         Assert.Contains("These observations were saved by a newer version", refused.Message, StringComparison.Ordinal);
-        Assert.Contains("Эти наблюдения сохранены более новой версией", refused.RussianMessage, StringComparison.Ordinal);
+        Assert.Contains("Эти наблюдения сохранены более новой версией", refused.Text(Words.Russian), StringComparison.Ordinal);
     }
 
     [Theory]

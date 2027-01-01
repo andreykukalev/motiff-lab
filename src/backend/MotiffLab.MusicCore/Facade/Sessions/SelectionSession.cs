@@ -251,7 +251,7 @@ internal sealed class SelectionSession
         OwnSupports supports = piece.Supports();
         StructureAnalysis structure = doubt.On(StructureAnalyzer.Analyze(notes, imported.Meter, selection, phrases, piece.Words), selection);
         IReadOnlyList<MotifFact> playing = PlayingFacts.Analyze(notes, imported.Meter, selection, harmony, read.Key?.Key, piece.Structure.Own, TempoProfile.OfPiece(imported)?.Usual, piece.Words);
-        IReadOnlyList<MotifFact> character = doubt.On([.. MotifAnalyzer.AnalyzeCharacter(notes, imported.Meter, selection, key, CharacterContext.FromPiece(imported), piece.Words), .. playing], selection);
+        IReadOnlyList<MotifFact> character = doubt.On([.. CharacterAnalyzer.Analyze(notes, imported.Meter, selection, key, CharacterContext.FromPiece(imported), piece.Words), .. playing], selection);
         _understoodFor = (piece.Project.Check, notes);
         return _understood = new InvitationContext(notes, imported.Meter, selection, motif with { Facts = supports.On(motif.Facts, selection.Span) }, structure, supports.On(character, selection.Span), piece.Words)
         {

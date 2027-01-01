@@ -113,12 +113,12 @@ internal static class OwnReadingAnswer
     {
         Words words = state.Words;
         string where = text.In(OwnPlaces.Bars(state.Piece.Meter, place.Span), 3);
-        string what = place.Chord is { } chord ? words.T($"The chord {view.Moved(chord).Symbol}", $"Аккорд {view.Moved(chord).Symbol}")
-            : place.Name is { } name ? words.T($"The section “{name}”", $"Раздел «{name}»")
-            : words.T("The section", "Раздел");
+        string what = place.Chord is { } chord ? words.Say("facade.ownReading.theChord", ("symbol", view.Moved(chord).Symbol))
+            : place.Name is { } name ? words.Say("facade.ownReading.theNamedSection", ("name", name))
+            : words.Say("facade.ownReading.theSection");
         return BarText.Ended(place.Left.Count == 0
-            ? words.T($"{what} {where} is replaced by the new one", $"{what} {where} заменён новым")
-            : words.T($"{what} gave way to the new one and stays {text.In(OwnPlaces.Bars(state.Piece.Meter, place.Left), 3)}", $"{what} уступил место новому и остался {text.In(OwnPlaces.Bars(state.Piece.Meter, place.Left), 3)}"));
+            ? words.Say("facade.ownReading.isReplacedByTheNew", ("what", what), ("where", where))
+            : words.Say("facade.ownReading.gaveWayToTheNew", ("what", what), ("in", text.In(OwnPlaces.Bars(state.Piece.Meter, place.Left), 3))));
     }
 
     /// <summary>"step", "alter", "type", "symbol" ("E", the same in both languages) and "name", the chord in words («ми, мажорное трезвучие»).</summary>

@@ -31,12 +31,12 @@ internal sealed record ActionPlace(TickSpan Span, OwnPlace? Own)
         if (phrase.ValueKind == JsonValueKind.Null)
         {
             return bars.ValueKind == JsonValueKind.Null || part.ValueKind != JsonValueKind.Null
-                ? (null, w.T("A place is bars, or a phrase by its number with or without a part.", "Место — это такты или фраза по номеру, целиком или одной частью."))
+                ? (null, w.Say("assistant.actionPlace.aPlaceIsBarsOr"))
                 : InBars(piece, bars);
         }
 
         return bars.ValueKind != JsonValueKind.Null
-            ? (null, w.T("A place is bars or a phrase, not both.", "Место — это такты или фраза, а не то и другое."))
+            ? (null, w.Say("assistant.actionPlace.aPlaceIsBarsOrA"))
             : InPhrases(piece, phrase.GetInt32(), part.GetString());
     }
 
@@ -73,7 +73,7 @@ internal sealed record ActionPlace(TickSpan Span, OwnPlace? Own)
         var named = new BarSpan(from, to, ToolArguments.BeatOf(bars, "fromBeat", from), ToolArguments.BeatOf(bars, "toBeat", to));
         return named.Ticks(piece.Meter, piece.Piece.End) is { } span
             ? (new ActionPlace(span, piece.OwnPhrases.Matching(span)), null)
-            : (null, piece.Words.T("The bars have no such beats, or the place ends before it starts.", "В этих тактах нет таких долей, или место кончается раньше, чем начинается."));
+            : (null, piece.Words.Say("assistant.actionPlace.theBarsHaveNoSuch"));
     }
 
     private static (ActionPlace? Place, string? Refusal) InPhrases(AssistantPiece piece, int number, string? letter)
@@ -83,8 +83,8 @@ internal sealed record ActionPlace(TickSpan Span, OwnPlace? Own)
         if (phrases.FirstOrDefault(phrase => phrase.Number == number) is not { } phrase)
         {
             return (null, phrases.Count == 0
-                ? w.T("The musician has marked no phrases in this piece.", "В этой пьесе музыкант не отметил фраз.")
-                : w.T($"There is no phrase {number}: the musician has marked {phrases.Count}.", $"Фразы {number} нет: музыкант отметил фраз: {phrases.Count}."));
+                ? w.Say("assistant.actionPlace.theMusicianHasMarkedNo")
+                : w.Say("assistant.actionPlace.thereIsNoPhraseThe", ("number", number), ("phrasesCount", phrases.Count)));
         }
 
         if (letter is null)
@@ -95,7 +95,7 @@ internal sealed record ActionPlace(TickSpan Span, OwnPlace? Own)
         return phrase.Parts.FirstOrDefault(part => part.IsNamed(letter)) is { } part
             ? (new ActionPlace(part.Span, new OwnPlace(phrase, part)), null)
             : (null, phrase.Parts.Count == 0
-                ? w.T($"Phrase {number} is not divided into parts.", $"Фраза {number} не разделена на части.")
-                : w.T($"Phrase {number} has no part \"{letter}\": it has {phrase.Parts.Count}.", $"Во фразе {number} нет части «{letter}»: частей {phrase.Parts.Count}."));
+                ? w.Say("assistant.actionPlace.phraseIsNotDividedInto", ("number", number))
+                : w.Say("assistant.actionPlace.phraseHasNoPartIt", ("number", number), ("letter", letter), ("partsCount", phrase.Parts.Count)));
     }
 }

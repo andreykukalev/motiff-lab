@@ -69,7 +69,7 @@ internal static class PerformancesSession
         }
         catch (Exception exception) when (exception is MidiImportException or ArgumentException or InvalidDataException or FormatException)
         {
-            throw FacadeException.BadRequest($"The performance is not a MIDI file Motiff Lab can read: {exception.Message}");
+            throw FacadeException.BadRequest($"The performance is not a MIDI file {AppIdentity.Name} can read: {exception.Message}");
         }
 
         if (played.Count == 0)

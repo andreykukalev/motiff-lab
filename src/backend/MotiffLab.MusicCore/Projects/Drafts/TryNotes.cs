@@ -22,7 +22,7 @@ internal sealed record TryNotes(TryRecipe Recipe, SourceMusic Before, Words Word
     /// <summary>The notes of the row whose changes are <paramref name="recipe"/>, over <paramref name="start"/>.</summary>
     /// <exception cref="InvalidOperationException">Notes that cannot be changed one by one, its message the musician's.</exception>
     public static TryNotes Of(TryRecipe recipe, SourceMusic start, Words words) => recipe.RhythmOnly
-        ? throw new InvalidOperationException(words.T("Only the rhythm is left in this try. To change its notes, turn off “Rhythm only”.", "В этой пробе оставлен только ритм. Чтобы править ноты, выключите «Только ритм»."))
+        ? throw new InvalidOperationException(words.Say("projects.tryNotes.onlyTheRhythmIsLeft"))
         : new TryNotes(recipe, TryMusic.BeforeEdits(start, recipe, words), words);
 
     /// <summary>The notes of the <paramref name="music"/> with the <paramref name="edits"/>, every one laid on the note it was made for.</summary>
@@ -47,9 +47,7 @@ internal sealed record TryNotes(TryRecipe Recipe, SourceMusic Before, Words Word
 
     private static int Pace(TryRhythm rhythm) => rhythm switch { TryRhythm.Longer => -1, TryRhythm.Shorter => 1, _ => 0 };
 
-    private static InvalidOperationException Lost(Words words) => new(words.T(
-        "It would change notes you have changed by hand. Undo those changes, or do it in a new try.",
-        "Это затронет ноты, которые вы изменили руками. Отмените те правки или сделайте это в новой пробе."));
+    private static InvalidOperationException Lost(Words words) => new(words.Say("projects.tryNotes.itWouldChangeNotesYou"));
 
     /// <summary>What is not as it was, in the order it was first changed: a note put back where it was is not changed.</summary>
     public IReadOnlyList<TryNoteChange> Changed()
@@ -131,6 +129,6 @@ internal sealed record TryNotes(TryRecipe Recipe, SourceMusic Before, Words Word
     private TickSpan Inside(long onset, long length, Tick was) =>
         length <= 0 ? throw new ArgumentOutOfRangeException(nameof(length), length, "A note lasts.")
         : onset < 0 || onset >= Before.End.Value || onset + length > Math.Max(Before.End.Value, was.Value)
-            ? throw new InvalidOperationException(Words.T("A note would leave this place.", "Нота вышла бы за края этого места."))
+            ? throw new InvalidOperationException(Words.Say("projects.tryNotes.aNoteWouldLeaveThis"))
             : new TickSpan(new Tick(onset), length);
 }

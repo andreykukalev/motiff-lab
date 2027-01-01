@@ -51,7 +51,7 @@ internal static class TryPairs
 
         if (runs.Count == 0)
         {
-            throw TryMusic.Refused(TryLabels.Rhythm(rhythm, words), words.T("no hand has four even notes in a row", "ни у одной руки нет четырёх ровных нот подряд"), words);
+            throw TryMusic.Refused(TryLabels.Rhythm(rhythm, words), words.Say("projects.tryPairs.noHandHasFourEven"), words);
         }
 
         Note[] paired = [.. runs.SelectMany(static run => run.Struck).SelectMany(static notes => notes), .. Along(runs, Struck(played[other]))];
@@ -152,7 +152,7 @@ internal static class TryPairs
         }
 
         return even.Count == 0
-            ? throw TryMusic.Refused(TryLabels.Rhythm(TryRhythm.Straight, words), words.T("the rhythm is even already", "ритм здесь и так ровный"), words)
+            ? throw TryMusic.Refused(TryLabels.Rhythm(TryRhythm.Straight, words), words.Say("projects.tryPairs.theRhythmIsEvenAlready"), words)
             : [.. music.Notes.Select(note => even.GetValueOrDefault(note, note))];
     }
 

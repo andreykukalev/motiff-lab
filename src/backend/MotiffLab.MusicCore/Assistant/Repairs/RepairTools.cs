@@ -25,9 +25,9 @@ internal static class RepairTools
         CheckReason reason = ToolSchema.Read<CheckReason>(parameters.GetProperty("reason"));
         if (piece.Check.FirstOrDefault(flag => flag.Bar == bar && flag.Reason == reason) is not { } flag)
         {
-            return ToolResult.Refused(piece.Words.T(
-                $"Bar {bar} has no Check flag \"{ToolSchema.Camel(reason.ToString())}\".",
-                $"У такта {bar} нет флажка «{CheckFlag.NameOf(reason, piece.Words)}»."));
+            return ToolResult.Refused(piece.Words.Say(
+                "assistant.repairTools.barHasNoCheckFlag", ("bar", bar), ("camel", ToolSchema.Camel(reason.ToString())),
+                ("nameOf", CheckFlag.NameOf(reason, piece.Words))));
         }
 
         if (piece.Reach?.Refusal(bar, bar, piece.Words) is { } refusal)

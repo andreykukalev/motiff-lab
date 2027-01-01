@@ -18,7 +18,7 @@ internal static class JsonRead
         }
         catch (JsonException)
         {
-            throw new ProjectFileException("This is not a Motiff Lab project file: it is not valid JSON.");
+            throw new ProjectFileException($"This is not a {AppIdentity.Name} project file: it is not valid JSON.");
         }
     }
 

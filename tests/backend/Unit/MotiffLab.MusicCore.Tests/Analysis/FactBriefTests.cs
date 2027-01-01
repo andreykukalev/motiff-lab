@@ -23,7 +23,7 @@ public class FactBriefTests
         List<MotifFact> all =
         [
             .. MotifAnalyzer.Analyze(piece.Notes, piece.Meter, selection, key, accents: [], null, words).Facts,
-            .. MotifAnalyzer.AnalyzeCharacter(piece.Notes, piece.Meter, selection, key, CharacterContext.FromPiece(piece), words),
+            .. CharacterAnalyzer.Analyze(piece.Notes, piece.Meter, selection, key, CharacterContext.FromPiece(piece), words),
             .. HarmonyAnalyzer.Analyze(piece.Notes, piece.Meter, selection, new MusicalKey(0, KeyMode.Minor), words).Facts,
         ];
         return all.ToDictionary(fact => fact.Id);

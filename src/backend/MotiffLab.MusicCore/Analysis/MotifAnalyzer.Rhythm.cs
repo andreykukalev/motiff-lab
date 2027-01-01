@@ -16,10 +16,10 @@ namespace MotiffLab.MusicCore.Analysis;
 internal static partial class MotifAnalyzer
 {
     /// <summary>One onset of the motif and how long its longest note sounds.</summary>
-    private readonly record struct Hit(Tick At, Tick End);
+    internal readonly record struct Hit(Tick At, Tick End);
 
     /// <summary>A beat of the selection: where it starts and ends, and the bar it is in.</summary>
-    private readonly record struct BeatSlot(int Bar, Tick Start, Tick End);
+    internal readonly record struct BeatSlot(int Bar, Tick Start, Tick End);
 
     /// <summary>The notes of each note value, the most common first (the longer on a tie), and the notes of no single value.</summary>
     private sealed record DurationMeasure(IReadOnlyList<(NoteValue Value, Note[] Notes)> Values, IReadOnlyList<Note> Other);
@@ -40,7 +40,7 @@ internal static partial class MotifAnalyzer
     /// A syncopated onset: where it is, whether it is held across the bar line rather than into the next beat, and the
     /// notes of the onset that sound past the beat or the bar line.
     /// </summary>
-    private sealed record Syncopation(MetricPosition At, bool AcrossBar, Note[] Notes);
+    internal sealed record Syncopation(MetricPosition At, bool AcrossBar, Note[] Notes);
 
     /// <summary>
     /// A figure inside one beat: the rest before its first onset (0 for none) and each onset's length to the next onset
@@ -76,11 +76,11 @@ internal static partial class MotifAnalyzer
         return facts;
     }
 
-    private static Hit[] Hits(IEnumerable<IGrouping<Tick, Note>> onsets) =>
+    internal static Hit[] Hits(IEnumerable<IGrouping<Tick, Note>> onsets) =>
         [.. onsets.Select(group => new Hit(group.Key, group.Max(note => note.Span.End))).OrderBy(hit => hit.At)];
 
     /// <summary>The beats a beat-aligned span covers, each cut at its bar line.</summary>
-    private static List<BeatSlot> Beats(MeterMap meter, TickSpan span)
+    internal static List<BeatSlot> Beats(MeterMap meter, TickSpan span)
     {
         var beats = new List<BeatSlot>();
         Tick start = span.Onset;
@@ -182,7 +182,7 @@ internal static partial class MotifAnalyzer
     /// Each syncopated onset in time order: off the beat and still sounding on the next beat, or on a beat other than
     /// the first and sounding across the bar line; shared by the syncopation fact and the syncopation share (S1-A5).
     /// </summary>
-    private static List<Syncopation> Syncopations(Note[] notes, Hit[] hits, MeterMap meter)
+    internal static List<Syncopation> Syncopations(Note[] notes, Hit[] hits, MeterMap meter)
     {
         var found = new List<Syncopation>();
         foreach (Hit hit in hits)

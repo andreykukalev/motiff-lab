@@ -45,6 +45,11 @@ internal static partial class MotifAnalyzer
     /// <summary>The boundaries of the musician's phrases after the motif's first onset up to its last, and whether a phrase starts at its first onset.</summary>
     private sealed record PhraseMeasure(Tick[] Inside, bool AtStart);
 
+    private const int MiddleC = 60;
+
+    /// <summary>The lowest, highest and median (the lower middle) pitch, and how many of the notes are at or above middle C.</summary>
+    internal sealed record RegisterMeasure(int Low, int High, int Median, int Above, int Count);
+
     /// <summary>The melody facts in display order, each measured and then written.</summary>
     private static List<MotifFact> MelodyFacts(Note[] chosen, LineMeasure line, KeyReading key, MeterMap meter, IReadOnlyList<PhraseSpan>? phrases, Words w)
     {
@@ -74,6 +79,12 @@ internal static partial class MotifAnalyzer
         }
 
         return facts;
+    }
+
+    internal static RegisterMeasure MeasureRegister(Note[] notes)
+    {
+        int[] pitches = [.. notes.Select(note => note.Pitch.MidiNumber).Order()];
+        return new RegisterMeasure(pitches[0], pitches[^1], pitches[(pitches.Length - 1) / 2], pitches.Count(pitch => pitch >= MiddleC), pitches.Length);
     }
 
     private static LineMeasure MeasureLine(Note[] notes)

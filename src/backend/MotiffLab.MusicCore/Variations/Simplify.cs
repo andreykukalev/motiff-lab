@@ -62,12 +62,12 @@ internal sealed class Simplify : VariationOperation<SimplifyParameters>
         Words w = context.Words;
         if (parameters.Level < 3 && MotifTexture.Read(notes).IsSingleLine)
         {
-            return NotAvailable(w, "has no inner voice or bass to leave out on a single line", "в одной линии нет средних голосов и баса, которые можно убрать");
+            return NotAvailable(w, w.Say("variations.simplify.hasNoInnerVoiceOr"));
         }
 
         static (string, long, long, int) Shape(Note note) => (note.Id, note.Span.Onset.Value, note.Span.Duration, note.Pitch.MidiNumber);
         return Transform(notes, context, parameters).Select(Shape).Order().SequenceEqual(notes.Select(Shape).Order())
-            ? w.T($"The notes are already this simple, so {Name} level {parameters.Level} has nothing to change.", $"Ноты уже настолько простые: «{NameIn(w)}», уровень {parameters.Level}, ничего не изменит.")
+            ? w.Say("variations.simplify.theNotesAreAlreadyThis", ("nameIn", NameIn(w)), ("level", parameters.Level))
             : null;
     }
 

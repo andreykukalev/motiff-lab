@@ -71,5 +71,5 @@ internal static class ReadingMarkRequest
     }
 
     private static ScanOrigin Scanned(Project project) =>
-        project.Scan ?? throw FacadeException.Unavailable("Only notes read from a PDF or photos take marks «что не так»; correct other notes instead.");
+        project.Scan ?? throw FacadeException.Unavailable("Only notes read from a PDF or photos take marks of what is wrong; correct other notes instead.");
 }

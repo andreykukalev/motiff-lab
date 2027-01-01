@@ -7,7 +7,7 @@ namespace MotiffLab.MusicCore.Invitations;
 
 /// <summary>What the Try chips read: a motif, the piece around it, and what the engine measured.</summary>
 /// <param name="Notes">The notes of the piece; the motif's notes are picked by id.</param>
-/// <param name="Character">The motif's character facts (<see cref="MotifAnalyzer.AnalyzeCharacter"/>).</param>
+/// <param name="Character">The motif's character facts (<see cref="CharacterAnalyzer.Analyze"/>).</param>
 internal sealed record InvitationContext(
     IReadOnlyList<Note> Notes,
     MeterMap Meter,

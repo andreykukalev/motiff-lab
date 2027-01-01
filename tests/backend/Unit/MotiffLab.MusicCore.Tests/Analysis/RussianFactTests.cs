@@ -24,7 +24,7 @@ public partial class RussianFactTests
         [
             .. MotifAnalyzer.Analyze(piece.Notes, piece.Meter, selection, key, accents: [], phrases, words).Facts,
             .. StructureAnalyzer.Analyze(piece.Notes, piece.Meter, selection, phrases, words).Facts,
-            .. MotifAnalyzer.AnalyzeCharacter(piece.Notes, piece.Meter, selection, key, CharacterContext.FromPiece(piece), words),
+            .. CharacterAnalyzer.Analyze(piece.Notes, piece.Meter, selection, key, CharacterContext.FromPiece(piece), words),
         ];
     }
 
@@ -118,17 +118,6 @@ public partial class RussianFactTests
     [InlineData(-2, KeyMode.Minor, "соль минор")]
     public void Keys_are_named_in_russian(int fifths, KeyMode mode, string name) =>
         Assert.Equal(name, new MusicalKey(fifths, mode).NameIn(Words.Russian));
-
-    [Theory]
-    [InlineData(1, "нота")]
-    [InlineData(3, "ноты")]
-    [InlineData(5, "нот")]
-    [InlineData(11, "нот")]
-    [InlineData(21, "нота")]
-    [InlineData(22, "ноты")]
-    [InlineData(112, "нот")]
-    public void Russian_counts_take_the_form_of_their_number(int count, string noun) =>
-        Assert.Equal(noun, Words.RussianForm(count, "нота", "ноты", "нот"));
 
     private static IEnumerable<MotifSelection> Selections(ImportedPiece piece)
     {

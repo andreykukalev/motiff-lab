@@ -70,9 +70,7 @@ internal sealed partial class OpenPiece
 
         if (ShownFrom is { Draft: true })
         {
-            throw FacadeException.Unavailable(Words.T(
-                "A draft keeps its own key: move a place of it with its own transposition.",
-                "У черновика своя тональность: переносите его место своим шагом."));
+            throw FacadeException.Unavailable(Words.Say("facade.key.aDraftKeepsItsOwn"));
         }
 
         TransposedPiece moved = Transposition.By(Notes, Piece.Keys, semitones, Transcribed.IsHeard(Piece));
@@ -127,9 +125,9 @@ internal sealed partial class OpenPiece
         Key(json, "shown", original is { } from ? MovedBy(from, view.Semitones, view.Notes) : null, null);
         json.WriteString("written", original switch
         {
-            { WorkedOut: true, Key: var key } => Words.T($"Key worked out by the app: {key.NameIn(Words)}", $"Тональность определена приложением: {key.NameIn(Words)}"),
-            { Key: var key } => Words.T($"The piece is written {key.InKeyIn(Words)}", $"Пьеса написана {key.InKeyIn(Words)}"),
-            null => Words.T("The piece states no key", "Тональность в пьесе не указана"),
+            { WorkedOut: true, Key: var key } => Words.Say("facade.key.keyWorkedOutByThe", ("key", key.NameIn(Words))),
+            { Key: var key } => Words.Say("facade.key.thePieceIsWritten", ("inKeyIn", key.InKeyIn(Words))),
+            null => Words.Say("facade.key.thePieceStatesNoKey"),
         });
         json.WriteStartArray("circle");
         if (original is not null)

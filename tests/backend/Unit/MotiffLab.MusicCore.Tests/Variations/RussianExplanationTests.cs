@@ -121,7 +121,7 @@ public partial class RussianExplanationTests
 
         foreach (KeepPreset preset in KeepTable.Presets)
         {
-            AddLatin(found, preset.Id, preset.RussianLabel);
+            AddLatin(found, preset.Id, preset.LabelIn(Words.Russian));
         }
 
         Assert.Empty(found);
@@ -143,7 +143,7 @@ public partial class RussianExplanationTests
             selection,
             MotifAnalyzer.Analyze(piece.Notes, piece.Meter, selection, key, accents: [], phrases, words),
             StructureAnalyzer.Analyze(piece.Notes, piece.Meter, selection, phrases, words),
-            MotifAnalyzer.AnalyzeCharacter(piece.Notes, piece.Meter, selection, key, CharacterContext.FromPiece(piece), words),
+            CharacterAnalyzer.Analyze(piece.Notes, piece.Meter, selection, key, CharacterContext.FromPiece(piece), words),
             words);
     }
 }

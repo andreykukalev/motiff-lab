@@ -40,37 +40,35 @@ internal sealed record FollowedWork(Project Project, int Bookmarks, int Phrases,
         List<string> moved = [];
         if (Bookmarks > 0)
         {
-            moved.Add(words.Count(Bookmarks, "bookmark", "bookmarks", "закладка", "закладки", "закладок"));
+            moved.Add(words.Say("projects.followedWork.bookmarks", ("bookmarks", Bookmarks)));
         }
 
         if (Phrases > 0)
         {
-            moved.Add(words.Count(Phrases, "phrase boundary", "phrase boundaries", "граница фразы", "границы фраз", "границ фраз"));
+            moved.Add(words.Say("projects.followedWork.phraseBoundaries", ("phrases", Phrases)));
         }
 
         if (Ideas > 0)
         {
-            moved.Add(words.Count(Ideas, "idea", "ideas", "идея", "идеи", "идей"));
+            moved.Add(words.Say("projects.followedWork.ideas", ("ideas", Ideas)));
         }
 
         List<string> parts = [];
         if (moved.Count > 0)
         {
             string list = string.Join(", ", moved);
-            parts.Add(words.T($"moved with their bars: {list}", $"перенесено по тактам: {list}"));
+            parts.Add(words.Say("projects.followedWork.movedWithTheirBars", ("list", list)));
         }
 
         if (Near > 0)
         {
             string where = words.Bars(string.Join(", ", NearBars), NearBars.Count == 1);
-            parts.Add(words.T(
-                $"in bars with no match, kept by the music before them: {Near} ({where})",
-                $"в тактах без пары оставлено рядом: {Near} ({where})"));
+            parts.Add(words.Say("projects.followedWork.inBarsWithNoMatch", ("near", Near), ("where", where)));
         }
 
         if (Waits > 0)
         {
-            parts.Add(words.T($"your chords, keys and sections not found here, kept with the notes before: {Waits}", $"ваши аккорды, тональности и разделы, которых здесь не нашлось, ждут прежних нот: {Waits}"));
+            parts.Add(words.Say("projects.followedWork.yourChordsKeysAndSections", ("waits", Waits)));
         }
 
         return parts.Count == 0 ? null : string.Join(" · ", parts);

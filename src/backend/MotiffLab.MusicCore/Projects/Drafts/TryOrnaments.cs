@@ -44,7 +44,7 @@ internal static class TryOrnaments
         }
 
         return gone.Count == 0
-            ? throw TryMusic.Refused(TryLabels.WithoutOrnaments(words), words.T("no grace notes or trills sound here", "здесь не звучат ни форшлаги, ни трели"), words)
+            ? throw TryMusic.Refused(TryLabels.WithoutOrnaments(words), words.Say("projects.tryOrnaments.noGraceNotesOrTrills"), words)
             : [.. music.Notes.Where(note => !gone.Contains(note)), .. held];
     }
 

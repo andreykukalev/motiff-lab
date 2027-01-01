@@ -21,7 +21,7 @@ internal static class PackageManifestFile
 
     private const string PieceVersion = "pieceVersion";
 
-    private static readonly LibraryFile s_file = new(FormatName, "package", "пакеты", Version, MinReader);
+    private static readonly LibraryFile s_file = new(FormatName, "package", Version, MinReader);
 
     public static byte[] Write(PackageManifest manifest)
     {

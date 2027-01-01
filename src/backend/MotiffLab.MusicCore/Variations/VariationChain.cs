@@ -58,13 +58,13 @@ public sealed class VariationChain
 
     /// <summary>Why the pending step cannot be accepted, or null when it can.</summary>
     public string? AcceptDisabledReason => Pending is null
-        ? Context.Words.T("There is no step to accept.", "Нет шага, который можно принять.")
+        ? Context.Words.Say("variations.variationChain.thereIsNoStepTo")
         : Steps.Count >= MaxSteps ? Full : null;
 
     /// <summary>Why a hand edit cannot be added, or null when it can: the chain is full.</summary>
     public string? EditDisabledReason => Steps.Count + (Pending is null ? 0 : 1) >= MaxSteps ? Full : null;
 
-    private string Full => Context.Words.T($"A variation holds up to {MaxSteps} steps.", $"В вариации может быть не больше {MaxSteps} шагов.");
+    private string Full => Context.Words.Say("variations.variationChain.aVariationHoldsUpTo", ("maxSteps", MaxSteps));
 
     /// <summary>A chain with no steps yet over the motif's notes.</summary>
     public static VariationChain Start(IReadOnlyList<Note> original, VariationContext context)

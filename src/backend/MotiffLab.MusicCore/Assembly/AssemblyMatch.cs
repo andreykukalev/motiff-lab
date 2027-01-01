@@ -207,26 +207,22 @@ internal sealed record AssemblyMatch(string SourceId, string Stamp, IReadOnlyLis
         {
             int corrections = CorrectionCount(source, notes);
             sentences.Add(corrections == 0
-                ? words.T("Matches everywhere.", "Совпадает везде.")
-                : words.T(
-                    $"Matches everywhere. {words.Count(corrections, "place", "places", "место", "места", "мест")} with corrections: {BarList(CorrectedBars(source), words)}.",
-                    $"Совпадает везде. {words.Count(corrections, "place", "places", "место", "места", "мест")} с поправками: {BarList(CorrectedBars(source), words)}."));
+                ? words.Say("assembly.assemblyMatch.matchesEverywhere")
+                : words.Say("assembly.assemblyMatch.matchesEverywherePlacesWithCorrections", ("corrections", corrections), ("barList", BarList(CorrectedBars(source), words))));
         }
         else
         {
-            AddSentence(sentences, MatchKind.Same, words.T("Matches in", "Совпадает в"), words);
-            AddSentence(sentences, MatchKind.Partly, words.T("Partly matches in", "Частично совпадает в"), words);
-            AddSentence(sentences, MatchKind.Differs, words.T("Other material in", "Другой материал в"), words);
-            AddSentence(sentences, MatchKind.NotFound, words.T("Not found in the notes:", "Не найдено в нотах:"), words);
+            AddSentence(sentences, MatchKind.Same, words.Say("assembly.assemblyMatch.matchesIn"), words);
+            AddSentence(sentences, MatchKind.Partly, words.Say("assembly.assemblyMatch.partlyMatchesIn"), words);
+            AddSentence(sentences, MatchKind.Differs, words.Say("assembly.assemblyMatch.otherMaterialIn"), words);
+            AddSentence(sentences, MatchKind.NotFound, words.Say("assembly.assemblyMatch.notFoundInTheNotes"), words);
         }
 
         int difference = source.Bars.Count - notes.Bars.Count;
         if (difference != 0)
         {
             int count = Math.Abs(difference);
-            sentences.Add(words.T(
-                $"{words.Count(count, "bar", "bars", "такт", "такта", "тактов")} {(difference > 0 ? "longer" : "shorter")}.",
-                $"На {words.Count(count, "bar", "bars", "такт", "такта", "тактов")} {(difference > 0 ? "длиннее" : "короче")}."));
+            sentences.Add(words.Say("assembly.assemblyMatch.barsLonger", ("count", count), ("differenceUp", difference > 0)));
         }
 
         return string.Join(" ", sentences);

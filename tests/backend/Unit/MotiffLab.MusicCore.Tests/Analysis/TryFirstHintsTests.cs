@@ -36,7 +36,7 @@ public class TryFirstHintsTests
     private static string Name(Note note) => NoteNames.Name(note.Pitch.MidiNumber, 0, NoteNaming.Syllables, octave: false);
 
     private static MotifFact? Contour(Words w, params int[] pitches) =>
-        LineContour.Fact([.. pitches.Select((pitch, i) => Note($"n{i}", pitch, i))], s_meter, w.IsRussian ? Name : static note => NoteNames.Name(note.Pitch.MidiNumber, 0, NoteNaming.Letters, octave: false), w);
+        LineContour.Fact([.. pitches.Select((pitch, i) => Note($"n{i}", pitch, i))], s_meter, w.Language == TextLanguage.Russian ? Name : static note => NoteNames.Name(note.Pitch.MidiNumber, 0, NoteNaming.Letters, octave: false), w);
 
     [Fact]
     public void The_line_is_said_by_its_direction_its_steps_or_leaps_and_its_peak()

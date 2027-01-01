@@ -37,7 +37,7 @@ public class CharacterFactTests
     ];
 
     private static IReadOnlyList<MotifFact> Analyze(Note[] notes, long from, long to, CharacterContext? context = null, MeterMap? meter = null, Words words = default) =>
-        MotifAnalyzer.AnalyzeCharacter(
+        CharacterAnalyzer.Analyze(
             notes,
             meter ?? MeterMap.Default,
             MotifSelector.Select(notes, meter ?? MeterMap.Default, TickSpan.FromBounds(new Tick(from), new Tick(to)), SelectionFilter.All),

@@ -118,7 +118,7 @@ internal static class AssistantTools
         Words w = piece.Words;
         if (Find(name) is not { } tool)
         {
-            return ToolResult.Refused(w.T($"There is no tool \"{name}\".", $"Инструмента «{name}» нет."));
+            return ToolResult.Refused(w.Say("assistant.assistantTools.thereIsNoTool", ("name", name)));
         }
 
         if (tool.Parameters.Refusal(parameters, "", w) is { } refusal)

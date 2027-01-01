@@ -55,18 +55,14 @@ internal static partial class ObservationActions
     {
         if (!Request().IsMatch(said.Words) && !KeepIt().IsMatch(said.Text))
         {
-            return w.T(
-                "The musician did not ask to remember anything. Never offer it: answer the question.",
-                "Музыкант не просил ничего запомнить. Не предлагайте этого сами: ответьте на вопрос.");
+            return w.Say("assistant.observationActions.theMusicianDidNotAsk");
         }
 
         // Over the text as it was written: «шестьдесят, три раза» are two numbers.
         string digits = Share().Replace(SpokenNumbers.InDigits(said.Text), static word => s_shares.GetValueOrDefault(word.Value, word.Value));
         string heard = $"{said.Words} {MusicianSaid.Plain(digits)}";
         return MusicianSaid.Plain(text).Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault(word => !IsSaid(word)) is { } unsaid
-            ? w.T(
-                $"The musician did not say \"{unsaid}\": an observation is their own words. Use only the words they said, or ask in one sentence what to write down.",
-                $"Музыкант не говорил «{unsaid}»: наблюдение пишется его словами. Возьмите только слова, которые он сказал, или спросите одной фразой, что записать.")
+            ? w.Say("assistant.observationActions.theMusicianDidNotSay", ("unsaid", unsaid))
             : null;
 
         bool IsSaid(string word) => s_ties.Contains(word.ToLowerInvariant()) || WordForms.Has(heard, word);

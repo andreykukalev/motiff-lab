@@ -12,7 +12,7 @@ internal static class TryLabels
     {
         ArgumentNullException.ThrowIfNull(recipe);
         ArgumentNullException.ThrowIfNull(music);
-        List<string> changes = recipe.Accompaniment is null ? [] : [words.T("accompaniment on the place's chords", "сопровождение по аккордам места")];
+        List<string> changes = recipe.Accompaniment is null ? [] : [words.Say("projects.try.accompanimentOnThePlacesChords")];
         if (recipe.Pattern != TryPattern.AsWritten)
         {
             changes.Add(Pattern(recipe.Pattern, words));
@@ -30,7 +30,7 @@ internal static class TryLabels
 
         if (recipe.Edits.EditedIds.Any(id => recipe.Edits.Edits.First(edit => edit.NoteId == id).Before != recipe.Edits.Edits.Last(edit => edit.NoteId == id).After))
         {
-            changes.Add(words.T("notes changed by you", "ноты изменены вами"));
+            changes.Add(words.Say("projects.try.notesChangedByYou"));
         }
 
         if (recipe.RhythmOnly)
@@ -44,7 +44,7 @@ internal static class TryLabels
         {
             int by = Math.Abs(octaves);
             changes.Add(by == 1 ? DraftLabels.MovedTo(null, 12 * octaves, words)
-                : words.T($"{by} octaves {(octaves > 0 ? "up" : "down")}", $"на {by} октавы {(octaves > 0 ? "выше" : "ниже")}"));
+                : words.Say("projects.try.octavesUp", ("by", by), ("octavesUp", octaves > 0)));
         }
 
         if (semitones != 0)
@@ -58,35 +58,35 @@ internal static class TryLabels
     /// <summary>The accompaniment's pattern as its try is called until the musician names it: «Буги-вуги».</summary>
     public static string Style(AccompanimentStyle style, Words words) => style switch
     {
-        AccompanimentStyle.Boogie => words.T("Boogie-woogie", "Буги-вуги"),
-        AccompanimentStyle.Stride => words.T("Stride", "Страйд"),
-        AccompanimentStyle.Alberti => words.T("Alberti bass", "Альбертиев бас"),
-        _ => words.T("Chords on 2 and 4", "Аккорды на 2 и 4"),
+        AccompanimentStyle.Boogie => words.Say("projects.try.boogieWoogie"),
+        AccompanimentStyle.Stride => words.Say("projects.try.stride"),
+        AccompanimentStyle.Alberti => words.Say("projects.try.albertiBass"),
+        _ => words.Say("projects.try.chordsOn2And4"),
     };
 
-    public static string WithoutOrnaments(Words words) => words.T("without ornaments", "без украшений");
+    public static string WithoutOrnaments(Words words) => words.Say("projects.try.withoutOrnaments");
 
-    public static string RhythmOnly(Words words) => words.T("only the rhythm", "только ритм");
+    public static string RhythmOnly(Words words) => words.Say("projects.try.onlyTheRhythm");
 
     public static string Pattern(TryPattern pattern, Words words) => pattern switch
     {
-        TryPattern.Simpler => words.T("simpler", "проще"),
-        TryPattern.LeftChords => words.T("left hand in chords", "левая рука аккордами"),
-        TryPattern.BassOctaves => words.T("bass in octaves", "бас октавами"),
-        TryPattern.BassSingle => words.T("bass in single notes", "бас одной нотой"),
-        _ => words.T("as written", "как написано"),
+        TryPattern.Simpler => words.Say("projects.try.simpler"),
+        TryPattern.LeftChords => words.Say("projects.try.leftHandInChords"),
+        TryPattern.BassOctaves => words.Say("projects.try.bassInOctaves"),
+        TryPattern.BassSingle => words.Say("projects.try.bassInSingleNotes"),
+        _ => words.Say("projects.try.asWritten"),
     };
 
     public static string Rhythm(TryRhythm rhythm, Words words) => rhythm switch
     {
-        TryRhythm.Earlier => words.T("an eighth earlier", "на восьмую раньше"),
-        TryRhythm.Later => words.T("an eighth later", "на восьмую позже"),
-        TryRhythm.Swing => words.T("swing", "свинг"),
-        TryRhythm.Straight => words.T("even", "ровно"),
-        TryRhythm.Dotted => words.T("dotted", "пунктир"),
-        TryRhythm.Longer => words.T("twice as long", "вдвое длиннее"),
-        TryRhythm.Shorter => words.T("twice as short", "вдвое короче"),
-        TryRhythm.OtherMeter => words.T("another meter", "другой размер"),
-        _ => words.T("as written", "как написано"),
+        TryRhythm.Earlier => words.Say("projects.try.anEighthEarlier"),
+        TryRhythm.Later => words.Say("projects.try.anEighthLater"),
+        TryRhythm.Swing => words.Say("projects.try.swing"),
+        TryRhythm.Straight => words.Say("projects.try.even"),
+        TryRhythm.Dotted => words.Say("projects.try.dotted"),
+        TryRhythm.Longer => words.Say("projects.try.twiceAsLong"),
+        TryRhythm.Shorter => words.Say("projects.try.twiceAsShort"),
+        TryRhythm.OtherMeter => words.Say("projects.try.anotherMeter"),
+        _ => words.Say("projects.try.asWritten"),
     };
 }

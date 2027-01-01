@@ -66,7 +66,7 @@ internal static class MarkActions
         }
 
         return PlaceLabels.At(labels, place.Span).Any(label => PlaceLabels.Same(label.Name, name))
-            ? ToolResult.Refused(piece.Words.T($"The place has the label \"{name}\" already.", $"На этом месте уже есть метка «{name}»."))
+            ? ToolResult.Refused(piece.Words.Say("assistant.markActions.thePlaceHasTheLabel", ("name", name)))
             : ToolResult.Acting(new(json =>
             {
                 place.Write(json, "place", piece);
@@ -91,7 +91,7 @@ internal static class MarkActions
         // The place a tap takes there, as the app's flag tells one bookmark from another.
         TickSpan Chosen(TickSpan span) => FormAnalyzer.Selectable(span, piece.Meter.BarAt(span.Onset).Number, piece.Meter);
         return (piece.Project?.Bookmarks ?? []).Any(bookmark => Chosen(bookmark.Span) == Chosen(place.Span))
-            ? ToolResult.Refused(piece.Words.T("The place is in the bookmarks already.", "Это место уже в закладках."))
+            ? ToolResult.Refused(piece.Words.Say("assistant.markActions.thePlaceIsInThe"))
             : ToolResult.Acting(new(json =>
             {
                 place.Write(json, "place", piece);
@@ -110,7 +110,7 @@ internal static class MarkActions
             ? ActionPlace.Of(piece, named)
             : piece.Said.Asked is [var asked]
                 ? (new ActionPlace(asked, piece.OwnPhrases.Matching(asked)), null)
-                : (null, piece.Words.T("The question is not about one place: ask the musician which.", "Вопрос задан не об одном месте: спросите у музыканта, о каком."));
+                : (null, piece.Words.Say("assistant.markActions.theQuestionIsNotAbout"));
         return place is not null && piece.Said.PlaceRefusal(piece, place) is { } unsaid ? (null, unsaid) : (place, refusal);
     }
 
@@ -131,7 +131,7 @@ internal static class MarkActions
             // From the position to the end of its beat, so that either side of it is an edge.
             if (new BarSpan(number, number, beat, beat with { Part = null }).Ticks(piece.Meter, bar.Span.End) is not { } named)
             {
-                return ToolResult.Refused(w.T($"Bar {number} has no beat {beat.Beat}.", $"В такте {number} нет доли {beat.Beat}."));
+                return ToolResult.Refused(w.Say("assistant.markActions.barHasNoBeat", ("number", number), ("beat", beat.Beat)));
             }
 
             asked = after ? named.End : named.Onset;
@@ -141,7 +141,7 @@ internal static class MarkActions
         Tick at = asked >= end ? end : OwnPhrases.NoteFrom(piece.Notes, asked, end);
         if (at == Tick.Zero || !piece.Notes.Any(note => note.Span.Onset < at))
         {
-            return ToolResult.Refused(w.T("The first phrase starts with the piece: no boundary is set there.", "Первая фраза начинается вместе с пьесой: там граница не ставится."));
+            return ToolResult.Refused(w.Say("assistant.markActions.theFirstPhraseStartsWith"));
         }
 
         if (piece.Said.BoundaryRefusal(piece, asked, at) is { } unsaid)
@@ -150,7 +150,7 @@ internal static class MarkActions
         }
 
         return piece.OwnPhrases.Spans.Any(phrase => phrase.Onset == at || phrase.End == at)
-            ? ToolResult.Refused(w.T("There is a phrase boundary there already.", "Там уже стоит граница фразы."))
+            ? ToolResult.Refused(w.Say("assistant.markActions.thereIsAPhraseBoundary"))
             : ToolResult.Acting(new(json =>
             {
                 BeatPlace position = BeatPlace.Of(piece.Meter, at);

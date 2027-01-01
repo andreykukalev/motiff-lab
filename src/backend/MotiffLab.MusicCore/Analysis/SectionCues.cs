@@ -6,7 +6,7 @@ using MotiffLab.MusicCore.Time;
 namespace MotiffLab.MusicCore.Analysis;
 
 /// <summary>
-/// The facts <see cref="SectionFinder"/> reads a boundary from, each with its weight and its words in both languages. A
+/// The facts <see cref="SectionFinder"/> reads a boundary from, each with its weight and its words. A
 /// cue says only what the file shows at the bar: the bar line, the heading as written, the new key, time signature or
 /// tempo, the bars of rest or the seconds of silence before it.
 /// </summary>
@@ -52,8 +52,8 @@ internal static partial class SectionCues
         foreach (MusicXmlBarline barline in evidence.Barlines.Where(barline => !barline.IsRepeat && (barline.IsFinal || barline.IsDouble)).DistinctBy(barline => barline.At))
         {
             add(barline.At, evidence.Barlines.Any(other => other.At == barline.At && other.IsFinal)
-                ? new SectionCue(SectionCueKind.FinalBarline, FinalWeight, "final bar line", "заключительная черта")
-                : new SectionCue(SectionCueKind.DoubleBarline, DoubleWeight, "double bar line", "двойная черта"));
+                ? new SectionCue(SectionCueKind.FinalBarline, FinalWeight, w => w.Say("analysis.sectionCues.finalBarLine"))
+                : new SectionCue(SectionCueKind.DoubleBarline, DoubleWeight, w => w.Say("analysis.sectionCues.doubleBarLine")));
         }
 
         Texts(evidence, add);
@@ -64,7 +64,7 @@ internal static partial class SectionCues
             if (meters[index].Signature != meters[index - 1].Signature && meters[index].Position.Value > evidence.Meter.PickupDuration)
             {
                 string signature = meters[index].Signature.ToString();
-                add(meters[index].Position, new SectionCue(SectionCueKind.MeterChange, MeterWeight, $"time signature changes to {signature}", $"смена размера на {signature}"));
+                add(meters[index].Position, new SectionCue(SectionCueKind.MeterChange, MeterWeight, w => w.Say("analysis.sectionCues.timeSignatureChangesTo", ("signature", signature))));
             }
         }
 
@@ -83,15 +83,14 @@ internal static partial class SectionCues
         return bars == 0 ? null : new SectionCue(
             SectionCueKind.Rest,
             bars == 1 ? RestWeight : LongRestWeight,
-            $"{Words.English.Count(bars, "bar", "bars", "", "", "")} of rest before",
-            $"перед этим {Words.Russian.Count(bars, "", "", "такт", "такта", "тактов")} паузы");
+            w => w.Say("analysis.sectionCues.barsOfRestBefore", ("bars", bars)));
     }
 
     /// <summary>Seconds of silence in a recording before the boundary.</summary>
     public static SectionCue Silence(long microseconds, bool isLong)
     {
-        long seconds = (microseconds + 500_000) / 1_000_000;
-        return new SectionCue(SectionCueKind.Silence, isLong ? LongSilenceWeight : SilenceWeight, $"{seconds} s of silence before", $"перед этим {seconds} с тишины") { Microseconds = microseconds };
+        int seconds = (int)((microseconds + 500_000) / 1_000_000);
+        return new SectionCue(SectionCueKind.Silence, isLong ? LongSilenceWeight : SilenceWeight, w => w.Say("analysis.sectionCues.sOfSilenceBefore", ("seconds", seconds))) { Microseconds = microseconds };
     }
 
     /// <summary>
@@ -101,26 +100,23 @@ internal static partial class SectionCues
     public static SectionCue SameMusic() => new(
         SectionCueKind.SameMusic,
         0,
-        "only a pause: the key and the tempo stay the same",
-        "только пауза: тональность и темп те же");
+        static w => w.Say("analysis.sectionCues.onlyAPauseTheKey"));
 
     /// <summary>The keys the music around a silence fits best: a hearing, said as one.</summary>
     public static SectionCue HeardKey(MusicalKey before, MusicalKey after) => new(
         SectionCueKind.HeardKey,
         HeardWeight,
-        $"sounds like {before.NameIn(Words.English)} before and {after.NameIn(Words.English)} after",
-        $"по звучанию: до этого {before.NameIn(Words.Russian)}, после — {after.NameIn(Words.Russian)}");
+        w => w.Say("analysis.sectionCues.soundsLikeBeforeAndAfter", ("before", before.NameIn(w)), ("after", after.NameIn(w))));
 
     /// <summary>The tempos kept before and after a silence, as microseconds per quarter.</summary>
     public static SectionCue HeardTempo(int before, int after) => new(
         SectionCueKind.HeardTempo,
         HeardWeight,
-        $"tempo about {Bpm(before)} before and about {Bpm(after)} after",
-        $"темп: до этого около {Bpm(before)}, после — около {Bpm(after)}");
+        w => w.Say("analysis.sectionCues.tempoAboutBeforeAndAbout", ("bpm", Bpm(before)), ("bpm2", Bpm(after))));
 
     public static SectionCue Opening(bool heard) => heard
-        ? new SectionCue(SectionCueKind.Opening, 0, "the start of the recording", "начало записи")
-        : new SectionCue(SectionCueKind.Opening, 0, "the start of the piece", "начало пьесы");
+        ? new SectionCue(SectionCueKind.Opening, 0, w => w.Say("analysis.sectionCues.theStartOfTheRecording"))
+        : new SectionCue(SectionCueKind.Opening, 0, w => w.Say("analysis.sectionCues.theStartOfThePiece"));
 
     /// <summary>The headings and rehearsal marks written at the start of a bar, each text once.</summary>
     private static void Texts(SectionEvidence evidence, Action<Tick, SectionCue> add)
@@ -142,13 +138,13 @@ internal static partial class SectionCues
         string written = text.Text.Trim();
         if (text.IsRehearsal)
         {
-            return new SectionCue(SectionCueKind.Rehearsal, RehearsalWeight, $"rehearsal mark {written}", $"репетиционная буква {written}");
+            return new SectionCue(SectionCueKind.Rehearsal, RehearsalWeight, w => w.Say("analysis.sectionCues.rehearsalMark", ("written", written)));
         }
 
         double weight = Numbered().IsMatch(written) || s_movements.Any(word => TempoWords.At(written, 0, word))
             ? MovementWeight
             : TempoWords.Start(written) || text.IsBold ? TempoWordWeight : 0; // Any other heading set in bold counts as much.
-        return weight == 0 ? null : new SectionCue(SectionCueKind.Heading, weight, $"heading “{written}”", $"надпись «{written}»", written);
+        return weight == 0 ? null : new SectionCue(SectionCueKind.Heading, weight, w => w.Say("analysis.sectionCues.heading", ("written", written)), written);
     }
 
     /// <summary>"II. Andante", "2. Menuet": a movement's number.</summary>
@@ -168,14 +164,14 @@ internal static partial class SectionCues
             }
 
             add(key.At, key.Mode is { } mode
-                ? new SectionCue(SectionCueKind.KeyChange, KeyWeight, $"key changes to {new MusicalKey(key.Fifths, mode).NameIn(Words.English)}", $"смена тональности на {new MusicalKey(key.Fifths, mode).NameIn(Words.Russian)}")
-                : new SectionCue(SectionCueKind.KeyChange, KeyWeight, $"new key signature: {Signs(key.Fifths, "no sharps or flats")}", $"новые ключевые знаки: {Signs(key.Fifths, "без знаков")}"));
+                ? new SectionCue(SectionCueKind.KeyChange, KeyWeight, w => w.Say("analysis.sectionCues.keyChangesTo", ("value", new MusicalKey(key.Fifths, mode).NameIn(w))))
+                : new SectionCue(SectionCueKind.KeyChange, KeyWeight, w => w.Say("analysis.sectionCues.newKeySignature", ("signs", Signs(key.Fifths, w)))));
         }
     }
 
-    private static string Signs(int fifths, string none) => fifths switch
+    private static string Signs(int fifths, Words w) => fifths switch
     {
-        0 => none,
+        0 => w.AccidentalsLabel(0),
         > 0 => $"{fifths} ♯",
         _ => $"{-fifths} ♭",
     };
@@ -185,7 +181,7 @@ internal static partial class SectionCues
         foreach (PlaybackTempo tempo in NewTempos(evidence.Tempos, evidence.Meter))
         {
             int bpm = Bpm(tempo.MicrosecondsPerQuarter);
-            add(tempo.At, new SectionCue(SectionCueKind.TempoChange, TempoWeight, $"tempo changes to quarter = {bpm}", $"смена темпа: четверть = {bpm}"));
+            add(tempo.At, new SectionCue(SectionCueKind.TempoChange, TempoWeight, w => w.Say("analysis.sectionCues.tempoChangesToQuarter", ("bpm", bpm))));
         }
     }
 

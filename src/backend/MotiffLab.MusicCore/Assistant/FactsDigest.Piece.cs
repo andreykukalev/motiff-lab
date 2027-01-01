@@ -74,12 +74,12 @@ public sealed partial class FactsDigest
     private static DigestItem SectionItem(DnaSection section, IReadOnlyList<DnaSection> form, HashSet<string> ids, Words w)
     {
         string[] shared = [.. form.Where(other => section.SharesWith.Contains(other.Id)).Select(other => $"{other.Label} ({w.Bars(other.FirstBar, other.LastBar)})")];
-        string shares = shared.Length == 0 ? "" : w.T($", shares material with {w.Joined(shared)}", $", общий материал с {w.Joined(shared)}");
+        string shares = shared.Length == 0 ? "" : w.Say("assistant.digestPiece.sharesMaterialWith", ("shared", w.Joined(shared)));
         return new DigestItem(Unique($"form.{section.Id}", ids), "form", "inferred", $"{section.Label}, {w.Bars(section.FirstBar, section.LastBar)}{shares}")
         {
             Bars = (section.FirstBar, section.LastBar),
             Label = section.Label,
-            Shows = w.T($"section {section.Label}", $"часть {section.Label}"),
+            Shows = w.Say("assistant.digestPiece.section", ("label", section.Label)),
         };
     }
 
@@ -112,15 +112,13 @@ public sealed partial class FactsDigest
         DnaBarLevel[] densest = [.. density.Where(static level => level.Value > 0).OrderByDescending(static level => level.Value).ThenBy(static level => level.Bar).Take(MaxDenseBars)];
         return densest.Select((level, index) =>
         {
-            string perBeat = level.Value == Math.Floor(level.Value)
-                ? w.Count((int)level.Value, "note", "notes", "нота", "ноты", "нот")
-                : w.T($"{w.Decimal((decimal)level.Value)} notes", $"{w.Decimal((decimal)level.Value)} ноты");
-            string rank = index == 0 ? w.T("the densest", "самый плотный") : w.T($"among the {densest.Length} densest", $"среди {densest.Length} самых плотных");
+            string perBeat = w.Say("assistant.digestPiece.notes", ("level", w.Tenths((decimal)level.Value)));
+            string rank = index == 0 ? w.Say("assistant.digestPiece.theDensest") : w.Say("assistant.digestPiece.amongTheDensest", ("densestCount", densest.Length));
             return new DigestItem(
                 Unique(string.Create(CultureInfo.InvariantCulture, $"density.{level.Bar}"), ids),
                 "density",
                 "detected",
-                w.T($"Bar {level.Bar}, {rank}: {perBeat} per beat", $"Такт {level.Bar}, {rank}: {perBeat} на долю"))
+                w.Say("assistant.digestPiece.barPerBeat", ("bar", level.Bar), ("rank", rank), ("perBeat", perBeat)))
             { Bars = (level.Bar, level.Bar), Shows = shown.Run(level.Bar, level.Bar) };
         });
     }
@@ -131,7 +129,7 @@ public sealed partial class FactsDigest
             Unique(string.Create(CultureInfo.InvariantCulture, $"new.{run.First}"), ids),
             "newMaterial",
             "inferred",
-            shown.Words.T($"new material in {shown.Words.Bars(run.First, run.Last)}", $"новый материал: {shown.Words.Bars(run.First, run.Last)}"))
+            shown.Words.Say("assistant.digestPiece.newMaterialIn", ("bars", shown.Words.Bars(run.First, run.Last))))
         { Bars = run, Shows = shown.Run(run.First, run.Last) });
 
     /// <summary>"the opening in bar 9 is heard again: bars 47, 91": where the piece's openings come back (<see cref="PieceDna.Ideas"/>), each opening by its first bar.</summary>
@@ -140,12 +138,16 @@ public sealed partial class FactsDigest
         {
             Words w = shown.Words;
             string[] places = [.. idea.Occurrences.Where(static place => place.Kind != OccurrenceKind.Original)
-                .Select(place => Words.Range(place.FirstBar, place.LastBar) + (place.Transposition == 0 ? "" : w.T(" at another pitch", " на другой высоте")))];
+                .Select(place => w.Say(
+                    "assistant.digestPiece.firstBarNoTransposition", ("firstBar", Words.Range(place.FirstBar, place.LastBar)),
+                    ("noTransposition", place.Transposition == 0)))];
             return new DigestItem(
                 Unique(string.Create(CultureInfo.InvariantCulture, $"return.{idea.FirstBar}"), ids),
                 "return",
                 doubt.BarsOf(idea.Occurrences.SelectMany(static place => place.NoteIds)).Count > 0 ? "uncertain" : "inferred",
-                w.T("the opening ", "начало ") + w.InBars(idea.FirstBar, idea.LastBar) + w.T(" is heard again: ", " звучит ещё: ") + w.Bars(string.Join(", ", places), places.Length == 1 && !places[0].Contains('–', StringComparison.Ordinal)))
+                w.Say(
+                    "assistant.digestPiece.theOpeningIsHeardAgain", ("inBars", w.InBars(idea.FirstBar, idea.LastBar)),
+                    ("bars", w.Bars(string.Join(", ", places), places.Length == 1 && !places[0].Contains('–', StringComparison.Ordinal)))))
             { Bars = (idea.FirstBar, idea.LastBar), Shows = shown.Run(idea.FirstBar, idea.LastBar) };
         });
 
@@ -153,7 +155,7 @@ public sealed partial class FactsDigest
     private static DigestItem CadenceItem(int bar, bool full, HashSet<string> ids, BarText shown)
     {
         Words w = shown.Words;
-        string close = full ? w.T("full close", "полная каденция") : w.T("half close", "половинная каденция");
+        string close = full ? w.Say("assistant.digestPiece.fullClose") : w.Say("assistant.digestPiece.halfClose");
         return new DigestItem(Unique(string.Create(CultureInfo.InvariantCulture, $"cadence.{bar}"), ids), "cadence", "inferred", $"{close} {w.InBars(bar, bar)}")
         { Bars = (bar, bar), Shows = $"{close} {shown.In([bar], 1)}" };
     }
@@ -178,13 +180,13 @@ public sealed partial class FactsDigest
             }
 
             string chords = string.Join(", ", held.Take(MaxSectionChords).Select(static chord => string.Create(CultureInfo.InvariantCulture, $"{chord.Symbol} ({chord.Degree}) {chord.Bars.Count}")));
-            string more = held.Count > MaxSectionChords ? w.T($", and {held.Count - MaxSectionChords} more", $" и ещё {held.Count - MaxSectionChords}") : "";
-            string of = label is null ? w.T("the piece", "пьесы") : w.T($"section {label}", $"части {label}");
+            string more = held.Count > MaxSectionChords ? w.Say("assistant.digestPiece.andMore", ("heldCount", held.Count - MaxSectionChords)) : "";
+            string of = label is null ? w.Say("assistant.digestPiece.thePiece") : w.Say("assistant.digestPiece.ofSection", ("label", label));
             yield return new DigestItem(
                 Unique($"chords.{id}", ids),
                 "chords",
                 "inferred",
-                w.T($"Chords of {of} ({w.Bars(from, to)}), bars each: {chords}{more}", $"Аккорды {of} ({w.Bars(from, to)}), тактов у каждого: {chords}{more}"))
+                w.Say("assistant.digestPiece.chordsOfBarsEach", ("of", of), ("bars", w.Bars(from, to)), ("chords", chords), ("more", more)))
             {
                 Bars = (from, to),
                 Supports = Said([.. bars.Select(static chord => chord.Own).OfType<OwnChord>().Select(chord => supports.Of(chord.Span)), .. dna.Keys.Any(key => key.Own && key.FirstBar <= to && key.LastBar >= from) ? new[] { supports.Key } : []]),
