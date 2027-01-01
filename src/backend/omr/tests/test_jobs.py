@@ -14,9 +14,12 @@ from app.job_store import FolderStore
 from app.job_worker import Worker
 from app.jobs import Jobs, Settings
 from app.main import create_app
+from app.usage import Usage
 from tests import stand_ins
 from tests.test_app import pdf, png
 from tests.test_merge import numbers
+
+NOT_COUNTED = Usage(None)
 
 
 class Clock:
@@ -56,7 +59,7 @@ def drain(worker: Worker) -> int:
     return steps
 
 
-def app_client(tmp_path: Path, verify=None, probes=None, **settings) -> TestClient:
+def app_client(tmp_path: Path, verify=None, probes=None, usages=NOT_COUNTED, **settings) -> TestClient:
     readers = engines(tmp_path)
     settings = {"idle_seconds": 0.02, **settings}
     return TestClient(
@@ -66,6 +69,7 @@ def app_client(tmp_path: Path, verify=None, probes=None, **settings) -> TestClie
             verify=verify,
             jobs_store=FolderStore(tmp_path / "store"),
             probes=probes,
+            usages=usages,
             job_settings=Settings(**settings),
         )
     )

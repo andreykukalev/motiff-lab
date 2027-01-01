@@ -34,8 +34,8 @@ account itself, once the API can delete the sign-in (`infra/README.md`), and the
   when the strong one is back (`strongAgain`). Where no simple model is set, the strong one goes on and is only counted.
 - **A page, a minute** (part 2): when the server has read it and the musician takes the result, so an error or a cancel before
   that costs nothing. The scan server asks and tells the API with the musician's own token, just checked; no secret is shared
-  and no token is kept. A recording's part is named by the hash of its sound and a job of pages by its id, so a part sent
-  again is free. The seconds that parts overlap are left out.
+  and no token is kept. A recording's part is named by the hash of its sound and a job of pages by its id, both signed with
+  a key the scan server keeps to itself, so a part sent again is free and a player cannot name one first at a smaller amount. The seconds that parts overlap are left out.
 
 When the counter cannot be read or kept within 5 seconds, the musician is served all the same, and the log says so.
 
