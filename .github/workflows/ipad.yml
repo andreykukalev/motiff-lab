@@ -32,7 +32,7 @@ run-name: >-
   || startsWith(github.ref, 'refs/tags/') && format('tag {0}', github.ref_name)
   || github.event_name == 'push' && format('push to {0} (merged code)', github.ref_name)
   || format('by hand on {0}', github.ref_name),
-  format('{0}{1}', inputs.walk && ' + walk' || '', inputs.screenshots && ' + screenshots' || ''),
+  format('{0}{1}{2}', inputs.walk && ' + walk' || '', inputs.screenshots && ' + screenshots' || '', inputs.only && format(' + pictures of {0}', inputs.only) || ''),
   format('{0}{1}', inputs.switch_test && ' + switch test' || '', inputs.speed_test && ' + speed test' || '')) }}
 
 on:
@@ -46,6 +46,10 @@ on:
         description: Walk and photograph the screens (Russian, landscape and portrait, light and dark; up to two hours, in parts)
         type: boolean
         default: false
+      only:
+        description: 'Photograph one journey alone, without the tests: a class or class/test of tests/ipad/MotiffLabScreens, such as ScreensUITests/testHalfPage'
+        type: string
+        default: ''
       switch_test:
         description: Switch PDF | Notes 40 times and measure each switch and the memory (tests/ipad/MotiffLabScreens/SwitchUITests.swift, ~30 min)
         type: boolean
@@ -159,7 +163,10 @@ jobs:
           ASKED: >-
             ${{ inputs.speed_test && 'speed' || '' }}
             ${{ inputs.screenshots && 'pictures' || (inputs.walk || startsWith(github.ref, 'refs/tags/')) && 'walk' || '' }}
-        run: echo "parts=$(node tools/ipad/parts.mjs $ASKED)" | tee -a "$GITHUB_OUTPUT"
+          ONE: ${{ inputs.only }}
+        run: |
+          parts="$(node tools/ipad/parts.mjs $ASKED ${ONE:+"only=$ONE"})"
+          echo "parts=$parts" | tee -a "$GITHUB_OUTPUT"
 
   # One job per part, one at a time: the next part joins the Mac's queue only when the one before has ended, so a
   # pull request that waits there can go first (GitHub does not promise the order of arrival). A part that fails stops no other, and can be run again alone. A pull request and a merge
@@ -181,7 +188,8 @@ jobs:
     timeout-minutes: 75
     env:
       # A tag, a run by hand or the nightly one: everything. A pull request and a merge to develop: the fast run (the header).
-      FULL: ${{ github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/') }}
+      # The pictures of one journey: the fast build.
+      FULL: ${{ github.event_name == 'workflow_dispatch' && !inputs.only || startsWith(github.ref, 'refs/tags/') }}
     steps:
       - uses: actions/checkout@v4
 

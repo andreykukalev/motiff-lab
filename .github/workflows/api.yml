@@ -208,6 +208,10 @@ jobs:
           ASSISTANT_ENDPOINT: ${{ vars.ASSISTANT_ENDPOINT }}
           ASSISTANT_ALLOWED: ${{ vars.ASSISTANT_ALLOWED }}
           ASSISTANT_API_KEY: ${{ secrets.ASSISTANT_API_KEY }}
+          # The support mailbox of «Написать нам» (0055; infra/README.md, "The support mailbox"): empty until Andrei sets it.
+          FEEDBACK_TO: ${{ vars.FEEDBACK_TO }}
+          FEEDBACK_HOST: ${{ vars.FEEDBACK_HOST }}
+          FEEDBACK_PASSWORD: ${{ secrets.FEEDBACK_PASSWORD }}
         run: |
           outputs="$(az deployment group create \
             --resource-group "$RESOURCE_GROUP" \
@@ -216,6 +220,7 @@ jobs:
             --parameters authAuthority="$AUTH_AUTHORITY" authAudience="$AUTH_AUDIENCE" cosmosEndpoint="$COSMOS_ENDPOINT" \
               assistantProvider="$ASSISTANT_PROVIDER" assistantModel="$ASSISTANT_MODEL" assistantEndpoint="$ASSISTANT_ENDPOINT" \
               assistantAllowed="$ASSISTANT_ALLOWED" assistantKey="$ASSISTANT_API_KEY" \
+              feedbackTo="$FEEDBACK_TO" feedbackHost="$FEEDBACK_HOST" feedbackPassword="$FEEDBACK_PASSWORD" \
             --query '[properties.outputs.name.value, properties.outputs.url.value]' --output tsv)"
           { read -r name; read -r url; } <<< "$outputs"
           # Changed settings restart the site's deployment service too, so the first upload may meet it on its way up.
