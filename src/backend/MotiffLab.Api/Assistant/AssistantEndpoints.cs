@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Text.Json;
 
+using MotiffLab.Api.Subscriptions;
 using MotiffLab.MusicCore.Accounts;
 using MotiffLab.MusicCore.Assistant.Context;
 using MotiffLab.MusicCore.Assistant.Conversation;
@@ -31,7 +32,7 @@ internal static class AssistantEndpoints
 
         // {"configured": bool, "ownKey": true, "allowed": bool, "pro": bool, "left": n}: what the app needs before it sends
         // anything; "ownKey": this API answers on a musician's own key, which one before 2026-12-26 does not say.
-        assistant.MapGet("/status", (HttpContext http, AssistantModelChoice choice, AssistantOptions options, AssistantUsage usage) =>
+        assistant.MapGet("/status", async (HttpContext http, AssistantModelChoice choice, AssistantOptions options, AssistantUsage usage, PlanBook plans, CancellationToken cancel) =>
         {
             string player = Player.Id(http.User);
             return Results.Ok(new
@@ -39,7 +40,7 @@ internal static class AssistantEndpoints
                 configured = choice.Model is not null,
                 ownKey = true,
                 allowed = options.Allowed.Contains(player),
-                pro = Player.Plan(http).Allows(ProFeature.Assistant),
+                pro = await plans.AllowsAsync(ProFeature.Assistant, http, cancel),
                 left = usage.Left(player, options.DailyRequests),
             });
         });
@@ -47,7 +48,7 @@ internal static class AssistantEndpoints
         assistant.MapPost("/turn", TurnAsync);
     }
 
-    private static async Task<IResult> TurnAsync(HttpContext http, AssistantModelChoice appsModel, OwnKeyModels ownKeys, AssistantOptions options, AssistantUsage usage, StrongAnswers strong, ILoggerFactory loggers, CancellationToken cancel)
+    private static async Task<IResult> TurnAsync(HttpContext http, AssistantModelChoice appsModel, OwnKeyModels ownKeys, AssistantOptions options, AssistantUsage usage, StrongAnswers strong, PlanBook plans, ILoggerFactory loggers, CancellationToken cancel)
     {
         ILogger logger = loggers.CreateLogger("MotiffLab.Api.Assistant");
         string player = Player.Id(http.User);
@@ -56,7 +57,7 @@ internal static class AssistantEndpoints
             return ProjectEndpoints.Problem(StatusCodes.Status403Forbidden, "The assistant is not open to this account yet.", "notAllowed");
         }
 
-        if (!Player.Plan(http).Allows(ProFeature.Assistant))
+        if (!await plans.AllowsAsync(ProFeature.Assistant, http, cancel))
         {
             return ProjectEndpoints.Problem(StatusCodes.Status403Forbidden, "The assistant is part of Pro.", "pro");
         }

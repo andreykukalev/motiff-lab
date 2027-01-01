@@ -71,10 +71,10 @@ internal sealed class DensityAndRests : VariationOperation<DensityParameters>
 
         return parameters.Kind switch
         {
-            DensityKind.Repeat => NotAvailable(w, $"needs a note at least two {Unit(parameters, w)} long to repeat", $"нужна нота длиной не меньше двух {Unit(parameters, w)}"),
-            DensityKind.MergeRepeats => NotAvailable(w, "needs notes repeated at one pitch, one straight after the other", "нужны ноты, повторённые на одной высоте одна за другой"),
-            DensityKind.MoreAir => NotAvailable(w, $"needs a note followed straight on by another and at least two {Unit(parameters, w)} long, to make room for a rest", $"нужна нота длиной не меньше двух {Unit(parameters, w)}, за которой сразу идёт следующая, чтобы освободить место для паузы"),
-            _ => NotAvailable(w, "needs a rest between two notes of the line to fill", "нужна пауза между двумя нотами линии"),
+            DensityKind.Repeat => NotAvailable(w, w.Say("variations.densityAndRests.needsANoteAtLeast", ("unit", Unit(parameters, w)))),
+            DensityKind.MergeRepeats => NotAvailable(w, w.Say("variations.densityAndRests.needsNotesRepeatedAtOne")),
+            DensityKind.MoreAir => NotAvailable(w, w.Say("variations.densityAndRests.needsANoteFollowedStraight", ("unit", Unit(parameters, w)))),
+            _ => NotAvailable(w, w.Say("variations.densityAndRests.needsARestBetweenTwo")),
         };
     }
 
@@ -88,8 +88,8 @@ internal sealed class DensityAndRests : VariationOperation<DensityParameters>
     private static long Ticks(DensityParameters parameters) => parameters.Unit == PatternUnit.Sixteenths ? CanonicalTime.TicksPerQuarter / 4 : CanonicalTime.TicksPerQuarter / 2;
 
     private static string Unit(DensityParameters parameters, Words w) => parameters.Unit == PatternUnit.Sixteenths
-        ? w.T("sixteenths", "шестнадцатых")
-        : w.T("eighths", "восьмых");
+        ? w.Say("variations.densityAndRests.sixteenths")
+        : w.Say("variations.densityAndRests.eighths");
 
     private static IEnumerable<Note> NewLine(Note[] line, DensityParameters parameters)
     {

@@ -9,8 +9,7 @@ public sealed record OwnPart(int Index, TickSpan Span, string? Name)
 {
     /// <summary>Whether <paramref name="letter"/> is the part's, in either alphabet.</summary>
     internal bool IsNamed(string letter) =>
-        string.Equals(OwnPhrases.Letter(Index, russian: true), letter, StringComparison.OrdinalIgnoreCase)
-        || string.Equals(OwnPhrases.Letter(Index, russian: false), letter, StringComparison.OrdinalIgnoreCase);
+        Enum.GetValues<TextLanguage>().Any(language => string.Equals(OwnPhrases.Letter(Index, new Words(language)), letter, StringComparison.OrdinalIgnoreCase));
 }
 
 /// <summary>One of the musician's phrases: from where it starts to where it ends.</summary>
@@ -224,10 +223,10 @@ public sealed partial record OwnPhrases
     }
 
     /// <summary>The letter of a part by its index: а, б, в… («3а», «3б»; brief 4.3.19) or a, b, c…; its number past the alphabet.</summary>
-    public static string Letter(int index, bool russian)
+    public static string Letter(int index, Words words)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(index);
-        string letters = russian ? "абвгдежзиклмнопрстуфхцчшщэюя" : "abcdefghijklmnopqrstuvwxyz";
+        string letters = words.Letters;
         return index < letters.Length ? letters[index].ToString() : (index + 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
     }
 

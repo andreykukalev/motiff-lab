@@ -36,19 +36,9 @@ internal static partial class OperationTemplates
     /// <summary>V9's sentence: <paramref name="changed"/> of <paramref name="intervals"/> melody intervals, each <paramref name="growth"/> scale steps wider (narrower when negative).</summary>
     private static string ReshapedText(int changed, int intervals, int growth, Words w)
     {
-        if (w.IsRussian)
-        {
-            string russianWhich = changed == intervals
-                ? intervals == 1 ? "Интервал мелодии стал" : $"Все {intervals} {Words.RussianForm(intervals, "интервал", "интервала", "интервалов")} мелодии стали"
-                : $"{changed} {w.OutOf(intervals, "", "", "интервала мелодии", "интервалов мелодии")} {Words.RussianForm(changed, "стал", "стали", "стали")}";
-            return $"{russianWhich} {(growth > 0 ? "шире" : "уже")} на {w.Count(Math.Abs(growth), "", "", "ступень", "ступени", "ступеней")} гаммы тональности, сохранив направление.";
-        }
-
-        string steps = Math.Abs(growth) == 1 ? "1 scale step" : $"{Math.Abs(growth)} scale steps";
-        string which = changed == intervals
-            ? intervals == 1 ? "The melody interval is" : $"All {intervals} melody intervals are"
-            : $"{changed} of {intervals} melody intervals {(changed == 1 ? "is" : "are")}";
-        return $"{which} {steps} {(growth > 0 ? "wider" : "narrower")} in the key's scale, keeping {(changed == 1 ? "its" : "their")} direction.";
+        return w.Say(
+            "variations.melody.reshaped", ("changed", changed), ("intervals", intervals), ("all", changed == intervals), ("steps", Math.Abs(growth)),
+            ("wider", growth > 0));
     }
 
     /// <summary>
@@ -64,11 +54,11 @@ internal static partial class OperationTemplates
             return null;
         }
 
-        string? size = Flips(semitones) ? w.T("semitones", "полутонах") : null;
+        string? size = Flips(semitones) ? w.Say("variations.melody.semitones") : null;
         (int From, int To)[] intervals = semitones;
         if (size is null && key is { } scale && ScaleIntervals(before, after, scale) is { } steps && Flips(steps))
         {
-            size = w.T("steps of the key's scale", "ступенях гаммы тональности");
+            size = w.Say("variations.melody.stepsOfTheKeysScale");
             intervals = steps;
         }
 
@@ -82,18 +72,10 @@ internal static partial class OperationTemplates
         if (turned == moving && before.Melody[0].Pitch == after.Melody[0].Pitch)
         {
             string first = (key ?? MusicalKey.CMajor).Spell(before.Melody[0].Pitch.MidiNumber, w);
-            return w.T(
-                $"The melody is mirrored around its first note, {first}: every interval turns the other way, keeping its size in {size}.",
-                $"Мелодия отражена относительно первой ноты, {first}: каждый интервал меняет направление, сохраняя размер в {size}.");
+            return w.Say("variations.melody.theMelodyIsMirroredAround", ("first", first), ("size", size));
         }
 
-        if (w.IsRussian)
-        {
-            return $"{turned} {w.OutOf(intervals.Length, "", "", "интервала мелодии", "интервалов мелодии")} {Words.RussianForm(turned, "меняет", "меняют", "меняют")} направление, сохраняя размер в {size}.";
-        }
-
-        string which = turned == 1 ? $"1 of {intervals.Length} melody intervals turns" : $"{turned} of {intervals.Length} melody intervals turn";
-        return $"{which} the other way, keeping {(turned == 1 ? "its" : "their")} size in {size}.";
+        return w.Say("variations.melody.turned", ("turned", turned), ("intervals", intervals.Length), ("size", size));
     }
 
     /// <summary>Whether at least one interval turned over and every other interval stayed as it was.</summary>
@@ -150,9 +132,9 @@ internal static partial class OperationTemplates
 
         bool passing = figures.All(figure => figure.Added.All(note => Between(note, figure.Main, figure.Next!)));
         MusicalKey spelling = key ?? MusicalKey.CMajor;
-        string Figure((Note Main, Note? Next, Note[] Added) figure) => w.T(
-            $"{w.Joined([.. figure.Added.Select(note => spelling.Spell(note.Pitch.MidiNumber, w))])} after {spelling.Spell(figure.Main.Pitch.MidiNumber, w)}",
-            $"{w.Joined([.. figure.Added.Select(note => spelling.Spell(note.Pitch.MidiNumber, w))])} после {spelling.Spell(figure.Main.Pitch.MidiNumber, w)}");
+        string Figure((Note Main, Note? Next, Note[] Added) figure) => w.Say(
+            "variations.melody.after", ("value", w.Joined([.. figure.Added.Select(note => spelling.Spell(note.Pitch.MidiNumber, w))])),
+            ("midiNumber", spelling.Spell(figure.Main.Pitch.MidiNumber, w)));
         string list = string.Join(", ", figures.Take(4).Select(Figure)) + (figures.Count > 4 ? ", …" : string.Empty);
         return FilledText(passing, figures.Count, list, w);
     }
@@ -162,9 +144,8 @@ internal static partial class OperationTemplates
         && note.Pitch.MidiNumber < Math.Max(main.Pitch.MidiNumber, next.Pitch.MidiNumber);
 
     /// <summary>V11's sentence: passing or neighbour notes after <paramref name="count"/> melody notes, listed in <paramref name="list"/>.</summary>
-    private static string FilledText(bool passing, int count, string list, Words w) => w.IsRussian
-        ? $"{(passing ? "Проходящие" : "Вспомогательные")} ноты добавлены после {count} {Words.RussianForm(count, "ноты", "нот", "нот")} мелодии ({list}), во второй половине каждой; основные ноты сохраняют высоту и начало."
-        : $"{(passing ? "Passing" : "Neighbour")} notes are added after {(count == 1 ? "1 melody note" : $"{count} melody notes")} ({list}), in the second half of {(count == 1 ? "it" : "each")}; every main note keeps its pitch and onset.";
+    private static string FilledText(bool passing, int count, string list, Words w) => w.Say(
+        "variations.melody.passingNotesAreAddedAfter", ("passing", passing), ("count", count), ("list", list));
 
     /// <summary>
     /// V14: "A mordent on 2 long notes (E and A): the note, the note above and the note again, 1 thirty-second each,
@@ -221,29 +202,6 @@ internal static partial class OperationTemplates
     /// <summary>V14's sentence for <paramref name="count"/> notes ornamented alike.</summary>
     private static string OrnamentText(string kind, int count, string names, string step, Words w)
     {
-        if (w.IsRussian)
-        {
-            (string name, string figure) = kind switch
-            {
-                "mordent" => ("Мордент", "нота, верхняя соседняя и снова нота"),
-                "lower" => ("Нижний мордент", "нота, нижняя соседняя и снова нота"),
-                "turn" => ("Группетто", "верхняя соседняя, нота, нижняя соседняя и снова нота"),
-                "graceAbove" => ("Форшлаг сверху", "верхняя соседняя на месте ноты"),
-                "graceBelow" => ("Форшлаг снизу", "нижняя соседняя на месте ноты"),
-                _ => ("Трель", "нота и верхняя соседняя по очереди"),
-            };
-            return $"{name} на {count} {Words.RussianForm(count, "долгой ноте", "долгих нотах", "долгих нотах")} ({names}): {figure}, каждая — {step}, затем нота тянется; остальные ноты не изменились.";
-        }
-
-        (string english, string shape) = kind switch
-        {
-            "mordent" => ("A mordent", "the note, the note above and the note again"),
-            "lower" => ("A lower mordent", "the note, the note below and the note again"),
-            "turn" => ("A turn", "the note above, the note, the note below and the note again"),
-            "graceAbove" => ("A grace note from above", "the note above on the note's beat"),
-            "graceBelow" => ("A grace note from below", "the note below on the note's beat"),
-            _ => ("A trill", "the note and the note above, in turn"),
-        };
-        return $"{english} on {(count == 1 ? "1 long note" : $"{count} long notes")} ({names}): {shape}, {step} each, then the note held; every other note is unchanged.";
+        return w.Say("variations.melody.ornament", ("kind", kind), ("count", count), ("notes", names), ("step", step));
     }
 }

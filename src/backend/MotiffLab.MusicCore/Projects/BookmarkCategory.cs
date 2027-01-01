@@ -43,14 +43,14 @@ public sealed record BookmarkCategory(string Id, string? Name, InkColour Ink)
     /// <summary>The name shown: the pieces layer's in the language, the player's, or the built-in name in the language.</summary>
     public string NameIn(Words words) => Id == PiecesId ? PiecesNameIn(words) : Name ?? Id switch
     {
-        PractiseId => words.T("Practise", "Поиграть"),
-        PerformanceId => words.T("Performance", "Исполнение"),
-        StructureId => words.T("Structure", "Структура"),
-        _ => words.T("Teacher", "Учитель"),
+        PractiseId => words.Say("projects.bookmarkCategory.practise"),
+        PerformanceId => words.Say("projects.bookmarkCategory.performance"),
+        StructureId => words.Say("projects.bookmarkCategory.structure"),
+        _ => words.Say("projects.bookmarkCategory.teacher"),
     };
 
     /// <summary>"Pieces"; "Пьесы": the pieces layer's name.</summary>
-    public static string PiecesNameIn(Words words) => words.T("Pieces", "Пьесы");
+    public static string PiecesNameIn(Words words) => words.Say("projects.bookmarkCategory.pieces");
 
     /// <summary>The category under another name; blank gives a built-in category its own name back.</summary>
     public BookmarkCategory Rename(string? name) => new(Id, name, Ink);

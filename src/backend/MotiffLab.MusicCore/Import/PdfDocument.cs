@@ -52,11 +52,10 @@ internal static class PdfDocument
     public static ImportRejection? CheckSize(long bytes) => bytes switch
     {
         0 => PieceImporter.CheckSize(0),
-        > MaxFileBytes => new ImportRejection(ImportRejectionReason.TooLarge, "This PDF is larger than 50 MB.", "Split it into one file per piece, or save it at a lower resolution.")
-        {
-            RussianMessage = "Этот PDF больше 50 МБ.",
-            RussianTip = "Разделите его на файлы по одной пьесе или сохраните с меньшим разрешением.",
-        },
+        > MaxFileBytes => new ImportRejection(
+            ImportRejectionReason.TooLarge,
+            static w => w.Say("import.pdfDocument.thisPdfIsLargerThan"),
+            static w => w.Say("import.pdfDocument.splitItIntoOneFile")),
         _ => null,
     };
 }

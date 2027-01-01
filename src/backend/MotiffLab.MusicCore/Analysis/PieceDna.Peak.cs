@@ -103,15 +103,13 @@ public sealed partial record PieceDna
         (int first, int last) = Trimmed(starts[best], [.. lanes.Where(lane => tops[best].Contains(lane.Measure)).Select(static lane => lane.Bars)]);
         string[] said = [.. tops[best].Select(measure => measure switch
         {
-            PeakMeasure.Highest => w.T("the highest notes", "самые высокие ноты"),
-            PeakMeasure.Busiest => w.T("the busiest stretch", "самое плотное движение"),
-            _ => w.T("the loudest playing", "самая громкая игра"),
+            PeakMeasure.Highest => w.Say("analysis.pieceDnaPeak.theHighestNotes"),
+            PeakMeasure.Busiest => w.Say("analysis.pieceDnaPeak.theBusiestStretch"),
+            _ => w.Say("analysis.pieceDnaPeak.theLoudestPlaying"),
         })];
         return new DnaPeak(first, last, tops[best])
         {
-            Text = w.T(
-                $"The peak: {w.Joined(said)} of the piece meet here, {w.Bars(first, last)}.",
-                $"Вершина: здесь сходятся {w.Joined(said)} пьесы, {w.Bars(first, last)}."),
+            Text = w.Say("analysis.pieceDnaPeak.thePeakOfThePiece", ("said", w.Joined(said)), ("bars", w.Bars(first, last))),
         };
     }
 

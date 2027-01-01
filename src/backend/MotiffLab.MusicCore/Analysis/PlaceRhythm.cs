@@ -53,7 +53,7 @@ internal sealed record PlaceRhythm(IReadOnlyList<RhythmPattern> Patterns, IReadO
             ? string.Join(" ", signs.Skip(1).Select(sign => sign!.Value.Note).Prepend(onsets[0] == 0 ? "" : signs[0]!.Value.Pause)).TrimStart()
             : null;
         string? spoken = written
-            ? string.Join("–", lengths.Select(ticks => MotifAnalyzer.ValueName(ticks, w)).Prepend(onsets[0] == 0 ? "" : w.T($"{MotifAnalyzer.ValueName(onsets[0], w)} rest", $"пауза {MotifAnalyzer.ValueName(onsets[0], w)}"))).TrimStart('–')
+            ? string.Join("–", lengths.Select(ticks => MotifAnalyzer.ValueName(ticks, w)).Prepend(onsets[0] == 0 ? "" : w.Say("analysis.rhythm.rest", ("valueName", MotifAnalyzer.ValueName(onsets[0], w))))).TrimStart('–')
             : null;
         return new RhythmPattern(rhythm.Bars, BarsLabel(rhythm.Bars, w), [.. rhythm.Bars.Select(bar => meter.GetBar(bar).Span)], figure, spoken);
     }
@@ -80,6 +80,6 @@ internal sealed record PlaceRhythm(IReadOnlyList<RhythmPattern> Patterns, IReadO
             runs.Add(i - from >= 2 ? $"{first}–{bars[i].ToString(CultureInfo.InvariantCulture)}" : i > from ? $"{first}, {bars[i].ToString(CultureInfo.InvariantCulture)}" : first);
         }
 
-        return $"{(bars.Length == 1 ? w.T("bar", "такт") : w.T("bars", "такты"))} {string.Join(", ", runs)}";
+        return w.Say("analysis.placeRhythm.bars", ("barsCount", bars.Length), ("runs", string.Join(", ", runs)));
     }
 }

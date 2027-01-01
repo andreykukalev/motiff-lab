@@ -81,14 +81,12 @@ internal static class PhraseVariants
         ArgumentNullException.ThrowIfNull(meter);
         if (variant.BarChange is < -PhraseVariant.MaxBarChange or > PhraseVariant.MaxBarChange)
         {
-            return new VariantReplay(variant, null, false, words.T(
-                $"A variant adds or takes away at most {PhraseVariant.MaxBarChange} bars.",
-                $"Вариант добавляет или убирает не больше {PhraseVariant.MaxBarChange} тактов."));
+            return new VariantReplay(variant, null, false, words.Say("assistant.phraseVariants.aVariantAddsOrTakes", ("maxBarChange", PhraseVariant.MaxBarChange)));
         }
 
         if (Under(variant, notes, meter) is not { } selection)
         {
-            return new VariantReplay(variant, null, true, words.T("The phrase under this variant has no notes now.", "Во фразе под этим вариантом сейчас нет нот."));
+            return new VariantReplay(variant, null, true, words.Say("assistant.phraseVariants.thePhraseUnderThisVariant"));
         }
 
         bool changed = !BaseOf(notes, selection.NoteIds).SequenceEqual(variant.Base);
@@ -101,7 +99,7 @@ internal static class PhraseVariants
             {
                 IVariationOperation? operation = VariationOperations.Find(step.Operation);
                 string? reason = operation is null
-                    ? words.T($"This version has no operation {step.Operation}.", $"В этой версии нет операции {step.Operation}.")
+                    ? words.Say("assistant.phraseVariants.thisVersionHasNoOperation", ("operation", step.Operation))
                     : chain.UnavailableReason(operation, step.Parameters);
                 if (reason is not null)
                 {
@@ -127,26 +125,6 @@ internal static class PhraseVariants
         ArgumentNullException.ThrowIfNull(meter);
         MotifSelection selection = Select(notes, meter, variant.Phrase) ?? throw new InvalidOperationException("The phrase under this variant has no notes now.");
         return variant with { Phrase = SavedPassage.Of(selection), Base = BaseOf(notes, selection.NoteIds) };
-    }
-
-    /// <summary>
-    /// «Вариант 3»: one more than the highest number among <paramref name="names"/> that read «Вариант n» or "Variant n",
-    /// in the player's language.
-    /// </summary>
-    public static string NextName(IEnumerable<string> names, Words words)
-    {
-        ArgumentNullException.ThrowIfNull(names);
-        int highest = 0;
-        foreach (string name in names)
-        {
-            string[] parts = name.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-            if (parts.Length == 2 && parts[0] is "Вариант" or "Variant" && int.TryParse(parts[1], out int number))
-            {
-                highest = Math.Max(highest, number);
-            }
-        }
-
-        return words.T($"Variant {highest + 1}", $"Вариант {highest + 1}");
     }
 
     /// <summary>A chip's step: its operation and parameters.</summary>

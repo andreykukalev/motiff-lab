@@ -31,13 +31,13 @@ internal sealed partial record RecordingHints
 
         int octaves = (int)Math.Round((region.High - region.Low) / 12.0, MidpointRounding.AwayFromZero);
         string size = octaves == 0
-            ? words.T("less than an octave", "меньше октавы")
-            : words.T(octaves == 1 ? "about an octave" : $"about {octaves} octaves", octaves == 1 ? "около октавы" : $"около {octaves} октав");
-        string why = words.T("Around the lowest and the highest sound, with some room to spare.", "Вокруг самого низкого и самого высокого звука, с небольшим запасом.");
+            ? words.Say("analysis.recordingHintsWords.lessThanAnOctave")
+            : words.Say("analysis.recordingHintsWords.aboutOctaves", ("octaves", octaves));
+        string why = words.Say("analysis.recordingHintsWords.aroundTheLowestAndThe");
         string echo = region.Doubtful is { } key
-            ? words.T($" One {Name(key, words)} lies far from the rest and may be an echo.", $" Один звук {Name(key, words)} стоит далеко от остальных, возможно, это призвук.")
+            ? words.Say("analysis.recordingHintsWords.oneLiesFarFromThe", ("key", Name(key, words)))
             : "";
-        return new HintWords(words.T($"Probably between {Name(region.Low, words)} and {Name(region.High, words)}, {size}", $"Похоже, между {Name(region.Low, words)} и {Name(region.High, words)}, {size}"), why + echo);
+        return new HintWords(words.Say("analysis.recordingHintsWords.probablyBetweenAnd", ("low", Name(region.Low, words)), ("high", Name(region.High, words)), ("size", size)), why + echo);
     }
 
     /// <summary>«Похоже, E»; of several struck at once the lowest and the highest.</summary>
@@ -45,11 +45,11 @@ internal sealed partial record RecordingHints
     {
         [] => null,
         [var only] => new HintWords(
-            words.T($"Probably {Name(only, words)}", $"Похоже, {Name(only, words)}"),
-            words.T("The segment starts with one sound.", "Участок начинается с одного звука.")),
+            words.Say("analysis.recordingHintsWords.probably", ("only", Name(only, words))),
+            words.Say("analysis.recordingHintsWords.theSegmentStartsWithOne")),
         [var low, .., var high] => new HintWords(
-            words.T($"Probably {Name(low, words)} at the bottom, {Name(high, words)} on top", $"Похоже, внизу {Name(low, words)}, наверху {Name(high, words)}"),
-            words.T("The segment starts with several sounds at once.", "Участок начинается с нескольких звуков сразу.")),
+            words.Say("analysis.recordingHintsWords.probablyAtTheBottomOn", ("low", Name(low, words)), ("high", Name(high, words))),
+            words.Say("analysis.recordingHintsWords.theSegmentStartsWithSeveral")),
     };
 
     /// <summary>«Звучат 7 клавиш из 12. Похоже на ля минор», or both homes where the ear cannot tell.</summary>
@@ -61,20 +61,18 @@ internal sealed partial record RecordingHints
         }
 
         int count = home.Classes.Count;
-        string sound = words.T(
-            count == 1 ? "1 key of 12 sounds." : $"{count} keys of 12 sound.",
-            $"{(count == 1 ? "Звучит" : "Звучат")} {count} {Words.RussianForm(count, "клавиша", "клавиши", "клавиш")} из 12.");
+        string sound = words.Say("analysis.recordingHintsWords.keysOf12Sound", ("count", count));
         return home switch
         {
-            { Own: true, Keys: [var key, ..] } => new HintWords($"{sound} {words.T($"Home is {TonicOf(key, words)}", $"Дом {TonicOf(key, words)}")}", words.T("You named it so.", "Так его назвали вы.")),
-            { Keys: [] } => new HintWords($"{sound} {words.T("The home is unclear", "Дом неясен")}", LongerIn(words)),
+            { Own: true, Keys: [var key, ..] } => new HintWords(words.Say("analysis.recordingHintsWords.homeIs", ("sound", sound), ("tonicOf", TonicOf(key, words))), words.Say("analysis.recordingHintsWords.youNamedItSo")),
+            { Keys: [] } => new HintWords(words.Say("analysis.recordingHintsWords.theHomeIsUnclear", ("sound", sound)), LongerIn(words)),
             { Rivals: [var one, var other] } => new HintWords(
-                $"{sound} {words.T($"The home is unclear: {TonicOf(one, words)} or {TonicOf(other, words)}", $"Дом неясен: {TonicOf(one, words)} или {TonicOf(other, words)}")}",
-                $"{(Bass.Count == 0 ? words.T("There is no bass here. ", "Баса здесь нет. ") : "")}{words.T("Take a longer segment or name the home yourself.", "Возьмите участок длиннее или назовите дом сами.")}"),
+                words.Say("analysis.recordingHintsWords.theHomeIsUnclearOr", ("sound", sound), ("tonicOf", TonicOf(one, words)), ("tonicOf2", TonicOf(other, words))),
+                words.Say("analysis.recordingHintsWords.thereIsNoBassHere", ("noBassCount", Bass.Count == 0))),
             { Keys: [var key, _] } => new HintWords(
-                $"{sound} {words.T($"Probably home is {TonicOf(key, words)}, major or minor is unclear", $"Похоже, дом {TonicOf(key, words)}, мажор или минор неясно")}",
+                words.Say("analysis.recordingHintsWords.probablyHomeIsMajorOr", ("sound", sound), ("tonicOf", TonicOf(key, words))),
                 WhyIn(home, key, words)),
-            _ => new HintWords($"{sound} {words.T($"Probably {home.Keys[0].NameIn(words)}", $"Похоже на {home.Keys[0].NameIn(words)}")}", WhyIn(home, home.Keys[0], words)),
+            _ => new HintWords(words.Say("analysis.recordingHintsWords.soundProbably", ("sound", sound), ("first", home.Keys[0].NameIn(words))), WhyIn(home, home.Keys[0], words)),
         };
     }
 
@@ -86,19 +84,19 @@ internal sealed partial record RecordingHints
             return null;
         }
 
-        string named = basses.Named ? words.T("What you named yourself stays yours.", "Что подписали вы, остаётся вашим.") : "";
+        string named = basses.Named ? words.Say("analysis.recordingHintsWords.whatYouNamedYourselfStays") : "";
         if (basses.Places.Count == 0)
         {
-            return new HintWords(words.T("You named the chords here yourself", "Аккорды здесь подписали вы сами"), named);
+            return new HintWords(words.Say("analysis.recordingHintsWords.youNamedTheChordsHere"), named);
         }
 
         // Two alike come one after another only about a place the musician named, and are told once.
         string[] names = [.. basses.Places.Where((place, index) => index == 0 || basses.Places[index - 1].Key % 12 != place.Key % 12).Select(place => Name(place.Key, words))];
-        string touch = words.T("A touch of a bass over the wave opens its chord.", "Аккорд открывается касанием баса над волной.");
+        string touch = words.Say("analysis.recordingHintsWords.aTouchOfABass");
         return new HintWords(
             names is [var only]
-                ? words.T($"Probably {only} in the bass", $"Похоже, в басу {only}")
-                : words.T($"Probably in the bass in turn: {words.Listed(names, MostBasses, ", ", " ")}", $"Похоже, в басу по очереди {words.Listed(names, MostBasses, ", ", " ")}"),
+                ? words.Say("analysis.recordingHintsWords.probablyInTheBass", ("only", only))
+                : words.Say("analysis.recordingHintsWords.probablyInTheBassIn", ("names", words.Listed(names, MostBasses, ", ", " "))),
             named.Length == 0 ? touch : $"{touch} {named}");
     }
 
@@ -107,11 +105,11 @@ internal sealed partial record RecordingHints
     {
         if (bass.Chord is not { } chord)
         {
-            return words.T($"The chord over {Name(bass.Key, words)} is unclear, only the bass is heard.", $"Аккорд над {Name(bass.Key, words)} неясен, слышен только бас.");
+            return words.Say("analysis.recordingHintsWords.theChordOverIsUnclear", ("key", Name(bass.Key, words)));
         }
 
         string tones = string.Join(", ", chord.SpelledIn(Spelling).Select(tone => tone.Name(words.Notes)));
-        return words.T($"Probably the chord {chord.Symbol(Spelling)}: {tones}.", $"Похоже на аккорд {chord.Symbol(Spelling)}: {tones}.");
+        return words.Say("analysis.recordingHintsWords.probablyTheChord", ("symbol", chord.Symbol(Spelling)), ("tones", tones));
     }
 
     /// <summary>What a key stands on: the bass that comes to its home, a minor's raised seventh, the notes of its scale that do not sound.</summary>
@@ -121,26 +119,26 @@ internal sealed partial record RecordingHints
         if (home.Homes > 0)
         {
             parts.Add(home.Homes > 1
-                ? words.T($"the bass comes back to {TonicOf(key, words)}", $"бас возвращается на {TonicOf(key, words)}")
-                : words.T($"the bass touches {TonicOf(key, words)}", $"в басу есть {TonicOf(key, words)}"));
+                ? words.Say("analysis.recordingHintsWords.theBassComesBackTo", ("tonicOf", TonicOf(key, words)))
+                : words.Say("analysis.recordingHintsWords.theBassTouches", ("tonicOf", TonicOf(key, words))));
         }
 
         int leading = (key.TonicPitchClass + 11) % 12;
         if (key.Mode == KeyMode.Minor && home.Classes.Contains(leading))
         {
             string name = key.Spell(60 + leading, words);
-            parts.Add(words.T($"{name} sounds beside it", $"рядом звучит {name}"));
+            parts.Add(words.Say("analysis.recordingHintsWords.soundsBesideIt", ("name", name)));
         }
 
-        string why = parts.Count > 0 ? $"{Words.Capitalize(string.Join(", ", parts))}." : words.T("The keys heard fit it best together.", "Услышанные клавиши вместе ближе всего к нему.");
+        string why = parts.Count > 0 ? $"{Words.Capitalize(string.Join(", ", parts))}." : words.Say("analysis.recordingHintsWords.theKeysHeardFitIt");
         string[] missing = [.. KeyReference.ScaleOf(key, key.Mode == KeyMode.Major ? ScaleForm.Major : ScaleForm.NaturalMinor)
             .Where(tone => !home.Classes.Contains(tone.PitchClass)).Select(tone => tone.Name(words.Notes))];
         return missing.Length is 0 or > MostMissing
             ? why
-            : $"{why} {words.T($"{words.Joined(missing)} {(missing.Length == 1 ? "does" : "do")} not sound here.", $"{words.Joined(missing)} на участке нет.")}";
+            : words.Say("analysis.recordingHintsWords.doNotSoundHere", ("why", why), ("missing", words.Joined(missing)), ("missingCount", missing.Length));
     }
 
-    private static string LongerIn(Words words) => words.T("Take a longer segment.", "Возьмите участок длиннее.");
+    private static string LongerIn(Words words) => words.Say("analysis.recordingHintsWords.takeALongerSegment");
 
     private static string TonicOf(MusicalKey key, Words words) => key.Spell(60 + key.TonicPitchClass, words);
 

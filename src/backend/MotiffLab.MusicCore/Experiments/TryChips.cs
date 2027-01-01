@@ -16,15 +16,14 @@ namespace MotiffLab.MusicCore.Experiments;
 /// <param name="OperationId">The catalogue id of the operation, which this version may not have yet.</param>
 /// <param name="Parameters">The step's parameters; null while the operation is not built, so the chip is in the table but never shown.</param>
 /// <param name="KeepPresetId">The Keep preset the step runs with (<see cref="KeepTable.Presets"/>).</param>
-/// <param name="Label">The chip as the player reads it, for example "Long–short".</param>
-/// <param name="RussianLabel">The chip in Russian (#134).</param>
-internal sealed record TryChip(string Id, string OperationId, OperationParameters? Parameters, string KeepPresetId, string Label, string RussianLabel)
+/// <param name="LabelKey">The key of the chip as the player reads it, for example "Long–short".</param>
+internal sealed record TryChip(string Id, string OperationId, OperationParameters? Parameters, string KeepPresetId, string LabelKey)
 {
     /// <summary>Whether this version has the operation, so the chip can be shown at all (preparation item 8).</summary>
     public bool IsBuilt => Parameters is not null && VariationOperations.Find(OperationId) is not null;
 
     /// <summary>The chip in the player's language.</summary>
-    public string LabelIn(Words words) => words.IsRussian ? RussianLabel : Label;
+    public string LabelIn(Words words) => words.Say(LabelKey);
 }
 
 /// <summary>One row of the fact-to-chips table: which chips a kind of fact offers, surest fit first.</summary>
@@ -55,35 +54,35 @@ internal static class TryChips
     /// <summary>Every chip, by id. An operation this version does not have would be a row without parameters; today every chip's operation is built.</summary>
     public static IReadOnlyList<TryChip> Chips { get; } =
     [
-        new("v1.dotted", RhythmReshape.OperationId, new RhythmReshapeParameters(RhythmReshapeKind.Dotted) { Scope = OperationScope.Melody }, PitchOrder, "Long–short", "Долгая–короткая"),
-        new("v1.syncopate", RhythmReshape.OperationId, new RhythmReshapeParameters(RhythmReshapeKind.Syncopate) { Scope = OperationScope.Melody }, PitchOrder, "Ahead of the beat", "С опережением доли"),
-        new("v1.halfTime", RhythmReshape.OperationId, new RhythmReshapeParameters(RhythmReshapeKind.HalfTime), PitchOrder, "Half time", "Вдвое медленнее"),
-        new("v1.doubleTime", RhythmReshape.OperationId, new RhythmReshapeParameters(RhythmReshapeKind.DoubleTime), PitchOrder, "Double time", "Вдвое быстрее"),
-        new("v1.displace", RhythmReshape.OperationId, new RhythmReshapeParameters(RhythmReshapeKind.Displace, 1) { Scope = OperationScope.Melody }, PitchOrder, "An eighth later", "На восьмую позже"),
-        new("v13.detached", Articulation.OperationId, new ArticulationParameters(ArticulationKind.Detached) { Scope = OperationScope.Melody }, PitchOrder, "Detached", "Отрывисто"),
-        new("v13.short", Articulation.OperationId, new ArticulationParameters(ArticulationKind.Short) { Scope = OperationScope.Melody }, PitchOrder, "Short", "Коротко"),
-        new("v13.connected", Articulation.OperationId, new ArticulationParameters(ArticulationKind.Connected) { Scope = OperationScope.Melody }, PitchOrder, "Connected", "Связно"),
-        new("v9.wider", IntervalReshape.OperationId, new IntervalReshapeParameters(1), Rhythm, "Wider steps", "Шире интервалы"),
-        new("v9.narrower", IntervalReshape.OperationId, new IntervalReshapeParameters(-1), Rhythm, "Narrower steps", "Уже интервалы"),
-        new("v10.mirror", ChangeDirection.OperationId, new ChangeDirectionParameters(Diatonic: true), Rhythm, "Upside down", "Зеркально"),
-        new("v4.up", MelodicSequence.OperationId, new MelodicSequenceParameters(1, 1, Diatonic: true), Rhythm, "Sequence up a step", "Секвенция на ступень выше"),
-        new("v4.down", MelodicSequence.OperationId, new MelodicSequenceParameters(-1, 1, Diatonic: true), Rhythm, "Sequence down a step", "Секвенция на ступень ниже"),
-        new("v2.held", AccompanimentPattern.OperationId, new AccompanimentPatternParameters(AccompanimentPatternKind.HeldChord, PatternUnit.Eighths), Melody, "Held chord", "Выдержанный аккорд"),
-        new("v2.repeated", AccompanimentPattern.OperationId, new AccompanimentPatternParameters(AccompanimentPatternKind.RepeatedChord, PatternUnit.Eighths), Melody, "Repeated chord in 8ths", "Повторяющийся аккорд восьмыми"),
-        new("v2.arpeggioDown", AccompanimentPattern.OperationId, new AccompanimentPatternParameters(AccompanimentPatternKind.ArpeggioDown, PatternUnit.Sixteenths), Melody, "Falling arpeggio", "Нисходящее арпеджио"),
-        new("v7.air", DensityAndRests.OperationId, new DensityParameters(DensityKind.MoreAir) { Scope = OperationScope.Melody }, PitchOrder, "More air", "Больше воздуха"),
-        new("v8.shift", AccentShift.OperationId, new AccentShiftParameters(AccentPattern.OffBeat), PitchOrder, "Shift the accents", "Сдвинуть акценты"),
-        new("v11.passing", PassingNotes.OperationId, new PassingNotesParameters(PassingNoteKind.Passing) { Scope = OperationScope.Melody }, Bass, "Passing notes", "Проходящие ноты"),
-        new("v12.pedal", BassPattern.OperationId, new BassPatternParameters(BassPatternKind.Pedal), Melody, "Pedal bass", "Бас на педали"),
-        new("v12.roots", BassPattern.OperationId, new BassPatternParameters(BassPatternKind.RootsOnly), Melody, "Roots in the bass", "Основные тоны в басу"),
+        new("v1.dotted", RhythmReshape.OperationId, new RhythmReshapeParameters(RhythmReshapeKind.Dotted) { Scope = OperationScope.Melody }, PitchOrder, "experiments.tryChips.v1Dotted"),
+        new("v1.syncopate", RhythmReshape.OperationId, new RhythmReshapeParameters(RhythmReshapeKind.Syncopate) { Scope = OperationScope.Melody }, PitchOrder, "experiments.tryChips.v1Syncopate"),
+        new("v1.halfTime", RhythmReshape.OperationId, new RhythmReshapeParameters(RhythmReshapeKind.HalfTime), PitchOrder, "experiments.tryChips.v1HalfTime"),
+        new("v1.doubleTime", RhythmReshape.OperationId, new RhythmReshapeParameters(RhythmReshapeKind.DoubleTime), PitchOrder, "experiments.tryChips.v1DoubleTime"),
+        new("v1.displace", RhythmReshape.OperationId, new RhythmReshapeParameters(RhythmReshapeKind.Displace, 1) { Scope = OperationScope.Melody }, PitchOrder, "experiments.tryChips.v1Displace"),
+        new("v13.detached", Articulation.OperationId, new ArticulationParameters(ArticulationKind.Detached) { Scope = OperationScope.Melody }, PitchOrder, "experiments.tryChips.v13Detached"),
+        new("v13.short", Articulation.OperationId, new ArticulationParameters(ArticulationKind.Short) { Scope = OperationScope.Melody }, PitchOrder, "experiments.tryChips.v13Short"),
+        new("v13.connected", Articulation.OperationId, new ArticulationParameters(ArticulationKind.Connected) { Scope = OperationScope.Melody }, PitchOrder, "experiments.tryChips.v13Connected"),
+        new("v9.wider", IntervalReshape.OperationId, new IntervalReshapeParameters(1), Rhythm, "experiments.tryChips.v9Wider"),
+        new("v9.narrower", IntervalReshape.OperationId, new IntervalReshapeParameters(-1), Rhythm, "experiments.tryChips.v9Narrower"),
+        new("v10.mirror", ChangeDirection.OperationId, new ChangeDirectionParameters(Diatonic: true), Rhythm, "experiments.tryChips.v10Mirror"),
+        new("v4.up", MelodicSequence.OperationId, new MelodicSequenceParameters(1, 1, Diatonic: true), Rhythm, "experiments.tryChips.v4Up"),
+        new("v4.down", MelodicSequence.OperationId, new MelodicSequenceParameters(-1, 1, Diatonic: true), Rhythm, "experiments.tryChips.v4Down"),
+        new("v2.held", AccompanimentPattern.OperationId, new AccompanimentPatternParameters(AccompanimentPatternKind.HeldChord, PatternUnit.Eighths), Melody, "experiments.tryChips.v2Held"),
+        new("v2.repeated", AccompanimentPattern.OperationId, new AccompanimentPatternParameters(AccompanimentPatternKind.RepeatedChord, PatternUnit.Eighths), Melody, "experiments.tryChips.v2Repeated"),
+        new("v2.arpeggioDown", AccompanimentPattern.OperationId, new AccompanimentPatternParameters(AccompanimentPatternKind.ArpeggioDown, PatternUnit.Sixteenths), Melody, "experiments.tryChips.v2ArpeggioDown"),
+        new("v7.air", DensityAndRests.OperationId, new DensityParameters(DensityKind.MoreAir) { Scope = OperationScope.Melody }, PitchOrder, "experiments.tryChips.v7Air"),
+        new("v8.shift", AccentShift.OperationId, new AccentShiftParameters(AccentPattern.OffBeat), PitchOrder, "experiments.tryChips.v8Shift"),
+        new("v11.passing", PassingNotes.OperationId, new PassingNotesParameters(PassingNoteKind.Passing) { Scope = OperationScope.Melody }, Bass, "experiments.tryChips.v11Passing"),
+        new("v12.pedal", BassPattern.OperationId, new BassPatternParameters(BassPatternKind.Pedal), Melody, "experiments.tryChips.v12Pedal"),
+        new("v12.roots", BassPattern.OperationId, new BassPatternParameters(BassPatternKind.RootsOnly), Melody, "experiments.tryChips.v12Roots"),
         // The map's «Сыграть сразу» (v1.15 plan item 4, lead decision 4): the bass in octaves and as root and fifth, run by
         // id with `try`; not in Offered or the table, so no fact offers them.
-        new("v12.octaves", BassPattern.OperationId, new BassPatternParameters(BassPatternKind.Octaves), Melody, "Octaves in the bass", "Октавы в басу"),
-        new("v12.fifth", BassPattern.OperationId, new BassPatternParameters(BassPatternKind.RootAndFifth), Melody, "Root and fifth in the bass", "Основной тон и квинта в басу"),
-        new("v3.voicing", VoicingAndRegister.OperationId, new VoicingParameters(VoicingKind.Close), Melody, "Another voicing", "Другое расположение"),
-        new("v6.simplify", Simplify.OperationId, new SimplifyParameters(1), Contour, "Simplify", "Упростить"),
-        new("v14.ornament", Ornament.OperationId, new OrnamentParameters(OrnamentKind.Mordent) { Scope = OperationScope.Melody }, Bass, "Ornament", "Орнамент"),
-        new("v15.reharmonise", Reharmonise.OperationId, new ReharmoniseParameters(ReharmoniseKind.Relative), Melody, "Reharmonise", "Перегармонизовать"),
+        new("v12.octaves", BassPattern.OperationId, new BassPatternParameters(BassPatternKind.Octaves), Melody, "experiments.tryChips.v12Octaves"),
+        new("v12.fifth", BassPattern.OperationId, new BassPatternParameters(BassPatternKind.RootAndFifth), Melody, "experiments.tryChips.v12Fifth"),
+        new("v3.voicing", VoicingAndRegister.OperationId, new VoicingParameters(VoicingKind.Close), Melody, "experiments.tryChips.v3Voicing"),
+        new("v6.simplify", Simplify.OperationId, new SimplifyParameters(1), Contour, "experiments.tryChips.v6Simplify"),
+        new("v14.ornament", Ornament.OperationId, new OrnamentParameters(OrnamentKind.Mordent) { Scope = OperationScope.Melody }, Bass, "experiments.tryChips.v14Ornament"),
+        new("v15.reharmonise", Reharmonise.OperationId, new ReharmoniseParameters(ReharmoniseKind.Relative), Melody, "experiments.tryChips.v15Reharmonise"),
     ];
 
     /// <summary>
@@ -203,7 +202,7 @@ internal static class TryChips
         ArgumentNullException.ThrowIfNull(chip);
         if (!chip.IsBuilt)
         {
-            reason = words.T($"This version has no operation {chip.OperationId}.", $"В этой версии нет операции {chip.OperationId}.");
+            reason = words.Say("experiments.tryChips.thisVersionHasNoOperation", ("operationId", chip.OperationId));
             return null;
         }
 

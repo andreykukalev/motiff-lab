@@ -62,7 +62,7 @@ internal static class DraftTakes
         PlaceTechnique[] sure = [.. draft.TechniquesOf(placeId).Where(static technique => technique.IsSure && technique.State == TechniqueState.Open)];
         if (sure.Length == 0)
         {
-            throw new InvalidOperationException("No sure приём of the place is left to take.");
+            throw new InvalidOperationException("No sure technique of the place is left to take.");
         }
 
         string group = ids.Next("g_", draft.Steps.Select(static step => step.Group).OfType<string>());
@@ -134,11 +134,11 @@ internal static class DraftTakes
     private static (PlaceTechnique Technique, IReadOnlyList<TechniqueOccurrence> Occurrences) Chosen(Draft draft, string placeId, int number, int? bar)
     {
         PlaceTechnique technique = draft.TechniquesOf(placeId).FirstOrDefault(each => each.Number == number)
-            ?? throw new KeyNotFoundException($"The place {placeId} has no приём {number}.");
+            ?? throw new KeyNotFoundException($"The place {placeId} has no technique {number}.");
         TechniqueOccurrence[] occurrences = [.. technique.Open.Where(occurrence => bar is null || occurrence.Bar == bar)];
         return occurrences.Length > 0
             ? (technique, occurrences)
-            : throw new InvalidOperationException(bar is null ? $"The приём {number} is decided everywhere." : $"The приём {number} is not open at bar {bar}.");
+            : throw new InvalidOperationException(bar is null ? $"The technique {number} is decided everywhere." : $"The technique {number} is not open at bar {bar}.");
     }
 
     private static DraftTechnique Label(PlaceTechnique technique, IReadOnlyList<TechniqueOccurrence> occurrences) =>

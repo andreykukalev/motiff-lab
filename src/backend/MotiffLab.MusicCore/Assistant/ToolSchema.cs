@@ -60,9 +60,8 @@ public abstract class ToolSchema
     public static T Read<T>(JsonElement value)
         where T : struct, Enum => Enum.Parse<T>(value.GetString()!, ignoreCase: true);
 
-    private static string Wrong(string path, string expected, JsonElement value, Words w) => w.T(
-        $"\"{path}\" must be {expected}; it is {Shown(value)}.",
-        $"«{path}» должно быть {expected}; прислано {Shown(value)}.");
+    private static string Wrong(string path, string expected, JsonElement value, Words w) => w.Say(
+        "assistant.toolSchema.mustBeItIs", ("path", path), ("expected", expected), ("shown", Shown(value)));
 
     private static string Shown(JsonElement value)
     {
@@ -99,23 +98,21 @@ public abstract class ToolSchema
         {
             if (value.ValueKind != JsonValueKind.Object)
             {
-                return Wrong(path, w.T("an object", "объектом"), value, w);
+                return Wrong(path, w.Say("assistant.toolSchema.anObject"), value, w);
             }
 
             string prefix = path.Length == 0 ? "" : $"{path}.";
             string? extra = value.EnumerateObject().Select(static property => property.Name).FirstOrDefault(name => fields.All(field => field.Name != name));
             if (extra is not null)
             {
-                return w.T(
-                    $"\"{prefix}{extra}\" is not a parameter; the parameters are {string.Join(", ", fields.Select(field => field.Name))}.",
-                    $"«{prefix}{extra}» не параметр; параметры: {string.Join(", ", fields.Select(field => field.Name))}.");
+                return w.Say("assistant.toolSchema.isNotAParameterThe", ("prefix", prefix), ("extra", extra), ("fields", string.Join(", ", fields.Select(field => field.Name))));
             }
 
             foreach ((string name, ToolSchema schema, _) in fields)
             {
                 if (!value.TryGetProperty(name, out JsonElement field))
                 {
-                    return w.T($"\"{prefix}{name}\" is missing.", $"Нет «{prefix}{name}».");
+                    return w.Say("assistant.toolSchema.isMissing", ("prefix", prefix), ("name", name));
                 }
 
                 if (schema.Refusal(field, $"{prefix}{name}", w) is { } refusal)
@@ -153,8 +150,8 @@ public abstract class ToolSchema
         public override string? Refusal(JsonElement value, string path, Words w)
         {
             string expected = values is not null
-                ? w.T($"one of {string.Join(", ", values)}", $"одним из чисел {string.Join(", ", values)}")
-                : w.T($"a whole number from {min} to {max}", $"целым числом от {min} до {max}");
+                ? w.Say("assistant.toolSchema.oneOfNumbers", ("values", string.Join(", ", values)))
+                : w.Say("assistant.toolSchema.aWholeNumberFromTo", ("min", min), ("max", max));
             return value.ValueKind == JsonValueKind.Number && value.TryGetInt32(out int number) && number >= min && number <= max && (values is null || values.Contains(number))
                 ? null
                 : Wrong(path, expected, value, w);
@@ -178,7 +175,7 @@ public abstract class ToolSchema
         public override string? Refusal(JsonElement value, string path, Words w) =>
             value.ValueKind == JsonValueKind.String && values.Any(item => string.Equals(item, value.GetString(), StringComparison.OrdinalIgnoreCase))
                 ? null
-                : Wrong(path, w.T($"one of {string.Join(", ", values)}", $"одним из: {string.Join(", ", values)}"), value, w);
+                : Wrong(path, w.Say("assistant.toolSchema.oneOf", ("values", string.Join(", ", values))), value, w);
     }
 
     private sealed class BooleanSchema : ToolSchema
@@ -189,7 +186,7 @@ public abstract class ToolSchema
         }
 
         public override string? Refusal(JsonElement value, string path, Words w) =>
-            value.ValueKind is JsonValueKind.True or JsonValueKind.False ? null : Wrong(path, w.T("true or false", "true или false"), value, w);
+            value.ValueKind is JsonValueKind.True or JsonValueKind.False ? null : Wrong(path, w.Say("assistant.toolSchema.trueOrFalse"), value, w);
     }
 
     private sealed class TextSchema(string pattern) : ToolSchema
@@ -203,7 +200,7 @@ public abstract class ToolSchema
         public override string? Refusal(JsonElement value, string path, Words w) =>
             value.ValueKind == JsonValueKind.String && System.Text.RegularExpressions.Regex.IsMatch(value.GetString()!, pattern, System.Text.RegularExpressions.RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1))
                 ? null
-                : Wrong(path, w.T($"text matching {pattern}", $"текстом вида {pattern}"), value, w);
+                : Wrong(path, w.Say("assistant.toolSchema.textMatching", ("pattern", pattern)), value, w);
     }
 
     private sealed class ListSchema(ToolSchema items, int min, int max, bool unique) : ToolSchema
@@ -225,7 +222,7 @@ public abstract class ToolSchema
         {
             if (value.ValueKind != JsonValueKind.Array || value.GetArrayLength() < min || value.GetArrayLength() > max)
             {
-                return Wrong(path, w.T($"a list of {min} to {max} items", $"списком из {min}–{max} элементов"), value, w);
+                return Wrong(path, w.Say("assistant.toolSchema.aListOfToItems", ("min", min), ("max", max)), value, w);
             }
 
             JsonElement[] all = [.. value.EnumerateArray()];
@@ -238,7 +235,7 @@ public abstract class ToolSchema
             }
 
             bool repeated = unique && all.Select(item => item.GetRawText().ToUpperInvariant()).Distinct(StringComparer.Ordinal).Count() < all.Length;
-            return repeated ? w.T($"\"{path}\" names an item twice.", $"В «{path}» элемент назван дважды.") : null;
+            return repeated ? w.Say("assistant.toolSchema.namesAnItemTwice", ("path", path)) : null;
         }
     }
 

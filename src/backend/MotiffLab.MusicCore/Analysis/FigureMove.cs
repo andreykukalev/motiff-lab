@@ -31,7 +31,7 @@ internal static class FigureMove
 
         bool eachBar = named.Length > 1 && moves.Length == named.Length;
         string text = moves.Length == 1 ? $" — {moves[0]}"
-            : (eachBar ? w.T(", a chord a bar: ", ", по аккорду на такт: ") : ": ") + string.Join(" → ", moves);
+            : w.Say("analysis.figureMove.aChordABar", ("eachBar", eachBar), ("moves", string.Join(" → ", moves)));
         return (text, [.. held.Select(static chord => chord!.Own).OfType<OwnChord>()]);
     }
 

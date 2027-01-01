@@ -38,7 +38,7 @@ internal static class DraftGuitarRequest
         }
         catch (InvalidOperationException)
         {
-            throw FacadeException.Unavailable(owner.Words.T("The piece has no notes to play on the guitar.", "В пьесе нет нот, которые можно сыграть на гитаре."));
+            throw FacadeException.Unavailable(owner.Words.Say("facade.draftGuitar.thePieceHasNoNotes"));
         }
 
         return DraftRequest.New(owner, request, made);
@@ -58,7 +58,7 @@ internal static class DraftGuitarRequest
         SourceMusic music = made.Score.Music;
         if (music.Notes.Count == 0)
         {
-            throw FacadeException.Unavailable(owner.Words.T($"The draft «{draft.Name}» has no notes to show yet.", $"В черновике «{draft.Name}» пока нет нот."));
+            throw FacadeException.Unavailable(owner.Words.Say("facade.draftGuitar.theDraftHasNoNotes", ("name", draft.Name)));
         }
 
         GuitarDisplay display = request.Enum<GuitarDisplay>("display") ?? GuitarDisplay.Both;
@@ -96,9 +96,7 @@ internal static class DraftGuitarRequest
         }
         catch (ArgumentOutOfRangeException)
         {
-            throw FacadeException.Unavailable(owner.Words.T(
-                "The note can't be played there together with the notes sounding with it.",
-                "Здесь эту ноту не сыграть вместе с нотами, которые звучат с ней."));
+            throw FacadeException.Unavailable(owner.Words.Say("facade.draftGuitar.theNoteCantBePlayed"));
         }
         catch (Exception exception) when (exception is ArgumentException or KeyNotFoundException)
         {

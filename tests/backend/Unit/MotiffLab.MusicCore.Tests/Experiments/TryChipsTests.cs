@@ -26,7 +26,7 @@ public class TryChipsTests
             selection,
             MotifAnalyzer.Analyze(piece.Notes, piece.Meter, selection, key, phrases: []),
             StructureAnalyzer.Analyze(piece.Notes, piece.Meter, selection, []),
-            MotifAnalyzer.AnalyzeCharacter(piece.Notes, piece.Meter, selection, key, CharacterContext.FromPiece(piece)));
+            CharacterAnalyzer.Analyze(piece.Notes, piece.Meter, selection, key, CharacterContext.FromPiece(piece)));
     }
 
     [Fact]
@@ -36,7 +36,7 @@ public class TryChipsTests
         // Ornament (V14) and Reharmonise (V15) joined the Keep table with their operations (0018; preparation item 19).
         Assert.All(TryChips.Chips, chip => Assert.NotNull(KeepTable.Find(chip.OperationId)));
         Assert.All(TryChips.Chips, chip => Assert.NotNull(KeepTable.FindPreset(chip.KeepPresetId)));
-        Assert.All(TryChips.Chips, chip => Assert.NotEqual(chip.Label, chip.RussianLabel));
+        Assert.All(TryChips.Chips, chip => Assert.NotEqual(chip.LabelIn(Words.English), chip.LabelIn(Words.Russian)));
         Assert.All(TryChips.Table, row => Assert.All(row.ChipIds, id => Assert.NotNull(TryChips.Find(id))));
         Assert.All(TryChips.Chips.Where(chip => chip.Parameters is not null), chip => Assert.True(chip.IsBuilt, chip.Id));
         Assert.All(TryChips.Chips.Where(chip => chip.Parameters is null), chip => Assert.Null(VariationOperations.Find(chip.OperationId)));
@@ -72,7 +72,7 @@ public class TryChipsTests
         Assert.Equal(KeepTable.FindPreset(offered[0].KeepPresetId)!.Keep, chain.Context.Keep);
 
         Assert.All(TryChips.Chips, chip => Assert.True(chip.IsBuilt));
-        Assert.Null(TryChips.Start(new TryChip("v5.colour", "V5", null, "keep-melody", "Colour", "Краска"), context, out string? missing));
+        Assert.Null(TryChips.Start(new TryChip("v5.colour", "V5", null, "keep-melody", "experiments.tryChips.v2Held"), context, out string? missing));
         Assert.Contains("V5", missing);
         Assert.Equal(TryChips.Offer("melody.line", context), TryChips.Offer("melody.line", context));
     }

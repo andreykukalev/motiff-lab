@@ -18,14 +18,14 @@ internal static partial class CheckRepairs
         Note[] beyond = [.. context.Notes.Where(static note => note.Pitch.MidiNumber is < OperationRules.LowestPitch or > OperationRules.HighestPitch)];
         if (beyond.Length == 0)
         {
-            return ([], w.T("Every note of the bar is now within the piano's range.", "Все ноты такта теперь в диапазоне фортепиано."));
+            return ([], w.Say("assistant.checkRepairsNotes.everyNoteOfTheBar"));
         }
 
         string pitches = string.Join(" ", beyond.Select(static note => note.Pitch));
         RepairCandidate?[] candidates =
         [
-            Candidate(context, "octave", w.T($"Move {pitches} by octaves into the piano's range", $"Перенести {pitches} на октаву в диапазон фортепиано"), context.Notes, context.Notes.Select(note => beyond.Contains(note) ? note with { Pitch = new Pitch(InRange(note.Pitch.MidiNumber)), Attribution = Attribution.UserEdited } : note)),
-            Candidate(context, "remove", w.T($"Remove {pitches}", $"Убрать {pitches}"), context.Notes, context.Notes.Where(note => !beyond.Contains(note))),
+            Candidate(context, "octave", w.Say("assistant.checkRepairsNotes.moveByOctavesIntoThe", ("pitches", pitches)), context.Notes, context.Notes.Select(note => beyond.Contains(note) ? note with { Pitch = new Pitch(InRange(note.Pitch.MidiNumber)), Attribution = Attribution.UserEdited } : note)),
+            Candidate(context, "remove", w.Say("assistant.checkRepairsNotes.remove", ("pitches", pitches)), context.Notes, context.Notes.Where(note => !beyond.Contains(note))),
         ];
         return ([.. candidates.OfType<RepairCandidate>()], null);
     }
@@ -65,7 +65,9 @@ internal static partial class CheckRepairs
 
                 long end = Math.Max(first.Span.End.Value, second.Span.End.Value);
                 IEnumerable<Note> after = context.Notes.Where(note => note.Id != second.Id).Select(note => note.Id == first.Id ? Lasting(note, end - note.Span.Onset.Value) : note);
-                string title = w.T($"Merge the doubled {w.Name(first.Pitch)} ({context.Address(first)}, {context.Address(second)})", $"Слить удвоенную {w.Name(first.Pitch)} ({context.Address(first)}, {context.Address(second)})");
+                string title = w.Say(
+                    "assistant.checkRepairsNotes.mergeTheDoubled", ("pitch", w.Name(first.Pitch)), ("address", context.Address(first)),
+                    ("address2", context.Address(second)));
                 if (Candidate(context, $"merge.{context.Address(first)}", title, context.Notes, after) is { } candidate)
                 {
                     candidates.Add(candidate);
@@ -73,9 +75,7 @@ internal static partial class CheckRepairs
             }
         }
 
-        return (candidates, w.T(
-            "No note is heard twice at the seam; a note lost there cannot be told from the notes. Listen to the recording here.",
-            "На стыке нет удвоенной ноты; потерянную ноту по нотам не найти. Послушайте запись в этом месте."));
+        return (candidates, w.Say("assistant.checkRepairsNotes.noNoteIsHeardTwice"));
     }
 
     /// <summary>
@@ -87,8 +87,8 @@ internal static partial class CheckRepairs
         Words w = context.Piece.Words;
         (string Id, long Step, string Title)[] grids =
         [
-            ("sixteenths", CanonicalTime.TicksPerQuarter / 4, w.T("Snap the bar to 16ths", "Выровнять такт по шестнадцатым")),
-            ("triplets", CanonicalTime.TicksPerQuarter / 3, w.T("Snap the bar to triplet 8ths", "Выровнять такт по триольным восьмым")),
+            ("sixteenths", CanonicalTime.TicksPerQuarter / 4, w.Say("assistant.checkRepairsNotes.snapTheBarTo16ths")),
+            ("triplets", CanonicalTime.TicksPerQuarter / 3, w.Say("assistant.checkRepairsNotes.snapTheBarToTriplet")),
         ];
         long origin = context.Bar.Origin;
         var candidates = new List<RepairCandidate>();
@@ -102,7 +102,7 @@ internal static partial class CheckRepairs
             }
         }
 
-        return (candidates, w.T("The bar's notes already sit on the 16th and triplet grids.", "Ноты такта уже стоят на сетке шестнадцатых и триолей."));
+        return (candidates, w.Say("assistant.checkRepairsNotes.theBarsNotesAlreadySit"));
     }
 
     private static Note Snap(Note note, long origin, long step)
@@ -130,9 +130,7 @@ internal static partial class CheckRepairs
         Note[] crowded = [.. Crowd(context.Notes)];
         if (crowded.Length == 0 || crowded.Select(static note => note.Velocity).Distinct().Count() < 2)
         {
-            return ([], w.T(
-                "The crowded notes are all as loud, so nothing in the notes tells which one is extra. Listen to the recording here.",
-                "Ноты скопления звучат одинаково громко, поэтому по нотам не понять, какая лишняя. Послушайте запись в этом месте."));
+            return ([], w.Say("assistant.checkRepairsNotes.theCrowdedNotesAreAll"));
         }
 
         int loudest = crowded.Max(static note => note.Velocity);
@@ -142,7 +140,7 @@ internal static partial class CheckRepairs
         RepairCandidate?[] candidates = [.. quietest.Take(MostCandidates).Select(note => Candidate(
             context,
             $"quiet.{context.Address(note)}",
-            w.T($"Remove the quiet {w.Name(note.Pitch)} ({context.Address(note)})", $"Убрать тихую {w.Name(note.Pitch)} ({context.Address(note)})"),
+            w.Say("assistant.checkRepairsNotes.removeTheQuiet", ("pitch", w.Name(note.Pitch)), ("address", context.Address(note))),
             context.Notes,
             context.Notes.Where(other => other.Id != note.Id)))];
         return ([.. candidates.OfType<RepairCandidate>()], null);

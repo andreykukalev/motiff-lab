@@ -29,24 +29,24 @@ internal sealed partial record HarmonyMap
         string root = triad.SpelledIn(key)[0].Said(w);
         return triad.Quality switch
         {
-            ChordQuality.Major => w.T($"{root} major", $"{root} мажор"),
-            ChordQuality.Minor => w.T($"{root} minor", $"{root} минор"),
-            ChordQuality.Diminished => w.T($"{root} diminished", $"уменьшённое трезвучие от {root}"),
-            ChordQuality.Augmented => w.T($"{root} augmented", $"увеличенное трезвучие от {root}"),
-            ChordQuality.Suspended4 => w.T($"{root} with a fourth (sus4)", $"{root} с квартой (sus4)"),
-            ChordQuality.Dominant7 => w.T($"{root} seven", $"септаккорд от {root}"),
-            _ => w.T($"{root} diminished seventh", $"уменьшённый септаккорд от {root}"),
+            ChordQuality.Major => w.Say("analysis.harmonyMapWords.major", ("root", root)),
+            ChordQuality.Minor => w.Say("analysis.harmonyMapWords.minor", ("root", root)),
+            ChordQuality.Diminished => w.Say("analysis.harmonyMapWords.diminished", ("root", root)),
+            ChordQuality.Augmented => w.Say("analysis.harmonyMapWords.augmented", ("root", root)),
+            ChordQuality.Suspended4 => w.Say("analysis.harmonyMapWords.withAFourthSus4", ("root", root)),
+            ChordQuality.Dominant7 => w.Say("analysis.harmonyMapWords.seven", ("root", root)),
+            _ => w.Say("analysis.harmonyMapWords.diminishedSeventh", ("root", root)),
         };
     }
 
     /// <summary>The move's name in plain words (plan item 3); a path of no kind is named by its chords: «Am → C».</summary>
     private static string MoveName(MoveKind kind, Node[] chords, Words w) => kind switch
     {
-        MoveKind.Slide => w.T("The chord slides one note at a time", "Аккорд сползает по одной ноте"),
-        MoveKind.MajorAndBack => w.T("Through the major and back", "Через мажор и обратно"),
-        MoveKind.CircleThrough => w.T($"A circle through {DominantRoot(chords, w)}", $"Круг через {DominantRoot(chords, w)}"),
-        MoveKind.AwayAndBack => w.T("Away and back", "Уйти и вернуться"),
-        MoveKind.Home => w.T("Home", "Домой"),
+        MoveKind.Slide => w.Say("analysis.harmonyMapWords.theChordSlidesOneNote"),
+        MoveKind.MajorAndBack => w.Say("analysis.harmonyMapWords.throughTheMajorAndBack"),
+        MoveKind.CircleThrough => w.Say("analysis.harmonyMapWords.aCircleThrough", ("dominantRoot", DominantRoot(chords, w))),
+        MoveKind.AwayAndBack => w.Say("analysis.harmonyMapWords.awayAndBack"),
+        MoveKind.Home => w.Say("analysis.harmonyMapWords.home"),
         _ => ChordProgressions.SymbolsOf(chords.Select(static chord => chord.Named)),
     };
 
@@ -68,7 +68,7 @@ internal sealed partial record HarmonyMap
         if (held.Length > 0)
         {
             string names = Words.Capitalize(w.Joined([.. held.Select(tone => tone.Name.Said(w))]));
-            sentences.Add(held.Length == 1 ? w.T($"{names} stays under the finger.", $"{names} остаётся под пальцем.") : w.T($"{names} stay under the fingers.", $"{names} остаются под пальцами."));
+            sentences.Add(held.Length == 1 ? w.Say("analysis.harmonyMapWords.staysUnderTheFinger", ("names", names)) : w.Say("analysis.harmonyMapWords.stayUnderTheFingers", ("names", names)));
         }
 
         bool back = hand.Length == 3 && hand[0].Select(static tone => tone.Midi).SequenceEqual(hand[2].Select(static tone => tone.Midi));
@@ -76,7 +76,7 @@ internal sealed partial record HarmonyMap
         {
             if (Moved(hand[i - 1], hand[i], w) is { } moved)
             {
-                sentences.Add(Words.Capitalize(i == 1 ? moved : w.T($"then {moved}", $"потом {moved}")) + (back ? w.T(", and back again", " и обратно") : "") + ".");
+                sentences.Add(w.Say("analysis.harmonyMapWords.andBackAgain", ("moved", Words.Capitalize(i == 1 ? moved : w.Say("analysis.harmonyMapWords.then", ("moved", moved)))), ("back", back)));
             }
         }
 
@@ -95,11 +95,11 @@ internal sealed partial record HarmonyMap
         (WrittenTone Tone, WrittenTone Partner)[] led = come.Length == 0 ? [] : ChordReference.Partners(come, gone);
         string[] said =
         [
-            .. come.Length == 0 ? gone.Select(tone => w.T($"{tone.Name.Said(w)} is lifted", $"{tone.Name.Said(w)} снимается")) : [],
+            .. come.Length == 0 ? gone.Select(tone => w.Say("analysis.harmonyMapWords.isLifted", ("said", tone.Name.Said(w)))) : [],
             .. led.Select(pair => pair.Partner.Midi > pair.Tone.Midi
-                ? w.T($"{pair.Tone.Name.Said(w)} goes up to {pair.Partner.Name.Said(w)}", $"{pair.Tone.Name.Said(w)} поднимается на {pair.Partner.Name.Said(w)}")
-                : w.T($"{pair.Tone.Name.Said(w)} goes down to {pair.Partner.Name.Said(w)}", $"{pair.Tone.Name.Said(w)} опускается на {pair.Partner.Name.Said(w)}")),
-            .. come.Where(tone => !led.Any(pair => pair.Partner.Midi == tone.Midi)).Select(tone => w.T($"{tone.Name.Said(w)} is added", $"добавляется {tone.Name.Said(w)}")),
+                ? w.Say("analysis.harmonyMapWords.goesUpTo", ("said", pair.Tone.Name.Said(w)), ("said2", pair.Partner.Name.Said(w)))
+                : w.Say("analysis.harmonyMapWords.goesDownTo", ("said", pair.Tone.Name.Said(w)), ("said2", pair.Partner.Name.Said(w)))),
+            .. come.Where(tone => !led.Any(pair => pair.Partner.Midi == tone.Midi)).Select(tone => w.Say("analysis.harmonyMapWords.isAdded", ("said", tone.Name.Said(w)))),
         ];
         return said.Length == 0 ? null : string.Join(", ", said);
     }
@@ -114,30 +114,30 @@ internal sealed partial record HarmonyMap
         bool form = label.Length > 0;
         if (kind == StretchKind.Unclear)
         {
-            return form ? w.T($"The chords of section {label} were found unsure.", $"Аккорды раздела {label} найдены неуверенно.")
-                : w.T("The chords of the piece were found unsure.", "Аккорды пьесы найдены неуверенно.");
+            return form ? w.Say("analysis.harmonyMapWords.theChordsOfSectionWere", ("label", label))
+                : w.Say("analysis.harmonyMapWords.theChordsOfThePiece");
         }
 
-        string subject = form ? w.T($"Section {label}", $"Раздел {label}") : w.T("The piece", "Пьеса");
+        string subject = form ? w.Say("analysis.harmonyMapWords.section", ("label", label)) : w.Say("analysis.harmonyMapWords.thePiece");
         if (kind == StretchKind.Descent)
         {
             // A bass that keeps going down, or stays, from bead to bead (three steps in four or more): the chords slide down.
             int falling = Enumerable.Range(1, Math.Max(0, descent.Count - 1)).Count(i => descent[i].Low <= descent[i - 1].Low);
             return DescentShareOf * falling >= DescentShare * (descent.Count - 1)
-                ? w.T($"{subject} slides down chord by chord and hardly comes back.", $"{subject} сползает вниз от аккорда к аккорду и почти не возвращается.")
-                : w.T($"{subject} goes from chord to chord and hardly comes back.", $"{subject} идёт от аккорда к аккорду и почти не возвращается.");
+                ? w.Say("analysis.harmonyMapWords.slidesDownChordByChord", ("subject", subject))
+                : w.Say("analysis.harmonyMapWords.goesFromChordToChord", ("subject", subject));
         }
 
         if (moves.FirstOrDefault(static move => move.Kind == MoveKind.CircleThrough) is { } circle)
         {
             string root = DominantRoot([.. nodes.Where(node => circle.Chords.Contains(node.Chord.Id))], w);
-            return w.T($"{subject} goes round a circle through {root} {w.Times(circle.Passages.Count)}.", $"{subject} {w.Times(circle.Passages.Count)} проходит круг через {root}.");
+            return w.Say("analysis.harmonyMapWords.goesRoundACircleThrough", ("subject", subject), ("root", root), ("passagesCount", circle.Passages.Count));
         }
 
         Node[] main = [.. nodes.OrderByDescending(static node => node.Chord.Bars).Take(2)];
         if (main.Length == 2 && TwoChordsShareOf * main.Sum(static node => node.Chord.Bars) >= TwoChordsShare * nodes.Sum(static node => node.Chord.Bars))
         {
-            string between = w.T($"{subject} moves between two chords, {main[0].Chord.Symbol} and {main[1].Chord.Symbol}", $"{subject} ходит между двумя аккордами, {main[0].Chord.Symbol} и {main[1].Chord.Symbol}");
+            string between = w.Say("analysis.harmonyMapWords.movesBetweenTwoChordsAnd", ("subject", subject), ("symbol", main[0].Chord.Symbol), ("symbol2", main[1].Chord.Symbol));
             // In a minor key, the visits to its relative major, named (Für Elise's B moves between F, itself major, and Am):
             // «и один раз заходит в до мажор»; none said when that chord is one of the two.
             ChordLabel relative = new((key.TonicPitchClass + 3) % 12, ChordQuality.Major);
@@ -146,12 +146,12 @@ internal sealed partial record HarmonyMap
                 : 0;
             string name = Name(relative, key, w);
             return major == 0 ? $"{between}."
-                : w.T($"{between}, and goes into {name} {w.Times(major)}.", $"{between}, и {(major == 1 ? "один раз" : w.Times(major))} заходит в {name}.");
+                : w.Say("analysis.harmonyMapWords.andGoesIntoTimes", ("between", between), ("name", name), ("major", major));
         }
 
-        string chords = w.Count(nodes.Count, "chord", "chords", "аккорд", "аккорда", "аккордов");
+        string chords = w.Say("analysis.harmonyMapWords.chords", ("nodesCount", nodes.Count));
         // «Раздел A · 1: 9 аккордов», not «В разделе A · 1 9 аккордов»: a split's number never runs into the count.
-        return form ? w.T($"Section {label} has {chords}; home is {key.NameIn(w)}.", $"Раздел {label}: {chords}, дом — {key.NameIn(w)}.")
-            : w.T($"The piece has {chords}; home is {key.NameIn(w)}.", $"В пьесе {chords}, дом — {key.NameIn(w)}.");
+        return form ? w.Say("analysis.harmonyMapWords.sectionHasHomeIs", ("label", label), ("chords", chords), ("key", key.NameIn(w)))
+            : w.Say("analysis.harmonyMapWords.thePieceHasHomeIs", ("chords", chords), ("key", key.NameIn(w)));
     }
 }

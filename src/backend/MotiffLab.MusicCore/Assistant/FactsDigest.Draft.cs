@@ -67,18 +67,20 @@ public sealed partial class FactsDigest
     {
         int[] bars = [.. technique.Occurrences.Select(static occurrence => occurrence.Bar)];
         string where = w.Bars(string.Join(", ", bars), bars.Length == 1);
-        string sure = technique.IsSure ? w.T("sure", "уверенный") : w.T("not sure", "неуверенный");
+        string sure = technique.IsSure ? w.Say("assistant.digestDraft.sure") : w.Say("assistant.digestDraft.notSure");
         string state = technique.State switch
         {
-            TechniqueState.Taken => w.T("taken", "взят"),
-            TechniqueState.Left => w.T("left", "оставлен"),
-            _ => w.T("open", "открыт"),
+            TechniqueState.Taken => w.Say("assistant.digestDraft.taken"),
+            TechniqueState.Left => w.Say("assistant.digestDraft.left"),
+            _ => w.Say("assistant.digestDraft.open"),
         };
         return new DigestItem(
             TechniqueId(technique.Number),
             "technique",
             "inferred",
-            string.Create(CultureInfo.InvariantCulture, $"{w.T("Technique", "Приём")} {technique.Number}: {DraftLabels.Technique(technique.Kind, w)}, {where} · {technique.Confidence} % · {sure} · {state}"))
+            w.Say(
+                "assistant.digestDraft.technique", ("number", technique.Number), ("technique", DraftLabels.Technique(technique.Kind, w)), ("where", where),
+                ("confidence", technique.Confidence), ("sure", sure), ("state", state)))
         { Bars = (bars.Min(), bars.Max()) };
     }
 
@@ -98,7 +100,7 @@ public sealed partial class FactsDigest
 
         if (seam.TempoChanges)
         {
-            parts.Add(w.T($"{seam.Before.PerMinute} → {seam.After.PerMinute} a minute", $"{seam.Before.PerMinute} → {seam.After.PerMinute} в минуту"));
+            parts.Add(w.Say("assistant.digestDraft.aMinute", ("perMinute", seam.Before.PerMinute), ("perMinute2", seam.After.PerMinute)));
         }
 
         if (seam.Register != 0)
@@ -113,11 +115,11 @@ public sealed partial class FactsDigest
 
         if (seam.Left)
         {
-            parts.Add(w.T("kept as it is", "оставлен как есть"));
+            parts.Add(w.Say("assistant.digestDraft.keptAsItIs"));
         }
 
         string between = $"{DraftLabels.Circled(seam.Before.Index + 1)}–{DraftLabels.Circled(seam.After.Index + 1)}";
-        string what = parts.Count > 0 ? string.Join("; ", parts) : w.T("nothing differs", "ничего не отличается");
-        return new DigestItem(id, "seam", "inferred", w.T($"Seam {between}: {what}", $"Стык {between}: {what}"));
+        string what = parts.Count > 0 ? string.Join("; ", parts) : w.Say("assistant.digestDraft.nothingDiffers");
+        return new DigestItem(id, "seam", "inferred", w.Say("assistant.digestDraft.seam", ("between", between), ("what", what)));
     }
 }

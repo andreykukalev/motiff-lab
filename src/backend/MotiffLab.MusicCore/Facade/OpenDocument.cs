@@ -50,7 +50,7 @@ internal sealed class OpenDocument
 
         return PdfDocument.IsPdf(pdf)
             ? new OpenDocument(Photographed(Project.CreateDocument(id, Path.ChangeExtension(fileName, PdfDocument.Extension), pdf, now), photos), ids)
-            : throw new FacadeException("import", words.T("This file is not a PDF, though its name ends in .pdf.", "Этот файл не PDF, хотя его имя кончается на .pdf.")) { Data = { ["reason"] = "damaged" } };
+            : throw new FacadeException("import", words.Say("facade.openDocument.thisFileIsNotA")) { Data = { ["reason"] = "damaged" } };
     }
 
     /// <summary>
@@ -233,7 +233,7 @@ internal sealed class OpenDocument
         PieceImportResult imported = PieceImporter.Import(name, musicXml);
         if (imported.Piece is not { } piece)
         {
-            throw new FacadeException("import", imported.Rejection?.Text(words) ?? words.T("No notes could be read from these pages.", "На этих страницах не удалось прочитать нот."));
+            throw new FacadeException("import", imported.Rejection?.Text(words) ?? words.Say("facade.openDocument.noNotesCouldBeRead"));
         }
 
         DateTimeOffset now = request.Now();

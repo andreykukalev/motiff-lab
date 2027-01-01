@@ -1,6 +1,7 @@
 using System.IO.Compression;
 using System.Text.RegularExpressions;
 
+using MotiffLab.Api.Subscriptions;
 using MotiffLab.MusicCore.Accounts;
 using MotiffLab.MusicCore.Projects;
 
@@ -51,8 +52,8 @@ internal static partial class ProjectEndpoints
             return Results.Bytes(Unpack(stored.PackedFile), "application/json");
         });
 
-        projects.MapPut("/{id}", (string id, HttpContext http, IProjectStore store, CancellationToken cancel) =>
-            SaveAsync(id, http, store, resets, cancel));
+        projects.MapPut("/{id}", (string id, HttpContext http, IProjectStore store, PlanBook plans, CancellationToken cancel) =>
+            SaveAsync(id, http, store, plans, resets, cancel));
 
         projects.MapDelete("/{id}", async (string id, HttpContext http, IProjectStore store, CancellationToken cancel) =>
         {
@@ -78,7 +79,7 @@ internal static partial class ProjectEndpoints
     }
 
     /// <summary>Saves the project sent: over the stored one when <c>If-Match</c> still names it, else only as a new one.</summary>
-    private static async Task<IResult> SaveAsync(string id, HttpContext http, IProjectStore store, bool resets, CancellationToken cancel)
+    private static async Task<IResult> SaveAsync(string id, HttpContext http, IProjectStore store, PlanBook plans, bool resets, CancellationToken cancel)
     {
         if (!IsProjectId(id))
         {
@@ -90,7 +91,7 @@ internal static partial class ProjectEndpoints
             return Problem(StatusCodes.Status409Conflict, "Everything was cleared for a new testing cycle since this device last looked; it clears its own library first.", "reset");
         }
 
-        if (Player.Plan(http).Plan != Plan.Pro && await IsBeyondFreeAsync(store, Player.Id(http.User), id, cancel))
+        if (await IsBeyondPlanAsync(http, store, plans, id, cancel))
         {
             return Problem(StatusCodes.Status403Forbidden, $"A free account keeps {Plans.FreeProjectsOnline} pieces online; this one stays on the device.", "quota");
         }
@@ -154,10 +155,16 @@ internal static partial class ProjectEndpoints
     }
 
     /// <summary>True when the project is new online and the player already keeps <see cref="Plans.FreeProjectsOnline"/> pieces there.</summary>
-    private static async Task<bool> IsBeyondFreeAsync(IProjectStore store, string ownerId, string id, CancellationToken cancel)
+    private static async Task<bool> IsBeyondPlanAsync(HttpContext http, IProjectStore store, PlanBook plans, string id, CancellationToken cancel)
     {
-        IReadOnlyList<StoredSummary> kept = await store.ListAsync(ownerId, cancel);
-        return kept.Count >= Plans.FreeProjectsOnline && !kept.Any(summary => summary.Id == id);
+        if (Player.Plan(http).Plan == Plan.Pro)
+        {
+            return false;
+        }
+
+        // The subscription is asked last, as few come this far.
+        IReadOnlyList<StoredSummary> kept = await store.ListAsync(Player.Id(http.User), cancel);
+        return kept.Count >= Plans.FreeProjectsOnline && !kept.Any(summary => summary.Id == id) && (await plans.OfAsync(http, cancel)).Plan != Plan.Pro;
     }
 
     /// <summary>The project file, gzipped and in base64, so a typical score fits one document.</summary>

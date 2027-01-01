@@ -101,14 +101,11 @@ internal abstract class VariationOperation<TParameters> : IVariationOperation
     /// <summary>The name in the player's language, from the operation's Keep table row.</summary>
     public string NameIn(Words words) => KeepTable.Find(Id)?.NameIn(words) ?? Name;
 
-    /// <summary>"Для этого выделения … не подходит: …" in Russian; "… , so it is not available for this selection." in English.</summary>
-    protected string NotAvailable(Words words, string english, string russian) =>
-        words.IsRussian ? $"Для этого выделения «{NameIn(words)}» не подходит: {russian}." : $"{Name} {english}, so it is not available for this selection.";
+    /// <summary>"Rhythm reshape needs …, so it is not available for this selection.", with the reason as the sentence's language continues it.</summary>
+    protected string NotAvailable(Words words, string reason) => words.Say("variations.variationOperation.soItIsNotAvailable", ("nameIn", NameIn(words)), ("reason", reason));
 
     /// <summary>Why a step counted in scale steps cannot run without a key.</summary>
-    protected string NoKey(Words words) => words.T(
-        $"{Name} counts in steps of the key's scale, and this selection has no key, so it is not available.",
-        $"Для этого выделения «{NameIn(words)}» не подходит: счёт идёт по ступеням гаммы тональности, а тональность здесь не определена.");
+    protected string NoKey(Words words) => words.Say("variations.variationOperation.countsInStepsOfThe", ("nameIn", NameIn(words)));
 
     /// <summary>Whether a step can be limited to <paramref name="scope"/>; by default only the whole selection.</summary>
     public virtual bool Supports(OperationScope scope) => scope == OperationScope.All;
@@ -158,22 +155,18 @@ internal abstract class VariationOperation<TParameters> : IVariationOperation
         Words w = context.Words;
         if (notes.Count == 0)
         {
-            return (w.T("The selection has no notes to vary.", "В выделении нет нот для изменения."), null, []);
+            return (w.Say("variations.variationOperation.theSelectionHasNoNotes"), null, []);
         }
 
         if (!Supports(parameters.Scope))
         {
-            return (w.T(
-                $"{Name} works on the whole selection, so it can't be limited to {OperationScopes.Describe(parameters.Scope)}.",
-                $"«{NameIn(w)}» меняет всё выделение сразу: ограничить шаг слоем «{OperationScopes.Describe(parameters.Scope, w)}» нельзя."), null, []);
+            return (w.Say("variations.variationOperation.worksOnTheWholeSelection", ("nameIn", NameIn(w)), ("describe", OperationScopes.Describe(parameters.Scope, w))), null, []);
         }
 
         (Note[] inside, Note[] outside) = OperationScopes.Split(notes, parameters.Scope);
         if (inside.Length == 0)
         {
-            return (w.T(
-                $"The selection has no notes in {OperationScopes.Describe(parameters.Scope)} to vary.",
-                $"{OperationScopes.RussianIn(parameters.Scope)} нет нот для изменения."), null, []);
+            return (w.Say("variations.scope.noNotes", ("scope", $"{parameters.Scope}")), null, []);
         }
 
         string? reason = Precondition(inside, context, parameters);
@@ -185,7 +178,7 @@ internal abstract class VariationOperation<TParameters> : IVariationOperation
         Note[] after = [.. outside, .. Transform(inside, context, parameters)];
         RuleReport rules = OperationRules.Check(notes, after, w);
         return rules.Violation is { } violation
-            ? (w.IsRussian ? $"Для этого выделения «{NameIn(w)}» не подходит: {violation}." : $"{Name} {violation}, so it is not available for this selection.", null, [])
+            ? (w.Say("variations.variationOperation.soItIsNotAvailableFor", ("nameIn", NameIn(w)), ("violation", violation)), null, [])
             : (null, after, rules.Flags);
     }
 

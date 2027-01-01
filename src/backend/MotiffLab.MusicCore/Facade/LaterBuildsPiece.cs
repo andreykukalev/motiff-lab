@@ -43,8 +43,7 @@ internal static class LaterBuildsPiece
     {
         if (project.IsReadOnly && s_changes.Contains(call))
         {
-            ProjectFileException reason = ProjectFile.SavedByLaterBuild();
-            throw new FacadeException("readOnly", words().T(reason.Message, reason.RussianMessage ?? reason.Message));
+            throw new FacadeException("readOnly", ProjectFile.SavedByLaterBuild().Text(words()));
         }
     }
 }

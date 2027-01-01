@@ -49,7 +49,7 @@ internal static class TryFit
         }
 
         return runs.Count > MostMeters
-            ? words.T($"{music.Bars.Count} bars, meters differ", $"{words.Count(music.Bars.Count, "", "", "такт", "такта", "тактов")}, размеры разные")
+            ? words.Say("projects.tryFit.barsMetersDiffer", ("barsCount", music.Bars.Count))
             : string.Join(" + ", runs.Select(static run => run.Alone ? run.Signature.ToString() : string.Create(CultureInfo.InvariantCulture, $"{run.Count} × {run.Signature}")));
     }
 
@@ -63,15 +63,11 @@ internal static class TryFit
         TickSpan span = written.From.Span;
         if (written.From.Project is not null || written.From.Notes != notes || written.Provenance.Op == NotesProvenance.Variation)
         {
-            return (null, words.T(
-                "This place was not taken from the piece's notes. It is heard and played in the draft; it will not stand in the piece.",
-                "Это место взято не из нот пьесы. Его слушают и играют в черновике, в пьесу оно не встанет."));
+            return (null, words.Say("projects.tryFit.thisPlaceWasNotTaken"));
         }
 
         bool there = span.End <= piece.End && AssemblyBars.Moved(AssemblyBars.Cut(piece.Bars, span.Onset, span.End), -span.Onset.Value).SequenceEqual(written.Music.Bars);
-        return there ? (span, null) : (null, words.T(
-            "The piece's bars here are not what they were when this place was taken. It is heard and played in the draft; it will not stand in the piece.",
-            "Такты пьесы здесь уже не те, что были, когда место взяли в черновик. Его слушают и играют в черновике, в пьесу оно не встанет."));
+        return there ? (span, null) : (null, words.Say("projects.tryFit.thePiecesBarsHereAre"));
     }
 
     /// <summary>Why a try of other bars does not stand in the place of <paramref name="written"/>, in one phrase (B-38); null when it does.</summary>
@@ -83,8 +79,6 @@ internal static class TryFit
         }
 
         string here = Size(music, written, words);
-        return words.T(
-            $"The piece has {here} here. This try is heard and played in the draft; it will not stand in the piece.",
-            $"В пьесе здесь {here}. Эту пробу слушают и играют в черновике, в пьесу она не встанет.");
+        return words.Say("projects.tryFit.thePieceHasHereThis", ("here", here));
     }
 }

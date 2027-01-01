@@ -31,12 +31,12 @@ internal sealed record PieceSources(PieceOrigin Base, bool HasDocument, bool Rea
     /// <summary>The base in words: «ноты из файла», "the notes read from the PDF", «ноты, услышанные в записи».</summary>
     public string BaseName(Words words) => Base switch
     {
-        PieceOrigin.Pdf => words.T("the PDF, no notes yet", "PDF, нот пока нет"),
-        PieceOrigin.Audio => words.T("the recording, no notes yet", "запись, нот пока нет"),
-        PieceOrigin.Scan when ReadFromDocument => words.T("the notes read from the PDF", "ноты, прочитанные с PDF"),
-        PieceOrigin.Scan => words.T("the notes read from a scan", "ноты, прочитанные со скана"),
-        PieceOrigin.Recording => words.T("the notes heard in a recording", "ноты, услышанные в записи"),
-        _ => words.T("the notes of the file", "ноты из файла"),
+        PieceOrigin.Pdf => words.Say("projects.pieceSources.thePdfNoNotesYet"),
+        PieceOrigin.Audio => words.Say("projects.pieceSources.theRecordingNoNotesYet"),
+        PieceOrigin.Scan when ReadFromDocument => words.Say("projects.pieceSources.theNotesReadFromThe"),
+        PieceOrigin.Scan => words.Say("projects.pieceSources.theNotesReadFromA"),
+        PieceOrigin.Recording => words.Say("projects.pieceSources.theNotesHeardInA"),
+        _ => words.Say("projects.pieceSources.theNotesOfTheFile"),
     };
 
     /// <summary>
@@ -45,22 +45,20 @@ internal sealed record PieceSources(PieceOrigin Base, bool HasDocument, bool Rea
     /// </summary>
     public string Summary(Words words)
     {
-        List<string> parts = [words.T($"Base: {BaseName(words)}", $"Основа — {BaseName(words)}")];
+        List<string> parts = [words.Say("projects.pieceSources.base", ("baseName", BaseName(words)))];
         if (Versions.Count > 0)
         {
-            parts.Add(words.Count(Versions.Count, "other version", "other versions", "другая версия", "другие версии", "других версий"));
+            parts.Add(words.Say("projects.pieceSources.otherVersions", ("versionsCount", Versions.Count)));
         }
 
         if (TakenBars > 0)
         {
-            parts.Add(words.T(
-                $"{words.Count(TakenBars, "bar", "bars", "такт", "такта", "тактов")} taken",
-                $"взято {words.Count(TakenBars, "bar", "bars", "такт", "такта", "тактов")}"));
+            parts.Add(words.Say("projects.pieceSources.barsTaken", ("takenBars", TakenBars)));
         }
 
         if (Edits > 0)
         {
-            parts.Add(words.Count(Edits, "correction", "corrections", "правка", "правки", "правок"));
+            parts.Add(words.Say("projects.pieceSources.corrections", ("edits", Edits)));
         }
 
         return string.Join(" · ", parts);

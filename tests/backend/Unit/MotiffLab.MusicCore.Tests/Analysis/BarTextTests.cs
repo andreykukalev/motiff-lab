@@ -96,7 +96,7 @@ public sealed class BarTextTests
     public void A_fraction_has_its_sign_and_its_words()
     {
         JsonElement[] table = [.. Table().GetProperty("fractions").EnumerateArray()];
-        Assert.Equal(BeatPart.All.Select(static part => (part.Of, part.In, $"{part.Sign}", part.English, part.Russian)), table.Select(static part =>
+        Assert.Equal(BeatPart.All.Select(static part => (part.Of, part.In, $"{part.Sign}", Words.English.Say(part.Key), Words.Russian.Say(part.Key))), table.Select(static part =>
             (part.GetProperty("of")[0].GetInt32(), part.GetProperty("of")[1].GetInt32(), part.GetProperty("sign").GetString()!, part.GetProperty("en").GetString()!, part.GetProperty("ru").GetString()!)));
         Assert.Equal(BeatPart.Signs, string.Concat(BeatPart.All.Select(static part => part.Sign)));
         Assert.All(BeatPart.All, static part => Assert.Equal(part, BeatPart.At(part.Ticks(480), 480)));

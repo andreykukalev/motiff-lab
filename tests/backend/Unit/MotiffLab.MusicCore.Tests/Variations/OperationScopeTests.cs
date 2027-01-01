@@ -98,7 +98,7 @@ public class OperationScopeTests
         Assert.False(MelodicSequence.Instance.Supports(scope));
         Assert.False(HandEdit.Instance.Supports(scope));
         Assert.Equal(
-            $"Change direction works on the whole selection, so it can't be limited to {OperationScopes.Describe(scope)}.",
+            $"Change direction works on the whole selection, so it can't be limited to {OperationScopes.Describe(scope, Words.English)}.",
             ChangeDirection.Instance.UnavailableReason(notes, context, new ChangeDirectionParameters() { Scope = scope }));
     }
 

@@ -4,7 +4,7 @@ using MotiffLab.MusicCore.Time;
 namespace MotiffLab.MusicCore.Analysis;
 
 /// <summary>
-/// The harmony facts as sentences in both languages (S1-A3): the motion, the chords, the bass, the harmonic rhythm, the
+/// The harmony facts as sentences (S1-A3): the motion, the chords, the bass, the harmonic rhythm, the
 /// voicing and the notes neighbouring chords share, written from the <see cref="Measures"/>. No reading of the notes
 /// belongs here; the meter only names where a chord starts.
 /// </summary>
@@ -23,9 +23,9 @@ internal static partial class HarmonyAnalyzer
         MetricPosition position = meter.ToPosition(onset);
         return (position.Beat, position.BeatOffset) switch
         {
-            (1, 0) => words.T($"from bar {position.Bar}", $"с такта {position.Bar}"),
-            (_, 0) => words.T($"from bar {position.Bar}, beat {position.Beat}", $"с доли {position.Beat} такта {position.Bar}"),
-            _ => words.T($"from bar {position.Bar}, after beat {position.Beat}", $"после доли {position.Beat} такта {position.Bar}"),
+            (1, 0) => words.Say("analysis.harmony.fromBar", ("bar", position.Bar)),
+            (_, 0) => words.Say("analysis.harmony.fromBarBeat", ("bar", position.Bar), ("beat", position.Beat)),
+            _ => words.Say("analysis.harmony.fromBarAfterBeat", ("bar", position.Bar), ("beat", position.Beat)),
         };
     }
 
@@ -36,20 +36,20 @@ internal static partial class HarmonyAnalyzer
         return (chord.Inversion, chord.Chord.IsSeventh) switch
         {
             (0, _) => null,
-            (-1, _) => words.T("over a bass outside the chord", "на басу вне аккорда"),
-            (1, false) => words.T("first inversion", "секстаккорд"),
-            (2, false) => words.T("second inversion", "квартсекстаккорд"),
-            (1, true) => words.T("first inversion", "квинтсекстаккорд"),
-            (2, true) => words.T("second inversion", "терцквартаккорд"),
-            _ => words.T("third inversion", "секундаккорд"),
+            (-1, _) => words.Say("analysis.harmony.overABassOutsideThe"),
+            (1, false) => words.Say("analysis.harmony.firstInversion"),
+            (2, false) => words.Say("analysis.harmony.secondInversion"),
+            (1, true) => words.Say("analysis.harmony.firstInversionOfASeventh"),
+            (2, true) => words.Say("analysis.harmony.secondInversionOfASeventh"),
+            _ => words.Say("analysis.harmony.thirdInversion"),
         };
     }
 
     internal static string FunctionName(HarmonicFunction function, Words w) => function switch
     {
-        HarmonicFunction.Tonic => w.T("tonic", "тоника"),
-        HarmonicFunction.Subdominant => w.T("subdominant", "субдоминанта"),
-        HarmonicFunction.Dominant => w.T("dominant", "доминанта"),
+        HarmonicFunction.Tonic => w.Say("analysis.harmony.tonic"),
+        HarmonicFunction.Subdominant => w.Say("analysis.harmony.subdominant"),
+        HarmonicFunction.Dominant => w.Say("analysis.harmony.dominant"),
         _ => "",
     };
 
@@ -105,40 +105,24 @@ internal static partial class HarmonyAnalyzer
         string lastNumeral = Numeral(last.Chord, key);
         string gives = cadence switch
         {
-            Cadence.Static => w.T(
-                "The harmony stands still: the line and the rhythm carry the motion.",
-                "Гармония стоит на месте: движение несут линия и ритм."),
-            Cadence.Authentic => w.T(
-                "The dominant pulls to the tonic and resolves into it.",
-                "Доминанта тяготеет к тонике и разрешается в неё."),
-            Cadence.Plagal => w.T(
-                "The subdominant goes to the tonic without the dominant's pull.",
-                "Субдоминанта переходит в тонику без тяготения доминанты."),
-            Cadence.Half => w.T(
-                "The dominant at its end pulls on, to the tonic.",
-                "Доминанта в конце тяготеет дальше, к тонике."),
-            Cadence.Deceptive => w.T(
-                $"The dominant promises the tonic, but {lastNumeral} comes instead: the music goes on.",
-                $"Доминанта обещает тонику, но приходит {lastNumeral}: музыка продолжается."),
-            Cadence.Home => w.T(
-                "It returns to the tonic, the key's point of rest.",
-                "Гармония возвращается к тонике, устою тональности."),
-            _ => w.T(
-                $"It ends away from the tonic, on {lastNumeral}: the motion leads on to what follows.",
-                $"Гармония заканчивается вне тоники, на {lastNumeral}: движение ведёт дальше."),
+            Cadence.Static => w.Say("analysis.harmony.theHarmonyStandsStillThe"),
+            Cadence.Authentic => w.Say("analysis.harmony.theDominantPullsToThe"),
+            Cadence.Plagal => w.Say("analysis.harmony.theSubdominantGoesToThe"),
+            Cadence.Half => w.Say("analysis.harmony.theDominantAtItsEnd"),
+            Cadence.Deceptive => w.Say("analysis.harmony.theDominantPromisesTheTonic", ("lastNumeral", lastNumeral)),
+            Cadence.Home => w.Say("analysis.harmony.itReturnsToTheTonic"),
+            _ => w.Say("analysis.harmony.itEndsAwayFromThe", ("lastNumeral", lastNumeral)),
         };
 
         string progression = cadence == Cadence.Static
-            ? w.T($"one chord throughout, {symbols} ({numerals})", $"один аккорд на всём протяжении, {symbols} ({numerals})")
+            ? w.Say("analysis.harmony.oneChordThroughout", ("symbols", symbols), ("numerals", numerals))
             : anyFunction ? $"{symbols}, {numerals} ({functions})" : $"{symbols}, {numerals}";
-        string text = w.T($"Harmony: {progression}. {gives}", $"Гармония: {progression}. {gives}");
+        string text = w.Say("analysis.harmony.harmony", ("progression", progression), ("gives", gives));
         // One chord throughout: the line says where the harmony stays, never that it goes (v1.12 review).
         string brief = cadence == Cadence.Static
-            ? w.T($"The harmony stays on {numerals}.", $"Гармония стоит на {numerals}.")
-            : w.T($"The harmony goes {numerals}. ", $"Гармония идёт {numerals}. ") + gives;
-        string basis = w.T(
-            $"Inferred from the chords read from the notes, as steps of {key.NameIn(w)}: the first step is the tonic, the fourth and second the subdominant, the fifth and the leading note's chord the dominant; a chord with a note outside the key has no function. The last two chords say where the harmony goes.",
-            $"Предположено по аккордам, прочитанным из нот, как ступеням тональности {key.NameIn(w)}: первая ступень — тоника, четвёртая и вторая — субдоминанта, пятая и аккорд вводного тона — доминанта; у аккорда с нотой вне тональности функции нет. Последние два аккорда говорят, куда идёт гармония.");
+            ? w.Say("analysis.harmony.theHarmonyStaysOn", ("numerals", numerals))
+            : w.Say("analysis.harmony.theHarmonyGoes", ("numerals", numerals), ("gives", gives));
+        string basis = w.Say("analysis.harmony.inferredFromTheChordsRead", ("key", key.NameIn(w)));
         return new MotifFact("harmony.motion", FactLens.Harmony, steps.Any(static step => step.Uncertain) ? FactCertainty.Uncertain : FactCertainty.Inferred, text, basis)
         {
             Brief = brief,
@@ -160,27 +144,21 @@ internal static partial class HarmonyAnalyzer
         })];
         string list = string.Join(", ", named);
         bool read = chords.All(static chord => chord.Own is null);
-        string text = w.IsRussian
-            ? $"{w.Count(chords.Count, "", "", "аккорд", "аккорда", "аккордов")}{(read ? " по нотам" : "")}: {list}."
-            : $"{(chords.Count == 1 ? "1 chord" : $"{chords.Count} chords")}{(read ? " read from the notes" : "")}: {list}.";
+        string text = w.Say("analysis.harmony.chordsReadFromTheNotes", ("chordsCount", chords.Count), ("read", read), ("list", list));
         ChordSpan[] doubtful = [.. chords.Where(static chord => chord.Alternatives.Count > 0)];
-        string basis = w.T(
-            "Inferred: the pitches sounding in each beat, weighed by how long they sound and with the lowest note counting most, are matched against major, minor, diminished, augmented, suspended and seventh chords; a beat whose notes fit the chord before it joins that chord.",
-            "Предположено: высоты, звучащие на каждой доле, с весом по длительности и с наибольшим весом самой низкой ноты, сравниваются с мажорными, минорными, уменьшёнными, увеличенными, задержанными и септаккордами; доля, ноты которой входят в предыдущий аккорд, присоединяется к нему.");
+        string basis = w.Say("analysis.harmony.inferredThePitchesSoundingIn");
         if (doubtful.Length > 0)
         {
             string others = string.Join("; ", doubtful.Select(chord =>
-                $"{chord.Symbol(spelling)} {From(chord.Span.Onset, meter, w)}: {string.Join(w.T(" or ", " или "), chord.Alternatives.Select(alternative => alternative.Symbol(spelling, chord.Bass.PitchClass)))}"));
-            basis += w.T($" Other readings that fit nearly as well: {others}.", $" Почти так же подходят: {others}.");
+                $"{chord.Symbol(spelling)} {From(chord.Span.Onset, meter, w)}: {string.Join(w.Say("analysis.harmony.or"), chord.Alternatives.Select(alternative => alternative.Symbol(spelling, chord.Bass.PitchClass)))}"));
+            basis += w.Say("analysis.harmony.otherReadingsThatFitNearly", ("others", others));
         }
 
         FactCertainty certainty = chords.Any(static chord => chord.Confidence < ClearConfidence) ? FactCertainty.Uncertain : FactCertainty.Inferred;
         string symbols = string.Join(", ", chords.Take(MaxBriefChords).Select(chord => chord.Symbol(spelling))) + (chords.Count > MaxBriefChords ? " …" : "");
         return new MotifFact("harmony.chords", FactLens.Harmony, certainty, text, basis)
         {
-            Brief = w.IsRussian
-                ? $"{w.Count(chords.Count, "", "", "аккорд", "аккорда", "аккордов")}: {symbols}."
-                : $"{(chords.Count == 1 ? "1 chord" : $"{chords.Count} chords")}: {symbols}.",
+            Brief = w.Say("analysis.harmony.chords", ("chordsCount", chords.Count), ("symbols", symbols)),
             Places = [.. chords.Select(chord => new FactPlace($"{chord.Symbol(spelling)}, {From(chord.Span.Onset, meter, w)}", chord.Span, chord.NoteIds))],
         };
     }
@@ -189,43 +167,35 @@ internal static partial class HarmonyAnalyzer
     {
         string[] names = [.. bass.Take(MaxNamedBassNotes).Select(note => spelling.Spell(note.Pitch.MidiNumber, w))];
         string line = string.Join(" ", names) + (bass.Count > MaxNamedBassNotes ? " …" : "");
-        string text = w.IsRussian
-            ? $"Бас: {w.Count(bass.Count, "", "", "нота", "ноты", "нот")} — {line}."
-            : $"The bass plays {(bass.Count == 1 ? "1 note" : $"{bass.Count} notes")}: {line}.";
-        string brief = w.IsRussian
-            ? $"Бас: {w.Count(bass.Count, "", "", "нота", "ноты", "нот")}"
-            : $"The bass plays {(bass.Count == 1 ? "1 note" : $"{bass.Count} notes")}";
+        string text = w.Say("analysis.harmony.theBassPlaysNotesLine", ("bassCount", bass.Count), ("line", line));
+        string brief = w.Say("analysis.harmony.theBassPlaysNotes", ("bassCount", bass.Count));
         if (moves.Count > 0)
         {
             string[] kinds = [.. new[]
                 {
-                    (moves.Steps, w.Count(moves.Steps, "step", "steps", "шаг", "шага", "шагов")),
-                    (moves.Leaps, w.Count(moves.Leaps, "leap", "leaps", "скачок", "скачка", "скачков")),
-                    (moves.Repeats, w.Count(moves.Repeats, "repeated note", "repeated notes", "повтор", "повтора", "повторов")),
+                    (moves.Steps, w.Say("analysis.melody.steps", ("steps", moves.Steps))),
+                    (moves.Leaps, w.Say("analysis.melody.leaps", ("leaps", moves.Leaps))),
+                    (moves.Repeats, w.Say("analysis.harmony.repeatedNotes", ("repeats", moves.Repeats))),
                 }
                 .Where(static kind => kind.Item1 > 0)
                 .Select(static kind => kind.Item2)];
-            text += w.IsRussian
-                ? $" Из {w.Count(moves.Count, "", "", "хода", "ходов", "ходов")}: {w.Joined(kinds)}."
-                : $" Its {(moves.Count == 1 ? "move is" : $"{moves.Count} moves are")} {w.Joined(kinds)}.";
+            text += w.Say("analysis.harmony.itsMovesAre", ("movesCount", moves.Count), ("kinds", w.Joined(kinds)));
             brief += $", {w.Joined(kinds)}";
         }
 
         brief += ".";
 
-        var places = new List<FactPlace> { FactPlace.Of(w.T("the bass line", "линия баса"), bass) };
+        var places = new List<FactPlace> { FactPlace.Of(w.Say("analysis.harmony.theBassLine"), bass) };
         if (pedal is { } held)
         {
             string pitch = spelling.Spell(held.Notes[0].Pitch.MidiNumber, w);
             string inBars = w.InBars(held.FirstBar, held.LastBar);
-            text += w.T($" It stays on the note {pitch} {inBars}.", $" {Words.Capitalize(inBars)} бас держится на ноте {pitch}.");
-            brief += w.T($" It stays on the note {pitch} {inBars}.", $" {Words.Capitalize(inBars)} бас держится на ноте {pitch}.");
-            places.Add(FactPlace.Of(w.T($"stays on the note {pitch}", $"на ноте {pitch}"), held.Notes));
+            text += w.Say("analysis.harmony.itStaysOnTheNote", ("pitch", pitch), ("inBars", inBars), ("inBars2", Words.Capitalize(inBars)));
+            brief += w.Say("analysis.harmony.itStaysOnTheNote", ("pitch", pitch), ("inBars", inBars), ("inBars2", Words.Capitalize(inBars)));
+            places.Add(FactPlace.Of(w.Say("analysis.harmony.staysOnTheNote", ("pitch", pitch)), held.Notes));
         }
 
-        return new MotifFact("harmony.bass", FactLens.Harmony, FactCertainty.Inferred, text, w.T(
-            "Inferred: the bass is the lowest note at each onset, among left-hand notes when there are any, leaving out notes over a bass note still held.",
-            "Предположено: бас — самая низкая нота каждой атаки, среди нот левой руки, если они есть, без нот над ещё звучащей нотой баса."))
+        return new MotifFact("harmony.bass", FactLens.Harmony, FactCertainty.Inferred, text, w.Say("analysis.harmony.inferredTheBassIsThe"))
         {
             Places = places,
             Brief = brief,
@@ -241,20 +211,16 @@ internal static partial class HarmonyAnalyzer
         int beats = measures.Beats;
         string rate = changes == 0
             ? ""
-            : changes >= bars * beats ? w.T("on every beat", "на каждой доле")
-            : changes * 2 >= bars * 3 ? w.T("more than once a bar", "чаще раза в такт")
-            : changes * 4 >= bars * 3 ? w.T("about once a bar", "примерно раз в такт")
-            : changes * 8 >= bars * 3 ? w.T("about every 2 bars", "примерно раз в 2 такта")
-            : w.T("less often than every 2 bars", "реже, чем раз в 2 такта");
-        string barsText = w.Count(bars, "bar", "bars", "такт", "такта", "тактов");
+            : changes >= bars * beats ? w.Say("analysis.harmony.onEveryBeat")
+            : changes * 2 >= bars * 3 ? w.Say("analysis.harmony.moreThanOnceABar")
+            : changes * 4 >= bars * 3 ? w.Say("analysis.harmony.aboutOnceABar")
+            : changes * 8 >= bars * 3 ? w.Say("analysis.harmony.aboutEvery2Bars")
+            : w.Say("analysis.harmony.lessOftenThanEvery2");
+        string barsText = w.Say("analysis.harmony.bars", ("bars", bars));
         string text = changes == 0
-            ? w.T($"The harmony stays on one chord, {chords[0].Symbol(spelling)}, for {barsText}.", $"Гармония держится на одном аккорде, {chords[0].Symbol(spelling)}, {w.Count(bars, "", "", "такт", "такта", "тактов")}.")
-            : w.IsRussian
-                ? $"Аккорд меняется {w.Times(changes)} за {w.Count(bars, "", "", "такт", "такта", "тактов")}: {rate}."
-                : $"The chord changes {w.Times(changes)} in {barsText}: {rate}.";
-        return new MotifFact("harmony.rhythm", FactLens.Harmony, FactCertainty.Inferred, text, w.T(
-            "Inferred from the chords read from the notes: each change is where a new chord starts.",
-            "Предположено по аккордам, прочитанным из нот: каждая смена — начало нового аккорда."))
+            ? w.Say("analysis.harmony.theHarmonyStaysOnOne", ("symbol", chords[0].Symbol(spelling)), ("barsText", barsText), ("bars", bars))
+            : w.Say("analysis.harmony.theChordChangesTimesIn", ("changes", changes), ("barsText", barsText), ("rate", rate), ("bars", bars));
+        return new MotifFact("harmony.rhythm", FactLens.Harmony, FactCertainty.Inferred, text, w.Say("analysis.harmony.inferredFromTheChordsReadFrom"))
         {
             Places = [.. changed.Select(chord => new FactPlace($"{chord.Symbol(spelling)}, {From(chord.Span.Onset, meter, w)}", chord.Span, chord.NoteIds))],
         };
@@ -267,27 +233,22 @@ internal static partial class HarmonyAnalyzer
         int open = spreads.Count(static spread => spread.Size > 12);
         string Named(Spread spread) => $"{spread.Chord.Symbol(spelling)}, {From(spread.Chord.Span.Onset, meter, w)}";
         string text = spreads.Count == 1 || widest.Size == narrowest.Size
-            ? w.T(
-                $"From bass to top, {(spreads.Count == 1 ? "the chord spans" : "every chord spans")} {w.IntervalBy(widest.Size)}: {(widest.Size > 12 ? "open" : "close")} voicing.",
-                $"От баса до верхнего звука {(spreads.Count == 1 ? "аккорд занимает" : "каждый аккорд занимает")} {w.IntervalName(widest.Size)}: {(widest.Size > 12 ? "широкое" : "тесное")} расположение.")
-            : w.IsRussian
-                ? $"От баса до верхнего звука аккорды занимают от {w.IntervalName(narrowest.Size)} ({Named(narrowest)}) до {w.IntervalName(widest.Size)} ({Named(widest)}); в широком расположении, шире октавы, — {open} {w.OutOf(spreads.Count, "", "", "аккорда", "аккордов")}."
-                : $"From bass to top, the chords span from {w.IntervalBy(narrowest.Size)} ({Named(narrowest)}) to {w.IntervalBy(widest.Size)} ({Named(widest)}); {open} of {spreads.Count} are open, wider than an octave.";
-        return new MotifFact("harmony.voicing", FactLens.Harmony, FactCertainty.Inferred, text, w.T(
-            "Measured from the lowest to the highest note sounding in each chord the finder read.",
-            "Измерено от самой низкой до самой высокой ноты, звучащей в каждом прочитанном аккорде."))
+            ? w.Say(
+                "analysis.harmony.fromBassToTopEvery", ("spreadsCount", spreads.Count), ("intervalBy", w.IntervalBy(widest.Size)), ("size", widest.Size > 12),
+                ("intervalName", w.IntervalName(widest.Size)))
+            : w.Say(
+                "analysis.harmony.fromBassToTopThe", ("intervalBy", w.IntervalBy(narrowest.Size)), ("named", Named(narrowest)),
+                ("intervalBy2", w.IntervalBy(widest.Size)), ("named2", Named(widest)), ("open", open), ("spreadsCount", spreads.Count),
+                ("intervalName", w.IntervalName(narrowest.Size)), ("intervalName2", w.IntervalName(widest.Size)));
+        return new MotifFact("harmony.voicing", FactLens.Harmony, FactCertainty.Inferred, text, w.Say("analysis.harmony.measuredFromTheLowestTo"))
         {
             Brief = spreads.Count == 1 || widest.Size == narrowest.Size
                 ? null
                 : (open == spreads.Count, spreads.Count) switch
                 {
-                    (true, 2) => w.T("Both chords are open, wider than an octave.", "Оба аккорда — в широком расположении, шире октавы."),
-                    (true, _) => w.IsRussian
-                        ? $"Все {w.Count(open, "", "", "аккорд", "аккорда", "аккордов")} — в широком расположении, шире октавы."
-                        : $"All {open} chords are open, wider than an octave.",
-                    _ => w.IsRussian
-                        ? $"{open} {w.OutOf(spreads.Count, "", "", "аккорда", "аккордов")} — в широком расположении, шире октавы."
-                        : $"{open} of {spreads.Count} chords {(open == 1 ? "is" : "are")} open, wider than an octave.",
+                    (true, 2) => w.Say("analysis.harmony.bothChordsAreOpenWider"),
+                    (true, _) => w.Say("analysis.harmony.allChordsAreOpenWider", ("open", open)),
+                    _ => w.Say("analysis.harmony.ofChordsAreOpenWider", ("open", open), ("spreadsCount", spreads.Count)),
                 },
             Places = spreads.Count == 1 || widest.Size == narrowest.Size
                 ? [FactPlace.Of(Named(widest), [widest.Low, widest.High])]
@@ -301,24 +262,16 @@ internal static partial class HarmonyAnalyzer
         string Pair(Change pair) =>
             $"{pair.From.Symbol(spelling)}–{pair.To.Symbol(spelling)}: {w.Joined([.. pair.Shared.Select(shared => spelling.Spell(shared + 60, w))])}";
         string text = sharing.Length == 0
-            ? w.T(
-                $"Neighbouring chords share no notes at any of the {(pairs.Count == 1 ? "1 change" : $"{pairs.Count} changes")}.",
-                $"Ни при одной из смен аккордов ({pairs.Count}) соседние аккорды не имеют общих звуков.")
-            : w.IsRussian
-                ? $"Общие звуки у соседних аккордов — в {sharing.Length} {w.OutOf(pairs.Count, "", "", "смены", "смен")}: {string.Join("; ", sharing.Select(Pair))}."
-                : $"Neighbouring chords share notes at {sharing.Length} of {(pairs.Count == 1 ? "1 change" : $"{pairs.Count} changes")}: {string.Join("; ", sharing.Select(Pair))}.";
-        return new MotifFact("harmony.shared", FactLens.Harmony, FactCertainty.Inferred, text, w.T(
-            "Inferred from the chords read from the notes: a shared note is a pitch class in both chords.",
-            "Предположено по аккордам, прочитанным из нот: общий звук — звуковысотный класс, входящий в оба аккорда."))
+            ? w.Say("analysis.harmony.neighbouringChordsShareNoNotes", ("pairsCount", pairs.Count))
+            : w.Say("analysis.harmony.neighbouringChordsShareNotesAt", ("sharingCount", sharing.Length), ("pairsCount", pairs.Count), ("sharing", string.Join("; ", sharing.Select(Pair))));
+        return new MotifFact("harmony.shared", FactLens.Harmony, FactCertainty.Inferred, text, w.Say("analysis.harmony.inferredFromTheChordsReadFromThe"))
         {
             Brief = (sharing.Length, pairs.Count) switch
             {
                 (0, _) => null,
-                (_, 1) => w.T("The chords on either side of the change share notes.", "У аккордов по обе стороны смены есть общие звуки."),
-                var (shared, all) when shared == all => w.T("Neighbouring chords share notes at every change.", "У соседних аккордов есть общие звуки при каждой смене."),
-                var (shared, all) => w.IsRussian
-                    ? $"У соседних аккордов есть общие звуки в {shared} {w.OutOf(all, "", "", "смены", "смен")}."
-                    : $"Neighbouring chords share notes at {shared} of {all} changes.",
+                (_, 1) => w.Say("analysis.harmony.theChordsOnEitherSide"),
+                var (shared, all) when shared == all => w.Say("analysis.harmony.neighbouringChordsShareNotesAtEvery"),
+                var (shared, all) => w.Say("analysis.harmony.neighbouringChordsShareNotesAtOf", ("shared", shared), ("all", all)),
             },
             Places = [.. sharing.Select(pair => new FactPlace(
                 $"{Pair(pair)}, {From(pair.To.Span.Onset, meter, w)}",

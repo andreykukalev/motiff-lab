@@ -111,7 +111,7 @@ public sealed class AssistantPiece
     /// <summary>Why bars <paramref name="from"/> to <paramref name="to"/> cannot be read, or null when they can.</summary>
     public string? RangeRefusal(int from, int to) => OutsideRefusal(from, to)
         ?? (to - from + 1 > MotifSelection.MaxBars
-            ? Words.T($"A range spans at most {MotifSelection.MaxBars} bars.", $"Диапазон — не больше {MotifSelection.MaxBars} тактов.")
+            ? Words.Say("assistant.assistantPiece.aRangeSpansAtMost", ("maxBars", MotifSelection.MaxBars))
             : null);
 
     /// <summary>Why the piece has no bars <paramref name="from"/> to <paramref name="to"/>, however many they are; null when it has.</summary>
@@ -119,11 +119,11 @@ public sealed class AssistantPiece
     {
         if (from > to)
         {
-            return Words.T($"The range starts at bar {from}, after its end at bar {to}.", $"Диапазон начинается с такта {from}, позже своего конца (такт {to}).");
+            return Words.Say("assistant.assistantPiece.theRangeStartsAtBar", ("from", from), ("to", to));
         }
 
         return from < FirstBar || to > LastBar
-            ? Words.T($"The piece has bars {FirstBar} to {LastBar}.", $"В пьесе такты с {FirstBar} по {LastBar}.")
+            ? Words.Say("assistant.assistantPiece.thePieceHasBarsTo", ("firstBar", FirstBar), ("lastBar", LastBar))
             : null;
     }
 
@@ -183,7 +183,7 @@ public sealed record RangeReading(MotifSelection Selection, MotifAnalysis Motif,
         HarmonyAnalysis harmony = doubt.On(HarmonyAnalyzer.Analyze(piece.Notes, piece.Meter, selection, read.Key?.Key, piece.Words, piece.OwnReading, read.Key is { FromNotes: true }), selection);
         StructureAnalysis structure = doubt.On(StructureAnalyzer.Analyze(piece.Notes, piece.Meter, selection, phrases, piece.Words), selection);
         IReadOnlyList<MotifFact> playing = PlayingFacts.Analyze(piece.Notes, piece.Meter, selection, harmony, read.Key?.Key, piece.Structure.Own, TempoProfile.OfPiece(imported)?.Usual, piece.Words);
-        IReadOnlyList<MotifFact> character = doubt.On([.. MotifAnalyzer.AnalyzeCharacter(piece.Notes, piece.Meter, selection, key, CharacterContext.FromPiece(imported), piece.Words), .. playing], selection);
+        IReadOnlyList<MotifFact> character = doubt.On([.. CharacterAnalyzer.Analyze(piece.Notes, piece.Meter, selection, key, CharacterContext.FromPiece(imported), piece.Words), .. playing], selection);
         MotifAnalysis motif = doubt.On(read, selection);
         OwnSupports supports = piece.Supports;
         return new RangeReading(

@@ -87,44 +87,42 @@ internal sealed class VoicingAndRegister : VariationOperation<VoicingParameters>
         Words w = context.Words;
         if (!parameters.IsOctave && parameters.Scope != OperationScope.All)
         {
-            return w.T(
-                $"{Name} revoices the chords of the whole selection, so this kind can't be limited to {OperationScopes.Describe(parameters.Scope)}.",
-                $"«{NameIn(w)}» меняет расположение аккордов всего выделения: ограничить шаг слоем «{OperationScopes.Describe(parameters.Scope, w)}» нельзя.");
+            return w.Say("variations.voicingAndRegister.revoicesTheChordsOfThe", ("nameIn", NameIn(w)), ("describe", OperationScopes.Describe(parameters.Scope, w)));
         }
 
         if (parameters.Kind is VoicingKind.RootPosition or VoicingKind.FirstInversion or VoicingKind.SecondInversion && !KeepTable.AllowsInversions(context.Keep))
         {
-            return NotAvailable(w, "changes the chord in the bass, and Keep bass is on", "меняется звук в басу, а бас нужно сохранить");
+            return NotAvailable(w, w.Say("variations.voicingAndRegister.changesTheChordInThe"));
         }
 
         if (!parameters.IsOctave && MotifTexture.Read(notes).IsSingleLine)
         {
-            return NotAvailable(w, "needs chords under the melody, and this selection is a single line", "это одна линия, а нужны аккорды под мелодией");
+            return NotAvailable(w, w.Say("variations.reharmonise.needsChordsUnderTheMelody"));
         }
 
         if (parameters.Kind == VoicingKind.OtherHand && !notes.Any(static note => note.Hand?.Value == Hand.Left))
         {
-            return NotAvailable(w, "needs notes marked for the left hand", "нужны ноты, отмеченные для левой руки");
+            return NotAvailable(w, w.Say("variations.voicingAndRegister.needsNotesMarkedForThe"));
         }
 
         if (!parameters.IsOctave && HarmonyAnalyzer.FindChords(notes, context.Beats, context.Span, context.Key).Count == 0)
         {
-            return NotAvailable(w, "found no chords to revoice", "не найдено аккордов, которые можно расположить иначе");
+            return NotAvailable(w, w.Say("variations.voicingAndRegister.foundNoChordsToRevoice"));
         }
 
         Note[] after = [.. Transform(notes, context, parameters)];
         if (after.Any(note => note.Pitch.MidiNumber is < OperationRules.LowestPitch or > OperationRules.HighestPitch))
         {
-            return NotAvailable(w, "would move a note off the piano", "нота вышла бы за пределы клавиатуры");
+            return NotAvailable(w, w.Say("variations.voicingAndRegister.wouldMoveANoteOff"));
         }
 
         if (context.Keep.Contains(KeepProperty.Bass) && !SameBass(notes, after))
         {
-            return NotAvailable(w, "would move the bass, and Keep bass is on", "сдвинулся бы бас, а его нужно сохранить");
+            return NotAvailable(w, w.Say("variations.voicingAndRegister.wouldMoveTheBassAnd"));
         }
 
         return after.Zip(notes).All(static pair => pair.First == pair.Second)
-            ? w.T($"The chords already sit this way, so {Name} has nothing to change.", $"Аккорды уже так расположены: «{NameIn(w)}» ничего не изменит.")
+            ? w.Say("variations.voicingAndRegister.theChordsAlreadySitThis", ("nameIn", NameIn(w)))
             : null;
     }
 

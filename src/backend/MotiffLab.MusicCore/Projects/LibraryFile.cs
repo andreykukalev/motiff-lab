@@ -11,10 +11,9 @@ namespace MotiffLab.MusicCore.Projects;
 /// </summary>
 /// <param name="Format">The file's "format".</param>
 /// <param name="Name">What it holds, in the messages: "playlists".</param>
-/// <param name="RussianName">The same in Russian, in the plural: «плейлисты».</param>
 /// <param name="Version">The version this build writes.</param>
 /// <param name="MinReader">The oldest build version that reads a file this build writes.</param>
-internal sealed record LibraryFile(string Format, string Name, string RussianName, int Version, int MinReader)
+internal sealed record LibraryFile(string Format, string Name, int Version, int MinReader)
 {
     /// <summary>
     /// The file with its envelope and what <paramref name="content"/> writes after it. One read from a later version
@@ -38,9 +37,8 @@ internal sealed record LibraryFile(string Format, string Name, string RussianNam
     }
 
     /// <summary>The refusal to keep a file read from a later version.</summary>
-    public ProjectFileException NotSaved() => new($"These {Name} were saved by a newer version of Motiff Lab: they are read-only here and are not saved. Update the app to change them.")
+    public ProjectFileException NotSaved() => new(w => w.Say("projects.libraryFile.notSaved", ("files", Name)))
     {
-        RussianMessage = $"Эти {RussianName} сохранены более новой версией Motiff Lab: здесь они только для чтения и не сохраняются. Обновите приложение, чтобы менять их.",
         ReadOnly = true,
     };
 
@@ -53,7 +51,7 @@ internal sealed record LibraryFile(string Format, string Name, string RussianNam
         }
         catch (JsonException)
         {
-            throw new ProjectFileException($"This is not a Motiff Lab {Name} file: it is not valid JSON.");
+            throw new ProjectFileException($"This is not a {AppIdentity.Name} {Name} file: it is not valid JSON.");
         }
     }
 
@@ -61,7 +59,7 @@ internal sealed record LibraryFile(string Format, string Name, string RussianNam
     /// <exception cref="ProjectFileException">Not a file of this format, or its "version" or "minReader" is not a whole number of 1 or more.</exception>
     public (int Version, int MinReader) Envelope(JsonElement root) =>
         root.ValueKind != JsonValueKind.Object || !root.TryGetProperty("format", out JsonElement format) || format.ValueKind != JsonValueKind.String || format.GetString() != Format
-            ? throw new ProjectFileException($"This is not a Motiff Lab {Name} file.")
+            ? throw new ProjectFileException($"This is not a {AppIdentity.Name} {Name} file.")
             : (Whole(root, "version"), Whole(root, "minReader"));
 
     /// <summary>The envelope of a file about to be read: what a later version's says of it, null for one of this build.</summary>
@@ -70,10 +68,7 @@ internal sealed record LibraryFile(string Format, string Name, string RussianNam
     {
         (int version, int minReader) = Envelope(root);
         return minReader > Version
-            ? throw new ProjectFileException($"These {Name} were saved by a newer version of Motiff Lab. Update the app and try again.")
-            {
-                RussianMessage = $"Эти {RussianName} сохранены более новой версией Motiff Lab. Обновите приложение и попробуйте ещё раз.",
-            }
+            ? throw new ProjectFileException(w => w.Say("projects.libraryFile.newer", ("files", Name)))
             : version > Version ? new NewerFile(version, minReader) : null;
     }
 

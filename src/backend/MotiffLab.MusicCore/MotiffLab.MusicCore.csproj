@@ -7,6 +7,8 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- The sentences by language (decision record 0052), all in this assembly and not in satellite ones. -->
+    <EmbeddedResource Include="Text\*.json" LogicalName="%(Filename)%(Extension)" WithCulture="false" />
     <InternalsVisibleTo Include="MotiffLab.MusicCore.Tests" />
   </ItemGroup>
 

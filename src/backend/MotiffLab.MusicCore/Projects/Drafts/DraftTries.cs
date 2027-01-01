@@ -127,7 +127,7 @@ internal static class DraftTries
         DraftPlace place = PlaceOf(draft, placeId);
         if (!IsRemovable(place, row))
         {
-            throw new InvalidOperationException(words.T("This is the draft's own music: it goes only with the draft.", "Это музыка самого черновика: её убирают только вместе с ним."));
+            throw new InvalidOperationException(words.Say("projects.draftTries.thisIsTheDraftsOwn"));
         }
 
         DraftVariant variant = place.Find(row) ?? throw new KeyNotFoundException($"The place {placeId} has no variant {row}.");
@@ -264,12 +264,10 @@ internal static class DraftTries
     private static SourceMusic Start(Draft draft, DraftPlace place, TryRecipe recipe, DraftVariant? before, Words words)
     {
         SourceMusic start = StartOf(draft, place, recipe.From)
-            ?? throw new InvalidOperationException(words.T("What this try was made from is no longer in the draft.", "В черновике больше нет того, из чего сделана эта проба."));
+            ?? throw new InvalidOperationException(words.Say("projects.draftTries.whatThisTryWasMade"));
         return recipe.From != TryRecipe.Result || before is null || Stands(draft, place, before)
             ? start
-            : throw new InvalidOperationException(words.T(
-                "What this try was made from has changed since. It can be played, named and copied as it is; to change more, start a new try.",
-                "То, из чего сделана эта проба, с тех пор изменилось. Её можно играть, назвать и скопировать как есть, а для новых изменений начните новую пробу."));
+            : throw new InvalidOperationException(words.Say("projects.draftTries.whatThisTryWasMadeFrom"));
     }
 
     /// <summary>
@@ -307,5 +305,5 @@ internal static class DraftTries
         && one.Tempos.Select(static tempo => (tempo.At, tempo.MicrosecondsPerQuarter)).SequenceEqual(other.Tempos.Select(static tempo => (tempo.At, tempo.MicrosecondsPerQuarter)));
 
     private static InvalidOperationException Later(Words words) =>
-        new(words.T("This try was made by a newer build: it can be heard, not changed here.", "Эта проба сделана в более новой сборке: её можно слушать, но изменить здесь нельзя."));
+        new(words.Say("projects.draftTries.thisTryWasMadeBy"));
 }

@@ -35,7 +35,7 @@ internal readonly record struct BarText(Words Words, bool Numerals, BeatPlace? P
     public string Bars(IReadOnlyList<int> bars, int max)
     {
         int[] inOrder = [.. bars.Distinct().Order()];
-        return Numerals ? Words.Listed(Runs(inOrder), max, ", ", " ") : Said(inOrder, max, Words.T("pickup", "затакт"), Words.Bars);
+        return Numerals ? Words.Listed(Runs(inOrder), max, ", ", " ") : Said(inOrder, max, Words.Say("analysis.barText.pickup"), Words.Bars);
     }
 
     /// <summary>«в 3. и 5–6», «в 1., 3. и ещё 2»; "in bars 3 and 5–6", «в такте 3», «с затакта по такт 4»: the bars inside a sentence.</summary>
@@ -43,8 +43,8 @@ internal readonly record struct BarText(Words Words, bool Numerals, BeatPlace? P
     {
         int[] inOrder = [.. bars.Distinct().Order()];
         return Numerals
-            ? $"{Words.T("in", "в")} {Words.JoinedUpTo(Runs(inOrder), max)}"
-            : Said(inOrder, max, Words.T("in the pickup", "в затакте"), Words.InBars);
+            ? Words.Say("analysis.barText.in", ("runs", Words.JoinedUpTo(Runs(inOrder), max)))
+            : Said(inOrder, max, Words.Say("analysis.barText.inThePickup"), Words.InBars);
     }
 
     /// <summary>«2.1», off the beat «после 2.1»; "bar 2, beat 1", "bar 2, after beat 1", «затакт, доля 3»: a position by its beat.</summary>
@@ -53,14 +53,14 @@ internal readonly record struct BarText(Words Words, bool Numerals, BeatPlace? P
         bool onBeat = position.BeatOffset == 0;
         if (Numerals)
         {
-            return $"{(onBeat ? "" : Words.T("after ", "после "))}{Beat(position.Bar, position.Beat)}";
+            return Words.Say("analysis.barText.onBeatBeat", ("onBeat", onBeat), ("beat", Beat(position.Bar, position.Beat)));
         }
 
-        return $"{BarName(position.Bar)}, {(onBeat ? Words.T($"beat {position.Beat}", $"доля {position.Beat}") : Words.T($"after beat {position.Beat}", $"после доли {position.Beat}"))}";
+        return Words.Say("analysis.barText.beat", ("barName", BarName(position.Bar)), ("onBeat", onBeat), ("beat", position.Beat));
     }
 
     /// <summary>«2.2»; "beat 2", «доли 2» (the Russian in the genitive, after «до»): a beat of a bar the sentence has named.</summary>
-    public string Beat(int bar, int beat) => Numerals ? $"{bar}.{beat}" : Words.T($"beat {beat}", $"доли {beat}");
+    public string Beat(int bar, int beat) => Numerals ? $"{bar}.{beat}" : Words.Say("analysis.barText.ofBeat", ("beat", beat));
 
     /// <summary>The sentence with its full stop, which a bar's own point at its end already is («…в 4.»).</summary>
     public static string Ended(string sentence)
@@ -80,7 +80,7 @@ internal readonly record struct BarText(Words Words, bool Numerals, BeatPlace? P
     {
         if (span is { From: null, To: null })
         {
-            return Numerals ? Run(span.First, span.Last) : Said([.. Enumerable.Range(span.First, span.Last - span.First + 1)], 1, Words.T("pickup", "затакт"), Words.Bars);
+            return Numerals ? Run(span.First, span.Last) : Said([.. Enumerable.Range(span.First, span.Last - span.First + 1)], 1, Words.Say("analysis.barText.pickup"), Words.Bars);
         }
 
         if (span is { From: { } only, To: { Part: null } same } && (only.Bar, only.Beat) == (same.Bar, same.Beat))
@@ -90,11 +90,12 @@ internal readonly record struct BarText(Words Words, bool Numerals, BeatPlace? P
 
         return Numerals
             ? $"{(span.From is { } from ? Place(from) : Start(span.First))}–{(span.To is { } to ? Place(to) : $"{span.Last}")}"
-            : Words.T($"from {Since(span)} to {Until(span)}", $"с {Since(span)}{(span.From is null ? "" : ",")} по {Until(span)}");
+            : Words.Say("analysis.barText.fromTo", ("since", Since(span)), ("until", Until(span)), ("isFrom", span.From is null));
     }
 
     /// <summary>«4.2», «4.2½»; "bar 4, beat 2 and a half", «такт 4, доля 2 с половиной», «затакт, доля 3»: a position with the part of its beat.</summary>
-    public string Place(BeatPlace place) => Numerals ? $"{place.Bar}.{place.Beat}{place.Part?.Sign}" : $"{BarName(place.Bar)}, {Words.T("beat", "доля")} {Counted(place)}";
+    public string Place(BeatPlace place) => Numerals ? $"{place.Bar}.{place.Beat}{place.Part?.Sign}" : Words.Say(
+        "analysis.barText.barAndBeat", ("barName", BarName(place.Bar)), ("counted", Counted(place)));
 
     /// <summary>«39.3», «84.», a pickup «0.3»; "bar 4", "the pickup", "bar 4, beat 3", «такта 4», «затакта», «такта 4, доли 3»: where a stretch starts, after "from" and «с».</summary>
     public string Since(BarSpan span)
@@ -104,17 +105,17 @@ internal readonly record struct BarText(Words Words, bool Numerals, BeatPlace? P
             return (span.From ?? (span.First == 0 ? Pickup : null)) is { } place ? Place(place) : Run(span.First, span.First);
         }
 
-        string bar = span.First == 0 ? Words.T("the pickup", "затакта") : Words.BarsGenitive(span.First, span.First);
-        return span.From is { } from ? Words.T($"{bar}, beat {Counted(from)}", $"{bar}, доли {Counted(from)}") : bar;
+        string bar = span.First == 0 ? Words.Say("analysis.barText.thePickup") : Words.BarsGenitive(span.First, span.First);
+        return span.From is { } from ? Words.Say("analysis.barText.ofBarAndBeat", ("bar", bar), ("counted", Counted(from))) : bar;
     }
 
     /// <summary>"bar 8", «такт 8», "bar 8, beat 2", «такт 8, долю 2»: where it ends, after "to" and «по».</summary>
-    private string Until(BarSpan span) => span.To is { } to ? Words.T(Place(to), $"{BarName(to.Bar)}, долю {Counted(to)}") : BarName(span.Last);
+    private string Until(BarSpan span) => span.To is { } to ? Words.Say("analysis.barText.placeBarNameCounted", ("place", Place(to)), ("barName", BarName(to.Bar)), ("counted", Counted(to))) : BarName(span.Last);
 
     /// <summary>«2», «2 с половиной».</summary>
-    private string Counted(BeatPlace place) => place.Part is { } part ? $"{place.Beat} {Words.T(part.English, part.Russian)}" : $"{place.Beat}";
+    private string Counted(BeatPlace place) => place.Part is { } part ? $"{place.Beat} {Words.Say(part.Key)}" : $"{place.Beat}";
 
-    private string BarName(int bar) => bar == 0 ? Words.T("pickup", "затакт") : Words.Bars(bar, bar);
+    private string BarName(int bar) => bar == 0 ? Words.Say("analysis.barText.pickup") : Words.Bars(bar, bar);
 
     /// <summary>The bar a stretch starts with, a pickup by where it starts.</summary>
     private string Start(int bar) => bar == 0 && Pickup is { } pickup ? Place(pickup) : $"{bar}";
@@ -138,7 +139,7 @@ internal readonly record struct BarText(Words Words, bool Numerals, BeatPlace? P
         }
 
         int last = Words.Runs(bars)[0].Last;
-        string start = last == 0 ? pickup : Words.T($"from the pickup to bar {last}", $"с затакта по такт {last}");
+        string start = last == 0 ? pickup : Words.Say("analysis.barText.fromThePickupToBar", ("last", last));
         int[] others = [.. bars.Where(bar => bar > last)];
         return others.Length == 0 ? start : $"{start}, {numbered(Words.BarRuns(others, max - 1), others.Length == 1)}";
     }

@@ -2,15 +2,18 @@ using MotiffLab.MusicCore.Events;
 using MotiffLab.MusicCore.Motifs;
 using MotiffLab.MusicCore.Time;
 
+using static MotiffLab.MusicCore.Variations.OperationTemplates;
+
 namespace MotiffLab.MusicCore.Variations;
 
-internal static partial class OperationTemplates
+/// <summary>The opening sentences of the steps that change rhythm, articulation, density and accents (<see cref="OperationTemplates"/>).</summary>
+internal static class RhythmTemplates
 {
     /// <summary>
     /// "3 notes that started on a beat now start 1 eighth ahead of it: beats 2, 3 and 4 of bar 1.",
     /// when every note that moved started on a beat and now starts half that beat earlier.
     /// </summary>
-    private static string? Anticipated(IReadOnlyList<NoteChange> changes, MeterMap meter, Words w)
+    internal static string? Anticipated(IReadOnlyList<NoteChange> changes, MeterMap meter, Words w)
     {
         NoteChange[] moved = [.. changes.Where(static change => change.OnsetChanged)];
         if (moved.Length == 0 || !moved.All(change => AheadOfBeat(change, meter)))
@@ -20,18 +23,10 @@ internal static partial class OperationTemplates
 
         long[] early = [.. moved.Select(static change => change.Before.Span.Onset.Value - change.After.Span.Onset.Value).Distinct()];
         string beats = Beats(moved.Select(static change => change.Before.Span.Onset), meter, w);
-        if (w.IsRussian)
-        {
-            string earlier = early.Length == 1 ? $"на {VariationFacts.Length(early[0], w, accusative: true)} раньше" : "на полдоли раньше";
-            string notes = moved.Length == 1
-                ? "1 нота, которая начиналась на доле, теперь начинается"
-                : $"{w.Count(moved.Length, "", "", "нота", "ноты", "нот")}, которые начинались на доле, теперь начинаются";
-            return $"{notes} {earlier}: {beats}.";
-        }
-
-        string ahead = early.Length == 1 ? $"{VariationFacts.Length(early[0])} ahead of it" : "half a beat ahead of it";
-        string english = moved.Length == 1 ? "1 note that started on a beat now starts" : $"{moved.Length} notes that started on a beat now start";
-        return $"{english} {ahead}: {beats}.";
+        string earlier = early.Length == 1
+            ? w.Say("variations.rhythm.earlierBy", ("length", VariationFacts.Length(early[0], w, accusative: true)))
+            : w.Say("variations.rhythm.earlierByHalfABeat");
+        return w.Say("variations.rhythm.anticipated", ("notes", moved.Length), ("earlier", earlier), ("beats", beats));
     }
 
     private static bool AheadOfBeat(NoteChange change, MeterMap meter)
@@ -46,7 +41,7 @@ internal static partial class OperationTemplates
     /// and 3 of bar 1.", when every note that changed is in a pair a length apart: the first now
     /// sounds half that length longer, and the second starts half that length later.
     /// </summary>
-    private static string? Dotted(IReadOnlyList<NoteChange> changes, MeterMap meter, Words w)
+    internal static string? Dotted(IReadOnlyList<NoteChange> changes, MeterMap meter, Words w)
     {
         NoteChange[] changed = [.. changes.Where(static change => change.OnsetChanged || change.DurationChanged)];
         NoteChange[] firsts = [.. changed.Where(static change => !change.OnsetChanged && change.After.Span.Duration > change.Before.Span.Duration)];
@@ -67,27 +62,17 @@ internal static partial class OperationTemplates
 
         Tick[] starts = [.. firsts.Select(static change => change.Before.Span.Onset).Distinct().Order()];
         long[] lengths = [.. firsts.Select(static change => 2 * Grown(change)).Distinct()];
-        if (w.IsRussian)
-        {
-            string russianShape = lengths.Length == 1
-                ? $"{VariationFacts.Length(lengths[0] * 3 / 2, w)}, затем {VariationFacts.Length(lengths[0] / 2, w)}"
-                : "первая нота каждой пары втрое длиннее второй";
-            string become = Words.RussianForm(starts.Length, "становится", "становятся", "становятся");
-            return $"{w.Count(starts.Length, "", "", "пара", "пары", "пар")} равных нот {become} «долгая–короткая»: {russianShape}; начало: {Beats(starts, meter, w)}.";
-        }
-
         string shape = lengths.Length == 1
-            ? $"{VariationFacts.Length(lengths[0] * 3 / 2)} then {VariationFacts.Length(lengths[0] / 2)}"
-            : "the first of each pair 3 times as long as the second";
-        string pairs = starts.Length == 1 ? "1 pair of equal notes becomes" : $"{starts.Length} pairs of equal notes become";
-        return $"{pairs} long–short, {shape}, starting on {Beats(starts, meter, w)}.";
+            ? w.Say("variations.rhythm.then", ("length", VariationFacts.Length(lengths[0] * 3 / 2, w)), ("length2", VariationFacts.Length(lengths[0] / 2, w)))
+            : w.Say("variations.rhythm.theFirstOfEachPair");
+        return w.Say("variations.rhythm.dotted", ("pairs", starts.Length), ("shape", shape), ("starts", Beats(starts, meter, w)));
     }
 
     /// <summary>
     /// "Only note lengths change: 9 notes sound shorter.", or "… 4 notes sound longer.", when every
     /// note that changed kept its pitch and onset and all of them changed length the same way.
     /// </summary>
-    private static string? Articulated(IReadOnlyList<NoteChange> changes, Words w)
+    internal static string? Articulated(IReadOnlyList<NoteChange> changes, Words w)
     {
         NoteChange[] changed = [.. changes.Where(static change => change.DurationChanged)];
         if (changed.Length == 0 || changes.Any(static change => change.PitchChanged || change.OnsetChanged))
@@ -102,14 +87,7 @@ internal static partial class OperationTemplates
             return null;
         }
 
-        if (w.IsRussian)
-        {
-            string sound = Words.RussianForm(changed.Length, "звучит", "звучат", "звучат");
-            return $"Меняются только длины нот: {(shorter ? "короче" : "дольше")} {sound} {w.Count(changed.Length, "", "", "нота", "ноты", "нот")}.";
-        }
-
-        string notes = changed.Length == 1 ? "1 note sounds" : $"{changed.Length} notes sound";
-        return $"Only note lengths change: {notes} {(shorter ? "shorter" : "longer")}.";
+        return w.Say("variations.rhythm.articulated", ("notes", changed.Length), ("shorter", shorter));
     }
 
     /// <summary>
@@ -118,7 +96,7 @@ internal static partial class OperationTemplates
     /// rest; every note starts where it did.", or "3 notes are now held to the next note, so the rests between them
     /// go; every note starts where it did.", when the diff has that shape and no pitch or onset changed.
     /// </summary>
-    private static string? Densified(IReadOnlyList<NoteChange> changes, MotifTexture before, MotifTexture after, Words w)
+    internal static string? Densified(IReadOnlyList<NoteChange> changes, MotifTexture before, MotifTexture after, Words w)
     {
         if (changes.Any(static change => change.PitchChanged || change.OnsetChanged))
         {
@@ -144,9 +122,9 @@ internal static partial class OperationTemplates
         }
 
         int total = shorter.Length + added.Length;
-        return w.IsRussian
-            ? $"{NotesIn(shorter.Length, w)} {Words.RussianForm(shorter.Length, "разбита", "разбиты", "разбиты")} на повторы той же высоты: теперь {Words.RussianForm(total, "звучит", "звучат", "звучат")} {NotesIn(total, w)} вместо {shorter.Length}."
-            : $"{(shorter.Length == 1 ? "1 note is" : $"{shorter.Length} notes are")} split into repeated notes at {(shorter.Length == 1 ? "its pitch" : "their pitches")}: {total} notes now sound where {shorter.Length} did.";
+        return w.Say(
+            "variations.rhythm.notesAreSplitIntoRepeated", ("shorterCount", shorter.Length), ("total", total), ("notesIn", NotesIn(shorter.Length, w)),
+            ("notesIn2", NotesIn(total, w)));
     }
 
     /// <summary>V7, repeats merged: every note removed is a repeat inside a lengthened note at its pitch.</summary>
@@ -159,9 +137,7 @@ internal static partial class OperationTemplates
         }
 
         int total = removed.Length + longer.Length;
-        return w.IsRussian
-            ? $"{NotesIn(total, w)}, {Words.RussianForm(total, "повторяющая", "повторяющие", "повторяющих")} одну высоту, {Words.RussianForm(total, "слита", "слиты", "слиты")} в {longer.Length} {Words.RussianForm(longer.Length, "ноту", "ноты", "нот")} подлиннее."
-            : $"{total} repeated notes are merged into {(longer.Length == 1 ? "1 longer note" : $"{longer.Length} longer notes")} at the same {(longer.Length == 1 ? "pitch" : "pitches")}.";
+        return w.Say("variations.rhythm.repeatedNotesAreMergedInto", ("total", total), ("longerCount", longer.Length), ("notesIn", NotesIn(total, w)));
     }
 
     /// <summary>V7, more air: only shortened notes, each now ending before the next melody note.</summary>
@@ -179,11 +155,11 @@ internal static partial class OperationTemplates
         }
 
         string rest = gaps.Distinct().Count() == 1
-            ? w.T($"{VariationFacts.Length(gaps[0]!.Value)} before the next note, leaving a rest", $"за {VariationFacts.Length(gaps[0]!.Value, w, accusative: true)} до следующей ноты, оставляя паузу")
-            : w.T("before the next note, leaving a rest", "раньше следующей ноты, оставляя паузу");
-        return w.IsRussian
-            ? $"{NotesIn(shorter.Length, w)} теперь {Words.RussianForm(shorter.Length, "заканчивается", "заканчиваются", "заканчиваются")} {rest}; каждая нота начинается там же, где раньше."
-            : $"{(shorter.Length == 1 ? "1 note now ends" : $"{shorter.Length} notes now end")} {rest}; every note starts where it did.";
+            ? w.Say(
+                "variations.rhythm.beforeTheNextNoteLeaving", ("length", VariationFacts.Length(gaps[0]!.Value, w)),
+                ("length2", VariationFacts.Length(gaps[0]!.Value, w, accusative: true)))
+            : w.Say("variations.rhythm.beforeTheNextNoteLeavingA");
+        return w.Say("variations.rhythm.notesNowEndEveryNote", ("shorterCount", shorter.Length), ("rest", rest), ("notesIn", NotesIn(shorter.Length, w)));
     }
 
     /// <summary>V7, rests filled: only lengthened notes, each now held to the next melody note.</summary>
@@ -194,9 +170,7 @@ internal static partial class OperationTemplates
             return null;
         }
 
-        return w.IsRussian
-            ? $"{NotesIn(longer.Length, w)} теперь {Words.RussianForm(longer.Length, "тянется", "тянутся", "тянутся")} до следующей ноты, и паузы перед ними исчезают; каждая нота начинается там же, где раньше."
-            : $"{(longer.Length == 1 ? "1 note is" : $"{longer.Length} notes are")} now held to the next note, so the rests go; every note starts where it did.";
+        return w.Say("variations.rhythm.notesAreNowHeldTo", ("longerCount", longer.Length), ("notesIn", NotesIn(longer.Length, w)));
     }
 
     /// <summary>How long after a changed note's end the next melody note starts; null when no melody note starts after it.</summary>
@@ -207,7 +181,7 @@ internal static partial class OperationTemplates
     /// V8: "The accents move: 4 notes now play louder, at velocity 100, and 12 softer, at velocity 70; every pitch,
     /// onset and length is unchanged.", when only velocities changed.
     /// </summary>
-    private static string? Accented(IReadOnlyList<NoteChange> changes, Words w)
+    internal static string? Accented(IReadOnlyList<NoteChange> changes, Words w)
     {
         NoteChange[] changed = [.. changes.Where(static change => change.Before.Velocity != change.After.Velocity)];
         if (changed.Length == 0 || changes.Any(static change => change.PitchChanged || change.OnsetChanged || change.DurationChanged))
@@ -218,16 +192,13 @@ internal static partial class OperationTemplates
         NoteChange[] louder = [.. changed.Where(static change => change.After.Velocity > change.Before.Velocity)];
         NoteChange[] softer = [.. changed.Where(static change => change.After.Velocity < change.Before.Velocity)];
         string At(NoteChange[] group) => group.Select(static change => change.After.Velocity).Distinct().Count() == 1
-            ? w.T($", at velocity {group[0].After.Velocity}", $" (громкость {group[0].After.Velocity})")
+            ? w.Say("variations.rhythm.atVelocity", ("velocity", group[0].After.Velocity))
             : string.Empty;
-        string Part(NoteChange[] group, string english, string russian) => group.Length == 0
-            ? null!
-            : w.IsRussian
-                ? $"{w.Count(group.Length, "", "", "нота", "ноты", "нот")} {Words.RussianForm(group.Length, "звучит", "звучат", "звучат")} {russian}{At(group)}"
-                : $"{group.Length} {(group.Length == 1 ? "note" : "notes")} now {(group.Length == 1 ? "plays" : "play")} {english}{At(group)}";
-        string[] parts = [.. new[] { Part(louder, "louder", "громче"), Part(softer, "softer", "тише") }.Where(static part => part is not null)];
-        return w.IsRussian
-            ? $"Акценты сместились: {string.Join(", а ", parts)}; высоты, начала и длительности нот не изменились."
-            : $"The accents move: {string.Join(", and ", parts)}; every pitch, onset and length is unchanged.";
+        string[] parts =
+        [
+            .. louder.Length == 0 ? [] : new[] { w.Say("variations.rhythm.louder", ("notes", louder.Length), ("at", At(louder))) },
+            .. softer.Length == 0 ? [] : new[] { w.Say("variations.rhythm.softer", ("notes", softer.Length), ("at", At(softer))) },
+        ];
+        return w.Say("variations.rhythm.accented", ("both", parts.Length == 2), ("first", parts[0]), ("second", parts[^1]));
     }
 }

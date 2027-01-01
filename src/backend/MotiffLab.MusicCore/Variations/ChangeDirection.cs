@@ -40,10 +40,7 @@ internal sealed class ChangeDirection : MelodyOperation<ChangeDirectionParameter
 
     protected override string? MelodyPrecondition(int[] melody, MusicalKey? key, ChangeDirectionParameters parameters, Words words) =>
         Enumerable.Range(0, melody.Length - 1).All(i => !Changes(parameters, i) || melody[i + 1] == melody[i])
-            ? NotAvailable(
-                words,
-                $"has nothing to turn: {(parameters.Intervals is null ? "the melody repeats one note" : "the picked intervals repeat a note")}",
-                $"переворачивать нечего, {(parameters.Intervals is null ? "мелодия повторяет одну ноту" : "выбранные интервалы повторяют ноту")}")
+            ? NotAvailable(words, words.Say("variations.changeDirection.hasNothingToTurnThe", ("isIntervals", parameters.Intervals is null)))
             : null;
 
     /// <remarks>Walks the intervals from the first note, turning each picked one over; with every interval picked this mirrors the melody around its first note.</remarks>

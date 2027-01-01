@@ -4,6 +4,10 @@ using MotiffLab.MusicCore.Pieces;
 using MotiffLab.MusicCore.Playback;
 using MotiffLab.MusicCore.Time;
 
+using static MotiffLab.MusicCore.Analysis.CharacterFacts;
+using static MotiffLab.MusicCore.Analysis.MotifAnalyzer;
+using static MotiffLab.MusicCore.Analysis.TextureReader;
+
 namespace MotiffLab.MusicCore.Analysis;
 
 /// <summary>What character facts need beyond the notes and bars: the tempo map and the kind of file.</summary>
@@ -39,18 +43,16 @@ internal sealed record CharacterContext(IReadOnlyList<PlaybackTempo> Tempos, boo
 /// Tempo is shown as quarter notes per minute, computed in decimal and rounded to a tenth for
 /// display only; positions stay canonical ticks.
 /// </remarks>
-internal static partial class MotifAnalyzer
+internal static class CharacterAnalyzer
 {
     /// <summary>A note sounding less than this share of the time to the next onset counts as detached.</summary>
     public const int DetachedPercent = 50;
-
-    private const int MiddleC = 60;
 
     /// <param name="notes">The notes of the piece; the selection's notes are picked by id.</param>
     /// <param name="signature">The key signature in force where the selection starts, for spelling pitches; null when the file has none.</param>
     /// <param name="words">The language of the facts' text, bases and place labels; English by default.</param>
     /// <returns>The facts in display order, all in the character lens; empty when the selection has no notes.</returns>
-    public static IReadOnlyList<MotifFact> AnalyzeCharacter(
+    public static IReadOnlyList<MotifFact> Analyze(
         IEnumerable<Note> notes,
         MeterMap meter,
         MotifSelection selection,
@@ -91,25 +93,22 @@ internal static partial class MotifAnalyzer
     }
 
     /// <summary>The tempo where the selection starts, whether that is the map's first, and each change inside the selection.</summary>
-    private sealed record TempoMeasure(PlaybackTempo Start, bool AtFirst, IReadOnlyList<TempoChange> Changes);
+    internal sealed record TempoMeasure(PlaybackTempo Start, bool AtFirst, IReadOnlyList<TempoPoint> Changes);
 
     /// <summary>A tempo change: where it is, and its stretch, to the next change or the end of the selection.</summary>
-    private sealed record TempoChange(PlaybackTempo Tempo, MetricPosition At, TickSpan Span);
+    internal sealed record TempoPoint(PlaybackTempo Tempo, MetricPosition At, TickSpan Span);
 
     /// <summary>Notes and onsets against the selection's beats, and the beats that hold the most onsets.</summary>
-    private sealed record DensityMeasure(int Notes, int Onsets, int Beats, int Busiest, IReadOnlyList<(MetricPosition At, TickSpan Span)> BusiestBeats);
-
-    /// <summary>The lowest, highest and median (the lower middle) pitch, and how many of the notes are at or above middle C.</summary>
-    private sealed record RegisterMeasure(int Low, int High, int Median, int Above, int Count);
+    internal sealed record DensityMeasure(int Notes, int Onsets, int Beats, int Busiest, IReadOnlyList<(MetricPosition At, TickSpan Span)> BusiestBeats);
 
     /// <summary>The lowest, highest and median (the lower middle) velocity.</summary>
-    private sealed record VelocityMeasure(int Low, int High, int Median);
+    internal sealed record VelocityMeasure(int Low, int High, int Median);
 
     /// <summary>
     /// Each measured note's length as a percentage of the time to the next onset (notes of the last onset have none), with
     /// how many sound until the next onset and how many for less than <see cref="DetachedPercent"/>.
     /// </summary>
-    private sealed record ArticulationMeasure(IReadOnlyList<decimal> Percents, IReadOnlyList<Note> Measured, int Held, int Detached);
+    internal sealed record ArticulationMeasure(IReadOnlyList<decimal> Percents, IReadOnlyList<Note> Measured, int Held, int Detached);
 
     private static TempoMeasure MeasureTempo(CharacterContext context, MeterMap meter, TickSpan span)
     {
@@ -131,7 +130,7 @@ internal static partial class MotifAnalyzer
         }
 
         // Each change takes effect from where it is to the next change or the end of the selection.
-        TempoChange[] stretches = [.. changes.Select((tempo, i) => new TempoChange(
+        TempoPoint[] stretches = [.. changes.Select((tempo, i) => new TempoPoint(
             tempo,
             meter.ToPosition(tempo.At),
             TickSpan.FromBounds(tempo.At, i + 1 < changes.Count ? changes[i + 1].At : span.End)))];
@@ -149,12 +148,6 @@ internal static partial class MotifAnalyzer
             beats.Count,
             busiest,
             [.. beats.Where((beat, i) => counts[i] == busiest).Select(beat => (meter.ToPosition(beat.Start), TickSpan.FromBounds(beat.Start, beat.End)))]);
-    }
-
-    private static RegisterMeasure MeasureRegister(Note[] notes)
-    {
-        int[] pitches = [.. notes.Select(note => note.Pitch.MidiNumber).Order()];
-        return new RegisterMeasure(pitches[0], pitches[^1], pitches[(pitches.Length - 1) / 2], pitches.Count(pitch => pitch >= MiddleC), pitches.Length);
     }
 
     private static VelocityMeasure MeasureVelocity(Note[] notes)

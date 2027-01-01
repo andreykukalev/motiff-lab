@@ -1,0 +1,18 @@
+{
+  "pieces.barGrid.barsAreCutShortWhere": "{text} {shortBarCount} {shortBarCount, plural, one {такт} few {такта} many {тактов}} {shortBarCount, plural, one {укорочен} few {укорочены} many {укорочены}} там, где сдвигается сильная доля.",
+  "pieces.barGrid.theBarsAndWereWorked": "Такты ({signature}) и {tempo} выведены из нот, тактовые черты стоят там, где вступает бас, после затакта в {pickup} {pickup, plural, one {шестнадцатую} few {шестнадцатые} many {шестнадцатых}}.",
+  "pieces.barGrid.theBarsAndWereWorkedOut": "Такты ({signature}) и {tempo} выведены из нот, тактовые черты стоят там, где вступает бас.",
+  "pieces.barGrid.theTempoAQuarterAt": "темп (четверть {quarterNotesPerMinute} в минуту)",
+  "pieces.barGrid.theTempoWhichFollowsThe": "темп, который следует за игрой (четверть примерно {quarterNotesPerMinute} в минуту)",
+  "pieces.gridReference.aSemitone": "полтона",
+  "pieces.gridReference.barsInserted": "вставлено тактов: {barsInserted}",
+  "pieces.gridReference.barsWrittenByTheRecording": "{barsOutside} {barsOutside, plural, one {такт} few {такта} many {тактов}} по записи, вне опоры",
+  "pieces.gridReference.likelyOvertonesGrey": "Вероятных призвуков: {overtonesCount} (серые)",
+  "pieces.gridReference.semitones": "{by} {by, plural, one {полутон} few {полутона} many {полутонов}}",
+  "pieces.gridReference.theBarsMetreAndBeats": "Такты, размер и доли выведены из нот «{source}», опорных точек: {anchorsCount}",
+  "pieces.gridReference.theBeatsFollowTheNotes": "Доли — по нотам «{source}», опорных точек: {anchorsCount}; такты — как введено",
+  "pieces.gridReference.theKeySignaturesFromThe": "ключевые знаки из нот",
+  "pieces.gridReference.theRecordingSoundsHigherThan": "запись на {interval} выше нот",
+  "pieces.gridReference.theRecordingSoundsLowerThan": "запись на {interval} ниже нот",
+  "pieces.importReport.track": "Дорожка {index}: {message}"
+}

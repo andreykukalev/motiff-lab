@@ -26,16 +26,13 @@ internal sealed class ImportIssueCollector
         _order.Add((kind, code, track));
     }
 
-    /// <summary>The issues, each described in English and Russian.</summary>
+    /// <summary>The issues, each described in the language asked for.</summary>
     public IReadOnlyList<ImportIssue> Build(Func<string, int, Words, string> describe) =>
         _order
             .Select(entry =>
             {
                 int count = _counts[(entry.Code, entry.Track)];
-                return new ImportIssue(entry.Kind, entry.Code, entry.Track, count, ImportIssue.OnTrack(entry.Track, describe(entry.Code, count, Words.English), Words.English))
-                {
-                    RussianMessage = ImportIssue.OnTrack(entry.Track, describe(entry.Code, count, Words.Russian), Words.Russian),
-                };
+                return new ImportIssue(entry.Kind, entry.Code, entry.Track, count, words => ImportIssue.OnTrack(entry.Track, describe(entry.Code, count, words), words));
             })
             .ToList();
 }

@@ -68,7 +68,7 @@ internal static class SmfReader
         {
             throw new MidiImportException(
                 MidiImportFailure.Unsupported,
-                "This is a type 2 MIDI file (independent patterns). Motiff Lab reads types 0 and 1; most apps can export type 1.");
+                $"This is a type 2 MIDI file (independent patterns). {AppIdentity.Name} reads types 0 and 1; most apps can export type 1.");
         }
 
         if (format > 2)
@@ -80,7 +80,7 @@ internal static class SmfReader
         {
             throw new MidiImportException(
                 MidiImportFailure.Unsupported,
-                "This MIDI file is timed in SMPTE frames. Motiff Lab reads files timed in beats (ticks per quarter note).");
+                $"This MIDI file is timed in SMPTE frames. {AppIdentity.Name} reads files timed in beats (ticks per quarter note).");
         }
 
         if (division == 0)

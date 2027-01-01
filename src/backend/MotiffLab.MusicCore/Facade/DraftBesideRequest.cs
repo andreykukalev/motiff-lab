@@ -45,7 +45,7 @@ internal static class DraftBesideRequest
         };
         if (notes && HeardOf(owner, draft, place, original) is null)
         {
-            throw FacadeException.Unavailable(owner.Words.T("No notes of this place are recognised in the recording yet.", "Ноты этого места в записи ещё не распознаны."));
+            throw FacadeException.Unavailable(owner.Words.Say("facade.draftBeside.noNotesOfThisPlace"));
         }
 
         beside = beside with { Notes = notes };

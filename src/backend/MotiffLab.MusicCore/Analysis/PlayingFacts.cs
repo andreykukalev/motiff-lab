@@ -8,7 +8,7 @@ namespace MotiffLab.MusicCore.Analysis;
 /// <summary>
 /// The selection's facts of how it is played (v1.16, «Как сыграть»): what each hand plays (<see cref="HandFigures"/>) and
 /// where the work is (<see cref="PieceWork.SelectionFact"/>), both in the character lens. Apart from
-/// <see cref="MotifAnalyzer.AnalyzeCharacter"/> because they read the harmony, the musician's phrases and the piece's usual tempo.
+/// <see cref="CharacterAnalyzer.Analyze"/> because they read the harmony, the musician's phrases and the piece's usual tempo.
 /// </summary>
 internal static class PlayingFacts
 {

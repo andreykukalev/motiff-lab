@@ -236,7 +236,7 @@ internal sealed partial class OpenPiece
         json.WriteStartObject("summary");
         Answer.Piece(json, Piece, Notes, withNotes: false, Words);
         json.WriteEndObject();
-        json.WriteString("language", Words.IsRussian ? "ru" : "en");
+        json.WriteString("language", Words.Say("facade.openPiece.en"));
         if (Selection.Current is { } selection)
         {
             SelectionAnswer(json, selection);
@@ -305,7 +305,7 @@ internal sealed partial class OpenPiece
         Words = Words.For(request.Required("language"), request.Text("naming"));
         ReadStructure();
         Selection.ForgetUnderstanding();
-        return Answer.Write(json => json.WriteString("language", Words.IsRussian ? "ru" : "en"));
+        return Answer.Write(json => json.WriteString("language", Words.Say("facade.openPiece.en")));
     }
 
     /// <summary>
@@ -362,18 +362,18 @@ internal sealed partial class OpenPiece
     {
         if (source == "variation")
         {
-            return new NotationOssia(Words.T("Variation", "Вариация"), Selection.Shown().Notes, AsHeard: heard && readable);
+            return new NotationOssia(Words.Say("facade.openPiece.variation"), Selection.Shown().Notes, AsHeard: heard && readable);
         }
 
         if (source == "asPlayed")
         {
             if (!heard)
             {
-                throw FacadeException.Unavailable(Words.T("Only notes heard in a recording can be written as played.", "Как сыграно можно записать только ноты, услышанные в записи."));
+                throw FacadeException.Unavailable(Words.Say("facade.openPiece.onlyNotesHeardInA"));
             }
 
             PlaybackScore played = PlaybackScore.FromPiece(Piece);
-            return new NotationOssia(Words.T("As played", "Как сыграно"), Notes, PlayedTempos: played.Tempos, Pedal: played.Pedal.Select(held => held.Span));
+            return new NotationOssia(Words.Say("facade.openPiece.asPlayed"), Notes, PlayedTempos: played.Tempos, Pedal: played.Pedal.Select(held => held.Span));
         }
 
         Observation idea = Project.Observations.FirstOrDefault(observation => observation.Id == source)
@@ -388,7 +388,7 @@ internal sealed partial class OpenPiece
             throw FacadeException.Unavailable(exception.Message);
         }
 
-        Variation variation = chain?.Result ?? throw FacadeException.Unavailable(Words.T("This idea keeps a note, not a variation.", "В этой идее только заметка, вариации нет."));
+        Variation variation = chain?.Result ?? throw FacadeException.Unavailable(Words.Say("facade.openPiece.thisIdeaKeepsANote"));
         return new NotationOssia(idea.Name, variation.Notes, AsHeard: heard && readable);
     }
 

@@ -90,11 +90,9 @@ internal static class VariantPromotion
         ArgumentNullException.ThrowIfNull(kept);
         ArgumentNullException.ThrowIfNull(work);
         return replay.Refusal
-            ?? (replay.Result is null ? words.T("The variant changes nothing.", "Вариант ничего не меняет.") : null)
-            ?? (replay.BaseChanged ? words.T("The notes under this variant changed: recompute it first.", "Ноты под этим вариантом изменились: сначала пересчитайте его.") : null)
-            ?? (Pending(kept, work) ? words.T(
-                "The assembly has carries not yet made notes: make them notes or return them first.",
-                "В сборке есть переносы, которые ещё не сделаны нотами: сначала сделайте их нотами или верните.") : null);
+            ?? (replay.Result is null ? words.Say("assistant.variantPromotion.theVariantChangesNothing") : null)
+            ?? (replay.BaseChanged ? words.Say("assistant.variantPromotion.theNotesUnderThisVariant") : null)
+            ?? (Pending(kept, work) ? words.Say("assistant.variantPromotion.theAssemblyHasCarriesNot") : null);
     }
 
     /// <summary>Whether the journal builds notes other than the ones the piece plays: carries made and not yet applied.</summary>

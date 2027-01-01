@@ -21,8 +21,8 @@ internal static class PlaceLength
     public static string? Refusal(DraftPlace place, Words words)
     {
         ArgumentNullException.ThrowIfNull(place);
-        return place.Bridge ? words.T("A bridge is one bar made for its seam: its length does not change.", "Связка — один такт для своего стыка, её длина не меняется.")
-            : place.BaseVariant.Provenance.Op == NotesProvenance.Variation ? words.T("The base was made by the app, not cut from notes: choose another base first.", "Основу сделало приложение, она не вырезана из нот: сначала выберите другую основу.")
+        return place.Bridge ? words.Say("projects.placeLength.aBridgeIsOneBar")
+            : place.BaseVariant.Provenance.Op == NotesProvenance.Variation ? words.Say("projects.placeLength.theBaseWasMadeBy")
             : null;
     }
 

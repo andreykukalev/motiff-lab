@@ -62,7 +62,7 @@ internal static class DraftLabels
         List<string> parts = [$"{Circled(index + 1)} {Name(Kind(first), words)}{Bars(first)}"];
         parts.AddRange(place.Variants.Select(Kind).Distinct().Where(kind => kind != Kind(first)).Select(kind => $"+ {Name(kind, words)}"));
         string label = string.Join(" ", parts);
-        return place.Variants.Count > 1 ? $"{label} · {words.Count(place.Variants.Count, "variant", "variants", "вариант", "варианта", "вариантов")}" : label;
+        return place.Variants.Count > 1 ? words.Say("projects.draft.variants", ("label", label), ("variantsCount", place.Variants.Count)) : label;
     }
 
     /// <summary>
@@ -82,21 +82,21 @@ internal static class DraftLabels
 
         if (TechniqueCarry.KindOf(variant) is { } carried)
         {
-            return words.T($"Carried technique: {Technique(carried, words)}", $"Перенесённый приём: {Technique(carried, words)}");
+            return words.Say("projects.draft.carriedTechnique", ("technique", Technique(carried, words)));
         }
 
         if (TryRecipe.Of(variant) is { } recipe)
         {
-            string[] told = [named && recipe.Name is { } name ? words.T($"Try “{name}”", $"Проба «{name}»") : Name(DraftSourceKind.Try, words), TryLabels.Changes(recipe, variant.Music, words)];
+            string[] told = [named && recipe.Name is { } name ? words.Say("projects.draft.tryNamed", ("name", name)) : Name(DraftSourceKind.Try, words), TryLabels.Changes(recipe, variant.Music, words)];
             return string.Join(": ", told.Where(static each => each.Length > 0));
         }
 
         string label = $"{Name(Kind(variant), words)}{Bars(variant)}";
         string? part = variant.From.Part switch
         {
-            DraftPart.Right => words.T("right hand", "правая рука"),
-            DraftPart.Left => words.T("left hand", "левая рука"),
-            DraftPart.Melody => words.T("melody", "мелодия"),
+            DraftPart.Right => words.Say("projects.draft.rightHand"),
+            DraftPart.Left => words.Say("projects.draft.leftHand"),
+            DraftPart.Melody => words.Say("projects.guitarDraft.melody"),
             _ => null,
         };
         return part is null ? label : $"{label} · {part}";
@@ -111,20 +111,20 @@ internal static class DraftLabels
     {
         ArgumentNullException.ThrowIfNull(draft);
         List<string> kinds = [.. draft.Variants.Select(Kind).Distinct().Select(kind => Of(kind, words))];
-        return kinds.Count == 0 ? words.T("empty so far", "пока пусто") : words.T($"from {words.Joined(kinds)}", $"из {words.Joined(kinds)}");
+        return kinds.Count == 0 ? words.Say("projects.draft.emptySoFar") : words.Say("projects.draft.from", ("kinds", words.Joined(kinds)));
     }
 
     /// <summary>The kind of a приём in a word, the spec's nouns: «заполнение», «другой бас», «упрощение», «украшение», «октава», «ритм», «вставка тактов», «иначе».</summary>
     public static string Technique(TechniqueKind kind, Words words) => kind switch
     {
-        TechniqueKind.Fill => words.T("fill", "заполнение"),
-        TechniqueKind.Bass => words.T("another bass", "другой бас"),
-        TechniqueKind.Simplify => words.T("simplification", "упрощение"),
-        TechniqueKind.Ornament => words.T("ornament", "украшение"),
-        TechniqueKind.Octave => words.T("octave", "октава"),
-        TechniqueKind.Rhythm => words.T("rhythm", "ритм"),
-        TechniqueKind.InsertBars => words.T("inserted bars", "вставка тактов"),
-        _ => words.T("other", "иначе"),
+        TechniqueKind.Fill => words.Say("projects.draft.fill"),
+        TechniqueKind.Bass => words.Say("projects.draft.anotherBass"),
+        TechniqueKind.Simplify => words.Say("projects.draft.simplification"),
+        TechniqueKind.Ornament => words.Say("projects.draft.ornament"),
+        TechniqueKind.Octave => words.Say("projects.draft.octave"),
+        TechniqueKind.Rhythm => words.Say("projects.draft.rhythm"),
+        TechniqueKind.InsertBars => words.Say("projects.draft.insertedBars"),
+        _ => words.Say("projects.draft.other"),
     };
 
     /// <summary>A key as a seam names it: «соль мажор», "G major"; by its signature, «1 диез», "1 sharp", where its source states no mode.</summary>
@@ -154,7 +154,7 @@ internal static class DraftLabels
     {
         if (Math.Abs(semitones) == 12)
         {
-            return semitones > 0 ? words.T("an octave up", "на октаву выше") : words.T("an octave down", "на октаву ниже");
+            return semitones > 0 ? words.Say("projects.draft.anOctaveUp") : words.Say("projects.draft.anOctaveDown");
         }
 
         if (key is { } moved)
@@ -163,7 +163,7 @@ internal static class DraftLabels
         }
 
         string by = $"{(semitones > 0 ? "+" : "−")}{Math.Abs(semitones)}";
-        return $"{by} {words.Noun(Math.Abs(semitones), "semitone", "semitones", "полутон", "полутона", "полутонов")}";
+        return words.Say("projects.draft.semitones", ("by", by), ("semitones", Math.Abs(semitones)));
     }
 
     /// <summary>
@@ -175,24 +175,24 @@ internal static class DraftLabels
         ArgumentNullException.ThrowIfNull(key);
         string place = Circled(index + 1);
         return key.Mode is not null
-            ? words.T($"{place} to {Key(key, words)}", $"{place} в {Key(key, words)}")
-            : words.T($"{place} into {Circled(index)}'s key", $"{place} в тональность {Circled(index)}");
+            ? words.Say("projects.draft.to", ("place", place), ("key", Key(key, words)))
+            : words.Say("projects.draft.intoSKey", ("place", place), ("index", Circled(index)));
     }
 
     /// <summary>The offer to play a place at the tempo of the place before it, at <paramref name="index"/> (from 0): «Темп как в ①», "Tempo as in ①".</summary>
-    public static string TempoAsIn(int index, Words words) => words.T($"Tempo as in {Circled(index + 1)}", $"Темп как в {Circled(index + 1)}");
+    public static string TempoAsIn(int index, Words words) => words.Say("projects.draft.tempoAsIn", ("index", Circled(index + 1)));
 
     /// <summary>
     /// The register of the place at <paramref name="index"/> (from 0) against the place before it, or the offer to move it an
     /// octave: «② на октаву выше», "② an octave higher"; «② на октаву ниже», "② an octave lower".
     /// </summary>
     public static string Octave(int index, bool up, Words words) => up
-        ? words.T($"{Circled(index + 1)} an octave higher", $"{Circled(index + 1)} на октаву выше")
-        : words.T($"{Circled(index + 1)} an octave lower", $"{Circled(index + 1)} на октаву ниже");
+        ? words.Say("projects.draft.anOctaveHigher", ("index", Circled(index + 1)))
+        : words.Say("projects.draft.anOctaveLower", ("index", Circled(index + 1)));
 
     /// <summary>The offer of a bridge at a seam: «Связка · 3 кандидата», "Bridge · 3 candidates".</summary>
     public static string Bridge(int candidates, Words words) =>
-        $"{Name(DraftSourceKind.Bridge, words)} · {words.Count(candidates, "candidate", "candidates", "кандидат", "кандидата", "кандидатов")}";
+        words.Say("projects.draft.candidates", ("bridge", Name(DraftSourceKind.Bridge, words)), ("candidates", candidates));
 
     /// <summary>The name of a new draft of <paramref name="project"/>: «Черновик N», "Draft N", N one more than its drafts, the first such name not taken.</summary>
     public static string NewName(Project project, Words words)
@@ -208,7 +208,7 @@ internal static class DraftLabels
         return NameNumbered(number, words);
     }
 
-    private static string NameNumbered(int number, Words words) => string.Create(CultureInfo.InvariantCulture, $"{words.T("Draft", "Черновик")} {number}");
+    private static string NameNumbered(int number, Words words) => words.Say("projects.draft.draft", ("number", number));
 
     /// <summary>The bars a variant was copied from, after a space: " 9–16", " 9"; none when it does not say.</summary>
     private static string Bars(DraftVariant variant) => variant.From.Bars is var (from, to) ? $" {Words.Range(from, to)}" : "";
@@ -219,22 +219,22 @@ internal static class DraftLabels
 
     private static string Name(DraftSourceKind kind, Words words) => kind switch
     {
-        DraftSourceKind.Recording => words.T("Recording", "Запись"),
-        DraftSourceKind.OtherPiece => words.T("Another piece", "Другая пьеса"),
-        DraftSourceKind.Bridge => words.T("Bridge", "Связка"),
-        DraftSourceKind.Carried => words.T("Technique", "Приём"),
-        DraftSourceKind.Try => words.T("Try", "Проба"),
-        _ => words.T("Notes", "Ноты"),
+        DraftSourceKind.Recording => words.Say("projects.draft.recording"),
+        DraftSourceKind.OtherPiece => words.Say("projects.draft.anotherPiece"),
+        DraftSourceKind.Bridge => words.Say("projects.draft.bridge"),
+        DraftSourceKind.Carried => words.Say("projects.draft.technique"),
+        DraftSourceKind.Try => words.Say("projects.draft.try"),
+        _ => words.Say("projects.draft.notes"),
     };
 
     private static string Of(DraftSourceKind kind, Words words) => kind switch
     {
-        DraftSourceKind.PdfNotes => words.T("the PDF's notes", "нот с PDF"),
-        DraftSourceKind.Recording => words.T("the recording", "записи"),
-        DraftSourceKind.OtherPiece => words.T("another piece", "другой пьесы"),
-        DraftSourceKind.Bridge => words.T("a bridge", "связки"),
-        DraftSourceKind.Carried => words.T("a carried technique", "перенесённого приёма"),
-        DraftSourceKind.Try => words.T("tries", "проб"),
-        _ => words.T("the file's notes", "нот из файла"),
+        DraftSourceKind.PdfNotes => words.Say("projects.draft.thePdfsNotes"),
+        DraftSourceKind.Recording => words.Say("projects.draft.theRecording"),
+        DraftSourceKind.OtherPiece => words.Say("projects.draft.ofAnotherPiece"),
+        DraftSourceKind.Bridge => words.Say("projects.draft.aBridge"),
+        DraftSourceKind.Carried => words.Say("projects.draft.aCarriedTechnique"),
+        DraftSourceKind.Try => words.Say("projects.draft.tries"),
+        _ => words.Say("projects.draft.theFilesNotes"),
     };
 }

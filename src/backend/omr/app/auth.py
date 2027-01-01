@@ -3,7 +3,7 @@
 On the player's own computer nothing is checked. Hosted, AUTH_AUTHORITY and AUTH_AUDIENCE name the
 Microsoft Entra External ID tenant and the Motiff Lab API, and a page is read only for a signed-in player
 whose access token carries the Scan scope and whose plan is Pro (decision record 0018, section 12): the
-API's app role Pro, or a tester's choice in the Motiff-Plan header. The rule and its names are the same as
+API's app role Pro, a tester's choice in the Motiff-Plan header, or a subscription, which the API knows (subscribers.py). The rule and its names are the same as
 MotiffLab.MusicCore.Accounts.Plans. The token is checked against the tenant's published keys; nothing
 about the player is logged. A scan job keeps only a hash of the player's id, to answer that player alone (jobs.py).
 """
@@ -31,7 +31,17 @@ class AuthError(Exception):
 
 
 class NotProError(Exception):
-    """The sign-in is valid, but the player's plan is not Pro."""
+    """The sign-in is valid, but the token does not say Pro: a subscription may (subscribers.py)."""
+
+    def __init__(self, message: str, player: str) -> None:
+        super().__init__(message)
+        self.player = player
+
+
+def choice_of(header: str | None) -> str | None:
+    """The plan asked for in the Motiff-Plan header, which counts for a tester only; None without one of the two."""
+    chosen = (header or "").strip().lower()
+    return chosen if chosen in ("pro", "free") else None
 
 
 def is_pro(claims: dict[str, Any], choice: str | None) -> bool:
@@ -39,8 +49,8 @@ def is_pro(claims: dict[str, Any], choice: str | None) -> bool:
     roles = claims.get("roles") or []
     if isinstance(roles, str):
         roles = [roles]
-    chosen = (choice or "").strip().lower()
-    if TESTER_ROLE in roles and chosen in ("pro", "free"):
+    chosen = choice_of(choice)
+    if TESTER_ROLE in roles and chosen is not None:
         return chosen == "pro"
     return PRO_ROLE in roles
 
@@ -94,5 +104,5 @@ class TokenVerifier:
         if SCOPE not in str(claims.get("scp", "")).split():
             raise AuthError("This sign-in does not allow reading music on this server.")
         if not is_pro(claims, choice):
-            raise NotProError("Reading music on Motiff Lab's server is part of Pro.")
+            raise NotProError("Reading music on Motiff Lab's server is part of Pro.", str(claims["oid"]))
         return str(claims["oid"])

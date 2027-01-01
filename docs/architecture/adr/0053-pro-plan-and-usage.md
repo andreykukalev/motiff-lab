@@ -41,10 +41,29 @@ When the counter cannot be read or kept within 5 seconds, the musician is served
 
 ### 3. Whose plan it is (part 3)
 
-The API keeps the plan's record: trial, bought, in grace, cancelled, given or ended, until when, and Apple's original
-transaction. Apple's signed notices and its status answer write it, never the app's word. A subscription belongs to one
-Motiff Lab account and is never moved by the app. Nothing of the musician's is deleted when it ends. The `Pro` role stays for
-testers and for gifts before the store; no server writes roles.
+The API keeps what the App Store last said of an account's subscription: trial, gift, paid, in grace or ended, and until
+when. It takes only what the App Store signed, checked against Apple's root certificate built into the API, for this app and
+for the environments named in `Apple:Environments` (none named: nothing is sold and the addresses do not exist).
+
+- `POST /subscription`: the app brings the signed transaction and renewal after a purchase, a code or «Восстановить».
+- `POST /apple/notices`: the App Store's own notices, also of a subscription no account has yet.
+- `GET /account` says the plan, the subscription and the month's use. When the plan cannot be read, it is an error (503),
+  never «Free».
+
+Each subscription is kept once. Of two descriptions the later period holds, and within a period what was signed last: notices
+come out of order, one about an old period (money given back for November) takes nothing from the one paid now, and an old
+pair sent again brings nothing back. A player's partition holds only the names of theirs; the longest that gives Pro counts.
+
+A subscription belongs to one Motiff Lab account: the one it was bought for (`appAccountToken`), or, for a code taken in the
+App Store, the first that brings it. It is never moved by the app: another account gets 409 `otherAccount` with the address
+of its account, the middle hidden. Whose it is stands with the subscription itself, so two accounts never both have it.
+
+A subscription started anew after a pause begins a month of its own. Nothing of the musician's is deleted when it ends. The
+record stays after «Удалить всё онлайн», as the store goes on charging. The `Pro` role stays for testers and for gifts
+before the store, and a tester's choice of plan wins over the subscription; no server writes roles.
+
+The scan server asks the API whether a player without the role has Pro and remembers a yes for five minutes. So
+`Apple:Environments` is set for the API only after `USAGE_API` is for the scan server: without it a subscriber is refused there.
 
 ## Rejected
 

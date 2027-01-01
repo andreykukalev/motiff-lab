@@ -48,7 +48,7 @@ internal static class MidiImporter
     {
         if (data.Length > MaxFileBytes)
         {
-            throw new MidiImportException(MidiImportFailure.TooLarge, "This file is larger than 50 MB, the most Motiff Lab can import.");
+            throw new MidiImportException(MidiImportFailure.TooLarge, "This file is larger than 50 MB, the most the app can import.");
         }
 
         var issues = new ImportIssueCollector();

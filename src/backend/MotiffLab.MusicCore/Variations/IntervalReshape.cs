@@ -47,17 +47,11 @@ internal sealed class IntervalReshape : MelodyOperation<IntervalReshapeParameter
         int[] steps = [.. Steps(melody, key!.Value).Where((_, i) => Changes(parameters, i))];
         if (steps.All(step => step == 0))
         {
-            return NotAvailable(
-                words,
-                $"has no interval to reshape: {(parameters.Intervals is null ? "the melody repeats one note" : "the picked intervals repeat a note")}",
-                $"менять нечего, {(parameters.Intervals is null ? "мелодия повторяет одну ноту" : "выбранные интервалы повторяют ноту")}");
+            return NotAvailable(words, words.Say("variations.intervalReshape.hasNoIntervalToReshape", ("isIntervals", parameters.Intervals is null)));
         }
 
         return parameters.Steps < 0 && steps.All(step => Math.Abs(step) <= 1)
-            ? NotAvailable(
-                words,
-                $"cannot narrow {(parameters.Intervals is null ? "a melody that moves" : "intervals that move")} only by 2nds without turning steps into repeats",
-                $"{(parameters.Intervals is null ? "мелодию, которая движется" : "интервалы, которые движутся")} только секундами, нельзя сузить, не превратив шаги в повторы")
+            ? NotAvailable(words, words.Say("variations.intervalReshape.cannotNarrowAMelodyThat", ("isIntervals", parameters.Intervals is null)))
             : null;
     }
 

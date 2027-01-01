@@ -125,8 +125,8 @@ internal static class DraftTryNotesRequest
                 return (new NoteEditLog([.. now.Edits, next]), next.After is null ? null : next.NoteId);
             default:
                 throw new InvalidOperationException(edit == TryNoteEdit.Undo
-                    ? owner.Words.T("There is nothing to undo.", "Отменять нечего.")
-                    : owner.Words.T("There is nothing to put back.", "Возвращать нечего."));
+                    ? owner.Words.Say("facade.draftTryNotes.thereIsNothingToUndo")
+                    : owner.Words.Say("facade.draftTryNotes.thereIsNothingToPut"));
         }
     }
 

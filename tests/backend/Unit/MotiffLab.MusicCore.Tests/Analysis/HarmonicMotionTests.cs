@@ -153,7 +153,7 @@ public class HarmonicMotionTests
     {
         ImportedPiece piece = FurElise();
         MotifSelection selection = Bars(piece, 1, 8);
-        MotifFact texture = MotifAnalyzer.AnalyzeCharacter(piece.Notes, piece.Meter, selection, null, CharacterContext.FromPiece(piece)).Single(fact => fact.Id == "character.texture");
+        MotifFact texture = CharacterAnalyzer.Analyze(piece.Notes, piece.Meter, selection, null, CharacterContext.FromPiece(piece)).Single(fact => fact.Id == "character.texture");
 
         Assert.Equal(FactLens.Character, texture.Lens);
         Assert.Equal(FactCertainty.Inferred, texture.Certainty);
@@ -162,7 +162,7 @@ public class HarmonicMotionTests
             texture.Text);
         Assert.Equal(["the melody", "the accompaniment"], texture.Places.Select(place => place.Label));
 
-        MotifFact russian = MotifAnalyzer.AnalyzeCharacter(piece.Notes, piece.Meter, selection, null, CharacterContext.FromPiece(piece), Words.Russian).Single(fact => fact.Id == "character.texture");
+        MotifFact russian = CharacterAnalyzer.Analyze(piece.Notes, piece.Meter, selection, null, CharacterContext.FromPiece(piece), Words.Russian).Single(fact => fact.Id == "character.texture");
         Assert.StartsWith("Фактура: мелодия над разложенными аккордами в левой руке.", russian.Text, StringComparison.Ordinal);
     }
 
@@ -170,7 +170,7 @@ public class HarmonicMotionTests
     public void Block_chords_under_a_melody_sound_with_it()
     {
         Note[] notes = HarmonyAnalyzerTests.Cadence();
-        MotifFact texture = MotifAnalyzer.AnalyzeCharacter(notes, MeterMap.Default, All(notes), null, s_context).Single(fact => fact.Id == "character.texture");
+        MotifFact texture = CharacterAnalyzer.Analyze(notes, MeterMap.Default, All(notes), null, s_context).Single(fact => fact.Id == "character.texture");
         Assert.Equal("Texture: a melody over chords. The two parts sound together, onset with onset. The chords mark the beats and the harmony at once.", texture.Text);
     }
 
@@ -178,7 +178,7 @@ public class HarmonicMotionTests
     public void A_single_line_has_no_accompaniment()
     {
         Note[] line = [N("a", 60, 0, Quarter), N("b", 64, Quarter, Quarter), N("c", 67, 2 * Quarter, Quarter), N("d", 72, 3 * Quarter, Quarter)];
-        MotifFact texture = MotifAnalyzer.AnalyzeCharacter(line, MeterMap.Default, All(line), null, s_context).Single(fact => fact.Id == "character.texture");
+        MotifFact texture = CharacterAnalyzer.Analyze(line, MeterMap.Default, All(line), null, s_context).Single(fact => fact.Id == "character.texture");
         Assert.Equal(FactCertainty.Detected, texture.Certainty);
         Assert.StartsWith("Texture: one line with no accompaniment.", texture.Text, StringComparison.Ordinal);
     }
@@ -188,7 +188,7 @@ public class HarmonicMotionTests
     {
         Note[] notes = [N("r", 72, 0, Bar, Hand.Right), N("l1", 48, 0, Bar / 2, Hand.Left), N("l2", 55, Bar / 2, Bar / 2, Hand.Left)];
         MotifSelection right = MotifSelector.Select(notes, MeterMap.Default, TickSpan.FromBounds(Tick.Zero, new Tick(Bar)), SelectionFilter.ForHand(Hand.Right));
-        Assert.DoesNotContain(MotifAnalyzer.AnalyzeCharacter(notes, MeterMap.Default, right, null, s_context), fact => fact.Id == "character.texture");
+        Assert.DoesNotContain(CharacterAnalyzer.Analyze(notes, MeterMap.Default, right, null, s_context), fact => fact.Id == "character.texture");
     }
 
     [Fact]
@@ -201,7 +201,7 @@ public class HarmonicMotionTests
         MotifFact[] all =
         [
             .. motif.Facts,
-            .. MotifAnalyzer.AnalyzeCharacter(piece.Notes, piece.Meter, selection, key, CharacterContext.FromPiece(piece)),
+            .. CharacterAnalyzer.Analyze(piece.Notes, piece.Meter, selection, key, CharacterContext.FromPiece(piece)),
             .. HarmonyAnalyzer.Analyze(piece.Notes, piece.Meter, selection, motif.Key?.Key).Facts,
         ];
 

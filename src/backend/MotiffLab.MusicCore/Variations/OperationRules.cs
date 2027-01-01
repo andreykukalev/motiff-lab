@@ -40,7 +40,7 @@ internal static class OperationRules
 
     private static string? Range(IReadOnlyList<Note> after, Words w) =>
         after.Any(static note => note.Pitch.MidiNumber is < LowestPitch or > HighestPitch)
-            ? w.T("would put a note outside the piano's range (A0–C8)", "нота вышла бы за пределы диапазона фортепиано (A0–C8)")
+            ? w.Say("variations.operationRules.wouldPutANoteOutside")
             : null;
 
     /// <summary>A note whose source was on the grid must stay on it; an added note must be on it when every source note was.</summary>
@@ -49,7 +49,7 @@ internal static class OperationRules
         Dictionary<string, Note> byId = before.ToDictionary(static note => note.Id, StringComparer.Ordinal);
         bool allOnGrid = before.All(OnGrid);
         bool leaves = after.Any(note => !OnGrid(note) && (byId.TryGetValue(note.Id, out Note? source) ? OnGrid(source) : allOnGrid));
-        return leaves ? w.T("would put a note off the grid of 32nds and triplet 16ths", "нота сошла бы с сетки тридцать вторых и триольных шестнадцатых") : null;
+        return leaves ? w.Say("variations.operationRules.wouldPutANoteOff") : null;
     }
 
     private static bool OnGrid(Note note) => OnGrid(note.Span.Onset.Value) && OnGrid(note.Span.End.Value);
@@ -64,7 +64,7 @@ internal static class OperationRules
     {
         HashSet<(string Upper, string Lower)> was = Orders(before);
         return Orders(after).Any(order => !was.Contains(order) && was.Contains((order.Lower, order.Upper)))
-            ? w.T("would make voices cross", "голоса перекрестились бы")
+            ? w.Say("variations.operationRules.wouldMakeVoicesCross")
             : null;
     }
 
@@ -105,9 +105,9 @@ internal static class OperationRules
         return WidestSpans(after)
             .Where(span => span.Value > MaxHandSpan && span.Value > was.GetValueOrDefault(span.Key))
             .OrderBy(static span => span.Key)
-            .Select(span => w.IsRussian
-                ? $"{(span.Key == Hand.Left ? "Левая" : "Правая")} рука охватывает {w.Count(span.Value, "", "", "полутон", "полутона", "полутонов")}, больше децимы."
-                : $"The {span.Key.ToString().ToLowerInvariant()} hand spans {span.Value} semitones, more than a 10th.")
+            .Select(span => w.Say(
+                "variations.operationRules.theHandSpansSemitonesMore", ("toLowerInvariant", span.Key.ToString().ToLowerInvariant()), ("span", span.Value),
+                ("isLeft", span.Key == Hand.Left)))
             .ToArray();
     }
 

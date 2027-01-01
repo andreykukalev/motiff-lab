@@ -95,9 +95,7 @@ internal static class OwnReadingRequest
 
         return StateOf(request.Object("expected")).Equals(own)
             ? StateOf(request.Object("restore"))
-            : throw FacadeException.Unavailable(words.T(
-                "Your chords, key or sections have changed since, so this step can no longer be undone.",
-                "Ваши аккорды, тональность или разделы с тех пор изменились, этот шаг уже не отменить."));
+            : throw FacadeException.Unavailable(words.Say("facade.ownReading.yourChordsKeyOrSections"));
     }
 
     /// <summary>The reading a state holds, as <see cref="OwnReadingAnswer.State"/> writes it.</summary>

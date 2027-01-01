@@ -18,15 +18,13 @@ internal static partial class OperationTemplates
         NoteChange[] changed = [.. changes.Where(static change => NoteValues.Of(change.Before) != NoteValues.Of(change.After))];
         return (removed.Length, added.Length, changed.Length) switch
         {
-            (1, 0, 0) => w.T(
-                $"By hand, {w.Name(removed[0].Pitch)} at {Place(removed[0].Span.Onset, meter, w)} is removed.",
-                $"Вручную удалена нота {w.Name(removed[0].Pitch)} ({Place(removed[0].Span.Onset, meter, w)})."),
-            (0, 1, 0) => w.T(
-                $"By hand, {w.Name(added[0].Pitch)} is added at {Place(added[0].Span.Onset, meter, w)}, lasting {VariationFacts.Length(added[0].Span.Duration)}.",
-                $"Вручную добавлена нота {w.Name(added[0].Pitch)} ({Place(added[0].Span.Onset, meter, w)}), длина: {VariationFacts.Length(added[0].Span.Duration, w)}."),
-            (0, 0, 1) => w.T(
-                $"By hand, {w.Name(changed[0].Before.Pitch)} at {Place(changed[0].Before.Span.Onset, meter, w)} changes: {string.Join(", ", Edits(changed[0], meter, w))}.",
-                $"Вручную изменена нота {w.Name(changed[0].Before.Pitch)} ({Place(changed[0].Before.Span.Onset, meter, w)}): {string.Join(", ", Edits(changed[0], meter, w))}."),
+            (1, 0, 0) => w.Say("variations.byHand.byHandAtIsRemoved", ("pitch", w.Name(removed[0].Pitch)), ("place", Place(removed[0].Span.Onset, meter, w))),
+            (0, 1, 0) => w.Say(
+                "variations.byHand.byHandIsAddedAt", ("pitch", w.Name(added[0].Pitch)), ("place", Place(added[0].Span.Onset, meter, w)),
+                ("length", VariationFacts.Length(added[0].Span.Duration, w))),
+            (0, 0, 1) => w.Say(
+                "variations.byHand.byHandAtChanges", ("pitch", w.Name(changed[0].Before.Pitch)), ("place", Place(changed[0].Before.Span.Onset, meter, w)),
+                ("edits", string.Join(", ", Edits(changed[0], meter, w)))),
             _ => null,
         };
     }
@@ -35,24 +33,24 @@ internal static partial class OperationTemplates
     {
         if (change.PitchChanged)
         {
-            yield return w.T($"pitch to {w.Name(change.After.Pitch)}", $"высота: {w.Name(change.After.Pitch)}");
+            yield return w.Say("variations.byHand.pitchTo", ("pitch", w.Name(change.After.Pitch)));
         }
 
         if (change.OnsetChanged)
         {
-            yield return w.T($"start to {Place(change.After.Span.Onset, meter, w)}", $"начало: {Place(change.After.Span.Onset, meter, w)}");
+            yield return w.Say("variations.byHand.startTo", ("place", Place(change.After.Span.Onset, meter, w)));
         }
 
         if (change.DurationChanged)
         {
-            yield return w.T(
-                $"length from {VariationFacts.Length(change.Before.Span.Duration)} to {VariationFacts.Length(change.After.Span.Duration)}",
-                $"длина: {VariationFacts.Length(change.Before.Span.Duration, w)} → {VariationFacts.Length(change.After.Span.Duration, w)}");
+            yield return w.Say(
+                "variations.byHand.lengthFromTo", ("length", VariationFacts.Length(change.Before.Span.Duration, w)),
+                ("length2", VariationFacts.Length(change.After.Span.Duration, w)));
         }
 
         if (change.Before.Velocity != change.After.Velocity)
         {
-            yield return w.T($"velocity from {change.Before.Velocity} to {change.After.Velocity}", $"громкость: {change.Before.Velocity} → {change.After.Velocity}");
+            yield return w.Say("variations.byHand.velocityFromTo", ("velocity", change.Before.Velocity), ("velocity2", change.After.Velocity));
         }
     }
 }

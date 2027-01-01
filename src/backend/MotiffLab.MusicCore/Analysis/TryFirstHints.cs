@@ -75,7 +75,7 @@ internal static class TryFirstHints
             Note[] notes = [.. chosen.Where(SelectionFilter.ForHand(hand).Matches)];
             if (notes.Length > 0)
             {
-                firsts.Add((hand == Hand.Right ? w.T("right hand", "правая") : w.T("left hand", "левая"), First(notes, hand)));
+                firsts.Add((hand == Hand.Right ? w.Say("analysis.tryFirstHints.rightHand") : w.Say("analysis.tryFirstHints.leftHand"), First(notes, hand)));
             }
         }
 
@@ -85,13 +85,10 @@ internal static class TryFirstHints
         }
 
         string text = firsts[0].Hand.Length == 0
-            ? w.T($"It starts on {name(firsts[0].Note)}.", $"Первая нота — {name(firsts[0].Note)}.")
-            : Words.Capitalize(string.Join(w.T("; ", ", "), firsts.Select(first => w.T($"{first.Hand}: {name(first.Note)}", $"{first.Hand} — с {name(first.Note)}")))) + ".";
+            ? w.Say("analysis.tryFirstHints.itStartsOn", ("name", name(firsts[0].Note)))
+            : Words.Capitalize(string.Join(w.Say("analysis.tryFirstHints.sign"), firsts.Select(first => w.Say("analysis.tryFirstHints.handName", ("hand", first.Hand), ("name", name(first.Note)))))) + ".";
         bool guessed = firsts.Any(static first => first.Note.Hand is { Attribution.Provenance: Provenance.Inferred or Provenance.Detected });
-        string basis = w.T(
-            "The first note each hand plays in the selection: the right hand's highest and the left hand's lowest where several start together.",
-            "Первая нота каждой руки в выделенном: у правой верхняя, у левой нижняя, если вместе начинаются несколько.")
-            + (guessed ? w.T(" The hands are the app's guess.", " Руки предположены приложением.") : "");
+        string basis = w.Say("analysis.tryFirstHints.theFirstNoteEachHand", ("guessed", guessed));
         return new MotifFact(FirstNotesId, FactLens.Melody, guessed ? FactCertainty.Inferred : FactCertainty.Detected, text, basis)
         {
             Places = [.. firsts.Select(first => FactPlace.Of(first.Hand.Length == 0 ? name(first.Note) : $"{first.Hand}: {name(first.Note)}", [first.Note]))],
@@ -118,17 +115,17 @@ internal static class TryFirstHints
         Tick last = chosen.Max(static note => note.Span.Onset);
         bool home = chosen.Where(note => note.Span.Onset == last).MinBy(static note => note.Pitch.MidiNumber)!.Pitch.PitchClass == key.TonicPitchClass;
         string name = Words.Capitalize(key.NameIn(w));
-        string said = place.KeyInferred ? w.T($"Probably {key.NameIn(w)}", $"Похоже, {key.NameIn(w)}") : name;
+        string said = place.KeyInferred ? w.Say("analysis.tryFirstHints.probably", ("key", key.NameIn(w))) : name;
         string ends = home
-            ? w.T($"the passage ends at home, on {tonic}", $"отрывок заканчивается дома, на {tonic}")
-            : w.T($"the passage does not end on {tonic}", $"отрывок заканчивается не на {tonic}");
-        string text = w.T($"{said}. Home is {tonic}; {ends}.", $"{said}. Дом — {tonic}; {ends}.");
+            ? w.Say("analysis.tryFirstHints.thePassageEndsAtHome", ("tonic", tonic))
+            : w.Say("analysis.tryFirstHints.thePassageDoesNotEnd", ("tonic", tonic));
+        string text = w.Say("analysis.tryFirstHints.homeIs", ("said", said), ("tonic", tonic), ("ends", ends));
         string basis = place switch
         {
-            { Own: true } => w.T("You named the key here.", "Тональность здесь назвали вы."),
-            { KeyInferred: true } => w.T("The file gives no key: it was chosen from the notes, so it may be another.", "Тональности в файле нет: она выбрана по нотам, поэтому может быть и другой."),
-            { ModeInferred: true } => w.T("The key signature is the file's; major or minor was chosen from the notes of this stretch.", "Ключевые знаки — из файла; мажор или минор выбран по нотам этого места."),
-            _ => w.T("The key the file states here.", "Тональность, которую файл указывает здесь."),
+            { Own: true } => w.Say("analysis.tryFirstHints.youNamedTheKeyHere"),
+            { KeyInferred: true } => w.Say("analysis.tryFirstHints.theFileGivesNoKey"),
+            { ModeInferred: true } => w.Say("analysis.tryFirstHints.theKeySignatureIsThe"),
+            _ => w.Say("analysis.tryFirstHints.theKeyTheFileStates"),
         };
         FactCertainty certainty = place.KeyInferred ? FactCertainty.Uncertain : place.ModeInferred ? FactCertainty.Inferred : FactCertainty.Detected;
         return new MotifFact(KeyId, FactLens.Key, certainty, text, basis) { Named = place.Own ? [.. chosen.Select(static note => note.Id)] : [] };
@@ -147,10 +144,8 @@ internal static class TryFirstHints
         }
 
         string said = HarmonyReturns.Said(moves, w);
-        string text = moves.Count == 1 ? w.T($"One chord: {said}.", $"Один аккорд: {said}.") : $"{said}.";
-        string basis = w.T(
-            "The selection's chords bar by bar as the piece map reads them: in each bar the chord held longest, by its triad; an unclear chord is left out.",
-            "Аккорды выделения по тактам, как их читает карта пьесы: в каждом такте аккорд, звучащий дольше всех, по трезвучию; неуверенный аккорд не назван.");
+        string text = moves.Count == 1 ? w.Say("analysis.tryFirstHints.oneChord", ("said", said)) : $"{said}.";
+        string basis = w.Say("analysis.tryFirstHints.theSelectionsChordsBarBy");
         (int First, int Last) bars = (moves[0].FirstBar, moves[^1].LastBar);
         var fact = new MotifFact(ChordsId, FactLens.Harmony, FactCertainty.Inferred, text, basis)
         {

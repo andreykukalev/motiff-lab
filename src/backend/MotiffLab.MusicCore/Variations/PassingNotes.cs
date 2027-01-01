@@ -73,7 +73,7 @@ internal sealed class PassingNotes : VariationOperation<PassingNotesParameters>
         MotifTexture texture = MotifTexture.Read(notes);
         if (texture.Melody.Count < 2)
         {
-            return NotAvailable(w, "needs at least two melody notes", "нужны хотя бы две ноты мелодии");
+            return NotAvailable(w, w.Say("variations.melodyOperation.needsAtLeastTwoMelody"));
         }
 
         if (parameters.Kind == PassingNoteKind.Passing && context.Key is null)
@@ -83,29 +83,19 @@ internal sealed class PassingNotes : VariationOperation<PassingNotesParameters>
 
         if (parameters.Intervals is { } picked && picked.Indices[^1] >= texture.Melody.Count - 1)
         {
-            return NotAvailable(
-                w,
-                $"is asked to fill interval {picked.Indices[^1] + 1}, and the melody has {texture.Melody.Count - 1}",
-                $"нужно заполнить интервал {picked.Indices[^1] + 1}, а в мелодии {w.Count(texture.Melody.Count - 1, "", "", "интервал", "интервала", "интервалов")}");
+            return NotAvailable(w, w.Say("variations.passingNotes.isAskedToFillInterval", ("last", picked.Indices[^1] + 1), ("melodyCount", texture.Melody.Count - 1)));
         }
 
         Note[] added = [.. Plan(texture, context.Key, parameters).SelectMany(static figure => figure.Added)];
         if (added.Length == 0)
         {
-            return NotAvailable(
-                w,
-                parameters.Kind == PassingNoteKind.Passing
-                    ? "finds no two melody notes a third to a fifth apart with room for passing notes"
-                    : "finds no melody note long enough to share with a neighbour note",
-                parameters.Kind == PassingNoteKind.Passing
-                    ? "нет двух нот мелодии на расстоянии от терции до квинты, между которыми поместились бы проходящие"
-                    : "нет ноты мелодии, достаточно долгой, чтобы поделиться временем со вспомогательной");
+            return NotAvailable(w, w.Say("variations.passingNotes.findsNoTwoMelodyNotes", ("isPassing", parameters.Kind == PassingNoteKind.Passing)));
         }
 
         var line = texture.Melody.Select(static note => note.Id).ToHashSet(StringComparer.Ordinal);
         Note[] under = [.. notes.Where(note => !line.Contains(note.Id))];
         return added.Any(note => under.Any(other => other.Span.Onset <= note.Span.Onset && other.Span.End > note.Span.Onset && other.Pitch.MidiNumber >= note.Pitch.MidiNumber))
-            ? NotAvailable(w, "would put an added note at or below the accompaniment", "добавленная нота оказалась бы на уровне аккомпанемента или ниже")
+            ? NotAvailable(w, w.Say("variations.passingNotes.wouldPutAnAddedNote"))
             : null;
     }
 
