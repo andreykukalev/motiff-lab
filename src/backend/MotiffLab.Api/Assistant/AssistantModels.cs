@@ -14,12 +14,17 @@ namespace MotiffLab.Api.Assistant;
 /// The model the relay uses, or none; the tests put their own in its place. <paramref name="Company"/> is the one the consent
 /// must name for it: null for the app's model (<see cref="MotiffLab.MusicCore.Assistant.Context.AssistantConsent.Provider"/>).
 /// </summary>
-public sealed record AssistantModelChoice(IAssistantModel? Model, string? Company = null);
+public sealed record AssistantModelChoice(IAssistantModel? Model, string? Company = null)
+{
+    /// <summary>The cheaper model that answers once the month's strong answers are used (0053); null where there is none, so the strong one goes on.</summary>
+    public IAssistantModel? Simple { get; init; }
+}
 
 /// <summary>
 /// Chooses the model from the settings (infra/README.md, "The assistant's model"): Assistant:Provider names the provider,
 /// Assistant:Key is its key (a Container App secret, never in the repository), Assistant:Model the model or deployment,
-/// Assistant:Endpoint where the provider needs one, Assistant:Effort how hard the model thinks (default medium),
+/// Assistant:SimpleModel the one that answers after the month's strong answers, at the same provider and with the same
+/// key (empty for none), Assistant:Endpoint where the provider needs one, Assistant:Effort how hard the model thinks (default medium),
 /// Assistant:MaxTokens how long an answer may be and Assistant:TimeoutSeconds how long a request may take. Three providers: two Claude through the Anthropic SDK, one GPT
 /// through the OpenAI SDK:
 /// <list type="bullet">
@@ -51,17 +56,27 @@ internal static partial class AssistantModels
     public static AssistantModelChoice Create(IConfiguration config, ILogger logger, HttpMessageHandler? handler)
     {
         ArgumentNullException.ThrowIfNull(config);
+        string simple = (config["Assistant:SimpleModel"] ?? "").Trim();
+        return new AssistantModelChoice(Model(config, (config["Assistant:Model"] ?? "").Trim(), logger, handler))
+        {
+            Simple = simple.Length == 0 ? null : Model(config, simple, logger, handler),
+        };
+    }
+
+    /// <summary>The model named <paramref name="named"/> at the provider of the settings; null when they make none.</summary>
+    private static IAssistantModel? Model(IConfiguration config, string named, ILogger logger, HttpMessageHandler? handler)
+    {
         string provider = (config["Assistant:Provider"] ?? "").Trim().ToLowerInvariant();
         string key = (config["Assistant:Key"] ?? "").Trim();
         if (provider.Length == 0 || key.Length == 0)
         {
-            return new AssistantModelChoice(null);
+            return null;
         }
 
         AssistantOptions limits = AssistantOptions.From(config);
         if (provider == AzureOpenAI)
         {
-            return new AssistantModelChoice(AzureOpenAIModel(config, key, limits, handler, logger));
+            return AzureOpenAIModel(config, named, key, limits, handler, logger);
         }
 
         HttpClient http = handler is null ? new HttpClient() : new HttpClient(handler, disposeHandler: false);
@@ -79,19 +94,18 @@ internal static partial class AssistantModels
         {
             http.Dispose();
             logger.LogWarning("Assistant:Provider is not anthropic, foundry with Assistant:Endpoint or azure-openai; the assistant stays not configured.");
-            return new AssistantModelChoice(null);
+            return null;
         }
 
-        string model = (config["Assistant:Model"] ?? "").Trim() is { Length: > 0 } named ? named : DefaultModel;
+        string model = named.Length > 0 ? named : DefaultModel;
         var settings = new ClaudeSettings($"{provider}/{model}", model, EffortOf(config["Assistant:Effort"], logger), limits.MaxTokens, Fallbacks: provider == "anthropic");
-        return new AssistantModelChoice(new ClaudeAssistantModel(client, settings, logger));
+        return new ClaudeAssistantModel(client, settings, logger);
     }
 
-    /// <summary>The Azure OpenAI model: the deployment named by Assistant:Model at the resource of Assistant:Endpoint, else none.</summary>
-    private static AzureOpenAIAssistantModel? AzureOpenAIModel(IConfiguration config, string key, AssistantOptions limits, HttpMessageHandler? handler, ILogger logger)
+    /// <summary>The Azure OpenAI model: the <paramref name="deployment"/> at the resource of Assistant:Endpoint, else none.</summary>
+    private static AzureOpenAIAssistantModel? AzureOpenAIModel(IConfiguration config, string deployment, string key, AssistantOptions limits, HttpMessageHandler? handler, ILogger logger)
     {
         Uri? endpoint = AzureOpenAIEndpoint(config["Assistant:Endpoint"]);
-        string deployment = (config["Assistant:Model"] ?? "").Trim();
         if (endpoint is null || deployment.Length == 0)
         {
             logger.LogWarning("azure-openai needs Assistant:Endpoint (the resource) and Assistant:Model (the deployment); the assistant stays not configured.");

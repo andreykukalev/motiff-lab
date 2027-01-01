@@ -5,10 +5,10 @@ namespace MotiffLab.Api;
 
 /// <summary>
 /// «Очистить всё» for a new testing cycle (Andrei, 2026-11-13; infra/README.md, "A fresh testing cycle"), only in the
-/// develop deployment. <c>POST /me/reset</c> deletes everything the player keeps in the test database and records a reset
-/// stamp in their partition; the list of projects then carries the stamp in the <see cref="Header"/> header, so each of
-/// the player's devices clears its own test library at its next sync and sends nothing from before it. A save that says
-/// it saw an older stamp (<see cref="SeenHeader"/>) is refused with the code "reset". The players' API (main) maps none of
+/// develop deployment. <c>POST /me/reset</c> deletes everything the player keeps in the test database and what they
+/// used of Pro this month, and records a reset stamp in their partition; the list of projects then carries the stamp in the
+/// <see cref="Header"/> header, so each of the player's devices clears its own test library at its next sync and sends
+/// nothing from before it. A save that says it saw an older stamp (<see cref="SeenHeader"/>) is refused with the code "reset". The players' API (main) maps none of
 /// this: the endpoint is 404 there, and no header is ever sent.
 /// </summary>
 internal static partial class TestReset
@@ -43,11 +43,12 @@ internal static partial class TestReset
             return;
         }
 
-        app.MapPost("/me/reset", async (HttpContext http, IProjectStore store, CancellationToken cancel) =>
+        app.MapPost("/me/reset", async (HttpContext http, IProjectStore store, IUsageStore usage, CancellationToken cancel) =>
         {
             string owner = Player.Id(http.User);
             long stamp = Next(await store.GetResetAsync(owner, cancel), DateTimeOffset.UtcNow);
             int deleted = await store.ResetAsync(owner, stamp, cancel);
+            await usage.DeleteAsync(owner, cancel);
             http.Response.Headers[Header] = stamp.ToString(CultureInfo.InvariantCulture);
             return Results.Ok(new { deletedProjects = deleted, reset = stamp });
         }).RequireAuthorization(Player.Policy);

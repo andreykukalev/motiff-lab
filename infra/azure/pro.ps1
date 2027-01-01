@@ -12,7 +12,8 @@
   The script adds the two roles to the 'Motiff Lab API' registration when it has none, then assigns them to the players
   named by email (they must have signed in once, so their account exists). With -Remove it takes the named roles away.
   The new roles reach a player at their next sign-in, or within an hour when their token is renewed.
-  Payment comes later and will grant Pro by itself; until then this script is how Pro is given.
+  A subscription will be a record in the API, not a role (0053); this script is for testers and for Pro given before the
+  App Store sells it.
 
 .EXAMPLE
   .\infra\azure\pro.ps1 -Email you@example.com -Pro -Tester     # Pro, and the switch to test without it
