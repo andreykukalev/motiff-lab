@@ -88,6 +88,9 @@ public sealed class FeedbackApiTests
     [InlineData("anna@example.com\r\nBcc: all@example.com")]
     [InlineData("anna@example.com\nBcc:all@example.com")]
     [InlineData("анна@example.com")]
+    [InlineData("anna@-пример.example")]
+    [InlineData("anna@\u202eпочта.example")]
+    [InlineData("anna@ооооооооооооооооооооооооооооооооооооооооооооооооооооооооооооооооооооооо.example")]
     public async Task What_is_not_one_plain_address_is_refused_by_its_own_code(string email)
     {
         await using var api = new FeedbackApi();
@@ -207,9 +210,10 @@ public sealed class FeedbackApiTests
         Assert.All(sent, answer => Assert.Equal(HttpStatusCode.Accepted, answer.Result.Status));
         Assert.Single(api.Mail.Letters);
 
-        // Another message is another letter, and its number in the mailbox is its own.
+        // The same words written anew are another letter, and so are changed words, whatever id the app gave them.
         await api.SendAsync(FeedbackApi.Message());
-        Assert.Equal(2, api.Mail.Letters.Select(letter => letter.MessageId).Distinct().Count());
+        await api.SendAsync(message.Replace("iPadOS", "iOS", StringComparison.Ordinal));
+        Assert.Equal(3, api.Mail.Letters.Select(letter => letter.MessageId).Distinct().Count());
     }
 
     [Fact]

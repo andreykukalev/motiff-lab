@@ -5,8 +5,9 @@ using MimeKit;
 namespace MotiffLab.Api.Feedback;
 
 /// <summary>
-/// The letter a message becomes: exactly what the form showed, nothing added (М8). In Russian, the language of the people who
-/// read the support mailbox, whatever language the musician wrote in; plain text, so nothing in it can run or load.
+/// The letter a message becomes: exactly what the form showed, nothing added (0055, section 2). In Russian, the language of
+/// the people who read the support mailbox, whatever language the musician wrote in; plain text, so nothing in it can run or
+/// load.
 /// </summary>
 internal static class FeedbackLetter
 {
@@ -15,7 +16,7 @@ internal static class FeedbackLetter
         var letter = new MimeMessage
         {
             // One message is one letter however many times it was sent: a mailbox knows the second copy by this.
-            MessageId = $"{message.Id:N}@{options.To.Domain}",
+            MessageId = $"{message.Fingerprint()}@{options.To.Domain}",
             Date = now,
             Subject = $"{Topic(message.Topic)} · {Line(message.App)}",
         };

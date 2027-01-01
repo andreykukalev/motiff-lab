@@ -21,8 +21,8 @@ internal enum FeedbackOutcome
 
 /// <summary>
 /// Turns messages into letters, each message once: the app sends again when an answer was lost on the way, and the musician
-/// must not write twice. It remembers the ids of the last day, in memory only and never the words; a letter lives here while
-/// the mail server takes it (0055: no database of messages).
+/// must not write twice. It remembers the last day's fingerprints, in memory only and never the words; a letter lives
+/// here while the mail server takes it (0055: no database of messages).
 /// </summary>
 internal sealed class FeedbackPost(FeedbackOptions options, IFeedbackMail mail, TimeProvider clock, ILogger<FeedbackPost> logger)
 {
@@ -35,28 +35,29 @@ internal sealed class FeedbackPost(FeedbackOptions options, IFeedbackMail mail, 
     private static readonly TimeSpan s_patience = TimeSpan.FromSeconds(30);
 
     private readonly Lock _gate = new();
-    private readonly Dictionary<Guid, (DateTimeOffset At, Task<FeedbackOutcome> Letter)> _letters = [];
+    private readonly Dictionary<string, (DateTimeOffset At, Task<FeedbackOutcome> Letter)> _letters = [];
 
     /// <summary>
-    /// Sends the letter, or waits for the one already sent for this id. Nobody's leaving stops it: whether the letter went
-    /// would then be unknown.
+    /// Sends the letter, or waits for the same message's letter. Nobody's leaving stops it: whether the letter went would
+    /// then be unknown.
     /// </summary>
     public Task<FeedbackOutcome> SendAsync(FeedbackMessage message)
     {
         DateTimeOffset now = clock.GetUtcNow();
+        string fingerprint = message.Fingerprint();
         lock (_gate)
         {
-            foreach ((Guid id, (DateTimeOffset at, Task<FeedbackOutcome> letter)) in _letters)
+            foreach ((string known, (DateTimeOffset at, Task<FeedbackOutcome> letter)) in _letters)
             {
                 if (now - at >= s_day || (letter.IsCompleted && letter.Result == FeedbackOutcome.Failed))
                 {
-                    _letters.Remove(id);
+                    _letters.Remove(known);
                 }
             }
 
-            if (_letters.TryGetValue(message.Id, out var known))
+            if (_letters.TryGetValue(fingerprint, out var same))
             {
-                return known.Letter;
+                return same.Letter;
             }
 
             if (_letters.Count >= LettersADay)
@@ -66,7 +67,7 @@ internal sealed class FeedbackPost(FeedbackOptions options, IFeedbackMail mail, 
             }
 
             Task<FeedbackOutcome> sent = Task.Run(() => PostAsync(message, now));
-            _letters[message.Id] = (now, sent);
+            _letters[fingerprint] = (now, sent);
             return sent;
         }
     }

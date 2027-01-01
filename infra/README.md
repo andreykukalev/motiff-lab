@@ -209,7 +209,7 @@ Limits are settings of the API: `Assistant:DailyRequests` (200 turns a day for e
 
 ## The support mailbox
 
-«Написать нам» (`POST /feedback`, [0055](../docs/architecture/adr/0055-feedback-by-letter.md), `src/backend/MotiffLab.Api/Feedback`) is deployed with the API but sends nothing until a mailbox is set; until then it answers "not configured", and the app keeps the message. To switch it on, or to change the mailbox later (no new app is needed):
+«Написать нам» (`POST /feedback`, [0055](../docs/architecture/adr/0055-feedback-by-letter.md), `src/backend/MotiffLab.Api/Feedback`) is deployed with the API but sends nothing until a mailbox is set; until then it answers "not configured", and the app keeps the message. It works only on [App Service](#always-on): in Container Apps the API sleeps and forgets its limits, so `api.bicep` takes no mailbox. To switch it on, or to change the mailbox later (no new app is needed):
 
 1. Have a mailbox only for this, with two-step sign-in and a password for apps (at Google: [App passwords](https://myaccount.google.com/apppasswords)). Its provider must take mail on port 587 with STARTTLS. Microsoft's personal mailboxes no longer take a password there.
 2. Add that password as the repository secret `FEEDBACK_PASSWORD` ([New repository secret](https://github.com/andreykukalev/motiff-lab/settings/secrets/actions/new)). It reaches the API only as `Feedback:Password`.

@@ -51,17 +51,6 @@ param assistantAllowed string = ''
 @description('The provider\'s API key (Assistant:Key), from the GitHub secret ASSISTANT_API_KEY; empty for none.')
 param assistantKey string = ''
 
-// The support mailbox of «Написать нам» (decision record 0055), as in api-app.bicep; the password is a Container App secret.
-@description('The address of the support mailbox (Feedback:To).')
-param feedbackTo string = ''
-
-@description('The mail server that takes its letters, on port 587 with STARTTLS (Feedback:Host).')
-param feedbackHost string = ''
-
-@secure()
-@description('The mailbox\'s password for apps (Feedback:Password), from the GitHub secret FEEDBACK_PASSWORD; empty for none.')
-param feedbackPassword string = ''
-
 param tags object = {
   app: 'motiff-lab'
   service: 'api'
@@ -120,29 +109,6 @@ var assistantEnv = concat(filter([
   }
 ])
 
-var feedbackSecrets = empty(feedbackPassword) ? [] : [
-  {
-    name: 'feedback-password'
-    value: feedbackPassword
-  }
-]
-
-var feedbackEnv = concat(filter([
-  {
-    name: 'Feedback__To'
-    value: feedbackTo
-  }
-  {
-    name: 'Feedback__Host'
-    value: feedbackHost
-  }
-], setting => !empty(setting.value)), empty(feedbackPassword) ? [] : [
-  {
-    name: 'Feedback__Password'
-    secretRef: 'feedback-password'
-  }
-])
-
 resource api 'Microsoft.App/containerApps@2024-03-01' = {
   name: 'ca-motifflab-api${suffix}'
   location: location
@@ -157,7 +123,7 @@ resource api 'Microsoft.App/containerApps@2024-03-01' = {
     managedEnvironmentId: environment.id
     configuration: {
       activeRevisionsMode: 'Single'
-      secrets: concat(assistantSecrets, feedbackSecrets)
+      secrets: assistantSecrets
       ingress: {
         external: true
         targetPort: 8080
@@ -193,11 +159,6 @@ resource api 'Microsoft.App/containerApps@2024-03-01' = {
               value: identity.properties.clientId
             }
             {
-              // The sender's address from the ingress, which the limits of 0055 count by.
-              name: 'ASPNETCORE_FORWARDEDHEADERS_ENABLED'
-              value: 'true'
-            }
-            {
               name: 'Cors__Origins'
               value: 'https://${webHost}'
             }
@@ -205,7 +166,7 @@ resource api 'Microsoft.App/containerApps@2024-03-01' = {
               name: 'Cors__OriginPattern'
               value: 'https://${siteHost[0]}-([0-9]+|develop)\\.[a-z0-9]+\\.${siteHost[1]}\\.azurestaticapps\\.net'
             }
-          ], assistantEnv, feedbackEnv)
+          ], assistantEnv)
           probes: [
             {
               type: 'Startup'

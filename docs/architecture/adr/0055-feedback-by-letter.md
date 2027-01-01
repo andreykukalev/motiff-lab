@@ -31,9 +31,9 @@ notes or a recording has no way in. The account, if there is one, is not sent. T
 ### 3. Sent means that the mail server has it
 
 The API answers 202 only then; to any other answer the app keeps the message and says so. An answer can be lost on the way,
-so each message carries an id: the same id sent again within a day gets the first letter's outcome and no second letter.
-The app makes a new id whenever the words or anything beside them change. Two letters are still possible when the mail
-server's own answer is lost or the API restarts in between; both have the same Message-ID.
+so each message carries an id, and the same message sent again within a day gets the first letter's outcome and no second
+letter. A message in which anything changed is another message, whatever its id. Two letters are still possible when the
+mail server's own answer is lost or the API restarts in between; both have the same Message-ID.
 
 ### 4. An open door, guarded
 
@@ -42,6 +42,11 @@ day, 5 MB a message, 5,000 characters a field, one JPEG of 3 MB. Over them the A
 message. The counts live in memory, and a network address is written nowhere. The musician's address must be one plain
 address, since it becomes a header; letters are plain text and marked as automatic, so that no automatic reply goes to an
 address a stranger typed. The mail server is spoken to only over TLS.
+
+The counts and section 3 hold only while the API is one copy that never sleeps, as on App Service's B1 plan (0050). In
+Container Apps it sleeps after five quiet minutes, forgets them, and may run as two copies, so `infra/api.bicep` passes no
+mailbox and the API there, `main`'s too, answers that it cannot send until it moves. Before a second copy is ever added, the
+counts go where both see them.
 
 Before the first outside users it is worth asking Apple's App Attest whether a message comes from the app at all.
 
