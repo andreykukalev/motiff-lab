@@ -1,7 +1,7 @@
 # The stack file, version 1
 
 **Status (2027-01-01):** music-core reads, writes and merges it (`MotiffLab.MusicCore.Projects.Stacks`, the facade's
-`stack.resolve`) and the API keeps one a player; the iPad does not send it yet. Decision record
+`stack.resolve`) and the API keeps one a player and the iPad sends it. Decision record
 [0054](architecture/adr/0054-stack-on-all-ipads.md).
 
 The stack of pieces as it goes between the musician's iPads: the pieces, each with the musician's last action on it. It
@@ -61,6 +61,23 @@ its own clock. An action's time is the later of that and one millisecond after t
 `GET`/`PUT /stack`: one document a player beside the playlists, by the same rules ([playlists-file.md](playlists-file.md),
 "Online"): the bytes as sent, its ETag, the envelope and 1 MB checked, `If-Match`, 412 on a stale copy, 404 with none,
 erased by `DELETE /me` and the test reset.
+
+## On the iPad
+
+`.Stack.json` beside the environment's project files holds the stack as before ("pieces" with their files, "playlist") and
+"sharing" (`StackSharing`): the times, and what is known online (`StackOnline`: the account, whether the two have met, the last
+action both hold, how far the server's clock is ahead). A change and its time are written at once. A file of an earlier build
+has no "sharing": the stack meets the one online as the first time.
+
+- **What is an action:** the musician's change only, found by comparing the stack before and after it (`LibraryStack.change`).
+  What the library changes by itself is none.
+- **A piece that is not on this iPad,** of a stack that has met the one online, keeps its place unseen: one never here, one
+  deleted here, one whose file is gone. «Убрать все» and «Заменить стопку» leave it: the musician did not see it.
+- **A sync of the stack** (`Account/StackSync`) reads the file online, merges, keeps the answer here only while the stack is
+  still the one it read, then sends. Refused (412), it begins again, three times at most. It runs at the end of every sync
+  pass and two seconds after the musician's last change of the stack, while signed in with saving online on.
+- **Gone online** (erased from another iPad), or another account's: the stack stays here and is sent once it changes here.
+- **The open piece** and the steps of «Отменить» are not touched.
 
 ## The facade
 

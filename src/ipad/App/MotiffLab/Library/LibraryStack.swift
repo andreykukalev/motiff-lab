@@ -57,9 +57,10 @@ enum StackKeeping: Equatable, Sendable {
 /// The stack of the pieces worked on now (brief 4.1.22; behavior.md, part 11), one for the app, owned by the library's
 /// root: the one place it is changed. The rules are `PieceStack`'s; here each change is written to this iPad
 /// (`PieceStackFile`) before it is shown, so what is on the screen is what is kept. The stack never changes by itself but
-/// for a piece the library no longer has. A playlist changes only as the musician asks («Сохранить плейлистом», «Обновить
-/// плейлист»), or is made of a stack kept nowhere before another takes its place: first the playlist, then the stack, so
-/// an app ended between the two loses neither. It asks and tells nothing: the screens do.
+/// for a piece the library no longer has and what the musician changed on another iPad (0054: `StackSharing`, `StackSync`).
+/// A playlist changes only as the musician asks («Сохранить плейлистом», «Обновить плейлист»), or is made of a stack kept
+/// nowhere before another takes its place: first the playlist, then the stack, so an app ended between the two loses
+/// neither. It asks and tells nothing: the screens do.
 @MainActor
 final class LibraryStack: ObservableObject {
     /// The stack, with the pieces that are not on this iPad.
@@ -72,15 +73,20 @@ final class LibraryStack: ObservableObject {
     /// The environment's folder now (Main's or Test's): each has a stack of its own.
     private let folder: () -> URL
     private var file: PieceStackFile
+    /// What it carries for the musician's other iPads.
+    private var sharing = StackSharing()
+    /// This iPad's clock, in milliseconds since 1970.
+    private let clock: () -> Int64
     /// The file was read; until then nothing is written over it.
     private var isRead = false
     /// A change that waits for the playlists runs; another is not begun.
     private var isWaiting = false
     private var watching: AnyCancellable?
 
-    init(library: LibraryModel, folder: @escaping () -> URL = { ProjectFiles.folder }) {
+    init(library: LibraryModel, folder: @escaping () -> URL = { ProjectFiles.folder }, clock: @escaping () -> Int64 = { Int64(Date().timeIntervalSince1970 * 1000) }) {
         self.library = library
         self.folder = folder
+        self.clock = clock
         file = PieceStackFile(folder: folder())
         read()
         // The library sets its files, their summaries and the playlists before the pieces made of them.
@@ -118,10 +124,10 @@ final class LibraryStack: ObservableObject {
         change(to: stack.removing(Set(pieces.compactMap(id))))
     }
 
-    /// «Убрать все».
+    /// «Убрать все»: all that is seen here. What another iPad put and this one does not have stays.
     @discardableResult
     func clear() -> StackEdit {
-        change(to: PieceStack())
+        change(to: PieceStack().joining(unseen))
     }
 
     /// The piece moved before another of the stack, or to the end.
@@ -159,7 +165,7 @@ final class LibraryStack: ObservableObject {
             }
             let late = stack.items.filter { !before.holds($0.id) }
             let now = library.shelfPlaylists.first { $0.id == playlist.id } ?? playlist
-            let next = late.reduce(PieceStack.of(now.id, items(of: now))) { $0.putting($1) }
+            let next = (late + unseen).reduce(PieceStack.of(now.id, items(of: now))) { $0.putting($1) }
             let edit = change(to: next, playlist: made.map(StackStep.OfPlaylist.made))
             if edit == .failed, let made { await takeBack(.made(made)) }
             return edit
@@ -213,11 +219,23 @@ final class LibraryStack: ObservableObject {
     private func change(to next: PieceStack, playlist: StackStep.OfPlaylist? = nil) -> StackEdit {
         let before = stack
         guard next != stack || playlist != nil else { return .unchanged }
-        guard isRead, next == stack || file.write(next) else { return .failed }
-        stack = next
+        let noted = sharing.noting(from: stack, to: next, at: clock())
+        guard isRead, next == stack || write(next, noted) else { return .failed }
         show(library.entries)
         return .done(StackStep(before: before, after: next, playlist: playlist))
     }
+
+    /// Written together, then held.
+    private func write(_ next: PieceStack, _ shared: StackSharing) -> Bool {
+        guard file.write(.init(stack: next, sharing: shared)) else { return false }
+        sharing = shared
+        if next != stack { stack = next }
+        return true
+    }
+
+    /// The pieces of a stack shared with other iPads that are not on this one: no step here takes off what the musician
+    /// does not see.
+    private var unseen: [PieceStack.Item] { sharing.online == nil ? [] : stack.away }
 
     /// One change with the playlists at a time: a second touch while it runs changes nothing.
     private func waiting(_ step: () async -> StackEdit) async -> StackEdit {
@@ -233,20 +251,20 @@ final class LibraryStack: ObservableObject {
             return
         }
         isRead = true
-        stack = kept
+        (stack, sharing) = (kept.stack, kept.sharing)
     }
 
     /// The library read its folder or its playlists: the stack of that folder, with the pieces as they are there now. Read
     /// again when the folder is another, when it could not be read before and when its file was cleared (`TestLibrary`).
     private func follow(_ entries: [LibraryEntry]) {
         let place = PieceStackFile(folder: folder())
-        if place.url != file.url || !isRead || (stack != PieceStack() && !file.exists) {
+        if place.url != file.url || !isRead || ((stack != PieceStack() || sharing != StackSharing()) && !file.exists) {
             file = place
-            stack = PieceStack()
+            (stack, sharing) = (PieceStack(), StackSharing())
             read()
         }
         let next = followed(stack, entries)
-        if isRead, next != stack, file.write(next) { stack = next }
+        if isRead, next != stack { _ = write(next, sharing) }
         show(entries)
     }
 
@@ -263,7 +281,7 @@ final class LibraryStack: ObservableObject {
             library.summaries[url].flatMap { summary in summary.id.map { .init(file: url.lastPathComponent, id: $0, formerIds: summary.formerIds) } }
         }
         let onPlaylists = library.playlistsFile == .damaged ? nil : Set(library.shelfPlaylists.flatMap(\.pieces))
-        return stack.following(PieceStack.Shelf(files: Set(library.projects.map(\.url.lastPathComponent)), pieces: pieces, onPlaylists: onPlaylists))
+        return stack.following(PieceStack.Shelf(files: Set(library.projects.map(\.url.lastPathComponent)), pieces: pieces, onPlaylists: onPlaylists, isShared: sharing.online != nil))
     }
 
     private func show(_ entries: [LibraryEntry]) {
@@ -333,5 +351,31 @@ final class LibraryStack: ObservableObject {
             if case .failed = await library.edit(.playlistsSet, ["id": playlist.id, "pieces": playlist.pieces]) { return false }
         }
         return true
+    }
+}
+
+/// The stack on all the musician's iPads (0054): what the sync reads, and what it keeps here. The piece open and the steps of
+/// «Отменить» are not touched.
+extension LibraryStack: SharedStackStore {
+    func current(in folder: URL) -> StackCopy? {
+        guard isRead, PieceStackFile(folder: folder).url == file.url else { return nil }
+        let formerIds = library.summaries.values.compactMap { summary in summary.id.map { ($0, summary.formerIds) } }.filter { !$0.1.isEmpty }
+        return StackCopy(stack: sharing.shared(stack), online: sharing.online, formerIds: Dictionary(formerIds, uniquingKeysWith: +))
+    }
+
+    func keep(_ shared: SharedStack, _ online: StackOnline, over copy: StackCopy, in folder: URL) -> Bool {
+        // Not while a step waits for the playlists: it began from the stack as it is.
+        guard !isWaiting, let now = current(in: folder), now.stack == copy.stack, now.online == copy.online else { return false }
+        let known = StackSharing(shared, online), files = Dictionary(stack.items.map { ($0.id, $0.file) }, uniquingKeysWith: { first, _ in first })
+        let items = shared.pieces.map { PieceStack.Item(id: $0.id, file: files[$0.id] ?? nil) }
+        guard known != sharing || items != stack.items || shared.playlist != stack.playlist else { return true }
+        guard write(PieceStack.of(shared.playlist, items), known) else { return false }
+        follow(library.entries)
+        return true
+    }
+
+    /// The musician changed the stack and the copy online does not say so yet.
+    var isUnsent: Bool {
+        sharing.shared(stack).latest > sharing.online?.agreed ?? 0
     }
 }

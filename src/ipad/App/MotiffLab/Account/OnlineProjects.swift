@@ -102,12 +102,28 @@ struct OnlineProjects {
             .mapError(Self.failure)
     }
 
-    /// The player's playlists file saved online with its ETag and when it was saved (`GET /playlists`, its Last-Modified;
-    /// v1.7 p-3); `notFound` while there is none.
-    func fetchPlaylists() async -> Result<(data: Data, etag: String?, saved: Date?), OnlineFailure> {
-        await send(Self.playlistsPath) { _ in }
-            .map { (data: $0.data, etag: $0.response.value(forHTTPHeaderField: "ETag"), saved: Self.httpDate($0.response.value(forHTTPHeaderField: "Last-Modified"))) }
-            .mapError(Self.failure)
+    /// A file of the library kept online whole, one for the player, by its address (the API's `LibraryFileKind`).
+    enum LibraryFileOnline: String, Sendable {
+        case playlists, stack
+    }
+
+    /// Such a file as it came, its ETag, when it was saved (Last-Modified) and when the server answered (Date).
+    struct LibraryCopy: Sendable {
+        let file: String
+        let etag: String?
+        let saved: Date?
+        let answered: Date?
+    }
+
+    /// The library's file saved online; `notFound` while there is none.
+    func fetch(_ kind: LibraryFileOnline) async -> Result<LibraryCopy, OnlineFailure> {
+        switch await send(kind.rawValue, { _ in }) {
+        case .success(let got):
+            guard let file = String(data: got.data, encoding: .utf8) else { return .failure(.problem) }
+            let header = { got.response.value(forHTTPHeaderField: $0) }
+            return .success(LibraryCopy(file: file, etag: header("ETag"), saved: Self.httpDate(header("Last-Modified")), answered: Self.httpDate(header("Date"))))
+        case .failure(let refused): return .failure(Self.failure(refused))
+        }
     }
 
     /// An HTTP date (RFC 9110, 5.6.7: "Sat, 28 Nov 2026 11:00:00 GMT"); nil for anything else.
@@ -144,7 +160,7 @@ struct OnlineProjects {
         }
     }
 
-    /// Deletes everything the player keeps online in this environment: every project, the playlists and the profile (the
+    /// Deletes everything the player keeps online in this environment: every project, the playlists, the stack and the profile (the
     /// API's DELETE /me; «Удалить учётную запись», the 1.6 plan's decision 14). True once the API answered that it did.
     func deleteEverything() async -> Bool {
         guard case .success = await send("me", { request in request.httpMethod = "DELETE" }) else { return false }
@@ -157,9 +173,9 @@ struct OnlineProjects {
         return await upload(file, to: path, ifMatch: ifMatch)
     }
 
-    /// Sends the playlists file (`PUT /playlists`, v1.7 p-3), over the online copy with `ifMatch`, else only as the first one.
-    func uploadPlaylists(_ file: String, ifMatch: String?) async -> Sent {
-        await upload(file, to: Self.playlistsPath, ifMatch: ifMatch)
+    /// Sends a file of the library, over the online copy with `ifMatch`, else only as the first one.
+    func upload(_ kind: LibraryFileOnline, file: String, ifMatch: String?) async -> Sent {
+        await upload(file, to: kind.rawValue, ifMatch: ifMatch)
     }
 
     private func upload(_ file: String, to path: String, ifMatch: String?) async -> Sent {
@@ -178,8 +194,6 @@ struct OnlineProjects {
         case .failure(.failed(let failure)): return .failed(failure)
         }
     }
-
-    private static let playlistsPath = "playlists"
 
     private static func path(of id: String) -> String? {
         let allowed = CharacterSet.urlPathAllowed.subtracting(CharacterSet(charactersIn: "/"))
