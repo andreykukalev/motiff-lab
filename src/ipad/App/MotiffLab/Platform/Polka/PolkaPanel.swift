@@ -178,3 +178,12 @@ struct PolkaRule: View {
         Rectangle().fill(colour).frame(height: PolkaSize.lineWidth)
     }
 }
+
+/// The rule between two groups of a row: upright, `line`; `height` nil, as high as the row.
+struct PolkaUpright: View {
+    var height: CGFloat?
+
+    var body: some View {
+        Rectangle().fill(PolkaColor.line).frame(width: PolkaSize.lineWidth, height: height).accessibilityHidden(true)
+    }
+}

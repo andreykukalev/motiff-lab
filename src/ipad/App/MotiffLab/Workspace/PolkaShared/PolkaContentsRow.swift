@@ -34,9 +34,8 @@ struct PolkaContentsRow: View {
             if let menu {
                 PolkaRowMenu(name: menu.text["polkaPiece.bookmark.more"], of: spoken ?? detail, iconSize: PolkaBarMeasure.icon,
                              target: PolkaBookmarkMeasure.more) { close in
-                    PolkaMoreItem(title: menu.text["polkaPiece.bookmark.rename"], sign: .icon(.pencil), close: close, action: menu.rename)
-                    PolkaRule(colour: PolkaColor.line)
-                    PolkaMoreItem(title: menu.text["polkaPiece.bookmark.delete"], sign: .icon(.trash), close: close, action: menu.delete)
+                    PolkaMenuItem(title: menu.text["polkaPiece.bookmark.rename"], sign: .pencil, close: close, action: menu.rename)
+                    PolkaMenuItem(title: menu.text["polkaPiece.bookmark.delete"], sign: .trash, danger: true, close: close, action: menu.delete)
                 }
                 .padding(.trailing, PolkaSpace.xs)
             }

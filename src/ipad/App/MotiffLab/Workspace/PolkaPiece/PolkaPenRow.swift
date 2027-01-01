@@ -151,6 +151,6 @@ struct PolkaPenRow<Pen: PenHolder>: View {
     }
 
     private var divider: some View {
-        Rectangle().fill(PolkaColor.line).frame(width: PolkaSize.lineWidth, height: PolkaStylusMeasure.rowDivider).accessibilityHidden(true)
+        PolkaUpright(height: PolkaStylusMeasure.rowDivider)
     }
 }

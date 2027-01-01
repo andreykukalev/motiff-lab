@@ -76,11 +76,10 @@ struct PolkaTryMenu: View {
     }
 
     private func items(_ row: PolkaDraftRow) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
+        PolkaMenuItems {
             ForEach(row.actions, id: \.self) { action in
-                if action == .remove { PolkaRule().padding(.vertical, PolkaSpace.xs) }
-                PolkaMoreItem(title: text["polkaDraft.try.\(action.rawValue)"], detail: action == .back ? text["polkaDraft.try.back.line"] : nil,
-                              sign: .icon(icon(action)), danger: action == .remove, close: { tries.menu = nil }, action: { perform(action, row) })
+                PolkaMenuItem(title: text["polkaDraft.try.\(action.rawValue)"], detail: action == .back ? text["polkaDraft.try.back.line"] : nil,
+                              sign: icon(action), danger: action == .remove, close: { tries.menu = nil }, action: { perform(action, row) })
                     .accessibilityIdentifier("ml-try-\(action.rawValue)")
             }
         }
