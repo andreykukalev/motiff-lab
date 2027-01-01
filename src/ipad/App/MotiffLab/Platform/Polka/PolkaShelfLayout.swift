@@ -197,7 +197,8 @@ struct PolkaShelfLayout: Layout {
         // In the middle of the screen, or as near it as what stands beside it leaves it.
         let place = roomy ? min(centred, side - back.width - PolkaSpace.sm - middle.width) : max(min(centred, side - gap - middle.width), 2 * gap + back.width)
         let upper = Row(sizes: [(.middle, place, middle), (.back, roomy ? place + middle.width + PolkaSpace.sm : gap, back), (.edge, side, edge)])
-        let (form, between, margin) = roomy ? ((left(PolkaSpace.sm), target(PolkaSize.metronomeGroup)), PolkaSpace.sm, PolkaSpace.xxl) : (narrow, gap, gap)
+        let form = roomy ? (left: left(PolkaSpace.sm), metronome: target(PolkaSize.metronomeGroup)) : narrow
+        let (between, margin) = roomy ? (PolkaSpace.sm, PolkaSpace.xxl) : (gap, gap)
         let lower = Row(sizes: [(.left, margin, form.left), (.metronome, margin + form.left.width + between, form.metronome),
                                 (.speed, width - margin - speed.width, speed)])
         return Plan(rows: [upper, lower], width: width)
