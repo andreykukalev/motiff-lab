@@ -3,8 +3,8 @@ import UIKit
 
 /// The stylus on a PDF's pages (behavior.md, 4.11.9; #1304), the same as on the notes (SheetStylus) but for what a PDF has not got: no
 /// bars to fill, no places and no labels to lead, so its palette has no fill, nothing of the page is pressed by a dot, and a stroke is
-/// kept against the page alone. It writes from its first touch wherever the pages are open for writing, and a finger with it while a
-/// drawing tool of the pencil's capsule is on. It decides whether they are (`opens`, the one writer of `PdfPen.penOn`). Its steps
+/// kept against the page alone. It points as a finger does until a drawing tool of the pencil's capsule is on, and then both write
+/// wherever the pages are open for writing. It decides whether they are (`opens`, the one writer of `PdfPen.penOn`). Its steps
 /// are the PDF's own and go on while the piece is open, whichever of the piece's two views shows.
 @MainActor
 final class PdfStylus: SheetStylus {
@@ -72,7 +72,7 @@ final class PdfStylus: SheetStylus {
     /// Whether the pages are open for writing: not while they are covered or read at sight, nor on a piece opened only to read.
     var opens: Bool { pdf.document != nil && !piece.readOnly && !away }
 
-    /// Looks again whether the stylus writes, and turns the pen on or off as it does.
+    /// Looks again whether the pages are open for writing, and turns the pen on or off as they are.
     private func look() {
         if !opens {
             writes.stopDrawing()
@@ -121,7 +121,7 @@ final class PdfStylus: SheetStylus {
 
     /// What the stylus over the glass would do at `point`: nothing to show where it does not write or while the palette is open.
     private func hovers(at point: CGPoint) -> InkHover.Look? {
-        guard writes.penOn, !pdf.ink.down, palette.open == nil else { return nil }
+        guard writes.writers.contains(.stylus), !pdf.ink.down, palette.open == nil else { return nil }
         return writes.tool == .eraser ? .eraser : writes.liveStyle(at: point).map(InkHover.Look.stroke)
     }
 

@@ -14,6 +14,8 @@ final class StylusHint: ObservableObject {
     @Published private(set) var shows: Way?
     /// The stylus is squeezed, and the iPad leaves the squeeze to the app (told as it comes to the sheet).
     var squeezes = false
+    /// The stroke written last is the stylus's, not a finger's (told as either comes to the sheet).
+    var byStylus = false
     private var going: Task<Void, Never>?
     private let defaults: UserDefaults
     private let stays: TimeInterval

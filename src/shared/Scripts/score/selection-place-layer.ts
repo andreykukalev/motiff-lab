@@ -102,9 +102,10 @@ export class PlaceLayer {
         root.addEventListener("pointermove", this.onMove);
         root.addEventListener("pointerup", this.onUp);
         root.addEventListener("pointercancel", this.onCancel);
+        const stylusAsFinger = (): boolean => host.rule("pen") === "touch";
         this.touches = new PlaceTouches(root, {
-            on: () => host.on(), takesStylus: () => host.on() && host.rule("pen") !== "none", own: ownTarget, onEdge: (x, y) => this.onEdge(x, y), pressed: (touch) => host.tapped?.(touch),
-            fingerHolds: () => this.active() && this.drag?.pointerType === "touch",
+            stylusAsFinger, on: () => host.on(), takesStylus: () => host.on() && host.rule("pen") !== "none", own: ownTarget, onEdge: (x, y) => this.onEdge(x, y), pressed: (touch) => host.tapped?.(touch),
+            fingerHolds: () => this.active() && (this.drag?.pointerType === "touch" || stylusAsFinger()),
         });
         window.addEventListener("scroll", this.onScroll, { passive: true });
     }

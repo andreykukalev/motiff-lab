@@ -411,8 +411,8 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   skips them · PD-21, 1.31, #1429 · `PdfNotesQueueTests.testThePanelNamesThePagesAndTheReason`
 - `E-pdf-60` · «Прочитать ноты» pressed in a piece while others wait in the library's queue · it is read next, after the one being
   read; meanwhile the pair and the panel say «В очереди», with «Остановить» · self-decided, 1.31
-- `E-pdf-61` · Long strokes on a PDF rubbed into hundreds of pieces · the app goes on answering: a page has two marks for PDFKit at most, the pen's
-  and the marker's under it, and only the one that changed is drawn again · Andrei, 31.12, build 1.38 · `PdfMarksTests`
+- `E-pdf-61` · Long strokes on a PDF rubbed into hundreds of pieces · the app goes on answering: only the part of the page that changed is drawn again, and
+  no piece is outlined twice; zoomed in, only what is seen of the page has a picture · Andrei, 31.12, build 1.38 · `PdfMarksTests`
 - `E-pdf-15` · «Спрятать панели» while a PDF's pages are still read or cannot be · not offered: no page is there whose
   touch would bring them back · kit rules, «Скрыть панели» (the next touch returns everything) ·
   `PolkaPdfTests.testThePanelsStayWhileThereAreNoPagesToTouch`
@@ -4734,13 +4734,12 @@ Format: id · the case · what the app does · source · tests.
   of the work's trace, the keyboard · the first touch closes that alone, the next hides
   the panels, and what was closed stays closed as they come back. «Спрятать панели» and VoiceOver's action hide all at once · BP-01; the card self-decided · `testWhatLiesOnTopClosesBeforeThePanels`,
   `testAPieceJustOpenedHidesAllWithOneTouch`, `testWhatLiesOnTopClosesFirst`
-- `E-paper-20` · The stylus on the empty paper, on a PDF's page or where a panel was · nothing: it neither hides the panels
-  nor brings them back; on the notes and the paper round them it writes (E-stylus-1); on a PDF until #1304 nothing · ST-01, PS-15 ·
-  `page-paper-tap.test.mjs`, `testAPointerThatWritesTouchesNoPaper`
-- `E-paper-29` · The Pencil's double tap or squeeze · where the stylus writes on the notes, what the iPad's Settings give it: the
-  eraser, whose sign is then on the margin, or the tool before. A palette asked for there is not built yet (#1303), and on a PDF
-  (#1304) and where the stylus does not write nothing changes: no screen would show it · found in the code, 24.12 ·
-  `StylusTests.testTheDoubleTapChangesNoTool`, `ScoreStylusTests.testThePencilsGestureAndTheIPadsOwnTakeBackWhereItWritesAlone`
+- `E-paper-20` · The stylus on the empty paper, on a PDF's page or where a panel was · as a finger: it hides the panels and brings them back (Andrei, 2026-12-31;
+  until 1.39 nothing); with the pencil on it writes on the paper and the page (E-stylus-1), and where a panel was a touch of it still brings the panels back, as a
+  finger's does; the last self-decided · `page-paper-tap.test.mjs`, `testAPointerThatWritesTouchesNoPaper`, `SheetTouchTests.testTheStylusTouchesCleanPaper`
+- `E-paper-29` · The Pencil's double tap or squeeze · what the iPad's Settings give it: the eraser or the tool before while the pencil is on (E-stylus-62), the palette
+  wherever the sheet can be written on (E-stylus-32, 61); elsewhere nothing changes: no screen would show it · found in the code, 24.12 ·
+  `StylusTests.testTheDoubleTapChangesNoToolWhereNothingIsWritten`, `ScoreStylusTests.testThePencilsGestureAndTheIPadsOwnTakeBackWhereItWritesAlone`
 
 - `E-paper-21` · The window «Падающие ноты» · the paper of the sheet over the lanes takes the touch by the same zones as the pages, the
   paper beside the lanes too; its bar, the row of the hands and the shelf go, the notes stay as they are. It still opens with its
@@ -4761,7 +4760,7 @@ Format: id · the case · what the app does · source · tests.
 
 ## A finger that slips as it touches a sheet, of 2.0 «Полка» (1.30, #1409)
 
-- `E-touch-1` · A finger that slipped 10 to 24 points on the notes, a PDF or clean paper · a touch where it
+- `E-touch-1` · A finger, or the stylus while it does not write, that slipped 10 to 24 points on the notes, a PDF or clean paper · a touch where it
   came down; the sheet went with it and comes back in 160 ms. On the notes the page does what the click would have done: the
   sound goes to the beat, a sign opens, a second touch of a bar chooses it. A hold that chose bars, an edge and the sound's
   line have had the touch, which then does nothing more · Andrei, 26.12 (№ 38), kit `behavior.touch-slop`, `touch-return` ·
@@ -4771,7 +4770,7 @@ Format: id · the case · what the app does · source · tests.
   расстояния»; the speed self-decided, to be checked on the music stand · `SheetTouchTests`
 - `E-touch-3` · A finger that stops a sheet still on its way · it stops it and is no touch · as iPadOS's lists; self-decided ·
   no test (a known gap)
-- `E-touch-4` · A mouse, a trackpad, the stylus, the lanes and the rhythm under them · as before: the limits of 10 and
+- `E-touch-4` · A mouse, a trackpad, the lanes and the rhythm under them · as before: the limits of 10 and
   of the hold · Andrei, 26.12, on the falling notes · `sheet-taps.test.mjs`
 - `E-touch-5` · The music, a pedal or a bar held at the screen's edge moves the sheet under a finger that rests on it · a touch,
   and the sheet stays where they brought it: only what the finger led comes back; one way of a finger over a PDF turns one
@@ -4981,12 +4980,15 @@ Brief 4.7.1, 4.7.8, 4.7.13; canvas VP-01 to VP-12, VP-17, O-06, B-16.
 - `E-struct-11` · «Взять» · with no own sections the letter becomes the name; with own ones the edge moves and the names stay; the last difference taken, the panel says that the edges are the same; the app's sections are never laid over the musician's; «Взять все» is one step of Undo ·
   VP-10, VP-12; the rest self-decided · `StructureFacadeTests.The_whole_version_is_taken_in_one_step`, `Beside_the_musicians_sections_only_the_differences_are_told_and_taking_an_edge_keeps_their_names`
 
-## The stylus writes at once (#1138, 24.12; canvas ST-01, brief 4.11.9)
+## The stylus writes (#1138, 24.12; canvas ST-01, brief 4.11.9)
 
-- `E-stylus-1` · Where the stylus writes · on the notes and the paper round them, the panels shown or away, with nothing chosen
-  first; the finger does the rest. In sight-reading and the whole piece, on a draft, another source's notes or another
+Since build 1.39 it writes only while a drawing tool of the pencil's capsule is on, and is a pointer until then (Andrei, 2026-12-31, against ST-01): `E-stylus-60` and on.
+What this part says of writing holds while the pencil is on.
+
+- `E-stylus-1` · Where the stylus writes · on the notes and the paper round them, the panels shown or away, while a drawing tool of the
+  pencil's capsule is on; with the pencil away it does what a finger does (`E-stylus-60`). In sight-reading and the whole piece, on a draft, another source's notes or another
   key, and while a phrase's boundary or a finger's digit waits for its place, it does what a finger does · ST-01; the words that
-  say where one can write wait for a screen that needs them · `ScoreStylusTests.testTheStylusWritesWithNothingChosenFirstAndNotWhereNothingIsDrawn`
+  say where one can write wait for a screen that needs them · `ScoreStylusTests.testTheStylusWritesWithThePencilOnAndNotWhereNothingIsDrawn`
 - `E-stylus-2` · A stroke begun on the cursor, an edge of the place, a phrase's number or a sign · a stroke: nothing under it
   moves or opens · ST-01; the edges' rings take the stylus with #1302 · `StylusTests.testAStrokeAtAHandleOrTheCursorIsThePensAndAFingerThatWritesLeavesThemAlone`
 - `E-stylus-3` · The stylus lifted within 4 of where it came down · on a phrase's number, a part's letter, a label's words,
@@ -5003,7 +5005,7 @@ Brief 4.7.1, 4.7.8, 4.7.13; canvas VP-01 to VP-12, VP-17, O-06, B-16.
   it moved or took, the place it chose, with its notice, and the scroll or pinch it still makes, begun within half a second before
   the stylus, are put back. An act older than that is a finger's own and stays; so do a scroll the finger has lifted from, a place
   chosen by a button of the shelf or the strip, and a phrase the stylus pressed itself · ST-01 · `ScoreStylusTests`
-  (`testWhatTheHandDidJustBeforeTheStylusIsPutBackAndNothingOlder`, `testThePalmNeitherHidesThePanelsNorMovesTheSound`,
+  (`StylusHandTests.testWhatTheHandDidJustBeforeTheStylusIsPutBackAndNothingOlder`, `testThePalmNeitherHidesThePanelsNorMovesTheSound`,
   `testThePlaceThePalmChoseGoesBackAndOneAButtonChoseStays`)
 - `E-stylus-7` · The palm on the sheet while the stylus writes and half a second after · heard by nothing on the sheet: no
   scroll, no pinch, no tap, no two fingers' double tap, no place, though it lifts long after. The shelf and the panels still take
@@ -5067,7 +5069,7 @@ Brief 4.7.1, 4.7.8, 4.7.13; canvas VP-01 to VP-12, VP-17, O-06, B-16.
   (#1381) · `tests/pages/ink.mjs`, `InkOnPageTests.swift`
 - `E-stylus-25` · The iPad takes the stylus's touch back in the middle of a line (a system gesture, a notification) · the line
   written so far is kept as a stroke; a finger's goes, as a second finger beside it scrolls, and so does a dot · self-decided ·
-  `ScoreStylusTests.swift`
+  `StylusHandTests.swift`
 - `E-stylus-26` · A stroke that cannot be kept (no bar found for it, or music-core does not take it) · it goes and leaves no step to take back, and the
   musician is told «Изменение не сохранилось»; Settings · «О приложении» says when the stylus last wrote and how
   far that stroke came, without the piece, the place or the drawing · Andrei, 2026-12-26 (#1381); the words are those of a piece that cannot be
@@ -5087,14 +5089,14 @@ Brief 4.7.1, 4.7.8, 4.7.13; canvas VP-01 to VP-12, VP-17, O-06, B-16.
 - `E-stylus-31` · The stylus on a label's word · held still 0.4 s it leads the word; moved sooner it writes through it; the eraser
   rubs out there and leads no word; held beside the word, within its larger touch target, it writes · issue #1434; the eraser self-decided · `StylusLeadTests`
 - `E-stylus-32` · What opens the palette · the squeeze where the iPad's settings ask for it, or the tip held 0.5 s within 6 pt; the hold
-  leaves no dot, and what the eraser took meanwhile comes back. On a label's word or an edge's ring the hold leads that; on the shelf and the
+  leaves no dot, and what the eraser took meanwhile comes back; with the pencil away the tip held is a finger's hold, and only the squeeze opens it. On a label's word or an edge's ring the hold leads that; on the shelf and the
   panels, and where the stylus does not write, nothing opens. The squeeze with the tip unknown: at the last stroke, else in the middle ·
   ST-05, 4.11.9, #1303 · `StylusPaletteTests`, `ScorePaletteTests`
 - `E-stylus-33` · What closes it · a colour, a thickness, the eraser; a stroke past it, which stays; a finger's touch beside it, which does
   nothing else; a second squeeze; the page turned or the sheet moved; six seconds without a touch, though never while VoiceOver runs. A
   dot of the stylus beside it only closes it. The palm lying there does not · ST-15; the dot, the finger's touch and the palm self-decided · `StylusPaletteTests`, `ScorePaletteTests`
 - `E-stylus-34` · The fill · for one movement: the bars gone over whole, a touch without a movement one bar, from anywhere on the sheet,
-  a ring or a word under it too; then the stylus writes again, an eraser in hand before it left. «Не закрашивать» calls it off, in the middle of
+  a ring or a word under it too; then the stylus writes again, an eraser in hand before it left, or points again with the pencil away. «Не закрашивать» calls it off, in the middle of
   the movement too. A colour laid already there stays and is no step; the empty circle takes any colour off, for one movement, and the next fill has the colour laid last ·
   ST-07, ST-10; the last two self-decided · `tests/pages/bar-fill.mjs`, `PenStateTests`, `PenModelTests`, `HighlightPaintTests`, `StylusPaletteTests`
 - `E-stylus-35` · The palette at an edge or in a corner · turned up to 60° round the tip, else moved the least that shows it whole, for the most
@@ -5106,13 +5108,13 @@ Brief 4.7.1, 4.7.8, 4.7.13; canvas VP-01 to VP-12, VP-17, O-06, B-16.
 - `E-stylus-38` · The hint · once on this iPad, after the very first stroke kept, four seconds beside «назад», by the squeeze only where the stylus has
   one and the iPad leaves it to the app; none for who has opened the palette before · ST-17; the last self-decided · `StylusPaletteTests`
 - `E-stylus-39` · A stroke that comes down on the sheet within the near-touch zone of a button of the bar over it · the stylus writes from its first point;
-  a finger there presses the button (#1457). Beside a button of a window over the notes it writes nothing · IN-01 · `PolkaPressTests`; the writing itself on a device
-- `E-stylus-40` · The stylus over the glass · a dot in the colour and thickness it would write, or the eraser's ring; nothing on a ring of an edge, under the open palette
+  a finger there presses the button (#1457). Beside a button of a window over the notes it writes nothing. With the pencil away the stylus in that zone does nothing: it presses only the button itself, as IN-01 has it exact · IN-01 · `PolkaPressTests`; the writing itself on a device
+- `E-stylus-40` · The stylus over the glass · a dot in the colour and thickness it would write, or the eraser's ring; nothing with the pencil away, on a ring of an edge, under the open palette
   or while a fill waits, and nothing changes by it · 4.11.9; the fill self-decided · none (device check)
 - `E-stylus-41` · A finger writes · only while a drawing tool of the pencil's capsule is on: one finger then writes, rubs out or fills, over the
   cursor and the place's edges too, and two scroll, pinch and turn; the panels stay. × gives the finger back, and so does all that closes
   the notes or the pages for writing. With the iPad's «Only draw with Apple Pencil» the finger never writes, and its touch of the paper hides the capsule with the
-  shelf, while the stylus goes on · #1135, 4.11.9 · `StylusTests`, `ScoreStylusTests.testAFingerWritesWhileTheCapsulesToolIsOn`, `PdfStylusTests`
+  shelf, while the stylus goes on writing: the pencil is still on · #1135, 4.11.9 · `StylusTests`, `ScoreStylusTests.testAFingerWritesWhileTheCapsulesToolIsOn`, `PdfStylusTests`
 - `E-stylus-42` · A second finger comes while the first writes · the stroke goes and the two scroll; one that had only rested leaves nothing rubbed out ·
   self-decided · none (device check)
 - `E-stylus-43` · The stylus comes down while its palm writes as a finger · the palm's stroke goes, what it rubbed out comes back, and the stylus's begins there · self-decided · `FingerToolTests.testTheStylusTakesItsPalmsStrokeOver`
@@ -5122,8 +5124,8 @@ Brief 4.7.1, 4.7.8, 4.7.13; canvas VP-01 to VP-12, VP-17, O-06, B-16.
   the phrases' or the fingers' tool too · B-72, B-74 · `ScoreStylusTests.testAFingerWritesWhileTheCapsulesToolIsOn`, `FingerToolTests`
 - `E-stylus-46` · The pencil opened · with the tool last written with, never the eraser nor the fill; on notes that take no drawings (another key) with the phrases' boundary, and
   the drawing tools say why they are not there. «Фразы» opens it with the boundary · self-decided · `FingerToolTests.testThePencilHasOneToolOnAtATime`
-- `E-stylus-47` · «Отменить» and «Вернуть» of the capsule · the steps of the tool that is on: the drawings', the phrases' or the last digit; while a finger draws
-  the margin shows no «назад» and «вперёд», which would be the same · 4.11.9; the margin self-decided · `FingerToolTests`
+- `E-stylus-47` · «Отменить» and «Вернуть» of the capsule · the steps of the tool that is on: the drawings', the phrases' or the last digit; while the capsule is on the screen
+  the margin shows no «назад» and «вперёд», which would be the same; with the panels away, or after ×, it does · 4.11.9; the margin self-decided · `FingerToolTests`
 - `E-stylus-48` · «Стереть все рисунки на странице…» · asked with the pages in view named; a page with none says so and asks nothing. The pencil's and the marker's strokes go as one step,
   phrases, names, fills and digits stay, and «Вернуть» stands until the next step of the pen. Drawings hidden in the notes show first · B-73; the page with none and
   the hidden ones self-decided · `ScoreStylusTests.testAllTheDrawingsOfAPageGoAsOneStep`, `PdfStylusTests`
@@ -5464,6 +5466,18 @@ Brief 4.7.1, 4.7.8, 4.7.13; canvas VP-01 to VP-12, VP-17, O-06, B-16.
 - `E-stylus-58` · What else ends «Место» · its ×, another tool or colour, «Заметка», a place a finger chose meanwhile; taken while a fill waits it takes the fill's
   place, but the capsule's fill goes on after it · self-decided · `StylusPaletteTests`
 - `E-stylus-59` · «Заметка» with the tip's place not known (a squeeze away from the glass before any stroke) · the bar in the middle of the notes · self-decided · `NoteDeskTests`
+- `E-stylus-60` · The stylus with the pencil away · it is a finger: a tap puts the cursor, a hold led over the bars chooses them, a ring leads its edge, a drag scrolls and turns
+  the page, a tap on the empty paper hides the panels, a sign opens; on a PDF's pages too. No dot shows under it, and nothing is written. «Карандаш» makes it write, × makes it
+  point again, and so does all that closes the capsule · Andrei, 2026-12-31; the paper and the dot self-decided · `ScoreStylusTests.testTheStylusPointsUntilThePencilIsOnAndAgainAfterIt`,
+  `PdfStylusTests`, `StylusTests`, `selection-place-layer.test.mjs`, `page-paper-tap.test.mjs`
+- `E-stylus-61` · The palette opened by the squeeze with the pencil away · a tool, the eraser, a colour or a thickness turns the pencil on and brings the panels back, so that × is seen; the fill
+  and «Место» are the stylus's for one movement, and then it points again · self-decided · `StylusPaletteTests.testAToolOrAColourTurnsThePencilOnAndTheFillDoesNot`
+- `E-stylus-62` · The Pencil's double tap with the pencil away · nothing: it changes the tool in hand, and there is none. Three fingers' swipe and Cmd-Z go on taking the
+  steps back, where the sheet can be written on · self-decided · `StylusTests`, `ScoreStylusTests.testThePencilsGestureAndTheIPadsOwnTakeBackWhereItWritesAlone`
+- `E-stylus-63` · The stylus on a piece open only for reading, or on a sheet that takes no drawings · it points, and the palette does not open · INK-01; the palette self-decided · `ScoreStylusTests`
+- `E-stylus-64` · The stylus lifts on a PDF, the page then zoomed in or turned · the line stays as smooth as it was written, as sharp as the screen at any zoom; while two
+  fingers pinch it is stretched with the page and is sharp again as they let go. Past 8,192 pixels along the page's longer side it is no sharper · Andrei, 2026-12-31
+  (№ 8 on build 1.38); the pinch and the limit self-decided · `PdfMarksTests.testAStrokeLiesInItsPlaceAndIsAsSharpAsTheScreenAtAnyZoom`
 - `E-note-1` · A note left in any way («Готово», ×, another panel or note, the piece closed) · kept as it is; the app left with it open keeps its words, and the panel
   stays · «пустая заметка не сохраняется», the rest self-decided · `NoteDeskTests`
 - `E-note-2` · A kept note emptied · goes as it is left, not while it is typed in; «Вернуть» brings the words it had before they were rubbed out, its bars and its number back · B-67 · `NoteDeskTests`

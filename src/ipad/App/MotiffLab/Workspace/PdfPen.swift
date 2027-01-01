@@ -9,13 +9,17 @@ import UIKit
 final class PdfPen: ObservableObject, PenHolder {
     /// The pen's one tool and each tool's settings, the notes' too (PenMemory).
     @Published var pen = PenMemory.saved() {
-        didSet { if pen != oldValue { PenMemory.keep(pen) } }
+        didSet {
+            guard pen != oldValue else { return }
+            PenMemory.keep(pen)
+            if pen.waits != oldValue.waits { applyInput() }
+        }
     }
-    /// Whether the stylus writes on the pages now (InputRules); turned on and off by PdfStylus alone, which decides it.
+    /// Whether the pages are open for writing; turned on and off by PdfStylus alone, which decides it.
     @Published var penOn = false {
         didSet { if penOn != oldValue { applyInput() } }
     }
-    /// Whether a finger writes too, through the pencil's capsule.
+    /// Whether the pencil's capsule draws, so the stylus writes and a finger with it.
     @Published var fingerOn = false {
         didSet { if fingerOn != oldValue { applyInput() } }
     }
@@ -48,7 +52,7 @@ final class PdfPen: ObservableObject, PenHolder {
     /// Who writes and who scrolls, as on the score (InputRules): the pen's gesture, the scroll view, and the swipes, which turn the pages
     /// by as many fingers as scroll them.
     func applyInput() {
-        pdf.ink.apply(InputRules(writers: InputRules.writers(open: penOn, finger: fingerOn, pencilOnly: InkInput.stylusPreferred), surface: .pdf))
+        pdf.ink.apply(InputRules(writers: writers, surface: .pdf))
         if let pan = pdf.view?.scroll?.panGestureRecognizer { pdf.pageTurns.follow(pan) }
     }
 

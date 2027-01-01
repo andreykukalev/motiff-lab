@@ -40,8 +40,8 @@ final class PolkaListTouchTests: XCTestCase {
         let heard = (list.gestureRecognizers ?? []).compactMap { $0 as? SheetTouch }
         XCTAssertEqual(heard.count, 1)
         let touch = try XCTUnwrap(heard.first)
-        XCTAssertTrue(touch.hears(.direct))
-        XCTAssertFalse(touch.hears(.indirectPointer), "a pointer is exact")
+        XCTAssertTrue(touch.takes(.direct))
+        XCTAssertFalse(touch.takes(.indirectPointer), "a pointer is exact")
 
         touch.returned(CGPoint(x: 100, y: 24))
         XCTAssertEqual(pressed, ["first"])

@@ -14,7 +14,7 @@ protocol PenScore: AnyObject {
     /// that make one change, so the page never shows it half done. Whether music-core took it.
     @discardableResult
     func changeMarks(_ piece: Int32, _ call: PieceCore.Call, _ request: [String: Any], draws: Bool) async -> Bool
-    /// The stylus writes now, or no longer (`PenModel.penOn`).
+    /// Who writes may be another now (`PenHolder.writers`); whether the notes are open for writing (`PenModel.penOn`).
     func penTurned(_ on: Bool)
     /// Lays a colour on a passage of bars or takes the colour off it (finding 31, #1303). Answers the change made, for the Pen's
     /// history (v1.4 i-5): none where it was so already.
@@ -43,13 +43,14 @@ final class PenModel: ObservableObject, PenHolder {
         didSet {
             guard pen != oldValue else { return }
             PenMemory.keep(pen)
+            if pen.waits != oldValue.waits { score?.penTurned(penOn) }
         }
     }
-    /// Whether the stylus writes on the notes now (InputRules); turned on and off by ScoreStylus alone, which decides it.
+    /// Whether the notes are open for writing; turned on and off by ScoreStylus alone, which decides it.
     @Published var penOn = false {
         didSet { score?.penTurned(penOn) }
     }
-    /// Whether a finger writes too, through the pencil's capsule (PolkaPencil).
+    /// Whether the pencil's capsule draws (PolkaPencil), so the stylus writes and a finger with it.
     @Published var fingerOn = false {
         didSet { if fingerOn != oldValue { score?.penTurned(penOn) } }
     }

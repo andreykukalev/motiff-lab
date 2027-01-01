@@ -107,14 +107,15 @@ test("a mouse's click on the paper is a finger's tap there: the place stays, cho
     select(null);
 });
 
-test("the stylus on the paper tells the app nothing, with the boundary tool or without; on the notes it puts the cursor", () => {
+// Andrei, 31 December (INK-01): a pointer until the pencil is on.
+test("the stylus' tap is a finger's while it does not write; where it writes the app is told nothing of it", () => {
     const stylus = (x, y) => tap(x, y, 50, body, "pen");
     input(rules);
-    assert.deepEqual([stylus(2, 250), stylus(200, 600)], [[], []]);
+    assert.deepEqual([stylus(2, 250), stylus(200, 600)], [[{ blank: true }], [{ blank: true }]]);
     assert.deepEqual(stylus(200, 250), [{ place: { start: 960, end: 1440 } }]);
-    shown.tool = true;
-    assert.deepEqual(stylus(2, 250), []);
-    shown.tool = false;
+    input({ ...rules, pen: { select: "none", tap: false, handles: false } });
+    assert.deepEqual([stylus(2, 250), stylus(200, 600), stylus(200, 250)], [[], [], []]);
+    input(rules);
 });
 
 test("with the pencil's boundary tool on the bars are the tool's, and the paper beside them still tells the app", () => {

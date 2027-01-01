@@ -1,5 +1,5 @@
 // The touches the place rule's layer (selection-place-layer.ts) keeps from WebKit's own scrolling, zoom and click, while
-// the rule is on: the stylus' (v0.6.3, #608: it selects and never moves the page), on what is pressed for its own sake
+// the rule is on: the stylus' where it selects at once (v0.6.3, #608: it never moves the page then; under the kit's `touch` rule its touches are a finger's), on what is pressed for its own sake
 // too (a label's sign; #1330), but never where it writes: WebKit lets no gesture over the web view take a touch
 // the page kept from its start, the pen's own (InkInput) among them (#1381); and a finger's on an edge of the place under the kit's `touch` rule,
 // which moves at once, so WebKit must not start to scroll the page from it (its first move would cancel the pointer before
@@ -19,6 +19,8 @@ export interface TouchHost {
     on(): boolean;
     /** Whether the rule takes the stylus' presses now: not where the stylus writes. */
     takesStylus(): boolean;
+    /** Whether the stylus goes as a finger now, by the kit's `touch` rule. */
+    stylusAsFinger(): boolean;
     /** Whether what is touched is pressed for its own sake. */
     own(target: EventTarget | null): boolean;
     /** Whether a finger at this point of the window lands on an edge that it moves at once. */
@@ -65,7 +67,7 @@ export class PlaceTouches {
 
     private readonly onStart = (event: TouchEvent): void => {
         const stylus = stylusTouch(event);
-        const taken = stylus !== undefined ? this.host.takesStylus() : this.host.on() && this.edgeTouch(event) && !this.host.own(event.target);
+        const taken = stylus !== undefined && !this.host.stylusAsFinger() ? this.host.takesStylus() : this.host.on() && this.edgeTouch(stylus ?? event.changedTouches[0]) && !this.host.own(event.target);
         const kept = event.cancelable && taken;
         if (kept) {
             event.preventDefault();
@@ -91,13 +93,12 @@ export class PlaceTouches {
         }
     };
 
-    private edgeTouch(event: TouchEvent): boolean {
-        const touch = event.changedTouches[0];
+    private edgeTouch(touch: Touch | undefined): boolean {
         return touch !== undefined && this.host.onEdge(touch.clientX, touch.clientY);
     }
 
     private readonly onMove = (event: TouchEvent): void => {
-        if (event.cancelable && (this.host.fingerHolds() || (this.host.takesStylus() && stylusTouch(event) !== undefined))) {
+        if (event.cancelable && (this.host.fingerHolds() || (this.host.takesStylus() && !this.host.stylusAsFinger() && stylusTouch(event) !== undefined))) {
             event.preventDefault();
         }
     };

@@ -18,6 +18,12 @@ final class SheetTouchTests: XCTestCase {
         SheetTouch.isTouch(slip: way.slip, speed: hypot(way.speed.dx, way.speed.dy))
     }
 
+    /// Clean paper, where a panel was, hears the stylus as it hears a finger: it brings back the panels it put away (E-paper-20).
+    func testTheStylusTouchesCleanPaper() {
+        XCTAssertTrue(SheetTouch().takes(.direct))
+        XCTAssertTrue(SheetTouch().takes(.pencil))
+    }
+
     /// Under ten points iPadOS does not scroll, and whatever the speed it is a touch; from there to 24 the speed at the lift
     /// says; past that it is none.
     func testASlipIsATouchUnlessItFlicksOrGoesPastTheLimit() {

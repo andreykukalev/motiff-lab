@@ -1,6 +1,6 @@
 // The palm beside the stylus (canvas ST-01; design/polka/behavior.ru.md, 4.11.9): what the hand began on the sheet before the
 // stylus came is let go, as the system lets a touch go, and while the stylus is on the screen and the kit's `stylus-palm` after
-// it no touch of the hand reaches the page: it chooses, taps and scrolls nothing. The stylus's own touches the page never hears.
+// it no touch of the hand reaches the page: it chooses, taps and scrolls nothing. The stylus's own the page hears only while it does not write.
 import type { PageCommands } from "../page-contract.js";
 import { token } from "../../layout/tokens.js";
 

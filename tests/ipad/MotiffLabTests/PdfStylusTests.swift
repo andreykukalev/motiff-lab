@@ -53,8 +53,13 @@ final class PdfStylusTests: XCTestCase {
     }
 
     func testTheStylusWritesOnAnOpenPageAloneAndItsPaletteHasOnlyWhatWrites() async throws {
-        let session = try await session(), stylus = session.stylus
-        XCTAssertEqual(session.pdf.ink.gesture.allowedTouchTypes, [NSNumber(value: UITouch.TouchType.pencil.rawValue)])
+        let session = try await session(), stylus = session.stylus, pencil = NSNumber(value: UITouch.TouchType.pencil.rawValue)
+        let pan = try XCTUnwrap(session.pdf.view?.scroll).panGestureRecognizer
+        XCTAssertFalse(session.pdf.ink.gesture.isEnabled, "the pencil is away: the stylus is a pointer")
+        XCTAssertTrue(pan.allowedTouchTypes.contains(pencil))
+        session.take(.draw(.pencil))
+        XCTAssertTrue(session.pdf.ink.gesture.isEnabled && session.pdf.ink.gesture.allowedTouchTypes.contains(pencil))
+        XCTAssertFalse(pan.allowedTouchTypes.contains(pencil))
         XCTAssertEqual(stylus.palette.items, [.back, .pencil, .marker, .eraser], "no bars to fill, choose or write about")
         try await write(session)
         XCTAssertEqual(session.pdf.strokes.map(\.page), [1])
@@ -64,6 +69,11 @@ final class PdfStylusTests: XCTestCase {
         XCTAssertFalse(stylus.canGoBack)
         stylus.away = false
         XCTAssertTrue(stylus.canGoBack, "the steps are there as long as the piece is open")
+        XCTAssertFalse(session.pdf.ink.gesture.isEnabled, "and the pencil is away again")
+        session.panels.hide()
+        stylus.palette.press(.marker)
+        XCTAssertEqual(session.pencil, .draw(.marker), "the palette turns the pencil on")
+        XCTAssertFalse(session.panels.away, "and its capsule is there with its ×")
     }
 
     func testAFingerWritesThroughTheCapsuleAndNothingElseWhileItIsOn() async throws {
