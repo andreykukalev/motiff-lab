@@ -7,12 +7,14 @@ using Microsoft.Azure.Cosmos;
 
 using MotiffLab.Api;
 using MotiffLab.Api.Assistant;
+using MotiffLab.Api.Feedback;
 using MotiffLab.Api.OwnChatProbe;
 
 // The Motiff Lab API (decision record 0014): a signed-in player's projects, with their sessions and sources,
 // saved in Cosmos DB. Players sign in through Microsoft Entra External ID; every document is the player's own.
 // Saving online is Pro (0018, section 12): the account's plan is an app role in the token (MotiffLab.MusicCore.Accounts.Plans).
 // The assistant's relay (0028) passes one turn of a conversation to the model behind IAssistantModel; it stores nothing.
+// «Написать нам» (0055) passes a message on to the support mailbox, without a sign-in; it stores nothing either.
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 IConfiguration config = builder.Configuration;
 
@@ -50,6 +52,7 @@ builder.Services.AddSingleton<IProjectStore>(_ =>
 
 builder.Services.AddAssistant(config);
 builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddFeedback(config);
 builder.Services.AddOwnChatProbe();
 
 WebApplication app = builder.Build();
@@ -61,6 +64,7 @@ app.MapProjects();
 app.MapAccount();
 app.MapProfile();
 app.MapAssistant();
+app.MapFeedback();
 app.MapOwnChatProbe();
 app.Run();
 

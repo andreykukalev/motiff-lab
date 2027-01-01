@@ -10,7 +10,7 @@ motiff-lab/
 ├── src/                          all active production code
 │   ├── backend/
 │   │   ├── MotiffLab.MusicCore/  C# music-core: event model, parsing, analysis, variations (pure, no I/O)
-│   │   ├── MotiffLab.Api/        ASP.NET Core API (projects in Cosmos DB, the assistant relay)
+│   │   ├── MotiffLab.Api/        ASP.NET Core API (projects in Cosmos DB, the assistant relay, feedback letters)
 │   │   └── omr/                  the scan server (Python: homr, Basic Pitch), with its pytest tests inside
 │   ├── ipad/                     the native iPad app (SwiftUI, XcodeGen); src/ipad/README.md
 │   │   ├── App/                  the app: project.yml, MotiffLab/ (feature folders, each with its Words/), Web/ (score page), Config/
@@ -100,7 +100,8 @@ there, except in a task whose `allowed_paths` name `archive/`. Bringing a part b
   A full run (every version tag, by hand, nightly) has every test, the check of the core's C functions and the build
   for a real iPad. The walk of the screens' journeys (`tests/ipad/MotiffLabScreens`, asserting, one appearance, about
   an hour) runs on tags, nightly and with Walk ticked; the pictures for the mockups only with Screenshots ticked
-  (every appearance, up to two hours). Either fails its run when the walk fails. The walk, the pictures and the speed
+  (every appearance, up to two hours), or of one journey alone, without the tests, with its name in Only
+  (`ScreensUITests/testHalfPage`). Either fails its run when the walk fails. The walk, the pictures and the speed
   test are cut into parts of about a quarter of an hour (`tools/ipad/parts.mjs`), one job after another, so pull
   requests that wait for the Mac can go in between. A scheduled job starts the walk and the switch test on `develop` each
   night it changed; a schedule runs the default branch's copy of the workflow, so it works once the workflow is
