@@ -59,8 +59,7 @@ internal sealed record ReadingCarry(NoteEditLog Edits, IReadOnlyList<CarriedCorr
         List<string> parts = [];
         if (carried > 0)
         {
-            string corrections = words.Say("performance.readingCarry.corrections", ("carried", carried));
-            parts.Add(words.Say("performance.readingCarry.carriedOver", ("corrections", corrections)));
+            parts.Add(words.Say("performance.readingCarry.carriedOver", ("carried", carried)));
         }
 
         if (byReading > 0)
@@ -75,8 +74,7 @@ internal sealed record ReadingCarry(NoteEditLog Edits, IReadOnlyList<CarriedCorr
 
         if (ConfirmedBars.Count > 0)
         {
-            string confirmed = words.Say("performance.readingCarry.bars", ("confirmedBarsCount", ConfirmedBars.Count));
-            parts.Add(words.Say("performance.readingCarry.looksRightCarriedOver", ("confirmed", confirmed)));
+            parts.Add(words.Say("performance.readingCarry.looksRightCarriedOver", ("bars", ConfirmedBars.Count)));
         }
 
         return parts.Count == 0 ? null : string.Join(" · ", parts);

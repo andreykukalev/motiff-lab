@@ -20,12 +20,8 @@ public sealed partial class MessagesTests
     [InlineData(TextLanguage.Russian, 21, "21 нота")]
     public void A_plural_takes_the_form_of_its_language(TextLanguage language, int count, string expected) =>
         Assert.Equal(expected, Write(language == TextLanguage.Russian
-            ? "{n} {n, plural, one {нота} few {ноты} many {нот} other {ноты}}"
+            ? "{n} {n, plural, one {нота} few {ноты} many {нот}}"
             : "{n} {n, plural, one {note} other {notes}}", language, ("n", count)));
-
-    [Fact]
-    public void A_fraction_takes_the_form_for_other_in_Russian() =>
-        Assert.Equal("1.5 ноты", Write("{n} {n, plural, one {нота} few {ноты} many {нот} other {ноты}}", TextLanguage.Russian, ("n", 1.5m)));
 
     [Fact]
     public void An_exact_number_wins_over_a_form() =>

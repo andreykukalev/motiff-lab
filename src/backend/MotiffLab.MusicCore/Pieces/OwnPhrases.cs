@@ -226,7 +226,8 @@ public sealed partial record OwnPhrases
     public static string Letter(int index, Words words)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(index);
-        return words.Letter(index) ?? (index + 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
+        string letters = words.Letters;
+        return index < letters.Length ? letters[index].ToString() : (index + 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
     }
 
     public bool Equals(OwnPhrases? other) =>

@@ -16,9 +16,9 @@ internal sealed partial record FingeringSuggestion
     /// <summary>«Подобрано приложением для руки среднего размера»: who chose the fingers, for which hand.</summary>
     public string Basis(Words words) => Size switch
     {
-        HandSize.Small => words.Say("fingers.fingeringSuggestion.chosenByTheAppFor"),
-        HandSize.Large => words.Say("fingers.fingeringSuggestion.chosenByTheAppForA"),
-        _ => words.Say("fingers.fingeringSuggestion.chosenByTheAppForAMedium"),
+        HandSize.Small => words.Say("fingers.fingeringSuggestion.chosenForASmallHand"),
+        HandSize.Large => words.Say("fingers.fingeringSuggestion.chosenForALargeHand"),
+        _ => words.Say("fingers.fingeringSuggestion.chosenForAMediumHand"),
     };
 
     /// <summary>«Руки определены приложением, проверьте», when they were; null when every hand is the score's or the player's.</summary>

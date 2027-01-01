@@ -13,21 +13,16 @@ internal static class PluralRules
         _ => ["one", "other"],
     };
 
-    /// <summary>The form for a number: in Russian "one" for 1, 21, "few" for 2–4, 22–24, "many" for 0, 5–20 and "other" for a fraction.</summary>
-    public static string FormOf(decimal number, TextLanguage language)
+    /// <summary>The form for a number: in Russian "one" for 1, 21, "few" for 2–4, 22–24 and "many" for 0, 5–20.</summary>
+    public static string FormOf(int number, TextLanguage language)
     {
-        decimal size = Math.Abs(number);
+        int size = Math.Abs(number);
         if (language != TextLanguage.Russian)
         {
             return size == 1 ? "one" : "other";
         }
 
-        if (size != decimal.Truncate(size))
-        {
-            return "other";
-        }
-
-        int tens = (int)(size % 100);
+        int tens = size % 100;
         return (tens % 10) switch
         {
             _ when tens is >= 11 and <= 14 => "many",

@@ -10,8 +10,8 @@ public enum TextLanguage
 /// <summary>
 /// The language a fact, a basis or a place label is written in, and the few grammar helpers both
 /// languages need (#134); with <c>Words.Music.cs</c>, the one module of the words every analysis
-/// sentence shares (W1.8, D14). Each sentence is written in both languages where it is built, so the
-/// numbers, cases and plurals agree; the UI shows the text as it comes and never rewrites it.
+/// sentence shares (W1.8, D14). A sentence is a text of a translation file per language (0052, <see cref="Say"/>), or, in
+/// the areas not moved there yet, written in both languages where it is built, so the numbers, cases and plurals agree; the UI shows the text as it comes and never rewrites it.
 /// </summary>
 /// <remarks>
 /// The default is English, so a caller that names no language gets the text the tests and the AI
@@ -100,24 +100,19 @@ public readonly partial record struct Words(TextLanguage Language, NoteNaming No
         return [.. groups.Select(group => counted ? words.Say("words.tallied", ("item", group.Key), ("count", group.Count())) : group.Key)];
     }
 
-    /// <summary>The letter of an index from 0, for a part of a phrase or an inserted bar: "a", "b"; «а», «б», without the letters that read as another; null past the alphabet.</summary>
-    internal string? Letter(int index) => Say("words.letters") is { } letters && index < letters.Length ? letters[index].ToString() : null;
+    /// <summary>The letters a part of a phrase and an inserted bar are named by, in order: "a", "b"; «а», «б», without the letters that read as another.</summary>
+    internal string Letters => Say("words.letters");
 
     /// <summary>
     /// The Russian form for a count: <paramref name="one"/> for 1, 21, 31…; <paramref name="few"/>
     /// for 2–4, 22–24…; <paramref name="many"/> for 0, 5–20, 25–30…
     /// </summary>
-    public static string RussianForm(int count, string one, string few, string many)
+    public static string RussianForm(int count, string one, string few, string many) => PluralRules.FormOf(count, TextLanguage.Russian) switch
     {
-        int n = Math.Abs(count) % 100;
-        int last = n % 10;
-        return n is >= 11 and <= 14 ? many : last switch
-        {
-            1 => one,
-            >= 2 and <= 4 => few,
-            _ => many,
-        };
-    }
+        "one" => one,
+        "few" => few,
+        _ => many,
+    };
 
     /// <summary>The text with its first letter in capitals.</summary>
     public static string Capitalize(string text) => text.Length == 0 ? text : char.ToUpperInvariant(text[0]) + text[1..];

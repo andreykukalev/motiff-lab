@@ -143,6 +143,7 @@ public readonly record struct GridBarNumber(int? Printed, int Inserted = 0)
         }
 
         string printed = number.ToString(CultureInfo.InvariantCulture);
-        return Inserted == 0 ? printed : printed + words.Letter((Inserted - 1) % 26);
+        string letters = words.Letters;
+        return Inserted == 0 ? printed : printed + letters[(Inserted - 1) % letters.Length];
     }
 }

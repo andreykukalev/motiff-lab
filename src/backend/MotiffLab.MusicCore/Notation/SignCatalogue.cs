@@ -83,9 +83,9 @@ internal static class SignCatalogue
 
     public static string Grace(Words w) => w.Say("notation.signCatalogue.graceNoteTheSmallOne");
 
-    public static string RepeatStart(Words w) => w.Say("notation.signCatalogue.repeatSignWithItsDots");
+    public static string RepeatStart(Words w) => w.Say("notation.signCatalogue.repeatStart");
 
-    public static string RepeatEnd(Words w) => w.Say("notation.signCatalogue.repeatSignWithItsDotsOn");
+    public static string RepeatEnd(Words w) => w.Say("notation.signCatalogue.repeatEnd");
 
     public static string DoubleLine(Words w) => w.Say("notation.signCatalogue.doubleBarLineASection");
 
