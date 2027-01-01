@@ -63,23 +63,20 @@ struct PdfInkLook {
 }
 
 extension PDFPage {
-    /// The page's size as it is shown, turned as it is (`rotation`), in its own points. `transform(for:)` leaves the turn out.
-    var shownSize: CGSize {
-        let size = bounds(for: .cropBox).size
-        return rotation % 180 == 0 ? size : CGSize(width: size.height, height: size.width)
+    /// From the page's own coordinates, up from its bottom, to those of a picture that shows the page whole and turned as it is
+    /// (`rotation`), `size` big.
+    func shown(in size: CGSize) -> CGAffineTransform {
+        let upright = transform(for: .cropBox)
+        return upright.concatenating(Self.down(bounds(for: .cropBox).applying(upright), to: size))
     }
 
-    /// From the page's own coordinates, up from its bottom before it is turned, to those of a view that shows the page whole, `size` big.
-    func shown(in size: CGSize) -> CGAffineTransform {
-        let box = bounds(for: .cropBox), whole = shownSize
+    /// The same to those of the view laid over the page: it is as the page was before it was turned, and PDFKit turns it with the page.
+    func under(_ size: CGSize) -> CGAffineTransform { Self.down(bounds(for: .cropBox), to: size) }
+
+    private static func down(_ box: CGRect, to size: CGSize) -> CGAffineTransform {
         guard box.width > 0, box.height > 0 else { return .identity }
-        let turned = switch (rotation % 360 + 360) % 360 {
-        case 90: CGAffineTransform(a: 0, b: 1, c: 1, d: 0, tx: -box.minY, ty: -box.minX)
-        case 180: CGAffineTransform(a: -1, b: 0, c: 0, d: 1, tx: box.maxX, ty: -box.minY)
-        case 270: CGAffineTransform(a: 0, b: -1, c: -1, d: 0, tx: box.maxY, ty: box.maxX)
-        default: CGAffineTransform(a: 1, b: 0, c: 0, d: -1, tx: -box.minX, ty: box.maxY)
-        }
-        return turned.concatenating(CGAffineTransform(scaleX: size.width / whole.width, y: size.height / whole.height))
+        return CGAffineTransform(translationX: -box.minX, y: -box.maxY)
+            .concatenating(CGAffineTransform(scaleX: size.width / box.width, y: -size.height / box.height))
     }
 }
 
@@ -121,17 +118,24 @@ final class PdfInkPages: NSObject, PdfOver {
     /// The page's view over it, while the page is near the screen.
     func view(over page: PDFPage) -> PdfInkView? { views.object(forKey: page) }
 
-    /// The strokes are drawn as sharp as the pages now show once the fingers that pinch have let go, stretched till then.
+    /// The strokes are drawn as sharp as the pages now show: at once, or, stretched till then, as the fingers that pinch let go.
     func placed() {
+        guard RunLoop.main.currentMode == RunLoop.Mode.tracking else {
+            lay()
+            return
+        }
         guard !waits else { return }
         waits = true
         RunLoop.main.perform(inModes: [.default]) { [weak self] in
             MainActor.assumeIsolated {
-                guard let self else { return }
-                self.waits = false
-                self.views.objectEnumerator()?.allObjects.compactMap { $0 as? PdfInkView }.forEach { $0.setNeedsLayout() }
+                self?.waits = false
+                self?.lay()
             }
         }
+    }
+
+    private func lay() {
+        views.objectEnumerator()?.allObjects.compactMap { $0 as? PdfInkView }.forEach { $0.setNeedsLayout() }
     }
 
     func pdfView(_ view: PDFView, overlayViewFor page: PDFPage) -> UIView? {
@@ -168,7 +172,7 @@ final class PdfInkView: UIView {
     /// The size and the sharpness the tiles are laid for.
     private var laid: (size: CGSize, sharpness: CGFloat) = (.zero, 0)
     /// From the page's coordinates to this view's.
-    private var toView: CGAffineTransform { page.shown(in: bounds.size) }
+    private var toView: CGAffineTransform { page.under(bounds.size) }
 
     init(page: PDFPage, in pages: PDFView) {
         self.page = page
@@ -206,7 +210,7 @@ final class PdfInkView: UIView {
     /// Lays the tiles so that a pixel of theirs is one of the screen's, if they are not.
     private func sharpen() {
         guard let pages, bounds.width > 0, bounds.height > 0 else { return }
-        let wanted = traitCollection.displayScale * pages.scaleFactor * page.shownSize.width / bounds.width
+        let wanted = traitCollection.displayScale * pages.scaleFactor * page.bounds(for: .cropBox).width / bounds.width
         let sharpness = min(wanted, Self.most / max(bounds.width, bounds.height))
         guard sharpness > 0, laid.size != bounds.size || abs(sharpness - laid.sharpness) > sharpness / 100 else { return }
         laid = (bounds.size, sharpness)

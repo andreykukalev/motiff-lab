@@ -121,9 +121,22 @@ final class PdfMarksTests: XCTestCase {
         return (view, pdf, try XCTUnwrap(pdf.inkPages.view(over: page)), [window, pages])
     }
 
-    private func comes(_ holds: () -> Bool) async {
+    private func comes(_ holds: () -> Bool, _ said: @autoclosure () -> String = "", line: UInt = #line) async {
         for _ in 0..<150 where !holds() { try? await Task.sleep(for: .milliseconds(20)) }
-        XCTAssertTrue(holds())
+        XCTAssertTrue(holds(), said(), line: line)
+    }
+
+    /// A pixel of the strokes' pictures becomes one of the screen's, and stays so.
+    private func comesSharp(_ over: PdfInkView, in view: BarPdfView, _ place: String, line: UInt = #line) async {
+        func isSharp() -> Bool { (try? stretch(over, in: view)).map { abs($0 - 1) < 0.02 } == true }
+        func said() -> String {
+            let tile = over.tiles.first
+            return "\(place): stretched \(String(describing: try? stretch(over, in: view))), \(over.tiles.count) tiles of \(tile?.frame ?? .null)"
+                + " at \(tile?.contentScaleFactor ?? 0), the view \(over.bounds), the pages at \(view.scaleFactor)"
+        }
+        await comes(isSharp, said(), line: line)
+        try? await Task.sleep(for: .milliseconds(100))
+        XCTAssertTrue(isSharp(), "later, \(said())", line: line)
     }
 
     /// Whether a picture of the strokes alone has any within 4 points of the place.
@@ -147,7 +160,7 @@ final class PdfMarksTests: XCTestCase {
         view.maxScaleFactor = max(view.maxScaleFactor, view.scaleFactor * 4)
         view.scaleFactor *= 4
         view.layoutIfNeeded()
-        await comes { (try? stretch(over, in: view)).map { abs($0 - 1) < 0.02 } == true }
+        await comesSharp(over, in: view, "zoomed in")
         let scroll = try XCTUnwrap(view.scroll)
         func shown() -> [PdfInkView.Tile] { over.tiles.filter { !$0.isHidden } }
         func seen() -> [PdfInkView.Tile] { over.tiles.filter { $0.inked && $0.frame.intersects(over.convert(scroll.bounds, from: scroll)) } }
@@ -176,16 +189,27 @@ final class PdfMarksTests: XCTestCase {
                 view.maxScaleFactor = max(view.maxScaleFactor, wanted)
                 view.scaleFactor = wanted
                 view.layoutIfNeeded()
-                await comes { (try? stretch(over, in: view)).map { abs($0 - 1) < 0.02 } == true }
+                await comesSharp(over, in: view, "\(turn), \(zoom)")
                 for point in [CGPoint(x: 300, y: 100), CGPoint(x: 700, y: 350)] {
-                    let mine = over.convert(point.applying(page.shown(in: over.bounds.size)), to: view), theirs = view.convert(point, from: page)
+                    let mine = over.convert(point.applying(page.under(over.bounds.size)), to: view), theirs = view.convert(point, from: page)
                     XCTAssertEqual(mine.x, theirs.x, accuracy: 1, "\(turn), \(zoom)")
                     XCTAssertEqual(mine.y, theirs.y, accuracy: 1, "\(turn), \(zoom)")
                 }
                 let shown = UIGraphicsImageRenderer(size: over.bounds.size).image { over.layer.render(in: $0.cgContext) }
-                XCTAssertTrue(try isDrawn(shown, at: CGPoint(x: 500, y: 100).applying(page.shown(in: over.bounds.size))) || zoom > 1, "\(turn): the line is there")
+                XCTAssertTrue(try isDrawn(shown, at: CGPoint(x: 500, y: 100).applying(page.under(over.bounds.size))) || zoom > 1, "\(turn): the line is there")
             }
             withExtendedLifetime(keep) {}
+        }
+    }
+
+    /// A page's picture is turned with it (`PdfHalves`), so the strokes drawn into it are too.
+    func testOnAPagesPictureAStrokeIsTurnedWithThePage() async throws {
+        for (turn, place) in [0: (0.3, 0.75), 90: (0.25, 0.3), 180: (0.7, 0.25), 270: (0.75, 0.7)] {
+            let (pdf, _) = try await opened(turn: turn)
+            let page = try XCTUnwrap(pdf.document?.page(at: 0))
+            let shown = CGPoint(x: 300, y: 100).applying(page.shown(in: CGSize(width: 1, height: 1)))
+            XCTAssertEqual(shown.x, place.0, accuracy: 0.001, "\(turn)")
+            XCTAssertEqual(shown.y, place.1, accuracy: 0.001, "\(turn)")
         }
     }
 
