@@ -5,7 +5,7 @@ names, `PdfContents`, `PdfMore`, `PdfNotesSwitch`, `PiecePartsSheet` (`.swift`) 
 is history; the kept files' entries stand.
 
 Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Pdf`; the PDF piece's screen is
-`Workspace/PolkaPiece/PolkaPdfScreen.swift` ([`polka-piece.md`](polka-piece.md), «A piece that is only a PDF»). The pen on the PDF's pages is `Workspace/PdfPen` and `Workspace/PdfStylus`, its strokes `Ink/PdfInk.swift`. Switching PDF | Notes:
+`Workspace/PolkaPiece/PolkaPdfScreen.swift` ([`polka-piece.md`](polka-piece.md), «A piece that is only a PDF»). The pen on the PDF's pages is `Workspace/PdfPen` and `Workspace/PdfStylus`, its strokes `Ink/PdfInk.swift`, drawn by `Ink/PdfInkPages.swift` (`PdfController.inkPages`). Switching PDF | Notes:
 [`library.md`](library.md).
 
 ## Files
