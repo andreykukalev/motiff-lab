@@ -5,7 +5,7 @@
   players' sign-in. Run it from a clone of the repository on your own computer; running it again is safe.
 
 .DESCRIPTION
-  In the subscription that holds rg-shared and its free-tier Cosmos DB account (Visual Studio Premium):
+  In the subscription that holds rg-shared and its free-tier Cosmos DB account (Visual Studio Premium, shown as Claude Subscription):
     1. the database motifflab (400 RU/s shared) and its container projects in the shared account. It first adds up what
        the account's other databases use, and stops, creating nothing, if Motiff Lab would take it past the free 1000 RU/s;
     2. the resource group rg-motifflab (Poland Central) with the CI identity id-motifflab-github (infra/bootstrap.bicep,
@@ -34,7 +34,7 @@
 #>
 [CmdletBinding()]
 param(
-  [string]$Subscription = '[Andrey Kukalev] Visual Studio Premium',
+  [string]$Subscription = 'a89940b5-fb2a-470e-95a4-5f71aa2c27e4',
   [ValidatePattern('^[a-z0-9]{1,26}$')][string]$Domain = 'motifflab',
   [ValidatePattern('^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$')][string]$Repository = 'andreykukalev/motiff-lab',
   [string]$WebHost,

@@ -137,7 +137,7 @@ git pull
 .\infra\azure\setup.ps1
 ```
 
-If Windows refuses to run scripts, start it with `powershell -ExecutionPolicy Bypass -File .\infra\azure\setup.ps1`. The script signs in where it needs to (a browser window opens: choose the account that owns *[Andrey Kukalev] Visual Studio Premium*, not a work account), shows what it will create, and asks once. Then:
+If Windows refuses to run scripts, start it with `powershell -ExecutionPolicy Bypass -File .\infra\azure\setup.ps1`. The script signs in where it needs to (a browser window opens: choose the account that owns the Visual Studio Premium subscription, shown as *Claude Subscription*, not a work account), shows what it will create, and asks once. Then:
 
 1. it adds up the RU/s the shared account's databases already use. If Motiff Lab's 400 RU/s fit in the free 1000, it creates the database `motifflab` with the container `projects` (partition `/ownerId`) there, changing nothing on the account itself or its other databases. If they don't (cix's two databases take 800), it creates Motiff Lab's own serverless account `cosmos-motifflab-<subscription prefix>` in `rg-motifflab` instead, with the same database and container: no reserved RU/s, billed only for requests and storage (cents a month at this use; Andrei's choice, 2026-10-30). A later run finds that account and keeps it;
 2. creates `rg-motifflab` with the CI identity `id-motifflab-github` ([`bootstrap.bicep`](bootstrap.bicep), Contributor on that group only), `id-motifflab-api`, with data access to the `motifflab` database only, and the web app's Static Web App `swa-motifflab` ([`main.bicep`](main.bicep), Free plan), whose address it keeps as `WEB_HOST`;
