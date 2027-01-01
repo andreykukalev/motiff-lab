@@ -61,7 +61,7 @@ every screen of the app is built from it. As part of `Platform` it uses nothing 
   kit's buttons have it of `PolkaPress`, anything else touched in a list says it itself. Nothing put away
   (`polkaPutAway`, set by `polkaAway`) is touched. `PolkaListTouchTests.swift`.
 - `PolkaPage.swift`: the page of notes is white in both themes (`color.page`, #1284): `polkaOnPage`, what lies on it drawn in the light
-  theme; `polkaNotesCard`, a panel's notes on a white card in the dark one.
+  theme; `polkaNotesCard`, a panel's notes on a white card in both.
 - Components, each with a static `look(…)` for every state: `PolkaButtons.swift` (main, normal, text, danger, on a
   screen or in a panel), `PolkaShelfLayout.swift` (`PolkaShelfRows`, the light shelf itself of either
   piece screen, in six groups: `left`, `metronome`, `middle`, `back`, `speed`, `edge`, each with its place whether or not a view has

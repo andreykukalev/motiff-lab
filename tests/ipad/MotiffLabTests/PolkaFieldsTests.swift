@@ -63,7 +63,7 @@ final class PolkaFieldsTests: XCTestCase {
         let ru = UIText.of("ru")
         let field = PolkaIntakePieceField(title: "Прелюдия и фуга до мажор из первого тома", detail: "Иоганн Себастьян Бах", text: ru) {}
         let own = OfferedSize.of(field, width: nil)
-        XCTAssertEqual(own.height, PolkaSize.touchMin, accuracy: 1, "one line where there is room")
+        XCTAssertEqual(own.height, PolkaSize.field, accuracy: 1, "one line where there is room")
         let room = PolkaFormMeasure.noteLeast
         let narrow = OfferedSize.of(field, width: room)
         XCTAssertGreaterThan(narrow.height, own.height)

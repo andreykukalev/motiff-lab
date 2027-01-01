@@ -144,8 +144,8 @@ enum PolkaSize {
     static let panelWidthNarrow: CGFloat = 320
     /// Наименьшая ширина, которая остаётся нотам рядом с боковой панелью (решает экран, а не пьеса); меньше, панель открывается окном во всю ширину (25.12)
     static let notesWidthMin = PolkaMillimetres(90)
-    /// Andrei, 2026-12-29, 15:35Z: the button back to the place is 49×64, not the kit's 70
-    static let backButton: CGFloat = 49
+    /// Кнопка возврата на полке «Назад к тактам 4–8», высота 60
+    static let backButton: CGFloat = 88
     /// Прежнее место на линии пьесы: пустая рамка, скругление 4, обводка edge 2
     static let backFrame: CGFloat = 8
     /// Метроном на полке: значок и «^» 44, высота 60

@@ -117,7 +117,7 @@ final class PolkaNarrowRowsTests: XCTestCase {
         XCTAssertEqual(OfferedSize.of(row, width: popover, at: .accessibility5).height, under + sides, accuracy: 1)
         XCTAssertEqual(OfferedSize.of(row, width: 2 * popover, at: .accessibility5).height,
                        OfferedSize.of(words, width: nil, at: .accessibility5).height + sides, accuracy: 1)
-        XCTAssertEqual(OfferedSize.of(row, width: popover).height, PolkaSize.reach, accuracy: 1)
+        XCTAssertEqual(OfferedSize.of(row, width: popover).height, PolkaSize.control + sides, accuracy: 1)
     }
 
     /// E-shelf26-12, E-pupitr-top-4: a panel's header, its row of the place and the piece's title grow to the first
