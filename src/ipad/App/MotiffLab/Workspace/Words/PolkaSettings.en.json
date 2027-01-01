@@ -174,7 +174,7 @@
   "polkaSettings.delete.otherCopies.many": "the online copies of the other {0} pieces",
   "polkaSettings.delete.copies.one": "the online copy of {0} piece",
   "polkaSettings.delete.copies.many": "the online copies of {0} pieces",
-  "polkaSettings.delete.profile": "the name, the photo and the online copy of the playlists",
+  "polkaSettings.delete.profile": "the name, the photo, the online copies of the playlists and of the stack of pieces",
   "polkaSettings.delete.stays": "Stay on this iPad:",
   "polkaSettings.delete.here": "the pieces, marks, recordings and conversations",
   "polkaSettings.delete.signInStays": "The email and password for signing in stay for now: the app cannot delete them yet.",
