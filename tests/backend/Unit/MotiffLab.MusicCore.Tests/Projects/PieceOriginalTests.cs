@@ -26,7 +26,7 @@ public class PieceOriginalTests
     private static byte[] Scanned() =>
         File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "Import", "Scan", "Fixtures", "homr-fur-elise-page1.musicxml"));
 
-    private static byte[] Midi() => MidiExporter.Export(
+    internal static byte[] Midi() => MidiExporter.Export(
         [new Note { Id = "n_1", Pitch = new Pitch(60), Span = new TickSpan(Tick.Zero, 480), Velocity = 80, Track = 0, Attribution = Attribution.Imported }],
         [],
         MeterMap.Default,
