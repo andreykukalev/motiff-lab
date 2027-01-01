@@ -45,7 +45,8 @@ final class PdfHalves {
 
     /// Makes the halves for `page`, at rest on the screen `size` big, and for the next, and lets go of the others. Changes
     /// `ready` once each is made.
-    func make(from page: Int, of document: PDFDocument, size: CGSize, scale: CGFloat) {
+    /// `over`: what lies over the pages.
+    func make(from page: Int, of document: PDFDocument, over: PdfOver?, size: CGSize, scale: CGFloat) {
         making?.cancel()
         if source?.document !== document {
             source = PdfPictures(document).map { (document, $0) }
@@ -57,13 +58,24 @@ final class PdfHalves {
         making = Task { [weak self] in
             for page in pages where self?.ready[page] == nil {
                 let next = document.page(at: page)
-                // Links have no look of their own, and the pages in view have none (`takeLinksOff`).
-                let marked = next?.annotations.contains { $0.type != "Link" } == true
-                let own = marked ? next?.thumbnail(of: size, for: .cropBox) : nil
+                let own = next.flatMap { Self.marked($0, over, size: size) }
                 let half = await pictures.half(after: page, size: size, scale: scale, own: own)
                 guard !Task.isCancelled else { return }
                 self?.ready[page] = half
             }
+        }
+    }
+
+    /// PDFKit's picture of a page with marks on it, and what lies `over` it; nil for a page with none.
+    private static func marked(_ page: PDFPage, _ over: PdfOver?, size: CGSize) -> UIImage? {
+        // Links have no look of their own, and the pages in view have none (`takeLinksOff`).
+        let covered = over?.lies(on: page) == true
+        guard covered || page.annotations.contains(where: { $0.type != "Link" }) else { return nil }
+        let printed = page.thumbnail(of: size, for: .cropBox)
+        guard covered else { return printed }
+        return UIGraphicsImageRenderer(size: size).image { renderer in
+            printed.draw(in: CGRect(origin: .zero, size: size))
+            over?.draw(over: page, size: size, in: renderer.cgContext)
         }
     }
 }
@@ -80,7 +92,7 @@ extension BarPdfView {
     /// The pages at rest: what shows over them before the next turns is made ready (`halves`).
     func makeAhead() {
         guard aheadComes, !zoomed, let document, let sheet else { return }
-        halves.make(from: first, of: document, size: sheet.size, scale: traitCollection.displayScale)
+        halves.make(from: first, of: document, over: pageOverlayViewProvider as? PdfOver, size: sheet.size, scale: traitCollection.displayScale)
     }
 
     /// What of the next page shows over the one in view first; nil: it turns whole, zoomed in by a pinch too (E-score-24).

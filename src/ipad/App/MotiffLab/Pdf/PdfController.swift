@@ -43,6 +43,8 @@ final class PdfController: NSObject, ObservableObject {
     weak var view: PDFView?
     /// The pages turned or brought to a page are at rest in the view (`BarPdfView.rested`), for the speed tests' mark.
     var rested: () -> Void = {}
+    /// The strokes over the pages.
+    let inkPages = PdfInkPages()
     /// The pen over the pages, and who writes and who scrolls (#479 items 7 and 18).
     let ink = InkInput()
     /// The pages' view was made, a new one each time they come on the screen, and the pen is over it.
@@ -120,6 +122,7 @@ final class PdfController: NSObject, ObservableObject {
         strokes = answer.strokes
         isPhotos = answer.isPhotos
         fileName = answer.fileName
+        inkPages.clear()
         document = read
         ProbeCounts.shared.mark("pdfshown")
         markPages()
@@ -206,7 +209,7 @@ final class PdfController: NSObject, ObservableObject {
     }
 
     /// The strokes on each page and the carmine tab on each bookmarked page's right edge, near the top (the web app's
-    /// `.pdf-page.bookmarked`), drawn by PDFKit with the pages; the strokes as the eraser left them while it is pressed.
+    /// `.pdf-page.bookmarked`), drawn by PDFKit with the page; the strokes (PdfInkPages) as the eraser left them while it is pressed.
     func markPages() {
         guard let document else { return }
         let marked = Set(bookmarks.map(\.page))
@@ -218,7 +221,7 @@ final class PdfController: NSObject, ObservableObject {
             for annotation in page.annotations where annotation is BookmarkTab {
                 page.removeAnnotation(annotation)
             }
-            InkMark.put(inked[number] ?? [], on: page)
+            inkPages.put(inked[number] ?? [], on: page)
             if marked.contains(number) {
                 page.addAnnotation(BookmarkTab(on: page))
             }
@@ -230,8 +233,7 @@ final class PdfController: NSObject, ObservableObject {
     /// One page's strokes drawn again, `number` from 1, as the eraser moves over it.
     func markInk(on number: Int) {
         guard let page = document?.page(at: number - 1) else { return }
-        InkMark.put(shown(strokes).filter { $0.page == number }, on: page)
-        view?.annotationsChanged(on: page)
+        inkPages.put(shown(strokes).filter { $0.page == number }, on: page)
     }
 
     nonisolated static func bookmarks(_ marks: Any?) -> [PageBookmarkEntry] {
