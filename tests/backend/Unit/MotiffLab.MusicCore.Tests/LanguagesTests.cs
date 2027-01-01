@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace MotiffLab.MusicCore.Tests;
 
 public class LanguagesTests
@@ -15,6 +17,9 @@ public class LanguagesTests
         Assert.Equal(expected, Languages.Of(tag));
 
     [Fact]
-    public void Every_language_has_a_tag_that_gives_it_back() => Assert.Equal(
-        Enum.GetValues<TextLanguage>(), Languages.Tags.Select(Languages.Of));
+    public void Every_language_has_the_tag_of_its_name()
+    {
+        Assert.Equal(Enum.GetValues<TextLanguage>(), Languages.Tags.Select(Languages.Of));
+        Assert.All(Enum.GetValues<TextLanguage>(), language => Assert.Equal(language.ToString(), CultureInfo.GetCultureInfo(language.Tag()).EnglishName));
+    }
 }

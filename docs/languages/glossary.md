@@ -11,7 +11,7 @@ The names of music terms were checked on 2027-01-01 against the articles of each
 - To the musician: uk, be, pl, lt and es speak as the Russian does, short and without a pronoun where that reads well. Where one
   is needed: uk «ви», be «вы», pl the imperative singular for a command and no form of address elsewhere, lt «jūs», es «tú»,
   it «tu», fr «vous», de «du».
-- A button is an infinitive in uk, be, de, fr and lt, an imperative in es, it and pl, as the systems of Apple write it.
+- A button is an infinitive in uk, be, de, es, fr and lt, an imperative in it and pl, as the systems of Apple write it.
 - Numbers: a decimal comma in all the eight. Quotation marks: uk, be, it, es, fr «…» (fr with a no-break space inside), pl and lt „…”
   and „…“, de „…“.
 - Chords, the numerals of steps, a tempo's Italian word and the signs of notation stay as they are: C♯m7, V7, Andante, *p*.
@@ -33,7 +33,7 @@ The names of music terms were checked on 2027-01-01 against the articles of each
 | minor | минор | мінор | мінор | minore | minoras | mineur | menor | Moll | moll |
 | key signature | ключевые знаки | ключові знаки | ключавыя знакі | armatura di chiave | raktiniai ženklai | armure | armadura | Vorzeichen | znaki przykluczowe |
 | relative key | параллельная тональность | паралельна тональність | паралельная танальнасць | tonalità relativa | lygiagrečioji tonacija | tonalité relative | tonalidad relativa | Paralleltonart | tonacja równoległa |
-| parallel key | одноимённая тональность | однойменна тональність | аднайменная танальнасць | tonalità parallela | vienavardė tonacija | tonalité homonyme | tonalidad homónima | gleichnamige Tonart | tonacja jednoimienna |
+| parallel key | одноимённая тональность | однойменна тональність | аднайменная танальнасць | tonalità omonima | vienavardė tonacija | tonalité homonyme | tonalidad homónima | gleichnamige Tonart | tonacja jednoimienna |
 | circle of fifths | квинтовый круг | квінтове коло | квінтавае кола | circolo delle quinte | kvintų ratas | cycle des quintes | círculo de quintas | Quintenzirkel | koło kwintowe |
 | scale, mode | лад | лад | лад | modo | dermė | mode | modo | Modus | skala |
 | scale (played) | гамма | гама | гама | scala | gama | gamme | escala | Tonleiter | gama |
