@@ -370,7 +370,7 @@ final class FacadeTests: XCTestCase {
         XCTAssertEqual(kept.page, 2)
         XCTAssertEqual(kept.u, 100 / 595, accuracy: 1e-6)
         XCTAssertEqual(kept.path(in: box).last?.x ?? 0, 200, accuracy: 1e-6, "a stroke comes back where it was written")
-        XCTAssertTrue(pdf.document?.page(at: 1)?.annotations.contains { $0 is InkMark } ?? false)
+        XCTAssertEqual(pdf.document?.page(at: 1).flatMap { pdf.inkPages.look(of: $0) }?.ids, ["pk_test"])
         XCTAssertNil(request["margin"], "a stroke begun on the page is in no margin")
 
         // A stroke begun beside the page is in its margin (v0.4), kept so and drawn where it was written.

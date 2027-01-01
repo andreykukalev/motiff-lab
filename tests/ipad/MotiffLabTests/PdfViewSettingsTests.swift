@@ -167,7 +167,7 @@ final class PdfViewSettingsTests: XCTestCase {
                 for share in [0.1, 0.6] { context.fill(CGRect(x: 40, y: sheet.height * share, width: 500, height: sheet.height * 0.3)) }
             }
         }))
-        halves.make(from: 1, of: document, size: size, scale: 1)
+        halves.make(from: 1, of: document, over: nil, size: size, scale: 1)
         XCTAssertNil(halves.half(over: 1, size: size), "not ready yet")
         await halves.making?.value
         let half = try XCTUnwrap(halves.half(over: 1, size: size))
@@ -175,7 +175,7 @@ final class PdfViewSettingsTests: XCTestCase {
         XCTAssertEqual(half.picture.size.height, 421, accuracy: 5)
         XCTAssertNotNil(halves.half(over: 2, size: size), "the next page's too")
         XCTAssertNil(halves.half(over: 1, size: CGSize(width: 400, height: 566)), "drawn for another size")
-        halves.make(from: 3, of: document, size: size, scale: 1)
+        halves.make(from: 3, of: document, over: nil, size: size, scale: 1)
         await halves.making?.value
         XCTAssertNil(halves.half(over: 3, size: size), "the page after it lies across")
         XCTAssertNil(halves.half(over: 1, size: size), "those behind are let go of")

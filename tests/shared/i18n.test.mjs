@@ -1,8 +1,8 @@
 // Every interface text the iPad app names is in English and in Russian (0018: both languages ship): a key missing in
 // both shows as the key itself, one missing only in Russian falls back to English (UIText). Every key-shaped literal of
 // the app counts, so a new way of passing a key around is covered too; the ids that are no texts are listed. The texts
-// are in one shared pair of files and one pair per feature folder (blueprint v0.7, 5.5), each key in exactly one: a
-// folder's pair holds what only that folder's Swift names.
+// are in one shared pair of files and one pair per feature folder (blueprint v0.7, 5.5), Workspace's one pair a screen
+// (SCREENS), each key in exactly one: a folder's files hold what only that folder's Swift names.
 //   node --test tests/shared
 
 import assert from "node:assert/strict";
@@ -213,10 +213,40 @@ test("every pair of text files holds strings, the same keys in English and in Ru
     }
 });
 
-test("a folder's texts are its Words/<Folder>.en.json and .ru.json, read by UIText from the app's top", () => {
-    const misplaced = pairs.filter((pair) => pair.folder && pair.stem !== `${pair.folder}/Words/${pair.folder}`);
-    // The app's top holds them under their names alone, so the folder's name keeps them apart.
+/**
+ * The Workspace folder's texts by screen, so that work on one screen does not meet another's in one file: the file and the
+ * starts of its keys, the first that fits. A key of Workspace with none of these starts is in Workspace.{en,ru}.json.
+ */
+const TOOLS = ["tools", "toolsLine", "metronome", "ramp", "countIn", "rhythm", "fingers", "chords", "byChords", "lanes"];
+const SCREENS = [
+    ["PolkaAssistant", ["polkaPiece.assistant", "padAssistant"]],
+    ["PolkaPencil", ["polkaPiece.pencil", "polkaPiece.stylus"]],
+    ["PolkaTools", TOOLS.map((tool) => `polkaPiece.${tool}`)],
+    ["PolkaTakes", ["polkaPiece.takes"]],
+    ["PolkaPiece", ["polkaPiece"]],
+    ["PolkaLibrary", ["polkaLibrary", "polkaStack"]],
+    ["PolkaRecording", ["polkaRecording"]],
+    ["PolkaDraft", ["polkaDraft", "polkaTry"]],
+    ["PolkaSettings", ["polkaSettings", "polkaAccount"]],
+    ["PolkaPdf", ["polkaPdf"]],
+    ["PolkaIntake", ["polkaIntake"]],
+    ["PolkaMaterials", ["polkaMaterials"]],
+];
+const screenOf = (key) =>
+    SCREENS.find(([, starts]) => starts.some((start) => key === start || key.startsWith(`${start}.`)))?.[0] ?? "Workspace";
+
+test("a folder's texts are in its Words/, one pair of files a folder and one a screen of Workspace, read by UIText from the app's top", () => {
+    // The app's top holds them under their names alone, so the folder's or the screen's name keeps them apart.
+    const misplaced = pairs.filter(({ folder, stem }) => {
+        const names = folder === "Workspace" ? ["Workspace", ...SCREENS.map(([name]) => name)] : [folder];
+        return folder && !names.some((name) => stem === `${folder}/Words/${name}`);
+    });
     assert.deepEqual(misplaced.map((pair) => pair.name), [], "name a folder's texts <Folder>/Words/<Folder>.{en,ru}.json");
+    const wrong = pairs.filter((pair) => pair.folder === "Workspace").flatMap((pair) =>
+        Object.keys({ ...pair.en, ...pair.ru })
+            .filter((key) => pair.stem !== `Workspace/Words/${screenOf(key)}`)
+            .map((key) => `${key}: in ${pair.name}, belongs in Workspace/Words/${screenOf(key)}.{en,ru}.json`));
+    assert.deepEqual(wrong, [], "move these keys, with their texts unchanged, to the file named");
 });
 
 test("a key lives in exactly one file", () => {
