@@ -4,8 +4,8 @@ import SwiftUI
 /// between the arrows to the neighbouring pages or own phrases, whichever «Стр. | Фразы» says (PolkaPieceLeafing, PolkaPhraseArrows). A place chosen goes by its bars over the own phrase
 /// or part it is («тема», «Фраза 2», «Часть 3б»; `PlaceName`), with the flag of its bookmark and the cross; a touch of its words opens
 /// its panel; none chosen, the own phrase or the line at the cursor stands there dashed and a touch takes it
-/// (PolkaPlaceAtCursor), also while the piece sounds, the offer following the sound; «Повтор» makes it stand out (PolkaNoPlaceOffer). As the piece opens as it was left, the middle asks
-/// where to begin instead (PolkaWhereToBegin). The count before the music stands over the place (PolkaCountOverPlace). While «Аккорды по кругу» or «Ритм без
+/// (PolkaPlaceAtCursor), also while the piece sounds, the offer following the sound; «Повтор» makes it stand out (PolkaNoPlaceOffer). As the piece opens, the
+/// middle is what it was left with at once, and asks nothing (NT-01). The count before the music stands over the place (PolkaCountOverPlace). While «Аккорды по кругу» or «Ритм без
 /// высоты» is on, «звучат аккорды» or «звучит только ритм» is under the bars, which VoiceOver hears after the place; with
 /// both on the chords sound (`PlayerSound.request`), so it says them; with neither, «ноты спрятаны» while they are (B-09), then «стоит проба» where one stands in the piece (B-39); else, while «+1 перед местом» sounds a bar (`leadBar`), «+1 · с 21.» stands
 /// in the name's place (NE-27…NE-29). It alone observes what follows the cursor, so a
@@ -22,7 +22,6 @@ struct PolkaPieceShelfMiddle: View {
     @ObservedObject var chords: PolkaChordRound
     @ObservedObject var hiding: PolkaHiddenNotes
     @ObservedObject var bookmarks: ContentsController
-    @ObservedObject var asLeft: PolkaPieceAsLeft
     @ObservedObject var noPlace: PolkaNoPlaceOffer
     @ObservedObject var standing: PolkaStandingTries
     /// The bar that sounds before the place; nil for none.
@@ -44,7 +43,6 @@ struct PolkaPieceShelfMiddle: View {
         chords = session.tools.chords
         hiding = session.tools.hiding
         bookmarks = session.phrases.bookmarks.kept
-        asLeft = session.offers.asLeft
         noPlace = session.offers.noPlace
         standing = session.tools.drafts.standing
         self.leadBar = leadBar
@@ -57,24 +55,6 @@ struct PolkaPieceShelfMiddle: View {
     private var beats: BarBeats { session.player.barBeats }
 
     var body: some View {
-        // The question takes the room of the whole middle, so nothing beside it moves as it goes.
-        middle.opacity(asLeft.asking == nil ? 1 : 0)
-            .allowsHitTesting(asLeft.asking == nil)
-            .accessibilityHidden(asLeft.asking != nil)
-            .overlay {
-                if let left = asLeft.asking { whereToBegin(left) }
-            }
-    }
-
-    private func whereToBegin(_ left: PolkaPieceAsLeft.Left) -> some View {
-        let chosen = selection.selection
-        return PolkaWhereToBegin(left: left, place: chosen.map { session.phrases.words(of: $0, titled: true) }, placeSpoken: chosen.map(heard),
-                                 first: beats.at(asLeft.start).map { BarSpan($0.bar, $0.bar).words(text) } ?? "", beats: beats, text: text,
-                                 goOn: asLeft.goOn, start: asLeft.toStart)
-            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-    }
-
-    private var middle: some View {
         PolkaShelfMiddle {
             arrow(.back)
         } place: {

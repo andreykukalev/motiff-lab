@@ -196,10 +196,6 @@ export function tapOnMark(target: Element | null): boolean {
         post({ standingTry: { onset: Number(standing.dataset.onset), back: target?.closest(".try-back") !== null } });
         return true;
     }
-    if (target?.closest(".way-back")) {
-        post({ wayBack: true });
-        return true;
-    }
     return false;
 }
 

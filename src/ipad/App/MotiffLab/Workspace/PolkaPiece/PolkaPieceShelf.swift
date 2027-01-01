@@ -105,7 +105,7 @@ struct PolkaPieceShelf: View {
     }
 
     private func pressRepeat() {
-        if selection.selection == nil { session.offers.pointAtPlace() } else { session.toggleRepeat() }
+        if selection.selection == nil { session.offers.noPlace.ask() } else { session.toggleRepeat() }
     }
 
     private func pressMetronome() {

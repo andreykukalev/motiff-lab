@@ -3,7 +3,7 @@ import SwiftUI
 /// The sheet of notes for VoiceOver and Switch Control: «Ноты», its value the pages in view (`pages`; said here and by the
 /// map), whose actions do what the gestures do. «Показать панели» is the first of
 /// them while the panels are away, «Спрятать панели» the last while they are not (brief 4.2.16). Away with the shelf, its
-/// way back is an action here, as its corners are on the paper (PolkaWayBackCorners).
+/// way back is an action here.
 struct PolkaSheetElement: View {
     let session: PolkaPieceSession
     let pages: String
@@ -18,7 +18,7 @@ struct PolkaSheetElement: View {
         var name: String {
             switch self {
             case .showPanels: "polkaPiece.panels.show"
-            case .goBack: "polkaPiece.wayBack.corner"
+            case .goBack: "polkaPiece.wayBack.action"
             case .nextPage: "pageView.next"
             case .previousPage: "pageView.previous"
             case .chooseBar: "polkaPiece.notes.chooseBar"
@@ -27,7 +27,7 @@ struct PolkaSheetElement: View {
         }
     }
 
-    /// The sheet's actions in their order, by whether the panels are away and the place left has its corners on the paper (`back`).
+    /// The sheet's actions in their order, by whether the panels are away and the way back leads somewhere (`back`).
     nonisolated static func actions(away: Bool, back: Bool) -> [Action] {
         let always: [Action] = [.nextPage, .previousPage, .chooseBar]
         return away ? (back ? [.showPanels, .goBack] : [.showPanels]) + always : always + [.hidePanels]
@@ -44,7 +44,7 @@ struct PolkaSheetElement: View {
             .accessibilityHint(text["polkaPiece.notes.hint"])
             .accessibilityIdentifier("ml-notes")
             .accessibilityActions {
-                ForEach(Self.actions(away: panels.away, back: wayBack.leads?.place != nil), id: \.self) { action in
+                ForEach(Self.actions(away: panels.away, back: wayBack.stands), id: \.self) { action in
                     Button(text[action.name]) { act(action) }
                 }
             }

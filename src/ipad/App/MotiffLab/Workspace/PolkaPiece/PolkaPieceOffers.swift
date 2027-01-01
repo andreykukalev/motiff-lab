@@ -28,17 +28,10 @@ final class PolkaPieceOffers {
     func wire(host: PolkaAsLeftHost & PolkaPlayNowHost, tools: PolkaPieceTools, told: PolkaTold) {
         asLeft.host = host
         asLeft.wire()
-        noPlace.wire(panels: tools.panels, asLeft: asLeft)
+        noPlace.wire(panels: tools.panels)
         line.holds = { [weak tools] in tools?.workInPlace ?? false }
         line.wire(released: tools.workChanged)
         playNow.wire(host: host, chords: tools.chords, rhythm: tools.rhythm)
         structure.wire(told: told)
-    }
-
-    /// «Повтор» touched with no place: where one is taken stands out, in the usual middle of the shelf, which the question where to
-    /// begin gives way to.
-    func pointAtPlace() {
-        asLeft.answer()
-        noPlace.ask()
     }
 }

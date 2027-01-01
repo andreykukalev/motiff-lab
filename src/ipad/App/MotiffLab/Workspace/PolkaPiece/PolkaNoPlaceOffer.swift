@@ -24,20 +24,20 @@ final class PolkaNoPlaceOffer: ObservableObject {
         self.text = text
     }
 
-    /// The line with its edges dashed in the notes: the one `found` while the shelf offers it, so with no place `chosen`, the panels
-    /// not `away` and no question where to begin (`asks`); an own phrase has its signs. nil for none.
-    nonisolated static func dashed(_ found: PolkaPlaceAtCursor.Found, chosen: Bool, away: Bool, asks: Bool) -> Range<Double>? {
-        guard !chosen, !away, !asks, case .place(.line(let ticks)) = found else { return nil }
+    /// The line with its edges dashed in the notes: the one `found` while the shelf offers it, so with no place `chosen` and the panels
+    /// not `away`; an own phrase has its signs. nil for none.
+    nonisolated static func dashed(_ found: PolkaPlaceAtCursor.Found, chosen: Bool, away: Bool) -> Range<Double>? {
+        guard !chosen, !away, case .place(.line(let ticks)) = found else { return nil }
         return ticks
     }
 
     /// A place chosen ends the moment `pointed`; the edges follow what the shelf offers, told again to a page that shows anew. Once,
     /// from the session's `wire`.
-    func wire(panels: PolkaPanelsAway, asLeft: PolkaPieceAsLeft) {
+    func wire(panels: PolkaPanelsAway) {
         let chosen = score.selectionModel.$selection.map { $0 != nil }.removeDuplicates()
         chosen.filter { $0 }.sink { [weak self] _ in self?.end() }.store(in: &following)
-        atCursor.$found.combineLatest(chosen, panels.$away, asLeft.asks)
-            .map { found, chosen, away, asks in Self.dashed(found, chosen: chosen, away: away, asks: asks) }
+        atCursor.$found.combineLatest(chosen, panels.$away)
+            .map { found, chosen, away in Self.dashed(found, chosen: chosen, away: away) }
             .removeDuplicates()
             .combineLatest(score.$shown.removeDuplicates())
             .filter { $1 }

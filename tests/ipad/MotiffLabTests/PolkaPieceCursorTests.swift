@@ -85,15 +85,21 @@ final class PolkaPieceCursorTests: XCTestCase {
         XCTAssertEqual(session.wayBack.leads?.place, SelectionSpan(first))
     }
 
-    func testAnEdgeMovedIsNoNewPlace() {
+    /// Behaviour, «Сообщения»: no notice while the shelf shows the place and the way back to it as it was; with the panels away the
+    /// notice has that way (BP-08).
+    func testAnEdgeMovedLeavesThePlaceBeforeForTheWayBack() {
         let session = session(9_000_804)
         choose(first, in: session)
         session.closeNotice()
         choose(ScoreSelection(onset: 1_920, end: 2_880, firstBar: 5, lastBar: 6), in: session)
         XCTAssertEqual(session.player.selection, 1_920..<2_880)
-        XCTAssertEqual(session.notice?.text, session.text.format("polkaPiece.edgeMoved", "5–6"), "BP-08: what the place is now")
+        XCTAssertNil(session.notice)
+        XCTAssertEqual(session.wayBack.leads?.place, SelectionSpan(first))
+
+        session.tools.panels.hide()
+        choose(ScoreSelection(onset: 1_920, end: 3_360, firstBar: 5, lastBar: 7), in: session)
+        XCTAssertEqual(session.notice?.text, session.text.format("polkaPiece.edgeMoved", "5–7"), "what the place is now")
         XCTAssertEqual(session.notice?.bringsBack, true)
-        XCTAssertNil(session.wayBack.leads, "it is the same place still")
     }
 
     /// A double tap's first tap moves the cursor (the page's); the new place its second tap chooses brings the cursor

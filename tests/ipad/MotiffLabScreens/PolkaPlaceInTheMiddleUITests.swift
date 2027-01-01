@@ -86,8 +86,8 @@ final class PolkaPlaceInTheMiddleUITests: XCTestCase {
             let offer = walk.element(id: "ml-place-offer")
             try walk.see("the first line offered") { offer.exists && offer.label.hasPrefix("Строка") }
             let first = offer.label
-            try walk.press(walk.button("Предыдущая фраза. Своих фраз нет"), "the arrow back")
-            try walk.need(walk.element("Своих фраз нет"), "why it leads nowhere")
+            try walk.press(walk.button(beginning: "Назад. "), "the arrow back, on the first page")
+            try walk.need(walk.element("Дальше некуда"), "why it leads nowhere")
             try walk.until("nothing else changed") { $0.span("sel") == nil && $0.int("tick") == 0 && !$0.on("playing") }
             XCTAssertEqual(offer.label, first)
 
