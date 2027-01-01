@@ -137,7 +137,7 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
                 VStack(spacing: 0) {
                     if !stand.alone { top(stand) }
                     PolkaCarriedContent(motion: motion, room: stand.layout.room, safeTop: stand.safe.top, ground: notes == nil || fills ? .clear : PolkaColor.page,
-                                        content: content(stand.layout, stand.laid.beside).padding(insets(stand.laid, stand))
+                                        content: content(stand.layout, stand.laid.beside).padding(insets(stand.laid, stand)).polkaHeld(foot?.held?.notes)
                                             .accessibilityHidden(stand.window && !covered && !away))
                         .modifier(PolkaContentEdge(clips: !fills))
                         .offset(y: -stand.raised)
@@ -172,7 +172,7 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
             // The content lies over where the two meet.
             .background { VStack(spacing: 0) { ground(.top, stand); ground(.bottom, stand) }.ignoresSafeArea() }
             .onChange(of: stand.layout.landscape, initial: true) { _, now in turned(now) }
-            .onChange(of: Wanted(shape: stand.wanted, width: proxy.size.width, alone: stand.alone), initial: true) { was, now in
+            .onChange(of: Wanted(shape: stand.wanted, width: proxy.size.width, alone: stand.alone, held: foot?.held?.height), initial: true) { was, now in
                 goes(from: was, to: now, stand)
             }
         }
@@ -196,14 +196,14 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
         let sunk: CGFloat
         /// The whole screen's height: past it nothing is seen.
         let foot: CGFloat
-        /// How high what stands at the content's foot is.
-        let footHeight: CGFloat
     }
 
     private struct Wanted: Equatable {
         let shape: PolkaFrameMotion.Shape
         let width: CGFloat
         let alone: Bool
+        /// How high the finger holds what stands at the foot.
+        let held: CGFloat?
     }
 
     private var stripRest: CGFloat { hasStrip ? PolkaSize.stripRest : 0 }
@@ -216,23 +216,28 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
                                            density: ScreenDensity.now)
         let seen = panelOpen && !bare && !panelBehind
         let window = layout.covers(panel: seen)
-        let footHeight = foot?.height(layout.room) ?? 0
+        let footHeight = foot?.takes(of: layout.room) ?? 0
         // Covered, it is not laid out again for panels that go and come over what covers it.
         let room = PolkaFrameMotion.Room(beside: seen && (covered || !away) && !window, filled: filled,
                                          lowered: plaque != nil && !alone && (away || !window) ? PolkaFramePlaque.room : 0,
-                                         foot: covered || !away ? footHeight : 0)
+                                         foot: covered || !away ? footHeight : 0, held: foot?.held != nil)
         let wanted = PolkaFrameMotion.Shape(room: room, panel: seen && !away, foot: foot != nil && !alone && !away, bars: !away || alone,
                                             raised: notes != nil && !fills && !alone && away)
         let shown = motion.seen ?? wanted
         return Stand(layout: layout, safe: safe, alone: alone, window: window, wanted: wanted, shown: shown, laid: motion.laid ?? room,
                      raised: shown.raised ? PolkaSize.topbar : 0, sunk: shown.bars ? 0 : shelfHeight + (hasStrip ? max(stripHeight, PolkaSize.strip) : 0) + safe.bottom,
-                     foot: safe.top + size.height + safe.bottom, footHeight: footHeight)
+                     foot: safe.top + size.height + safe.bottom)
     }
 
     /// The screen is wanted otherwise: all of it goes there together, or is there at once where the screen itself is another.
     private func goes(from was: Wanted, to now: Wanted, _ stand: Stand) {
-        motion.go(to: now.shape, still: still || covered || was.width != now.width || was.alone != now.alone, notes: notes) { from in
-            let left = insets(stand.laid, stand), room = stand.layout.room
+        // Under the finger it is drawn where that is, and the notes with it.
+        if was != now, was.shape == now.shape, now.held != nil { return }
+        if let held = was.held, now.held == nil { motion.letGo(at: held) }
+        motion.go(to: now.shape, still: still || covered || was.width != now.width || was.alone != now.alone || now.held != nil, notes: notes) { from in
+            var left = insets(stand.laid, stand)
+            left.bottom = max(left.bottom, was.held ?? 0)
+            let room = stand.layout.room, from = was.held == nil ? from : nil
             let place = CGRect(x: left.leading, y: left.top, width: room.width - left.leading - left.trailing, height: room.height - left.top - left.bottom)
             return motion.picture(of: notes, at: place, safeTop: stand.safe.top, from: from)
         }
@@ -320,7 +325,7 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
             if let foot = lastFoot.panel(alone ? nil : foot, held: motion.holdsFoot && !alone) {
                 foot.view
                     .environment(\.polkaPanelsAway, unseen)
-                    .frame(width: stand.layout.room.width, height: foot.height(stand.layout.room))
+                    .frame(width: stand.layout.room.width, height: foot.drawn(in: stand.layout.room, shown: stand.shown))
                     .polkaSurface(.popover, in: UnevenRoundedRectangle(topLeadingRadius: PolkaRadius.xl, topTrailingRadius: PolkaRadius.xl))
                     .polkaAway(unseen, slides: true)
                     .offset(y: stand.shown.foot ? 0 : stand.foot)

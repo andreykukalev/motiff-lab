@@ -47,6 +47,8 @@ final class PolkaFrameMotion: ObservableObject {
         var lowered: CGFloat = 0
         /// What stands at the content's foot takes of it (PolkaFrameFoot).
         var foot: CGFloat = 0
+        /// The finger holds that one's edge: the notes are laid out under it too and carried (`PolkaFrameFoot.Held`).
+        var held = false
     }
 
     /// What of the frame is seen.
@@ -127,6 +129,9 @@ final class PolkaFrameMotion: ObservableObject {
             stand(at: shape)
         }
     }
+
+    /// The finger leaves what stands at the foot `height` high: from there it goes.
+    func letGo(at height: CGFloat) { seen?.room.foot = height }
 
     private func stand(at shape: Shape) {
         runs += 1
@@ -281,6 +286,13 @@ struct PolkaOnItsWay: ViewModifier, Animatable {
             .scaleEffect(at.scale, anchor: .topLeading)
             .offset(x: at.move.x, y: at.move.y)
             .opacity(live ? 1 : 1 - way)
+    }
+}
+
+extension View {
+    /// The content carried under the finger (`PolkaFrameFoot.Held.notes`); nil: it stands.
+    func polkaHeld(_ move: PolkaPageMove?) -> some View {
+        scaleEffect(move?.scale ?? 1, anchor: .topLeading).offset(x: move?.move.x ?? 0, y: move?.move.y ?? 0)
     }
 }
 
