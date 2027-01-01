@@ -38,7 +38,8 @@ The app's name is a value too: every text says `{app}`. music-core has the name 
 
 The interface, music-core's sentences and the assistant's answers. What the musician wrote (notes, names, observations,
 questions) stays as written, and so do titles, composers, chords and the signs of notation. A name the app gives is worded when
-it is shown; where a file has to keep it, the file keeps a mark beside it.
+it is shown; where a file has to keep it, the file keeps a mark beside it. The terms of music and of the
+app have one translation each, in the [glossary](../../languages/glossary.md).
 
 ### 4. Which languages are offered
 

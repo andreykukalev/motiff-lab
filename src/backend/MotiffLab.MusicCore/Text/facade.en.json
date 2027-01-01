@@ -36,7 +36,6 @@
   "facade.openDocument.noNotesCouldBeRead": "No notes could be read from these pages.",
   "facade.openDocument.thisFileIsNotA": "This file is not a PDF, though its name ends in .pdf.",
   "facade.openPiece.asPlayed": "As played",
-  "facade.openPiece.en": "en",
   "facade.openPiece.onlyNotesHeardInA": "Only notes heard in a recording can be written as played.",
   "facade.openPiece.thisIdeaKeepsANote": "This idea keeps a note, not a variation.",
   "facade.openPiece.variation": "Variation",

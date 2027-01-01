@@ -36,7 +36,6 @@
   "facade.openDocument.noNotesCouldBeRead": "На этих страницах не удалось прочитать нот.",
   "facade.openDocument.thisFileIsNotA": "Этот файл не PDF, хотя его имя кончается на .pdf.",
   "facade.openPiece.asPlayed": "Как сыграно",
-  "facade.openPiece.en": "ru",
   "facade.openPiece.onlyNotesHeardInA": "Как сыграно можно записать только ноты, услышанные в записи.",
   "facade.openPiece.thisIdeaKeepsANote": "В этой идее только заметка, вариации нет.",
   "facade.openPiece.variation": "Вариация",

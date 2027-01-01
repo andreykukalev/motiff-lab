@@ -62,7 +62,7 @@ internal static class SettingsCatalogue
         Choice("assistant.answers", SettingSection.Assistant, ["onRequest", "offered"], "onRequest", new("offered", "onRequest", "onRequest"), SettingScope.Account),
 
         Choice("appearance.theme", SettingSection.Appearance, ["auto", "daylight", "night", "slate"], "auto", null, SettingScope.Device),
-        Choice("appearance.language", SettingSection.Appearance, ["en", "ru"], "en", null, SettingScope.Device),
+        Choice("appearance.language", SettingSection.Appearance, Languages.Tags, "en", null, SettingScope.Device),
 
         Switch("account.saveOnline", SettingSection.Account, null, SettingScope.Device),
         Switch("account.analytics", SettingSection.Account, null, SettingScope.Device),
@@ -107,6 +107,6 @@ internal static class SettingsCatalogue
     private static Setting Switch(string id, SettingSection section, PresetValues? presets, SettingScope scope, bool on = false) =>
         new(id, section, SettingKind.Switch, s_switch, presets?.Practising ?? Text(on), presets, scope);
 
-    private static Setting Choice(string id, SettingSection section, string[] choices, string fallback, PresetValues? presets, SettingScope scope) =>
+    private static Setting Choice(string id, SettingSection section, IReadOnlyList<string> choices, string fallback, PresetValues? presets, SettingScope scope) =>
         new(id, section, SettingKind.Choice, choices, presets?.Practising ?? fallback, presets, scope);
 }

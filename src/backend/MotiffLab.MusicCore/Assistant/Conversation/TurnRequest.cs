@@ -129,9 +129,9 @@ public sealed record TurnRequest(string Language, JsonElement Context, IReadOnly
             return "The consent is not the one the assistant asks for now.";
         }
 
-        if (!json.TryGetProperty("language", out JsonElement language) || language.GetString() is not ("en" or "ru"))
+        if (!json.TryGetProperty("language", out JsonElement language) || !Languages.Tags.Contains(language.GetString()))
         {
-            return "The language is en or ru.";
+            return $"The language is one of {string.Join(", ", Languages.Tags)}.";
         }
 
         return Contents(json);

@@ -41,5 +41,5 @@ internal static class Messages
         return file.RootElement.EnumerateObject().ToFrozenDictionary(static text => text.Name, static text => text.Value.GetString()!.Replace("{app}", AppIdentity.Name, StringComparison.Ordinal), StringComparer.Ordinal);
     }
 
-    private static string FileName(string area, TextLanguage language) => $"{area}.{(language == TextLanguage.Russian ? "ru" : "en")}.json";
+    private static string FileName(string area, TextLanguage language) => $"{area}.{language.Tag()}.json";
 }

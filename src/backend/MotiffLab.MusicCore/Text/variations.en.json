@@ -159,7 +159,7 @@
   "variations.texture.theBassNowStaysOn": "The bass now stays on {pitch}: {nowCount, plural, =1 {1 note} other {{nowCount} notes}}; {unchanged}.",
   "variations.texture.theBassPlaysRootsOne": "the bass plays {roots, plural, =1 {1 root} other {{roots} roots}}, one per chord",
   "variations.texture.theChordsKeepTheirNotes": "The chords keep their notes and change position: {was} become {now}; {octaves}, and the melody and the rhythm are unchanged.",
-  "variations.texture.theChordsKeepTheirNotesAnd": "{toUpperInvariant}{octaves}; the chords keep their notes, and the melody and the rhythm are unchanged.",
+  "variations.texture.theChordsKeepTheirNotesAnd": "{moves}; the chords keep their notes, and the melody and the rhythm are unchanged.",
   "variations.texture.theMelodyAndTheNotes": "the melody and the notes over the bass are unchanged",
   "variations.texture.up": "{upUp, select, yes { up} other { down}}",
   "variations.texture.upDown": " ({up} up, {down} down)",
