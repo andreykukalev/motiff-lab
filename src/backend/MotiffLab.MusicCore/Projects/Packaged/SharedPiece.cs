@@ -101,19 +101,23 @@ internal static class SharedPiece
     };
 
     /// <summary>
-    /// A piece with no notes is its PDF, <see cref="PieceOriginal.DocumentId"/>. When the sender keeps that one home and sends
-    /// another PDF, the two change places in the copy, each with the marks on its pages; else the piece and the ids as they are.
+    /// A piece with no notes is its PDF or photos, <see cref="PieceOriginal.DocumentId"/>. When the sender keeps those home and
+    /// sends others, the two change places in the copy, each with the marks on its pages; else the piece and the ids as they are.
     /// </summary>
     private static (Project Project, IReadOnlySet<string> Originals) PdfFirst(Project project, IReadOnlySet<string> originals)
     {
         if (originals.Contains(PieceOriginal.DocumentId) || project.FindOriginal(PieceOriginal.DocumentId) is not { } home
-            || project.Originals.FirstOrDefault(original => original.Kind == OriginalKind.Pdf && originals.Contains(original.Id)) is not { } goes)
+            || project.Originals.FirstOrDefault(original => original.Kind is OriginalKind.Pdf or OriginalKind.Images && originals.Contains(original.Id)) is not { } goes)
         {
             return (project, originals);
         }
 
         DocumentMarks homes = project.DocumentMarks;
-        Project swapped = (project with { Document = null, DocumentMarks = project.PageMarksOf(goes.Id) })
+        PartOf? part = project.PartOf is not { } place ? null
+            : place.Original == home.Id ? place.Under(goes.Id)
+            : place.Original == goes.Id ? place.Under(home.Id)
+            : place;
+        Project swapped = (project with { Document = null, DocumentMarks = project.PageMarksOf(goes.Id), PartOf = part })
             .WithOriginal(PieceOriginals.Renamed(goes, home.Id)).WithOriginal(PieceOriginals.Renamed(home, goes.Id)).WithPageMarks(goes.Id, homes);
         return (swapped, new HashSet<string>(originals.Where(id => id != goes.Id)) { home.Id });
     }

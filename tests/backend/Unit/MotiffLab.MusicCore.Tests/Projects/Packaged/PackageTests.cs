@@ -139,6 +139,23 @@ public class PackageTests
         Assert.Throws<InvalidOperationException>(static () => Written(Header(), static writer => writer.AddFiles(Piece(), s_files)));
     }
 
+    [Theory]
+    [InlineData(PieceOriginal.DocumentId)]
+    [InlineData("src_photos")]
+    public void A_piece_without_notes_goes_with_only_photos(string id)
+    {
+        Project piece = Project.CreateDocument("p_1", "Ноктюрн.pdf", OriginalOperationsTests.s_pdf, s_now);
+        byte[] photos = [.. OriginalOperationsTests.s_pdf, (byte)'\n'];
+        piece = id == PieceOriginal.DocumentId
+            ? piece.WithOriginal(piece.FindOriginal(id)! with { Kind = OriginalKind.Images })
+            : piece.AddOriginal(new PieceOriginal(id, OriginalKind.Images, "Фото.pdf", OriginalKept.File, s_now), photos);
+
+        using PackageReader package = PackageReader.Open(Written(Header(), writer => writer.Add(piece, new HashSet<string> { id }, marks: false)));
+
+        PieceOriginal sent = Assert.Single(package.Piece(0).Originals);
+        Assert.Equal((PieceOriginal.DocumentId, OriginalKind.Images), (sent.Id, sent.Kind));
+    }
+
     [Fact]
     public void A_piece_that_is_only_its_pdf_does_not_go_without_it()
     {
@@ -294,6 +311,14 @@ public class PackageTests
         using PackageReader package = PackageReader.Open(Changed(OnePiece(), "pieces/1.json", static _ => ProjectFile.Write(Piece() with { Metadata = new PieceMetadata(null, null, ["чужой тег"], null) })));
 
         Assert.Empty(package.Piece(0).Metadata.Tags);
+    }
+
+    [Fact]
+    public void A_note_no_piano_plays_in_a_package_someone_else_wrote_is_damage()
+    {
+        using PackageReader package = PackageReader.Open(Changed(OnePiece(), "pieces/1.json", static _ => ProjectFile.Write(SharedPieceTests.WithBarTaken(velocity: 200))));
+
+        Assert.Equal(PackageFailure.Damaged, Assert.Throws<PackageException>(() => package.Piece(0)).Failure);
     }
 
     /// <summary>A package the first version wrote opens in every later one.</summary>

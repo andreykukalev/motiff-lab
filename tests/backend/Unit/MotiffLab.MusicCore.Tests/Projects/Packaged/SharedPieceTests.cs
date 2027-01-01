@@ -108,11 +108,11 @@ public class SharedPieceTests
     }
 
     /// <summary>The piece with bar 1 taken from a recording of the sender's, a finger on the note taken.</summary>
-    private static Project WithBarTaken()
+    internal static Project WithBarTaken(int velocity = 70)
     {
         Project project = Worked();
         string printed = OpenedProject.Open(project).Notes[0].Id;
-        var taken = new TakenNote("perf-perf_1-n1", new Pitch(61), new TickSpan(new Tick(0), 240), 70, 0, Hand.Right);
+        var taken = new TakenNote("perf-perf_1-n1", new Pitch(61), new TickSpan(new Tick(0), 240), velocity, 0, Hand.Right);
         var performance = new SavedPerformance("perf_1", "Моя запись", PerformanceSource.Recording, PieceOriginalTests.Midi(), 0, [])
         {
             Taken = [new TakenBar(1, [printed], [taken])],
@@ -155,6 +155,21 @@ public class SharedPieceTests
         Assert.True(sent.DocumentMarks.IsEmpty);
         RemovedOriginal home = Assert.Single(sent.Sources.Removed);
         Assert.Equal(("src_pdf_2", "Ноктюрн.pdf", "Coda"), (home.Original.Id, home.Original.FileName, home.Marks.Bookmarks[0].Name));
+    }
+
+    [Theory]
+    [InlineData("src_book", PieceOriginal.DocumentId)]
+    [InlineData(PieceOriginal.DocumentId, "src_book")]
+    public void A_part_of_a_book_is_on_the_books_pages_whichever_file_goes(string was, string sentUnder)
+    {
+        byte[] book = [.. OriginalOperationsTests.s_pdf, (byte)'\n'];
+        Project project = Project.CreateDocument("p_1", "Ноктюрн.pdf", OriginalOperationsTests.s_pdf, s_sent)
+            .AddOriginal(new PieceOriginal("src_book", OriginalKind.Pdf, "Сборник.pdf", OriginalKept.File, s_sent), book) with
+        { PartOf = PartOf.OnPages(was, 3, 5) };
+
+        Project sent = OriginalOperationsTests.RoundTrip(SharedPiece.Of(project, new HashSet<string> { "src_book" }, marks: false, s_sent));
+
+        Assert.Equal(PartOf.OnPages(sentUnder, 3, 5), sent.PartOf);
     }
 
     [Fact]

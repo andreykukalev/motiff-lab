@@ -45,7 +45,7 @@ A ZIP archive. The entries' names are fixed and numbered from 1; none comes from
 
 Made by `SharedPiece.Of`, which lists what goes. An original that stays home is a removed original of the copy (a tombstone): the notes still say what they were read from, and the same file added there takes its place, with the sender's marks on its pages if marks were sent. Descriptions carry neither the folder a file lay in nor which device holds it. The piece's dates are the package's.
 
-A piece that has no notes goes only with a PDF or a recording of it; when its first PDF stays home and another goes, that one is the copy's first (`src_pdf`). Bars taken into the notes from a performance go as note corrections, without the performance. A piece saved by a later version of the app does not go.
+A piece that has no notes goes only with a PDF, photos or a recording of it; when its first PDF or photos stay home and others go, these are the copy's first (`src_pdf`). Bars taken into the notes from a performance go as note corrections, without the performance. A piece saved by a later version of the app does not go.
 
 ## For the musician's own iPad
 

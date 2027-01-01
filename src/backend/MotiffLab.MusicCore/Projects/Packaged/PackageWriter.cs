@@ -23,7 +23,7 @@ internal sealed class PackageWriter(Stream to, PackageHeader header, Func<Projec
     /// (<see cref="SharedPiece"/>), with the sender's marks when <paramref name="marks"/>; to the musician's own iPad the piece
     /// whole, as it is saved online.
     /// </summary>
-    /// <exception cref="ArgumentException">Nothing of the piece would go: it has no notes, and no PDF or recording of it is chosen; or the piece is larger than any app reads.</exception>
+    /// <exception cref="ArgumentException">Nothing of the piece would go: it has no notes, and no PDF, photos or recording of it are chosen; or the piece is larger than any app reads.</exception>
     /// <exception cref="InvalidOperationException">A later version of the app saved it: this one does not know all that is in it.</exception>
     public void Add(Project project, IReadOnlySet<string> originals, bool marks)
     {
@@ -35,7 +35,7 @@ internal sealed class PackageWriter(Stream to, PackageHeader header, Func<Projec
             throw new InvalidOperationException("A piece saved by a later version of the app is not put into a package.");
         }
 
-        if (!project.HasNotes && !whole && !project.Originals.Any(original => original.Kind is OriginalKind.Pdf or OriginalKind.Audio && originals.Contains(original.Id)))
+        if (!project.HasNotes && !whole && !project.Originals.Any(original => original.Kind is OriginalKind.Pdf or OriginalKind.Images or OriginalKind.Audio && originals.Contains(original.Id)))
         {
             throw new ArgumentException("Nothing of the piece would go into the package.", nameof(originals));
         }

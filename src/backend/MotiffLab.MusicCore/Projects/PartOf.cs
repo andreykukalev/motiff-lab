@@ -24,6 +24,9 @@ public sealed record PartOf
     /// <summary>The stretch of the collection's recording the piece takes, in milliseconds from its start; null for pages.</summary>
     public (long From, long To)? Milliseconds { get; }
 
+    /// <summary>The same place in the collection, whose original the piece has under another id.</summary>
+    internal PartOf Under(string original) => new(original, Pages, Milliseconds);
+
     /// <summary>A piece on the pages <paramref name="first"/> to <paramref name="last"/> of the collection's PDF or photos.</summary>
     /// <exception cref="ArgumentOutOfRangeException">The pages are not numbered from 1 in order.</exception>
     public static PartOf OnPages(string original, int first, int last) =>

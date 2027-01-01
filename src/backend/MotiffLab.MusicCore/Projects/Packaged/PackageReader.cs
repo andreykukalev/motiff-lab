@@ -97,7 +97,7 @@ internal sealed class PackageReader : IDisposable
         {
             return read();
         }
-        catch (Exception reason) when (reason is InvalidDataException or ProjectFileException or EndOfStreamException)
+        catch (Exception reason) when (reason is InvalidDataException or ProjectFileException or EndOfStreamException or ArgumentException)
         {
             throw PackageException.Damaged(what, reason);
         }
