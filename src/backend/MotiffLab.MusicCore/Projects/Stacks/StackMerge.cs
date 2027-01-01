@@ -31,7 +31,7 @@ internal static class StackMerge
             return new StackResolution(here, Upload: false, ReadOnly: true);
         }
 
-        SharedStack mine = NoneAhead(here.Rekeyed(current), now), theirs = (online ?? SharedStack.None).Rekeyed(current);
+        SharedStack mine = NoneAhead(here.Rekeyed(current), now), theirs = (online ?? SharedStack.None with { Unknown = here.Unknown }).Rekeyed(current);
         SharedStack kept = known ? Merged(mine, theirs) : United(mine, theirs, now);
         bool upload = online is null ? kept.Pieces.Count > 0 : !StackFile.Write(kept).AsSpan().SequenceEqual(StackFile.Write(online));
         return new StackResolution(kept, upload, ReadOnly: false);
@@ -42,8 +42,8 @@ internal static class StackMerge
     {
         (SharedStack first, SharedStack then) = mine.Arranged > theirs.Arranged ? (mine, theirs) : (theirs, mine);
         Dictionary<string, long> putThen = then.Pieces.ToDictionary(static piece => piece.Id, static piece => piece.At, StringComparer.Ordinal);
-        // A piece the other side put again later stands where that put it, at the end.
-        IEnumerable<StackAction> standing = first.Pieces.Where(piece => !putThen.TryGetValue(piece.Id, out long at) || at <= piece.At);
+        // A piece the other side put again after the order was changed stands where that put it, at the end.
+        IEnumerable<StackAction> standing = first.Pieces.Where(piece => !putThen.TryGetValue(piece.Id, out long at) || at <= Math.Max(piece.At, first.Arranged));
         SharedStack linked = mine.Linked > theirs.Linked ? mine : theirs;
         return (theirs with
         {

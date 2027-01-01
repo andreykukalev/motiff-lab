@@ -14,7 +14,7 @@ struct PolkaLibraryRoot: View {
     /// The sample panel over the piece screen for the pictures of its place (`-ml-polka-panel`, PolkaPieceUITests).
     private static var samplePanel: String? {
         #if DEBUG
-        ProcessInfo.processInfo.arguments.contains("-ml-polka-panel") ? "Панель" : nil
+        ProcessInfo.processInfo.arguments.contains("-ml-polka-panel") ? "Panel" : nil
         #else
         nil
         #endif

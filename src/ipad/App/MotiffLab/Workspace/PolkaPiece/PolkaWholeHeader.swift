@@ -41,7 +41,7 @@ struct PolkaWholeHeader: View {
         }
         .padding(.horizontal, PolkaSpace.xs)
         .frame(height: PolkaSize.controlCompact)
-        .background(PolkaColor.surface3, in: Capsule())
+        .background(PolkaColor.track, in: Capsule())
         .accessibilityElement(children: .contain)
         .accessibilityLabel(text["polkaPiece.sections"])
         .accessibilityIdentifier("ml-sections-capsule")

@@ -62,7 +62,7 @@ struct PolkaNotePanel: View {
     private func about(_ draft: NoteDesk.Draft, _ number: Int) -> some View {
         let address = address(of: draft.span)
         return HStack(spacing: PolkaSpace.sm) {
-            Text(String(number)).polkaText(PolkaType.appLabel.sized(PolkaType.labelSm.size)).foregroundStyle(PolkaColor.paper)
+            Text(String(number)).polkaText(PolkaType.appLabel.sized(PolkaType.labelSm.size)).foregroundStyle(PolkaColor.onInk)
                 .lineLimit(1)
                 .frame(width: PolkaMarginMeasure.number, height: PolkaMarginMeasure.number)
                 .background(PolkaColor.pencil, in: Circle())
@@ -96,13 +96,11 @@ struct PolkaNotePanel: View {
             PolkaPanelHeading(title: text["polkaPiece.note.others"])
             LazyVStack(spacing: 0) {
                 ForEach(notes) { entry in
-                    if entry != notes.first { PolkaRule(colour: PolkaColor.hair) }
+                    if entry != notes.first { PolkaRule(colour: PolkaColor.line) }
                     row(entry.number, entry.note)
                 }
             }
-            .background(PolkaColor.paper)
-            .clipShape(RoundedRectangle(cornerRadius: PolkaRadius.lg))
-            .overlay { RoundedRectangle(cornerRadius: PolkaRadius.lg).strokeBorder(PolkaColor.line, lineWidth: PolkaSize.lineWidth).allowsHitTesting(false) }
+            .polkaRaised()
         }
     }
 
@@ -115,7 +113,7 @@ struct PolkaNotePanel: View {
             HStack(spacing: PolkaSpace.sm) {
                 PolkaIcon(.note, size: PolkaMeasure.iconSmall)
                     .frame(width: PolkaMarginMeasure.number, height: PolkaMarginMeasure.number)
-                    .background(PolkaColor.surface3, in: Circle())
+                    .background(PolkaColor.track, in: Circle())
                 Text(text.format("polkaPiece.note.row", String(number), MarksShelf.firstWords(note.text))).polkaText(PolkaType.label)
                     .lineLimit(2).multilineTextAlignment(.leading)
                 Spacer(minLength: 0)

@@ -35,11 +35,11 @@ struct PolkaByChordsPanel: View {
                 PolkaCard {
                     VStack(alignment: .leading, spacing: PolkaSpace.md) {
                         PolkaToggle(title: text["polkaPiece.byChords.over"], detail: text["polkaPiece.byChords.over.detail"],
-                                    isOn: Binding(get: { now.overNotes }, set: { now.show(overNotes: $0) }), framed: true)
+                                    isOn: Binding(get: { now.overNotes }, set: { now.show(overNotes: $0) }))
                         if session.handsApart {
-                            PolkaRule(colour: PolkaColor.hair)
+                            PolkaRule(colour: PolkaColor.line)
                             PolkaToggle(title: text["polkaPiece.byChords.yours"], detail: text["polkaPiece.byChords.yours.detail"],
-                                        isOn: Binding(get: { now.together }, set: { now.play(together: $0) }), framed: true)
+                                        isOn: Binding(get: { now.together }, set: { now.play(together: $0) }))
                         }
                     }
                 }

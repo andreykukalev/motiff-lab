@@ -28,7 +28,7 @@ internal static class StackRequest
         SharedStack here = StackFile.ReadContent(fields.Element("here") ?? throw FacadeException.BadRequest("The request needs \"here\"."));
         StackResolution resolved = StackMerge.Resolve(
             here, fields.Text("online") is { } online ? StackFile.Read(Encoding.UTF8.GetBytes(online)) : null,
-            fields.Bool("known") ?? false, fields.Long("now") ?? throw FacadeException.BadRequest("The request needs \"now\"."), PlaylistsRequest.Current(fields));
+            fields.Bool("known") ?? throw FacadeException.BadRequest("The request needs \"known\"."), fields.Long("now") ?? throw FacadeException.BadRequest("The request needs \"now\"."), PlaylistsRequest.Current(fields));
         return Answer.Write(json =>
         {
             json.WriteStartObject("stack");

@@ -71,7 +71,7 @@ struct PolkaAccountWindow: View {
             PolkaRule()
             row(text["polkaSettings.saving"], words.saved(on: syncOn, kept: sync.kept.shown(last: account.lastAnswers.pieces), isPro: account.plan?.isPro == true))
         }
-        .polkaRaised(cornerRadius: PolkaRadius.lg)
+        .polkaRaised()
     }
 
     /// A row that leads to the account's part of the settings.

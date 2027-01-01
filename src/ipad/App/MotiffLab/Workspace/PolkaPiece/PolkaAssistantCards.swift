@@ -24,8 +24,7 @@ struct PolkaAssistantQuestion: View {
         }
             .padding(.horizontal, PolkaAssistantMeasure.inset)
             .padding(.vertical, PolkaSpace.md)
-            .background(PolkaAssistantMeasure.question, in: shape)
-            .overlay { shape.strokeBorder(PolkaColor.edge, lineWidth: PolkaMeasure.controlBorderWidth) }
+            .background(PolkaColor.on, in: shape)
             .padding(.leading, PolkaAssistantMeasure.questionLeft)
             .frame(maxWidth: .infinity, alignment: .trailing)
             .accessibilityElement(children: .ignore)
@@ -46,8 +45,7 @@ struct PolkaAssistantCard<Content: View>: View {
         content
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(PolkaAssistantMeasure.inset)
-            .background(PolkaColor.paper, in: shape)
-            .overlay { shape.strokeBorder(PolkaAssistantMeasure.line, lineWidth: PolkaMeasure.controlBorderWidth).allowsHitTesting(false) }
+            .polkaFace(in: shape)
     }
 }
 

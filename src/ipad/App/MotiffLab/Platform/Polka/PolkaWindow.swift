@@ -26,7 +26,7 @@ struct PolkaWindowBar<Middle: View>: View {
         }
         .foregroundStyle(PolkaColor.ink)
         .background(PolkaColor.paper)
-        .overlay(alignment: .bottom) { if ruled { PolkaRule(colour: PolkaColor.hair) } }
+        .overlay(alignment: .bottom) { if ruled { PolkaRule(colour: PolkaColor.line) } }
         .polkaCatches()
         .modifier(PolkaPullsWindow(close: close.perform))
     }

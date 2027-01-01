@@ -76,26 +76,24 @@ private struct PolkaMaterialCardView: View {
     let keeper: (any PolkaMaterialsKeeping)?
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: PolkaRadius.lg)
         VStack(spacing: 0) {
             if let original = card.original {
                 PolkaOriginalRow(materials: materials, original: original, keeper: keeper)
                 reading(of: original)
             }
             ForEach(card.notes) { notes in
-                if card.original != nil { PolkaRule(colour: PolkaColor.hair) }
+                if card.original != nil { PolkaRule(colour: PolkaColor.line) }
                 PolkaMaterialNotesRow(materials: materials, notes: notes, alone: card.original == nil, keeper: keeper)
             }
         }
-        .background(PolkaColor.paper, in: shape)
-        .overlay { shape.strokeBorder(PolkaColor.line, lineWidth: PolkaSize.lineWidth).allowsHitTesting(false) }
+        .polkaRaised()
         .accessibilityElement(children: .contain)
     }
 
     /// The notes of a PDF on their way: how far they are, and «Ход» with «Остановить» behind it.
     @ViewBuilder private func reading(of original: SourceLayers.Original) -> some View {
         if let source = materials.source(of: original), let progress = PolkaPdfNotesProgress(materials, source) {
-            PolkaRule(colour: PolkaColor.hair)
+            PolkaRule(colour: PolkaColor.line)
             PolkaMaterialReading(words: materials.state(of: source), text: materials.text, progress: progress)
         }
     }
@@ -145,7 +143,7 @@ private struct PolkaMaterialRow<Tile: View, Mark: View, Items: View>: View {
                     show()
                     leave?()
                 } label: { words }
-                    .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.lg))
+                    .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md))
                     .accessibilityElement(children: .combine)
                     .polkaSelected(open)
             } else {
@@ -184,7 +182,7 @@ private struct PolkaMaterialTile: View {
     var body: some View {
         PolkaIcon(sign, size: PolkaMeasure.iconMedium)
             .frame(width: PolkaBarMeasure.sourceTile, height: PolkaBarMeasure.sourceTile)
-            .background(PolkaColor.surface3, in: RoundedRectangle(cornerRadius: PolkaRadius.sm))
+            .background(PolkaColor.track, in: RoundedRectangle(cornerRadius: PolkaRadius.sm))
     }
 }
 
@@ -302,7 +300,7 @@ struct PolkaMainMark: View {
     let text: UIText
 
     var body: some View {
-        Text(text["polkaPiece.source.main"]).polkaText(PolkaType.shelfLabel).foregroundStyle(PolkaColor.paper)
+        Text(text["polkaPiece.source.main"]).polkaText(PolkaType.shelfLabel).foregroundStyle(PolkaColor.onInk)
             .lineLimit(1).fixedSize()
             .padding(.horizontal, PolkaSpace.sm)
             .padding(.vertical, PolkaRadius.xs)

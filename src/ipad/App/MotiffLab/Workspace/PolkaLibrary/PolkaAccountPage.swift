@@ -33,7 +33,7 @@ struct PolkaAccountPage: View {
                 plan.polkaPlate()
                 Text(text["polkaSettings.saving"]).polkaText(PolkaType.overline).foregroundStyle(PolkaColor.textMuted)
                     .accessibilityAddTraits(.isHeader)
-                saving.polkaRaised(cornerRadius: PolkaRadius.lg)
+                saving.polkaRaised()
                 leaving
             }
         }

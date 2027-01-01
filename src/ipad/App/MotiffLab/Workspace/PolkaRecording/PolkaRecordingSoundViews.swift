@@ -39,7 +39,7 @@ struct PolkaRecordingSoundBand: View {
     let height: CGFloat
 
     var body: some View {
-        Rectangle().fill(PolkaColor.brass.opacity(PolkaRecordMeasure.soundFill))
+        Rectangle().fill(PolkaColor.on.opacity(PolkaRecordMeasure.soundFill))
             .frame(width: span.upperBound - span.lowerBound, height: height)
             .offset(x: span.lowerBound)
     }
@@ -102,7 +102,7 @@ struct PolkaRecordingSoundPlate: View {
                         .frame(minWidth: PolkaSize.touchMin, idealWidth: PolkaRecordMeasure.soundCross, maxWidth: PolkaRecordMeasure.soundCross)
                         .frame(height: PolkaRecordMeasure.soundButtonHeight)
                 }
-                .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRecordMeasure.buttonRadius))
+                .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md))
                 .padding(.leading, -PolkaSpace.xs)
                 .accessibilityLabel(text["polkaRecording.sound.close"])
                 .help(text["polkaRecording.sound.close"])

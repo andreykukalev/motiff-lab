@@ -172,7 +172,8 @@ final class Account: ObservableObject {
     let setup: EnvironmentSetup?
     private var made: MSALPublicClientApplication?
     private let defaults: UserDefaults
-    private let session: URLSession
+    /// Pretended in the UI tests' walk (`ScreensServer`), whose requests never reach a network.
+    let session: URLSession
     private var account: MSALAccount?
 
     init(setup: EnvironmentSetup? = .bundled, defaults: UserDefaults = .standard, session: URLSession = .shared) {

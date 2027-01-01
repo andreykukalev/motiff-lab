@@ -83,6 +83,20 @@ public class StackMergeTests
         Assert.Equal(["b", "a", "c", "e", "d"], Settle(5, one, two));
     }
 
+    /// <summary>The pieces taken off and put back before the order was changed are not new to it: they stand as it says.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void The_order_changed_last_holds_for_pieces_the_other_took_off_and_put_back_before_it(bool oneFirst)
+    {
+        (Ipad one, Ipad two) = Shared("a", "b", "c", "d");
+        two.Change(1);
+        two.Change(2, "a", "b", "c", "d");
+        one.Change(5, "d", "c", "b", "a");
+
+        Assert.Equal(["d", "c", "b", "a"], oneFirst ? Settle(6, one, two) : Settle(6, two, one));
+    }
+
     [Fact]
     public void A_piece_taken_off_and_put_again_goes_to_the_end_on_both()
     {

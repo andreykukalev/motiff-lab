@@ -17,7 +17,7 @@
 #>
 [CmdletBinding()]
 param(
-  [string]$Subscription = '[Andrey Kukalev] Visual Studio Premium',
+  [string]$Subscription = 'a89940b5-fb2a-470e-95a4-5f71aa2c27e4',
   [ValidatePattern('^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$')][string]$Repository = 'andreykukalev/motiff-lab',
   [string]$ResourceGroup = 'rg-motifflab'
 )

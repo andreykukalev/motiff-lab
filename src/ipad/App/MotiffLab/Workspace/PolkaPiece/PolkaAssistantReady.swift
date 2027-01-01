@@ -43,8 +43,7 @@ private struct PolkaAssistantReadyStyle: PolkaPressable {
         let shape = RoundedRectangle(cornerRadius: PolkaAssistantMeasure.corner)
         return label
             .foregroundStyle(state.enabled ? PolkaColor.ink : PolkaColor.textMuted)
-            .background(state.pressed ? PolkaColor.surfaceSelected : PolkaAssistantMeasure.question, in: shape)
-            .overlay { shape.strokeBorder(PolkaColor.edge, lineWidth: PolkaMeasure.controlBorderWidth) }
+            .polkaFace(pressed: state.pressed, in: shape)
             .polkaFocusRing(state.focused, cornerRadius: PolkaAssistantMeasure.corner)
     }
 }

@@ -47,7 +47,8 @@ its own clock. An action's time is the later of that and one millisecond after t
 - **Times ahead** of now by more than a minute, here, count as now: a wrong clock does not outdo every later action.
 - **Each piece** by its later action; put and taken off in the same millisecond, it stays.
 - **The order** is that of the side whose `arranged` is later, the online one's when neither is. The other side's pieces that
-  are not there stand after them in their own order, and so does a piece the other side took off and put again since.
+  are not there stand after them in their own order, and so does a piece the other side
+  took off and put again after that `arranged`.
 - **The playlist** is the one with the later `linked`.
 - **The first time** (`known` false: this iPad has not synced its stack with this account): the online stack, then this
   iPad's pieces it does not hold, put now. Removals made here count for nothing, and a piece taken off online but still seen

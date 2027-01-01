@@ -41,6 +41,9 @@ param assistantProvider string = ''
 @description('The provider\'s model or deployment name (Assistant:Model).')
 param assistantModel string = ''
 
+@description('The provider\'s cheaper model or deployment, which answers after the month\'s strong answers (Assistant:SimpleModel, 0053); empty for none.')
+param assistantSimpleModel string = ''
+
 @description('The provider\'s endpoint, when it needs one (Assistant:Endpoint).')
 param assistantEndpoint string = ''
 
@@ -93,6 +96,10 @@ var assistantEnv = concat(filter([
   {
     name: 'Assistant__Model'
     value: assistantModel
+  }
+  {
+    name: 'Assistant__SimpleModel'
+    value: assistantSimpleModel
   }
   {
     name: 'Assistant__Endpoint'

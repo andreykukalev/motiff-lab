@@ -56,19 +56,19 @@ final class PolkaListTouchTests: XCTestCase {
         XCTAssertEqual(pressed, ["first", "first"], "too far, on nothing, on one that cannot act, on one put away")
     }
 
-    /// A switch's touch is its own: the button beside it is not pressed too, nor by a touch between them nearer the switch.
-    func testATouchOfASwitchPressesNoButtonBesideIt() async throws {
+    /// A switch is one of the list's buttons: a touch beside it turns it while it is the nearest, and the button under it is not pressed too.
+    func testATouchNearASwitchTurnsItAlone() async throws {
+        var turned: [Bool] = []
         let list = try await shown(VStack(spacing: 9) {
-            PolkaSwitch(isOn: .constant(false), name: "", hint: nil).fixedSize().polkaSwitchFrame()
+            PolkaSwitch(isOn: Binding(get: { false }, set: { turned.append($0) }), name: "", hint: nil).fixedSize()
             button("under")
         }.frame(width: 200))
         let touch = try XCTUnwrap((list.gestureRecognizers ?? []).compactMap { $0 as? SheetTouch }.first)
-        let control = try XCTUnwrap(Self.first(UISwitch.self, in: list))
-        let frame = control.convert(control.bounds, to: list)
-        touch.touched(CGPoint(x: frame.midX, y: frame.maxY - 1), false)
-        touch.touched(CGPoint(x: frame.midX, y: frame.maxY + 3), false)
+        touch.touched(CGPoint(x: 100, y: PolkaSize.touchMin + 3), false)
+        XCTAssertEqual(turned, [true])
         XCTAssertEqual(pressed, [])
-        touch.touched(CGPoint(x: frame.midX, y: frame.maxY + 7), false)
+        touch.touched(CGPoint(x: 100, y: PolkaSize.touchMin + 7), false)
+        XCTAssertEqual(turned, [true])
         XCTAssertEqual(pressed, ["under"], "nearer the button")
     }
 

@@ -2,7 +2,7 @@ import SwiftUI
 
 /// The controls in one row over a list are plates of one height, 44 (kit rules, «Библиотека: плотный список», «Над списком»;
 /// canvas L2-01, L2-02, L2-04): a list that names its value on one line («Композитор: все», `PolkaOvalMenu`) and a
-/// button («Выбрать», «Отбор»), on `paper` with `shadow.pill` and no frame; one that narrows the list now (`on`) in the
+/// button («Выбрать», «Отбор»), white as whatever is pressed; one that narrows the list now (`on`) in the
 /// app's colours, its frame and words `app` on `app-bg`.
 struct PolkaOvalStyle: PolkaPressable {
     var on = false
@@ -18,15 +18,15 @@ struct PolkaOvalStyle: PolkaPressable {
     /// The plate round its words in a state, for the style, the list's closed face and the gallery.
     static func look<Label: View>(on: Bool, state: PolkaControlState = PolkaControlState(), @ViewBuilder label: () -> Label) -> some View {
         let ink = on ? PolkaColor.app : PolkaColor.ink
-        let ground = on ? PolkaColor.appBg : PolkaColor.paper
         let shape = RoundedRectangle(cornerRadius: PolkaRadius.md)
         return label()
             .polkaText(PolkaType.cardComposer)
             .lineLimit(1)
             .foregroundStyle(state.enabled ? ink : PolkaColor.nodata)
             .frame(minWidth: PolkaSize.touchMin, minHeight: PolkaSize.controlCompact)
-            .background { shape.fill(state.pressed ? PolkaColor.surface2 : ground).polkaShadow(PolkaShadow.pill) }
-            .overlay { shape.strokeBorder(on ? PolkaColor.app : Color.clear, lineWidth: PolkaMeasure.controlBorderWidth) }
+            .background { if on, !state.pressed { shape.fill(PolkaColor.appBg) } }
+            .polkaFace(pressed: state.pressed, quiet: on, in: shape)
+            .overlay { if on { shape.strokeBorder(PolkaColor.app, lineWidth: PolkaMeasure.controlBorderWidth).allowsHitTesting(false) } }
             .contentShape(shape)
             .polkaFocusRing(state.focused, cornerRadius: PolkaRadius.md)
     }

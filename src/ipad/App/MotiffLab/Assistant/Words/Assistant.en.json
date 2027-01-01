@@ -62,7 +62,7 @@
   "padAssistant.consent.outdated.line": "No question goes: what the assistant gets, or who it goes to, has changed since you agreed. The earlier conversations are still on the iPad.",
   "padAssistant.consent.wouldReceive": "It will get after you agree",
   "mentor.offline": "No connection",
-  "mentor.outdated": "The assistant's consent has changed, and this app does not know it. Update Motiff Lab.",
+  "mentor.outdated": "The assistant's consent has changed, and this app does not know it. Update {app}.",
   "mentor.closed": "The piece was closed before the answer came.",
   "padAssistant.brokenOff.long": "The answer broke off: it is longer than the model can write at once.",
   "padAssistant.brokenOff.time": "The answer broke off: the model did not finish it in time.",

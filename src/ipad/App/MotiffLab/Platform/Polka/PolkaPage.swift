@@ -7,8 +7,8 @@ extension View {
     /// Lies on the page (`lies`: now), so it is drawn in the light theme.
     func polkaOnPage(_ lies: Bool = true) -> some View { modifier(PolkaOnPage(lies: lies)) }
 
-    /// Notes in a panel, a list or an answer stand on a white card, whose edge goes `xs` past them and moves nothing. On
-    /// the light theme's paper there is no card to see, so none is drawn.
+    /// Notes in a panel, a list or an answer stand on a white card, whose edge goes `xs` past them and moves nothing:
+    /// the paper round it is warm in both themes.
     func polkaNotesCard(_ drawn: Bool = true) -> some View { modifier(PolkaNotesCard(drawn: drawn)) }
 }
 
@@ -29,11 +29,10 @@ private struct PolkaOnPage: ViewModifier {
 
 private struct PolkaNotesCard: ViewModifier {
     let drawn: Bool
-    @Environment(\.colorScheme) private var scheme
 
     func body(content: Content) -> some View {
         content.background {
-            if drawn, scheme == .dark {
+            if drawn {
                 RoundedRectangle(cornerRadius: PolkaRadius.sm).fill(PolkaColor.page).padding(-PolkaSpace.xs)
             }
         }

@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// The piece's conversations with the assistant (brief 4.14.5; canvas B-132): «Новый разговор», then every one by its
-/// name or first question, when it went on last and how many questions it has, the open one on `surface-selected`; a
+/// name or first question, when it went on last and how many questions it has, the open one on `on`; a
 /// touch opens it, «⋯» renames or deletes it. They are found only from their piece, which the (i) says.
 struct PolkaAssistantChats: View {
     @ObservedObject var conversations: AssistantConversations
@@ -35,8 +35,7 @@ struct PolkaAssistantChats: View {
     }
 
     private var list: some View {
-        let shape = RoundedRectangle(cornerRadius: PolkaRadius.lg)
-        return VStack(spacing: 0) {
+        VStack(spacing: 0) {
             ForEach(conversations.chats) { chat in
                 if chat.id != conversations.chats.first?.id { PolkaRule() }
                 PolkaAssistantChatRow(chat: chat, open: chat.id == conversations.currentId, waits: chat.id == waiting, text: text,
@@ -47,9 +46,7 @@ struct PolkaAssistantChats: View {
                                       }, rename: { rename(chat) }, delete: { delete(chat) })
             }
         }
-        .background(PolkaColor.paper)
-        .clipShape(shape)
-        .overlay { shape.strokeBorder(PolkaColor.line, lineWidth: PolkaSize.lineWidth).allowsHitTesting(false) }
+        .polkaRaised()
     }
 
     /// Where they are kept, behind its (i).
@@ -90,7 +87,7 @@ struct PolkaAssistantChatRow: View {
             moreButton
         }
         .padding(.trailing, PolkaSpace.sm)
-        .background(open ? PolkaColor.surfaceSelected : Color.clear)
+        .background(open ? PolkaColor.on : Color.clear)
         .accessibilityIdentifier("ml-assistant-chat")
     }
 
@@ -110,7 +107,7 @@ struct PolkaAssistantChatRow: View {
     private var moreButton: some View {
         PolkaRowMenu(name: text["polkaPiece.assistant.chats.more"], of: chat.title) { close in
             PolkaMoreItem(title: text["polkaPiece.assistant.chats.rename"], sign: .icon(.text), close: close, action: rename)
-            PolkaRule(colour: PolkaColor.hair)
+            PolkaRule(colour: PolkaColor.line)
             PolkaMoreItem(title: text["polkaPiece.assistant.chats.delete"], sign: .icon(.trash), danger: true, close: close, action: delete)
                 .polkaUnavailable(waits ? text["polkaPiece.assistant.chats.delete.waits"] : nil)
         }

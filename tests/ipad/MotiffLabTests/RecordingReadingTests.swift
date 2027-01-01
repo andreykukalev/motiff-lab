@@ -21,6 +21,19 @@ final class RecordingReadingTests: XCTestCase {
         if case .failure(let problem) = heard { problem.message } else { nil }
     }
 
+    func testTheScanServerIsWokenOnlyWhereARecordingMayBeSent() async {
+        let health = ScanSupport.server.absoluteString + "health"
+        StubAPI.reset([health: ScanSupport.health])
+        Transcriber.wake(ScanSupport.server, maySend: false, session: StubAPI.session())
+        Transcriber.wake(nil, maySend: true, session: StubAPI.session())
+        Transcriber.wake(ScanSupport.server, maySend: true, session: StubAPI.session())
+        for _ in 0..<100 where StubAPI.requests.isEmpty { try? await Task.sleep(nanoseconds: 20_000_000) }
+        try? await Task.sleep(nanoseconds: 50_000_000)
+        XCTAssertEqual(StubAPI.requests.map(\.url?.absoluteString), [health], "asked once, and for nothing but its health")
+        XCTAssertEqual(StubAPI.requests.first?.httpMethod, "GET")
+        XCTAssertNil(StubAPI.requests.first?.value(forHTTPHeaderField: "Authorization"), "nothing of the musician's goes with it")
+    }
+
     func testOnlyTheStretchIsAskedForAndItsProgressIsThatRecordings() async {
         var stretches: [Range<Int>?] = [], during: [String] = []
         weak var reading: RecordingReading?

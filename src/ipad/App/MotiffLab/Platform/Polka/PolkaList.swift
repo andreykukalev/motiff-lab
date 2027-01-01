@@ -57,7 +57,7 @@ struct PolkaListButton<Value: Hashable>: View {
     private var chosen: PolkaListOption<Value>? { options.first { $0.value == selection } }
 }
 
-/// The open list (canvas NE-31; kit rules: rows of 44, the chosen one ticked on `surface-3`, one that cannot be chosen pale,
+/// The open list (canvas NE-31; kit rules: rows of 44, the chosen one ticked on `on`, one that cannot be chosen pale,
 /// saying why).
 struct PolkaList<Value: Hashable>: View {
     let options: [PolkaListOption<Value>]
@@ -82,7 +82,7 @@ struct PolkaList<Value: Hashable>: View {
             .padding(.horizontal, PolkaSpace.sm)
             .padding(.vertical, PolkaSpace.xs)
             .frame(maxWidth: .infinity, minHeight: PolkaSize.touchMin, alignment: .leading)
-            .background(chosen ? PolkaColor.surface3 : Color.clear, in: RoundedRectangle(cornerRadius: PolkaRadius.sm))
+            .background(chosen ? PolkaColor.on : Color.clear, in: RoundedRectangle(cornerRadius: PolkaRadius.sm))
         }
         .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.sm))
         .disabled(option.unavailable != nil)
@@ -154,8 +154,7 @@ struct PolkaListLayer: View {
     }
 
     private var plate: some View {
-        let shape = RoundedRectangle(cornerRadius: PolkaRadius.md)
-        return ScrollView {
+        ScrollView {
             item.content
                 .frame(width: width - 2 * PolkaSpace.xs)
                 .fixedSize(horizontal: false, vertical: true)
@@ -164,8 +163,7 @@ struct PolkaListLayer: View {
         .scrollBounceBehavior(.basedOnSize)
         .frame(width: width - 2 * PolkaSpace.xs, height: shown)
         .padding(PolkaSpace.xs)
-        .background { shape.fill(PolkaColor.paper).polkaShadow(PolkaShadow.popover) }
-        .overlay { shape.strokeBorder(PolkaColor.controlBorder, lineWidth: PolkaMeasure.controlBorderWidth) }
+        .polkaSurface(.popover)
         .accessibilityElement(children: .contain)
         .accessibilityAddTraits(.isModal)
         .accessibilityAction(.escape, item.close)

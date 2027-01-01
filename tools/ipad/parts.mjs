@@ -2,7 +2,8 @@
 // The parts of an iPad run (.github/workflows/ipad.yml, job `changes`): each is a job of its own on the one Mac, one after
 // another, so a pull request that waits can go in between instead of behind a run of an hour or two. Measured 2026-12-23..24:
 // a pull request's answer took 8 minutes at the median, and 31 when a run by hand held the Mac. The arguments name what
-// the run does besides the tests (walk, pictures, speed); stdout is the matrix, as JSON.
+// the run does besides the tests (walk, pictures, speed), or `only=Class/test`, the pictures of one journey and nothing
+// else; stdout is the matrix, as JSON.
 import { readdirSync, readFileSync, realpathSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -36,8 +37,17 @@ export function share(classes, count) {
   return parts.map((part) => part.names);
 }
 
+/** The matrix of a run that photographs one class, or one test of it, and runs nothing else. */
+function one(journey, classes) {
+  const [, name] = journey.match(/^(\w+)(?:\/test\w*)?$/) ?? [];
+  if (!classes.some((known) => known.name === name)) throw new Error(`No such journey in tests/ipad/MotiffLabScreens: ${journey}`);
+  return [{ kind: 'pictures', name: `ipad pictures of ${journey}`, suffix: '-pictures-one', only: `-only-testing:MotiffLabScreens/${journey}` }];
+}
+
 /** The matrix of a run: the tests, then every part of what was asked for. */
 export function parts(asked, classes = journeys()) {
+  const journey = asked.find((word) => word.startsWith('only='))?.slice('only='.length);
+  if (journey) return one(journey, classes);
   const walked = ['walk', 'pictures'].filter((kind) => asked.includes(kind)).flatMap((kind) => share(classes, CUT[kind])
     .map((names, index, all) => ({
       kind,

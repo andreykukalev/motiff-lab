@@ -39,24 +39,22 @@ struct PolkaGalleryShelf: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: PolkaSpace.xl) {
-            PolkaGallerySample(name: "Место в центре: своя фраза с панелью, длинное имя, такты, что звучит, фраза и строка у курсора, отрезок записи, слова") {
+            PolkaGallerySample(name: "Место в центре: своя фраза с панелью, длинное имя, такты, что звучит, фраза и строка у курсора, проба черновика, слова") {
                 PolkaFlow {
-                    PolkaPlaceBlock(place: .phrase(name: "Тема", bars: "1–8"), spoken: "Выбрано: такты 1–8, своя фраза «Тема»",
+                    PolkaPlaceBlock(place: .place(bars: "Такты 1–8", under: .name("Тема")), spoken: "Выбрано: такты 1–8, своя фраза «Тема»",
                                     clear: polkaGalleryAction("Снять место"),
                                     flag: PolkaPlaceBlock.Flag(on: true, press: polkaGalleryAction("Убрать из закладок: Тема")),
                                     panel: PolkaAction(title: "Настройки места") { panelOpen.toggle() }, panelOpen: panelOpen)
-                    PolkaPlaceBlock(place: .phrase(name: "светлая середина", bars: "9–16"), spoken: "Выбрано: такты 9–16, своя фраза «светлая середина»",
+                    PolkaPlaceBlock(place: .place(bars: "Такты 9–16", under: .name("светлая середина")), spoken: "Выбрано: такты 9–16, своя фраза «светлая середина»",
                                     clear: polkaGalleryAction("Снять место"), panel: polkaGalleryAction("Настройки места"))
-                    PolkaPlaceBlock(place: .bars(name: "10–13", bars: "такты"), spoken: "Выбрано: такты 10–13",
+                    PolkaPlaceBlock(place: .place(bars: "Такты 10–13", under: nil), spoken: "Выбрано: такты 10–13",
                                     clear: polkaGalleryAction("Снять место"), flag: PolkaPlaceBlock.Flag(on: false, press: polkaGalleryAction("Добавить в закладки: 10–13")),
                                     panel: polkaGalleryAction("Настройки места"))
-                    PolkaPlaceBlock(place: .phrase(name: "Фраза 2", bars: "4.3–8"), spoken: "Выбрано: фраза 2, звучат аккорды",
-                                    clear: polkaGalleryAction("Снять место"), panel: polkaGalleryAction("Настройки места"),
-                                    state: "звучат аккорды")
-                    PolkaPlaceBlock(place: .offered(name: "Фраза 2", bars: "4.3–8", own: true), spoken: "Фраза 2. Взять в работу") {}
-                    PolkaPlaceBlock(place: .offered(name: "Строка", bars: "101–108", own: false), spoken: "Строка, такты 101–108. Взять в работу") {}
-                    PolkaPlaceBlock(place: .bars(name: "13,4 с", bars: "0:12,4–0:25,8"), spoken: "Выбрано: отрезок записи с 0:12,4 по 0:25,8",
-                                    clear: polkaGalleryAction("Снять место"))
+                    PolkaPlaceBlock(place: .place(bars: "Такты 4.3–8", under: .said("звучат аккорды")), spoken: "Выбрано: фраза 2, звучат аккорды",
+                                    clear: polkaGalleryAction("Снять место"), panel: polkaGalleryAction("Настройки места"))
+                    PolkaPlaceBlock(place: .offered(bars: "Такты 4.3–8", under: .name("Фраза 2")), spoken: "Фраза 2. Взять в работу") {}
+                    PolkaPlaceBlock(place: .offered(bars: "Такты 101–108", under: .said("Строка")), spoken: "Строка, такты 101–108. Взять в работу") {}
+                    PolkaPlaceBlock(place: .bars(name: "проба 1", bars: "9–23"), spoken: "Звучит: проба 1", panel: polkaGalleryAction("Строки листа"))
                     PolkaPlaceBlock(place: .words("Отрезок не задан"), spoken: "Отрезок не задан")
                 }
             }
@@ -86,7 +84,7 @@ struct PolkaGalleryShelf: View {
                     PolkaShelfIconButton(icon: .play, title: "Слушать пьесу") {}
                     PolkaShelfIconButton(icon: .loop, title: "Повтор, играть место по кругу", selected: repeating) { repeating.toggle() }
                     PolkaShelfIconButton(icon: .metro, title: "Метроном", selected: true) {}
-                    PolkaShelfIconButton(icon: .tools, title: "Инструменты", size: CGSize(width: PolkaShelfMeasure.edgeWidth, height: PolkaSize.reach),
+                    PolkaShelfIconButton(icon: .tools, title: "Инструменты", size: CGSize(width: PolkaSize.shelfIcon, height: PolkaSize.reach),
                                          iconSize: PolkaMeasure.iconShelfQuiet, quiet: true) {}
                     PolkaShelfIconStyle.look(selected: false, state: PolkaControlState(pressed: true)) {
                         PolkaIcon(.bookmark, size: PolkaMeasure.iconShelf)
@@ -104,8 +102,8 @@ struct PolkaGalleryShelf: View {
             }
         }
         .padding(PolkaSpace.lg)
-        .background(PolkaColor.shelf, in: RoundedRectangle(cornerRadius: PolkaRadius.lg))
-        .overlay { RoundedRectangle(cornerRadius: PolkaRadius.lg).strokeBorder(PolkaColor.hair, lineWidth: PolkaSize.lineWidth) }
+        .background(PolkaColor.paper, in: RoundedRectangle(cornerRadius: PolkaRadius.md))
+        .overlay { RoundedRectangle(cornerRadius: PolkaRadius.md).strokeBorder(PolkaColor.line, lineWidth: PolkaSize.lineWidth) }
     }
 
     private func tempo(caption: String, compact: Bool) -> some View {

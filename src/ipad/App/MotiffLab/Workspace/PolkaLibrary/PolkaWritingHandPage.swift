@@ -33,7 +33,7 @@ struct PolkaWritingHandPage: View {
                         .accessibilityIdentifier("ml-settings-hand-\(one)")
                 }
             }
-            .polkaRaised(cornerRadius: PolkaRadius.lg)
+            .polkaRaised()
         }
     }
 }

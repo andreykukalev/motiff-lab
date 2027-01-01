@@ -5,7 +5,7 @@
   and the iPad's Test environment saved online goes. The players' real database (rg-motifflab) is never touched.
 
 .DESCRIPTION
-  In the subscription that holds rg-motifflab-dev (Visual Studio Premium):
+  In the subscription that holds rg-motifflab-dev (Visual Studio Premium, shown as Claude Subscription):
   1. finds the develop Cosmos DB account as infra/dev-env.bicep names it: the one account cosmos-motifflab-dev-<8 characters>
      in rg-motifflab-dev, tagged env=develop. Anything else stops the script before it changes anything: another group,
      main's account cosmos-motifflab-<subscription>, no such account or more than one;
@@ -28,7 +28,7 @@
 #>
 [CmdletBinding(SupportsShouldProcess)]
 param(
-  [string]$Subscription = '[Andrey Kukalev] Visual Studio Premium',
+  [string]$Subscription = 'a89940b5-fb2a-470e-95a4-5f71aa2c27e4',
   [switch]$Yes
 )
 Set-StrictMode -Version Latest

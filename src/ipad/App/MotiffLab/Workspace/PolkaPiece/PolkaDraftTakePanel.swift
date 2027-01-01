@@ -67,7 +67,7 @@ struct PolkaDraftTakePanel: View {
                     .padding(.horizontal, PolkaSpace.xs)
                     .frame(maxWidth: .infinity, minHeight: PolkaToolMeasure.takePart)
                 }
-                .buttonStyle(PolkaPresetStyle(chosen: part == one, cornerRadius: PolkaRadius.md))
+                .buttonStyle(PolkaFaceStyle(on: part == one))
                 .polkaSelected(part == one)
             }
         }

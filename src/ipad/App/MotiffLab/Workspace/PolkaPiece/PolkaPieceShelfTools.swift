@@ -28,7 +28,7 @@ struct PolkaPieceShelfTools: View {
     /// One of the three: quiet (`text-muted`, the kit's 24) until what it opens is open, then selected as any shelf icon.
     private func quietButton(_ icon: PolkaIconName, _ title: String, selected open: Bool, unavailable: String? = nil, press: @escaping () -> Void) -> some View {
         PolkaShelfIconButton(icon: icon, title: title, selected: open, unavailable: unavailable,
-                                    size: CGSize(width: PolkaShelfMeasure.edgeWidth, height: PolkaSize.reach),
+                                    size: CGSize(width: PolkaSize.shelfIcon, height: PolkaSize.reach),
                                     iconSize: PolkaMeasure.iconShelfQuiet, quiet: true) {
             if !open { PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame) }
             press()

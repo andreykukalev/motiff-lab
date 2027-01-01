@@ -26,7 +26,7 @@ extension EnvironmentValues {
 }
 
 /// The piece's title and composer as a button (kit rules, «Верхняя строка», 30.12; canvas SP-01, SP-06): a small grey arrow at their
-/// right, the same whatever is on the stack; while its list is open it stands on `band` in an `edge` frame, the arrow turned up.
+/// right, the same whatever is on the stack; while its list is open it stands on `on`, the arrow turned up.
 /// The title stands where it would without the arrow (`centred`: as much room is kept before it); a long one is cut and the arrow is not.
 /// In a `narrow` bar the arrow is in the title's line alone and keeps no room before it, so what stands under the title has the whole width (E-toprow-18).
 struct PolkaTitleButton<Title: View, Under: View>: View {
@@ -59,14 +59,8 @@ struct PolkaTitleButton<Title: View, Under: View>: View {
             }
             .padding(.horizontal, PolkaSpace.sm)
             .frame(minHeight: PolkaSize.control)
-            .background {
-                if open {
-                    let shape = RoundedRectangle(cornerRadius: PolkaBarMeasure.titleRadius)
-                    shape.fill(PolkaColor.band).overlay { shape.strokeBorder(PolkaColor.edge, lineWidth: PolkaMeasure.selectedBorder) }
-                }
-            }
         }
-        .buttonStyle(PolkaPressStyle(cornerRadius: PolkaBarMeasure.titleRadius))
+        .buttonStyle(PolkaFaceStyle(on: open, quiet: true))
         .accessibilityLabel(list.text.format("polkaPiece.title.other", spoken))
         .accessibilityValue(list.text[open ? "polkaPiece.title.open" : "polkaPiece.title.closed"])
         .accessibilityAddTraits(.isHeader)

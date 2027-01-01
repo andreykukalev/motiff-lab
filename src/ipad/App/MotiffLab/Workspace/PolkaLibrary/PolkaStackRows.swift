@@ -27,7 +27,7 @@ struct PolkaStackRows<Row: View>: View {
         let lifted = drag?.row == entry.url
         return row(entry, stack.holds(entry) ? AnyView(grip(entry)) : nil)
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { heights[entry.url] = $0 }
-            .background { if lifted { Rectangle().fill(PolkaColor.paper).polkaShadow(PolkaShadow.cue) } }
+            .background { if lifted { Rectangle().fill(PolkaColor.raised).polkaShadow(PolkaShadow.cue) } }
             .offset(y: drag?.shift(of: entry.url) ?? 0)
             .animation(lifted || drag == nil || still ? nil : .easeOut(duration: PolkaMotion.reorder), value: drag?.order)
             .zIndex(lifted ? 1 : 0)

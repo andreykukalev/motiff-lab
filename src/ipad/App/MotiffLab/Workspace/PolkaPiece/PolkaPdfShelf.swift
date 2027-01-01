@@ -27,7 +27,7 @@ struct PolkaPdfShelf: View {
         } edge: {
             // The middle one of the notes' three, in its place; those of «Падающие ноты» and the assistant are empty.
             PolkaShelfIconButton(icon: .tools, title: session.text["polkaPiece.tools"], selected: toolsOpen,
-                                 size: CGSize(width: PolkaShelfMeasure.edgeWidth, height: PolkaSize.reach), iconSize: PolkaMeasure.iconShelfQuiet, quiet: true, action: tools)
+                                 size: CGSize(width: PolkaSize.shelfIcon, height: PolkaSize.reach), iconSize: PolkaMeasure.iconShelfQuiet, quiet: true, action: tools)
                 .accessibilityIdentifier("ml-tools")
         }
     }
@@ -43,8 +43,8 @@ struct PolkaPdfShelf: View {
 }
 
 /// The middle of the shelf while a PDF's pages are on the screen, over the piece's notes too (PS-12): the pages in view between
-/// the arrows that turn them; a touch of them opens all the pages, or closes them (canvas PD-04). The pages are `shelf-pages` wide, in
-/// the room of the notes' middle (`PolkaShelfMiddle.pages`), so what stands beside it is still.
+/// the arrows that turn them; a touch of them opens all the pages, or closes them (canvas PD-04). The pages take what their wider arrows leave of
+/// the room of the notes' middle (`polkaPagesRoom`), so what stands beside it is still.
 struct PolkaPdfShelfMiddle: View {
     let session: PolkaPdfSession
     @ObservedObject var pdf: PdfController
@@ -80,11 +80,9 @@ struct PolkaPdfShelfMiddle: View {
     }
 
     private var pages: some View {
-        let shape = RoundedRectangle(cornerRadius: PolkaRadius.xl)
-        return Button { contents.toggle(pdf) } label: { numbers }
+        Button { contents.toggle(pdf) } label: { numbers }
             .buttonStyle(PolkaPlaceBlockStyle())
-            .background(contents.open ? PolkaColor.surface3 : Color.clear, in: shape)
-            .overlay { if contents.open { shape.strokeBorder(PolkaColor.ink, lineWidth: PolkaMeasure.placeEdge).allowsHitTesting(false) } }
+            .polkaFace(on: contents.open, quiet: true, in: RoundedRectangle(cornerRadius: PolkaRadius.md))
             .accessibilityLabel(PolkaPdfShelf.spoken(pdf, text))
             .accessibilityHint(contents.open ? "" : text["polkaPdf.all.hint"])
             .accessibilityAddTraits(contents.open ? .isSelected : [])
@@ -102,22 +100,16 @@ struct PolkaPdfShelfMiddle: View {
             }
         }
         .lineLimit(1)
-        .modifier(PolkaPdfPagesRoom())
+        .polkaPagesRoom()
     }
 }
 
-/// The room of the pages in view, grown with the text size as the notes' place is (`PolkaPlaceBlock`), its numbers no larger than leaves
-/// it as high.
-/// Its own view, inside the text's limit of `PolkaShelfMiddle`, as the place is.
-struct PolkaPdfPagesRoom: ViewModifier {
-    @ScaledMetric(relativeTo: .body) private var room = PolkaShelfMeasure.pages - PolkaPlaceBlock.sides
-
-    func body(content: Content) -> some View {
-        let width = room + PolkaPlaceBlock.sides
-        return content
-            .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-            .frame(minWidth: PolkaPlaceBlock.leastWidth, idealWidth: width, maxWidth: width)
-            .frame(minHeight: PolkaSize.reach)
+extension View {
+    /// The pages' numbers in what their arrows leave of the shelf's middle, as narrow as the notes' place beside its own, and no larger than leaves
+    /// the shelf as high.
+    func polkaPagesRoom() -> some View {
+        dynamicTypeSize(...DynamicTypeSize.xxLarge)
+            .frame(minWidth: PolkaPlaceBlock.leastWidth - 2 * (PolkaShelfMeasure.pageArrow - PolkaSize.shelfStep), maxWidth: .infinity, minHeight: PolkaSize.reach)
     }
 }
 

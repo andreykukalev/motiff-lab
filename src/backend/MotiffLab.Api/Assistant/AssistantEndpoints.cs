@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Text.Json;
 
+using MotiffLab.Api.Subscriptions;
 using MotiffLab.MusicCore.Accounts;
 using MotiffLab.MusicCore.Assistant.Context;
 using MotiffLab.MusicCore.Assistant.Conversation;
@@ -19,7 +20,8 @@ namespace MotiffLab.Api.Assistant;
 /// Gates: signed in with the API's scope, on the allow-list (Assistant:Allowed), Pro, a turn of at most
 /// <see cref="TurnRequest.MaxBytes"/>, at most Assistant:DailyRequests turns a day. With no model configured it answers
 /// "not configured" before reading the turn. A turn with a key of the musician's own is answered on it instead of the app's
-/// model (<see cref="OwnKeyModels"/>), behind the same gates and under a consent that names that model's company. It logs the
+/// model (<see cref="OwnKeyModels"/>), behind the same gates and under a consent that names that model's company. The app's strong
+/// model answers as often as the month of Pro holds, then the simple one (<see cref="StrongAnswers"/>). It logs the
 /// outcome, counts and timing, never the turn's content or a key.
 /// </summary>
 internal static class AssistantEndpoints
@@ -30,7 +32,7 @@ internal static class AssistantEndpoints
 
         // {"configured": bool, "ownKey": true, "allowed": bool, "pro": bool, "left": n}: what the app needs before it sends
         // anything; "ownKey": this API answers on a musician's own key, which one before 2026-12-26 does not say.
-        assistant.MapGet("/status", (HttpContext http, AssistantModelChoice choice, AssistantOptions options, AssistantUsage usage) =>
+        assistant.MapGet("/status", async (HttpContext http, AssistantModelChoice choice, AssistantOptions options, AssistantUsage usage, PlanBook plans, CancellationToken cancel) =>
         {
             string player = Player.Id(http.User);
             return Results.Ok(new
@@ -38,7 +40,7 @@ internal static class AssistantEndpoints
                 configured = choice.Model is not null,
                 ownKey = true,
                 allowed = options.Allowed.Contains(player),
-                pro = Player.Plan(http).Allows(ProFeature.Assistant),
+                pro = await plans.AllowsAsync(ProFeature.Assistant, http, cancel),
                 left = usage.Left(player, options.DailyRequests),
             });
         });
@@ -46,7 +48,7 @@ internal static class AssistantEndpoints
         assistant.MapPost("/turn", TurnAsync);
     }
 
-    private static async Task<IResult> TurnAsync(HttpContext http, AssistantModelChoice appsModel, OwnKeyModels ownKeys, AssistantOptions options, AssistantUsage usage, ILoggerFactory loggers, CancellationToken cancel)
+    private static async Task<IResult> TurnAsync(HttpContext http, AssistantModelChoice appsModel, OwnKeyModels ownKeys, AssistantOptions options, AssistantUsage usage, StrongAnswers strong, PlanBook plans, ILoggerFactory loggers, CancellationToken cancel)
     {
         ILogger logger = loggers.CreateLogger("MotiffLab.Api.Assistant");
         string player = Player.Id(http.User);
@@ -55,13 +57,13 @@ internal static class AssistantEndpoints
             return ProjectEndpoints.Problem(StatusCodes.Status403Forbidden, "The assistant is not open to this account yet.", "notAllowed");
         }
 
-        if (!Player.Plan(http).Allows(ProFeature.Assistant))
+        if (!await plans.AllowsAsync(ProFeature.Assistant, http, cancel))
         {
             return ProjectEndpoints.Problem(StatusCodes.Status403Forbidden, "The assistant is part of Pro.", "pro");
         }
 
         AssistantModelChoice choice = ownKeys.Of(http.Request) ?? appsModel;
-        if (choice.Model is not { } model)
+        if (choice.Model is null)
         {
             await new TurnResponse(http).EndAsync(TurnReply.NotConfigured, cancel);
             return Results.Empty;
@@ -78,10 +80,11 @@ internal static class AssistantEndpoints
             return ProjectEndpoints.Problem(StatusCodes.Status429TooManyRequests, $"At most {options.DailyRequests} questions and steps a day.", "dailyCap");
         }
 
+        StrongAnswers.Answerer answerer = await strong.ForAsync(player, choice, cancel);
         var watch = Stopwatch.StartNew();
         var response = new TurnResponse(http);
         long? first = null;
-        var turn = new AnsweringTurn(model, request, options.Timeout, ready =>
+        var turn = new AnsweringTurn(answerer.Model, request, options.Timeout, ready =>
         {
             first ??= watch.ElapsedMilliseconds;
             return response.AnsweringAsync(ready, cancel);
@@ -90,7 +93,7 @@ internal static class AssistantEndpoints
         logger.LogInformation(
             "Assistant turn: prompt {Prompt}, model {Model}, outcome {Outcome}, history {Entries}, calls {Calls}, tokens {Input}/{Output}, {Milliseconds} ms, first part {First} ms",
             AssistantPrompts.Version,
-            model.Name,
+            answerer.Model.Name,
             cancel.IsCancellationRequested ? "cancelled" : Outcome(reply),
             request.History.Count,
             reply.Calls.Count,
@@ -100,7 +103,8 @@ internal static class AssistantEndpoints
             first ?? watch.ElapsedMilliseconds);
         if (!cancel.IsCancellationRequested)
         {
-            await response.EndAsync(reply, cancel);
+            await response.EndAsync(reply with { StrongAgain = answerer.StrongAgain }, cancel);
+            await strong.CountAsync(player, answerer, reply);
         }
 
         return Results.Empty;

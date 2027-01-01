@@ -6,7 +6,7 @@ enum PolkaToolLook: Equatable {
     case folded
     /// Its settings under the header, nothing of it on.
     case open
-    /// It does something: amber and always unfolded; what turns it off is inside.
+    /// It does something: on `on-soft` and always unfolded; what turns it off is inside.
     case acting
     /// A touch does it at once, with nothing to unfold.
     case does
@@ -40,20 +40,16 @@ struct PolkaToolCard<Grip: View, Content: View>: View {
     private var acting: Bool { look == .acting }
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: PolkaToolMeasure.radius)
+        let shape = RoundedRectangle(cornerRadius: PolkaRadius.md)
         VStack(alignment: .leading, spacing: 0) {
             header
                 .padding(.trailing, look.movable ? PolkaSize.toolGrip : 0)
                 .overlay(alignment: .trailing) { if look.movable { grip.frame(width: PolkaSize.toolGrip) } }
-                .background(acting ? PolkaColor.contextChip : Color.clear)
             if look.unfolded { content }
         }
-        .background(PolkaColor.paper)
+        .background { if acting { PolkaColor.onSoft } }
         .clipShape(shape)
-        .overlay {
-            shape.strokeBorder(acting ? PolkaColor.edge : PolkaColor.line, lineWidth: acting ? PolkaToolMeasure.actingLine : PolkaSize.lineWidth)
-                .allowsHitTesting(false)
-        }
+        .polkaFace(quiet: acting, in: shape)
         .accessibilityElement(children: .contain)
     }
 
@@ -66,7 +62,7 @@ struct PolkaToolCard<Grip: View, Content: View>: View {
                 .accessibilityIdentifier(id)
         } else {
             Button(action: press) { words }
-                .buttonStyle(PolkaPressStyle(cornerRadius: PolkaToolMeasure.radius))
+                .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md))
                 .polkaUnavailable(why)
                 .accessibilityLabel(text[tool.title])
                 .accessibilityValue(value)
@@ -126,7 +122,7 @@ extension View {
     /// A row inside a tool's card, under its rule.
     func polkaToolRow() -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            PolkaRule(colour: PolkaColor.hair)
+            PolkaRule(colour: PolkaColor.line)
             padding(.horizontal, PolkaToolMeasure.lead)
                 .padding(.vertical, PolkaSpace.sm)
                 .frame(maxWidth: .infinity, minHeight: PolkaToolMeasure.row, alignment: .leading)
@@ -142,7 +138,7 @@ struct PolkaToolLink: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            PolkaRule(colour: PolkaColor.hair)
+            PolkaRule(colour: PolkaColor.line)
             Button(action: action) {
                 HStack(spacing: PolkaSpace.md) {
                     PolkaTitleAndDetail(title: title, detail: detail)

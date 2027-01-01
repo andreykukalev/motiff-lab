@@ -51,6 +51,9 @@ param authAuthority string = ''
 @description('Client id of the Motiff Lab API app registration, the audience of the players\' tokens.')
 param authAudience string = ''
 
+@description('The address of the Motiff Lab API, which counts what a Pro player reads in the month and says who has Pro by a subscription (USAGE_API, 0053); empty: nothing is counted and only the role Pro counts.')
+param usageApi string = ''
+
 // The probe key (src/backend/omr/app/probe.py): the live check of the scan servers sends it in place of a player's
 // sign-in. Like the assistant's key in api.bicep, a Container App secret, never a plain setting; empty: no probe.
 @secure()
@@ -158,6 +161,10 @@ resource scan 'Microsoft.App/containerApps@2025-07-01' = {
             {
               name: 'AUTH_AUDIENCE'
               value: authAudience
+            }
+            {
+              name: 'USAGE_API'
+              value: usageApi
             }
             // The scan jobs lie in the storage account (src/backend/omr/app/azure_store.py), signed in as the identity.
             {

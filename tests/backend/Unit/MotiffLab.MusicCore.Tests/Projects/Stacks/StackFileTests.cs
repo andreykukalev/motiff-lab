@@ -101,11 +101,31 @@ public class StackFileTests
         Assert.False(again["readOnly"]!.GetValue<bool>());
     }
 
-    [Fact]
-    public void Resolve_refuses_a_request_without_the_stack_or_the_time()
+    /// <summary>The first save, and the one after everything online was erased.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_stack_sent_where_there_is_none_keeps_the_fields_a_later_build_added(bool known)
     {
-        var facade = new MusicCoreFacade();
-        Assert.Contains("\"badRequest\"", facade.Call(0, "stack.resolve", """{"now":6000}"""), StringComparison.Ordinal);
-        Assert.Contains("\"badRequest\"", facade.Call(0, "stack.resolve", """{"here":{"pieces":[],"removed":[],"arranged":0,"playlist":null,"linked":0}}"""), StringComparison.Ordinal);
+        JsonObject file = Json(Written);
+        file["future"] = "later";
+
+        StackResolution resolved = StackMerge.Resolve(Read(file), online: null, known, now: 6000, new Dictionary<string, string>());
+
+        Assert.Equal("later", JsonNode.Parse(Saved(resolved.Kept))!["future"]!.GetValue<string>());
+    }
+
+    [Theory]
+    [InlineData("here")]
+    [InlineData("known")]
+    [InlineData("now")]
+    public void Resolve_refuses_a_request_without_a_field_it_needs(string missing)
+    {
+        JsonObject request = Json("""{"here":{"pieces":[],"removed":[],"arranged":0,"playlist":null,"linked":0},"known":true,"now":6000}""");
+        Assert.DoesNotContain("badRequest", new MusicCoreFacade().Call(0, "stack.resolve", request.ToJsonString()), StringComparison.Ordinal);
+
+        request.Remove(missing);
+
+        Assert.Contains("\"badRequest\"", new MusicCoreFacade().Call(0, "stack.resolve", request.ToJsonString()), StringComparison.Ordinal);
     }
 }

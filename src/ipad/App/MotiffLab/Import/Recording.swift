@@ -167,6 +167,13 @@ enum Transcriber {
         case failed(String)
     }
 
+    /// Wakes the server as the musician opens «Распознать», for it sleeps while idle (0050): its `/health` alone is asked, and only
+    /// where a recording may be sent now.
+    static func wake(_ server: URL?, maySend: Bool, session: URLSession) {
+        guard maySend, let server else { return }
+        Task { _ = await ScanServer.health(server, session: session) }
+    }
+
     @MainActor
     static func hear(_ wav: Data, account: Account, text: UIText, session: URLSession = .shared) async -> Heard {
         guard let options = account.options, let base = URL(string: options.scan.hasSuffix("/") ? options.scan : options.scan + "/"),

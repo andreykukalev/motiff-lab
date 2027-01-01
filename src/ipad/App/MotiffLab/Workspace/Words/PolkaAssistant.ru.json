@@ -115,7 +115,7 @@
   "polkaPiece.assistant.remember.changed": "Вы уже изменили эту запись. Удалить её можно в библиотеке, в «Моих наблюдениях».",
   "polkaPiece.assistant.remember.notTakenBack": "Запись осталась в наблюдениях: файл наблюдений сейчас не меняется.",
   "padAssistant.model": "Какая модель отвечает",
-  "padAssistant.model.motiff": "Motiff Lab",
+  "padAssistant.model.motiff": "{app}",
   "padAssistant.model.motiff.line": "Модель приложения. Ключ не нужен.",
   "padAssistant.model.claude": "Claude по вашему ключу",
   "padAssistant.model.claude.line": "Claude Opus 5.6 компании Anthropic. Вопросы оплачиваются с вашего счёта в Claude Console.",

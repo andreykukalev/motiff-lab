@@ -52,6 +52,9 @@ never reads the markup.
 | `noCredit` | that key's account has no money left, or reached the limit set for it |
 | `rateLimit` | more went on that key in a short time than its account may send |
 
+The last reply of the simple model, which answers once the month's 30 strong answers are used (0053), also holds
+`"strongAgain": "2027-01-31T10:00:00Z"`: when the strong model answers again. Without it the strong one replied.
+
 Nothing of an answer is shown before it is checked.
 
 Every list is always there, empty or not; `said` and `undetermined` are left out when there is nothing to say. A reader

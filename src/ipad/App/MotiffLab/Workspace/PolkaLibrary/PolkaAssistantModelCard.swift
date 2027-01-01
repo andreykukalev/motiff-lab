@@ -25,9 +25,9 @@ struct PolkaAssistantModelCard: View {
                         .accessibilityIdentifier("ml-settings-model-\(source.rawValue)")
                 }
             }
-            .polkaRaised(cornerRadius: PolkaRadius.lg)
+            .polkaRaised()
             if model.source == .claude {
-                if let end = model.standing.keyEnd { kept(end).polkaSettingsCell().polkaRaised(cornerRadius: PolkaRadius.lg) } else { field }
+                if let end = model.standing.keyEnd { kept(end).polkaSettingsCell().polkaRaised() } else { field }
                 if let problem { PolkaProblemLine(line: text["padAssistant.key.\(problem)"]) }
             }
         }

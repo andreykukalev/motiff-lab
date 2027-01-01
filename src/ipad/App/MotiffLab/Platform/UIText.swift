@@ -71,7 +71,7 @@ struct UIText: Sendable {
     }
 
     /// The words of one language: the shared file, then the folders' files by name, merged; a key is in one file only
-    /// (tests/shared/i18n.test.mjs), and one in two asserts in Debug builds, the first file's text standing.
+    /// (tests/shared/i18n.test.mjs), and one in two asserts in Debug builds, the first file's text standing. `{app}` is the app's name.
     private static func load(_ language: String, _ bundle: Bundle) -> [String: String] {
         let folders = (bundle.urls(forResourcesWithExtension: "json", subdirectory: nil) ?? [])
             .filter { $0.lastPathComponent.hasSuffix(".\(language).json") }
@@ -86,7 +86,7 @@ struct UIText: Sendable {
                     assertionFailure("the text \(key) is in \(first) and in \(url.lastPathComponent)")
                     continue
                 }
-                words[key] = text
+                words[key] = text.contains("{app}") ? text.replacingOccurrences(of: "{app}", with: AppIdentity.name) : text
                 fileOf[key] = url.lastPathComponent
             }
         }

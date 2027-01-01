@@ -7,9 +7,9 @@ import XCTest
 /// страница и тёплая бумага», 24.12; #1284); what is round it follows the theme.
 @MainActor
 final class PolkaPageTests: XCTestCase {
-    /// What a view's ground is on the screen: the page's white, the dark theme's paper, or another colour.
+    /// What a view's ground is on the screen: the page's white, a theme's paper, or another colour.
     private enum Ground: Equatable {
-        case white, night, other
+        case white, day, night, other
     }
 
     func testThePageAndThePenAreTheSameInBothThemes() {
@@ -22,16 +22,16 @@ final class PolkaPageTests: XCTestCase {
     /// In the dark theme what lies on the page is drawn light, and what does not lie on it now keeps the screen's theme.
     func testWhatLiesOnThePageIsDrawnInTheLightTheme() throws {
         let paper = PolkaColor.paper
-        XCTAssertEqual(try ground(of: paper.polkaOnPage()), Ground.white)
+        XCTAssertEqual(try ground(of: paper.polkaOnPage()), Ground.day)
         XCTAssertEqual(try ground(of: paper.polkaOnPage(false)), Ground.night)
     }
 
-    /// A panel's notes stand on a white card in the dark theme; the light one's paper needs none.
-    func testNotesInAPanelStandOnAWhiteCardInTheDarkThemeAlone() throws {
+    /// A panel's notes stand on a white card in both themes (kit rules, «Что такое страница»).
+    func testNotesInAPanelStandOnAWhiteCard() throws {
         let notes = Color.clear.frame(width: 60, height: 60).polkaNotesCard()
         XCTAssertEqual(try ground(of: notes.background(PolkaColor.paper)), Ground.white)
         XCTAssertEqual(try ground(of: Color.clear.frame(width: 60, height: 60).polkaNotesCard(false).background(PolkaColor.paper)), Ground.night)
-        XCTAssertEqual(try ground(of: notes.background(Color.red), in: .light), Ground.other, "no card in the light theme")
+        XCTAssertEqual(try ground(of: notes.background(Color.red), in: .light), Ground.white)
     }
 
     /// With the panels away, and in sight-reading, the whole screen is the page (canvas BP-10); with them it is the theme's
@@ -190,6 +190,7 @@ final class PolkaPageTests: XCTestCase {
         context.draw(image, in: CGRect(x: -100, y: -up, width: CGFloat(image.width), height: CGFloat(image.height)))
         XCTAssertEqual(pixel[3], 255, "the view is not drawn")
         if pixel[0] > 250, pixel[1] > 250, pixel[2] > 250 { return .white }
+        if zip(pixel, [0xF8, 0xF1, 0xEA]).allSatisfy({ abs(Int($0) - $1) <= 3 }) { return .day }
         return pixel[0] < 40 && pixel[1] < 40 && pixel[2] < 40 ? .night : .other
     }
 }

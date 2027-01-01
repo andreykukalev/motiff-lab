@@ -64,17 +64,14 @@ struct PolkaPhrasesPanel: View {
         if rows.isEmpty {
             empty
         } else {
-            let shape = RoundedRectangle(cornerRadius: PolkaRadius.lg)
             LazyVStack(spacing: 0) {
                 // A row is its phrase or part by number, so an edit of the phrases keeps the other rows as they are.
                 ForEach(rows, id: \.number) { place in
-                    if place != rows.first { PolkaRule(colour: PolkaColor.hair) }
+                    if place != rows.first { PolkaRule(colour: PolkaColor.line) }
                     row(place)
                 }
             }
-            .background(PolkaColor.paper, in: shape)
-            .clipShape(shape)
-            .overlay { shape.strokeBorder(PolkaColor.line, lineWidth: PolkaSize.lineWidth) }
+            .polkaRaised()
             .accessibilityIdentifier("ml-phrases")
         }
     }
@@ -102,7 +99,7 @@ struct PolkaPhrasesPanel: View {
         .padding(.leading, place.part == nil ? PolkaSpace.sm : PolkaSpace.lg)
         .padding(.trailing, PolkaSpace.sm)
         .padding(.vertical, PolkaSpace.xs)
-        .background(chosen || isMarked ? PolkaColor.surfaceSelected : Color.clear)
+        .background(chosen || isMarked ? PolkaColor.on : Color.clear)
         .overlay(alignment: .leading) {
             if place.part != nil {
                 Rectangle().fill(PolkaColor.line).frame(width: PolkaMeasure.phrasePartStripe).padding(.leading, PolkaSpace.sm)

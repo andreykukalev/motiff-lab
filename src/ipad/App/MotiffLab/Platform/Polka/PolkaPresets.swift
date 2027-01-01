@@ -1,9 +1,8 @@
 import SwiftUI
 
 /// Ready values in a row (kit «Скорость», canvas R-05: a recording's 50 … 110 %; IN-22: the tempo's 0.25× … 1.25×, each
-/// `size.reach` high over the tempo it comes to, `size.preset-gap` apart): separate buttons 44 high on paper, each in
-/// a `control-border` frame, their titles in `typography.preset`; the chosen one in an `ink` frame of `selected-border` on
-/// `surface-3`, its title one face heavier (the token's «выбранное 700»), read by VoiceOver as selected. None is chosen
+/// `size.reach` high over the tempo it comes to, `size.preset-gap` apart): separate white buttons 44 high, their titles in
+/// `typography.preset`; the chosen one on `on`, its title one face heavier (the token's «выбранное 700»), read by VoiceOver as selected. None is chosen
 /// while the value is none of them (Andrei's answer 3 of 18.12: an own 69 % chooses no preset). The row is named for
 /// VoiceOver («Скорость в процентах»). Where their words are wider than the row has room for (a large text) they stand in lines.
 struct PolkaPresets<Value: Hashable>: View {
@@ -27,7 +26,7 @@ struct PolkaPresets<Value: Hashable>: View {
         ForEach(options) { option in
             let chosen = option.value == selection
             Button { selection = option.value } label: { words(option, chosen: chosen) }
-                .buttonStyle(PolkaPresetStyle(chosen: chosen, cornerRadius: detailed ? PolkaRadius.lg : PolkaRadius.sm))
+                .buttonStyle(PolkaFaceStyle(on: chosen))
                 .polkaSelected(chosen)
                 .accessibilityLabel(option.spoken ?? option.title)
         }
@@ -44,24 +43,5 @@ struct PolkaPresets<Value: Hashable>: View {
         .monospacedDigit()
         .fixedSize()
         .frame(maxWidth: .infinity, minHeight: detailed ? PolkaSize.reach : PolkaSize.touchMin)
-    }
-}
-
-/// One ready value's frame and fill in each state.
-struct PolkaPresetStyle: PolkaPressable {
-    let chosen: Bool
-    var cornerRadius = PolkaRadius.sm
-
-    func face(_ label: Configuration.Label, _ state: PolkaControlState) -> some View {
-        let shape = RoundedRectangle(cornerRadius: cornerRadius)
-        let fill = chosen ? PolkaColor.surface3 : state.pressed ? PolkaColor.surface2 : PolkaColor.paper
-        return label
-            .foregroundStyle(state.enabled ? PolkaColor.ink : PolkaColor.nodata)
-            .background(fill, in: shape)
-            .overlay {
-                shape.strokeBorder(chosen ? PolkaColor.ink : PolkaColor.controlBorder,
-                                   lineWidth: chosen ? PolkaMeasure.selectedBorder : PolkaMeasure.controlBorderWidth)
-            }
-            .polkaFocusRing(state.focused, cornerRadius: cornerRadius)
     }
 }

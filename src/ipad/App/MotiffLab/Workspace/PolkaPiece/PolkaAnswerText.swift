@@ -86,7 +86,7 @@ struct PolkaAnswerTable: View {
                 }
                 .accessibilityElement(children: .combine)
                 .accessibilityLabel(said(cells))
-                PolkaRule(colour: PolkaColor.hair)
+                PolkaRule(colour: PolkaColor.line)
             }
         }
     }

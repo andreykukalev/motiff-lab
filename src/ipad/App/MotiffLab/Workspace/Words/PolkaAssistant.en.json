@@ -114,7 +114,7 @@
   "polkaPiece.assistant.remember.changed": "You have edited this observation since. You can delete it in the library, in My observations.",
   "polkaPiece.assistant.remember.notTakenBack": "It is still in the observations: their file cannot be changed now.",
   "padAssistant.model": "Which model answers",
-  "padAssistant.model.motiff": "Motiff Lab",
+  "padAssistant.model.motiff": "{app}",
   "padAssistant.model.motiff.line": "The app's model. No key needed.",
   "padAssistant.model.claude": "Claude on your key",
   "padAssistant.model.claude.line": "Claude Opus 5.6 by Anthropic. Questions are paid from your Claude Console account.",

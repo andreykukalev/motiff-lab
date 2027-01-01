@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// The kit's buttons on paper (kit rules, «Компоненты и состояния»): the main one (`ink`, `paper` text), the normal one
-/// (`paper` in a 1.5 `control-border` frame), the text one (underlined, no frame) and the dangerous one (a normal one in
+/// The kit's buttons on paper (kit rules, «Компоненты и состояния»): the main one (`ink`, `on-ink` text), the normal one
+/// (white in a 1.5 `control-border` frame), the text one (underlined, no frame) and the dangerous one (a normal one in
 /// `danger`), in the `label` style, 48 high, 44 in a panel, corners `radius.md`. A button names its action whole, a verb
 /// and its object («Получить Pro»); the caller gives the words, and the buttons of one row are one height.
 struct PolkaButtonStyle: PolkaPressable {
@@ -21,15 +21,13 @@ struct PolkaButtonStyle: PolkaPressable {
     /// The button in a state, for the style and for the gallery, which shows the states a finger cannot hold.
     static func look<Label: View>(_ kind: Kind, place: Place = .screen, sides: CGFloat = PolkaSpace.lg, state: PolkaControlState,
                                   @ViewBuilder label: () -> Label) -> some View {
-        let shape = RoundedRectangle(cornerRadius: PolkaRadius.md)
-        return label()
+        label()
             .polkaText(PolkaType.label)
             .underline(kind == .text)
             .foregroundStyle(ink(kind, state))
             .padding(.horizontal, sides)
             .frame(minWidth: PolkaSize.touchMin, minHeight: height(place))
-            .background(fill(kind, state), in: shape)
-            .overlay { shape.strokeBorder(frame(kind, state), lineWidth: PolkaMeasure.controlBorderWidth) }
+            .modifier(PolkaButtonGround(kind: kind, state: state))
             .polkaFocusRing(state.focused, cornerRadius: PolkaRadius.md)
     }
 
@@ -45,25 +43,28 @@ struct PolkaButtonStyle: PolkaPressable {
     private static func ink(_ kind: Kind, _ state: PolkaControlState) -> Color {
         guard state.enabled else { return PolkaColor.nodata }
         switch kind {
-        case .main: return PolkaColor.paper
+        case .main: return PolkaColor.onInk
         case .normal, .text: return PolkaColor.ink
         case .danger: return PolkaColor.danger
         }
     }
+}
 
-    /// Fill: pressed is `surface-2` on paper, and `state.primary-pressed` for the main one while the finger is on it (kit
-    /// rules, «Нажатие и включение»).
-    private static func fill(_ kind: Kind, _ state: PolkaControlState) -> Color {
-        if kind == .main && state.enabled { return state.pressed ? PolkaColor.statePrimaryPressed : PolkaColor.ink }
-        if state.pressed { return state.pressFill }
-        return kind == .text ? Color.clear : PolkaColor.paper
-    }
+/// The button's ground: the main one `ink` with no frame, `state.primary-pressed` while the finger is on it (kit rules, «Нажатие и
+/// включение»); the others the ground of whatever is pressed (`polkaFace`) in a `control-border` frame, `line` when the button cannot
+/// act; a text one has neither.
+private struct PolkaButtonGround: ViewModifier {
+    let kind: PolkaButtonStyle.Kind
+    let state: PolkaControlState
 
-    /// Frame: `control-border`, `hair` when the button cannot act, none on a text button.
-    private static func frame(_ kind: Kind, _ state: PolkaControlState) -> Color {
-        if kind == .text { return Color.clear }
-        if !state.enabled { return PolkaColor.hair }
-        return kind == .main ? Color.clear : PolkaColor.controlBorder
+    func body(content: Content) -> some View {
+        let shape = RoundedRectangle(cornerRadius: PolkaRadius.md)
+        if kind == .main, state.enabled {
+            content.background(state.pressed ? PolkaColor.statePrimaryPressed : PolkaColor.ink, in: shape)
+        } else {
+            content.polkaFace(pressed: state.pressed, quiet: kind == .text, line: state.enabled ? PolkaColor.controlBorder : PolkaColor.line,
+                              lineWidth: PolkaMeasure.controlBorderWidth, in: shape)
+        }
     }
 }
 

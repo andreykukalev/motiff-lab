@@ -2,6 +2,7 @@ using System.Net;
 
 using Microsoft.Azure.Cosmos;
 
+using MotiffLab.Api.Subscriptions;
 using MotiffLab.MusicCore.Projects;
 
 namespace MotiffLab.Api;
@@ -41,7 +42,7 @@ internal sealed class CosmosProjectStore(Container container) : IProjectStore
     }
 
     public async Task<StoredProject?> GetAsync(string ownerId, string id, CancellationToken cancellationToken) =>
-        await ReadAsync<ProjectDocument>(ownerId, id, cancellationToken) is { } read ? new StoredProject(read.Resource.File, read.ETag) : null;
+        await container.ReadAsync<ProjectDocument>(ownerId, id, cancellationToken) is { } read ? new StoredProject(read.Resource.File, read.ETag) : null;
 
     public Task<string> PutAsync(string ownerId, ProjectSummary summary, string packedFile, string? ifMatch, CancellationToken cancellationToken)
     {
@@ -57,7 +58,7 @@ internal sealed class CosmosProjectStore(Container container) : IProjectStore
             summary.IdeaCount,
             DateTimeOffset.UtcNow,
             packedFile);
-        return WriteAsync(document, summary.Id, ownerId, ifMatch, cancellationToken);
+        return container.WriteAsync(document, summary.Id, ownerId, ifMatch, cancellationToken);
     }
 
     public async Task<bool> DeleteAsync(string ownerId, string id, string? ifMatch, CancellationToken cancellationToken)
@@ -91,7 +92,7 @@ internal sealed class CosmosProjectStore(Container container) : IProjectStore
             }
         }
 
-        foreach (IdOnly row in rows)
+        foreach (IdOnly row in rows.Where(row => IsErased(row.Kind)))
         {
             await DeleteAsync(ownerId, row.Id, ifMatch: null, cancellationToken);
         }
@@ -99,8 +100,11 @@ internal sealed class CosmosProjectStore(Container container) : IProjectStore
         return rows.Count(row => row.Kind == Kind);
     }
 
+    /// <summary>Whether deleting everything takes this document too: the subscription, which the store goes on charging, and what Pro used stay, or the month would start anew (0053).</summary>
+    internal static bool IsErased(string? kind) => kind is not (CosmosUsageStore.Kind or CosmosSubscriptionStore.HoldingsKind);
+
     public async Task<long?> GetResetAsync(string ownerId, CancellationToken cancellationToken) =>
-        (await ReadAsync<ResetDocument>(ownerId, ResetId, cancellationToken))?.Resource.Stamp;
+        (await container.ReadAsync<ResetDocument>(ownerId, ResetId, cancellationToken))?.Resource.Stamp;
 
     public async Task<int> ResetAsync(string ownerId, long stamp, CancellationToken cancellationToken)
     {
@@ -114,7 +118,7 @@ internal sealed class CosmosProjectStore(Container container) : IProjectStore
     }
 
     public async Task<StoredProfile?> GetProfileAsync(string ownerId, CancellationToken cancellationToken) =>
-        await ReadAsync<ProfileDocument>(ownerId, ProfileId, cancellationToken) is { } read ? new StoredProfile(read.Resource.Name, read.Resource.Photo) : null;
+        await container.ReadAsync<ProfileDocument>(ownerId, ProfileId, cancellationToken) is { } read ? new StoredProfile(read.Resource.Name, read.Resource.Photo) : null;
 
     public Task PutProfileAsync(string ownerId, StoredProfile profile, CancellationToken cancellationToken) =>
         container.UpsertItemAsync(
@@ -124,44 +128,13 @@ internal sealed class CosmosProjectStore(Container container) : IProjectStore
             cancellationToken);
 
     public async Task<StoredFile?> GetFileAsync(string ownerId, LibraryFileKind kind, CancellationToken cancellationToken) =>
-        await ReadAsync<FileDocument>(ownerId, FileId(kind), cancellationToken) is { } read ? new StoredFile(read.Resource.File, read.ETag, read.Resource.SavedAt) : null;
+        await container.ReadAsync<FileDocument>(ownerId, FileId(kind), cancellationToken) is { } read ? new StoredFile(read.Resource.File, read.ETag, read.Resource.SavedAt) : null;
 
     public Task<string> PutFileAsync(string ownerId, LibraryFileKind kind, string packedFile, string? ifMatch, CancellationToken cancellationToken) =>
-        WriteAsync(new FileDocument(FileId(kind), ownerId, kind.Name, DateTimeOffset.UtcNow, packedFile), FileId(kind), ownerId, ifMatch, cancellationToken);
+        container.WriteAsync(new FileDocument(FileId(kind), ownerId, kind.Name, DateTimeOffset.UtcNow, packedFile), FileId(kind), ownerId, ifMatch, cancellationToken);
 
     /// <summary>The id of a library file's document, with a dot as the profile's: "player.playlists".</summary>
     private static string FileId(LibraryFileKind kind) => $"player.{kind.Name}";
-
-    /// <summary>The player's document with this id, or null when there is none.</summary>
-    private async Task<ItemResponse<T>?> ReadAsync<T>(string ownerId, string id, CancellationToken cancellationToken)
-    {
-        try
-        {
-            return await container.ReadItemAsync<T>(id, new PartitionKey(ownerId), cancellationToken: cancellationToken);
-        }
-        catch (CosmosException error) when (error.StatusCode == HttpStatusCode.NotFound)
-        {
-            return null;
-        }
-    }
-
-    /// <summary>Writes a document over the one that still has <paramref name="ifMatch"/>, or, without it, only as a new one; its new ETag.</summary>
-    private async Task<string> WriteAsync<T>(T document, string id, string ownerId, string? ifMatch, CancellationToken cancellationToken)
-    {
-        try
-        {
-            var options = new ItemRequestOptions { IfMatchEtag = ifMatch, EnableContentResponseOnWrite = false };
-            ItemResponse<T> written = ifMatch is null
-                ? await container.CreateItemAsync(document, new PartitionKey(ownerId), options, cancellationToken)
-                : await container.ReplaceItemAsync(document, id, new PartitionKey(ownerId), options, cancellationToken);
-            return written.ETag;
-        }
-        // 409: created over one kept with the id; 412: changed since; 404: gone since.
-        catch (CosmosException error) when (error.StatusCode is HttpStatusCode.PreconditionFailed or HttpStatusCode.Conflict or HttpStatusCode.NotFound)
-        {
-            throw new ConflictException();
-        }
-    }
 
     // Field names are camelCase through the Web serializer defaults: id, ownerId, kind, … file.
     private sealed record ProjectDocument(

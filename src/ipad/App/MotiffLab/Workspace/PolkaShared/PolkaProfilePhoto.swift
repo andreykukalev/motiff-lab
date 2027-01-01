@@ -16,7 +16,7 @@ struct PolkaProfilePhoto: View {
             } else {
                 let initials = Self.initials(name)
                 ZStack {
-                    PolkaColor.surface3
+                    PolkaColor.track
                     if initials.isEmpty {
                         PolkaIcon(.user, size: PolkaMeasure.iconLarge * share)
                     } else {

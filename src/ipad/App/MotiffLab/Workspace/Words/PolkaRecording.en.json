@@ -102,7 +102,7 @@
   "polkaRecording.sound.by.one": "by {0} cent",
   "polkaRecording.sound.by.many": "by {0} cents",
   "polkaRecording.sound.tune": "Tune",
-  "polkaRecording.sound.readOnly": "A newer version of Motiff Lab saved this piece. The pitch changes now but will not be saved.",
+  "polkaRecording.sound.readOnly": "A newer version of {app} saved this piece. The pitch changes now but will not be saved.",
   "polkaRecording.sound.unread": "The sound settings of this recording could not be read. Close the piece and open it again.",
   "polkaRecording.segment.named.spoken": "Bookmark {0}, the segment from {1} to {2}",
   "polkaRecording.saved.unread": "The bookmarks of this recording could not be read. Close the piece and open it again.",

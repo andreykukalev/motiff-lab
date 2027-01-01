@@ -9,6 +9,7 @@ internal static class AssistantServices
         services.AddSingleton(made => AssistantModels.Create(config, made.GetRequiredService<ILoggerFactory>().CreateLogger("MotiffLab.Api.Assistant")));
         services.AddSingleton<OwnKeyModels>();
         services.AddSingleton(_ => AssistantOptions.From(config));
+        services.AddSingleton<StrongAnswers>();
         return services.AddSingleton<AssistantUsage>();
     }
 }

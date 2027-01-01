@@ -34,7 +34,7 @@ struct PolkaRhythmFacts: View {
                     PolkaCard {
                         VStack(spacing: 0) {
                             ForEach(Array(answer.syncopations.enumerated()), id: \.offset) { index, place in
-                                if index > 0 { PolkaRule(colour: PolkaColor.hair) }
+                                if index > 0 { PolkaRule(colour: PolkaColor.line) }
                                 finding(RhythmSpan(onset: place.onset, end: place.end), spoken: place.spoken) {
                                     Text(place.label).polkaText(PolkaType.body).foregroundStyle(PolkaColor.ink)
                                         .multilineTextAlignment(.leading)
@@ -98,7 +98,7 @@ struct PolkaRhythmFacts: View {
             .help(text["polkaPiece.rhythm.show"])
             Button { findings.hear(span) } label: {
                 PolkaIcon(sounding ? .pause : .play, size: PolkaMeasure.moreIcon)
-                    .foregroundStyle(PolkaColor.paper)
+                    .foregroundStyle(PolkaColor.onInk)
                     .frame(width: PolkaMeasure.moreIconTile, height: PolkaMeasure.moreIconTile)
                     .background(soundWaits == nil ? PolkaColor.ink : PolkaColor.nodata, in: Circle())
                     .frame(minWidth: PolkaSize.touchMin, minHeight: PolkaSize.touchMin)

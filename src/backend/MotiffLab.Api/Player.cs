@@ -12,8 +12,14 @@ internal static class Player
     /// <summary>The delegated scope the web and iOS apps ask for.</summary>
     public const string Scope = "Projects.ReadWrite";
 
-    public static bool HasScope(ClaimsPrincipal user) =>
-        user.FindAll("scp").SelectMany(claim => claim.Value.Split(' ')).Contains(Scope, StringComparer.Ordinal);
+    /// <summary>For the usage alone: the token the apps send to the scan server, which passes it on (<see cref="UsageEndpoints"/>).</summary>
+    public const string UsagePolicy = "usage";
+
+    /// <summary>The delegated scope of the scan server.</summary>
+    public const string ScanScope = "Scan";
+
+    public static bool HasScope(ClaimsPrincipal user, string scope) =>
+        user.FindAll("scp").SelectMany(claim => claim.Value.Split(' ')).Contains(scope, StringComparer.Ordinal);
 
     /// <summary>
     /// The player's object id in the tenant: stable for the account, the same from every app, and the partition

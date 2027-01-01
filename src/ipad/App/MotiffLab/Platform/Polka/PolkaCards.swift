@@ -1,14 +1,11 @@
 import SwiftUI
 
-/// A card (kit rules, «Компоненты и состояния»): `paper` in a `line` frame, corners `radius.lg`, inside 16, no shadow;
-/// a `row` card holds one row of a panel (B-44, B-48: «Отсчёт»), 8 over and under it.
-/// In a window it is the window's white under a field's shadow, with no frame.
-/// Selected, the kit's selected look on paper (an `ink` frame of 2 on `surface-selected`), read as selected.
+/// A card (kit rules, «Компоненты и состояния»): white in a `line` frame under its shadow, corners 12, inside 16;
+/// a `row` card holds one row of a panel (B-44, B-48: «Отсчёт»), 8 over and under it. Selected, on `on` and read as selected.
 struct PolkaCard<Content: View>: View {
     let selected: Bool
     let row: Bool
     let content: Content
-    @Environment(\.polkaWindowTones) private var window
 
     init(selected: Bool = false, row: Bool = false, @ViewBuilder content: () -> Content) {
         self.selected = selected
@@ -17,22 +14,11 @@ struct PolkaCard<Content: View>: View {
     }
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: PolkaRadius.lg)
         content
             .padding(.horizontal, PolkaSpace.lg)
             .padding(.vertical, row ? PolkaSpace.sm : PolkaSpace.lg)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background {
-                if window {
-                    shape.fill(PolkaColor.raised).polkaShadow(PolkaShadow.field)
-                } else {
-                    shape.fill(selected ? PolkaColor.surfaceSelected : PolkaColor.paper)
-                }
-            }
-            .overlay {
-                shape.strokeBorder(selected ? PolkaColor.ink : window ? Color.clear : PolkaColor.line,
-                                   lineWidth: selected ? PolkaMeasure.selectedBorder : PolkaSize.lineWidth)
-            }
+            .polkaFace(on: selected, in: RoundedRectangle(cornerRadius: PolkaRadius.md))
             .polkaSelected(selected)
     }
 }
@@ -47,14 +33,11 @@ struct PolkaStripeCard<Content: View>: View {
     @ViewBuilder let content: Content
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: PolkaRadius.lg)
         content
             .padding(.leading, PolkaMeasure.answerStripe)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(PolkaColor.paper)
             .overlay(alignment: .leading) { stripe }
-            .clipShape(shape)
-            .overlay { shape.strokeBorder(PolkaColor.line, lineWidth: PolkaSize.lineWidth) }
+            .polkaRaised()
             .accessibilityElement(children: .contain)
     }
 

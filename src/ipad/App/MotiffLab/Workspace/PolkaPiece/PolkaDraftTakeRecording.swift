@@ -22,7 +22,7 @@ struct PolkaDraftTakeRecording: View {
             PolkaTryCard(items: rows, id: \.self) { row in
                 switch row {
                 case .on:
-                    PolkaToggle(title: text["polkaDraft.take.beside"], isOn: $choice.on, framed: true)
+                    PolkaToggle(title: text["polkaDraft.take.beside"], isOn: $choice.on)
                         .padding(.horizontal, PolkaSpace.md).padding(.vertical, PolkaSpace.xs)
                 case .which:
                     PolkaMenuRow(name: text["polkaDraft.take.which"], options: recordings.map { PolkaOption(value: $0.id, title: $0.shown) }, selection: $choice.original)

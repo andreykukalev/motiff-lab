@@ -29,7 +29,10 @@ internal interface IProjectStore
     /// <exception cref="ConflictException">The stored project has changed since <paramref name="ifMatch"/>.</exception>
     Task<bool> DeleteAsync(string ownerId, string id, string? ifMatch, CancellationToken cancellationToken);
 
-    /// <summary>Deletes everything the player keeps here, their profile and the library's files too, and returns how many projects that was.</summary>
+    /// <summary>
+    /// Deletes everything the player keeps here, their profile and the library's files too, and returns how many projects that was.
+    /// Their subscription and what Pro used this month stay (0053).
+    /// </summary>
     Task<int> DeleteAllAsync(string ownerId, CancellationToken cancellationToken);
 
     /// <summary>The player's last reset stamp (<see cref="TestReset"/>), or null when they never reset.</summary>
