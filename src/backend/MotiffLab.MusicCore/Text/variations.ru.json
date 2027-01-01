@@ -159,7 +159,7 @@
   "variations.texture.theBassNowStaysOn": "Бас теперь остаётся на {pitch}: {nowCount} {nowCount, plural, one {нота} few {ноты} many {нот}}; {unchanged}.",
   "variations.texture.theBassPlaysRootsOne": "в басу {roots} {roots, plural, one {основной тон} few {основных тона} many {основных тонов}}, по одному на аккорд",
   "variations.texture.theChordsKeepTheirNotes": "Аккорды сохраняют звуки и меняют расположение: {was} → {now}; {octaves}, а мелодия и ритм не изменились.",
-  "variations.texture.theChordsKeepTheirNotesAnd": "{octaves2}: аккорды сохраняют звуки, а мелодия и ритм не изменились.",
+  "variations.texture.theChordsKeepTheirNotesAnd": "{octaves}: аккорды сохраняют звуки, а мелодия и ритм не изменились.",
   "variations.texture.theMelodyAndTheNotes": "мелодия и голоса над басом не изменились",
   "variations.texture.up": "{upUp, select, yes { вверх} other { вниз}}",
   "variations.texture.upDown": " ({up} вверх, {down} вниз)",

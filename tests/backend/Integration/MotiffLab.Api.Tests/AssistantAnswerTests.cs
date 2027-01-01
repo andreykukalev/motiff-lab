@@ -111,8 +111,8 @@ public sealed class AssistantAnswerTests(AssistantAnswerTests.WithQuickModel api
     [Fact]
     public void The_instructions_are_one_file_in_the_musicians_language()
     {
-        Assert.Contains("(Russian unless", AssistantPrompts.For("ru"), StringComparison.Ordinal);
-        Assert.Contains("(English unless", AssistantPrompts.For("en"), StringComparison.Ordinal);
+        Assert.Contains("Answer in Russian, the language of the musician's app", AssistantPrompts.For("ru"), StringComparison.Ordinal);
+        Assert.Contains("Answer in English, the language of the musician's app", AssistantPrompts.For("en"), StringComparison.Ordinal);
         Assert.DoesNotContain("{language}", AssistantPrompts.For("ru"), StringComparison.Ordinal);
         Assert.Contains("no octave number", AssistantPrompts.For("ru"), StringComparison.Ordinal);
         Assert.Contains($"At most {OfferedTools.MostToolCalls} calls", AssistantPrompts.For("en"), StringComparison.Ordinal);
