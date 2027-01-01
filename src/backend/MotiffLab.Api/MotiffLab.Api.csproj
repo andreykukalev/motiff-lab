@@ -34,6 +34,8 @@
   <ItemGroup>
     <!-- The assistant's instructions, versioned with the code (0003 section 8). -->
     <EmbeddedResource Include="Assistant\Prompts\*.md" />
+    <!-- Apple Root CA - G3, public, from https://www.apple.com/certificateauthority/; valid until 2039. -->
+    <EmbeddedResource Include="Subscriptions\AppleRootCA-G3.cer" LogicalName="apple-root-ca-g3.cer" />
     <EmbeddedResource Include="OwnChatProbe\card.html" LogicalName="own-chat-card.html" />
   </ItemGroup>
 
