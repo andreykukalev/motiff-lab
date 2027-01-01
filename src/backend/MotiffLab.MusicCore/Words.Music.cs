@@ -7,15 +7,38 @@ namespace MotiffLab.MusicCore;
 /// </summary>
 public readonly partial record struct Words
 {
-    private static readonly string[] s_intervalNames =
-        ["unison", "minor 2nd", "major 2nd", "minor 3rd", "major 3rd", "perfect 4th", "tritone", "perfect 5th", "minor 6th", "major 6th", "minor 7th", "major 7th"];
+    private static readonly string[] s_intervals =
+    [
+        "words.interval.unison",
+        "words.interval.minorSecond",
+        "words.interval.majorSecond",
+        "words.interval.minorThird",
+        "words.interval.majorThird",
+        "words.interval.fourth",
+        "words.interval.tritone",
+        "words.interval.fifth",
+        "words.interval.minorSixth",
+        "words.interval.majorSixth",
+        "words.interval.minorSeventh",
+        "words.interval.majorSeventh",
+    ];
 
-    // The same intervals in Russian, as named (nominative) and after "на" (accusative): "на малую терцию выше".
-    private static readonly string[] s_russianIntervalNames =
-        ["чистая прима", "малая секунда", "большая секунда", "малая терция", "большая терция", "чистая кварта", "тритон", "чистая квинта", "малая секста", "большая секста", "малая септима", "большая септима"];
-
-    private static readonly string[] s_russianIntervalAccusative =
-        ["чистую приму", "малую секунду", "большую секунду", "малую терцию", "большую терцию", "чистую кварту", "тритон", "чистую квинту", "малую сексту", "большую сексту", "малую септиму", "большую септиму"];
+    // The same intervals as a distance: "a minor 3rd"; «малую терцию», after «на».
+    private static readonly string[] s_intervalsBy =
+    [
+        "words.interval.by.unison",
+        "words.interval.by.minorSecond",
+        "words.interval.by.majorSecond",
+        "words.interval.by.minorThird",
+        "words.interval.by.majorThird",
+        "words.interval.by.fourth",
+        "words.interval.by.tritone",
+        "words.interval.by.fifth",
+        "words.interval.by.minorSixth",
+        "words.interval.by.majorSixth",
+        "words.interval.by.minorSeventh",
+        "words.interval.by.majorSeventh",
+    ];
 
     /// <summary>"3", "1–8": a bar number, or a run of bars.</summary>
     internal static string Range(int first, int last) => first == last ? $"{first}" : $"{first}–{last}";
@@ -45,17 +68,17 @@ public readonly partial record struct Words
 
     /// <summary>"bar 3", "bars 2, 6"; "такт 3", "такты 2, 6": the bars' numbers as written, one bar or more.</summary>
     internal string Bars(string numbers, bool one) =>
-        one ? T($"bar {numbers}", $"такт {numbers}") : T($"bars {numbers}", $"такты {numbers}");
+        Say("words.bars", ("one", one), ("numbers", numbers));
 
     /// <summary>"in bar 5", "in bars 5–6"; "в такте 5", "в тактах 5–6".</summary>
     internal string InBars(int first, int last) => InBars(Range(first, last), first == last);
 
     /// <summary>"in bars 1–2, 5 and 9"; "в тактах 1–2, 5 и 9": the bars' numbers as written, one bar or more.</summary>
-    internal string InBars(string numbers, bool one) => $"{T("in", "в")} {BarsPrepositional(numbers, one)}";
+    internal string InBars(string numbers, bool one) => Say("words.inBars", ("one", one), ("numbers", numbers));
 
     /// <summary>"bar 5", "bars 5–6, 9"; "такте 5", "тактах 5–6, 9": the Russian in the prepositional, after «в».</summary>
     internal string BarsPrepositional(string numbers, bool one) =>
-        one ? T($"bar {numbers}", $"такте {numbers}") : T($"bars {numbers}", $"тактах {numbers}");
+        Say("words.barsPrepositional", ("one", one), ("numbers", numbers));
 
     /// <summary>"34–36, 40 and 2 more": the bars in runs, in order, the list cut after <paramref name="max"/> runs (the guitar's and the fingering's facts).</summary>
     internal string BarRuns(IReadOnlyList<int> bars, int max)
@@ -69,63 +92,35 @@ public readonly partial record struct Words
 
     /// <summary>"bar 15", "bars 15–16"; "такта 15", "тактов 15–16": the Russian in the genitive.</summary>
     internal string BarsGenitive(int first, int last) =>
-        first == last ? T($"bar {first}", $"такта {first}") : T($"bars {first}–{last}", $"тактов {first}–{last}");
+        Say("words.barsGenitive", ("one", first == last), ("numbers", Range(first, last)));
 
     /// <summary>"minor 3rd", "octave and a major 2nd", "2 octaves"; "малая терция", "октава и большая секунда", "2 октавы".</summary>
     internal string IntervalName(int semitones)
     {
-        int size = Math.Abs(semitones);
-        int octaves = size / 12;
-        int rest = size % 12;
-        if (IsRussian)
-        {
-            return RussianInterval(octaves, rest, s_russianIntervalNames, "октава");
-        }
-
-        if (octaves == 0)
-        {
-            return s_intervalNames[rest];
-        }
-
-        string octaveText = octaves == 1 ? "octave" : $"{octaves} octaves";
-        return rest == 0 ? octaveText : $"{octaveText} and {WithArticle(s_intervalNames[rest])}";
+        int size = Math.Abs(semitones), octaves = size / 12;
+        return Interval(octaves, octaves == 0 ? "" : Say("words.interval.octaves", ("octaves", octaves)), size % 12, s_intervals);
     }
 
-    /// <summary>
-    /// The interval as English says it inside a sentence, with its article ("a minor 3rd"), or as
-    /// Russian says it after "на" ("на малую терцию выше"), without the "на".
-    /// </summary>
+    /// <summary>The interval as a distance inside a sentence: "a minor 3rd", "an octave"; «малую терцию», after «на» («на малую терцию выше»).</summary>
     internal string IntervalBy(int semitones)
     {
-        if (!IsRussian)
-        {
-            return WithArticle(IntervalName(semitones));
-        }
-
-        int size = Math.Abs(semitones);
-        return RussianInterval(size / 12, size % 12, s_russianIntervalAccusative, "октаву");
+        int size = Math.Abs(semitones), octaves = size / 12;
+        return Interval(octaves, octaves == 0 ? "" : Say("words.interval.by.octaves", ("octaves", octaves)), size % 12, s_intervalsBy);
     }
 
-    private static string RussianInterval(int octaves, int rest, string[] names, string octave)
-    {
-        if (octaves == 0)
-        {
-            return names[rest];
-        }
-
-        string octaveText = octaves == 1 ? octave : $"{octaves} {RussianForm(octaves, "октава", "октавы", "октав")}";
-        return rest == 0 ? octaveText : $"{octaveText} и {names[rest]}";
-    }
+    private string Interval(int octaves, string said, int rest, string[] names) => octaves == 0 ? Say(names[rest])
+        : rest == 0 ? said
+        : Say("words.interval.and", ("octaves", said), ("rest", Say(names[rest])), ("restBy", Say(s_intervalsBy[rest])));
 
     /// <summary>A key signature in a sentence: "no sharps or flats", "3 sharps"; "без диезов и бемолей", "3 диеза".</summary>
-    internal string Accidentals(int fifths) => fifths == 0 ? T("no sharps or flats", "без диезов и бемолей") : SharpsOrFlats(fifths);
+    internal string Accidentals(int fifths) => fifths == 0 ? Say("words.accidentals.none") : SharpsOrFlats(fifths);
 
     /// <summary>A key signature as a label: "no sharps or flats", "2 flats"; "без знаков", "2 бемоля".</summary>
-    internal string AccidentalsLabel(int fifths) => fifths == 0 ? T("no sharps or flats", "без знаков") : SharpsOrFlats(fifths);
+    internal string AccidentalsLabel(int fifths) => fifths == 0 ? Say("words.accidentals.noneLabel") : SharpsOrFlats(fifths);
 
     private string SharpsOrFlats(int fifths) => fifths > 0
-        ? Count(fifths, "sharp", "sharps", "диез", "диеза", "диезов")
-        : Count(-fifths, "flat", "flats", "бемоль", "бемоля", "бемолей");
+        ? Say("words.accidentals.sharps", ("count", fifths))
+        : Say("words.accidentals.flats", ("count", -fifths));
 
     /// <summary>"a minor 3rd", "an octave", "a unison", "2 octaves": the English noun with its indefinite article.</summary>
     internal static string WithArticle(string noun) => noun[0] switch
@@ -146,5 +141,5 @@ public readonly partial record struct Words
     internal string Listed(IReadOnlyList<string> items, int max, string separator, string beforeMore) =>
         items.Count <= max
             ? string.Join(separator, items)
-            : T($"{string.Join(separator, items.Take(max))}{beforeMore}and {items.Count - max} more", $"{string.Join(separator, items.Take(max))}{beforeMore}и ещё {items.Count - max}");
+            : Say("words.andMore", ("items", $"{string.Join(separator, items.Take(max))}{beforeMore}"), ("count", items.Count - max));
 }

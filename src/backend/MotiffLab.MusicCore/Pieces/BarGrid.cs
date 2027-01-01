@@ -249,31 +249,14 @@ public sealed record BarGrid
             return reference.Describe(words);
         }
 
-        if (words.IsRussian)
-        {
-            string темп = FollowsPlaying
-                ? $"темп, который следует за игрой (четверть примерно {QuarterNotesPerMinute} в минуту)"
-                : $"темп (четверть {QuarterNotesPerMinute} в минуту)";
-            string текст = $"Такты ({Signature}) и {темп} выведены из нот, тактовые черты стоят там, где вступает бас";
-            текст += HasPickup ? $", после затакта в {words.Count(BarStarts[0], "16th", "16ths", "шестнадцатую", "шестнадцатые", "шестнадцатых")}" : "";
-            текст += ShortBarCount switch
-            {
-                0 => ".",
-                int count => $". {words.Count(count, "bar", "bars", "такт", "такта", "тактов")} {Words.RussianForm(count, "укорочен", "укорочены", "укорочены")} там, где сдвигается сильная доля.",
-            };
-            return текст;
-        }
-
-        string tempo = FollowsPlaying ? $"the tempo, which follows the playing (a quarter at about {QuarterNotesPerMinute} a minute)" : $"the tempo (a quarter at {QuarterNotesPerMinute} a minute)";
-        string text = $"The bars ({Signature}) and {tempo} were worked out from the notes, with the bar lines where the bass falls";
-        text += HasPickup ? $", after a pickup of {BarStarts[0]} 16ths" : "";
-        text += ShortBarCount switch
-        {
-            0 => ".",
-            1 => ". One bar is cut short where the downbeat moves.",
-            int count => $". {count} bars are cut short where the downbeat moves.",
-        };
-        return text;
+        int pickup = HasPickup ? BarStarts[0] : 0;
+        string tempo = FollowsPlaying
+            ? words.Say("pieces.barGrid.theTempoWhichFollowsThe", ("quarterNotesPerMinute", QuarterNotesPerMinute))
+            : words.Say("pieces.barGrid.theTempoAQuarterAt", ("quarterNotesPerMinute", QuarterNotesPerMinute));
+        string text = pickup > 0
+            ? words.Say("pieces.barGrid.theBarsAndWereWorked", ("signature", $"{Signature}"), ("tempo", tempo), ("pickup", pickup))
+            : words.Say("pieces.barGrid.theBarsAndWereWorkedOut", ("signature", $"{Signature}"), ("tempo", tempo));
+        return ShortBarCount == 0 ? text : words.Say("pieces.barGrid.barsAreCutShortWhere", ("text", text), ("shortBarCount", ShortBarCount));
     }
 }
 

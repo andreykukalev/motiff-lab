@@ -43,6 +43,9 @@ public readonly partial record struct Words(TextLanguage Language, NoteNaming No
         ? NoteNaming.Letters
         : language == TextLanguage.Russian ? NoteNaming.Syllables : NoteNaming.LatinSyllables;
 
+    /// <summary>The sentence under <paramref name="key"/> of the translation files (0052) in this language, with the values it names.</summary>
+    internal string Say(string key, params ReadOnlySpan<(string Name, MessageValue Value)> values) => Messages.Say(key, Language, values);
+
     /// <summary>The English or the Russian text.</summary>
     public string T(string english, string russian) => IsRussian ? russian : english;
 
@@ -66,9 +69,7 @@ public readonly partial record struct Words(TextLanguage Language, NoteNaming No
 
     /// <summary>A number to a tenth as the language writes it: "92.3"; "92,3".</summary>
     public string Decimal(decimal value) =>
-        value.ToString("0.#", IsRussian ? s_russianNumbers : System.Globalization.CultureInfo.InvariantCulture);
-
-    private static readonly System.Globalization.NumberFormatInfo s_russianNumbers = new() { NumberDecimalSeparator = "," };
+        value.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture).Replace(".", Say("words.decimalSeparator"), StringComparison.Ordinal);
 
     /// <summary>"of 5 notes"; "из 5 нот", "из 1 ноты": the Russian takes the genitive.</summary>
     public string OutOf(int count, string one, string many, string russianGenitiveOne, string russianGenitiveMany) =>
@@ -80,18 +81,12 @@ public readonly partial record struct Words(TextLanguage Language, NoteNaming No
     public string Joined(IReadOnlyList<string> items, bool or = false)
     {
         ArgumentNullException.ThrowIfNull(items);
-        return items.Count == 1 ? items[0] : $"{string.Join(", ", items.Take(items.Count - 1))} {(or ? T("or", "или") : T("and", "и"))} {items[^1]}";
+        string before = string.Join(", ", items.Take(items.Count - 1));
+        return items.Count == 1 ? items[0] : or ? Say("words.or", ("items", before), ("last", items[^1])) : Say("words.and", ("items", before), ("last", items[^1]));
     }
 
     /// <summary>"once", "twice", "3 times"; "1 раз", "2 раза", "5 раз".</summary>
-    public string Times(int count) => IsRussian
-        ? $"{count} {RussianForm(count, "раз", "раза", "раз")}"
-        : count switch
-        {
-            1 => "once",
-            2 => "twice",
-            _ => $"{count} times",
-        };
+    public string Times(int count) => Say("words.times", ("count", count));
 
     /// <summary>
     /// Each item once, in the order it first comes; when any of them comes more than once, each with how often: "A 3 times
@@ -102,16 +97,11 @@ public readonly partial record struct Words(TextLanguage Language, NoteNaming No
         IGrouping<string, string>[] groups = [.. items.GroupBy(item => item, StringComparer.Ordinal)];
         bool counted = groups.Any(group => group.Count() > 1);
         Words words = this;
-        return [.. groups.Select(group => counted ? $"{group.Key} {words.HowOften(group.Count())}" : group.Key)];
+        return [.. groups.Select(group => counted ? words.Say("words.tallied", ("item", group.Key), ("count", group.Count())) : group.Key)];
     }
 
-    /// <summary>As <see cref="Times"/>, with the Russian words for once and twice: "один раз", "дважды".</summary>
-    private string HowOften(int count) => (IsRussian, count) switch
-    {
-        (true, 1) => "один раз",
-        (true, 2) => "дважды",
-        _ => Times(count),
-    };
+    /// <summary>The letter of an index from 0, for a part of a phrase or an inserted bar: "a", "b"; «а», «б», without the letters that read as another; null past the alphabet.</summary>
+    internal string? Letter(int index) => Say("words.letters") is { } letters && index < letters.Length ? letters[index].ToString() : null;
 
     /// <summary>
     /// The Russian form for a count: <paramref name="one"/> for 1, 21, 31…; <paramref name="few"/>

@@ -1,0 +1,18 @@
+{
+  "performance.barComparison.addedNotes": "добавлены ноты",
+  "performance.barComparison.asPrinted": "как в нотах",
+  "performance.barComparison.differentBass": "другой бас",
+  "performance.barComparison.octave": "октава",
+  "performance.barComparison.ornament": "украшение",
+  "performance.barComparison.playedDifferently": "иначе",
+  "performance.barComparison.rhythm": "ритм",
+  "performance.barComparison.simplified": "упрощено",
+  "performance.readingCarry.alreadyRightInTheNew": "уже верно в новом чтении: {byReading}",
+  "performance.readingCarry.bars": "{confirmedBarsCount} {confirmedBarsCount, plural, one {такт} few {такта} many {тактов}}",
+  "performance.readingCarry.carriedOver": "перенесено: {corrections}",
+  "performance.readingCarry.corrections": "{carried} {carried, plural, one {исправление} few {исправления} many {исправлений}}",
+  "performance.readingCarry.looksRightCarriedOver": "«Верно» перенесено: {confirmed}",
+  "performance.readingCarry.notCarriedInCheck": "не перенесено, в «Проверить»: {notCarried} ({bars})",
+  "performance.recordingFrame.ofTheNotesMatchedThe": "Совпало {percent} % нот — ноты записаны по записи",
+  "performance.recordingFrame.theNotesChosenAsThe": "Ноты, выбранные опорой, убраны из пьесы — ноты записаны по записи"
+}

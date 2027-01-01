@@ -57,7 +57,8 @@ motiff-lab/
 | An iPad screen or controller | its feature folder in `src/ipad/App/MotiffLab` (`docs/code-map/ipad.md`), its tests in `tests/ipad/MotiffLabTests` (UI walks in `tests/ipad/MotiffLabScreens`) |
 | Score, roll, selection, layout, storage or playback behaviour the score page runs | `src/shared/Scripts`, its tests in `tests/shared` |
 | What a player does on the score or roll page, pressed as on the iPad | A scenario in `tests/contracts/page-scenarios` (its README), replayed by `tests/pages` in Chromium and by `tests/ipad` in WebKit |
-| An interface text | `src/ipad/App/MotiffLab/<Folder>/Words/<Folder>.{en,ru}.json` for what only that folder says, else `src/shared/wwwroot/i18n/{en,ru}.json` (the pages and several folders) |
+| A sentence of music-core | `src/backend/MotiffLab.MusicCore/Text/<area>.{en,ru}.json`, said by `Words.Say` (`docs/architecture/adr/0052-languages.md`) |
+| An interface text | `src/ipad/App/MotiffLab/<Folder>/Words/<Folder>.{en,ru}.json` for what only that folder says (a screen of the workspace its own pair, `SCREENS` in `tests/shared/i18n.test.mjs`), else `src/shared/wwwroot/i18n/{en,ru}.json` (the pages and several folders) |
 | A repository tool | `tools/` |
 | Anything in `archive/` | Nothing: archived code is frozen. Bringing it back moves it out of `archive/` again |
 

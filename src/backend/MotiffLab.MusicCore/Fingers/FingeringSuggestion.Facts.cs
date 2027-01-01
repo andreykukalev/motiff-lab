@@ -16,13 +16,13 @@ internal sealed partial record FingeringSuggestion
     /// <summary>«Подобрано приложением для руки среднего размера»: who chose the fingers, for which hand.</summary>
     public string Basis(Words words) => Size switch
     {
-        HandSize.Small => words.T("Chosen by the app for a small hand.", "Подобрано приложением для небольшой руки."),
-        HandSize.Large => words.T("Chosen by the app for a large hand.", "Подобрано приложением для большой руки."),
-        _ => words.T("Chosen by the app for a medium-sized hand.", "Подобрано приложением для руки среднего размера."),
+        HandSize.Small => words.Say("fingers.fingeringSuggestion.chosenByTheAppFor"),
+        HandSize.Large => words.Say("fingers.fingeringSuggestion.chosenByTheAppForA"),
+        _ => words.Say("fingers.fingeringSuggestion.chosenByTheAppForAMedium"),
     };
 
     /// <summary>«Руки определены приложением, проверьте», when they were; null when every hand is the score's or the player's.</summary>
-    public string? HandsNote(Words words) => HandsInferred ? words.T("The hands were worked out by the app: check them.", "Руки определены приложением, проверьте.") : null;
+    public string? HandsNote(Words words) => HandsInferred ? words.Say("fingers.fingeringSuggestion.theHandsWereWorkedOut") : null;
 
     /// <summary>
     /// The strategy's trade-off in a line, its bars as <paramref name="bars"/> writes them: on the screen «2 подкладывания
@@ -39,30 +39,26 @@ internal sealed partial record FingeringSuggestion
         FingerEvent[] shifts = Shifts(events);
         if (unders > 0)
         {
-            parts.Add(words.T($"{unders} {(unders == 1 ? "thumb-under" : "thumb-unders")}", $"{unders} {Words.RussianForm(unders, "подкладывание", "подкладывания", "подкладываний")} первого пальца"));
+            parts.Add(words.Say("fingers.fingeringSuggestion.thumbUnders", ("unders", unders)));
         }
 
         if (overs > 0)
         {
-            parts.Add(words.T($"{overs} {(overs == 1 ? "crossing" : "crossings")} over the thumb", $"{overs} {Words.RussianForm(overs, "перекладывание", "перекладывания", "перекладываний")} через первый"));
+            parts.Add(words.Say("fingers.fingeringSuggestion.crossingsOverTheThumb", ("overs", overs)));
         }
 
         if (shifts.Length > 0)
         {
-            parts.Add(words.T(
-                $"{shifts.Length} {(shifts.Length == 1 ? "position shift" : "position shifts")} ({In(shifts, meter, bars)})",
-                $"{shifts.Length} {Words.RussianForm(shifts.Length, "смена", "смены", "смен")} позиции ({In(shifts, meter, bars)})"));
+            parts.Add(words.Say("fingers.fingeringSuggestion.positionShifts", ("shiftsCount", shifts.Length), ("in", In(shifts, meter, bars))));
         }
 
         if (Widest(events) is { } widest)
         {
-            parts.Add(words.T(
-                $"a stretch of {words.IntervalBy(widest.Size)} ({In([widest], meter, bars)})",
-                $"растяжка на {words.IntervalBy(widest.Size)} ({In([widest], meter, bars)})"));
+            parts.Add(words.Say("fingers.fingeringSuggestion.aStretchOf", ("intervalBy", words.IntervalBy(widest.Size)), ("in", In([widest], meter, bars))));
         }
 
         return parts.Count == 0
-            ? words.T("No thumb passings, position shifts or stretches.", "Без подкладываний, смен позиции и растяжек.")
+            ? words.Say("fingers.fingeringSuggestion.noThumbPassingsPositionShifts")
             : Words.Capitalize(string.Join(", ", parts)) + ".";
     }
 
@@ -89,10 +85,8 @@ internal sealed partial record FingeringSuggestion
         {
             facts.Add(Fact(
                 "fingering.passings",
-                bars => words.T(
-                    $"The thumb passes under or a finger crosses over it {passings.Length} {(passings.Length == 1 ? "time" : "times")}: {In(passings, meter, bars)}",
-                    $"Подкладывание первого пальца или перекладывание через него: {words.Count(passings.Length, "time", "times", "раз", "раза", "раз")}, {In(passings, meter, bars)}"),
-                [.. passings.Select(paid => Place(paid.Rule == FingerRule.ThumbUnder ? words.T("thumb-under", "подкладывание") : words.T("crossing over the thumb", "перекладывание"), paid.NoteIds))]));
+                bars => words.Say("fingers.fingeringSuggestion.theThumbPassesUnderOr", ("passingsCount", passings.Length), ("in", In(passings, meter, bars))),
+                [.. passings.Select(paid => Place(paid.Rule == FingerRule.ThumbUnder ? words.Say("fingers.fingeringSuggestion.thumbUnder") : words.Say("fingers.fingeringSuggestion.crossingOverTheThumb"), paid.NoteIds))]));
         }
 
         FingerEvent[] shifts = Shifts(events);
@@ -100,18 +94,16 @@ internal sealed partial record FingeringSuggestion
         {
             facts.Add(Fact(
                 "fingering.shifts",
-                bars => words.T(
-                    $"The hand moves to another position {shifts.Length} {(shifts.Length == 1 ? "time" : "times")}: {In(shifts, meter, bars)}",
-                    $"Рука меняет позицию: {words.Count(shifts.Length, "time", "times", "раз", "раза", "раз")}, {In(shifts, meter, bars)}"),
-                [.. shifts.Select(paid => Place(words.T("position shift", "смена позиции"), paid.NoteIds))]));
+                bars => words.Say("fingers.fingeringSuggestion.theHandMovesToAnother", ("shiftsCount", shifts.Length), ("in", In(shifts, meter, bars))),
+                [.. shifts.Select(paid => Place(words.Say("fingers.fingeringSuggestion.positionShift"), paid.NoteIds))]));
         }
 
         if (Widest(events) is { } widest)
         {
             facts.Add(Fact(
                 "fingering.stretch",
-                bars => words.T($"The widest stretch is {words.IntervalBy(widest.Size)}, {In([widest], meter, bars)}", $"Самая большая растяжка — на {words.IntervalBy(widest.Size)}, {In([widest], meter, bars)}"),
-                [Place(words.T("stretch", "растяжка"), widest.NoteIds)]));
+                bars => words.Say("fingers.fingeringSuggestion.theWidestStretchIs", ("intervalBy", words.IntervalBy(widest.Size)), ("in", In([widest], meter, bars))),
+                [Place(words.Say("fingers.fingeringSuggestion.stretch"), widest.NoteIds)]));
         }
 
         FingeringStep[] awkward = [.. strategy.Hands.SelectMany(static hand => hand.Steps).Where(static step => step.Cost >= Awkward).OrderBy(static step => step.At)];
@@ -120,8 +112,8 @@ internal sealed partial record FingeringSuggestion
             int[] numbers = [.. awkward.Select(step => meter.BarAt(step.At).Number)];
             facts.Add(Fact(
                 "fingering.awkward",
-                bars => $"{words.T("Awkward even this way", "Неудобно даже так")}: {bars.Bars(numbers, NamedBars)}",
-                [.. awkward.Select(step => Place(words.T("awkward", "неудобно"), step.NoteIds))]));
+                bars => words.Say("fingers.fingeringSuggestion.awkwardEvenThisWay", ("bars", bars.Bars(numbers, NamedBars))),
+                [.. awkward.Select(step => Place(words.Say("fingers.fingeringSuggestion.awkward"), step.NoteIds))]));
         }
 
         return facts;

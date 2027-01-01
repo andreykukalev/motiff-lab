@@ -21,7 +21,7 @@ public class OwnPhrasesTests
     private static string Shape(OwnPhrases phrases) => string.Join(" ", phrases.Phrases.Select(phrase =>
         $"{phrase.Number}:{phrase.Span.Onset.Value / Bar}-{phrase.Span.End.Value / Bar}"
         + (phrase.Name is null ? "" : $"«{phrase.Name}»")
-        + string.Concat(phrase.Parts.Select(part => $"[{OwnPhrases.Letter(part.Index, russian: false)}{part.Span.Onset.Value / Bar}-{part.Span.End.Value / Bar}{(part.Name is null ? "" : $"«{part.Name}»")}]"))));
+        + string.Concat(phrase.Parts.Select(part => $"[{OwnPhrases.Letter(part.Index, Words.English)}{part.Span.Onset.Value / Bar}-{part.Span.End.Value / Bar}{(part.Name is null ? "" : $"«{part.Name}»")}]"))));
 
     [Fact]
     public void A_piece_has_no_phrases_until_the_musician_sets_a_boundary()
@@ -101,7 +101,7 @@ public class OwnPhrasesTests
         OwnPhrases phrases = OwnPhrases.None.StartAt(At(16)).Split(At(8)).Split(At(4)).Split(At(12));
 
         Assert.Equal("1:0-16[a0-4][b4-8][c8-12][d12-16]", Shape(phrases));
-        Assert.Equal(["а", "б", "в", "г"], phrases.Phrases[0].Parts.Select(part => OwnPhrases.Letter(part.Index, russian: true)));
+        Assert.Equal(["а", "б", "в", "г"], phrases.Phrases[0].Parts.Select(part => OwnPhrases.Letter(part.Index, Words.Russian)));
         Assert.Same(phrases, phrases.Split(At(8)));
         // Outside every phrase, and on a phrase's own start, there is nothing to divide.
         Assert.Throws<ArgumentOutOfRangeException>(() => phrases.Split(At(16)));

@@ -1,0 +1,18 @@
+{
+  "performance.barComparison.addedNotes": "added notes",
+  "performance.barComparison.asPrinted": "as printed",
+  "performance.barComparison.differentBass": "different bass",
+  "performance.barComparison.octave": "octave",
+  "performance.barComparison.ornament": "ornament",
+  "performance.barComparison.playedDifferently": "played differently",
+  "performance.barComparison.rhythm": "rhythm",
+  "performance.barComparison.simplified": "simplified",
+  "performance.readingCarry.alreadyRightInTheNew": "already right in the new reading: {byReading}",
+  "performance.readingCarry.bars": "{confirmedBarsCount} {confirmedBarsCount, plural, one {bar} other {bars}}",
+  "performance.readingCarry.carriedOver": "{corrections} carried over",
+  "performance.readingCarry.corrections": "{carried} {carried, plural, one {correction} other {corrections}}",
+  "performance.readingCarry.looksRightCarriedOver": "«Looks right» carried over: {confirmed}",
+  "performance.readingCarry.notCarriedInCheck": "not carried, in Check: {notCarried} ({bars})",
+  "performance.recordingFrame.ofTheNotesMatchedThe": "{percent} % of the notes matched the Notes: the notes are written from the recording",
+  "performance.recordingFrame.theNotesChosenAsThe": "The Notes chosen as the reference were removed from the piece: the notes are written from the recording"
+}
