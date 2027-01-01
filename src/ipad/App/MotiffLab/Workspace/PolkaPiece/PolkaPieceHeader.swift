@@ -90,13 +90,14 @@ struct PolkaPieceHeader: View {
 struct PolkaPencilButton: View {
     let text: UIText
     var name = "polkaPiece.pencil.open"
-    /// Its lens is on the notes.
+    /// It is taken, and lit: the bar stays as it is (canvas PS-05).
     let on: Bool
     let press: () -> Void
 
     var body: some View {
         Button(action: press) {
             PolkaIcon(.pencil, size: PolkaMeasure.iconLarge).frame(width: PolkaSize.control, height: PolkaSize.control)
+                .polkaBarLit(on)
         }
         .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md))
         .accessibilityLabel(text[name])
