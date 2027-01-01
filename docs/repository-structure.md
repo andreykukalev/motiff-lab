@@ -10,7 +10,7 @@ motiff-lab/
 ├── src/                          all active production code
 │   ├── backend/
 │   │   ├── MotiffLab.MusicCore/  C# music-core: event model, parsing, analysis, variations (pure, no I/O)
-│   │   ├── MotiffLab.Api/        ASP.NET Core API (projects in Cosmos DB, the assistant relay)
+│   │   ├── MotiffLab.Api/        ASP.NET Core API (projects in Cosmos DB, the assistant relay, feedback letters)
 │   │   └── omr/                  the scan server (Python: homr, Basic Pitch), with its pytest tests inside
 │   ├── ipad/                     the native iPad app (SwiftUI, XcodeGen); src/ipad/README.md
 │   │   ├── App/                  the app: project.yml, MotiffLab/ (feature folders, each with its Words/), Web/ (score page), Config/

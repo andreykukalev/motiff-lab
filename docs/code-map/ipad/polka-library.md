@@ -148,7 +148,7 @@ L2-01…L2-10, IN-42…IN-45, B-26, B-58–B-61, B-99, B-139, B-143), built of t
   `PolkaLabelRulesTests.swift`.
 - The accessibility ids the walk and the speed tests find: `ml-library-sections` (the column), `ml-library-list`
   (the pieces' list).
-- The words: `polkaLibrary.*` in `Workspace/Words/Workspace.{en,ru}.json`.
+- The words: `polkaLibrary.*` and `polkaStack.*` in `Workspace/Words/PolkaLibrary.{en,ru}.json`.
 
 ## The contract others may rely on
 

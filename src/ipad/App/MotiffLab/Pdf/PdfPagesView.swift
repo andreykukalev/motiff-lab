@@ -214,6 +214,7 @@ final class BarPdfView: PDFView {
         takeLinksOff()
         divide()
         makeAhead()
+        (pageOverlayViewProvider as? PdfOver)?.placed()
         rested()
     }
 
@@ -320,6 +321,8 @@ struct PdfPages: UIViewRepresentable {
         view.pageShadowsEnabled = false
         view.pageBreakMargins = Self.margins
         view.backgroundColor = .polka(PolkaPalette.paper)
+        // Before the document: PDFKit asks for what lies over a page as it lays the page out.
+        view.pageOverlayViewProvider = controller.inkPages
         view.document = document
         view.autoScales = true
         controller.view = view
@@ -363,6 +366,7 @@ struct PdfPages: UIViewRepresentable {
 
         @objc private func scaleChanged() {
             (view as? BarPdfView)?.holdMiddle()
+            controller.inkPages.placed()
         }
 
         /// PDFKit says so while SwiftUI updates the view too (a document shown again, the iPad turned: `updateUIView`), so
