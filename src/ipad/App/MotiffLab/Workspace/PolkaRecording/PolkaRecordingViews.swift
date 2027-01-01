@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// «Клавиши» and «Волна» at the end of the recording's bar (kit rules, «Запись: подбор на слух», «Нижняя панель»; canvas ZV-01, ZV-30): the
-/// wave alone, or the wave with the keyboard under it. The one chosen is white in an `ink` frame.
+/// wave alone, or the wave with the keyboard under it. The one chosen is white on the track.
 struct PolkaRecordingViews: View {
     @ObservedObject var keys: RecordingSoundingKeys
     let text: UIText
@@ -17,7 +17,7 @@ struct PolkaRecordingViews: View {
             button(.wave, "polkaRecording.view.wave", chosen: !keys.shown) { keys.show(false) }
                 .accessibilityIdentifier("ml-recording-view-wave")
         }
-        .background(PolkaColor.surface2, in: RoundedRectangle(cornerRadius: PolkaRecordMeasure.buttonRadius))
+        .background(PolkaColor.track, in: RoundedRectangle(cornerRadius: PolkaRadius.md))
         .accessibilityElement(children: .contain)
         .accessibilityLabel(text["polkaRecording.view"])
     }
@@ -41,14 +41,9 @@ private struct PolkaRecordingViewStyle: PolkaPressable {
     let chosen: Bool
 
     func face(_ label: Configuration.Label, _ state: PolkaControlState) -> some View {
-        let shape = RoundedRectangle(cornerRadius: PolkaRecordMeasure.buttonRadius)
-        return label
-            .foregroundStyle(!state.enabled ? PolkaColor.nodata : chosen ? PolkaColor.ink : PolkaColor.textMuted)
+        PolkaSegmentStyle(chosen: chosen, inset: PolkaFormMeasure.trackInset).face(label, state)
             .frame(minWidth: least, idealWidth: PolkaRecordMeasure.view, maxWidth: PolkaRecordMeasure.view)
             .frame(height: PolkaRecordMeasure.button)
-            .background(chosen ? PolkaColor.raised : state.pressed ? PolkaColor.surface3 : Color.clear, in: shape)
-            .overlay { if chosen { shape.strokeBorder(PolkaColor.ink, lineWidth: PolkaMeasure.selectedBorder) } }
-            .contentShape(shape)
-            .polkaFocusRing(state.focused, cornerRadius: PolkaRecordMeasure.buttonRadius)
+            .contentShape(Rectangle())
     }
 }

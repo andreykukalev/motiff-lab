@@ -15,8 +15,6 @@ enum PolkaFormMeasure {
     static let refusedLine: CGFloat = 1.5
     /// canvas B-119: между двумя столбцами полей 14
     static let columnGap: CGFloat = 14
-    /// canvas B-119: дорожка переключателя, скругление 13
-    static let trackRadius: CGFloat = 13
     /// canvas B-119: от края дорожки до плашки 3, высота 50
     static let trackInset: CGFloat = 3
     /// предложено 30.12: уже 200 строка слева внизу окна не сжимается, действия встают под ней; у кита числа нет

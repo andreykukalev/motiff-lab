@@ -230,7 +230,7 @@ struct PolkaWholeLens: View {
 
     var body: some View {
         let zoom = PolkaMeasure.wholeLensZoom, foot = PolkaSize.controlCompact, height = PolkaMeasure.wholeLensHeight - foot
-        let shape = RoundedRectangle(cornerRadius: PolkaRadius.lg)
+        let shape = RoundedRectangle(cornerRadius: PolkaRadius.md)
         VStack(spacing: 0) {
             Color.clear.frame(height: height)
                 .overlay(alignment: .topLeading) {
@@ -239,7 +239,7 @@ struct PolkaWholeLens: View {
                         .offset(x: PolkaMeasure.wholeLensWidth / 2 - at.x * zoom, y: height / 2 - at.y * zoom)
                 }
                 .clipped()
-            Rectangle().fill(PolkaColor.hair).frame(height: PolkaSize.lineWidth)
+            Rectangle().fill(PolkaColor.line).frame(height: PolkaSize.lineWidth)
             HStack(spacing: PolkaSpace.xxl) {
                 side(sides.before).frame(maxWidth: .infinity, alignment: .trailing)
                 side(sides.after).frame(maxWidth: .infinity, alignment: .leading)

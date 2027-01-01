@@ -40,8 +40,8 @@ button:focus-visible { outline: var(--polka-measure-focus-ring) solid var(--polk
 .card .size { padding: 0 var(--polka-measure-try-end); }
 .put::before, .back::before { content: ""; box-sizing: border-box; flex: none; background: currentColor; -webkit-mask: var(--polka-icon-insert) center / var(--polka-measure-draft-card-icon) no-repeat; mask: var(--polka-icon-insert) center / var(--polka-measure-draft-card-icon) no-repeat; }
 .put::before { order: 1; width: var(--polka-measure-draft-card-cell); height: 100%; }
-.put .size { align-self: stretch; display: flex; align-items: center; border-right: var(--polka-measure-draft-frame) solid var(--polka-color-hair); }
-.card.apart { border: var(--polka-measure-draft-frame) dashed var(--polka-color-nodata); background: var(--polka-color-surface-3); color: var(--polka-color-text-muted); }
+.put .size { align-self: stretch; display: flex; align-items: center; border-right: var(--polka-measure-draft-frame) solid var(--polka-color-line); }
+.card.apart { border: var(--polka-measure-draft-frame) dashed var(--polka-color-nodata); background: var(--polka-color-track); color: var(--polka-color-text-muted); }
 .card.apart .size { border-right: var(--polka-measure-draft-frame) dashed var(--polka-color-nodata); }
 .card.apart .size::before { content: "≠"; margin-right: var(--polka-space-sm); font-size: var(--polka-measure-draft-card-not); font-weight: 700; }
 .apart .put::before { background: var(--polka-color-nodata); }
@@ -63,7 +63,7 @@ button:focus-visible { outline: var(--polka-measure-focus-ring) solid var(--polk
 
 /* The assistant's sign before its name. */
 .asked { flex: none; display: inline-flex; align-items: center; gap: var(--polka-space-sm); height: var(--polka-size-touch-min); color: var(--polka-color-text-muted); font: var(--polka-type-label-sm); font-size: calc(1em * var(--text)); }
-.asked::before { content: ""; width: var(--polka-measure-draft-asked); height: var(--polka-measure-draft-asked); border-radius: 50%; background: var(--polka-icon-ask) center / var(--polka-measure-draft-asked-icon) no-repeat, var(--polka-color-brass); }
+.asked::before { content: ""; width: var(--polka-measure-draft-asked); height: var(--polka-measure-draft-asked); border-radius: 50%; background: var(--polka-icon-ask) center / var(--polka-measure-draft-asked-icon) no-repeat, var(--polka-color-on); }
 
 /* An accompaniment's chords, each where its bar begins: the app's guess, dashed; in a try a button to change it. */
 .chords { position: relative; z-index: 1; height: calc(var(--polka-measure-draft-chords) * var(--text)); }
@@ -79,7 +79,7 @@ button.chord > .sign::after { content: ""; flex: none; width: var(--polka-measur
 .beside .name { height: auto; }
 /* Nothing to play yet: the name stays where the others are. */
 .beside .play[hidden] { display: block; visibility: hidden; }
-.views { flex: none; display: flex; border-radius: var(--polka-radius-md); background: linear-gradient(var(--polka-color-surface-3), var(--polka-color-surface-3)) center / 100% var(--polka-measure-draft-view) no-repeat; }
+.views { flex: none; display: flex; border-radius: var(--polka-radius-md); background: linear-gradient(var(--polka-color-track), var(--polka-color-track)) center / 100% var(--polka-measure-draft-view) no-repeat; }
 .view { position: relative; display: flex; align-items: center; justify-content: center; gap: var(--polka-space-sm); min-width: var(--polka-size-touch-min); height: var(--polka-size-touch-min); padding: 0 var(--polka-space-md); }
 .view::before { content: ""; width: var(--polka-measure-draft-view-icon); height: var(--polka-measure-draft-view-icon); background: currentColor; -webkit-mask: var(--polka-icon-wave) center / contain no-repeat; mask: var(--polka-icon-wave) center / contain no-repeat; }
 .view.noted::before { -webkit-mask-image: var(--polka-icon-note); mask-image: var(--polka-icon-note); }

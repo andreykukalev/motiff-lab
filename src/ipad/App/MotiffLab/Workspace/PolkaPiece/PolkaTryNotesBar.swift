@@ -24,7 +24,7 @@ struct PolkaTryNotesBar: View {
         .frame(maxWidth: .infinity, minHeight: PolkaSize.topbar)
         .foregroundStyle(PolkaColor.ink)
         .background(PolkaColor.paper)
-        .overlay(alignment: .bottom) { PolkaRule(colour: PolkaColor.hair) }
+        .overlay(alignment: .bottom) { PolkaRule(colour: PolkaColor.line) }
         .polkaCatches()
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("ml-try-notes-bar")
@@ -61,7 +61,7 @@ struct PolkaTryNotesBar: View {
             Text(text["polkaDraft.notes.plate"]).polkaText(PolkaType.shelfLabel)
                 .padding(.horizontal, PolkaSpace.md)
                 .padding(.vertical, PolkaSpace.xs)
-                .background(PolkaColor.surface3, in: Capsule())
+                .background(PolkaColor.track, in: Capsule())
             if let row = draft.row {
                 Text(row.title).polkaText(row.own ? PolkaType.handPlace : PolkaType.titlePage).foregroundStyle(row.own ? PolkaColor.pencil : PolkaColor.ink)
             }
@@ -103,7 +103,6 @@ struct PolkaTryNotesBar: View {
 
     /// «шаг сетки» over the step, and the steps to choose from under it.
     private var steps: some View {
-        let shape = RoundedRectangle(cornerRadius: PolkaRadius.md)
         return Button {
             PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame)
             stepsOpen.toggle()
@@ -120,9 +119,8 @@ struct PolkaTryNotesBar: View {
             .padding(.horizontal, PolkaSpace.md)
             .frame(minWidth: PolkaLaneMeasure.editStepWidth, minHeight: PolkaSize.controlCompact)
             .fixedSize(horizontal: true, vertical: false)
-            .overlay { shape.strokeBorder(PolkaColor.controlBorder, lineWidth: PolkaMeasure.controlBorderWidth) }
         }
-        .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md))
+        .buttonStyle(PolkaFaceStyle())
         .accessibilityLabel(text["polkaDraft.notes.step"])
         .accessibilityValue(name(of: notes.step))
         .accessibilityIdentifier("ml-try-notes-step")

@@ -17,7 +17,7 @@ struct PolkaTakeRecordRow: View {
         let name = takes.counting ? text["polkaPiece.countIn.cancel"] : takes.recording ? text["polkaPiece.takes.stop"] : spoken
         let ink = waits == nil ? PolkaColor.ink : PolkaColor.nodata
         VStack(alignment: .leading, spacing: 0) {
-            PolkaRule(colour: PolkaColor.hair)
+            PolkaRule(colour: PolkaColor.line)
             HStack(spacing: PolkaTakeMeasure.recordGap) {
                 Button(action: takes.toggleRecording) {
                     ZStack {
@@ -31,10 +31,9 @@ struct PolkaTakeRecordRow: View {
                         }
                     }
                     .frame(width: PolkaTakeMeasure.recordButton, height: PolkaTakeMeasure.recordButton)
-                    .background(PolkaColor.paper, in: Circle())
                     .contentShape(Circle())
                 }
-                .buttonStyle(PolkaPressStyle(cornerRadius: PolkaTakeMeasure.recordButton / 2))
+                .buttonStyle(PolkaFaceStyle(cornerRadius: PolkaTakeMeasure.recordButton / 2))
                 .polkaUnavailable(waits)
                 .accessibilityLabel(name)
                 .help(name)
@@ -133,8 +132,8 @@ private struct PolkaTakeSwitches: View {
     var body: some View {
         let why = tempo.reading?.known == false ? text["polkaPiece.countIn.noBars"] : nil
         let detail = text[CountIn.bars(of: metronome.beats) == 1 ? "polkaPiece.countIn.detail.one" : "polkaPiece.countIn.detail.two"]
-        PolkaToggle(title: text["polkaPiece.countIn"], detail: why ?? detail, isOn: $countIn.on, unavailable: why, framed: true).polkaToolRow()
-        PolkaToggle(title: text["polkaPiece.takes.withSound"], detail: text["polkaPiece.takes.withSound.detail"], isOn: $withSound.on, framed: true).polkaToolRow()
+        PolkaToggle(title: text["polkaPiece.countIn"], detail: why ?? detail, isOn: $countIn.on, unavailable: why).polkaToolRow()
+        PolkaToggle(title: text["polkaPiece.takes.withSound"], detail: text["polkaPiece.takes.withSound.detail"], isOn: $withSound.on).polkaToolRow()
     }
 }
 
@@ -146,7 +145,7 @@ private struct PolkaTakePauseRow: View {
     var body: some View {
         let waits = takes.pauseWaits(text)
         VStack(spacing: 0) {
-            PolkaRule(colour: PolkaColor.hair)
+            PolkaRule(colour: PolkaColor.line)
             Button(action: takes.togglePause) {
                 HStack(spacing: PolkaSpace.md) {
                     PolkaTakePauseSign(paused: takes.paused).frame(width: PolkaMeasure.iconLarge)

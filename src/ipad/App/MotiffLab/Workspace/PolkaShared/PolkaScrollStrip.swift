@@ -16,7 +16,7 @@ struct PolkaScrollStrip: View {
             GeometryReader { proxy in
                 let thumb = PolkaScrollThumb(place, down: proxy.size.height, least: watch.stays ? PolkaRecordMeasure.scrollThumb : PolkaMapMeasure.scrollTrack)
                 ZStack(alignment: .top) {
-                    RoundedRectangle(cornerRadius: PolkaMapMeasure.scrollTrack / 2).fill(PolkaColor.surface3)
+                    RoundedRectangle(cornerRadius: PolkaMapMeasure.scrollTrack / 2).fill(PolkaColor.track)
                     RoundedRectangle(cornerRadius: PolkaMapMeasure.scrollTrack / 2).fill(PolkaColor.controlBorder)
                         .frame(height: thumb.height)
                         .offset(y: thumb.top)

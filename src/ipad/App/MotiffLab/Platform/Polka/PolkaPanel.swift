@@ -64,9 +64,9 @@ struct PolkaPanel<Header: View, Row: View, Content: View, Footer: View>: View {
             }
             VStack(spacing: 0) { footer }.polkaCatches()
         }
-        .background(PolkaColor.ground)
+        .background(PolkaSurface.panel.tone)
         .overlay(alignment: .leading) {
-            if edged { Rectangle().fill(PolkaColor.controlBorder).frame(width: PolkaMeasure.controlBorderWidth) }
+            if edged { Rectangle().fill(PolkaColor.line).frame(width: PolkaSize.lineWidth) }
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(name)
@@ -151,7 +151,7 @@ struct PolkaPlaceSwatch: View {
     var offered = false
 
     var body: some View {
-        Rectangle().fill(offered ? Color.clear : PolkaColor.band)
+        Rectangle().fill(offered ? Color.clear : PolkaColor.on)
             .overlay(alignment: .leading) { edge }
             .overlay(alignment: .trailing) { edge }
             .overlay {
@@ -170,7 +170,7 @@ struct PolkaPlaceSwatch: View {
 }
 
 /// A thin rule across its container, `line` (the panel's header and place row; an answer's actions) or the colour given
-/// (`hair` under a library row).
+/// (`line` under a library row).
 struct PolkaRule: View {
     var colour = PolkaColor.line
 

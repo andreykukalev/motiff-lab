@@ -9,6 +9,8 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
 
 ## Files
 
+- `AppIdentity.swift`: the app's `name` and the piece package's `fileExtension`, read from the bundle; both are set in one place, `Config/Base.xcconfig`
+  (`MOTIFF_APP_NAME`, `MOTIFF_FILE_EXTENSION`), and a text says `{app}`, which `UIText` fills in as it loads.
 - `InkQueue.swift`: changes of a piece one after another, `settled` once the last has ended (the pen's, a note in words').
 - `Settled.swift`: `settled`, a wait of a second at most for what another part tells a moment after it was asked.
 - `DragAlong.swift` (v2.0 stage 2, Andrei 18.12; was `HoldThenDrag`): `View.onDragAlong`, one gesture whose first

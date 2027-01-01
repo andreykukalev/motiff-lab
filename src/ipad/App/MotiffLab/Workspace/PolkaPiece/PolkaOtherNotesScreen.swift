@@ -139,7 +139,7 @@ struct PolkaOtherNotesLine: View {
         .padding(.vertical, PolkaSpace.sm)
         .frame(minHeight: PolkaBarMeasure.status)
         .background(PolkaColor.paper)
-        .overlay(alignment: .bottom) { PolkaRule(colour: PolkaColor.hair) }
+        .overlay(alignment: .bottom) { PolkaRule(colour: PolkaColor.line) }
         .polkaCatches()
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
     }

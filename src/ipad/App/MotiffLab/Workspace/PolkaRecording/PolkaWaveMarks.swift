@@ -57,7 +57,7 @@ struct PolkaWaveBrackets: Shape {
 /// the wave's one gesture takes it (`RecordingWaveTouch`).
 struct PolkaWaveRing: View {
     var body: some View {
-        Circle().fill(PolkaColor.paper)
+        Circle().fill(PolkaColor.raised)
             .overlay { Circle().strokeBorder(PolkaColor.edge, lineWidth: PolkaMeasure.placeRingBorder) }
             .frame(width: PolkaMeasure.placeRing, height: PolkaMeasure.placeRing)
             .frame(width: PolkaSize.touchMin, height: PolkaSize.touchMin)
@@ -81,7 +81,7 @@ struct PolkaWaveCursor: View {
                 .frame(width: width, height: height)
                 .offset(x: x - width / 2)
             Circle().fill(PolkaColor.playhead)
-                .overlay { Circle().strokeBorder(PolkaColor.paper, lineWidth: PolkaMeasure.playheadKnobBorder) }
+                .overlay { Circle().strokeBorder(PolkaColor.raised, lineWidth: PolkaMeasure.playheadKnobBorder) }
                 .frame(width: PolkaMeasure.playheadKnob, height: PolkaMeasure.playheadKnob)
                 .offset(x: x - PolkaMeasure.playheadKnob / 2, y: top)
             if let dot {
@@ -92,7 +92,7 @@ struct PolkaWaveCursor: View {
             if let told {
                 Text(told)
                     .polkaText(PolkaType.appLabel).monospacedDigit()
-                    .foregroundStyle(PolkaColor.paper)
+                    .foregroundStyle(PolkaColor.onInk)
                     .padding(.horizontal, PolkaSpace.sm)
                     .frame(minHeight: PolkaMeasure.waveFlagHeight)
                     .background(PolkaColor.playhead, in: RoundedRectangle(cornerRadius: PolkaRadius.sm))

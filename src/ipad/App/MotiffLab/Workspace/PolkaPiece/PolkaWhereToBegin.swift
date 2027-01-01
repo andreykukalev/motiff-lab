@@ -32,7 +32,7 @@ struct PolkaWhereToBegin: View {
 
     private func button(_ icon: PolkaIconName, _ name: String, own: Bool = false, detail: String, spoken: String,
                         _ action: @escaping () -> Void) -> some View {
-        let shape = RoundedRectangle(cornerRadius: PolkaRadius.xl)
+        let shape = RoundedRectangle(cornerRadius: PolkaRadius.md)
         return Button(action: action) {
             HStack(spacing: PolkaShelfMeasure.beginGap) {
                 PolkaIcon(icon, size: PolkaMeasure.iconLarge).foregroundStyle(PolkaColor.ink)
@@ -48,8 +48,7 @@ struct PolkaWhereToBegin: View {
             .contentShape(shape)
         }
         .buttonStyle(PolkaPlaceBlockStyle())
-        .background(PolkaColor.paper, in: shape)
-        .overlay { shape.strokeBorder(PolkaColor.ink, lineWidth: PolkaMeasure.placeEdge).allowsHitTesting(false) }
+        .polkaFace(in: shape)
         .accessibilityLabel(spoken)
     }
 }

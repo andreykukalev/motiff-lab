@@ -81,7 +81,7 @@ struct PolkaFallingBar<Usual: View, Bookmarks: View>: View {
                 .padding(.horizontal, half ? PolkaSpace.sm : PolkaSpace.md)
                 .frame(minHeight: PolkaSize.touchMin)
         }
-        .buttonStyle(PolkaPlateStyle(chosen: chosen, cornerRadius: PolkaRadius.lg))
+        .buttonStyle(PolkaSegmentStyle(chosen: chosen, inset: PolkaFormMeasure.trackInset))
         .polkaSelected(chosen)
     }
 

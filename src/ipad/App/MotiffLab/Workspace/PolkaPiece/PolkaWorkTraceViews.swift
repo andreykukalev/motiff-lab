@@ -23,7 +23,6 @@ struct PolkaWorkTraceCard: View {
     }
 
     private func card(_ place: WorkTracePlace) -> some View {
-        let shape = RoundedRectangle(cornerRadius: PolkaRadius.xl)
         let name = WorkTrace.name(place, phrases: selection.phrases, text)
         return VStack(alignment: .leading, spacing: PolkaSpace.sm) {
             HStack(alignment: .top, spacing: PolkaSpace.sm) {
@@ -55,8 +54,7 @@ struct PolkaWorkTraceCard: View {
                 .accessibilityIdentifier("ml-trace-choose")
         }
         .padding(PolkaSpace.lg)
-        .background { shape.fill(PolkaColor.paper).polkaShadow(PolkaShadow.popover) }
-        .overlay { shape.strokeBorder(PolkaColor.line, lineWidth: PolkaSize.lineWidth) }
+        .polkaSurface(.popover)
         .accessibilityElement(children: .contain)
         .accessibilityAction(.escape, trace.closeCard)
         .accessibilityIdentifier("ml-trace-card")

@@ -286,7 +286,7 @@
   "polkaLibrary.observations.notSaved": "Наблюдение не записалось. Ваши слова остались здесь.",
   "polkaLibrary.observations.dictate": "Диктовать",
   "polkaLibrary.observations.unreadable": "Файл наблюдений не читается. Он остался как есть.",
-  "polkaLibrary.observations.later": "Наблюдения сохранила более новая версия Motiff Lab. Здесь их можно только читать.",
+  "polkaLibrary.observations.later": "Наблюдения сохранила более новая версия {app}. Здесь их можно только читать.",
   "polkaLibrary.observations.told.deleted": "Наблюдение удалено",
   "polkaLibrary.observations.told.notDeleted": "Наблюдение не удалилось",
   "polkaLibrary.observations.told.back": "Наблюдение возвращено",

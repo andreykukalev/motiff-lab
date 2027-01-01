@@ -26,10 +26,10 @@ struct PolkaDraftShelf: View {
     var body: some View {
         PolkaShelfRows(draft: true) {
             PolkaShelfIconButton(icon: sound.playing ? .pause : .play, title: playTitle, selected: sound.playing, unavailable: waits, saysSelected: false,
-                                 action: sound.press)
+                                 plate: true, action: sound.press)
                 .accessibilityIdentifier("ml-draft-play")
             Spacer(minLength: 0)
-            PolkaShelfIconButton(icon: .loop, title: text["polkaDraft.repeat"], selected: sound.repeating, unavailable: waits, action: sound.toggleRepeat)
+            PolkaShelfIconButton(icon: .loop, title: text["polkaDraft.repeat"], selected: sound.repeating, unavailable: waits, plate: true, action: sound.toggleRepeat)
             Spacer(minLength: 0)
             PolkaShelfHands(text: text, hands: sound.hands, apart: sound.handsApart, waits: waits, player: sound.player)
         } metronome: {
@@ -70,7 +70,7 @@ struct PolkaDraftShelf: View {
 
     private func edge(_ icon: PolkaIconName, _ title: String, selected: Bool, unavailable: String? = nil, action: @escaping () -> Void) -> some View {
         PolkaShelfIconButton(icon: icon, title: text[title], selected: selected, unavailable: unavailable,
-                             size: CGSize(width: PolkaShelfMeasure.edgeWidth, height: PolkaSize.reach), iconSize: PolkaMeasure.iconShelfQuiet, quiet: true, action: action)
+                             size: CGSize(width: PolkaSize.shelfIcon, height: PolkaSize.reach), iconSize: PolkaMeasure.iconShelfQuiet, quiet: true, action: action)
     }
 
     /// Why the row chosen cannot be changed: it is not there yet, or it is no try of the draft.

@@ -54,9 +54,9 @@ struct PolkaLibraryOpenBar: View {
     private var pauseButton: some View {
         Button(action: pause) {
             PolkaIcon(.pause, size: PolkaMeasure.iconLarge)
-                .foregroundStyle(PolkaColor.onBrass)
+                .foregroundStyle(PolkaColor.ink)
                 .frame(width: PolkaSize.touchMin, height: PolkaSize.touchMin)
-                .background(PolkaColor.brass, in: Circle())
+                .background(PolkaColor.on, in: Circle())
         }
         .buttonStyle(PolkaPressStyle(cornerRadius: PolkaSize.touchMin / 2))
         .accessibilityLabel(text["polkaPiece.pause"])

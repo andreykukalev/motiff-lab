@@ -1,6 +1,6 @@
 {
   "folderImport.awayTitle": "The PDF is not on this iPad",
-  "folderImport.folderLostLine": "iOS no longer lets Motiff Lab into «{0}». Choose the folder again in Files, or add its pieces as copies on this iPad.",
+  "folderImport.folderLostLine": "iOS no longer lets {app} into «{0}». Choose the folder again in Files, or add its pieces as copies on this iPad.",
   "folderImport.missingLine": "Perhaps the folder was reorganised.",
   "folderImport.missingTitle": "File not found",
   "library.stack.name": "Stack, {0}"

@@ -39,6 +39,14 @@ final class PolkaStandingTriesTests: XCTestCase {
         XCTAssertEqual(PolkaPieceShelfMiddle.state(chords: false, rhythm: false, hidden: true, tried: true), "polkaPiece.hidden.chip")
     }
 
+    func testOnlyAnOwnNameUnderTheBarsIsInTheMusiciansHand() {
+        XCTAssertEqual(PolkaPieceShelfMiddle.under("ноты спрятаны", tried: false, lead: "+1", name: "тема"), .said("ноты спрятаны"))
+        XCTAssertEqual(PolkaPieceShelfMiddle.under("стоит проба", tried: true, lead: nil, name: "тема"), .tried("стоит проба"))
+        XCTAssertEqual(PolkaPieceShelfMiddle.under(nil, tried: false, lead: "+1", name: "тема"), .said("+1"))
+        XCTAssertEqual(PolkaPieceShelfMiddle.under(nil, tried: false, lead: nil, name: "тема"), .name("тема"))
+        XCTAssertNil(PolkaPieceShelfMiddle.under(nil, tried: false, lead: nil, name: nil))
+    }
+
     /// Put in, the try is told to the page, and neither the app's chords nor its fingers are of the place; taken out, all is as before. The try stays in the draft.
     func testATryStandsUntilWhatIsWrittenComesBack() async throws {
         let kit = try await OpenedKitSession.open()

@@ -33,8 +33,6 @@ enum PolkaRecordMeasure {
     static let cursorDotGap: CGFloat = 5
     /// kit rules, «Запись: подбор на слух» (28.12): кнопки нижней панели высотой 56
     static let button: CGFloat = 56
-    /// kit rules, «Запись: подбор на слух» (28.12): кнопки нижней панели, скругление 16
-    static let buttonRadius: CGFloat = 16
     /// kit rules, «Запись: подбор на слух» (28.12): «Играть» 64
     static let play: CGFloat = 64
     /// kit rules, «Запись: подбор на слух» (28.12): «Цикл» 112
@@ -109,8 +107,6 @@ enum PolkaRecordMeasure {
     static let speedChoiceWidth: CGFloat = 76
     /// canvas ZV-37: пять скоростей по 76×52
     static let speedChoiceHeight: CGFloat = 52
-    /// canvas ZV-37: скругление выбранной скорости 13
-    static let speedChoiceRadius: CGFloat = 13
     /// kit rules, «Запись: подбор на слух» (28.12): EQ 96
     static let eq: CGFloat = 96
     /// kit rules, «Запись: подбор на слух» (28.12): «Клавиши» и «Волна» по 58

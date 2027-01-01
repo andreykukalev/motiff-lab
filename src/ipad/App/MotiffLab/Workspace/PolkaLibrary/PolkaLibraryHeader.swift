@@ -86,9 +86,9 @@ struct PolkaLibraryTick: View {
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: PolkaRadius.xs)
         ZStack {
-            shape.fill(on ? PolkaColor.ink : PolkaColor.paper)
+            shape.fill(on ? PolkaColor.ink : PolkaColor.raised)
             shape.strokeBorder(on ? PolkaColor.ink : PolkaColor.controlBorder, lineWidth: PolkaMeasure.selectedBorder)
-            if on { PolkaIcon(.check, size: PolkaMeasure.iconSmall).foregroundStyle(PolkaColor.paper) }
+            if on { PolkaIcon(.check, size: PolkaMeasure.iconSmall).foregroundStyle(PolkaColor.onInk) }
         }
         .frame(width: PolkaMeasure.iconLarge, height: PolkaMeasure.iconLarge)
         .accessibilityHidden(true)

@@ -116,7 +116,6 @@ struct PolkaLibraryLabelPlaces: View {
                           options: [PolkaOption(value: LabelOrder.pieces, title: text["polkaLibrary.labels.order.pieces"]),
                                     PolkaOption(value: LabelOrder.date, title: text["polkaLibrary.labels.order.date"])],
                           selection: $order)
-                .polkaWindowTones()
                 .fixedSize()
             if let ticked {
                 Button(text["polkaLibrary.labels.pair.show"]) { showPair(ticked) }
@@ -197,7 +196,7 @@ struct PolkaLibraryLabelPlaces: View {
                             Text(text["polkaLibrary.labels.draft"]).polkaText(PolkaType.small).foregroundStyle(PolkaColor.ink)
                                 .padding(.horizontal, PolkaSpace.sm)
                                 .padding(.vertical, PolkaSpace.xxs)
-                                .background(PolkaColor.surface2, in: RoundedRectangle(cornerRadius: PolkaRadius.xs))
+                                .background(PolkaColor.track, in: RoundedRectangle(cornerRadius: PolkaRadius.xs))
                         }
                     }
                     .lineLimit(1)

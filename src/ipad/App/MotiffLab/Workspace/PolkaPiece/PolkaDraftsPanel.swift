@@ -66,10 +66,7 @@ struct PolkaDraftsPanel: View {
 private extension View {
     /// The white card of the panel's rows.
     func polkaDraftCard() -> some View {
-        let shape = RoundedRectangle(cornerRadius: PolkaRadius.lg)
-        return background(PolkaColor.paper)
-            .clipShape(shape)
-            .overlay { shape.strokeBorder(PolkaColor.line, lineWidth: PolkaSize.lineWidth).allowsHitTesting(false) }
+        polkaRaised()
     }
 }
 
@@ -90,7 +87,7 @@ struct PolkaDraftListRow: View {
                 HStack(spacing: PolkaSpace.md) {
                     PolkaIcon(.draft, size: PolkaMeasure.iconMedium)
                         .frame(width: PolkaToolMeasure.draftTile, height: PolkaToolMeasure.draftTile)
-                        .background(PolkaColor.surface3, in: RoundedRectangle(cornerRadius: PolkaRadius.md))
+                        .background(PolkaColor.track, in: RoundedRectangle(cornerRadius: PolkaRadius.md))
                     VStack(alignment: .leading, spacing: PolkaSpace.xxs) {
                         name
                         Text(Self.line(listed, text)).polkaText(PolkaType.small).foregroundStyle(PolkaColor.textMuted)
@@ -144,7 +141,7 @@ struct PolkaDraftMoreItems: View {
 
     var body: some View {
         PolkaMoreItem(title: text["polkaDraft.rename"], sign: .icon(.text), close: close, action: rename)
-        PolkaRule(colour: PolkaColor.hair)
+        PolkaRule(colour: PolkaColor.line)
         PolkaMoreItem(title: text["polkaDraft.delete"], sign: .icon(.trash), danger: true, close: close, action: delete)
     }
 }

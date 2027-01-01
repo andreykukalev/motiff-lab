@@ -159,7 +159,7 @@ struct PolkaToolsPanel: View {
 
     /// The way back from hidden notes, which hand is hidden, where the notes hold the hands apart, and the hints where they have no place on the shelf.
     @ViewBuilder private var hidden: some View {
-        PolkaRule(colour: PolkaColor.hair)
+        PolkaRule(colour: PolkaColor.line)
         Button(action: hiding.show) {
             HStack(spacing: PolkaSpace.md) {
                 PolkaIcon(.eye, size: PolkaMeasure.iconLarge)
@@ -207,7 +207,7 @@ enum PolkaToolWaits {
     }
 }
 
-/// The row under the header of «Инструменты»: «Выбрано:» and the musician's place, or that nothing is chosen (canvas TL-01, IN-32): amber with a place, grey without.
+/// The row under the header of «Инструменты»: «Выбрано:» and the musician's place, or that nothing is chosen (canvas TL-01, IN-32): on `on-soft` with a place, on `track` without.
 struct PolkaToolsPlaceRow: View {
     let place: PolkaPanelPlace?
     let text: UIText
@@ -220,8 +220,8 @@ struct PolkaToolsPlaceRow: View {
         }
         .padding(.horizontal, PolkaSpace.lg)
         .frame(maxWidth: .infinity, minHeight: PolkaSize.panelContext, alignment: .leading)
-        .background(place == nil ? PolkaColor.surface2 : PolkaColor.band)
-        .overlay(alignment: .bottom) { PolkaRule(colour: place == nil ? PolkaColor.line : PolkaColor.edge) }
+        .background(place == nil ? PolkaColor.track : PolkaColor.onSoft)
+        .overlay(alignment: .bottom) { PolkaRule(colour: PolkaColor.line) }
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(place.map { text["polkaPiece.tools.chosen"] + " " + $0.said } ?? text["polkaPiece.tools.nothingChosen"])

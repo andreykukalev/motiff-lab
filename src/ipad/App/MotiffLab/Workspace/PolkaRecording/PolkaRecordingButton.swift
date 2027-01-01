@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// A button of the recording's bar (kit rules, «Запись: подбор на слух», «Нижняя панель»): `record-button` high, or as `height` says, on its own soft ground,
-/// `lit` in `band` with an `edge` frame while what it turns on is on, which VoiceOver hears unless its name says it already (`saysLit`).
+/// A button of the recording's bar (kit rules, «Запись: подбор на слух», «Нижняя панель»): `record-button` high, or as `height` says, white,
+/// `lit`, filled `on`, while what it turns on is on, which VoiceOver hears unless its name says it already (`saysLit`).
 struct PolkaRecordingButton<Label: View>: View {
     let title: String
     let width: CGFloat
@@ -38,14 +38,13 @@ struct PolkaRecordingButtonStyle: PolkaPressable {
     let lit: Bool
 
     func face(_ label: Configuration.Label, _ state: PolkaControlState) -> some View {
-        let shape = RoundedRectangle(cornerRadius: PolkaRecordMeasure.buttonRadius)
+        let shape = RoundedRectangle(cornerRadius: PolkaRadius.md)
         let on = lit && state.enabled
         return label
             .foregroundStyle(state.enabled ? PolkaColor.ink : PolkaColor.nodata)
             .frame(minWidth: least ?? width, idealWidth: width, maxWidth: width)
             .frame(height: height)
-            .background(on ? PolkaColor.band : state.pressed ? PolkaColor.surface3 : PolkaColor.surface2, in: shape)
-            .overlay { if on { shape.strokeBorder(PolkaColor.edge, lineWidth: PolkaMeasure.placeEdge) } }
-            .polkaFocusRing(state.focused, cornerRadius: PolkaRecordMeasure.buttonRadius)
+            .polkaFace(on: on, pressed: state.pressed, in: shape)
+            .polkaFocusRing(state.focused, cornerRadius: PolkaRadius.md)
     }
 }

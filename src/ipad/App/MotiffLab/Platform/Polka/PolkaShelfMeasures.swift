@@ -5,42 +5,24 @@ import SwiftUI
 
 /// What the kit's rules or the canvas give for the piece screens' shelf in words, not in tokens.json (tools/polka/kit-measures.json).
 enum PolkaShelfMeasure {
-    /// canvas NE-06: справа «Падающие ноты», «Инструменты» и «Спросить» по 52
-    static let edgeWidth: CGFloat = 52
-    /// canvas NE-06: 2 между тремя кнопками справа
-    static let edgeGap: CGFloat = 2
-    /// canvas NE-06, NE-27 of 29.12: имя рукой 19 в кнопке возврата 49
-    static let backHand: CGFloat = 19
-    /// kit rules, «Кнопка возврата (NE-06)»: адрес ui 16/600
-    static let backBars: CGFloat = 16
     /// kit rules, «Кнопка возврата (NE-06)», на бумаге (NE-08): уголки, стороны 14
     static let backCorner: CGFloat = 14
     /// kit rules, «Кнопка возврата (NE-06)», на бумаге (NE-08): уголки pencil 2,5
     static let backCornerWidth: CGFloat = 2.5
+    /// kit rules, «Порядок на полке, 1194»: справа от 10 три значка
+    static let edgeMargin: CGFloat = 10
+    /// canvas PS-09: стрелка у страниц PDF 70, номер страницы печатный
+    static let pageArrow: CGFloat = 70
+    /// kit rules, «Середина полки»: под тактами имя рукой 19
+    static let placeName: CGFloat = 19
     /// behavior.md, 4.4.3: касание «Повтора» без места «на мгновение выделяет пунктир посередине полки»; 1,2 с, пока у дизайнера нет числа
     static let offerPointed: TimeInterval = 1.2
-    /// canvas NE-06, NE-19: плашка метронома с «^», 108
-    static let metronome: CGFloat = 108
-    /// canvas NE-09: в половине экрана плашка метронома 96
-    static let metronomeNarrow: CGFloat = 96
     /// canvas NE-06: число скорости на полке 23/700, «150 %» входит в 72
     static let speedNumber: CGFloat = 23
-    /// canvas PS-01: 6 между кнопками левой группы полки
-    static let gap: CGFloat = 6
-    /// canvas NT-02, NE-27: темп через 17 после середины полки, с кнопкой возврата и без неё
-    static let tempoFrom: CGFloat = 17
-    /// canvas PS-09, IN-12: страницы PDF в середине полки 204
-    static let pages: CGFloat = 204
-    /// canvas NT-02: стрелка у места на полке 66
-    static let arrow: CGFloat = 66
-    /// canvas NE-27: рядом с кнопкой возврата стрелка 50
-    static let arrowLeast: CGFloat = 50
     /// canvas NT-02: «^» рядом с тактами места 15
     static let up: CGFloat = 15
-    /// canvas NT-04: такты места без имени 21/700
-    static let placeBars: CGFloat = 21
-    /// canvas PS-07: «Строка» 19/700 над тактами
-    static let placeLine: CGFloat = 19
+    /// kit rules, «Середина полки»: такты 17/700
+    static let placeBars: CGFloat = 17
     /// canvas NT-01: «С начала» 17/700
     static let beginName: CGFloat = 17
     /// canvas NT-01: 10 между значком и словами кнопок «Продолжить» и «С начала»
@@ -49,16 +31,12 @@ enum PolkaShelfMeasure {
     static let stepNumber: CGFloat = 14
     /// canvas PS-09: номер страницы у стрелки полки PDF, Golos 19/600 text-muted
     static let pageNumber: CGFloat = 19
-    /// canvas PS-01, R-01: плашка трёх рук, три по shelf-hand; у записи на её месте «Отсюда» и «Досюда»
-    static let hands: CGFloat = 138
-    /// canvas PS-01: плашка трёх рук, углы 16
-    static let handsRadius: CGFloat = 16
     /// canvas PS-09: темп метронома на полке PDF 72; так же «150 %» у записи
     static let countWidth: CGFloat = 72
     /// canvas PS-09: «в минуту» 14/500
     static let countCaption: CGFloat = 14
-    /// canvas B-11, DR-04: «Сравнить» с «^» на полке черновика 96
-    static let compare: CGFloat = 96
+    /// canvas B-11, DR-04: «Сравнить» 52 с «^» 40 на полке черновика
+    static let compare: CGFloat = 92
     /// canvas DR-04, DR-06: пара в середине полки 296
     static let pair: CGFloat = 296
     /// canvas DR-04: имена пары 18/700

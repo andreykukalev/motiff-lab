@@ -23,11 +23,9 @@ extension EnvironmentValues {
 }
 
 extension View {
-    /// How a button of the top bar looks while what it turns on is on (canvas NT-05, NT-11): `band` in a frame of `edge`.
+    /// How a button of the top bar looks while what it turns on is on (kit rules, «Нажатие и включение»).
     func polkaBarLit(_ on: Bool) -> some View {
-        let shape = RoundedRectangle(cornerRadius: PolkaRadius.lg)
-        return background(on ? PolkaColor.band : Color.clear, in: shape)
-            .overlay { if on { shape.strokeBorder(PolkaColor.edge, lineWidth: PolkaMeasure.placeEdge).allowsHitTesting(false) } }
+        polkaFace(on: on, quiet: true, in: RoundedRectangle(cornerRadius: PolkaRadius.md))
     }
 }
 
@@ -42,7 +40,7 @@ struct PolkaBookmarksPlace: View {
 }
 
 /// «Закладки» in the notes' top bar (kit rules, «Верхняя строка»; canvas NT-01, NT-05): opens the list of the bookmarks at the right
-/// and closes it, lit in a brass frame while it is open; under 1000 pt, beside the pencil's capsule and in the
+/// and closes it, lit while it is open; under 1000 pt, beside the pencil's capsule and in the
 /// window «Падающие ноты» (`worded` false) its sign alone. A window narrower than a third of an 11″ screen
 /// has no room for it beside the title (PD-09), nor a third beside the capsule: there the list is «Оглавление» of «Ещё».
 struct PolkaBookmarksButton: View {
@@ -73,7 +71,7 @@ struct PolkaBookmarksButton: View {
                 .frame(minWidth: PolkaSize.control, minHeight: PolkaSize.control)
                 .polkaBarLit(open)
             }
-            .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.lg))
+            .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md))
             // As the bar's other words (E-pupitr-top-4).
             .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             .accessibilityLabel(title)

@@ -75,7 +75,7 @@ struct PolkaLibraryStackChoice: View {
         @Environment(\.isEnabled) private var isEnabled
 
         var body: some View {
-            let shape = RoundedRectangle(cornerRadius: PolkaRadius.lg)
+            let shape = RoundedRectangle(cornerRadius: PolkaRadius.md)
             Button(action: act) {
                 VStack(alignment: .leading, spacing: PolkaSpace.xs) {
                     Text(title).polkaText(PolkaType.answerLead)
@@ -86,9 +86,8 @@ struct PolkaLibraryStackChoice: View {
                 .padding(.vertical, PolkaSpace.md)
                 .frame(maxWidth: .infinity, minHeight: PolkaStackMeasure.choice, maxHeight: .infinity, alignment: .leading)
             }
-            .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.lg))
-            .background(PolkaColor.paper, in: shape)
-            .overlay { shape.strokeBorder(isEnabled ? PolkaColor.controlBorder : PolkaColor.hair, lineWidth: PolkaMeasure.controlBorderWidth) }
+            .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md))
+            .polkaFace(quiet: !isEnabled, in: shape)
         }
     }
 }

@@ -3489,8 +3489,8 @@ Format: id · the case · what the app does · source · tests.
   `PolkaWayBackTests.testACornerUnderThePalmLeavesEverythingAsItStood`; the stylus none (device check)
 - `E-back-15` · VoiceOver with the panels away · «Вернуться к прежнему месту» among the sheet's actions, after «Показать панели» · as the other
   gestures of the sheet · `PolkaPanelsAwayTests.testTheSheetsActionsBeginWithTheWayBackWhileThePanelsAreAway`
-- `E-back-16` · The way back's button is 49 wide, a phrase's name or its bars longer than that · the words are drawn smaller, then end in «…»; VoiceOver
-  hears them whole · Andrei, 29.12 (49×64, not the kit's 70, in half a screen too) · none (layout)
+- `E-back-16` · The way back's button is 88 wide, bars longer than its two lines hold · the words are drawn smaller, then end in «…»; VoiceOver
+  hears them whole · kit, 1 January («Кнопка возврата», 88×60; replaces the 49×64 of 29.12) · none (layout)
 - `E-back-17` · «Повтор» touched with no place · nothing is chosen and no notice comes: the dashed frame in the shelf's middle stands out for a moment, a
   question where to begin giving way to it, and VoiceOver hears «Место не выбрано» with what a touch of the frame takes. A line offered has its edges
   dashed in the notes all the while it is offered, not with the panels away or in sight-reading; one longer than 32 bars offers its first 32 ·

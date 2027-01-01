@@ -72,11 +72,7 @@ struct PolkaRecordingTurnsPanel: View {
                     .accessibilityIdentifier("ml-turns-none")
             }
         }
-        .background(PolkaColor.paper)
-        .clipShape(RoundedRectangle(cornerRadius: PolkaRadius.lg))
-        .overlay {
-            RoundedRectangle(cornerRadius: PolkaRadius.lg).strokeBorder(PolkaColor.line, lineWidth: PolkaSize.lineWidth).allowsHitTesting(false)
-        }
+        .polkaRaised()
     }
 
     private var recordButton: some View {
@@ -88,10 +84,9 @@ struct PolkaRecordingTurnsPanel: View {
                     .frame(width: PolkaTakeMeasure.recordDot, height: PolkaTakeMeasure.recordDot)
             }
             .frame(width: PolkaTakeMeasure.recordButton, height: PolkaTakeMeasure.recordButton)
-            .background(PolkaColor.paper, in: Circle())
             .contentShape(Circle())
         }
-        .buttonStyle(PolkaPressStyle(cornerRadius: PolkaTakeMeasure.recordButton / 2))
+        .buttonStyle(PolkaFaceStyle(cornerRadius: PolkaTakeMeasure.recordButton / 2))
         .polkaUnavailable(waits)
         .accessibilityLabel(title)
         .help(title)
@@ -173,7 +168,7 @@ private struct PolkaRecordingTurnRow: View {
             .padding(.horizontal, PolkaSpace.lg)
             .padding(.vertical, PolkaRecordMeasure.turnsInset)
             .frame(maxWidth: .infinity, minHeight: PolkaRecordMeasure.turnsRow)
-            .background(sounding ? PolkaRecordMeasure.turnsSounding : PolkaColor.paper)
+            .background(sounding ? PolkaRecordMeasure.turnsSounding : Color.clear)
         }
         .buttonStyle(PolkaPressStyle(cornerRadius: 0))
         .polkaUnavailable(waits)
@@ -215,8 +210,7 @@ struct PolkaRecordingCapsule: View {
         .padding(.trailing, PolkaSpace.sm)
         .frame(minWidth: PolkaRecordMeasure.capsuleWidth, minHeight: PolkaRecordMeasure.capsuleHeight)
         .fixedSize()
-        .background { Capsule().fill(PolkaColor.paper).polkaShadow(PolkaShadow.popover) }
-        .overlay { Capsule().strokeBorder(PolkaColor.line, lineWidth: PolkaSize.lineWidth).allowsHitTesting(false) }
+        .polkaSurface(.popover, in: Capsule())
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(text["polkaRecording.turns.record"])

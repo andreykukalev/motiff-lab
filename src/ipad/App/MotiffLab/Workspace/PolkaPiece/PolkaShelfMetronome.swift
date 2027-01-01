@@ -3,7 +3,7 @@ import SwiftUI
 /// The metronome on the shelf of the notes and of a PDF (kit rules, «Порядок на полке»; canvas NE-06, NE-19, PS-09), after the
 /// hands: a touch of its sign turns the click on and off at once, with or without a place and while the sound still loads (it clicks on
 /// its own), and «^» beside it opens its settings, the metronome's panel, or closes it. The two are one plate, lit while it runs. It
-/// fills the place the shelf gives it (`shelf-metronome`), «^» a whole touch target in every form. It alone observes the metronome, so the shelf is not
+/// fills the place the shelf gives it, «^» a whole touch target in every form. It alone observes the metronome, so the shelf is not
 /// drawn again when it changes.
 struct PolkaShelfMetronome: View {
     let text: UIText
@@ -26,8 +26,8 @@ struct PolkaShelfMetronome: View {
     }
 }
 
-/// Two buttons in one plate of the shelf: what it switches, and «^», which opens its choice, «v» while it is open. On, the plate is `band` in an
-/// `edge` frame (canvas NE-06, DR-04). `id` names the first; the second is `id` with "-settings".
+/// Two buttons in one white plate of the shelf: what it switches, and «^», which opens its choice, «v» while it is open. On, the plate is `on`
+/// (kit rules, «Нажатие и включение»). `id` names the first; the second is `id` with "-settings".
 struct PolkaShelfPlate: View {
     let icon: PolkaIconName
     let title: String
@@ -40,7 +40,6 @@ struct PolkaShelfPlate: View {
     let id: String
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: PolkaRadius.xl)
         HStack(spacing: 0) {
             Button(action: press) {
                 PolkaIcon(icon, size: PolkaMeasure.iconShelf)
@@ -60,10 +59,9 @@ struct PolkaShelfPlate: View {
             .polkaSelected(moreOpen)
             .accessibilityIdentifier("\(id)-settings")
         }
-        .buttonStyle(PolkaPlateStyle(chosen: false, cornerRadius: PolkaRadius.xl))
+        .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md))
         .polkaUnavailable(unavailable)
-        .background(on ? PolkaColor.band : PolkaColor.surface2, in: shape)
-        .overlay { if on { shape.strokeBorder(PolkaColor.edge, lineWidth: PolkaMeasure.placeEdge).allowsHitTesting(false) } }
+        .polkaFace(on: on, in: RoundedRectangle(cornerRadius: PolkaRadius.md))
         .accessibilityElement(children: .contain)
     }
 }

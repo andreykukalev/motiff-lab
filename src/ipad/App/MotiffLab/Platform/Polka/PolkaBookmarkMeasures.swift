@@ -9,8 +9,6 @@ enum PolkaBookmarkMeasure {
     static let wordLeast: CGFloat = 1000
     /// kit rules, «Закладка в нотах», canvas NT-05: строка списка 72
     static let row: CGFloat = 72
-    /// canvas NT-05: полоса edge 4 слева у выбранной строки
-    static let stripe: CGFloat = 4
     /// kit rules, «Закладка в нотах»: отрезок 15
     static let bars: CGFloat = 15
     /// canvas NT-05: отрезок без имени 17

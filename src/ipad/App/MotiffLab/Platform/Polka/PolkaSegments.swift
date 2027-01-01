@@ -1,25 +1,20 @@
 import SwiftUI
 
-/// Segments (kit rules, «Компоненты и состояния»; `size.segment-group`, `size.segment`): a group in a `control-border`
-/// frame, 52 high, on `paper`, of segments 44 high in the `label` style; the chosen one white in an `ink` outline of
-/// `selected-border` («Весь холст в виде «Лист на пюпитре»», 21.12: «выбранный сегмент белый с чернильным контуром»; no
-/// dark fill, whatever the canvas still draws on B-96, B-102, B-147) and read by VoiceOver as selected. The group is
-/// named for VoiceOver («Какая рука звучит»).
-/// In a window, the settings and the library (instruction of 29 December, part 4, «Переключатель»; canvas B-119): a `track`
-/// with no frame, the chosen one on a white raised plate with no outline, the others in the middle weight; a long title takes
-/// a second line, one that cannot be chosen yet (`waits`) is pale and a touch tells why, and in the largest texts the segments stand one under another.
+/// Segments (kit rules, «Переключатель из нескольких»; canvas EV-01, B-119): a `track` with no frame, `segment` high and 3 round them, the
+/// chosen one on a white raised plate with no outline and read by VoiceOver as selected, the others in the middle weight; a long title
+/// takes a second line, one that cannot be chosen yet (`waits`) is pale and a touch tells why, and in the largest texts the segments
+/// stand one under another. The group is named for VoiceOver («Какая рука звучит»).
 struct PolkaSegments<Value: Hashable>: View {
     let name: String
     let options: [PolkaOption<Value>]
     /// The least height of a segment.
     var height = PolkaSize.segment
     @Binding var selection: Value
-    @Environment(\.polkaWindowTones) private var window
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: window ? PolkaFormMeasure.trackRadius : PolkaRadius.md)
-        let stacked = window && typeSize.isAccessibilitySize
+        let shape = RoundedRectangle(cornerRadius: PolkaRadius.md)
+        let stacked = typeSize.isAccessibilitySize
         let row = stacked ? AnyLayout(VStackLayout(spacing: PolkaSpace.xxs))
             : AnyLayout(PolkaSegmentsRow(spacing: PolkaSpace.xxs))
         row {
@@ -42,22 +37,20 @@ struct PolkaSegments<Value: Hashable>: View {
                 .accessibilityLabel(option.spoken ?? option.title)
             }
         }
-        .padding(window ? PolkaFormMeasure.trackInset : PolkaSpace.xs)
-        .frame(minHeight: window ? nil : PolkaSize.segmentGroup)
-        .background(window ? PolkaColor.track : PolkaColor.paper, in: shape)
-        .overlay { if !window { shape.strokeBorder(PolkaColor.controlBorder, lineWidth: PolkaMeasure.controlBorderWidth) } }
+        .padding(PolkaFormMeasure.trackInset)
+        .background(PolkaColor.track, in: shape)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(name)
     }
 
-    /// A segment's words. In a window one not chosen is lighter and keeps the room of its chosen weight, so that no segment
+    /// A segment's words. One not chosen is lighter and keeps the room of its chosen weight, so that no segment
     /// moves as the choice does.
     private func title(_ words: String, chosen: Bool, waits: Bool) -> some View {
         Text(words).polkaText(PolkaType.label)
-            .opacity(window && !chosen ? 0 : 1)
-            .overlay { if window && !chosen { Text(words).polkaText(waits ? PolkaType.label.regular : PolkaType.label.medium) } }
+            .opacity(chosen ? 1 : 0)
+            .overlay { if !chosen { Text(words).polkaText(waits ? PolkaType.label.regular : PolkaType.label.medium) } }
             .multilineTextAlignment(.center)
-            .lineLimit(window ? 2 : 1)
+            .lineLimit(2)
     }
 }
 
@@ -99,46 +92,26 @@ struct PolkaSegmentsRow: Layout {
     }
 }
 
-/// One segment's colours in each state.
+/// One segment on its `track`, as large as its label: chosen, on a white raised plate; pressed, on `line`, which shows on the track. Every
+/// switch of a few takes it, the shelf's hands and «PDF | Ноты» too.
 struct PolkaSegmentStyle: PolkaPressable {
     let chosen: Bool
     var waits = false
-
-    func face(_ label: Configuration.Label, _ state: PolkaControlState) -> some View {
-        Self.look(chosen: chosen, waits: waits, state: state) { label }
-    }
-
-    static func look<Label: View>(chosen: Bool, waits: Bool = false, state: PolkaControlState, @ViewBuilder label: () -> Label) -> some View {
-        let shape = RoundedRectangle(cornerRadius: PolkaRadius.sm)
-        let outlined = chosen && !state.window
-        return label()
-            .foregroundStyle(waits ? PolkaColor.textMuted : !state.enabled ? PolkaColor.nodata : state.window && !chosen ? PolkaColor.text2 : PolkaColor.ink)
-            .background {
-                if chosen && state.window {
-                    shape.fill(PolkaColor.raised).polkaShadow(PolkaShadow.pill)
-                } else {
-                    shape.fill(chosen ? PolkaColor.paper : !state.pressed ? Color.clear : state.window ? PolkaColor.line : PolkaColor.surface2)
-                }
-            }
-            .overlay { shape.strokeBorder(outlined ? PolkaColor.ink : Color.clear, lineWidth: PolkaMeasure.selectedBorder) }
-            .polkaFocusRing(state.focused, cornerRadius: PolkaRadius.sm)
-    }
-}
-
-/// One of a few side by side on a plate of `surface-2` (PS-01's three hands, PS-12's «PDF | Ноты»), as large as its label:
-/// chosen, on `paper` in an `ink` frame, which stays where the choice cannot be changed; pressed, `line`, which shows on
-/// the plate.
-struct PolkaPlateStyle: PolkaPressable {
-    let chosen: Bool
-    let cornerRadius: CGFloat
+    var cornerRadius = PolkaRadius.sm
+    /// Between the plate and the track's edge where the target takes the track's whole height.
+    var inset: CGFloat = 0
 
     func face(_ label: Configuration.Label, _ state: PolkaControlState) -> some View {
         let shape = RoundedRectangle(cornerRadius: cornerRadius)
-        let ink = state.enabled ? PolkaColor.ink : PolkaColor.nodata
         return label
-            .foregroundStyle(ink)
-            .background(chosen ? PolkaColor.paper : state.pressed ? PolkaColor.line : Color.clear, in: shape)
-            .overlay { shape.strokeBorder(chosen ? ink : Color.clear, lineWidth: PolkaMeasure.selectedBorder) }
+            .foregroundStyle(waits ? PolkaColor.textMuted : !state.enabled ? PolkaColor.nodata : chosen ? PolkaColor.ink : PolkaColor.text2)
+            .background {
+                if chosen {
+                    shape.fill(PolkaColor.raised).polkaShadow(PolkaShadow.raised).padding(inset)
+                } else if state.pressed {
+                    shape.fill(PolkaColor.line).padding(inset)
+                }
+            }
             .polkaFocusRing(state.focused, cornerRadius: cornerRadius)
     }
 }

@@ -48,7 +48,6 @@ struct PolkaContentsPanel: View {
             Text(text["polkaPiece.bookmarks.none"]).polkaText(PolkaType.body).foregroundStyle(PolkaColor.text2)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(PolkaSpace.lg)
-                .background(PolkaColor.paper)
                 .accessibilityIdentifier("ml-bookmarks-none")
         }
         ForEach(entries) { entry in

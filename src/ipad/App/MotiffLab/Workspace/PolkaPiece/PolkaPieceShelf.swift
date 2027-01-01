@@ -91,7 +91,7 @@ struct PolkaPieceShelf: View {
     private var soundButton: some View {
         let title = sounding ? "polkaPiece.pause" : selection.selection == nil ? "polkaPiece.listenPiece" : "polkaPiece.listenPlace"
         return PolkaShelfIconButton(icon: sounding ? .pause : .play, title: text[title], selected: sounding,
-                                    unavailable: session.soundWaits, saysSelected: false, action: session.play)
+                                    unavailable: session.soundWaits, saysSelected: false, plate: true, action: session.play)
     }
 
     /// «Повтор»: the place's. With no place it is dimmed as the arrows are with no phrases, named «Повтор места.
@@ -100,7 +100,7 @@ struct PolkaPieceShelf: View {
     private var repeatButton: some View {
         let none = selection.selection == nil
         return PolkaShelfIconButton(icon: .loop, title: text[none ? "polkaPiece.repeat.noPlace" : "polkaPiece.repeat.spoken"],
-                                    selected: session.repeating && !none, dimmed: none, unavailable: session.soundWaits,
+                                    selected: session.repeating && !none, dimmed: none, unavailable: session.soundWaits, plate: true,
                                     action: pressRepeat)
     }
 

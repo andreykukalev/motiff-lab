@@ -33,7 +33,7 @@ struct PolkaNamingPanel: View {
             })
             .polkaUnavailable(waits)
             .accessibilityIdentifier("ml-naming-name")
-            PolkaRule(colour: PolkaColor.hair)
+            PolkaRule(colour: PolkaColor.line)
             PolkaMoreItem(title: text["polkaPiece.note"], sign: .icon(.note), close: {}, action: {
                 if let chosen { note(chosen.onset..<chosen.end) }
             })

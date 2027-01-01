@@ -82,7 +82,7 @@ struct PolkaLibraryMaterialList: View {
             .padding(.horizontal, PolkaSpace.sm)
             .padding(.vertical, PolkaSpace.xs)
             .frame(maxWidth: .infinity, minHeight: PolkaSize.touchMin)
-            .background(on ? PolkaColor.surface3 : Color.clear, in: RoundedRectangle(cornerRadius: PolkaRadius.sm))
+            .background(on ? PolkaColor.on : Color.clear, in: RoundedRectangle(cornerRadius: PolkaRadius.sm))
         }
         .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.sm))
         .accessibilityLabel(material?.title(text) ?? text["polkaLibrary.any"])

@@ -137,7 +137,7 @@ struct PolkaPdfSightReading: View {
                     .monospacedDigit()
                     .padding(.horizontal, PolkaSpace.sm)
                     .frame(minHeight: PolkaPdfMeasure.sightNumber)
-                    .background(PolkaColor.paper, in: RoundedRectangle(cornerRadius: PolkaRadius.sm))
+                    .background(PolkaColor.page, in: RoundedRectangle(cornerRadius: PolkaRadius.sm))
                     .environment(\.colorScheme, .light)
                     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { numberHeight = $0 }
                     .padding(.bottom, PolkaSpace.sm)

@@ -12,7 +12,7 @@ struct PolkaSourcePair: View {
     /// Opens it, or closes it.
     var ask: () -> Void = {}
     /// The room at both sides of a word: less in half the screen (PD-09).
-    var inset = PolkaRadius.lg
+    var inset = PolkaSpace.md
     @State private var listOpen = false
 
     var body: some View {
@@ -35,7 +35,7 @@ struct PolkaSourcePair: View {
         Button(action: materials.showOriginal) {
             PolkaSourceWord(materials.title(of: source)).padding(.horizontal, inset)
         }
-        .buttonStyle(PolkaPlateStyle(chosen: !materials.onNotes, cornerRadius: PolkaRadius.lg))
+        .buttonStyle(PolkaSegmentStyle(chosen: !materials.onNotes, inset: PolkaFormMeasure.trackInset))
         .polkaSourceOpen(!materials.onNotes, materials.text)
         .accessibilityIdentifier(source.sideIdentifier)
     }
@@ -45,7 +45,7 @@ struct PolkaSourcePair: View {
         Button(action: openList) {
             arrowSign.frame(width: PolkaSize.touchMin, height: PolkaSize.control)
         }
-        .buttonStyle(PolkaPlateStyle(chosen: false, cornerRadius: PolkaRadius.lg))
+        .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md))
         .accessibilityLabel(materials.text["polkaPiece.source.other"])
         .accessibilityIdentifier("ml-sources")
         .help(materials.text["polkaPiece.source.other"])
@@ -62,8 +62,8 @@ struct PolkaSourcePair: View {
             }
             .padding(.horizontal, inset)
         }
-        .buttonStyle(PolkaPlateStyle(chosen: false, cornerRadius: PolkaRadius.lg))
-        .background(PolkaColor.surface2, in: RoundedRectangle(cornerRadius: PolkaRadius.lg))
+        .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md))
+        .polkaFace(in: RoundedRectangle(cornerRadius: PolkaRadius.md))
         .fixedSize()
         .accessibilityLabel(materials.text.format("polkaPiece.source.folded", title))
         .accessibilityInputLabels([title])
@@ -107,8 +107,8 @@ struct PolkaSourceNotesTab: View {
     var body: some View {
         let notes = materials.notes(of: source)
         Button { press(notes) } label: { label(notes) }
-            .buttonStyle(PolkaPlateStyle(chosen: materials.onNotes, cornerRadius: PolkaRadius.lg))
-            .polkaAmber(asking || open, cornerRadius: PolkaRadius.lg)
+            .buttonStyle(PolkaSegmentStyle(chosen: materials.onNotes, inset: PolkaFormMeasure.trackInset))
+            .background { if asking || open { RoundedRectangle(cornerRadius: PolkaRadius.sm).fill(PolkaColor.on).padding(PolkaFormMeasure.trackInset) } }
             .polkaSourceOpen(materials.onNotes, materials.text)
             .accessibilityLabel(spoken(notes))
             .accessibilityHint(materials.why(source) ?? "")
@@ -206,7 +206,7 @@ struct PolkaSourcePlate<Tabs: View>: View {
 
     var body: some View {
         HStack(spacing: 0) { tabs }
-            .background(PolkaColor.surface2, in: RoundedRectangle(cornerRadius: PolkaRadius.lg))
+            .background(PolkaColor.track, in: RoundedRectangle(cornerRadius: PolkaRadius.md))
             .accessibilityElement(children: .contain)
             .accessibilityLabel(name)
     }
@@ -216,12 +216,5 @@ private extension View {
     /// The side on the screen, for VoiceOver: «PDF, открыто».
     func polkaSourceOpen(_ open: Bool, _ text: UIText) -> some View {
         polkaSelected(open).accessibilityValue(open ? text["polkaPiece.source.open"] : "")
-    }
-
-    /// The amber of a button whose panel is open.
-    func polkaAmber(_ on: Bool, cornerRadius: CGFloat) -> some View {
-        let shape = RoundedRectangle(cornerRadius: cornerRadius)
-        return background(on ? PolkaColor.band : Color.clear, in: shape)
-            .overlay { shape.strokeBorder(on ? PolkaColor.edge : Color.clear, lineWidth: PolkaMeasure.selectedBorder).allowsHitTesting(false) }
     }
 }

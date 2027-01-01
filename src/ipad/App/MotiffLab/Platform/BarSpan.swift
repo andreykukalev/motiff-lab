@@ -48,6 +48,13 @@ struct BarSpan: Equatable, Sendable {
         return "\(start?.text ?? String(bars.lowerBound))–\(to?.text ?? String(bars.upperBound))"
     }
 
+    /// The words of `text` by the key `one` for a stretch in one bar, else by `many`, with the address in numerals; one whole bar without its
+    /// point: «Такт 22», «Такты 4.3–8».
+    func written(_ text: UIText, one: String, many: String) -> String {
+        let single = bars.count == 1
+        return text.format(single ? one : many, single && isWholeBars ? String(bars.lowerBound) : self.text)
+    }
+
     /// For VoiceOver, never on the screen: «такты 9–12», «такт 9», «затакт», «с затакта по такт 3», «с такта 4, доли 3, по
     /// такт 8», one beat «такт 4, доля 2».
     func words(_ text: UIText) -> String {

@@ -117,7 +117,7 @@ final class PolkaNarrowRowsTests: XCTestCase {
         XCTAssertEqual(OfferedSize.of(row, width: popover, at: .accessibility5).height, under + sides, accuracy: 1)
         XCTAssertEqual(OfferedSize.of(row, width: 2 * popover, at: .accessibility5).height,
                        OfferedSize.of(words, width: nil, at: .accessibility5).height + sides, accuracy: 1)
-        XCTAssertEqual(OfferedSize.of(row, width: popover).height, PolkaSize.reach, accuracy: 1)
+        XCTAssertEqual(OfferedSize.of(row, width: popover).height, PolkaSize.control + sides, accuracy: 1)
     }
 
     /// E-shelf26-12, E-pupitr-top-4: a panel's header, its row of the place and the piece's title grow to the first
@@ -162,8 +162,8 @@ final class PolkaNarrowRowsTests: XCTestCase {
         XCTAssertGreaterThan(OfferedSize.of(row, width: room).height, PolkaTakeMeasure.row + PolkaSpace.sm)
     }
 
-    /// What is on for the place stands under its name within the shelf's target at the ordinary text size, so the place is
-    /// no higher than without it; words longer than the room, in a large text too, take a second line rather than be cut.
+    /// What is on for the place stands under its bars within the shelf's target at the ordinary text size, so the place is
+    /// no higher than without it.
     func testWhatIsOnForThePlaceHasTheRoomForItsWords() {
         for language in ["ru", "en"] {
             let text = UIText.of(language)
@@ -171,14 +171,12 @@ final class PolkaNarrowRowsTests: XCTestCase {
             for state in states {
                 XCTAssertEqual(OfferedSize.of(block(state), width: nil).height, PolkaSize.reach, accuracy: 1, state)
             }
-            XCTAssertGreaterThan(OfferedSize.of(block(states.joined(separator: " ")), width: nil, at: .xxxLarge).height,
-                                 OfferedSize.of(block("1"), width: nil, at: .xxxLarge).height + PolkaSpace.sm, language)
         }
     }
 
     private func block(_ state: String) -> PolkaPlaceBlock {
-        PolkaPlaceBlock(place: .phrase(name: "Фраза 2", bars: "4.3–8"), spoken: "", clear: PolkaAction(title: "") {},
-                        panel: PolkaAction(title: "") {}, state: state)
+        PolkaPlaceBlock(place: .place(bars: "Такты 4.3–8", under: .said(state)), spoken: "", clear: PolkaAction(title: "") {},
+                        panel: PolkaAction(title: "") {})
     }
 
     /// What the tempo's window has stays inside it in both languages at every text size: the slider with its words, the five ready
@@ -207,7 +205,7 @@ final class PolkaNarrowRowsTests: XCTestCase {
         }
     }
 
-    /// What stands on a chosen card is drawn in the theme of the screen, as the card's own dark `surface-selected` is.
+    /// What stands on a chosen card is drawn in the theme of the screen, as the card's own `on` is.
     func testAChosenCardKeepsTheScreensTheme() {
         for scheme in [ColorScheme.light, .dark] {
             var seen: ColorScheme?
@@ -227,12 +225,13 @@ final class PolkaNarrowRowsTests: XCTestCase {
         }
     }
 
-    /// The frame goes round what SwiftUI takes the switch for, so that is the whole of it in any version of iPadOS.
-    func testTheSwitchIsAsLargeAsItDrawsItself() {
-        let drawn = UISwitch().frame.size
-        let taken = OfferedSize.of(PolkaSwitch(isOn: .constant(true), name: "", hint: nil).fixedSize(), width: nil)
-        XCTAssertEqual(taken.width, drawn.width, accuracy: 0.5)
-        XCTAssertEqual(taken.height, drawn.height, accuracy: 0.5)
+    /// The track is the kit's, its touch as high as any.
+    func testTheSwitchIsAsWideAsItsTrackAndATouchHigh() {
+        for on in [true, false] {
+            let taken = OfferedSize.of(PolkaSwitch(isOn: .constant(on), name: "", hint: nil).fixedSize(), width: nil)
+            XCTAssertEqual(taken.width, PolkaSize.toggle.width, accuracy: 0.5)
+            XCTAssertEqual(taken.height, PolkaSize.touchMin, accuracy: 0.5)
+        }
     }
 
     /// A cell of 38 for every beat, closer where there is less room, and the beat heard alone in a very narrow one.

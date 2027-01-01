@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// A row of the list of bookmarks (NT-05; a recording's, ZV-34): the number and the name in the musician's hand, the bars
-/// (a recording's: the time) under the name or, with no name, alone; the chosen one on `band` with an `edge` stripe at its start; «•••» at its
+/// (a recording's: the time) under the name or, with no name, alone; the chosen one filled `on-soft`; «•••» at its
 /// end where there is what to do with it.
 struct PolkaContentsRow: View {
     struct Menu {
@@ -35,18 +35,14 @@ struct PolkaContentsRow: View {
                 PolkaRowMenu(name: menu.text["polkaPiece.bookmark.more"], of: spoken ?? detail, iconSize: PolkaBarMeasure.icon,
                              target: PolkaBookmarkMeasure.more) { close in
                     PolkaMoreItem(title: menu.text["polkaPiece.bookmark.rename"], sign: .icon(.pencil), close: close, action: menu.rename)
-                    PolkaRule(colour: PolkaColor.hair)
+                    PolkaRule(colour: PolkaColor.line)
                     PolkaMoreItem(title: menu.text["polkaPiece.bookmark.delete"], sign: .icon(.trash), close: close, action: menu.delete)
                 }
                 .padding(.trailing, PolkaSpace.xs)
             }
         }
-        .background(chosen ? PolkaColor.band : Color.clear)
-        .background(PolkaColor.paper)
-        .overlay(alignment: .leading) {
-            if chosen { Rectangle().fill(PolkaColor.edge).frame(width: PolkaBookmarkMeasure.stripe).allowsHitTesting(false) }
-        }
-        .overlay(alignment: .bottom) { PolkaRule(colour: PolkaColor.hair) }
+        .background(chosen ? PolkaColor.onSoft : Color.clear)
+        .overlay(alignment: .bottom) { PolkaRule(colour: PolkaColor.line) }
     }
 
     private var face: some View {

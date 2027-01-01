@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// A panel's header (PolkaPanel; kit rules, «Компоненты и состояния»): on `paper`, 60 high, the icon of what it holds as an
-/// outline (21.12: no black tile behind it; canvas B-147, B-148), the assistant's alone on a brass disc (`card`; B-24),
+/// outline (21.12: no black tile behind it; canvas B-147, B-148), the assistant's alone on a disc of `on` (`card`; B-24),
 /// the title in `title-panel` and the ×. No word of it is cut and no
 /// target is made smaller where the panel is narrow or its text large (E-shelf26-11): first the parts stand closer, then
 /// the title goes on two lines; a word still wider than the panel is as large as fits. Its words grow to the first
@@ -38,7 +38,7 @@ struct PolkaPanelHeader: View {
     }
 }
 
-/// What a panel that stands as a card has besides (the assistant's; canvas B-24, NE-24): its icon on a brass disc, one more
+/// What a panel that stands as a card has besides (the assistant's; canvas B-24, NE-24): its icon on a disc of `on`, one more
 /// button before the ×, and under both, with no rule between, the panel's own row.
 struct PolkaPanelCard {
     /// The button before the ×; nil while there is nothing behind it.
@@ -65,8 +65,8 @@ private struct PolkaPanelTitle: View {
             if let icon {
                 PolkaIcon(icon, size: card == nil ? PolkaMeasure.iconLarge : PolkaMeasure.iconMedium)
                     .frame(width: PolkaSize.panelIconTile, height: PolkaSize.panelIconTile)
-                    .foregroundStyle(card == nil ? PolkaColor.ink : PolkaColor.onBrass)
-                    .background(card == nil ? Color.clear : PolkaColor.brass, in: Circle())
+                    .foregroundStyle(PolkaColor.ink)
+                    .background(card == nil ? Color.clear : PolkaColor.on, in: Circle())
             }
             PolkaBarTitle(title: title, spoken: spoken, style: PolkaType.titlePanel)
                 .frame(maxWidth: .infinity, alignment: .leading)

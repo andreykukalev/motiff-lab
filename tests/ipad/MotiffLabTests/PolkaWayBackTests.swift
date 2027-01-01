@@ -201,18 +201,17 @@ final class PolkaWayBackTests: XCTestCase {
         XCTAssertEqual(chosen(session), bar, "the hand rests beside the stylus")
     }
 
-    /// NE-05…NE-08: an own phrase by its name or its number alone, another place by its bars; VoiceOver has it in full.
+    /// NE-05…NE-08: «Назад к» and the bars, one bar without its point; VoiceOver has an own phrase by its name too.
     func testTheButtonSaysWhereItLeads() async throws {
         let (kit, session, phrase, _) = try await opened()
         defer { kit.close() }
         let (phrases, beats) = (session.score.selectionModel.phrases, session.player.barBeats)
         let own = try XCTUnwrap(PolkaPieceShelfBack.words(of: stood(phrase.span), phrases: phrases, beats: beats, session.text))
-        XCTAssertEqual(own.name, "2")
-        XCTAssertTrue(own.own)
+        let address = try XCTUnwrap(beats.address(of: phrase.span))
+        XCTAssertEqual(own.shown, address.written(session.text, one: "polkaPiece.wayBack.bar", many: "polkaPiece.wayBack.bars"))
         XCTAssertEqual(own.spoken, phrase.spoken(in: beats, session.text))
         let bar = try XCTUnwrap(beats.span(bars: 12...12))
         let bars = try XCTUnwrap(PolkaPieceShelfBack.words(of: stood(bar), phrases: phrases, beats: beats, session.text))
-        XCTAssertEqual(bars.name, "12.")
-        XCTAssertFalse(bars.own)
+        XCTAssertEqual(bars.shown, session.text.format("polkaPiece.wayBack.bar", "12"))
     }
 }

@@ -30,7 +30,7 @@ struct PolkaPencilHint: View {
             }
             .padding(.leading, PolkaSpace.md)
             .background(PolkaColor.paper, in: shape)
-            .overlay { shape.strokeBorder(PolkaColor.hair, lineWidth: PolkaSize.lineWidth) }
+            .overlay { shape.strokeBorder(PolkaColor.line, lineWidth: PolkaSize.lineWidth) }
         }
         // Its right edge the pencil's: «Ещё» and the bar's own margin stand to the right of that (PolkaPieceTopBar).
         .padding(.trailing, PolkaSpace.sm + PolkaSize.touchMin + PolkaSpace.xs)

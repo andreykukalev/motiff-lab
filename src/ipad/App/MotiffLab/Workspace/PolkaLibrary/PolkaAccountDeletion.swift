@@ -181,7 +181,7 @@ struct PolkaAccountDeletionDialog: View {
         }
         .padding(PolkaSpace.md)
         .overlay {
-            RoundedRectangle(cornerRadius: PolkaRadius.lg).strokeBorder(PolkaColor.danger, lineWidth: PolkaMeasure.controlBorderWidth)
+            RoundedRectangle(cornerRadius: PolkaRadius.md).strokeBorder(PolkaColor.danger, lineWidth: PolkaMeasure.controlBorderWidth)
         }
     }
 

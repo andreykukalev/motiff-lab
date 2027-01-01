@@ -97,7 +97,6 @@ struct PolkaLibraryLabels: View {
 
     /// A label: the kit's tag, its name by hand and how many places carry it; chosen, lit as a section is.
     private func button(_ label: LabelsAnswer.Label, chosen: Bool) -> some View {
-        let shape = RoundedRectangle(cornerRadius: PolkaRadius.md)
         return Button {
             browser.label = label.name
         } label: {
@@ -110,10 +109,8 @@ struct PolkaLibraryLabels: View {
             .foregroundStyle(PolkaColor.ink)
             .padding(.horizontal, PolkaSpace.sm)
             .frame(maxWidth: .infinity, minHeight: PolkaMeasure.labelMenuRow)
-            .background(chosen ? PolkaColor.band : Color.clear, in: shape)
-            .overlay { shape.strokeBorder(chosen ? PolkaColor.edge : Color.clear, lineWidth: PolkaMeasure.placeEdge) }
         }
-        .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md))
+        .buttonStyle(PolkaFaceStyle(on: chosen, quiet: true))
         .polkaSelected(chosen)
         .accessibilityLabel(text.format("polkaLibrary.labels.spoken", label.name, text.count("polkaPiece.label.places", label.places)))
     }

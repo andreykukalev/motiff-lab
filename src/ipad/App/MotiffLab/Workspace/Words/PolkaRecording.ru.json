@@ -104,7 +104,7 @@
   "polkaRecording.sound.by.few": "на {0} цента",
   "polkaRecording.sound.by.many": "на {0} центов",
   "polkaRecording.sound.tune": "Подстроить",
-  "polkaRecording.sound.readOnly": "Эту пьесу сохранила более новая версия Motiff Lab. Высота меняется сейчас, но не сохранится.",
+  "polkaRecording.sound.readOnly": "Эту пьесу сохранила более новая версия {app}. Высота меняется сейчас, но не сохранится.",
   "polkaRecording.sound.unread": "Настройки звука этой записи не прочитались. Закройте пьесу и откройте её снова.",
   "polkaRecording.segment.named.spoken": "Закладка {0}, участок с {1} по {2}",
   "polkaRecording.saved.unread": "Закладки этой записи не прочитались. Закройте пьесу и откройте её снова.",

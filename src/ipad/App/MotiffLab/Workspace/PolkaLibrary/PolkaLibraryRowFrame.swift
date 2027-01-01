@@ -8,8 +8,8 @@ struct PolkaLibraryRowPlace: Equatable {
 }
 
 /// A row's frame: `size.library-row` high at least, on the white sheet of its group, a line under it from the title's edge
-/// to the sheet's; the piece opened last on `band`, a ticked one on `surface-selected`, the one under the finger on
-/// `surface-2`. The row's button holds `content`; `side` («⋯», «Добавить») stands beside it, a button of its own, so
+/// to the sheet's; the piece opened last on `on-soft`, a ticked one on `on`, the one under the finger on
+/// `track`. The row's button holds `content`; `side` («⋯», «Добавить») stands beside it, a button of its own, so
 /// VoiceOver reads the row as a group of the two (kit rules, «Доступность»), and `foot` under both. The stack's sign (`sign`) leads
 /// the row, a button of its own too, and the title starts where its zone ends. A piece of the app's own is a row of the same
 /// frame (PolkaLibraryStarters).
@@ -30,8 +30,8 @@ struct PolkaLibraryRowFrame<Content: View, Side: View, Foot: View>: View {
     @State private var pressed = false
 
     var body: some View {
-        let top = place.first ? PolkaRadius.lg : 0
-        let bottom = place.last ? PolkaRadius.lg : 0
+        let top = place.first ? PolkaRadius.md : 0
+        let bottom = place.last ? PolkaRadius.md : 0
         let shape = UnevenRoundedRectangle(topLeadingRadius: top, bottomLeadingRadius: bottom, bottomTrailingRadius: bottom, topTrailingRadius: top)
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 0) {
@@ -44,7 +44,7 @@ struct PolkaLibraryRowFrame<Content: View, Side: View, Foot: View>: View {
             foot()
         }
         .background(tint, in: shape)
-        .background(PolkaColor.paper, in: shape)
+        .background(PolkaColor.raised, in: shape)
         .overlay(alignment: .bottom) { if !place.last { PolkaRule().padding(.leading, sign == nil ? PolkaSpace.lg : PolkaSize.stackSign) } }
         .accessibilityElement(children: .contain)
     }
@@ -70,9 +70,9 @@ struct PolkaLibraryRowFrame<Content: View, Side: View, Foot: View>: View {
     }
 
     private var tint: Color {
-        if pressed { return PolkaColor.surface2 }
-        if chosen == true { return PolkaColor.surfaceSelected }
-        return open ? PolkaColor.band : Color.clear
+        if pressed { return PolkaColor.track }
+        if chosen == true { return PolkaColor.on }
+        return open ? PolkaColor.onSoft : Color.clear
     }
 }
 
