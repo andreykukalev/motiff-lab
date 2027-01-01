@@ -116,7 +116,7 @@ a piece with notes ([polka-piece](polka-piece.md), `PolkaPieceMaterials`). On th
   `ml-region-clear`, `ml-bookmarks`, `ml-recording-sound`, `ml-panel`, `ml-sound-read-only`, `ml-sound-tune`, `ml-bookmarks-row`,
   `ml-bookmarks-none`, `ml-bookmarks-unread`, `ml-recording-bookmark`, `ml-signs-flag`, `ml-signs-clear`, `ml-signs-sound`, `ml-sound-plate`, `ml-sound-previous`, `ml-sound-again`, `ml-sound-next`, `ml-sound-close`, `ml-sound-label`, `ml-recording-name`, `ml-speed-<percent>`, `ml-turns-*`, `ml-recognise-*`, `ml-read-*`; the probe names the screen `recording` with ` at= length= sel= loop=
   playing= tempo= wave= row= from= pitch= eq= bass= keys= kept= sounds= one=` (`row` the ms of a row, `from` the first that shows).
-- The words: `polkaRecording.*` in `Workspace/Words/Workspace.{en,ru}.json`.
+- The words: `polkaRecording.*` in `Workspace/Words/PolkaRecording.{en,ru}.json`.
 
 ## The contract others may rely on
 
