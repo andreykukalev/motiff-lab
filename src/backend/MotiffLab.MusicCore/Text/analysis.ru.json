@@ -262,7 +262,7 @@
   "analysis.harmonyMapWords.withAFourthSus4": "{root} с квартой (sus4)",
   "analysis.harmonyReturns.aMoveIsLookedFor": "Ход ищется по аккордам, которым карта пьесы дала имя; когда половина из них неуверенная, искать по остальным значило бы гадать.",
   "analysis.harmonyReturns.isHeardTheFirstHere": "{what} звучит ещё {foundCount2} {foundCount2, plural, one {раз} few {раза} many {раз}}{foundCount, select, yes {; здесь первые {mostPlaces}.} other {.}}",
-  "analysis.harmonyReturns.noAnswerOfTheChords": "Ответа нет: без имени {unnamed} из {chordsCount} аккордов {where}.",
+  "analysis.harmonyReturns.noAnswerOfTheChords": "Ответа нет: {named, select, none {ни один аккорд {where} не назван} half {половина аккордов {where} осталась без имени} other {больше половины аккордов {where} осталось без имени}}.",
   "analysis.harmonyReturns.ofThePiece": "пьесы",
   "analysis.harmonyReturns.ofThisPlace": "этого места",
   "analysis.harmonyReturns.theSelectionsChordsBarBy": "Аккорды выделения по тактам, как их читает карта пьесы: в каждом такте аккорд, звучащий дольше всех, по трезвучию; неуверенный аккорд прерывает ход. Тот же ход ищется во всей пьесе по ступеням и функциям в тональности каждого места, поэтому находится и в другой тональности.",

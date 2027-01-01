@@ -64,7 +64,14 @@ final class PolkaAssistantUITests: XCTestCase {
         try server.answers("undetermined")
         try WorkedPiece.journey("assistant", look, of: self, server.arguments()) { piece in
             let walk = piece.walk
-            try open(piece)
+            try walk.press(walk.element(id: "ml-ask"), "«Спросить»")
+            let built = try walk.need(walk.element(id: "ml-assistant-ready-piece.built"), "a ready question")
+            walk.shot("assistant-0-ready")
+            try walk.press(built, "a ready question")
+            try walk.need(walk.element(id: "ml-assistant-discuss"), "the app's own answer")
+            walk.shot("assistant-0-ready-answer")
+            try walk.press(walk.button("Назад ко всем вопросам"), "«Все вопросы»")
+            try walk.press(walk.button("Разговор"), "«Разговор»")
             walk.shot("assistant-1-empty")
             try ask(server.question("whatIsThis"), piece)
             try agree(piece) { walk.shot("assistant-2-consent") }
@@ -170,6 +177,8 @@ final class PolkaAssistantUITests: XCTestCase {
     private func open(_ piece: WorkedPiece) throws {
         try piece.walk.press(piece.walk.element(id: "ml-ask"), "«Спросить»")
         try piece.walk.need(piece.walk.element(id: "ml-assistant"), "the assistant's panel")
+        try piece.walk.press(piece.walk.button("Разговор"), "«Разговор»")
+        try piece.walk.need(piece.walk.element(id: "ml-assistant-field"), "the question's field")
     }
 
     private func ask(_ question: String, _ piece: WorkedPiece) throws {

@@ -193,8 +193,6 @@ enum PolkaMeasure {
     static let lackingSign: CGFloat = 16
     /// kit rules, «Работа музыканта как опора», и описание typography.lacking (22.12): знак nodata слева через 7
     static let lackingGap: CGFloat = 7
-    /// canvas B-24: угол вопроса музыканта снизу справа 4, остальные radius.lg
-    static let questionBubbleTail: CGFloat = 4
     /// canvas B-24: значок у подписи источника 15
     static let sourceIcon: CGFloat = 15
     /// canvas B-132: строка разговора, не ниже 60

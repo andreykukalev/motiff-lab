@@ -1,51 +1,38 @@
 import SwiftUI
 
-/// The musician's question in the conversation (canvas B-24, NT-13): amber, at the right, the corner next to its answer sharp.
+/// A question (canvas B-24, NT-13): amber, in a conversation at the right, and `wide`, a ready one over its answer. What it was about is
+/// said by VoiceOver alone.
 struct PolkaAssistantQuestion: View {
-    let question: String
-    /// What it was about: its places or the whole piece.
-    let about: String
+    let exchange: AssistantExchange
+    var wide = false
     let text: UIText
 
     var body: some View {
-        let corner = PolkaAssistantMeasure.corner
-        let shape = UnevenRoundedRectangle(topLeadingRadius: corner, bottomLeadingRadius: corner,
-                                           bottomTrailingRadius: PolkaMeasure.questionBubbleTail, topTrailingRadius: corner)
-        VStack(alignment: .leading, spacing: PolkaSpace.xs) {
-            if !about.isEmpty {
-                HStack(alignment: .firstTextBaseline, spacing: PolkaSpace.xs) {
-                    PolkaIcon(.note, size: PolkaMeasure.sourceIcon).alignmentGuide(.firstTextBaseline) { $0[.bottom] }
-                    Text(about).polkaText(PolkaType.small).fixedSize(horizontal: false, vertical: true)
-                }
-                .foregroundStyle(PolkaColor.textMuted)
-            }
-            Text(question).polkaText(PolkaType.body.medium).foregroundStyle(PolkaColor.ink)
-                .fixedSize(horizontal: false, vertical: true)
-        }
+        let about = PolkaPieceAssistant.about(exchange, text)
+        Text(exchange.question).polkaText(PolkaType.body.medium).foregroundStyle(PolkaColor.ink)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: wide ? .infinity : nil, alignment: .leading)
             .padding(.horizontal, PolkaAssistantMeasure.inset)
             .padding(.vertical, PolkaSpace.md)
-            .background(PolkaColor.on, in: shape)
-            .padding(.leading, PolkaAssistantMeasure.questionLeft)
+            .background(PolkaColor.on, in: RoundedRectangle(cornerRadius: PolkaRadius.md))
+            .padding(.leading, wide ? 0 : PolkaAssistantMeasure.questionLeft)
             .frame(maxWidth: .infinity, alignment: .trailing)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(about.isEmpty ? question : text.format("polkaPiece.assistant.question.spoken", question, about))
+            .accessibilityLabel(about.isEmpty ? exchange.question : text.format("polkaPiece.assistant.question.spoken", exchange.question, about))
             .accessibilityAddTraits(.isHeader)
     }
 }
 
-/// What the assistant or the app says (behavior.md, part 9: «белая карточка: ответ»): white on the sand, the corner next to the
-/// question sharp. Every answer, a line of what was done and what stands in the way are drawn on it, with no other sign.
+/// What the assistant or the app says (behavior.md, part 9: «белая карточка: ответ»). Every answer, a line of what was done and what
+/// stands in the way are drawn on it, with no other sign.
 struct PolkaAssistantCard<Content: View>: View {
     @ViewBuilder let content: Content
 
     var body: some View {
-        let corner = PolkaAssistantMeasure.corner
-        let shape = UnevenRoundedRectangle(topLeadingRadius: PolkaMeasure.questionBubbleTail, bottomLeadingRadius: corner,
-                                           bottomTrailingRadius: corner, topTrailingRadius: corner)
         content
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(PolkaAssistantMeasure.inset)
-            .polkaFace(in: shape)
+            .polkaRaised()
     }
 }
 

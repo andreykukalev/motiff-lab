@@ -119,9 +119,9 @@ final class AssistantStopTests: AssistantTestCase {
 
     // MARK: - Ready questions (#1181)
 
-    /// Answered by the app about the whole piece: with no network, nobody signed in and nothing sent; what is written in the
-    /// field stays.
-    func testAReadyQuestionIsAnsweredWithNothingSent() async throws {
+    /// Answered by the app about the whole piece: with no network, nobody signed in and nothing sent, and it joins no conversation;
+    /// what is written in the field stays.
+    func testAReadyQuestionIsAnsweredWithNothingSentAndInNoConversation() async throws {
         let fixture = await make(consent: false)
         let desk = fixture.desk
         let ready = fixture.assistant.ready
@@ -129,31 +129,60 @@ final class AssistantStopTests: AssistantTestCase {
         XCTAssertEqual(desk.standing, "mentor.offline")
         AssistantStub.asked = []
         desk.question.text = "Why?"
-        await ready.read(try await aboutThePiece().piece, about: [], scope: "The whole piece")
+        XCTAssertFalse(ready.isRead)
+        let piece = try await aboutThePiece().piece
+        await ready.read(piece, about: [], scope: "The whole piece")
+        XCTAssertTrue(ready.isRead)
         let question = try XCTUnwrap(ready.listed.first)
-        let id = desk.answer(question, about: ready.scope)
-        let kept = try XCTUnwrap(fixture.conversations.current?.exchanges.first)
-        XCTAssertEqual(kept.id, id)
-        XCTAssertEqual(kept.question, question.question)
-        XCTAssertEqual(kept.reply, question.answer)
+        XCTAssertEqual(ready.answer(question.id), question.answer)
+        XCTAssertEqual(ready.answered?.exchange.question, question.question)
+        XCTAssertEqual(ready.answered?.exchange.reply, question.answer)
         XCTAssertFalse(question.answer.lead.isEmpty)
-        XCTAssertEqual(fixture.conversations.current?.history.map(\.text), [question.question, question.text], "a later question goes on from it")
+        XCTAssertEqual(fixture.conversations.chats, [])
+        XCTAssertNil(fixture.conversations.currentId)
         XCTAssertEqual(AssistantStub.asked, [])
         XCTAssertEqual(desk.question.text, "Why?")
-        XCTAssertEqual(desk.standing, "mentor.offline", "still said over the field")
+
+        await ready.read(piece, about: [], scope: "The whole piece")
+        XCTAssertNotNil(ready.answered, "read anew about the same, it stays open")
+        await ready.read(piece, about: [0..<1920], scope: "1")
+        XCTAssertNil(ready.answered, "the question is about another place now")
     }
 
-    func testAReadyQuestionWaitsForTheOneOnItsWay() async throws {
+    /// «Обсудить»: a new conversation each time, but not a second one with nothing asked in the first.
+    func testAnAnswerDiscussedBeginsAConversation() async throws {
         let fixture = await make()
-        let desk = fixture.desk
-        let ask = try await aboutThePiece()
-        await fixture.assistant.ready.read(ask.piece, about: [], scope: ask.scope)
-        let question = try XCTUnwrap(fixture.assistant.ready.listed.first)
-        let sending = try await held("Why?", desk, ask)
-        XCTAssertNil(desk.answer(question, about: ask.scope))
-        letGo()
-        await sending.value
-        XCTAssertNotNil(desk.answer(question, about: ask.scope))
-        XCTAssertEqual(fixture.conversations.current?.exchanges.count, 2)
+        let (ready, conversations) = (fixture.assistant.ready, fixture.conversations)
+        await ready.read(try await aboutThePiece().piece, about: [], scope: "The whole piece")
+        let question = try XCTUnwrap(ready.listed.first)
+        _ = ready.answer(question.id)
+        let answered = try XCTUnwrap(ready.answered)
+        conversations.join(AssistantExchange(id: "before", question: "Before?", scope: ""), to: conversations.asking(), answer: "Yes.")
+
+        conversations.discuss(answered.exchange, answer: answered.text)
+        let begun = try XCTUnwrap(conversations.current)
+        XCTAssertEqual(begun.exchanges.map(\.question), [question.question])
+        XCTAssertEqual(begun.history.map(\.text), [question.question, question.text], "a later question goes on from it")
+        XCTAssertEqual(conversations.chats.count, 2)
+
+        conversations.startNew()
+        conversations.discuss(answered.exchange, answer: answered.text)
+        XCTAssertEqual(conversations.currentId, begun.id)
+        XCTAssertEqual(conversations.chats.count, 2)
+
+        conversations.join(AssistantExchange(id: "after", question: "Why?", scope: ""), to: begun, answer: "So.")
+        conversations.discuss(answered.exchange, answer: answered.text)
+        XCTAssertNotEqual(conversations.currentId, begun.id)
+        XCTAssertEqual(conversations.chats.count, 3)
+    }
+
+    /// The ready answers the first time in a piece, then the part open last.
+    func testThePanelOpensOnThePartOpenLastInThePiece() throws {
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "tabs-\(UUID().uuidString)"))
+        let tabs = AssistantTabs(piece: "one", defaults: defaults)
+        XCTAssertEqual(tabs.open, .ready)
+        tabs.show(.talk)
+        XCTAssertEqual(AssistantTabs(piece: "one", defaults: defaults).open, .talk)
+        XCTAssertEqual(AssistantTabs(piece: "two", defaults: defaults).open, .ready)
     }
 }

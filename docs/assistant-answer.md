@@ -153,8 +153,8 @@ ids: their words are the app's.
 
 The app answers some questions itself (`assistant.ready`, `Assistant/Ready`): about the place attached to the question, about
 several (how the notes of two differ, what the harmony of all has in common), or about the whole piece with none, with no model, no network and nothing sent, so without Pro and the consent. Its answer has the shape
-above and stands in the conversation as any other; its `text` goes to the model only as history, with a later question of
-the musician's own. Beside the lists above it has `actions` of its own (`answer.actions`; left out in the model's answers), since it
+above and stands in «Готовые ответы», in no conversation, until the musician touches «Обсудить»: then a new conversation begins with it, and its
+`text` goes to the model only as history, with a later question of the musician's own. Beside the lists above it has `actions` of its own (`answer.actions`; left out in the model's answers), since it
 has no parts. It states what the notes give as a likelihood («Похоже, …»), and says what they do not tell. Nothing the
 model writes makes `rows`, `places`, `playAll` or `ask`.
 

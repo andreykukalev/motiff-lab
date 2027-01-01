@@ -203,7 +203,7 @@ internal sealed class PlaceAnswers
         { Listed = false };
     }
 
-    /// <summary>«Где ещё звучит эта гармония?», with «Ответа нет» where half the chords have no name (B-05); null where the place has no move.</summary>
+    /// <summary>«Где ещё звучит эта гармония?», with «Ответа нет» where half the chords have no name (B-05), then not among the questions offered but under «Куда здесь идёт гармония?» alone; null where the place has no move.</summary>
     private ReadyAnswer? SameHarmonyAnswer()
     {
         OwnReading own = _reading.Piece.OwnReading;
@@ -215,7 +215,7 @@ internal sealed class PlaceAnswers
         string question = _words.Say("assistant.placeAnswers.whereElseIsThisHarmony");
         if (fact.Certainty == FactCertainty.Uncertain)
         {
-            return new ReadyAnswer(SameHarmony, question, ReadyReading.Answer(fact.Text, [_words.Say("assistant.placeAnswers.lookingByTheFewThat")]));
+            return new ReadyAnswer(SameHarmony, question, ReadyReading.Answer(fact.Text, [_words.Say("assistant.placeAnswers.lookingByTheFewThat")])) { Listed = false };
         }
 
         AnswerPlace[] places = [.. fact.Places.Select(Bars)];

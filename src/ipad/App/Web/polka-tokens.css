@@ -681,15 +681,11 @@
   --polka-measure-keyboard-height: 104px;
   --polka-measure-lacking-sign: 16px;
   --polka-measure-lacking-gap: 7px;
-  --polka-measure-question-bubble-tail: 4px;
   --polka-measure-assistant-field-lines: 5;
   --polka-measure-assistant-field-text: 17px;
-  --polka-measure-assistant-send: 36px;
   --polka-measure-assistant-row: 48px;
-  --polka-measure-assistant-corner: 16px;
   --polka-measure-assistant-question-left: 40px;
-  --polka-measure-assistant-ready: 60px;
-  --polka-measure-assistant-questions-icon: 19px;
+  --polka-measure-assistant-ready: 54px;
   --polka-measure-assistant-gap: 10px;
   --polka-measure-assistant-inset: 14px;
   --polka-measure-assistant-move: 50px;
@@ -790,8 +786,6 @@
   --polka-measure-whole-name-field: 250px;
   --polka-measure-whole-foot: 68px;
   --polka-measure-library-monogram: #E9E3D4;
-  --polka-measure-assistant-line: #CFC6B4;
-  --polka-measure-assistant-send-off: #D9D3C6;
   --polka-measure-tempo-number: 18px;
   --polka-measure-tempo-window-step: 60px;
   --polka-measure-tempo-mark: 3px;

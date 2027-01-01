@@ -9,13 +9,13 @@ struct PolkaAssistantAnswer: View {
     /// The exchange the answer is of, which its actions are named by and its compared drafts kept in.
     let exchange: AssistantExchange
     let answer: AssistantAnswer
-    /// Nothing of it is still to come or missing: only then is an answer with no parts one short paragraph, not a point.
-    let isWhole: Bool
+    /// An answer with no parts is a point all the same, not one short paragraph: the app's own, and one still to come or broken off.
+    let leads: Bool
     /// Where it is, while more of it is being written; nil once nothing is.
     let writing: String?
     /// «Указать композитора»; nil where the screen has no way to it.
     let details: (() -> Void)?
-    /// Asks another of the app's own questions («Где ещё в пьесе»); nil where it would be about something else now.
+    /// Asks another of the app's own questions («Где ещё в пьесе»); nil in a conversation, which those answers stay out of.
     let ask: ((String) -> Void)?
     /// From a window back to the notes, where what was touched shows.
     @Environment(\.polkaPanelLeave) private var leave
@@ -30,7 +30,7 @@ struct PolkaAssistantAnswer: View {
                     Text(text["polkaPiece.assistant.offSubject"]).polkaText(PolkaType.body).foregroundStyle(PolkaColor.ink)
                         .fixedSize(horizontal: false, vertical: true)
                 } else {
-                    PolkaAnswerText(words: words, inlines: answer.lead, style: isWhole && answer.parts.isEmpty ? PolkaType.body : PolkaType.answerLead,
+                    PolkaAnswerText(words: words, inlines: answer.lead, style: leads || !answer.parts.isEmpty ? PolkaType.answerLead : PolkaType.body,
                                     show: show)
                     blocks(answer.more)
                     if answer.missing.contains(.composer) {

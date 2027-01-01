@@ -235,6 +235,11 @@ struct AssistantExchange: Codable, Equatable, Sendable, Identifiable {
         proposals?[index].state = state
     }
 
+    /// Whether `other` asks the same about the same and has the same answer.
+    func saysAs(_ other: AssistantExchange) -> Bool {
+        question == other.question && scope == other.scope && reply == other.reply
+    }
+
     /// The exchange with one of its observations' cards as it stands now.
     mutating func put(_ offer: AssistantObservationOffer) {
         guard let index = observations?.firstIndex(where: { $0.id == offer.id }) else { return }

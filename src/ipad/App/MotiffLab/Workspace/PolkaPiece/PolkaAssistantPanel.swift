@@ -1,9 +1,9 @@
 import SwiftUI
 
-/// «Ассистент», opened from the notes' shelf (brief 4.14; instruction of 29 December, part 5, «Ассистент: один каркас»; canvas
-/// B-04, B-24…B-24l, B-132, NE-24): one frame in every state. On white at the top its name, the conversations and what the
-/// question is about; on sand in the middle, which alone scrolls, the ready questions, the conversation or their list; on white
-/// at the foot the question's field, always in the same place. Signing in, Pro and the consent stand before an answer in this
+/// «Ассистент», opened from the notes' shelf (brief 4.14; behavior.md, part 9, «Ассистент»; canvas B-04, B-24…B-24l, B-132, NE-24):
+/// one frame in every state, in two parts the musician alone changes (`AssistantTabs`): «Готовые ответы», the app's own, and
+/// «Разговор», with the question's field at its foot, always in the same place. Only the middle scrolls: the ready questions or an
+/// answer, the conversation or the list of them. Signing in, Pro and the consent stand before an answer in this
 /// order, and only once a question is sent (E-assistant-12): in each the question waits, and only the musician sends it. The
 /// account's changes are looked at here (signed in, Pro bought) and send nothing.
 struct PolkaAssistantPanel: View {
@@ -21,8 +21,7 @@ struct PolkaAssistantPanel: View {
     let close: () -> Void
     /// The list of conversations is shown in the conversation's place.
     @PolkaLeftOpen("chats") private var listing
-    /// The ready questions are shown in the conversation's place («Готовые вопросы» over the field).
-    @PolkaLeftOpen("ready") private var choosing
+    @ObservedObject var tabs: AssistantTabs
     @ObservedObject var conversations: AssistantConversations
     @EnvironmentObject private var player: Account
     @EnvironmentObject private var windows: PolkaAccountWindows
@@ -37,6 +36,7 @@ struct PolkaAssistantPanel: View {
         selection = session.score.selectionModel
         desk = session.tools.assistant.desk
         model = session.tools.assistant.consent.model
+        tabs = session.tools.assistant.tabs
         conversations = session.tools.assistant.conversations
         self.layout = layout
         self.open = open
@@ -55,28 +55,18 @@ struct PolkaAssistantPanel: View {
     private var parts: AssistantController { session.tools.assistant }
     private var relay: AssistantRelay { player.assistant.answered(by: model.route) }
 
-    /// What stands under the panel's title: «Все разговоры», once there is one, but over their list.
-    private var card: PolkaPanelCard {
-        guard !listing, !conversations.chats.isEmpty else { return PolkaPanelCard() }
-        let title = text.format("polkaPiece.assistant.chats.spoken", String(conversations.chats.count))
-        return PolkaPanelCard(more: PolkaPanelCard.More(title: title, icon: .list, id: "ml-assistant-chats") { listing = true })
-    }
+    /// The list of conversations is in the middle: a list of none never is.
+    private var lists: Bool { tabs.open == .talk && listing && !conversations.chats.isEmpty }
 
     var body: some View {
         ScrollViewReader { scroll in
-            PolkaPiecePanelHost(layout: layout, title: text["polkaPiece.assistant"], icon: .ask, card: card,
-                                row: PolkaAssistantAbout(session: session, selection: selection, desk: desk, listing: $listing), text: text,
+            PolkaPiecePanelHost(layout: layout, title: text["polkaPiece.assistant"], icon: nil, flush: true, row: top, text: text,
                                 close: close, left: assistant.clearShown) {
-                content(scroll).id(Self.top)
-                    .onChange(of: listing) { _, now in
-                        guard now else { return }
-                        // A conversation opened from the list begins at what is new in it.
-                        left?.last = nil
-                        scroll.scrollTo(Self.top, anchor: .top)
-                    }
-                    .onChange(of: choosing) { _, now in if now { scroll.scrollTo(Self.top, anchor: .top) } }
+                content(scroll).padding(PolkaSpace.md).id(Self.top)
+                    .onChange(of: lists) { _, now in if now { leavesConversation(scroll) } }
+                    .onChange(of: tabs.open) { _, now in if now == .ready { leavesConversation(scroll) } }
             } footer: {
-                foot
+                if tabs.open == .talk, !lists { foot }
             }
         }
         .task { await desk.opened(relay) }
@@ -94,24 +84,43 @@ struct PolkaAssistantPanel: View {
         .accessibilityIdentifier("ml-assistant")
     }
 
+    private var top: some View {
+        PolkaAssistantTop(session: session, selection: selection, desk: desk, tabs: tabs, conversations: conversations, listing: $listing) {
+            conversations.startNew()
+            assistant.begin()
+            listing = false
+        }
+    }
+
     @ViewBuilder private func content(_ scroll: ScrollViewProxy) -> some View {
-        if listing {
+        if tabs.open == .ready {
+            PolkaAssistantReady(session: session, ready: parts.ready, details: details) {
+                listing = false
+                assistant.discuss()
+            } toTop: {
+                scroll.scrollTo(Self.top, anchor: .top)
+            }
+        } else if lists {
             PolkaAssistantChats(conversations: conversations, waiting: desk.asked?.chat.id, text: text, rename: rename,
                                 delete: assistant.delete) { another in
                 if another { assistant.begin() }
-                choosing = false
                 listing = false
             }
         } else {
-            PolkaAssistantConversation(session: session, desk: desk, conversations: conversations, ready: parts.ready, consent: parts.consent,
-                                       observationCards: parts.observationCards, choosing: $choosing, open: open, details: details,
-                                       check: check, send: send, scroll: scroll)
+            PolkaAssistantConversation(session: session, desk: desk, conversations: conversations, consent: parts.consent,
+                                       observationCards: parts.observationCards, open: open, details: details, check: check, send: send, scroll: scroll)
         }
     }
 
     private var foot: some View {
-        PolkaAssistantFoot(session: session, selection: selection, desk: desk, conversations: conversations, ready: parts.ready,
-                           listing: listing, choosing: $choosing, check: check, whatPro: { open(.settings(.account)) }, send: send)
+        PolkaAssistantFoot(session: session, selection: selection, desk: desk, conversations: conversations, check: check,
+                           whatPro: { open(.settings(.account)) }, send: send)
+    }
+
+    /// Something else is in the middle, from its top; the conversation begins at what is new in it when it is back.
+    private func leavesConversation(_ scroll: ScrollViewProxy) {
+        left?.last = nil
+        scroll.scrollTo(Self.top, anchor: .top)
     }
 
     private func check() {
@@ -119,8 +128,6 @@ struct PolkaAssistantPanel: View {
     }
 
     private func send() {
-        choosing = false
-        listing = false
         assistant.send(through: relay)
     }
 }

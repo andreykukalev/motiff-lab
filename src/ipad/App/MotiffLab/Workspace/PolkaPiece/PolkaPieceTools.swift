@@ -46,7 +46,7 @@ final class PolkaPieceTools {
         takes = PolkaTakes()
         chords = PolkaChordRound(piece: piece, score: score, player: player, text: text)
         trace = PolkaWorkTrace(piece: piece, score: score, player: player, text: text)
-        assistant = AssistantController(consent: consent)
+        assistant = AssistantController(consent: consent, piece: piece.own?.id)
         answersSound = PolkaHeardAlone(player: player)
         drafts = PolkaDrafts(piece: piece, text: text)
         PolkaPieceNames.follow(for: piece, language: text.language, shown: [

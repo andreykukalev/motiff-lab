@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The piece's conversations with the assistant (brief 4.14.5; canvas B-132): «Новый разговор», then every one by its
+/// The piece's conversations with the assistant (brief 4.14.5; canvas B-132), in the open one's place: every one by its
 /// name or first question, when it went on last and how many questions it has, the open one on `on`; a
 /// touch opens it, «⋯» renames or deletes it. They are found only from their piece, which the (i) says.
 struct PolkaAssistantChats: View {
@@ -10,26 +10,14 @@ struct PolkaAssistantChats: View {
     let text: UIText
     let rename: (AssistantChat) -> Void
     let delete: (AssistantChat) -> Void
-    /// A conversation was opened or begun, `another` than the one before: it shows in the list's place.
+    /// A conversation was opened, `another` than the one before: it shows in the list's place.
     let done: (_ another: Bool) -> Void
     @PolkaLeftOpen("kept") private var keptShown
 
     var body: some View {
         VStack(alignment: .leading, spacing: PolkaSpace.md) {
-            Button {
-                conversations.startNew()
-                done(true)
-            } label: {
-                Label { Text(text["polkaPiece.assistant.chats.new"]) } icon: { PolkaIcon(.plus, size: PolkaMeasure.iconMedium) }
-                    .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.polka(.main, place: .panel))
-            .accessibilityIdentifier("ml-assistant-new")
             if let unread = conversations.unread { PolkaMissingLine(words: text[unread]) }
-            if !conversations.chats.isEmpty {
-                PolkaPanelHeading(title: text.format("polkaPiece.assistant.chats.all", String(conversations.chats.count)))
-                list
-            }
+            list
             kept
         }
     }
