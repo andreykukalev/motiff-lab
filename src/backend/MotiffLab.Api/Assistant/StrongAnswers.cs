@@ -26,7 +26,7 @@ internal sealed class StrongAnswers(UsageBook book, ILoggerFactory loggers)
             ProUsage usage = await book.NowAsync(player, cancel);
             return usage.Left(ProCounter.StrongAnswers) > 0 ? strong : new Answerer(simple, usage.Renews, Counts: false);
         }
-        catch (UsageUnavailableException error)
+        catch (RecordUnavailableException error)
         {
             _logger.LogWarning("The strong answers could not be read: {Cause}.", error.InnerException!.GetType().Name);
             return strong;
@@ -45,7 +45,7 @@ internal sealed class StrongAnswers(UsageBook book, ILoggerFactory loggers)
         {
             await book.TakeAsync(player, ProCounter.StrongAnswers, 1, receipt: null, CancellationToken.None);
         }
-        catch (UsageUnavailableException error)
+        catch (RecordUnavailableException error)
         {
             _logger.LogWarning("A strong answer could not be counted: {Cause}.", error.InnerException!.GetType().Name);
         }

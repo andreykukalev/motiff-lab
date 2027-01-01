@@ -2,6 +2,7 @@ using System.Net;
 
 using Microsoft.Azure.Cosmos;
 
+using MotiffLab.Api.Subscriptions;
 using MotiffLab.MusicCore.Projects;
 
 namespace MotiffLab.Api;
@@ -103,8 +104,8 @@ internal sealed class CosmosProjectStore(Container container) : IProjectStore
         return rows.Count(row => row.Kind == Kind);
     }
 
-    /// <summary>Whether deleting everything takes this document too: what Pro used stays, or the month would start anew (0053).</summary>
-    internal static bool IsErased(string? kind) => kind != CosmosUsageStore.Kind;
+    /// <summary>Whether deleting everything takes this document too: the subscription, which the store goes on charging, and what Pro used stay, or the month would start anew (0053).</summary>
+    internal static bool IsErased(string? kind) => kind is not (CosmosUsageStore.Kind or CosmosSubscriptionStore.HoldingsKind);
 
     public async Task<long?> GetResetAsync(string ownerId, CancellationToken cancellationToken) =>
         (await container.ReadAsync<ResetDocument>(ownerId, ResetId, cancellationToken))?.Resource.Stamp;

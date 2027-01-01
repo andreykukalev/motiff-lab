@@ -30,8 +30,8 @@ SECONDS = "recordingSeconds"
 OVERLAP_HEADER = "Motiff-Overlap"
 MOST_OVERLAP = 10.0
 
-# A little more than the API itself waits for its database.
-TIMEOUT_SECONDS = 8
+# A little more than the API itself waits for its database: 5 seconds for the plan and 5 for the counter.
+TIMEOUT_SECONDS = 12
 
 # The key of the receipts, beside the engines' figures and not among the jobs, which are deleted after a day.
 KEY_NAME = "usage/key"
