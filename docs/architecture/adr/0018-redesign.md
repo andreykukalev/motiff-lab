@@ -95,6 +95,8 @@ The third place in the app, and the only one that is not the score: a full-scree
 
 ### 12. Pro
 
+How payment gives the plan, and what a month of Pro holds: [0053](0053-pro-plan-and-usage.md).
+
 The rule for the whole product: **what runs on the device is free; what needs cloud infrastructure or an AI model is Pro.** Facts, Try chips, variations, Piece DNA, bookmarks, ink and playback are free; the assistant, scan and transcription imports and online saving are Pro. The free tier sends nothing anywhere and has no cloud account. Superseded in part by [0025](0025-two-studios.md) section 8: sync between the workspaces (online saving) is free with a quota, so a free player may sign in for it; the assistant, scan and transcription stay Pro; until the sync task lands, the API still checks Pro for saving online as built below. For now (preparation item 14) the account carries a Pro flag that the API checks for scanning, transcription, saving online and the assistant, and a **Pro / no-Pro switch** lets testers try both modes (shown only to testers, trusted by the server only for them); payment, through the App Store or the web, comes later. Built 2026-11-04: the plan is an app role of the Motiff Lab API in the External ID tenant (`Pro`, and `Tester` for the switch), carried in the access token, so the API (saving online; reading, listing and erasing stay open) and the hosted scan server (scanning, transcription) check it on every request without a database; a tester's choice travels in the `Motiff-Plan` header; `GET /account` tells the app what the plan allows; the rule is `MotiffLab.MusicCore.Accounts.Plans`, and `infra/azure/pro.ps1` gives the roles until payment does.
 
 ### 13. The visual system: blue pencil on cream paper

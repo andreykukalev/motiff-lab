@@ -44,7 +44,8 @@ public sealed record PlanState(Plan Plan, bool IsTester, Plan? Chosen)
 /// Motiff Lab API in the External ID tenant, so it arrives in the access token's <c>roles</c> claim and every server
 /// checks it without a database: <see cref="ProRole"/> for Pro, <see cref="TesterRole"/> for a tester. A tester may
 /// send <see cref="Header"/> with <c>pro</c> or <c>free</c> to test either mode; for anyone else the header is ignored.
-/// Payment comes later and will grant the Pro role.
+/// The role is for testers and for Pro given before there is a store; a subscription is no role (0053). What a month of Pro
+/// holds: <see cref="ProUsage"/>.
 /// </summary>
 /// <remarks>The scan server (Python) applies the same rule with the same names (<c>src/backend/omr/app/auth.py</c>).</remarks>
 public static class Plans
