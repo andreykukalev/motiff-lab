@@ -56,7 +56,7 @@ final class PolkaToolsUITests: XCTestCase {
         let lanes = try walk.need(walk.element(id: "ml-lanes"), "the lanes")
         lanes.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2))
             .press(forDuration: 0.1, thenDragTo: lanes.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45)))
-        try walk.until("the music further on, inside the place, paused") { probe in
+        try walk.until("the music further on than \(before), inside the place, paused") { probe in
             let tick = probe.int("tick") ?? 0
             return tick > before && WorkedPiece.second.contains(tick) && !probe.on("playing")
         }
