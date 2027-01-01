@@ -97,7 +97,7 @@ public class ConversationTests
         Assert.Contains("1 to 1000", Refusal(Turn($$"""{"kind": "question", "text": "{{new string('x', 1001)}}"}""")), StringComparison.Ordinal);
         Assert.Contains("version 2", Refusal(Turn(question).Replace("\"version\": 2,", "\"version\": 1,", StringComparison.Ordinal)), StringComparison.Ordinal);
         Assert.Contains("version 4", Refusal(Turn(question).Replace(context, "{}", StringComparison.Ordinal)), StringComparison.Ordinal);
-        Assert.Contains("en or ru", Refusal(Turn(question).Replace("\"en\"", "\"lt\"", StringComparison.Ordinal)), StringComparison.Ordinal);
+        Assert.Contains("is one of en, ru", Refusal(Turn(question).Replace("\"en\"", "\"ja\"", StringComparison.Ordinal)), StringComparison.Ordinal);
 
         // The consent of now, and earlier questions without what their tools answered then (0045, sections 3 and 4).
         const string answer = """{"kind": "answer", "text": "So [[a]]"}""";

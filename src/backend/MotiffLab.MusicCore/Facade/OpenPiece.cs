@@ -236,7 +236,7 @@ internal sealed partial class OpenPiece
         json.WriteStartObject("summary");
         Answer.Piece(json, Piece, Notes, withNotes: false, Words);
         json.WriteEndObject();
-        json.WriteString("language", Words.Say("facade.openPiece.en"));
+        json.WriteString("language", Words.Tag);
         if (Selection.Current is { } selection)
         {
             SelectionAnswer(json, selection);
@@ -305,7 +305,7 @@ internal sealed partial class OpenPiece
         Words = Words.For(request.Required("language"), request.Text("naming"));
         ReadStructure();
         Selection.ForgetUnderstanding();
-        return Answer.Write(json => json.WriteString("language", Words.Say("facade.openPiece.en")));
+        return Answer.Write(json => json.WriteString("language", Words.Tag));
     }
 
     /// <summary>

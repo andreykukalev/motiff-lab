@@ -1,12 +1,5 @@
 namespace MotiffLab.MusicCore;
 
-/// <summary>The languages music-core writes its sentences in.</summary>
-public enum TextLanguage
-{
-    English,
-    Russian,
-}
-
 /// <summary>
 /// The language a fact, a basis or a place label is written in; with <c>Words.Music.cs</c>, the one module of the words every
 /// analysis sentence shares (W1.8, D14). Every sentence is a text of a translation file per language (0052), written by
@@ -28,12 +21,15 @@ public readonly partial record struct Words(TextLanguage Language, NoteNaming No
 
     public static Words Russian { get; } = new(TextLanguage.Russian);
 
-    /// <summary>The words for a language tag such as "ru" or "en-GB"; any tag but Russian gives English. Notes are named as <paramref name="naming"/>, a value of <see cref="NotesSetting"/>, asks.</summary>
+    /// <summary>The words for a language tag such as "ru" or "en-GB" (<see cref="Languages.Of"/>). Notes are named as <paramref name="naming"/>, a value of <see cref="NotesSetting"/>, asks.</summary>
     public static Words For(string? languageTag, string? naming = null)
     {
-        TextLanguage language = languageTag is not null && languageTag.StartsWith("ru", StringComparison.OrdinalIgnoreCase) ? TextLanguage.Russian : TextLanguage.English;
+        TextLanguage language = Languages.Of(languageTag);
         return new Words(language, NamingOf(naming, language));
     }
+
+    /// <summary>The tag of the language, as the app writes it: "en", "ru".</summary>
+    internal string Tag => Language.Tag();
 
     /// <summary>The naming a value of <see cref="NotesSetting"/> stands for: "syllables", written as the language writes them, else letters.</summary>
     internal static NoteNaming NamingOf(string? value, TextLanguage language) => value != "syllables"

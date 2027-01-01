@@ -150,7 +150,7 @@ internal static class TextureTemplates
             return w.Say("variations.texture.theChordsKeepTheirNotes", ("was", string.Join(" ", was)), ("now", string.Join(" ", now)), ("octaves", octaves));
         }
 
-        return w.Say("variations.texture.theChordsKeepTheirNotesAnd", ("toUpperInvariant", $"{char.ToUpperInvariant(octaves[0])}"), ("octaves", octaves[1..]), ("octaves2", octaves));
+        return w.Say("variations.texture.theChordsKeepTheirNotesAnd", ("moves", Words.Capitalize(octaves)), ("octaves", octaves));
     }
 
     /// <summary>

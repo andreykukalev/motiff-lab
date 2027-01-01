@@ -19,6 +19,7 @@ Product concept and specification for Motiff Lab, exported from the shared speci
 | [performance.md](performance.md) | Interface speed budgets of version 2.0 and how they are measured (0041) |
 | [ui-conventions.md](ui-conventions.md) | A pointer: the old interface's rules went with it at the 2.0 cutover; the interface's rules are the kit «Полка» (`design/polka`, 0041) |
 | [glossary.md](glossary.md) | The player's glossary (v1.11): one name per concept in Russian and English, the words never said on screen |
+| [languages/glossary.md](languages/glossary.md) | The terms of music and of the app in the ten languages, one translation each, and how the app speaks in them (0052) |
 | [ui-edge-cases.md](ui-edge-cases.md) | The agents' register of edge cases no spec defines, decided by a common pattern (a miss, a tap outside, a cancelled gesture); never approved behaviour |
 | [guidelines.md](guidelines.md) | Code guidelines: the official sources and the project rules a linter cannot check (the pull request reviewer's checklist) |
 | [performance-baseline.md](performance-baseline.md) | How the interface's speed is measured against `performance.md`'s budgets (the speed tests, how to run them, what needs a signpost in the app) and 1.19's numbers |

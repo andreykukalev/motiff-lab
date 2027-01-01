@@ -1,5 +1,7 @@
 using System.Reflection;
 
+using MotiffLab.MusicCore;
+
 namespace MotiffLab.Api.Assistant;
 
 /// <summary>The assistant's instructions, one versioned file in Assistant/Prompts built into the API (0003 section 8), the same wherever a question is asked.</summary>
@@ -12,7 +14,7 @@ internal static class AssistantPrompts
 
     /// <summary>The instructions for a musician whose app is in <paramref name="language"/>.</summary>
     public static string For(string language) =>
-        s_text.Value.Replace("{language}", language == "ru" ? "Russian" : "English", StringComparison.Ordinal);
+        s_text.Value.Replace("{language}", Languages.Of(language).ToString(), StringComparison.Ordinal);
 
     private static string Load()
     {
