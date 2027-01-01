@@ -29,7 +29,7 @@ internal static class PackageManifestFile
         return s_file.Write(null, json =>
         {
             PackageHeader header = manifest.Header;
-            json.WriteNumber(PieceVersion, ProjectFile.Version);
+            json.WriteNumber(PieceVersion, manifest.PieceVersion);
             json.WriteString("app", header.App);
             json.WriteString("createdAt", header.CreatedAt.ToString("O", CultureInfo.InvariantCulture));
             json.WriteString("for", JsonWrite.Name(header.For));
@@ -65,12 +65,12 @@ internal static class PackageManifestFile
             using JsonDocument document = s_file.Parse(data);
             JsonElement root = document.RootElement;
             (_, int minReader) = s_file.Envelope(root);
-            if (minReader > Version || JsonRead.Integer(root, PieceVersion) > ProjectFile.Version)
+            if (minReader > Version || JsonRead.Integer(root, PieceVersion) > ProjectFile.Newest)
             {
-                throw new PackageException(PackageFailure.Newer, "The package was made by a later version of the app.") { App = OptionalText(root, "app") };
+                throw new PackageException(PackageFailure.Newer, "The package was made by a later version of the app.") { App = JsonRead.OptionalText(root, "app") };
             }
 
-            var manifest = new PackageManifest(ReadHeader(root), [.. Objects(root, "pieces").Select(ReadPiece)], [.. Objects(root, "files").Select(ReadFile)]);
+            var manifest = new PackageManifest(ReadHeader(root), [.. Objects(root, "pieces").Select(ReadPiece)], [.. Objects(root, "files").Select(ReadFile)]) { PieceVersion = JsonRead.Integer(root, PieceVersion) };
             return Consistent(manifest) ? manifest : throw PackageException.Damaged("list of files");
         }
         catch (Exception reason) when (reason is ProjectFileException or ArgumentException)
@@ -100,13 +100,13 @@ internal static class PackageManifestFile
 
     private static PackageHeader ReadHeader(JsonElement root) => new(JsonRead.Text(root, "app"), JsonRead.Time(root, "createdAt"), JsonRead.LowerName<PackageFor>(root, "for"))
     {
-        Playlist = OptionalText(root, "playlist"),
-        Signature = OptionalText(root, "signature"),
+        Playlist = JsonRead.OptionalText(root, "playlist"),
+        Signature = JsonRead.OptionalText(root, "signature"),
     };
 
     private static PackagedPiece ReadPiece(JsonElement piece) => new(
         JsonRead.Text(piece, "title"),
-        OptionalText(piece, "composer"),
+        JsonRead.OptionalText(piece, "composer"),
         JsonRead.Boolean(piece, "notes"),
         JsonRead.Boolean(piece, "marks"),
         [.. JsonRead.Property(piece, "files", JsonValueKind.Array).EnumerateArray().Select(static sha => sha.ValueKind == JsonValueKind.String ? sha.GetString()! : throw JsonRead.Damaged("files"))]);
@@ -123,7 +123,4 @@ internal static class PackageManifestFile
 
     private static IEnumerable<JsonElement> Objects(JsonElement root, string name) =>
         JsonRead.Elements(JsonRead.Property(root, name, JsonValueKind.Array), name).Select(element => JsonRead.Expected(element, name));
-
-    private static string? OptionalText(JsonElement parent, string name) =>
-        parent.TryGetProperty(name, out _) ? JsonRead.Text(parent, name) : null;
 }

@@ -106,7 +106,7 @@ public class LayoutFormatTests
     [Fact]
     public void A_later_builds_layout_opens_read_only_and_is_written_back_as_it_was()
     {
-        byte[] later = With("""{"choice":"twoStaves","fold":2,"kept":[]}""", ProjectFile.Version + 1);
+        byte[] later = With("""{"choice":"twoStaves","fold":2,"kept":[]}""", ProjectFile.Newest + 1);
 
         Project read = ProjectFile.Read(later);
 

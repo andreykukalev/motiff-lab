@@ -37,8 +37,11 @@ public partial class ProjectFileGoldenTests
     /// <summary>The future file made while version 27 was today's: the version 27 file with version 28, a "minReader" of 25 and the changes of <see cref="Future18"/>.</summary>
     private const string Future27 = "v28-future.motiff.json";
 
-    /// <summary>The future file of today: the version 28 file with version 29 and a "minReader" of 28, the changes of <see cref="Future18"/>.</summary>
-    private const string Future = "v29-future.motiff.json";
+    /// <summary>The future file made while version 28 was the newest: the version 28 file with version 29, a "minReader" of 28 and the changes of <see cref="Future18"/>.</summary>
+    private const string Future28 = "v29-future.motiff.json";
+
+    /// <summary>The future file of today: the version 28 file, which a piece with nothing of version 29 stays, with version 30 and a "minReader" of 28, the changes of <see cref="Future18"/>.</summary>
+    private const string Future = "v30-future.motiff.json";
 
     /// <summary>
     /// The future file made while version 18 was today's (#314, #315): the version 18 file with version 19 and "minReader"
@@ -118,10 +121,15 @@ public partial class ProjectFileGoldenTests
         Assert.StartsWith("This project file is damaged", refused.Message);
     }
 
-    /// <summary>Today's future file: the version 28 file with version 29, "minReader" 28 and the same changes.</summary>
+    /// <summary>The future file made while version 28 was the newest: the version 28 file with version 29, "minReader" 28 and the same changes.</summary>
     [Fact]
-    public void The_future_file_is_the_version_28_file_with_version_29_unknown_fields_an_unknown_setting_and_an_unknown_operation() =>
-        Assert.True(JsonNode.DeepEquals(Futured(Node(File(Worked)), 29), Node(File(Future))), "the future file is the version 28 file with exactly these changes");
+    public void The_future_file_of_version_28_is_the_version_28_file_with_version_29_unknown_fields_an_unknown_setting_and_an_unknown_operation() =>
+        Assert.True(JsonNode.DeepEquals(Futured(Node(File(Worked)), 29), Node(File(Future28))), "the future file of version 28 is the version 28 file with exactly these changes");
+
+    /// <summary>Today's future file: the version 28 file with version 30, "minReader" 28 and the same changes.</summary>
+    [Fact]
+    public void The_future_file_is_the_version_28_file_with_version_30_unknown_fields_an_unknown_setting_and_an_unknown_operation() =>
+        Assert.True(JsonNode.DeepEquals(Futured(Node(File(Worked)), 30), Node(File(Future))), "the future file is the version 28 file with exactly these changes");
 
     /// <summary>The changes <see cref="Future18"/>, <see cref="Future19"/>, <see cref="Future20"/>, <see cref="Future21"/>, <see cref="Future22"/>, <see cref="Future23"/>, <see cref="Future24"/>, <see cref="Future25"/>, <see cref="Future26"/>, <see cref="Future27"/> and <see cref="Future"/> make to the file of the version before theirs.</summary>
     internal static JsonObject Futured(JsonObject file, int version)
@@ -155,7 +163,7 @@ public partial class ProjectFileGoldenTests
         OpenedProject opened = OpenedProject.Open(project);
 
         Assert.True(project.IsReadOnly);
-        Assert.Equal(new NewerFile(29, ProjectFile.MinReader), project.Newer);
+        Assert.Equal(new NewerFile(30, ProjectFile.MinReader), project.Newer);
         Assert.True(JsonNode.DeepEquals(Node(File(Future)), Node(ProjectFile.Write(project))), "the future file is written back whole");
         Assert.True(ProjectFile.Read(ProjectFile.Write(project)).IsReadOnly);
         ProjectFileException refused = Assert.Throws<ProjectFileException>(() => ProjectFile.Save(project));
@@ -170,9 +178,9 @@ public partial class ProjectFileGoldenTests
 
     /// <summary>A file whose "minReader" is above this build, or of a later version without one, is refused before any other field is read (#315 criterion 4).</summary>
     [Theory]
-    [InlineData(29, 29)]
-    [InlineData(29, null)]
-    [InlineData(28, 29)]
+    [InlineData(30, 30)]
+    [InlineData(30, null)]
+    [InlineData(28, 30)]
     public void A_file_this_build_may_not_read_is_refused_as_saved_by_a_newer_version(int version, int? minReader)
     {
         JsonObject file = Node(File(Future));
@@ -189,7 +197,7 @@ public partial class ProjectFileGoldenTests
     }
 
     /// <summary>
-    /// The future files made while version 18 to 23, 25 and 26 were today's now have an earlier version or this one (#314, #315): each
+    /// The future files made while version 18 to 23, 25, 26 and 28 were today's now have an earlier version or this one (#314, #315): each
     /// opens to be worked on, not read-only, its unknown fields, setting and operation kept, and is saved whole as this
     /// version.
     /// </summary>
@@ -202,7 +210,8 @@ public partial class ProjectFileGoldenTests
     [InlineData(Future23)]
     [InlineData(Future25)]
     [InlineData(Future26)]
-    public void The_future_files_of_versions_18_to_23_25_and_26_now_open_to_be_saved_with_what_they_do_not_know_kept(string golden)
+    [InlineData(Future28)]
+    public void The_future_files_of_versions_18_to_23_25_26_and_28_now_open_to_be_saved_with_what_they_do_not_know_kept(string golden)
     {
         Project project = ProjectFile.Read(File(golden));
 

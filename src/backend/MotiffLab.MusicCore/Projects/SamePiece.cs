@@ -33,7 +33,7 @@ internal static class SamePiece
         "settings", "performances", "assembly", "metadata", "notes.name", "notes.fileName", "notes.edits", "notes.performance", "notes.scan.marks", "notes.marks", "originals.marks", "originals.segments", "originals.sound",
         "workspace", "workspace.working", "workspace.metadata", "workspace.tempo", "workspace.motifs", "workspace.variations",
         "workspace.observations", "workspace.phrases", "workspace.marks", "workspace.bookmarks", "workspace.resumePoints",
-        "workspace.assembly", "workspace.drafts", "workspace.settings", "workspace.hiddenViews", MergeRules.PathPath, MergeRules.LabelsPath, MergeRules.OwnReadingPath, MergeRules.TriesPath,
+        "workspace.assembly", "workspace.drafts", "workspace.settings", "workspace.hiddenViews", MergeRules.PathPath, MergeRules.LabelsPath, MergeRules.OwnReadingPath, MergeRules.TriesPath, MergeRules.ReceivedPath,
     };
 
     /// <summary>Each of the player's fields, as it is copied from one project onto another to be compared written.</summary>
@@ -61,6 +61,7 @@ internal static class SamePiece
         static (to, from) => to with { Labels = PlaceLabels.Merged(to.Labels, from.Labels, null) },
         static (to, from) => to with { OwnReading = from.OwnReading },
         static (to, from) => to with { Tries = from.Tries },
+        static (to, from) => to with { Received = from.Received },
         static (to, from) => to with { Sources = to.Sources with { Notes = from.Sources.Notes } },
     ];
 

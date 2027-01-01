@@ -79,7 +79,7 @@ internal static class DraftsCodec
     }
 
     /// <summary>The fields of a draft this build reads; a file's others are kept (version 18).</summary>
-    private static readonly HashSet<string> s_draftFields = new(StringComparer.Ordinal) { "id", "name", "createdAt", "places", "shelf", "next", "steps", "guitar", "recording" };
+    private static readonly HashSet<string> s_draftFields = new(StringComparer.Ordinal) { "id", "name", "createdAt", "places", "shelf", "next", "steps", "guitar", "recording", GivenNameCodec.Field };
 
     /// <param name="unknown">The fields of the draft this build did not know when it read it, written back after the others.</param>
     private static void WriteDraft(Utf8JsonWriter json, Draft draft, IReadOnlyList<UnknownField>? unknown = null)
@@ -87,6 +87,7 @@ internal static class DraftsCodec
         json.WriteStartObject();
         json.WriteString("id", draft.Id);
         json.WriteString("name", draft.Name);
+        GivenNameCodec.Write(json, draft.Given);
         json.WriteString("createdAt", draft.CreatedAt.ToString("O", CultureInfo.InvariantCulture));
         json.WriteStartArray("places");
         foreach (DraftPlace place in draft.Places)
@@ -286,7 +287,7 @@ internal static class DraftsCodec
             // «Другая струна» places a note of a guitar draft: in any other draft it is damage.
             return guitar is null && steps.Any(static step => step is DraftString)
                 ? throw Damaged(What)
-                : new Draft(Text(draft, "id"), Text(draft, "name"), JsonRead.Time(draft, "createdAt"), places, shelf, steps, Integer(draft, "next")) { Guitar = guitar, Beside = beside };
+                : new Draft(Text(draft, "id"), Text(draft, "name"), JsonRead.Time(draft, "createdAt"), places, shelf, steps, Integer(draft, "next")) { Guitar = guitar, Beside = beside, Given = GivenNameCodec.Read(draft) };
         }
         catch (Exception exception) when (exception is ArgumentException or FormatException or InvalidOperationException or OverflowException)
         {

@@ -205,6 +205,7 @@ internal static class ProjectSync
         [MergeRules.LabelsPath] = FieldClass.Player,
         [MergeRules.OwnReadingPath] = FieldClass.Player,
         [MergeRules.TriesPath] = FieldClass.Player,
+        [MergeRules.ReceivedPath] = FieldClass.Player,
     };
 
     /// <summary>The next step for a project from what the device knows about it.</summary>

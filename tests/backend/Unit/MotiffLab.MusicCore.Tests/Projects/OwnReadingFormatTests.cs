@@ -94,7 +94,7 @@ public class OwnReadingFormatTests
     [Fact]
     public void A_later_builds_file_opens_read_only_with_the_reading_and_is_written_back_as_it_was()
     {
-        byte[] later = With("""{"chords":[{"onset":0,"duration":960,"step":0,"alter":0,"quality":"Major","at":"2026-12-23T09:00:00.0000000+00:00"}]}""", 29);
+        byte[] later = With("""{"chords":[{"onset":0,"duration":960,"step":0,"alter":0,"quality":"Major","at":"2026-12-23T09:00:00.0000000+00:00"}]}""", ProjectFile.Newest + 1);
 
         Project read = ProjectFile.Read(later);
 

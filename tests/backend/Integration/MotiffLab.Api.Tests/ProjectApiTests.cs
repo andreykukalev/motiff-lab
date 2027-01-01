@@ -142,7 +142,7 @@ public sealed class ProjectApiTests : IClassFixture<ProjectApiTests.Api>
         // 0026 S2: the API can be older than the apps, so it never reads the musical content.
         HttpClient client = Client(Player());
         JsonObject later = JsonNode.Parse(File("p_later"))!.AsObject();
-        later["version"] = ProjectFile.Version + 1;
+        later["version"] = ProjectFile.Newest + 1;
         later["workspace"]!["motifs"] = new JsonArray(new JsonObject { ["id"] = "m_1", ["kind"] = "FutureValue" }, new JsonObject { ["id"] = "m_2" });
         later["future"] = "kept";
         byte[] sent = Encoding.UTF8.GetBytes(later.ToJsonString());

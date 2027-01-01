@@ -293,7 +293,7 @@ public class PackageTests
 
     [Theory]
     [InlineData("minReader", PackageManifestFile.Version + 1)]
-    [InlineData("pieceVersion", ProjectFile.Version + 1)]
+    [InlineData("pieceVersion", ProjectFile.Newest + 1)]
     public void A_package_of_a_later_version_says_which(string field, int version)
     {
         PackageException refused = Refused(Manifest(manifest =>
