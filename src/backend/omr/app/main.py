@@ -33,6 +33,7 @@ from fastapi.responses import JSONResponse, Response
 from starlette.concurrency import run_in_threadpool
 
 from app import auth, azure_store, engines, job_store, job_worker, jobs, merge, pages, probe, recognise, transcribe, usage
+from app.subscribers import Subscribers
 
 # A scanned PDF or photo; the app allows the same 50 MB (Andrei, 2026-10-30).
 MAX_UPLOAD_BYTES = int(os.environ.get("MAX_UPLOAD_MB", "50")) * 1024 * 1024
@@ -107,6 +108,7 @@ def create_app(
     settings = job_settings or jobs.Settings.from_environment(len(readers))
     work = jobs.Jobs(jobs_store or jobs_store_from_environment(), readers, settings)
     probes = probes or probe.from_environment()
+    subscribers = Subscribers(usages)
     runner = job_worker.Runner(work)
 
     @asynccontextmanager
@@ -159,8 +161,8 @@ def create_app(
         }
 
     async def signed_in(request: Request) -> tuple[str | None, Response | None]:
-        """The signed-in player's id, or a refusal: 401 without a valid sign-in, 403 without Pro, on the hosted
-        server. On the player's own computer nothing is checked and there is no player."""
+        """The signed-in player's id, or a refusal: 401 without a valid sign-in, 403 without Pro, 503 when
+        the API cannot say, on the hosted server. On the player's own computer nothing is checked and there is no player."""
         if verify is None:
             return None, None
         try:
@@ -168,7 +170,10 @@ def create_app(
         except auth.AuthError as error:
             return None, _problem(401, str(error))
         except auth.NotProError as error:
-            return None, _problem(403, str(error), code="pro")
+            has = await run_in_threadpool(subscribers.has, error.player, request.headers)
+            if has is None:
+                return None, _problem(503, "Whether you have Pro cannot be checked now. Try again in a few minutes.", code="unavailable")
+            return (error.player, None) if has else (None, _problem(403, str(error), code="pro"))
         return player, None
 
     async def signed_in_or_probe(request: Request) -> tuple[str | None, Response | None]:

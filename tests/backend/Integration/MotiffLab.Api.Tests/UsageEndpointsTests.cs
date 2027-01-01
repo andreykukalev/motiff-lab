@@ -60,7 +60,10 @@ public sealed class UsageEndpointsTests(ProjectApiTests.Api api) : IClassFixture
     {
         await using var down = new ProjectApiTests.Api();
         ((InMemoryUsageStore)down.Services.GetRequiredService<IUsageStore>()).Reading = static () => throw new HttpRequestException("Refused");
-        Assert.Equal(HttpStatusCode.ServiceUnavailable, (await Client(ProjectApiTests.Player(), from: down).GetAsync("/usage/pages")).StatusCode);
+        HttpResponseMessage silent = await Client(ProjectApiTests.Player(), from: down).GetAsync("/usage/pages");
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, silent.StatusCode);
+        // Not "unavailable", as when the plan is unknown: the scan server reads for who has Pro.
+        Assert.Contains("\"code\":\"usage\"", await silent.Content.ReadAsStringAsync(), StringComparison.Ordinal);
     }
 
     private static (int Left, bool Counted) Of(JsonElement answer) => (answer.GetProperty("left").GetInt32(), answer.GetProperty("counted").GetBoolean());

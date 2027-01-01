@@ -62,6 +62,9 @@ A subscription started anew after a pause begins a month of its own. Nothing of 
 record stays after «Удалить всё онлайн», as the store goes on charging. The `Pro` role stays for testers and for gifts
 before the store, and a tester's choice of plan wins over the subscription; no server writes roles.
 
+The scan server asks the API whether a player without the role has Pro and remembers a yes for five minutes. So
+`Apple:Environments` is set for the API only after `USAGE_API` is for the scan server: without it a subscriber is refused there.
+
 ## Rejected
 
 - **The role as the plan.** Writing it needs a directory-wide admin right for the API, and it reaches the app only with a new token.
