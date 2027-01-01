@@ -103,7 +103,7 @@ public sealed class PlaylistsApiTests : IClassFixture<ProjectApiTests.Api>, ICla
         HttpClient client = Client(_api, ProjectApiTests.Player());
         string pieces = string.Join(",", Enumerable.Range(0, 30_000).Select(index => $"\"p_{index:D32}\""));
         byte[] large = Encoding.UTF8.GetBytes($$"""{"format":"motiff-lab-playlists","version":1,"minReader":1,"playlists":[{"id":"list_1","name":"Все","pieces":[{{pieces}}]}]}""");
-        Assert.True(large.Length > PlaylistsEndpoints.MaxFileBytes);
+        Assert.True(large.Length > LibraryFileEndpoints.MaxFileBytes);
 
         Assert.Equal(HttpStatusCode.RequestEntityTooLarge, (await client.PutAsync("/playlists", ProjectApiTests.Json(large))).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync("/playlists")).StatusCode);

@@ -6,7 +6,7 @@ namespace MotiffLab.Api;
 /// Where a player's projects and profile are kept: one document per project, in the player's own partition. The project
 /// file (with its sessions, observations and source) is stored packed; the summary is kept beside it so a list
 /// never loads the files. The profile (the name and photo the player chose) is one more document in the same partition,
-/// and so are the player's playlists file (<see cref="PlaylistsEndpoints"/>) and the reset stamp of the develop deployment
+/// and so are the library's files (<see cref="LibraryFileKind"/>) and the reset stamp of the develop deployment
 /// (<see cref="TestReset"/>).
 /// </summary>
 internal interface IProjectStore
@@ -30,7 +30,7 @@ internal interface IProjectStore
     Task<bool> DeleteAsync(string ownerId, string id, string? ifMatch, CancellationToken cancellationToken);
 
     /// <summary>
-    /// Deletes everything the player keeps here, their profile and playlists too, and returns how many projects that was.
+    /// Deletes everything the player keeps here, their profile and the library's files too, and returns how many projects that was.
     /// Their subscription and what Pro used this month stay (0053).
     /// </summary>
     Task<int> DeleteAllAsync(string ownerId, CancellationToken cancellationToken);
@@ -50,13 +50,13 @@ internal interface IProjectStore
     /// <summary>Keeps the player's name and photo, replacing what was kept.</summary>
     Task PutProfileAsync(string ownerId, StoredProfile profile, CancellationToken cancellationToken);
 
-    /// <summary>The player's playlists file, packed, with its ETag and when it was saved; null when they keep none here.</summary>
-    Task<StoredPlaylists?> GetPlaylistsAsync(string ownerId, CancellationToken cancellationToken);
+    /// <summary>A file of the player's library, packed, with its ETag and when it was saved; null when they keep none here.</summary>
+    Task<StoredFile?> GetFileAsync(string ownerId, LibraryFileKind kind, CancellationToken cancellationToken);
 
-    /// <summary>Writes the player's playlists file and returns its new ETag, by the rule of <see cref="PutAsync"/>.</summary>
+    /// <summary>Writes a file of the player's library and returns its new ETag, by the rule of <see cref="PutAsync"/>.</summary>
     /// <param name="ifMatch">When given, the file kept is replaced only if it still has this ETag; when null, it is created and never written over one kept.</param>
     /// <exception cref="ConflictException">The file kept has changed since <paramref name="ifMatch"/>, is gone, or, with none, is there already.</exception>
-    Task<string> PutPlaylistsAsync(string ownerId, string packedFile, string? ifMatch, CancellationToken cancellationToken);
+    Task<string> PutFileAsync(string ownerId, LibraryFileKind kind, string packedFile, string? ifMatch, CancellationToken cancellationToken);
 }
 
 /// <summary>The name a player chose to be shown, and their photo as a data URL; either may be null.</summary>
@@ -75,7 +75,7 @@ internal sealed record StoredSummary(
 
 internal sealed record StoredProject(string PackedFile, string ETag);
 
-/// <summary>The player's playlists file, packed as a project is (<see cref="ProjectEndpoints.Pack"/>), its ETag and when it was saved.</summary>
-internal sealed record StoredPlaylists(string PackedFile, string ETag, DateTimeOffset SavedAt);
+/// <summary>A file of the player's library, packed as a project is (<see cref="ProjectEndpoints.Pack"/>), its ETag and when it was saved.</summary>
+internal sealed record StoredFile(string PackedFile, string ETag, DateTimeOffset SavedAt);
 
 internal sealed class ConflictException() : Exception("The project changed since it was read.");
