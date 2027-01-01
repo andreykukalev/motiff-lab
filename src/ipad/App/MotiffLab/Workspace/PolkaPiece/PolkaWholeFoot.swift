@@ -8,6 +8,8 @@ struct PolkaWholeFoot: View {
     @ObservedObject var structure: PolkaStructure
     @ObservedObject var own: PolkaOwnReading
     @ObservedObject var marking: PolkaSectionMarking
+    @Environment(\.horizontalSizeClass) private var width
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     init(session: PolkaPieceSession, panel: Binding<PolkaPieceScreen.Panel?>) {
         self.session = session
@@ -31,30 +33,50 @@ struct PolkaWholeFoot: View {
         }
     }
 
-    /// The panel of the marking (canvas VP-05): what it is, its line, and its own steps and ×.
+    /// The panel of the marking (canvas VP-05): what it is, its line, and its own steps and ×. In a narrow window, and with the largest texts, the line
+    /// has a row of its own (kit rules, «Панель карандаша»: «В узком окне два ряда»).
     private var marks: some View {
         PolkaFootPanel {
-            HStack(spacing: PolkaSpace.md) {
-                HStack(spacing: PolkaSpace.sm) {
-                    PolkaIcon(.section, size: PolkaMeasure.iconMedium)
-                    ViewThatFits(in: .horizontal) {
-                        Text(text["polkaPiece.sections"]).polkaText(PolkaType.label).lineLimit(1).fixedSize()
-                        EmptyView()
-                    }
+            if width == .compact || typeSize.isAccessibilitySize {
+                HStack(spacing: PolkaSpace.md) {
+                    sign
+                    Spacer(minLength: 0)
+                    steps
                 }
-                .foregroundStyle(PolkaColor.ink)
-                .padding(.leading, PolkaSpace.sm)
-                .accessibilityHidden(true)
-                PolkaSectionLine(marking: marking, own: own, session: session).frame(maxWidth: .infinity)
-                HStack(spacing: 0) {
-                    PolkaCapsuleSteps(undo: .init(can: own.canUndo) { marking.step(redo: false) }, redo: .init(can: own.canRedo) { marking.step(redo: true) }, text: text)
-                    PolkaCapsuleButton(icon: .x, title: text["polkaPiece.sections.done.spoken"], action: marking.end).accessibilityIdentifier("ml-sections-done")
+                .frame(minHeight: PolkaSize.reach)
+                sections.padding(.horizontal, PolkaSpace.sm).frame(minHeight: PolkaSize.reach)
+            } else {
+                HStack(spacing: PolkaSpace.md) {
+                    sign
+                    sections
+                    steps
                 }
+                .frame(minHeight: PolkaSize.reach)
             }
-            .frame(minHeight: PolkaSize.reach)
         }
         .accessibilityLabel(text["polkaPiece.sections"])
         .accessibilityIdentifier("ml-sections-panel")
+    }
+
+    private var sign: some View {
+        HStack(spacing: PolkaSpace.sm) {
+            PolkaIcon(.section, size: PolkaMeasure.iconMedium)
+            Text(text["polkaPiece.sections"]).polkaText(PolkaType.label).lineLimit(1)
+        }
+        .foregroundStyle(PolkaColor.ink)
+        .padding(.leading, PolkaSpace.sm)
+        .accessibilityHidden(true)
+    }
+
+    private var sections: some View {
+        PolkaSectionLine(marking: marking, own: own, session: session).frame(maxWidth: .infinity)
+    }
+
+    private var steps: some View {
+        HStack(spacing: 0) {
+            PolkaCapsuleSteps(undo: .init(can: own.canUndo) { marking.step(redo: false) }, redo: .init(can: own.canRedo) { marking.step(redo: true) }, text: text)
+            PolkaCapsuleButton(icon: .x, title: text["polkaPiece.sections.done.spoken"], action: marking.end).accessibilityIdentifier("ml-sections-done")
+        }
     }
 
     private func line(_ content: some View) -> some View {

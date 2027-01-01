@@ -86,10 +86,11 @@ final class PolkaFallingWindow: ObservableObject {
         return open ? opensAt : nil
     }
 
-    /// Where the frame laid the notes out with no motion of theirs, the cursor is brought into view here; then the former view goes.
+    /// Where the frame laid the notes out with no motion of theirs, the cursor is brought into view here; then the former view goes. Beside a motion it
+    /// waits longer than the frame does for its notes (`PolkaFrameMotion.patience`, begun a frame later), so the two never move them together.
     private func notesStand(_ crossing: Int?) {
         Task { [weak self, score] in
-            try? await Task.sleep(for: PolkaFrameMotion.patience)
+            try? await Task.sleep(for: crossing == nil ? PolkaFrameMotion.patience * 2 : PolkaFrameMotion.patience)
             if let tick = self?.takeCursor() { await PolkaCarriedScore(score: score).still { await score.reveal(tick) } }
             if let crossing { PolkaViewCrossing.shared.arrive(crossing) }
         }

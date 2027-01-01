@@ -201,7 +201,7 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   the screen in three columns or two (`Sheet`; #1353), drawn once by the score's page, `wholePicture`, without the notes
   `ClosedNotes` hides; beside a panel it is shown smaller as a whole, `PolkaWholePiece.fit`), `PolkaWholeBars.swift` (pure: where a stretch, the sound and a touch lie in it) and
   `PolkaWholeMarks.swift` (`PolkaWholeMarks`, what the musician has in the piece, pure; and what the marks mean), `PolkaWholePen.swift` (their drawing over the picture, `PolkaWholeBracket`, a bracket and a name going round the `numbers` printed, #1361),
-  `PolkaWholeHeader.swift` (its top bar, `PolkaWholeFollows`: what goes with it and its panels), `PolkaWholeFoot.swift` (the line over the shelf: the ways to sections, `PolkaSectionWays`, the panel «Разделы» of the marking, `PolkaFootPanel`, with the chosen section and its name); it has no strip, its notices stand over
+  `PolkaWholeHeader.swift` (its top bar, `PolkaWholeFollows`: what goes with it and its panels), `PolkaWholeFoot.swift` (the line over the shelf: the ways to sections, `PolkaSectionWays`, the panel «Разделы» of the marking, `PolkaFootPanel`, with the chosen section and its name, in two rows in a narrow window); it has no strip, its notices stand over
   its foot (`PolkaInsteadOfNotes`); tests `PolkaWholePieceTests.swift`,
   `PolkaPlayNow.swift` (1.38, brief 4.7.6, 4.7.9: `PolkaPlayNow`, held by `PolkaPieceOffers`, the one owner of «Сыграть сразу»: the `place` (the
   musician's, else the line of `PolkaToolsLine`, else their section there), the `part` that sounds, the bass's kind, `together` (the app plays the
@@ -328,7 +328,7 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   `PolkaInsteadOfNotes.swift` (its views and their top bars);
   tests `PolkaAssistantActsTests.swift`, `PolkaMarkActsTests.swift` (over `PolkaActsTestCase`), `PolkaActWordsTests.swift`,
   `PolkaFallingViews.swift` (IN-05, IN-09: the panel at the notes' foot, `PolkaFrameFoot.falling`, and its height),
-  `PolkaLanes.swift` (IN-05, IN-07, IN-50: `PolkaLanes`, the one row with the two views, the hands' signs and colours,
+  `PolkaLanes.swift` (IN-05, IN-07, IN-50: `PolkaLanes`, the one row with the two views (`PolkaLanesEnds` where they and the × have a line of their own), the hands' signs and colours,
   the scale and the ×: `PolkaLanesZoom`, the eye of the notes' names (`PolkaNamesButton`; the choice is the device's setting `roll.noteNames`, `PolkaLanesModel.namesSetting`), «Авто», «− 2 такта +» and «− 4 октавы +», whose number opens the keys' shift by an octave (`PolkaZoom.swift`, `PolkaZoomMenu`), over the falling notes or the hands' rhythm;
   a load that failed with «Показать ещё раз»; the line of the sound as VoiceOver's adjustable element, the keyboard as one that moves the keys an octave, E-fall-9),
   `PolkaRhythmContents.swift` (B-41, B-43: «Ритм», its card; «Как устроен ритм этого места» only

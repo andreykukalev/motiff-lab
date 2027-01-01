@@ -89,6 +89,32 @@ final class PolkaNarrowRowsTests: XCTestCase {
         }
     }
 
+    /// The falling notes' two views give way before their × does (E-large-23).
+    func testTheLanesViewsAndTheirCloseFitAThirdOfTheScreen() {
+        let room = third - PolkaSpace.md - PolkaSpace.sm
+        for text in [ru, UIText.of("en")] {
+            let ends = PolkaLanesEnds(shown: .falling, show: { _ in }, close: {}, text: text)
+            for size in sizes {
+                XCTAssertLessThanOrEqual(OfferedSize.of(ends, width: room, at: size).width, room + 1, "at \(size)")
+            }
+        }
+    }
+
+    /// The panel of the sections being marked, with one chosen, in a third of the screen: its line under its sign, its steps and its × (E-struct-13).
+    func testTheSectionsPanelFitsAThirdOfTheScreen() async throws {
+        let kit = try await OpenedKitSession.open()
+        defer { kit.close() }
+        let structure = kit.session.offers.structure
+        await structure.own.edit(["sectionFrom": 0])
+        structure.marking.begin()
+        structure.marking.choose(at: 0)
+        XCTAssertNotNil(structure.marking.section)
+        let foot = PolkaWholeFoot(session: kit.session, panel: .constant(nil))
+        let narrow = OfferedSize.of(foot.environment(\.horizontalSizeClass, .compact), width: third)
+        XCTAssertLessThanOrEqual(narrow.width, third + 1)
+        XCTAssertGreaterThan(narrow.height, OfferedSize.of(foot.environment(\.horizontalSizeClass, .regular), width: 2 * third).height + PolkaSize.control)
+    }
+
     func testWordsPartOnTwoLinesAtTheSpaceNearestTheirMiddle() {
         XCTAssertEqual("Аккорды по кругу".polkaInTwo, "Аккорды\nпо кругу")
         XCTAssertEqual("Записи себя".polkaInTwo, "Записи\nсебя")
@@ -245,9 +271,9 @@ final class PolkaNarrowRowsTests: XCTestCase {
     }
 
     /// The count in the middle of the shelf is never wider than the place it stands over.
-    func testTheCountKeepsToThePlacesRoom() {
+    func testTheCountKeepsToThePlacesRoom() throws {
         for beats in [3, 6, 12] {
-            let count = CountIn(beats: (1...beats).map { .init(before: 0, number: $0) }, clicks: [], beatTicks: 1, into: 0, barTicks: Double(beats), halved: false)
+            let count = try XCTUnwrap(CountIn(to: 0, bars: CountInTests.bars(Double(beats), of: 480, count: 480), ticksPerSecond: 960))
             XCTAssertLessThanOrEqual(OfferedSize.of(PolkaCountBeats(shown: .init(count: count, sounding: 1), place: .shelf), width: PolkaSize.shelfPlace).width,
                                      PolkaSize.shelfPlace + 0.5, "\(beats) beats")
         }

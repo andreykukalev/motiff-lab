@@ -30,15 +30,15 @@ struct PolkaPieceLine: View {
         var walk = false
     }
 
-    /// What the line is of: the notes, the pencil's row in its place, the panel «Падающие ноты», or the notes' PDF.
+    /// What the line is of: the notes, the pencil's row in its place, the whole piece, or the notes' PDF.
     enum Under {
-        case notes, row, window, pdf
+        case notes, row, whole, pdf
     }
 
     /// The one that shows of what lasts. Over the pencil's row it would lie on the notes: only the zoom's and a label's move, whose buttons have
-    /// no other place; over a PDF and in the window none, all being the notes'.
+    /// no other place; over a PDF and the whole piece none, all being the notes'.
     nonisolated static func lasting(_ under: Under, _ states: States) -> Lasting? {
-        if under == .pdf || under == .window { return nil }
+        if under == .pdf || under == .whole { return nil }
         if states.moving { return .moving }
         if let zoomed = states.zoomed { return .zoomed(zoomed) }
         if under == .row { return nil }

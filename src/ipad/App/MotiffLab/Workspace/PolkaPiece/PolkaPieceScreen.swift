@@ -357,7 +357,7 @@ struct PolkaPieceScreen: View {
     }
 
     /// The pencil in the top bar, a tool of its panel or its ×: the pencil taken with `tool`, or put away
-    /// (nil); taken, the open panel closes, so nothing but the pencil's panel and the shelf stands round the notes.
+    /// (nil); taken, the open panel closes, «Падающие ноты» too, so nothing but the pencil's panel and the shelf stands round the notes.
     private func turnPencil(_ tool: PolkaPencilTool?) {
         if tool != nil { panel = nil }
         PolkaPencil(session).take(tool)

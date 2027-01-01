@@ -82,6 +82,20 @@ final class PolkaFallingWindowTests: XCTestCase {
         XCTAssertFalse(PolkaFootOrPanel.seesFoot(false, panel: false, stood: true))
     }
 
+    /// The pencil taken closes the falling notes, whose place its panel takes, and they put the pencil away (E-large-11, E-large-28).
+    func testThePencilAndTheFallingNotesAreNeverTogether() async throws {
+        let (kit, window) = try await opened()
+        defer { kit.close() }
+        let pencil = PolkaPencil(kit.session)
+        window.present()
+        pencil.take(.boundary)
+        XCTAssertFalse(window.open)
+        XCTAssertEqual(pencil.tool, .boundary)
+        window.present()
+        XCTAssertTrue(window.open)
+        XCTAssertNil(pencil.tool)
+    }
+
     /// VoiceOver's step on the lanes moves the sound as a tap there does: with no place anywhere in the piece, in a place
     /// inside it.
     func testTheStepOnTheLanesMovesTheSoundWithAPlaceAndWithNone() async throws {

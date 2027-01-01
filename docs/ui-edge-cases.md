@@ -3912,7 +3912,7 @@ Brief 4.3.15, 4.4.9 to 4.4.14, 4.6.9, 7.1 rules 13 to 19; kit rules (revision 54
   alone; the two hands' rhythm keeps both lines · IN-07 · `RollTests.testTheNotesOfOneHand`,
   `PolkaFallingWindowTests.testTheHandsThatPlayAreTheOnesChosen`
 - `E-large-23` · Half the screen · the colours and the scale go to a second row, the hands are squares with the hand's sign and «Авто» is its icon
-  alone · IN-50, IN-51 · none (layout)
+  alone; in a third the views' words take a second line before the × gives way · IN-50, IN-51 · `PolkaNarrowRowsTests.testTheLanesViewsAndTheirCloseFitAThirdOfTheScreen`
 - `E-large-24` · The panel is open and the PDF is shown · it closes, so its button is not lit over the pages; pressed there it brings
   the lanes back in their view, and their × leads to the PDF · walk of 1.29 · `PolkaPdfBesideTests.testTheFallingNotesComeBackFromOverThePdf`
 - `E-large-25` · The cursor is off the sheet over the falling notes · no sign «21.» there: the lanes show the cursor's moment, and the sheet follows
@@ -3921,6 +3921,8 @@ Brief 4.3.15, 4.4.9 to 4.4.14, 4.6.9, 7.1 rules 13 to 19; kit rules (revision 54
   button is not there (E-bookmark-9) · instruction of 1.01, part 12 · none (layout)
 - `E-large-27` · «Лентой» in landscape with an odd number of pages · the last one, with none beside it, in the middle · Andrei's build 1.30 ·
   `window-sheet.mjs`
+- `E-large-28` · The pencil taken while the panel is open · the panel closes and the pencil's tools stand in its place; one foot, one panel · self-decided ·
+  `PolkaFallingWindowTests.testThePencilAndTheFallingNotesAreNeverTogether`
 
 ### Where the count and the names stand (build 1.34, canvas TL-03)
 
@@ -4970,6 +4972,8 @@ Brief 4.7.1, 4.7.8, 4.7.13; canvas VP-01 to VP-12, VP-17, O-06, B-16.
 - `E-struct-8` · A section taken away · its music is left with none, the ones beside it stay · self-decided, Undo brings it back · `OwnReadingTests`
 - `E-struct-12` · A name being written as another bar, a ring or the × is touched · it is kept, as by «Готово»; «Отменить» leaves it · self-decided ·
   `PolkaStructureTests.testANameBeingWrittenIsKeptAsTheMarkingEnds`
+- `E-struct-13` · The marking in half the screen, in a third, or with the largest texts · its line has a row of its own under the sign, the steps and the × ·
+  kit rules, «Панель карандаша» · `PolkaNarrowRowsTests.testTheSectionsPanelFitsAThirdOfTheScreen`
 - `E-struct-9` · Any own section in the piece · the sections' brackets stand in the place of the phrases'; while marking and beside the app's version the other marks are not drawn ·
   VP-05, O-06 · `PolkaStructureTests.testTheSectionsAreToldAndExplained`
 - `E-struct-10` · The beginning never comes back at its pitch, or no longer music stands beside its returns · no version is offered · VP-17 · `SectionGuessTests.Without_a_return_or_without_long_music_beside_it_there_is_no_version`

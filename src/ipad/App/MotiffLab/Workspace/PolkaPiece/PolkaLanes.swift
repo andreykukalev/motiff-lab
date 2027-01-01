@@ -73,28 +73,12 @@ struct PolkaLanes: View {
     }
 
     private var ends: some View {
-        HStack(spacing: PolkaSpace.sm) {
-            views
-            Spacer(minLength: 0)
-            close
-        }
+        PolkaLanesEnds(shown: shown, show: window.show, close: window.close, text: text)
     }
 
-    private var views: some View {
-        PolkaSegments(name: text["polkaPiece.falling.view"],
-                      options: [PolkaOption(value: PolkaFallingWindow.View.falling, title: text["polkaPiece.falling"]),
-                                PolkaOption(value: .hands, title: text["polkaPiece.lanes.hands"])],
-                      selection: Binding(get: { shown }, set: { view in
-                          PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame)
-                          window.show(view)
-                      }))
-            .fixedSize()
-            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-    }
+    private var views: some View { PolkaLanesViews(shown: shown, show: window.show, text: text).fixedSize() }
 
-    private var close: some View {
-        PolkaCloseButton(title: text["polkaLibrary.close"], close: window.close)
-    }
+    private var close: some View { PolkaCloseButton(title: text["polkaLibrary.close"], close: window.close) }
 
     private var legend: some View { PolkaLanesLegend(shown: shown, window: window, half: half, text: text) }
 
@@ -102,6 +86,50 @@ struct PolkaLanes: View {
     private var zoom: some View {
         if !roll.failed { PolkaLanesZoom(shown: shown, roll: roll, half: half, text: text) }
     }
+}
+
+/// The panel's two views.
+private struct PolkaLanesViews: View {
+    let shown: PolkaFallingWindow.View
+    let show: (PolkaFallingWindow.View) -> Void
+    let text: UIText
+
+    var body: some View {
+        PolkaSegments(name: text["polkaPiece.falling.view"],
+                      options: [PolkaOption(value: PolkaFallingWindow.View.falling, title: text["polkaPiece.falling"]),
+                                PolkaOption(value: .hands, title: text["polkaPiece.lanes.hands"])],
+                      selection: Binding(get: { shown }, set: { view in
+                          PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame)
+                          show(view)
+                      }))
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+    }
+}
+
+/// The views and the × where they have a line of their own: in a third of the screen the views give up the room beside their words, then take a
+/// second line, and the × stays whole (E-large-23).
+struct PolkaLanesEnds: View {
+    let shown: PolkaFallingWindow.View
+    let show: (PolkaFallingWindow.View) -> Void
+    let close: () -> Void
+    let text: UIText
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: PolkaSpace.sm) {
+                views.fixedSize()
+                Spacer(minLength: 0)
+                cross
+            }
+            HStack(spacing: PolkaSpace.sm) {
+                views
+                cross
+            }
+        }
+    }
+
+    private var views: some View { PolkaLanesViews(shown: shown, show: show, text: text) }
+    private var cross: some View { PolkaCloseButton(title: text["polkaLibrary.close"], close: close) }
 }
 
 extension View {
