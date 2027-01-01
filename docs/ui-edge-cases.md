@@ -411,8 +411,8 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   skips them · PD-21, 1.31, #1429 · `PdfNotesQueueTests.testThePanelNamesThePagesAndTheReason`
 - `E-pdf-60` · «Прочитать ноты» pressed in a piece while others wait in the library's queue · it is read next, after the one being
   read; meanwhile the pair and the panel say «В очереди», with «Остановить» · self-decided, 1.31
-- `E-pdf-61` · Long strokes on a PDF rubbed into hundreds of pieces · the app goes on answering: a page has two marks for PDFKit at most, the pen's
-  and the marker's under it, and only the one that changed is drawn again · Andrei, 31.12, build 1.38 · `PdfMarksTests`
+- `E-pdf-61` · Long strokes on a PDF rubbed into hundreds of pieces · the app goes on answering: only the part of the page that changed is drawn again, and
+  no piece is outlined twice; zoomed in, only what is seen of the page has a picture · Andrei, 31.12, build 1.38 · `PdfMarksTests`
 - `E-pdf-15` · «Спрятать панели» while a PDF's pages are still read or cannot be · not offered: no page is there whose
   touch would bring them back · kit rules, «Скрыть панели» (the next touch returns everything) ·
   `PolkaPdfTests.testThePanelsStayWhileThereAreNoPagesToTouch`
@@ -5475,6 +5475,9 @@ What this part says of writing holds while the pencil is on.
 - `E-stylus-62` · The Pencil's double tap with the pencil away · nothing: it changes the tool in hand, and there is none. Three fingers' swipe and Cmd-Z go on taking the
   steps back, where the sheet can be written on · self-decided · `StylusTests`, `ScoreStylusTests.testThePencilsGestureAndTheIPadsOwnTakeBackWhereItWritesAlone`
 - `E-stylus-63` · The stylus on a piece open only for reading, or on a sheet that takes no drawings · it points, and the palette does not open · INK-01; the palette self-decided · `ScoreStylusTests`
+- `E-stylus-64` · The stylus lifts on a PDF, the page then zoomed in or turned · the line stays as smooth as it was written, as sharp as the screen at any zoom; while two
+  fingers pinch it is stretched with the page and is sharp again as they let go. Past 8,192 pixels along the page's longer side it is no sharper · Andrei, 2026-12-31
+  (№ 8 on build 1.38); the pinch and the limit self-decided · `PdfMarksTests.testAStrokeLiesInItsPlaceAndIsAsSharpAsTheScreenAtAnyZoom`
 - `E-note-1` · A note left in any way («Готово», ×, another panel or note, the piece closed) · kept as it is; the app left with it open keeps its words, and the panel
   stays · «пустая заметка не сохраняется», the rest self-decided · `NoteDeskTests`
 - `E-note-2` · A kept note emptied · goes as it is left, not while it is typed in; «Вернуть» brings the words it had before they were rubbed out, its bars and its number back · B-67 · `NoteDeskTests`
