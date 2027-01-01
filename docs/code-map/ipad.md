@@ -3,7 +3,7 @@
 SwiftUI over the one C# music-core (NativeAOT framework, `src/ipad/Core`). The app's Swift is in feature folders under
 `src/ipad/App/MotiffLab` (blueprint v0.7, section 5.2; step B1). `project.yml` compiles every file below that folder, so a
 new file needs no project edit. `Account.json` and the asset catalogues (`AppIcon.xcassets`, `PolkaIcons.xcassets`, written by `node tools/polka/build.mjs`
-from `design/polka/icons`) stay at its top. A folder's own interface texts are `<Folder>/Words/<Folder>.{en,ru}.json`;
+from `design/polka/icons`) stay at its top. A folder's own interface texts are `<Folder>/Words/<Folder>.{en,ru}.json`, Workspace's one pair a screen (`PolkaPiece`, `PolkaLibrary`…);
 what the pages or several folders say is in `src/shared/wwwroot/i18n` (`UIText`, `platform.md`). The score and the roll
 are the shared TS modules in a WKWebView (`Web/score.html` over `src/shared/Scripts/score/ipad-page`; `src/shared/Scripts/score`,
 `roll`, `selection`: `score.md`, `roll.md`, `selection.md`).
