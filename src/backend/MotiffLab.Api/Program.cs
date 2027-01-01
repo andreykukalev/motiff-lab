@@ -28,7 +28,8 @@ builder.Services
         options.MapInboundClaims = false;
     });
 builder.Services.AddAuthorizationBuilder()
-    .AddPolicy(Player.Policy, policy => policy.RequireAuthenticatedUser().RequireClaim("oid").RequireAssertion(context => Player.HasScope(context.User)));
+    .AddPolicy(Player.Policy, policy => policy.RequireAuthenticatedUser().RequireClaim("oid").RequireAssertion(context => Player.HasScope(context.User, Player.Scope)))
+    .AddPolicy(Player.UsagePolicy, policy => policy.RequireAuthenticatedUser().RequireClaim("oid").RequireAssertion(context => Player.HasScope(context.User, Player.ScanScope)));
 
 builder.Services.AddCors(options => options.AddDefaultPolicy(policy => policy
     .SetIsOriginAllowed(AllowedOrigins(config))
@@ -65,6 +66,7 @@ app.UseAuthorization();
 app.MapGet("/health", () => Results.Ok(new { service = "motiff-lab-api" }));
 app.MapProjects();
 app.MapAccount();
+app.MapUsage();
 app.MapProfile();
 app.MapAssistant();
 app.MapFeedback();

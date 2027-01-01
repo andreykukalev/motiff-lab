@@ -22,6 +22,9 @@ Tests: `src/backend/omr/tests`, `python -m pytest` there, with stand-ins for eve
 - `pages.py`: `sniff`, `write_pages(upload, folder, max_pages, numbers)` (renders and turns pages), `page_report`
   (numbers only). `quality.py`: a page's look.
 - `auth.py`: `TokenVerifier.verify` returns the token's `oid`; the Pro rule as `MusicCore.Accounts.Plans`.
+- `usage.py` (0053): `Usage.month(headers)` gives the player's `Month`: `refusal` (more than is left, asked of the Motiff Lab
+  API before reading; `main._over_limit`, 402) and `take` (told after), with the player's own token. No `USAGE_API`, the
+  probe or an API that does not answer: nothing is counted and the music is read.
 - `probe.py`: the probe key for the live check (`PROBE_KEY`, header `Motiff-Probe`): `Probe.matches` (constant time),
   `Probe.admit` (at most `PER_DAY` jobs a rolling day, in the store's `probes/recent.json`; an unreadable count is
   none), `PAGES`, `PRINCIPAL` (the owner of every probe job, never a player's id), its log lines (refusals at most one a

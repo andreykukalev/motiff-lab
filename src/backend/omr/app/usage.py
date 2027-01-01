@@ -1,0 +1,96 @@
+"""What a Pro player has left of the month (decision record 0053): asked of the Motiff Lab API before a page or a recording is
+read, and told to it after. The API is asked with the player's own token, which auth.py has just checked and which is for that
+API; nothing of the player's is kept here. Where USAGE_API is not set, as on the player's own computer, nothing is counted,
+and neither is the probe. When the API does not answer, the music is read all the same and the log says so.
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+import os
+import urllib.parse
+import urllib.request
+from collections.abc import Callable, Mapping
+from typing import Any
+
+from app import auth
+
+PAGES = "pages"
+SECONDS = "recordingSeconds"
+
+# What a recording's part has in common with its neighbours, so that the seams are heard on both sides: the app says how
+# many seconds, and they are not counted twice. More than this is not taken from it.
+OVERLAP_HEADER = "Motiff-Overlap"
+MOST_OVERLAP = 10.0
+
+# A little more than the API itself waits for its database.
+TIMEOUT_SECONDS = 8
+
+_log = logging.getLogger("uvicorn.error")
+
+
+def _send(request: urllib.request.Request) -> Any:
+    with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:  # noqa: S310 (an https URL from configuration)
+        return json.load(response)
+
+
+class Month:
+    """The month of the player whose request has these headers; without a base nothing is counted."""
+
+    def __init__(self, base: str | None, headers: Mapping[str, str], send: Callable[[urllib.request.Request], Any]) -> None:
+        self._base = base
+        self._headers = headers
+        self._send = send
+
+    def refusal(self, counter: str, needed: int = 1, receipt: str | None = None) -> dict[str, Any] | None:
+        """Why `needed` more may not be read, with what is left and when the month renews; None when it may. What the month
+        has counted under `receipt` already may be had again."""
+        query = f"?receipt={urllib.parse.quote(receipt)}" if receipt else ""
+        now = self._ask(counter + query)
+        if now is None or now["counted"] or now["left"] >= needed:
+            return None
+        return {"message": "This is more than is left of the month's Pro.", "code": "limit", "counter": counter, "left": now["left"], "renews": now["renews"]}
+
+    def take(self, counter: str, amount: int, receipt: str) -> None:
+        self._ask(counter, {"amount": amount, "receipt": receipt})
+
+    def _ask(self, path: str, body: dict[str, Any] | None = None) -> dict[str, Any] | None:
+        if self._base is None:
+            return None
+        names = ("Authorization", auth.PLAN_HEADER)
+        headers = {name: self._headers[name] for name in names if name in self._headers}
+        data = None if body is None else json.dumps(body).encode()
+        request = urllib.request.Request(f"{self._base}/usage/{path}", data, {**headers, "Content-Type": "application/json"})  # noqa: S310
+        try:
+            return self._send(request)
+        except (OSError, ValueError) as error:  # URLError, HTTPError and a timeout are OSErrors
+            _log.warning("The usage API did not answer: %s.", type(error).__name__)
+            return None
+
+
+class Usage:
+    def __init__(self, base: str | None, send: Callable[[urllib.request.Request], Any] = _send) -> None:
+        self._base = base.rstrip("/") if base else None
+        self._send = send
+
+    def month(self, headers: Mapping[str, str], counted: bool = True) -> Month:
+        return Month(self._base if counted else None, headers, self._send)
+
+
+def from_environment() -> Usage:
+    return Usage(os.environ.get("USAGE_API"))
+
+
+def seconds_of(heard: float, overlap: str | None) -> int:
+    """The whole seconds of a recording's part that count: what was heard without what its neighbours hear too."""
+    try:
+        shared = min(MOST_OVERLAP, max(0.0, float(overlap or 0)))
+    except ValueError:
+        shared = 0.0
+    return max(1, round(heard - shared))
+
+
+def pages_read(result: dict[str, Any]) -> int:
+    """How many pages of a job's result at least one engine read."""
+    return sum(any(reading["state"] == "read" for reading in page["engines"].values()) for page in result["pages"])

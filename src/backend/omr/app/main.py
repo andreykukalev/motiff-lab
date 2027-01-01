@@ -15,6 +15,7 @@ the server (probe.py).
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -31,7 +32,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, Response
 from starlette.concurrency import run_in_threadpool
 
-from app import auth, azure_store, engines, job_store, job_worker, jobs, merge, pages, probe, recognise, transcribe
+from app import auth, azure_store, engines, job_store, job_worker, jobs, merge, pages, probe, recognise, transcribe, usage
 
 # A scanned PDF or photo; the app allows the same 50 MB (Andrei, 2026-10-30).
 MAX_UPLOAD_BYTES = int(os.environ.get("MAX_UPLOAD_MB", "50")) * 1024 * 1024
@@ -90,11 +91,12 @@ def create_app(
     jobs_store: job_store.Store | None = None,
     job_settings: jobs.Settings | None = None,
     probes: probe.Probe | None = None,
+    usages: usage.Usage = usage.from_environment(),
 ) -> FastAPI:
     """other_engines: the engines besides homr (recognise_page), by default those installed (engines.others).
     jobs_store and job_settings: where scan jobs lie and how they are worked, by default as the environment says
     (jobs_store_from_environment). probes: the probe key the job routes take in place of a sign-in, hosted, by default as
-    the environment says (probe.from_environment)."""
+    the environment says (probe.from_environment). usages: where what Pro players read is counted (usage.py)."""
     readers = {
         engine.name: engine
         for engine in [
@@ -193,6 +195,8 @@ def create_app(
         if isinstance(upload, Response):
             return upload
 
+        month = usages.month(request.headers)
+        receipt = hashlib.sha256(upload.data).hexdigest()
         reports: list[dict[str, int | float]] = []
 
         def read(page: pages.Page, number: int) -> bytes:
@@ -204,17 +208,23 @@ def create_app(
             reports.append(pages.page_report(number, page.look, reading.found, reading.musicxml))
             return reading.musicxml
 
-        def run() -> tuple[bytes, int]:
+        def run() -> tuple[bytes, int] | JSONResponse:
             with busy, tempfile.TemporaryDirectory(prefix="motiff-scan-") as folder:
                 written = pages.write_pages(upload, Path(folder), MAX_PAGES)
+                if (refused := month.refusal(usage.PAGES, len(written), receipt)) is not None:
+                    return _over_limit(refused)
                 results = [read(page, number) for number, page in enumerate(written, 1)]
                 return merge.merge(results), len(written)
 
         try:
-            score, count = await run_in_threadpool(run)
+            result = await run_in_threadpool(run)
         except (pages.PageError, merge.MergeError, recognise.RecogniseError) as error:
             # The pages read so far, and the one that could not be read, say why.
             return _problem(422, str(error), headers=_report_header(reports))
+        if isinstance(result, JSONResponse):
+            return result
+        score, count = result
+        await run_in_threadpool(month.take, usage.PAGES, count, receipt)
 
         return Response(
             content=score,
@@ -232,7 +242,9 @@ def create_app(
         if (refusal := (await signed_in(request))[1]) is not None:
             return refusal
 
-        def run() -> transcribe.Transcription | JSONResponse:
+        month = usages.month(request.headers)
+
+        def run() -> tuple[transcribe.Transcription, str] | JSONResponse:
             with busy, tempfile.TemporaryDirectory(prefix="motiff-transcribe-") as folder:
                 # The upload keeps no name of the player's: ffmpeg tells the format from the content.
                 source = Path(folder) / "upload"
@@ -242,14 +254,20 @@ def create_app(
                     return _problem(400, "The file is empty.")
                 if copied > MAX_RECORDING_BYTES:
                     return _problem(413, f"The recording is larger than {MAX_RECORDING_BYTES // (1024 * 1024)} MB. Record a shorter passage, or only the sound.")
-                return transcribe_recording(source, MAX_RECORDING_SECONDS)
+                with source.open("rb") as sound:
+                    receipt = hashlib.file_digest(sound, "sha256").hexdigest()
+                if (refused := month.refusal(usage.SECONDS, receipt=receipt)) is not None:
+                    return _over_limit(refused)
+                return transcribe_recording(source, MAX_RECORDING_SECONDS), receipt
 
         try:
-            result = await run_in_threadpool(run)
+            heard = await run_in_threadpool(run)
         except transcribe.TranscribeError as error:
             return _problem(422, str(error))
-        if isinstance(result, JSONResponse):
-            return result
+        if isinstance(heard, JSONResponse):
+            return heard
+        result, receipt = heard
+        await run_in_threadpool(month.take, usage.SECONDS, usage.seconds_of(result.seconds, request.headers.get(usage.OVERLAP_HEADER)), receipt)
 
         return Response(
             content=result.midi,
@@ -262,7 +280,7 @@ def create_app(
             },
         )
 
-    _add_job_routes(app, work, readers, signed_in_or_probe, probes)
+    _add_job_routes(app, work, readers, signed_in_or_probe, probes, usages)
 
     return app
 
@@ -273,9 +291,14 @@ def _add_job_routes(
     readers: dict[str, engines.Engine],
     signed_in: Callable[[Request], Awaitable[tuple[str | None, Response | None]]],
     probes: probe.Probe | None,
+    usages: usage.Usage,
 ) -> None:
     """POST /jobs, GET /jobs/{id}, GET /jobs/{id}/result and DELETE /jobs/{id} (decision record 0035). signed_in gives
-    probe.PRINCIPAL for the probe key: its jobs are limited in pages and in number (probe.py)."""
+    probe.PRINCIPAL for the probe key: its jobs are limited in pages and in number (probe.py), and nobody's pages are counted for them."""
+
+    def month_of(request: Request) -> usage.Month:
+        # A request with this header is the probe's or was refused (signed_in_or_probe).
+        return usages.month(request.headers, counted=probe.HEADER not in request.headers)
 
     @app.post("/jobs")
     async def create_job(
@@ -303,15 +326,21 @@ def _add_job_routes(
         if isinstance(upload, Response):
             return upload
 
-        def submit() -> str:
+        month = month_of(request)
+
+        def submit() -> str | JSONResponse:
             with tempfile.TemporaryDirectory(prefix="motiff-job-") as folder:
                 written = pages.write_pages(upload, Path(folder), most_pages, numbers)
+                if (refused := month.refusal(usage.PAGES, len(written))) is not None:
+                    return _over_limit(refused)
                 return work.submit(list(zip(numbers or range(1, len(written) + 1), written)), chosen, player)
 
         try:
             job_id = await run_in_threadpool(submit)
         except pages.PageError as error:
             return _problem(422, str(error))
+        if isinstance(job_id, JSONResponse):
+            return job_id
         if probing is not None:
             probe.log("scan job %s made.", job_id)
         status = f"/jobs/{job_id}"
@@ -337,10 +366,23 @@ def _add_job_routes(
         job = await players_job(request, job_id)
         if isinstance(job, Response):
             return job
+        month = month_of(request)
+
+        def fetch() -> dict[str, object] | JSONResponse:
+            # Another job may have used the month up since this one was made; what was counted once may be fetched again.
+            if (refused := month.refusal(usage.PAGES, receipt=job.id)) is not None:
+                return _over_limit(refused)
+            result = work.fetch_result(job)
+            if (count := usage.pages_read(result)) > 0:
+                month.take(usage.PAGES, count, job.id)
+            return result
+
         try:
-            result = await run_in_threadpool(work.fetch_result, job)
+            result = await run_in_threadpool(fetch)
         except jobs.NotFinished:
             return _problem(409, "The pages are still being read.", code="running")
+        if isinstance(result, JSONResponse):
+            return result
         return JSONResponse(result, headers={"Cache-Control": "no-store"})
 
     @app.delete("/jobs/{job_id}")
@@ -390,6 +432,11 @@ def _copy(source, target, limit: int) -> int:  # type: ignore[no-untyped-def]
         target.write(chunk)
         copied += len(chunk)
     return copied
+
+
+def _over_limit(refused: dict[str, object]) -> JSONResponse:
+    """402, not the 403 of an account without Pro nor the 429 of a busy server, which the app would send again."""
+    return JSONResponse(status_code=402, content=refused, headers={"Cache-Control": "no-store"})
 
 
 def _problem(status: int, message: str, code: str | None = None, headers: dict[str, str] | None = None) -> JSONResponse:

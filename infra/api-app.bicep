@@ -31,6 +31,9 @@ param assistantProvider string = ''
 @description('The provider\'s model or deployment name (Assistant:Model).')
 param assistantModel string = ''
 
+@description('The provider\'s cheaper model or deployment, which answers after the month\'s strong answers (Assistant:SimpleModel, 0053); empty for none.')
+param assistantSimpleModel string = ''
+
 @description('The provider\'s endpoint, when it needs one (Assistant:Endpoint).')
 param assistantEndpoint string = ''
 
@@ -76,6 +79,7 @@ var settings = {
   AZURE_CLIENT_ID: identity.properties.clientId // DefaultAzureCredential signs in as this identity
   Assistant__Provider: assistantProvider
   Assistant__Model: assistantModel
+  Assistant__SimpleModel: assistantSimpleModel
   Assistant__Endpoint: assistantEndpoint
   Assistant__Allowed: assistantAllowed
   Assistant__Key: assistantKey
