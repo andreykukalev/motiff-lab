@@ -1,0 +1,75 @@
+# 0051 · A package of pieces is one file
+
+Status: proposed 2027-01-01. Decided by Andrei: that there is a package, what goes in and what never does (2026-12-31,
+2027-01-01; brief 4.1.23 to 4.1.25). Proposed here: the file's format and how it is written and read. The fields are in
+[package-file.md](../../package-file.md).
+
+## Context
+
+A musician gives pieces to a student, a teacher or an ensemble, or moves their own PDFs and recordings to a second iPad,
+by any way a file travels. There is no server, no sign-in and no Pro in it. A piece's notes are a few hundred kilobytes, its
+PDF up to 50 MB and its recordings hundreds of megabytes, so a playlist can be gigabytes. The receiving app may be older than
+the sending one, and the file may arrive cut short.
+
+## Decision
+
+### 1. A ZIP archive with a list inside
+
+The notes are ordinary project files, each PDF and recording is stored as it was added, and `package.json` says what is
+there. The app tells a package by its first bytes, never by its name. The extension and the app's name are not part of the
+format: the format's own names (`motiff-lab-package`, the media type) stay if the app is renamed.
+
+### 2. Written and read in music-core, through streams
+
+`Projects/Packaged` writes a piece at a time and copies files in steps, so neither side holds more than one piece in memory.
+The app opens the files, gives the streams and shows the progress. Nothing of a package crosses the JSON facade but its list.
+
+### 3. What goes to another musician is listed, not what stays
+
+`SharedPiece` makes a new piece from the parts that may go. A field the project file gains later therefore stays home until
+someone decides otherwise; a test over every golden file holds this.
+
+- Always: the working notes with the corrections the sender sees, where they came from, the title and composer, the tempo
+  set for the piece.
+- By choice: each PDF, set of photos and recording; «Мои пометки» as one (pencil, margin notes, highlights, fingering,
+  phrases and bookmarks) with a signature.
+- Never: the stack, observations, takes, conversations, drafts, own versions and other Notes, and also what the sources do
+  not name and is the sender's own work: labels, own chords, keys and sections, ideas, resume points, tags, settings, saved
+  stretches of a recording, marks «что не так».
+
+The reader makes the same copy again, so a package written by something else cannot bring in what this app would not send.
+
+### 4. To the musician's own iPad everything goes
+
+A package says whom it is for. For one's own iPad («Файлы для моего iPad», «Сохранить пакетом») it has no signature and
+nothing in it is someone else's: either only the files, for pieces that came online, or pieces whole, drafts included, since
+a piece too large to save online may be so because of them.
+
+### 5. Nothing is added until all of it is whole
+
+Opening checks the archive, the list and that every piece and file is there. Each file is checked against its fingerprint
+while it is copied aside; only then is anything put into the library. Three refusals have their own words: another kind of
+file, damaged, made by a later version (with that version's number).
+
+### 6. Receiving (the next pull requests)
+
+- A new piece gets a new id. It is already in the library when the id is the same, or when it has a file in common
+  (`SamePiece.Keys`) and the notes, if the package has any, are the same: only then do marks find their places.
+- Someone else's marks are never mixed with one's own. They are a layer of the piece with the signature and the date, shown
+  and hidden apart, not editable, removed whole. This is project file version 29: one build learns to read it before the
+  next writes it, as 0048 did, and it is tried on copies of old pieces. The same version takes the optional `given` of a
+  draft's name that 0052 needs.
+
+## Rejected
+
+- **One JSON file with everything inside**, as the project file holds its PDF: a third larger, and read whole into memory.
+- **A project file with marks cleaned out of it**: each new field would leak until someone remembered it.
+- **Encryption or a checked signature**: there is no account to check it against, and the musician sends the file where they
+  choose. The screens say «подписаны», not «от».
+- **Writing the archive in Swift**: iPadOS has no ZIP of its own to write with, and the rules of what goes are music-core's.
+
+## Consequences
+
+- The app reads each chosen file twice while making a package: once for the fingerprint, so a book shared by ten pieces
+  goes once, and once to copy it.
+- A package with a newer project file than the app knows is refused whole, even if the change is small.

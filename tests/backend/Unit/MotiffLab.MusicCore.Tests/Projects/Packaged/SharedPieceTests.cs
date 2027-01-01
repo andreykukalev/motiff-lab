@@ -1,0 +1,116 @@
+using System.Text.Json.Nodes;
+
+using MotiffLab.MusicCore.Pieces;
+using MotiffLab.MusicCore.Projects;
+using MotiffLab.MusicCore.Projects.Packaged;
+using MotiffLab.MusicCore.Time;
+
+namespace MotiffLab.MusicCore.Tests.Projects.Packaged;
+
+/// <summary>What of a piece goes to another musician (decision record 0051, section 3).</summary>
+public class SharedPieceTests
+{
+    private static readonly DateTimeOffset s_sent = new(2027, 1, 12, 9, 0, 0, TimeSpan.Zero);
+
+    private static readonly IReadOnlySet<string> s_none = new HashSet<string>();
+
+    /// <summary>What a copy without marks may hold in its workspace; the lists the file always writes are empty in it.</summary>
+    private static readonly string[] s_music = ["working", "metadata", "partOf", "tempo", "assembly"];
+
+    public static TheoryData<string> EveryKindOfPiece() =>
+        // "future" holds what a later build would write; such a piece is not copied (PackageWriter.Add).
+        [.. Directory.GetFiles(Path.Combine(AppContext.BaseDirectory, "Golden"), $"v{ProjectFile.Version}-*.motiff.json").Select(static file => Path.GetFileName(file)).Where(static name => !name.Contains("future", StringComparison.Ordinal))];
+
+    private static Project Golden(string name) => ProjectFile.Read(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "Golden", name)));
+
+    private static HashSet<string> AllOf(Project project) => [.. project.Originals.Select(static original => original.Id)];
+
+    private static JsonObject Written(Project project) => JsonNode.Parse(ProjectFile.Write(project))!.AsObject();
+
+    /// <summary>The piece with something of each kind the musician makes.</summary>
+    private static Project Worked() => OriginalOperationsTests.ScannedPdf() with
+    {
+        Phrases = OwnPhrases.Of([new TickSpan(new Tick(0), 960)], [], [], [], new Tick(0), false),
+        Bookmarks = [new Bookmark("b_1", "Начало", BookmarkCategory.PractiseId, new TickSpan(new Tick(0), 960), false, s_sent)],
+        Marks = Marks.Empty.AddNote(new MarginNote("n_0001", new TickSpan(new Tick(0), 960), "не спешить", s_sent)),
+        Labels = [new PlaceLabel(new TickSpan(new Tick(0), 960), "трель", s_sent)],
+        Metadata = new PieceMetadata("Ноктюрн", "Шопен", ["экзамен"], null),
+    };
+
+    [Theory]
+    [MemberData(nameof(EveryKindOfPiece))]
+    public void Without_marks_only_the_music_of_any_piece_goes(string name)
+    {
+        Project project = Golden(name);
+
+        JsonObject sent = Written(SharedPiece.Of(project, AllOf(project), marks: false, s_sent));
+
+        foreach ((string field, JsonNode? value) in sent["workspace"]!.AsObject().Where(static field => !s_music.Contains(field.Key)))
+        {
+            Assert.True(IsNothing(field, value), $"{field} went: {value!.ToJsonString()}");
+        }
+
+        Assert.True(sent["notes"]!.AsArray().Count <= 1 + project.Performances.Count(static version => version.Taken.Count > 0));
+        Assert.DoesNotContain(sent["originals"]!.AsArray(), static original => original!["marks"] is not null || original["segments"] is not null || original["sound"] is not null
+            || original["folder"] is not null || original["held"] is JsonArray { Count: > 0 } || original["data"] is not null);
+    }
+
+    [Theory]
+    [MemberData(nameof(EveryKindOfPiece))]
+    public void With_marks_any_piece_reads_back_as_it_was_sent_and_cleaning_it_again_changes_nothing(string name)
+    {
+        Project project = Golden(name);
+
+        byte[] sent = ProjectFile.Write(SharedPiece.Of(project, project.HasNotes ? s_none : AllOf(project), marks: true, s_sent));
+        Project received = ProjectFile.Read(sent);
+
+        Assert.Equal(sent, ProjectFile.Write(received));
+        Assert.Equal(sent, ProjectFile.Write(SharedPiece.Received(received, marks: true, s_sent)));
+    }
+
+    [Fact]
+    public void The_notes_go_with_the_corrections_the_sender_sees()
+    {
+        Project project = Worked();
+
+        Assert.Equal(project.Edits.Edits, SharedPiece.Of(project, s_none, marks: false, s_sent).Edits.Edits);
+        Assert.True(SharedPiece.Of(project with { EditsOff = true }, s_none, marks: false, s_sent).Edits.IsEmpty);
+    }
+
+    [Fact]
+    public void The_five_kinds_of_marks_go_together_and_nothing_else_of_the_senders_work()
+    {
+        Project project = Worked();
+
+        Project sent = SharedPiece.Of(project, AllOf(project), marks: true, s_sent);
+
+        Assert.Equal(project.Marks, sent.Marks);
+        Assert.Equal(project.Bookmarks, sent.Bookmarks);
+        Assert.Equal(project.DocumentMarks, sent.DocumentMarks);
+        Assert.Equal(project.Phrases.Spans, sent.Phrases.Spans);
+        Assert.Null(sent.Phrases.Remembered);
+        Assert.Empty(sent.Labels);
+        Assert.Equal(("Ноктюрн", "Шопен", 0), (sent.Details.Title.Value, sent.Details.Composer?.Value, sent.Details.Tags.Count));
+    }
+
+    [Fact]
+    public void A_pdf_that_stays_home_is_a_removed_original_that_the_same_file_brings_back_with_the_marks()
+    {
+        Project sent = SharedPiece.Of(Worked(), s_none, marks: true, s_sent);
+
+        Assert.Null(sent.FindOriginal(PieceOriginal.DocumentId));
+        Assert.Equal(PieceOriginal.DocumentId, Assert.Single(sent.WorkingProvenance.From).Original);
+
+        Project found = sent.AddOriginal(new PieceOriginal(PieceOriginal.DocumentId, OriginalKind.Pdf, "другое имя.pdf", OriginalKept.File, s_sent), OriginalOperationsTests.s_pdf, OriginalOperationsTests.Pages(sent.Source));
+        Assert.Equal("Coda", Assert.Single(found.DocumentMarks.Bookmarks).Name);
+    }
+
+    private static bool IsNothing(string field, JsonNode? value) => value switch
+    {
+        null => true,
+        JsonArray list => list.Count == 0,
+        JsonObject fields when field == "bookmarks" => fields["items"] is JsonArray { Count: 0 } && fields["categories"]!.AsArray().All(static category => category!["name"] is null),
+        JsonObject fields => fields.All(static each => IsNothing(each.Key, each.Value)),
+        _ => false,
+    };
+}
