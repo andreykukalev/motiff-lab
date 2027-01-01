@@ -124,9 +124,9 @@ struct PolkaCountBeats: View {
         let face = PolkaType.speedValue.sized(sounds ? PolkaCountMeasure.beatSounding : PolkaCountMeasure.beat)
         return Text(String(shown.count.beats[index].number))
             .font(face.fixedFont).monospacedDigit()
-            .foregroundStyle(sounds ? PolkaColor.onBrass : PolkaColor.textMuted)
+            .foregroundStyle(sounds ? PolkaColor.ink : PolkaColor.textMuted)
             .frame(width: PolkaSize.control, height: PolkaSize.control)
-            .background(sounds ? PolkaColor.brass : Color.clear, in: RoundedRectangle(cornerRadius: PolkaRadius.md))
+            .background(sounds ? PolkaColor.on : Color.clear, in: RoundedRectangle(cornerRadius: PolkaRadius.md))
     }
 
     /// The beat the music comes in on: a note, not a number.
@@ -162,7 +162,7 @@ struct PolkaBeatDots: View {
     private func dot(_ beat: Int) -> some View {
         let first = beat == 0, now = beat == shown.now
         let size = now ? (first ? PolkaSize.beatNowFirst : PolkaSize.beatNow) : first ? PolkaSize.beatFirst : PolkaSize.beatRest
-        return Circle().fill(now ? PolkaColor.brass : shown.silent ? Color.clear : PolkaColor.controlBorder)
+        return Circle().fill(now ? PolkaColor.on : shown.silent ? Color.clear : PolkaColor.controlBorder)
             .overlay {
                 Circle().strokeBorder(now ? PolkaColor.edge : shown.silent ? PolkaColor.controlBorder : Color.clear,
                                       lineWidth: now ? PolkaCountMeasure.rim : PolkaCountMeasure.ring)

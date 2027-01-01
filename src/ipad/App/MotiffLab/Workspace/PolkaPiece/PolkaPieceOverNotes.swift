@@ -249,6 +249,6 @@ struct PolkaPieceOverNotes: View {
         .foregroundStyle(PolkaColor.text2)
         .padding(.horizontal, PolkaSpace.sm)
         .padding(.vertical, PolkaSpace.xs)
-        .background(PolkaColor.surface2, in: RoundedRectangle(cornerRadius: PolkaRadius.sm))
+        .background(PolkaColor.track, in: RoundedRectangle(cornerRadius: PolkaRadius.sm))
     }
 }

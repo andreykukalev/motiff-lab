@@ -7,8 +7,6 @@ import SwiftUI
 enum PolkaToolMeasure {
     /// kit rules 30.12, «Карточка инструмента»; canvas TL-01: между карточками 10
     static let gap: CGFloat = 10
-    /// kit rules 30.12, «Карточка инструмента»; canvas TL-01: скругление карточки 16
-    static let radius: CGFloat = 16
     /// canvas TL-01: свёрнутая карточка 54
     static let header: CGFloat = 54
     /// canvas IN-32: карточка со второй строкой 60
@@ -29,8 +27,6 @@ enum PolkaToolMeasure {
     static let chordColumns: Int = 4
     /// canvas B-49: клетка аккорда 56
     static let chordCell: CGFloat = 56
-    /// canvas B-49: скругление клетки аккорда 11
-    static let chordRadius: CGFloat = 11
     /// canvas B-49: между клетками аккордов 6
     static let chordGap: CGFloat = 6
     /// canvas B-09 (30.12): карточка подсказок над полкой 400 с полями по 8

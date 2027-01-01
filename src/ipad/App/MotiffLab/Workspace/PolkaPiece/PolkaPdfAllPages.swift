@@ -150,7 +150,7 @@ private struct PolkaPdfPagePicture: View {
         let shape = RoundedRectangle(cornerRadius: PolkaSpace.xs)
         let outline = PolkaSpace.xxs + PolkaPdfMeasure.pagesOpen
         return ZStack {
-            PolkaColor.surface2
+            PolkaColor.track
             if let picture { Image(uiImage: picture).resizable() }
         }
         .frame(width: size.width, height: size.height)

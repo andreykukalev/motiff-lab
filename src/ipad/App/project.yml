@@ -120,7 +120,7 @@ targets:
         COREML_CODEGEN_LANGUAGE: None
         CODE_SIGN_STYLE: Automatic
         GENERATE_INFOPLIST_FILE: YES
-        INFOPLIST_KEY_CFBundleDisplayName: Motiff Lab
+        INFOPLIST_KEY_CFBundleDisplayName: $(MOTIFF_APP_NAME)
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
         INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents: YES
@@ -129,10 +129,10 @@ targets:
         INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace: YES
         # Photos of pages (v0.4, experiment «Фото страниц»): the document camera photographs the pages on the iPad. In
         # English, as the app's other Info.plist strings (they are not localised).
-        INFOPLIST_KEY_NSCameraUsageDescription: "Motiff Lab photographs the pages of your sheet music to make a piece of them. The photos stay on this iPad until you send a page to read its notes."
+        INFOPLIST_KEY_NSCameraUsageDescription: "$(MOTIFF_APP_NAME) photographs the pages of your sheet music to make a piece of them. The photos stay on this iPad until you send a page to read its notes."
         # Dictation into the assistant's field (v0.6.4, experiment «Диктовка»): speech is recognised on the iPad itself only.
-        INFOPLIST_KEY_NSMicrophoneUsageDescription: "Motiff Lab hears what you dictate into a text field, and records your own playing when you press Record yourself. The sound stays on this iPad: dictation is recognised on the iPad itself and never recorded, and your takes are kept only here. Nothing is sent."
-        INFOPLIST_KEY_NSSpeechRecognitionUsageDescription: "Motiff Lab turns what you dictate into text on this iPad itself. Nothing you say is sent to Apple or to Motiff Lab."
+        INFOPLIST_KEY_NSMicrophoneUsageDescription: "$(MOTIFF_APP_NAME) hears what you dictate into a text field, and records your own playing when you press Record yourself. The sound stays on this iPad: dictation is recognised on the iPad itself and never recorded, and your takes are kept only here. Nothing is sent."
+        INFOPLIST_KEY_NSSpeechRecognitionUsageDescription: "$(MOTIFF_APP_NAME) turns what you dictate into text on this iPad itself. Nothing you say is sent to Apple or to $(MOTIFF_APP_NAME)."
         SUPPORTS_MACCATALYST: NO
         SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
         SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD: NO

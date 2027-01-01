@@ -87,8 +87,8 @@ test("the pressed and on states are the tokens they name, in both themes", () =>
     const css = read(CSS);
     const [light, dark] = css.split(':root[data-polka-theme="dark"]');
     assert.match(swift, /static let statePrimaryPressed = PolkaColorPair\(light: PolkaRGBA\(0x3F3B34\), dark: PolkaRGBA\(0xD8D1C3\)\)/);
-    assert.match(swift, /static let stateToggleOn = PolkaColorPair\(light: PolkaRGBA\(0x141414\), dark: PolkaRGBA\(0xE3B65B\)\)/);
-    assert.match(swift, /static let stateToggleThumb = PolkaColorPair\(light: PolkaRGBA\(0xFFFFFF\), dark: PolkaRGBA\(0x0E0D0A\)\)/);
+    assert.match(swift, /static let stateToggleOn = PolkaColorPair\(light: PolkaRGBA\(0xA87820\), dark: PolkaRGBA\(0xC99A3C\)\)/);
+    assert.match(swift, /static let stateToggleThumb = PolkaColorPair\(light: PolkaRGBA\(0xFFFFFF\), dark: PolkaRGBA\(0xFFFFFF\)\)/);
     assert.match(light, /--polka-color-state-play-pressed: #A87820;/);
     assert.match(dark, /--polka-color-state-play-pressed: #C99A3C;/);
     assert.doesNotMatch(css, /\{color\./, "no reference is left unresolved");
@@ -232,11 +232,13 @@ test("every measure the kit's tokens lack says where the kit or the canvas state
 test("the kit's components and the screens built of them take every value from the tokens", () => {
     const generated = new Set(["PolkaTokens.swift", "PolkaTypeTokens.swift", "PolkaSizeTokens.swift", "PolkaMeasures.swift", "PolkaPdfMeasures.swift", "PolkaStylusMeasures.swift", "PolkaLaneMeasures.swift", "PolkaSigninMeasures.swift", "PolkaLibraryMeasures.swift", "PolkaAssistantMeasures.swift", "PolkaTouchMeasures.swift", "PolkaMapMeasures.swift", "PolkaTempoMeasures.swift", "PolkaCountMeasures.swift", "PolkaMessageMeasures.swift", "PolkaBarMeasures.swift", "PolkaBookmarkMeasures.swift", "PolkaMarginMeasures.swift", "PolkaShelfMeasures.swift", "PolkaHelpMeasures.swift", "PolkaFormMeasures.swift", "PolkaToolMeasures.swift", "PolkaTakeMeasures.swift", "PolkaStackMeasures.swift", "PolkaRecordMeasures.swift", "PolkaCompareMeasures.swift", "PolkaIconName.swift", "PolkaValues.swift"]);
     const swiftIn = (folder) => readdirSync(new URL(`${folder}/`, root)).filter((name) => name.endsWith(".swift") && !generated.has(name)).map((name) => `${folder}/${name}`);
-    const screens = ["PolkaPiece", "PolkaLibrary", "PolkaRecording", "PolkaIntake"].flatMap((folder) => swiftIn(`src/ipad/App/MotiffLab/Workspace/${folder}`));
+    const screens = ["PolkaPiece", "PolkaShared", "PolkaLibrary", "PolkaRecording", "PolkaIntake"].flatMap((folder) => swiftIn(`src/ipad/App/MotiffLab/Workspace/${folder}`));
     const sources = [...swiftIn(kit), ...screens];
     assert.ok(sources.length > 20);
     for (const name of sources) {
-        const code = read(name).replace(/\/\/.*$/gm, "").replace(/"(?:[^"\\]|\\.)*"/g, '""');
+        let code = read(name).replace(/"""[^]*?"""/g, "").replace(/\/\/.*$/gm, "").replace(/"(?:[^"\\]|\\.)*"/g, '""');
+        // What the screens share counts too (the children of a layout, how many names are shown), each count named.
+        if (name.includes("/PolkaShared/")) code = code.replace(/static let .*$/gm, "").replace(/\[[\d, ]+\]/g, "[]");
         for (const match of code.matchAll(/(?<![\w.])\d+(?:\.\d+)?(?![\w.])/g)) {
             assert.ok(["0", "1", "2"].includes(match[0]), `${name}: ${match[0]} at ${code.slice(0, match.index).split("\n").length}`);
         }
@@ -253,12 +255,8 @@ test("no screen draws the ground or the shadow of a window, a panel or a menu it
     const table = `${kit}/PolkaSurface.swift`;
     const own = {
         [`${kit}/PolkaWindow.swift`]: 1, // a window over the notes while it is pulled down
-        [`${app}/Workspace/PolkaLibrary/PolkaLibraryScreen.swift`]: 2, // the library's own ground; its column over the list
-        [`${app}/Workspace/PolkaLibrary/PolkaSettings.swift`]: 1, // the column of the settings' sections
-        [`${app}/Workspace/PolkaLibrary/PolkaSignInWindow.swift`]: 2, // the warm half of a new account's window
-        [`${app}/Workspace/PolkaPiece/PolkaPieceLabelViews.swift`]: 1, // a label's menu in the notes
+        [`${app}/Workspace/PolkaLibrary/PolkaLibraryScreen.swift`]: 1, // its column over the list
         [`${app}/Workspace/PolkaPiece/PolkaWholeSections.swift`]: 1, // the lens over the whole piece
-        [`${app}/Workspace/PolkaRecording/PolkaRecordingKeyboard.swift`]: 1, // the ground under the keys
         [`${app}/Workspace/PolkaShared/PolkaPiecePanelHost.swift`]: 1, // the assistant's card beside the notes
     };
     const made = new Set([table, ...SWIFT_TOKEN_FILES]);
@@ -266,11 +264,11 @@ test("no screen draws the ground or the shadow of a window, a panel or a menu it
     for (const name of [...filesUnder(kit), ...filesUnder(`${app}/Workspace`)]) {
         if (!name.endsWith(".swift") || made.has(name) || name.includes("/PolkaGallery")) continue;
         const code = read(name).replace(/\/\/.*$/gm, "");
-        const count = [...code.matchAll(/PolkaColor\.(?:window|ground|side)\b|PolkaShadow\.(?:popover|dialog)\b|\.presentationBackground\b/g)].length;
+        const count = [...code.matchAll(/PolkaShadow\.(?:popover|dialog)\b|\.presentationBackground\b/g)].length;
         if (count > 0) drawn[name] = count;
     }
     assert.deepEqual(drawn, own, "take the surface from PolkaSurface (.polkaSurface), or lower the count of what moved to it");
-    assert.match(read(table), /static let window = [^]*static let panel = [^]*static let popover = [^]*static let list = /);
+    assert.match(read(table), /static let window = [^]*static let panel = [^]*static let popover = /);
 });
 
 // The kit of 21 December, revision 52 (kit rules, «Лист на пюпитре» and «Весь холст в виде «Лист на пюпитре»»): the light
@@ -281,19 +279,18 @@ test("the light shelf, the place's fill and the cue of revision 52 are the kit's
     const swift = SWIFT_TOKEN_FILES.map(read).join("");
     const css = read(CSS);
     const [light, dark] = css.split(':root[data-polka-theme="dark"]');
-    assert.match(swift, /static let shelf = PolkaColorPair\(light: PolkaRGBA\(0xFFFFFF\), dark: PolkaRGBA\(0x1B1916\)\)/);
+    assert.match(swift, /static let shelf = PolkaColorPair\(light: PolkaRGBA\(0xF8F1EA\), dark: PolkaRGBA\(0x26201B\)\)/);
     assert.match(swift, /static let band = PolkaColorPair\(light: PolkaRGBA\(0xE3B65B, alpha: 0\.12\), dark: PolkaRGBA\(0xE3B65B, alpha: 0\.2\)\)/);
-    assert.match(swift, /static let surfaceSelected = PolkaColorPair\(light: PolkaRGBA\(0xF7F5EF\), dark: PolkaRGBA\(0x3A3226\)\)/);
     assert.match(swift, /static let shelf: CGFloat = 88\n/);
     assert.match(swift, /static let strip: CGFloat = 96\n/);
     assert.match(swift, /static let stripRest: CGFloat = 32\n/);
-    assert.match(swift, /static let reach: CGFloat = 64\n/);
+    assert.match(swift, /static let reach: CGFloat = 60\n/);
     const measures = read(SWIFT_MEASURES);
     assert.doesNotMatch(measures, /stripBeforePupitr|stripTrack\b|stripViewport/, "the strip of before «Лист на пюпитре» is gone");
     assert.match(swift, /static let cueHeight: CGFloat = 48\n {4}static let cueRadius: CGFloat = 24\n {4}static let cueBorder: CGFloat = 2\n {4}static let cueMarkWidth: CGFloat = 3\n/);
     assert.doesNotMatch(swift, /cueBorderColor|cueMarkColor/, "the cue's colour is color.playhead, read by its own name");
-    assert.match(light, /--polka-color-shelf: #FFFFFF;/);
-    assert.match(dark, /--polka-color-shelf: #1B1916;/);
+    assert.match(light, /--polka-color-shelf: #F8F1EA;/);
+    assert.match(dark, /--polka-color-shelf: #26201B;/);
     assert.match(light, /--polka-color-band: rgba\(227,\s*182,\s*91,\s*0\.12\);/);
     assert.match(light, /--polka-size-strip: 96px;/);
     assert.match(light, /--polka-size-cue-border-color: var\(--polka-color-playhead\);/);
@@ -305,7 +302,7 @@ test("the light shelf, the place's fill and the cue of revision 52 are the kit's
 test("the tokens of 22 December, revision 103, are the kit's tokens, the assistant's two colours with their dark values", () => {
     const swift = SWIFT_TOKEN_FILES.map(read).join("");
     const [light, dark] = read(CSS).split(':root[data-polka-theme="dark"]');
-    assert.match(swift, /static let questionBubble = PolkaColorPair\(light: PolkaRGBA\(0xE7E2D6\), dark: PolkaRGBA\(0x403A30\)\)/);
+    assert.match(swift, /static let questionBubble = PolkaColorPair\(light: PolkaRGBA\(0xF4D696\), dark: PolkaRGBA\(0x5E4919\)\)/);
     assert.match(swift, /static let sourceReading = PolkaColorPair\(light: PolkaRGBA\(0x8A6420\), dark: PolkaRGBA\(0xE3B65B\)\)/);
     assert.match(swift, /static let handDigit = PolkaTextStyle\(family: \.hand, weight: 600, size: 21,/);
     assert.match(swift, /static let handPlaceLong = PolkaTextStyle\(family: \.hand, weight: 600, size: 20, lineHeight: 0\.85,/);
@@ -314,20 +311,20 @@ test("the tokens of 22 December, revision 103, are the kit's tokens, the assista
     assert.match(swift, /static let sourceTag = PolkaTextStyle\(family: \.ui, weight: 600, size: 13,/);
     assert.match(swift, /static let basisTagHeight: CGFloat = 30\n {4}static let basisTagRadius: CGFloat = 15\n/);
     assert.match(swift, /static let basisTagHit: CGFloat = 44\n/);
-    assert.match(light, /--polka-color-question-bubble: #E7E2D6;/);
-    assert.match(dark, /--polka-color-question-bubble: #403A30;/);
+    assert.match(light, /--polka-color-question-bubble: #F4D696;/);
+    assert.match(dark, /--polka-color-question-bubble: #5E4919;/);
     assert.match(light, /--polka-color-source-reading: #8A6420;/);
     assert.match(dark, /--polka-color-source-reading: #E3B65B;/);
 });
 
 // The kit of 23 December, evening, revision 143 (kit rules, «Полка „Место в центре“, PDF и скрытие панелей»): the sound is
-// a target like the others, the place in the middle has its one width (29 December), and what a touch of empty paper is measured by
+// a target like the others, the place in the middle has its one width (1 January 2027), and what a touch of empty paper is measured by
 // (the paper's margin, the zones that take a touch first) is named for the app and the page, how far a finger may slip for the
 // app alone, as every `behavior` token.
 test("the tokens of 23 December, revision 143, are the kit's tokens: the place in the middle and the empty paper", () => {
     const swift = SWIFT_TOKEN_FILES.map(read).join("");
     const css = read(CSS);
-    const sizes = { play: 64, shelfPlace: 244, shelfStep: 70, shelfHand: 46, shelfTempoStep: 48, shelfTempo: 108,
+    const sizes = { play: 60, shelfPlace: 232, shelfStep: 44, shelfHand: 45, shelfTempoStep: 42, shelfTempo: 92,
         paperMargin: 44, hitPlaceEdge: 48, hitCursor: 24, hitStaff: 14, hitNotehead: 22 };
     for (const [name, value] of Object.entries(sizes)) assert.match(swift, new RegExp(`static let ${name}: CGFloat = ${value}\\n`), name);
     assert.match(swift, /static let panels: TimeInterval = 0\.36\n/);
@@ -335,9 +332,21 @@ test("the tokens of 23 December, revision 143, are the kit's tokens: the place i
     assert.match(css, /--polka-size-hit-place-edge: 48px;/);
 });
 
-test("the amber plate of 30 December is dark in the dark theme, so nothing on it is written in the brass's own dark ink", () => {
-    assert.match(SWIFT_TOKEN_FILES.map(read).join(""), /static let contextChip = PolkaColorPair\(light: PolkaRGBA\(0xF4D696\), dark: PolkaRGBA\(0x574318\)\)/);
-    const filled = filesUnder("src/ipad/App/MotiffLab").filter((path) => path.endsWith(".swift") && read(path).includes("PolkaColor.contextChip"));
-    assert.ok(filled.length > 0);
-    for (const path of filled) assert.doesNotMatch(read(path), /PolkaColor\.onBrass/, path);
+// The kit of 1 January 2027 (kit rules, «Шесть правил вида»): one warm tone, white under what is pressed, `on` for what is on, open or
+// chosen. The kit keeps the names of before as aliases for its own sheets; the code says what a thing is by the new ones.
+test("the code names the tones of 1 January 2027, and the plate of what is on is dark in the dark theme", () => {
+    assert.match(SWIFT_TOKEN_FILES.map(read).join(""), /static let on = PolkaColorPair\(light: PolkaRGBA\(0xF4D696\), dark: PolkaRGBA\(0x5E4919\)\)/);
+    const made = new Set([...SWIFT_TOKEN_FILES, CSS]);
+    const before = /PolkaColor\.(?:surface2|surface3|surfaceSelected|side|hair|borderSoft|brass|contextChip|questionBubble|ground|window|shelf|onBrass)\b|--polka-color-(?:surface-2|surface-3|surface-selected|side|hair|border-soft|brass|context-chip|question-bubble|ground|window|shelf|on-brass)\)/;
+    for (const path of [...filesUnder("src/ipad/App/MotiffLab"), ...filesUnder("src/ipad/App/Web"), ...filesUnder("src/ipad/Internal")]) {
+        if (/\.(?:swift|css)$/.test(path) && !made.has(path)) assert.doesNotMatch(read(path), before, path);
+    }
+});
+
+// The chosen place is marked by `band` on the notes, and nothing else is (kit rules, «Шесть правил вида», 4).
+test("only the chosen place on the notes takes the place's fill", () => {
+    const marks = ["PolkaPiece/PolkaWholeMarks", "PolkaRecording/PolkaWaveMarks", "PolkaLibrary/PolkaLibraryCardFacts"]
+        .map((name) => `src/ipad/App/MotiffLab/Workspace/${name}.swift`); // the whole piece, the wave, the words a search found
+    const taken = filesUnder("src/ipad/App/MotiffLab").filter((path) => path.endsWith(".swift") && !SWIFT_TOKEN_FILES.includes(path) && /PolkaColor\.band\b/.test(read(path)));
+    assert.deepEqual(taken.sort(), marks.sort());
 });

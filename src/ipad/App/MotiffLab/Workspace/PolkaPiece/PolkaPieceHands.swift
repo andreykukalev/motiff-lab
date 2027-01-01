@@ -9,7 +9,7 @@ struct PolkaPieceHands: View {
 
     var body: some View {
         if chords.on {
-            Color.clear.frame(width: PolkaShelfMeasure.hands, height: PolkaSize.reach)
+            Color.clear.frame(width: PolkaSize.shelfHands, height: PolkaSize.reach)
         } else {
             PolkaShelfHands(text: session.text, hands: session.hands, apart: session.handsApart, waits: session.soundWaits, player: session.player)
         }
@@ -41,8 +41,8 @@ struct PolkaShelfHands: View {
         HStack(spacing: 0) {
             ForEach(Self.order, id: \.self) { button($0, waits: waits) }
         }
-        .frame(width: PolkaShelfMeasure.hands, height: PolkaSize.reach)
-        .background(PolkaColor.surface2, in: RoundedRectangle(cornerRadius: PolkaShelfMeasure.handsRadius))
+        .frame(width: PolkaSize.shelfHands, height: PolkaSize.reach)
+        .background(PolkaColor.track, in: RoundedRectangle(cornerRadius: PolkaRadius.md))
         .accessibilityElement(children: .contain)
     }
 
@@ -55,7 +55,7 @@ struct PolkaShelfHands: View {
         } label: {
             sign(hand).frame(width: PolkaSize.shelfHand, height: PolkaSize.reach)
         }
-        .buttonStyle(PolkaPlateStyle(chosen: chosen, cornerRadius: PolkaRadius.lg))
+        .buttonStyle(PolkaSegmentStyle(chosen: chosen, inset: PolkaFormMeasure.trackInset))
         .polkaUnavailable(waits)
         .help(title)
         .accessibilityLabel(title)

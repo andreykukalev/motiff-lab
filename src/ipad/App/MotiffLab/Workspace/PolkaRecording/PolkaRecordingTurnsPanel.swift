@@ -72,11 +72,7 @@ struct PolkaRecordingTurnsPanel: View {
                     .accessibilityIdentifier("ml-turns-none")
             }
         }
-        .background(PolkaColor.paper)
-        .clipShape(RoundedRectangle(cornerRadius: PolkaRadius.lg))
-        .overlay {
-            RoundedRectangle(cornerRadius: PolkaRadius.lg).strokeBorder(PolkaColor.line, lineWidth: PolkaSize.lineWidth).allowsHitTesting(false)
-        }
+        .polkaRaised()
     }
 
     private var recordButton: some View {
@@ -88,7 +84,7 @@ struct PolkaRecordingTurnsPanel: View {
                     .frame(width: PolkaTakeMeasure.recordDot, height: PolkaTakeMeasure.recordDot)
             }
             .frame(width: PolkaTakeMeasure.recordButton, height: PolkaTakeMeasure.recordButton)
-            .background(PolkaColor.paper, in: Circle())
+            .background(PolkaColor.raised, in: Circle())
             .contentShape(Circle())
         }
         .buttonStyle(PolkaPressStyle(cornerRadius: PolkaTakeMeasure.recordButton / 2))
@@ -173,7 +169,7 @@ private struct PolkaRecordingTurnRow: View {
             .padding(.horizontal, PolkaSpace.lg)
             .padding(.vertical, PolkaRecordMeasure.turnsInset)
             .frame(maxWidth: .infinity, minHeight: PolkaRecordMeasure.turnsRow)
-            .background(sounding ? PolkaRecordMeasure.turnsSounding : PolkaColor.paper)
+            .background(sounding ? PolkaRecordMeasure.turnsSounding : Color.clear)
         }
         .buttonStyle(PolkaPressStyle(cornerRadius: 0))
         .polkaUnavailable(waits)

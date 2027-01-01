@@ -5,7 +5,7 @@ import SwiftUI
 /// without words; its handle, `exit-slider-handle` round on `ledge` with the arrow, slides to the exit's sign at the end.
 /// Only a release past `exit-slider-threshold` of the way leaves; short of it, or the touch taken away, the handle
 /// springs back, and a tap never leaves. While a finger holds it, it is opaque and a hint under it says what to do
-/// (`slide`), past the threshold `release`, with the handle `brass`. VoiceOver and Switch Control leave in one action,
+/// (`slide`), past the threshold `release`, with the handle `edge`. VoiceOver and Switch Control leave in one action,
 /// the named one or the escape. The kit has no double arrow nor an exit sign: `right` stands for both, on the handle and
 /// at the end (Andrei's answer 4 of 18.12: an arrow, not a «×», which asks for a tap that does not leave).
 struct PolkaExitSlider: View {
@@ -59,7 +59,7 @@ struct PolkaExitSlider: View {
         let past = slid.map(Self.leaves) ?? false
         return ZStack(alignment: .leading) {
             Capsule().fill(PolkaColor.paper)
-            Capsule().fill(PolkaColor.hair)
+            Capsule().fill(PolkaColor.line)
                 .frame(width: PolkaSize.exitSliderHandle + Self.travel * (slid ?? 0))
                 .padding(Self.inset)
             PolkaIcon(Self.endSign, size: PolkaMeasure.iconLarge)
@@ -67,9 +67,9 @@ struct PolkaExitSlider: View {
                 .frame(maxWidth: .infinity, alignment: .trailing)
                 .padding(.trailing, PolkaSpace.md)
             PolkaIcon(.right, size: PolkaMeasure.iconSmall)
-                .foregroundStyle(past ? PolkaColor.onBrass : PolkaColor.onLedge)
+                .foregroundStyle(past ? PolkaColor.ink : PolkaColor.onLedge)
                 .frame(width: PolkaSize.exitSliderHandle, height: PolkaSize.exitSliderHandle)
-                .background(past ? PolkaColor.brass : PolkaColor.ledge, in: Circle())
+                .background(past ? PolkaColor.on : PolkaColor.ledge, in: Circle())
                 .offset(x: Self.inset + Self.travel * (slid ?? 0))
         }
         .frame(width: PolkaSize.exitSlider.width, height: PolkaSize.exitSlider.height)

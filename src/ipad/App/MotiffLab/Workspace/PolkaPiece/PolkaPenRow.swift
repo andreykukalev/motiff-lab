@@ -23,7 +23,7 @@ struct PolkaPenRow<Pen: PenHolder>: View {
         .padding(.vertical, PolkaSpace.xs)
         .frame(maxWidth: .infinity, minHeight: PolkaStylusMeasure.rowHeight, alignment: .leading)
         .background(PolkaColor.paper)
-        .overlay(alignment: .top) { Rectangle().fill(PolkaColor.hair).frame(height: PolkaSize.lineWidth) }
+        .overlay(alignment: .top) { Rectangle().fill(PolkaColor.line).frame(height: PolkaSize.lineWidth) }
         .polkaCatches(overNotes: true)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(text[pen.pen.inHand.words])
@@ -92,11 +92,13 @@ struct PolkaPenRow<Pen: PenHolder>: View {
 
     private var takeOff: some View {
         let chosen = pen.pen.has(.noFill)
-        return Button(text[StylusPalette.Choice.noFill.words]) { pen.pen.take(.noFill) }
-            .buttonStyle(.polka(.normal))
-            .overlay { if chosen { RoundedRectangle(cornerRadius: PolkaRadius.md).strokeBorder(PolkaColor.ink, lineWidth: PolkaStylusMeasure.rowToolBorder) } }
-            .polkaSelected(chosen)
-            .accessibilityIdentifier("ml-pencil-unfill")
+        return Button { pen.pen.take(.noFill) } label: {
+            Text(text[StylusPalette.Choice.noFill.words]).polkaText(PolkaType.label)
+                .padding(.horizontal, PolkaSpace.lg).frame(minHeight: PolkaSize.control)
+        }
+        .buttonStyle(PolkaPresetStyle(chosen: chosen))
+        .polkaSelected(chosen)
+        .accessibilityIdentifier("ml-pencil-unfill")
     }
 
     // MARK: - Its parts
@@ -113,10 +115,7 @@ struct PolkaPenRow<Pen: PenHolder>: View {
             .foregroundStyle(PolkaColor.ink)
             .padding(.horizontal, PolkaSpace.md)
             .frame(minWidth: named ? PolkaStylusMeasure.rowToolWidth : PolkaSize.control, minHeight: PolkaSize.control)
-            .overlay {
-                shape.strokeBorder(chosen ? PolkaColor.ink : PolkaColor.controlBorder,
-                                   lineWidth: chosen ? PolkaStylusMeasure.rowToolBorder : PolkaMeasure.controlBorderWidth)
-            }
+            .polkaFace(on: chosen, in: shape)
         }
         .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md))
         .accessibilityLabel(text[hand.words])
@@ -130,16 +129,14 @@ struct PolkaPenRow<Pen: PenHolder>: View {
         }
     }
 
-    /// A colour, ringed while it is chosen, or a thickness, framed.
+    /// A colour, ringed while it is chosen, or a thickness, on `on`.
     private func button(_ choice: StylusPalette.Choice) -> some View {
         let chosen = pen.pen.has(choice)
-        let shape = RoundedRectangle(cornerRadius: isWidth(choice) ? PolkaRadius.sm : PolkaSize.touchMin / 2)
         return Button { pen.pen.take(choice) } label: {
             PolkaPenSample(choice: choice, size: PolkaStylusMeasure.rowDot, tint: tint)
                 .frame(width: PolkaSize.touchMin, height: PolkaSize.touchMin)
-                .overlay {
-                    if chosen { shape.strokeBorder(PolkaColor.ink, lineWidth: isWidth(choice) ? PolkaStylusMeasure.rowToolBorder : PolkaStylusMeasure.rowRing) }
-                }
+                .polkaFace(on: chosen && isWidth(choice), quiet: true, in: RoundedRectangle(cornerRadius: PolkaRadius.sm))
+                .overlay { if chosen, !isWidth(choice) { Circle().strokeBorder(PolkaColor.ink, lineWidth: PolkaStylusMeasure.rowRing) } }
         }
         .buttonStyle(PolkaPressStyle(cornerRadius: PolkaSize.touchMin / 2))
         .accessibilityLabel(text[choice.words])
@@ -160,6 +157,6 @@ struct PolkaPenRow<Pen: PenHolder>: View {
     }
 
     private var divider: some View {
-        Rectangle().fill(PolkaColor.hair).frame(width: PolkaSize.lineWidth, height: PolkaStylusMeasure.rowDivider).accessibilityHidden(true)
+        Rectangle().fill(PolkaColor.line).frame(width: PolkaSize.lineWidth, height: PolkaStylusMeasure.rowDivider).accessibilityHidden(true)
     }
 }

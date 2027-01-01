@@ -4,7 +4,7 @@ import SwiftUI
 /// L2-10): its whole title (a long one in two lines, the row then higher) over its composer and, for a PDF without notes,
 /// what the iPad would read of it, what it has as five signs in
 /// places of their own, faint where it has none (`PolkaLibraryMaterials`), where it was left, and «⋯» with `more`. The
-/// piece opened last stands on `band` with «Открыта» after its title. `compact` (under 640, and at the accessibility text
+/// piece opened last stands on `on-soft` with «Открыта» after its title. `compact` (under 640, and at the accessibility text
 /// sizes), the signs of what it has follow the composer and the place ends the second line. Where it was left is asked
 /// for as the row comes into view (`PolkaLibraryFacts`). A tap opens the piece where it was left; while pieces are chosen
 /// («Выбрать») a circle leads the row in place of the stack's sign, a tap ticks it and «⋯» is hidden. While its notes are read from its PDF that stands
@@ -170,7 +170,7 @@ struct PolkaLibraryRow: View {
     }
 }
 
-/// «Открыта» or «Звучит» on `context-chip`: after the title of the piece opened last, and first in its strip.
+/// «Открыта» or «Звучит» on `on`: after the title of the piece opened last, and first in its strip.
 struct PolkaLibraryOpenPill: View {
     let words: String
 
@@ -180,7 +180,7 @@ struct PolkaLibraryOpenPill: View {
             .foregroundStyle(PolkaColor.ink)
             .padding(.horizontal, PolkaSpace.sm)
             .padding(.vertical, PolkaSpace.xs)
-            .background(PolkaColor.contextChip, in: RoundedRectangle(cornerRadius: PolkaLibraryMeasure.pillRadius))
+            .background(PolkaColor.on, in: RoundedRectangle(cornerRadius: PolkaLibraryMeasure.pillRadius))
     }
 }
 
@@ -292,9 +292,9 @@ struct PolkaLibraryCheck: View {
 
     var body: some View {
         ZStack {
-            Circle().fill(on ? PolkaColor.ink : PolkaColor.paper)
+            Circle().fill(on ? PolkaColor.ink : PolkaColor.raised)
             Circle().strokeBorder(on ? PolkaColor.ink : PolkaColor.controlBorder, lineWidth: PolkaMeasure.selectedBorder)
-            if on { PolkaIcon(.check, size: PolkaMeasure.iconSmall).foregroundStyle(PolkaColor.paper) }
+            if on { PolkaIcon(.check, size: PolkaMeasure.iconSmall).foregroundStyle(PolkaColor.onInk) }
         }
         .frame(width: PolkaLibraryMeasure.check, height: PolkaLibraryMeasure.check)
         .accessibilityHidden(true)

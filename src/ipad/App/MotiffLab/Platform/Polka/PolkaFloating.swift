@@ -318,7 +318,7 @@ struct PolkaNoticeActionStyle: PolkaPressable {
             .padding(.horizontal, PolkaMessageMeasure.actionInset)
             .padding(.vertical, PolkaSpace.xs)
             .frame(minHeight: PolkaSize.stripRest)
-            .background(state.pressed ? PolkaColor.surface2 : Color.clear, in: RoundedRectangle(cornerRadius: PolkaRadius.sm))
+            .background(state.pressed ? PolkaColor.track : Color.clear, in: RoundedRectangle(cornerRadius: PolkaRadius.sm))
             .polkaFocusRing(state.focused, cornerRadius: PolkaRadius.sm)
     }
 }

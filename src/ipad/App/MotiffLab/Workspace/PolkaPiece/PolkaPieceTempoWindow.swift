@@ -84,11 +84,7 @@ struct PolkaPieceTempoWindow: View {
             Text(title).polkaText(PolkaType.label).monospacedDigit().fixedSize()
                 .frame(minWidth: PolkaTempoMeasure.windowStep, minHeight: PolkaSize.control)
         }
-        .overlay {
-            RoundedRectangle(cornerRadius: PolkaRadius.md)
-                .strokeBorder(can ? PolkaColor.controlBorder : PolkaColor.hair, lineWidth: PolkaMeasure.controlBorderWidth)
-                .allowsHitTesting(false)
-        }
+        .polkaFace(quiet: !can, in: RoundedRectangle(cornerRadius: PolkaRadius.md))
         .disabled(!can)
         .accessibilityLabel(text[up ? "polkaPiece.tempo.beatMore" : "polkaPiece.tempo.beatLess"])
         .accessibilityInputLabels([title, text[up ? "polkaPiece.faster" : "polkaPiece.slower"]])

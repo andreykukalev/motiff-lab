@@ -2,7 +2,7 @@ import SwiftUI
 
 /// A dialog of «Полка», on every screen (kit rules, «Области»: in the middle, corners `radius.2xl`, `scrim` under it, the `dialog`
 /// shadow; canvas B-61, B-119, B-139): a card in the `window` tone with its title in `title-panel` and its close or its text button at the
-/// header's end over a `hair` rule, its content inside the kit's 20, and its footer, on `PolkaDialogCard`.
+/// header's end over a `line` rule, its content inside the kit's 20, and its footer, on `PolkaDialogCard`.
 struct PolkaDialog<Trailing: View, Content: View, Footer: View>: View {
     let title: String
     let width: CGFloat
@@ -28,7 +28,7 @@ struct PolkaDialog<Trailing: View, Content: View, Footer: View>: View {
                 .padding(.trailing, PolkaSpace.sm)
                 .frame(minHeight: PolkaSize.panelHeader)
                 .polkaCatches()
-                .overlay(alignment: .bottom) { PolkaRule(colour: PolkaColor.hair) }
+                .overlay(alignment: .bottom) { PolkaRule(colour: PolkaColor.line) }
                 // As high as its content, scrolling only when the room is lower than that: the screen, or what the
                 // keyboard leaves of it. The same view either way, so a field typed in keeps the keyboard as the
                 // keyboard takes the room (two views to choose from made the field anew, and it lost the keyboard).
@@ -150,7 +150,7 @@ struct PolkaDialogButtons<Lead: View, Buttons: View>: View {
         .padding(.horizontal, PolkaSpace.xl)
         .padding(.vertical, PolkaSpace.lg)
         .polkaCatches()
-        .overlay(alignment: .top) { PolkaRule(colour: PolkaColor.hair) }
+        .overlay(alignment: .top) { PolkaRule(colour: PolkaColor.line) }
     }
 }
 

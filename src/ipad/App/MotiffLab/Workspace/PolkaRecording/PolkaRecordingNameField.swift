@@ -30,7 +30,7 @@ struct PolkaRecordingNameField: View {
                 Color.clear.contentShape(Rectangle()).onTapGesture(perform: done).accessibilityHidden(true)
                 field
                     .frame(width: width, height: PolkaRecordMeasure.nameHeight)
-                    .background { shape.fill(PolkaColor.paper).polkaShadow(PolkaShadow.cue) }
+                    .background { shape.fill(PolkaColor.raised).polkaShadow(PolkaShadow.cue) }
                     .overlay { shape.strokeBorder(PolkaColor.edge, lineWidth: PolkaMeasure.controlBorderWidth).allowsHitTesting(false) }
                     .offset(x: at.x, y: min(max(PolkaSize.topbar + at.y - sheet.offset, PolkaSize.topbar + PolkaSpace.xs), lowest))
             }
@@ -39,7 +39,7 @@ struct PolkaRecordingNameField: View {
         .onChange(of: focused) { _, now in if !now { done() } }
     }
 
-    private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: PolkaRecordMeasure.buttonRadius) }
+    private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: PolkaRadius.md) }
 
     private var field: some View {
         let text = session.text
@@ -58,7 +58,7 @@ struct PolkaRecordingNameField: View {
             Button(action: done) {
                 PolkaIcon(.check, size: PolkaRecordMeasure.iconLoop).frame(width: PolkaRecordMeasure.nameDone, height: PolkaRecordMeasure.nameHeight)
             }
-            .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRecordMeasure.buttonRadius))
+            .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md))
             .accessibilityLabel(text["polkaRecording.bookmark.name.done"])
         }
         .padding(.leading, PolkaSpace.lg)

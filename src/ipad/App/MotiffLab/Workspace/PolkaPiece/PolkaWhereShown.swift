@@ -71,7 +71,6 @@ struct PolkaWhereShown: View {
         VStack(alignment: .leading, spacing: PolkaSpace.sm) {
             PolkaSegments(name: text["polkaPiece.where"], options: options, height: PolkaToolMeasure.whereSegment,
                           selection: Binding(get: { shown.stretch(hasPlace: selection.chosen != nil) }, set: choose))
-                .environment(\.polkaWindowTones, true)
                 .accessibilityIdentifier(identifier)
             if selection.chosen == nil {
                 Text(text["polkaPiece.where.chosen.how"]).polkaText(PolkaType.cardKey).foregroundStyle(PolkaColor.textMuted)

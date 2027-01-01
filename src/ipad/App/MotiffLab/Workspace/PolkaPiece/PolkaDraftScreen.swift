@@ -182,7 +182,7 @@ private struct PolkaDraftBar: View {
                 Text(text["polkaDraft.plate"]).polkaText(PolkaType.shelfLabel)
                     .padding(.horizontal, PolkaSpace.md)
                     .padding(.vertical, PolkaSpace.xs)
-                    .background(PolkaColor.surface3, in: Capsule())
+                    .background(PolkaColor.track, in: Capsule())
                     .fixedSize()
             }
             Text(draft.name).polkaText(PolkaType.titlePage).fixedSize(horizontal: whole, vertical: false)

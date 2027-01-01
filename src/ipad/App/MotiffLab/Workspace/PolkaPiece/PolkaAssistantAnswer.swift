@@ -189,9 +189,9 @@ struct PolkaAssistantActionButton: View {
         Button(action: action) {
             HStack(spacing: PolkaSpace.md) {
                 PolkaIcon(icon, size: PolkaMeasure.moreIcon)
-                    .foregroundStyle(dark ? PolkaColor.paper : PolkaColor.ink)
+                    .foregroundStyle(dark ? PolkaColor.onInk : PolkaColor.ink)
                     .frame(width: PolkaAssistantMeasure.disc, height: PolkaAssistantMeasure.disc)
-                    .background(dark ? (enabled ? PolkaColor.ink : PolkaColor.nodata) : PolkaColor.surface3, in: Circle())
+                    .background(dark ? (enabled ? PolkaColor.ink : PolkaColor.nodata) : PolkaColor.track, in: Circle())
                     .accessibilityHidden(true)
                 Text(title).polkaText(PolkaType.label).foregroundStyle(enabled ? PolkaColor.ink : PolkaColor.nodata)
                     .multilineTextAlignment(.leading)

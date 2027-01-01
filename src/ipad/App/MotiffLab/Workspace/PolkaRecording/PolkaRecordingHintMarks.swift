@@ -32,7 +32,7 @@ struct PolkaPianoSigns: View, Equatable {
         let disc = PolkaRecordMeasure.markDisc
         let middle = CGPoint(x: range.frame(of: key, in: size).midX, y: size.height - PolkaRecordMeasure.markMiddle)
         context.fill(Path(ellipseIn: CGRect(x: middle.x - disc / 2, y: middle.y - disc / 2, width: disc, height: disc)), with: .color(PolkaColor.app))
-        let one = Text(verbatim: "1").font(PolkaType.appLabel.sized(PolkaRecordMeasure.markNumber).fixedFont).foregroundColor(PolkaColor.paper)
+        let one = Text(verbatim: "1").font(PolkaType.appLabel.sized(PolkaRecordMeasure.markNumber).fixedFont).foregroundColor(PolkaColor.onInk)
         context.draw(one, at: middle)
     }
 
@@ -128,7 +128,7 @@ private struct PolkaRecordingBasses: View {
                 .foregroundStyle(PolkaColor.app)
                 .padding(.horizontal, PolkaRecordMeasure.bassInset)
                 .frame(height: PolkaRecordMeasure.bassHeight)
-                .background(chosen ? PolkaColor.appBg : PolkaColor.paper, in: shape)
+                .background(chosen ? PolkaColor.appBg : PolkaColor.raised, in: shape)
                 .overlay {
                     shape.strokeBorder(PolkaColor.app, style: StrokeStyle(lineWidth: PolkaMeasure.controlBorderWidth, dash: [PolkaSpace.xs, PolkaSpace.xs]))
                 }

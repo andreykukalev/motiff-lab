@@ -34,7 +34,7 @@ struct PolkaTempoLadder: View {
             Canvas { context, size in
                 for index in 0..<count {
                     let shape = Path(roundedRect: Self.column(index, of: count, in: size), cornerRadius: min(PolkaTempoMeasure.ladderRadius, size.width / CGFloat(count) / 2))
-                    context.fill(shape, with: .color(index < now ? PolkaColor.hair : index == now ? PolkaColor.ink : PolkaColor.contextChip))
+                    context.fill(shape, with: .color(index < now ? PolkaColor.line : index == now ? PolkaColor.ink : PolkaColor.on))
                 }
             }
             .frame(height: PolkaTempoMeasure.ladderHigh)
@@ -129,7 +129,7 @@ private struct PolkaRampHandle: View {
     @State private var held: (start: CGPoint, share: Double)?
 
     var body: some View {
-        Circle().fill(PolkaColor.paper)
+        Circle().fill(PolkaColor.raised)
             .overlay { Circle().strokeBorder(PolkaColor.edge, lineWidth: PolkaTempoMeasure.handleBorder) }
             .frame(width: PolkaTempoMeasure.handle, height: PolkaTempoMeasure.handle)
             .frame(width: PolkaSize.touchMin, height: PolkaSize.touchMin)

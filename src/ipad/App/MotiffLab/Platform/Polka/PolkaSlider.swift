@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// A slider on paper (canvas R-05; `size.slider`): a `hair` track with its part up to the value in `ink`, a `paper`
+/// A slider on paper (canvas R-05; `size.slider`): a `line` track with its part up to the value in `ink`, a `paper`
 /// thumb in an `ink` frame, and the ticks under the track, one every `step` and a long one with its number at every
 /// multiple of `marks` (25, 50, … 150), all in a row `size.slider.height` high that takes the touch anywhere
 /// along it, so the thumb's touch is wider than the 44 the kit asks. A tap or a drag along the row sets the value on the
@@ -122,13 +122,13 @@ struct PolkaSliderTrack: View {
     var body: some View {
         let thumb = PolkaSize.sliderThumb
         ZStack(alignment: .leading) {
-            Capsule().fill(PolkaColor.hair).frame(height: PolkaSize.sliderTrack).padding(.horizontal, thumb / 2)
+            Capsule().fill(PolkaColor.line).frame(height: PolkaSize.sliderTrack).padding(.horizontal, thumb / 2)
             Capsule().fill(PolkaColor.ink).frame(width: abs(at - from), height: PolkaSize.sliderTrack).offset(x: thumb / 2 + min(at, from))
             if let mark {
                 Capsule().fill(PolkaColor.edge).frame(width: PolkaTempoMeasure.mark, height: PolkaTempoMeasure.markHeight)
                     .offset(x: (thumb - PolkaTempoMeasure.mark) / 2 + mark)
             }
-            Circle().fill(PolkaColor.paper)
+            Circle().fill(PolkaColor.raised)
                 .overlay { Circle().strokeBorder(PolkaColor.ink, lineWidth: PolkaMeasure.sliderThumbBorder) }
                 .frame(width: thumb, height: thumb)
                 .offset(x: at)

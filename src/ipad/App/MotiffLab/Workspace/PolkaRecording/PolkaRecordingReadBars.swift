@@ -81,7 +81,7 @@ private struct PolkaRecordingBarCard: View {
     private var text: UIText { session.text }
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: PolkaRadius.lg)
+        let shape = RoundedRectangle(cornerRadius: PolkaRadius.md)
         Button(action: choose) {
             VStack(alignment: .leading, spacing: PolkaRecordMeasure.readCardInset) {
                 Text(bar.number.map { text.format("polkaRecording.read.bar", String($0)) } ?? session.exact(bar.startMs))
@@ -93,10 +93,9 @@ private struct PolkaRecordingBarCard: View {
             .foregroundStyle(PolkaColor.ink)
             .padding(PolkaRecordMeasure.readCardInset)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .background(chosen ? PolkaColor.raised : PolkaColor.paper, in: shape)
-            .overlay { shape.strokeBorder(chosen ? PolkaColor.ink : PolkaColor.line, lineWidth: PolkaMeasure.controlBorderWidth).allowsHitTesting(false) }
+            .polkaFace(on: chosen, in: shape)
         }
-        .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.lg))
+        .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md))
         .polkaSelected(chosen)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(spoken)
@@ -114,7 +113,7 @@ private struct PolkaRecordingBarCard: View {
         return Text(chord?.name ?? text["polkaRecording.read.unnamed"]).polkaText(PolkaType.label.sized(size)).foregroundStyle(ink)
             .padding(.horizontal, PolkaRecordMeasure.readCardInset)
             .frame(minHeight: PolkaRecordMeasure.readChordHeight)
-            .background(chord == nil ? PolkaColor.paper : PolkaColor.raised, in: shape)
+            .background(PolkaColor.raised, in: shape)
             .overlay {
                 shape.strokeBorder(line, style: StrokeStyle(lineWidth: PolkaMeasure.controlBorderWidth, dash: chord.map { !$0.own } ?? false ? [PolkaSpace.xs, PolkaSpace.xs] : []))
             }

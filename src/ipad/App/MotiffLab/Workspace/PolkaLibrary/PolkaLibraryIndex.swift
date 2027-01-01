@@ -27,7 +27,7 @@ struct PolkaLibraryIndex: View {
                     let on = mark.drawn && mark.letter == current?.letter
                     Text(mark.drawn ? mark.letter : Self.more)
                         .polkaText(PolkaType.appLabel)
-                        .foregroundStyle(on ? PolkaColor.paper : PolkaColor.ink)
+                        .foregroundStyle(on ? PolkaColor.onInk : PolkaColor.ink)
                         .lineLimit(1)
                         .minimumScaleFactor(PolkaBar.leastScale)
                         .frame(maxWidth: .infinity)

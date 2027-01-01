@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// The library of «Полка» (brief 4.1, 6.8.2, 6.8.7; kit rules «Области» and «Библиотека: плотный список»; canvas L2-01…L2-06,
-/// IN-42…IN-45, B-58–B-61, B-99, B-143), on `ground`. In landscape its column of sections (304 wide, `surface-2`) beside the
+/// IN-42…IN-45, B-58–B-61, B-99, B-143), on `paper`. In landscape its column of sections (304 wide) beside the
 /// list; in portrait the list takes the width, with the sections most gone to as tabs over it, and «Разделы» opens the
 /// column over it from the leading edge (P-05); narrower than 640 (Split View, Slide Over), and at the accessibility text
 /// sizes, the rows are compact, and in a narrow window the filters wait behind «Отбор» (L2-04). Over the list stands
@@ -79,7 +79,7 @@ struct PolkaLibraryScreen: View {
             .overlay { dialogs }
         }
         .background {
-            PolkaColor.ground
+            PolkaColor.paper
                 .onGeometryChange(for: Bool.self) { $0.size.width > $0.size.height } action: { wideScreen = $0 }
                 .onGeometryChange(for: Bool.self) { $0.size.width < PolkaLibraryMeasure.narrow } action: { narrowScreen = $0 }
                 .onGeometryChange(for: Bool.self) { Self.narrowList($0.size) } action: { narrowList = $0 }

@@ -30,40 +30,29 @@ enum PolkaFieldEdge: Equatable {
     }
 }
 
-/// A field in its size, which no state changes: in a window its white, its shadow and its line (`PolkaFieldEdge`); beside the notes,
-/// whose fields the instruction of 29 December left as they were, `paper` in a `control-border` frame.
+/// A field in its size, which no state changes: white with its shadow and its line (`PolkaFieldEdge`), the same beside the notes and in a window.
 private struct PolkaFieldLook: ViewModifier {
     let focused: Bool
     let refused: Bool
     let opensEmpty: Bool
-    let height: CGFloat?
+    let height: CGFloat
     let radius: CGFloat
     @Environment(\.colorSchemeContrast) private var contrast
-    @Environment(\.polkaWindowTones) private var window
 
     func body(content: Content) -> some View {
         let shape = RoundedRectangle(cornerRadius: radius)
-        let edge = PolkaFieldEdge(focused: focused, refused: refused, opensEmpty: opensEmpty || !window, contrast: contrast)
+        let edge = PolkaFieldEdge(focused: focused, refused: refused, opensEmpty: opensEmpty, contrast: contrast)
         content
-            .frame(minHeight: height ?? (window ? PolkaSize.field : PolkaSize.touchMin))
-            .background {
-                if window {
-                    shape.fill(PolkaColor.raised).polkaShadow(PolkaShadow.field)
-                } else {
-                    shape.fill(PolkaColor.paper)
-                }
-            }
-            .overlay {
-                shape.strokeBorder(edge.colour, lineWidth: window ? edge.width : PolkaMeasure.controlBorderWidth).allowsHitTesting(false)
-            }
+            .frame(minHeight: height)
+            .polkaFace(line: edge.colour, lineWidth: edge.width, in: shape)
             .contentShape(shape)
     }
 }
 
 extension View {
-    /// A field to write in, at least `size.field` high (`size.touch-min` beside the notes) or the `height` its board gives.
+    /// A field to write in, at least `size.field` high or the `height` its board gives.
     /// `opensEmpty`: it is empty when its window opens; its line stays as it was while it is written in.
-    func polkaField(focused: Bool, refused: Bool = false, opensEmpty: Bool = false, height: CGFloat? = nil,
+    func polkaField(focused: Bool, refused: Bool = false, opensEmpty: Bool = false, height: CGFloat = PolkaSize.field,
                     radius: CGFloat = PolkaRadius.md) -> some View {
         modifier(PolkaFieldLook(focused: focused, refused: refused, opensEmpty: opensEmpty, height: height, radius: radius))
             .polkaListTouch(nil)
@@ -71,7 +60,7 @@ extension View {
 
     /// A button that looks as a field with a value to choose; its touch stays the button's.
     func polkaFieldFace() -> some View {
-        modifier(PolkaFieldLook(focused: false, refused: false, opensEmpty: false, height: nil, radius: PolkaRadius.md))
+        modifier(PolkaFieldLook(focused: false, refused: false, opensEmpty: false, height: PolkaSize.field, radius: PolkaRadius.md))
     }
 }
 

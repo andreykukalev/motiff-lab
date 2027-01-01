@@ -3,7 +3,7 @@ import SwiftUI
 /// The piece screen's top bar (kit rules, «Верхняя строка», 28.12 to 30.12; canvas B-75, NT-01, PD-09, PS-09, SP-06; `topbar` high):
 /// the way out (PolkaTopBarWay) and right after it the open source and its notes (`pair`), in one place on the notes, a PDF and a
 /// recording; the piece's title in `title-page` with its composer under it, in the middle of the bar, in an upright iPad's right
-/// after the pair, on `paper` over a `hair` line; and the controls at its end (`trailing`: the pencil, «Ещё»), each always in its
+/// after the pair, on `paper` over a `line` hairline; and the controls at its end (`trailing`: the pencil, «Ещё»), each always in its
 /// place (PolkaBarPlace). In a window of half the screen the controls stand close together; in a third, and where the pair would leave the
 /// title no room (`holdsPair`), the pair is not here but first in «Ещё» (`polkaSourceInMore`). While the
 /// pencil's lens is on, its capsule stands in the title's place (`middle`), in the room between what stands before it
@@ -25,7 +25,7 @@ struct PolkaPieceTopBar<Trailing: View>: View {
     /// The open source and its notes; nil where there is nothing to choose (`PolkaPieceMaterials.paired`).
     var pair: PolkaSourcePair?
     /// The screen's state told before the title: «Два места рядом», «Ноты показаны» (canvas B-08b,
-    /// B-21): `ink` on a light `surface-3` plate, in the middle with the title.
+    /// B-21): `ink` on a light plate, in the middle with the title.
     var plate: String?
     /// What stands in the title's place instead of it (the pencil's capsule), in the title's room alone.
     var middle: AnyView?
@@ -112,7 +112,7 @@ struct PolkaPieceTopBar<Trailing: View>: View {
         }
         .background(PolkaColor.paper)
         .overlay(alignment: .bottom) {
-            Rectangle().fill(PolkaColor.hair).frame(height: PolkaSize.lineWidth)
+            Rectangle().fill(PolkaColor.line).frame(height: PolkaSize.lineWidth)
         }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
     }
@@ -176,7 +176,7 @@ struct PolkaPieceTopBar<Trailing: View>: View {
         Text(plate).polkaText(PolkaType.shelfLabel).foregroundStyle(PolkaColor.ink).lineLimit(1)
             .padding(.horizontal, PolkaSpace.md)
             .padding(.vertical, PolkaSpace.xs)
-            .background(PolkaColor.surface3, in: Capsule())
+            .background(PolkaColor.track, in: Capsule())
             .accessibilityIdentifier("ml-notes-plate")
     }
 }

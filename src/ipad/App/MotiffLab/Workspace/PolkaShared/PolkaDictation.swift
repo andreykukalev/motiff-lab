@@ -18,7 +18,7 @@ struct PolkaDictateButton: View {
         Button { dictation.press(draft: draft()) } label: {
             PolkaIcon(.mic)
                 .frame(width: PolkaSize.touchMin, height: PolkaSize.touchMin)
-                .background(hears ? PolkaColor.surfaceSelected : Color.clear, in: RoundedRectangle(cornerRadius: PolkaRadius.md))
+                .background(hears ? PolkaColor.on : Color.clear, in: RoundedRectangle(cornerRadius: PolkaRadius.md))
         }
         .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md))
         .disabled(!dictation.flow.pressable)

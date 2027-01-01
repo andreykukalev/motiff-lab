@@ -131,7 +131,7 @@ struct PolkaLibraryAddDialog: View {
                 }
                 #endif
             }
-            .polkaRaised(cornerRadius: PolkaRadius.lg)
+            .polkaRaised()
         } footer: {
             VStack(alignment: .leading, spacing: PolkaSpace.sm) {
                 Text(text["polkaLibrary.add.private"])
@@ -141,12 +141,12 @@ struct PolkaLibraryAddDialog: View {
             .foregroundStyle(PolkaColor.textMuted)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(PolkaSpace.xl)
-            .overlay(alignment: .top) { PolkaRule(colour: PolkaColor.hair) }
+            .overlay(alignment: .top) { PolkaRule(colour: PolkaColor.line) }
         }
     }
 }
 
-/// A way's row in «Добавить пьесу» (canvas B-26): its icon on a `surface-3` tile, its name and one line, and what it
+/// A way's row in «Добавить пьесу» (canvas B-26): its icon on a `track` tile, its name and one line, and what it
 /// leads to in Pro beside it.
 struct PolkaLibraryWayRow: View {
     let icon: PolkaIconName
@@ -161,7 +161,7 @@ struct PolkaLibraryWayRow: View {
             HStack(spacing: PolkaSpace.md) {
                 PolkaIcon(icon, size: PolkaMeasure.iconLarge)
                     .frame(width: PolkaSize.touchMin, height: PolkaSize.touchMin)
-                    .background(PolkaColor.surface3, in: RoundedRectangle(cornerRadius: PolkaRadius.md))
+                    .background(PolkaColor.track, in: RoundedRectangle(cornerRadius: PolkaRadius.md))
                 PolkaTitleAndDetail(title: title, detail: line)
                 Spacer(minLength: PolkaSpace.sm)
                 if let pro {

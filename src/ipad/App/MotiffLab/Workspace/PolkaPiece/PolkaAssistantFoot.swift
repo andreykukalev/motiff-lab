@@ -107,7 +107,7 @@ struct PolkaAssistantFoot: View {
 
     private var field: some View {
         let prompt = PolkaPieceAssistant(session).prompt(more: begun)
-        let shape = RoundedRectangle(cornerRadius: PolkaRadius.lg)
+        let shape = RoundedRectangle(cornerRadius: PolkaRadius.md)
         return HStack(alignment: .bottom, spacing: 0) {
             TextField(prompt, text: $question.text, axis: .vertical)
                 .polkaText(PolkaType.body.sized(PolkaAssistantMeasure.fieldText)).foregroundStyle(PolkaColor.ink)
@@ -126,12 +126,8 @@ struct PolkaAssistantFoot: View {
         }
         .padding(.leading, PolkaSpace.lg)
         .padding(.trailing, PolkaSpace.xs)
-        .frame(minHeight: PolkaAssistantMeasure.field)
-        .background(PolkaColor.raised, in: shape)
-        .overlay {
-            shape.strokeBorder(focused ? PolkaColor.ink : PolkaColor.controlBorder, lineWidth: PolkaAssistantMeasure.fieldLine)
-                .allowsHitTesting(false)
-        }
+        .frame(minHeight: PolkaSize.assistantField)
+        .polkaFace(line: focused ? PolkaColor.ink : PolkaColor.line, lineWidth: focused ? PolkaAssistantMeasure.fieldLine : PolkaSize.lineWidth, in: shape)
         .contentShape(shape)
     }
 
@@ -173,7 +169,7 @@ struct PolkaAssistantFoot: View {
 private struct PolkaAssistantSendStyle: PolkaPressable {
     func face(_ label: Configuration.Label, _ state: PolkaControlState) -> some View {
         label
-            .foregroundStyle(state.enabled ? PolkaColor.paper : PolkaColor.textMuted)
+            .foregroundStyle(state.enabled ? PolkaColor.onInk : PolkaColor.textMuted)
             .frame(width: PolkaAssistantMeasure.send, height: PolkaAssistantMeasure.send)
             .background(!state.enabled ? PolkaAssistantMeasure.sendOff : state.pressed ? PolkaColor.statePrimaryPressed : PolkaColor.ink, in: Circle())
             .polkaFocusRing(state.focused, cornerRadius: PolkaAssistantMeasure.send / 2)

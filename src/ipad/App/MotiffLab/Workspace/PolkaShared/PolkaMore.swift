@@ -19,7 +19,7 @@ struct PolkaMoreButton<Content: View>: View {
             PolkaIcon(.more, size: PolkaMeasure.iconLarge).frame(width: PolkaSize.control, height: PolkaSize.control)
                 .polkaBarLit(lit)
         }
-        .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.lg))
+        .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md))
         .accessibilityLabel(name)
         .help(name)
         .polkaPopover(isPresented: $open) {
@@ -88,7 +88,7 @@ struct PolkaMoreGroups<Piece: View, Reading: View>: View {
             group(right).frame(width: PolkaSize.panelWidth)
                 .padding(.leading, PolkaSpace.sm + PolkaSize.lineWidth)
                 .overlay(alignment: .leading) {
-                    Rectangle().fill(PolkaColor.hair).frame(width: PolkaSize.lineWidth).accessibilityHidden(true)
+                    Rectangle().fill(PolkaColor.line).frame(width: PolkaSize.lineWidth).accessibilityHidden(true)
                 }
         }
     }
@@ -166,7 +166,7 @@ struct PolkaRowMenu<Items: View>: View {
 }
 
 /// A row of «Ещё» that closes it and opens what it names, its name alone and an arrow at its end (B-102), on the notes' screen and the
-/// recording's; in «Ещё» with its sign in a round `surface-3` tile at its start (B-102; answer 5 of 18.12), a kit icon
+/// recording's; in «Ещё» with its sign in a round `track` tile at its start (B-102; answer 5 of 18.12), a kit icon
 /// or, where the kit has none, the canvas's sign. While it cannot act (`polkaUnavailable` round it) its name, arrow and
 /// sign are `nodata` (kit rules, «Недоступное»).
 struct PolkaMoreItem: View {
@@ -239,7 +239,7 @@ struct PolkaMoreItem: View {
         sign.drawn(sign.isRound ? PolkaMeasure.moreIconTile : PolkaMeasure.moreIcon)
         .foregroundStyle(ink)
         .frame(width: PolkaMeasure.moreIconTile, height: PolkaMeasure.moreIconTile)
-        .background(PolkaColor.surface3, in: Circle())
+        .background(PolkaColor.track, in: Circle())
         .accessibilityHidden(true)
     }
 }

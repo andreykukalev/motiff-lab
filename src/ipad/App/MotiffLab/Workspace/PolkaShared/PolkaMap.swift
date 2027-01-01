@@ -89,7 +89,7 @@ struct PolkaMap<Picture: View & Equatable, Cursor: View>: View {
         }
         .frame(height: grown ? PolkaSize.strip : PolkaSize.stripRest, alignment: .bottom)
         .clipped()
-        .overlay(alignment: .top) { PolkaRule(colour: PolkaColor.hair) }
+        .overlay(alignment: .top) { PolkaRule(colour: PolkaColor.line) }
         .background {
             PolkaColor.paper.shadow(color: Color(polka: PolkaShadow.cue.colour).opacity(grown ? 1 : 0),
                                     radius: PolkaMapMeasure.shadowBlur / 2, y: -PolkaMapMeasure.shadowY)
@@ -106,7 +106,7 @@ struct PolkaMap<Picture: View & Equatable, Cursor: View>: View {
         let shape = RoundedRectangle(cornerRadius: grown ? PolkaMapMeasure.frameRadius : PolkaMapMeasure.restFrameRadius)
         let height = grown ? PolkaMapMeasure.frameHeight : PolkaMapMeasure.restFrameHeight
         let foot = grown ? PolkaSize.strip - PolkaMapMeasure.frameTop - height : PolkaSize.stripRest - PolkaMapMeasure.restFrameTop - height
-        return shape.fill(PolkaColor.brass.opacity(PolkaMapMeasure.frameFill))
+        return shape.fill(PolkaColor.on.opacity(PolkaMapMeasure.frameFill))
             .overlay { shape.strokeBorder(PolkaColor.edge, lineWidth: grown ? PolkaMapMeasure.frameLine : PolkaMapMeasure.restFrameLine) }
             .frame(width: right - left, height: height)
             .offset(x: left, y: -foot)
@@ -115,7 +115,7 @@ struct PolkaMap<Picture: View & Equatable, Cursor: View>: View {
     /// The plate over the finger, whole on the screen.
     private func over(_ finger: CGFloat, across: CGFloat) -> some View {
         Text(words.plate).font(PolkaType.label.sized(PolkaMapMeasure.plateText).fixedFont).monospacedDigit().lineLimit(1)
-            .foregroundStyle(PolkaColor.paper)
+            .foregroundStyle(PolkaColor.onInk)
             .padding(.horizontal, PolkaMapMeasure.platePadding)
             .frame(height: PolkaMapMeasure.plateHeight)
             .background(PolkaColor.ink, in: RoundedRectangle(cornerRadius: PolkaMapMeasure.plateRadius))

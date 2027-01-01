@@ -106,8 +106,8 @@ private struct PolkaAnswerPlaceStyle: PolkaPressable {
         let shape = RoundedRectangle(cornerRadius: radius)
         return label
             .foregroundStyle(state.enabled ? PolkaColor.app : PolkaColor.nodata)
-            .background(state.pressed ? PolkaColor.surfaceSelected : filled ? PolkaColor.appBg : PolkaColor.paper, in: shape)
-            .overlay { if !filled { shape.strokeBorder(PolkaColor.controlBorder, lineWidth: PolkaMeasure.controlBorderWidth) } }
+            .background { if filled, !state.pressed { shape.fill(PolkaColor.appBg) } }
+            .polkaFace(pressed: state.pressed, quiet: filled, in: shape)
             .polkaFocusRing(state.focused, cornerRadius: radius)
     }
 }

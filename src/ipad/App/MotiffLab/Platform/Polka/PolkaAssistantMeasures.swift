@@ -5,8 +5,6 @@ import SwiftUI
 
 /// What the kit's rules or the canvas give for the assistant in words, not in tokens.json (tools/polka/kit-measures.json).
 enum PolkaAssistantMeasure {
-    /// canvas B-04, B-24 (29.12): поле вопроса внизу панели, не ниже 54
-    static let field: CGFloat = 54
     /// canvas B-04, B-24 (29.12): рамка поля вопроса 2 control-border
     static let fieldLine: CGFloat = 2
     /// behavior.md, часть 9, «Ассистент» (29.12): длинный вопрос растит поле вверх до пяти строк, дальше прокрутка внутри
@@ -59,6 +57,4 @@ enum PolkaAssistantMeasure {
     static let line = Color(polka: PolkaColorPair(light: PolkaRGBA(0xCFC6B4), dark: PolkaRGBA(0x4A4338)))
     /// canvas B-04, B-24: «Отправить», пока вопроса нет, значок text-muted; цвета нет в tokens.json (instruction 29.12, part 7)
     static let sendOff = Color(polka: PolkaColorPair(light: PolkaRGBA(0xD9D3C6), dark: PolkaRGBA(0x3A352C)))
-    /// canvas B-04, B-24: вопрос музыканта и плашка места, рамка edge; цвета нет в tokens.json (instruction 29.12, part 7)
-    static let question = Color(polka: PolkaColorPair(light: PolkaRGBA(0xF3EADA), dark: PolkaRGBA(0x3A3226)))
 }

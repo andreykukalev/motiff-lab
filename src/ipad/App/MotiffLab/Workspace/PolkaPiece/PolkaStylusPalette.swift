@@ -80,11 +80,11 @@ struct PolkaStylusPalette<Pen: PenHolder>: View {
     }
 
     private var ring: some View {
-        Circle().strokeBorder(scheme == .dark ? PolkaColor.brass : PolkaColor.edge, lineWidth: PolkaStylusMeasure.paletteRing)
+        Circle().strokeBorder(scheme == .dark ? PolkaColor.on : PolkaColor.edge, lineWidth: PolkaStylusMeasure.paletteRing)
     }
 }
 
-/// An arc's band under its buttons, `paper` in a `hair` line; between two buttons it takes the touch, which is then nobody's.
+/// An arc's band under its buttons, `paper` in a `line` hairline; between two buttons it takes the touch, which is then nobody's.
 private struct PolkaPaletteBand: View {
     let arc: PaletteArc
     let ring: PaletteArc.Ring
@@ -95,7 +95,7 @@ private struct PolkaPaletteBand: View {
         let line = middle
         let band = line.strokedPath(StrokeStyle(lineWidth: ring.band, lineCap: .round))
         ZStack {
-            line.stroke(PolkaColor.hair, style: StrokeStyle(lineWidth: ring.band + 2 * PolkaSize.lineWidth, lineCap: .round))
+            line.stroke(PolkaColor.line, style: StrokeStyle(lineWidth: ring.band + 2 * PolkaSize.lineWidth, lineCap: .round))
             band.fill(PolkaColor.paper)
         }
         .contentShape(band)

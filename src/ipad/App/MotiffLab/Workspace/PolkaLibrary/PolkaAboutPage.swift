@@ -9,7 +9,7 @@ struct PolkaAboutPage: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: PolkaSpace.md) {
-            PolkaSettingsRow(title: "Motiff Lab", detail: version) {}
+            PolkaSettingsRow(title: AppIdentity.name, detail: version) {}
             PolkaSettingsRow(title: text["polkaSettings.about.stroke"], detail: Self.line(stroke, text)) {}
         }
         .polkaPlate()

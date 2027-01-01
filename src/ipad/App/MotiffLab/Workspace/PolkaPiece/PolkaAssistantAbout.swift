@@ -40,7 +40,7 @@ struct PolkaAssistantAbout: View {
             if let draft = PolkaPieceAssistant(session).draftPlace {
                 // Which place it is, the draft says: no other can be asked about there.
                 words(draft).padding(.trailing, PolkaSpace.md)
-                    .background(PolkaColor.contextChip, in: RoundedRectangle(cornerRadius: PolkaSize.contextChipRadius))
+                    .background(PolkaColor.on, in: RoundedRectangle(cornerRadius: PolkaSize.contextChipRadius))
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(draft.said)
                     .accessibilityIdentifier("ml-assistant-about")
@@ -85,7 +85,7 @@ struct PolkaAssistantAbout: View {
             .accessibilityLabel(text.format("polkaPiece.assistant.about.remove", place.shown.said))
             .accessibilityIdentifier("ml-assistant-about-remove")
         }
-        .background(PolkaColor.contextChip, in: RoundedRectangle(cornerRadius: PolkaSize.contextChipRadius))
+        .background(PolkaColor.on, in: RoundedRectangle(cornerRadius: PolkaSize.contextChipRadius))
         .accessibilityElement(children: .contain)
     }
 
@@ -124,7 +124,7 @@ struct PolkaAssistantAbout: View {
                 name.accessibilityElement(children: .combine).accessibilityIdentifier("ml-assistant-about")
             }
         }
-        .background(PolkaColor.contextChip, in: RoundedRectangle(cornerRadius: PolkaSize.contextChipRadius))
+        .background(PolkaColor.on, in: RoundedRectangle(cornerRadius: PolkaSize.contextChipRadius))
     }
 
     private func words(_ place: PolkaPanelPlace) -> some View {

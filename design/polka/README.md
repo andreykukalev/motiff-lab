@@ -98,10 +98,18 @@ the sources (SP-01…SP-06; part 11 of `behavior.ru.md`, which wins over its old
 in both themes. Icons: 4 new, `questions`, `stopka`, `stopka-dobavit` and `stopka-lezhit`. Of it only the dark plate is on a
 screen with these copies; the answers and the stack come with builds 1.34 and 1.35.
 
+The rules, the tokens and the icons of 2027-01-01 (canvas page «Единый вид», EV-01; parts 12 and 13 of the instruction) give the app one look and
+win over every older paragraph here. Everything is `color.paper`; white (`color.raised`, with `shadow.raised` and a `color.line` frame) is only the
+page of notes and what is pressed; `color.track` is a track and a press, `color.on` whatever is on, open or chosen, with no frame, `color.band`
+only the chosen place on the notes. The former tones (`surface-2`, `surface-3`, `surface-selected`, `side`, `hair`, `border-soft`, `brass`,
+`context-chip`, `question-bubble`, `ground`, `window`, `shelf`) keep their names in `tokens.json` with the new values, and the code no longer uses them
+(`polka-kit.test.mjs`). Radii are 10, 12 and 18, the shelf's targets 60 high, the switch 52 × 32. `motion.stack` (380 ms) and the two curves of
+`motion.panel` and `motion.reflow` are new.
+
 | File | What it is |
 | --- | --- |
 | `kit-rules.ru.md` | The kit's rules (Russian, Andrei's document): colours and their roles, the dark theme, type, spacing and areas of the screen, components and states, marks in the notes, touch targets and gestures, accessibility and motion, portrait, what the canvas draws smaller than the kit |
-| `behavior.ru.md` | The interface behaviour moved out of the brief on 2026-12-22 (Russian, from the kit's tokens page, copied 2026-12-30; check against the source where they differ): part of the kit, below `kit-rules.ru.md`, which wins where they differ |
+| `behavior.ru.md` | The interface behaviour moved out of the brief on 2026-12-22 (Russian, from the kit's tokens page, copied 2027-01-01; check against the source where they differ; the edition of 2027-01-01 with the four new mechanics): part of the kit, below `kit-rules.ru.md`, which wins where they differ |
 | `tokens.json` | Every value by name, in DTCG format: light and dark colours, the pen's palettes, fonts and text styles, spacing, radii, sizes, shadows, motion, opacity, behaviour's thresholds, steps and times. Units are iOS points |
 | `icons/` | 126 icons, SVG on a 24 grid, stroke 1.75, colour from `currentColor`; the file name is the icon's name |
 

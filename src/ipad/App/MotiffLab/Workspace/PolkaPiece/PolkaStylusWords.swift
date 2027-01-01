@@ -64,6 +64,6 @@ struct PolkaStylusWords<Pen: PenHolder>: View {
     private func ground(_ shape: RoundedRectangle, blur: CGFloat, drop: CGFloat) -> some View {
         shape.fill(PolkaColor.paper)
             .shadow(color: PolkaStylusMeasure.pillShadow, radius: blur / 2, y: drop)
-            .overlay { shape.strokeBorder(PolkaColor.hair, lineWidth: PolkaSize.lineWidth) }
+            .overlay { shape.strokeBorder(PolkaColor.line, lineWidth: PolkaSize.lineWidth) }
     }
 }

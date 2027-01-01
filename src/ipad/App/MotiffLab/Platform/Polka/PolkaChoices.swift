@@ -1,7 +1,6 @@
 import SwiftUI
-import UIKit
 
-/// A switch (kit rules: the system's UISwitch; canvas B-65, B-96): its title in `label` with a caption under it, in a
+/// A switch (kit rules, «Переключатель»; canvas EV-01, B-98): its title in `label` with a caption under it, in a
 /// row at least 48 high. On, off and unavailable, saying why. VoiceOver reads the switch, named by the title, its hint the
 /// reason it cannot act or else the caption.
 struct PolkaToggle: View {
@@ -9,8 +8,6 @@ struct PolkaToggle: View {
     var detail: String?
     @Binding var isOn: Bool
     var unavailable: String?
-    /// In a panel its switch stands in a frame (`polkaSwitchFrame`).
-    var framed = false
 
     var body: some View {
         HStack(spacing: PolkaSpace.md) {
@@ -18,101 +15,49 @@ struct PolkaToggle: View {
                 .accessibilityHidden(true)
             Spacer(minLength: 0)
             PolkaSwitch(isOn: $isOn, name: title, hint: unavailable ?? detail)
-                .fixedSize()
-                .polkaSwitchFrame(framed)
         }
         .frame(minHeight: PolkaSize.control)
         .disabled(unavailable != nil)
     }
 }
 
-/// The system's switch, its motion, haptics and VoiceOver its own, in the kit's colours (kit rules, «Нажатие и
-/// включение»): on, the track `state.toggle-on` and the thumb `state.toggle-thumb` (in the dark theme a brass track with a
-/// dark thumb, a light thumb on `dark.ink` not showing); off, the system's. SwiftUI's Toggle cannot colour the thumb.
-struct PolkaSwitch: UIViewRepresentable {
+/// The switch alone: a track of `size.toggle`, `state.toggle-on` or `state.toggle-off`, and a white thumb 3 from its edge, which the system's
+/// UISwitch cannot be coloured to while it is off. A touch, its haptics and its place in a list or a bar are a button's of the kit; for
+/// VoiceOver and the keyboard it is the system's switch.
+struct PolkaSwitch: View {
     @Binding var isOn: Bool
     let name: String
     let hint: String?
+    /// How often the musician has turned it: the haptics are for their touch alone.
+    @State private var turns = 0
 
-    private static let track = UIColor.polka(PolkaPalette.stateToggleOn)
-    private static let thumb = UIColor.polka(PolkaPalette.stateToggleThumb)
-
-    func makeCoordinator() -> Coordinator {
-        Coordinator(isOn: $isOn)
-    }
-
-    func makeUIView(context: Context) -> UISwitch {
-        let view = UISwitch()
-        view.onTintColor = Self.track
-        view.addTarget(context.coordinator, action: #selector(Coordinator.changed(_:)), for: .valueChanged)
-        return view
-    }
-
-    func updateUIView(_ view: UISwitch, context: Context) {
-        let coordinator = context.coordinator
-        coordinator.isOn = $isOn
-        // A touch turns the switch first and tells of it after (`changed`): an update that comes in between, for
-        // anything else on the screen, finds the binding at its old value and must not turn the switch back (the walk's
-        // touch of «Полстраницы вперёд» moved it and left it as it was, runs 50052373296 and 50058577721). So only a
-        // value of the binding the switch has not been given yet is given to it.
-        if coordinator.takes(isOn) {
-            if view.isOn != isOn { view.setOn(isOn, animated: !context.transaction.disablesAnimations) }
-            Self.paintThumb(view)
+    var body: some View {
+        Button {
+            turns += 1
+            isOn.toggle()
+        } label: {
+            Color.clear.frame(width: PolkaSize.toggle.width, height: PolkaSize.touchMin)
         }
-        let enabled = context.environment.isEnabled
-        if view.isEnabled != enabled { view.isEnabled = enabled }
-        view.accessibilityLabel = name
-        view.accessibilityHint = hint
-    }
-
-    /// The switch's whole size as it draws itself, which it keeps whatever it is given: its intrinsic size alone leaves
-    /// out its alignment insets, a strip at its end that the frame round it (`polkaSwitchFrame`) then left outside.
-    func sizeThatFits(_ proposal: ProposedViewSize, uiView: UISwitch, context: Context) -> CGSize? {
-        let whole = uiView.frame(forAlignmentRect: CGRect(origin: .zero, size: uiView.intrinsicContentSize)).size
-        return CGSize(width: max(whole.width, uiView.bounds.width), height: max(whole.height, uiView.bounds.height))
-    }
-
-    /// The thumb takes the kit's colour while the switch is on, the system's while it is off.
-    static func paintThumb(_ view: UISwitch) {
-        view.thumbTintColor = view.isOn ? thumb : nil
-    }
-
-    @MainActor final class Coordinator: NSObject {
-        var isOn: Binding<Bool>
-        /// The binding's value the switch was last given; nil before the first, and once the musician has turned the
-        /// switch, whose next update gives it the binding's value again (a change the binding's owner did not take).
-        private var given: Bool?
-
-        init(isOn: Binding<Bool>) {
-            self.isOn = isOn
-        }
-
-        /// Whether the switch is given `value` of the binding now: when it differs from the one given last. Records it.
-        func takes(_ value: Bool) -> Bool {
-            guard given != value else { return false }
-            given = value
-            return true
-        }
-
-        /// The musician turned it: the binding takes the switch's state, the thumb its colour at once.
-        @objc func changed(_ sender: UISwitch) {
-            PolkaSwitch.paintThumb(sender)
-            given = nil
-            isOn.wrappedValue = sender.isOn
-        }
+        .buttonStyle(PolkaSwitchStyle(isOn: isOn))
+        .sensoryFeedback(.impact(weight: .light), trigger: turns)
+        .accessibilityRepresentation { Toggle(name, isOn: $isOn).accessibilityHint(hint ?? "") }
     }
 }
 
-extension View {
-    /// The `control-border` frame round a switch in a panel's row (kit rules, «Лист на пюпитре»: «переключатели с
-    /// рамкой control-border»; canvas PS-04, B-44), so the switch reads as one while it is off on paper. A touch of it or
-    /// beside it is no other control's (`polkaListTouch`).
-    func polkaSwitchFrame(_ framed: Bool = true) -> some View {
-        overlay {
-            Capsule().strokeBorder(framed ? PolkaColor.controlBorder : Color.clear, lineWidth: PolkaMeasure.controlBorderWidth)
-                .allowsHitTesting(false)
-        }
-        .polkaListTouch(nil)
+private struct PolkaSwitchStyle: PolkaPressable {
+    let isOn: Bool
+
+    func face(_ label: Configuration.Label, _ state: PolkaControlState) -> some View {
+        label
+            .background {
+                Capsule().fill(!state.enabled ? PolkaColor.line : isOn ? PolkaColor.stateToggleOn : PolkaColor.stateToggleOff)
+                    .overlay(alignment: isOn ? .trailing : .leading) {
+                        Circle().fill(PolkaColor.stateToggleThumb).polkaShadow(PolkaShadow.raised).padding(PolkaFormMeasure.trackInset)
+                    }
+                    .frame(height: PolkaSize.toggle.height)
+                    .animation(.easeOut(duration: PolkaMotion.popover), value: isOn)
+                    .polkaFocusRing(state.focused, cornerRadius: PolkaSize.toggle.height / 2)
+            }
     }
 }
 
@@ -139,9 +84,9 @@ struct PolkaTitleAndDetail: View {
 }
 
 /// A choice row (kit rules, «Компоненты и состояния»): 48 or more high, a circle on the left, a caption under the
-/// title. Chosen, it has the kit's selected look on paper (an `ink` frame of 2 on `surface-selected`) and its circle a
+/// title, white as whatever is pressed. Chosen, it lies on `on` and its circle has a
 /// dot, so the choice shows by shape as well as colour, and VoiceOver reads it as selected. A row that cannot be chosen
-/// (`polkaUnavailable` round it) has its words in `nodata` and its circle in `hair` (kit rules, «Недоступное»). Not
+/// (`polkaUnavailable` round it) has its words in `nodata` and its circle in `line` (kit rules, «Недоступное»). Not
 /// `framed`, it leaves its fill and frame to the card it stands in with what it holds besides (`polkaChoiceCard`).
 struct PolkaChoiceRow: View {
     let title: String
@@ -169,7 +114,7 @@ struct PolkaChoiceRow: View {
     }
 }
 
-/// The row's circle, the icon's large size: a `control-border` ring, `hair` while the row cannot be chosen, or an `ink`
+/// The row's circle, the icon's large size: a `control-border` ring, `line` while the row cannot be chosen, or an `ink`
 /// ring with an `ink` dot when chosen.
 struct PolkaChoiceMark: View {
     let chosen: Bool
@@ -179,7 +124,7 @@ struct PolkaChoiceMark: View {
 
     var body: some View {
         ZStack {
-            Circle().strokeBorder(chosen ? colour : enabled ? PolkaColor.controlBorder : PolkaColor.hair,
+            Circle().strokeBorder(chosen ? colour : enabled ? PolkaColor.controlBorder : PolkaColor.line,
                                   lineWidth: chosen ? PolkaMeasure.selectedBorder : PolkaMeasure.controlBorderWidth)
             if chosen {
                 Circle().fill(colour).padding(PolkaMeasure.selectedBorder + PolkaSpace.xs)
@@ -205,38 +150,16 @@ struct PolkaChoiceRowStyle: PolkaPressable {
         let shape = RoundedRectangle(cornerRadius: PolkaRadius.md)
         return label()
             .frame(minHeight: PolkaSize.control)
-            .background(state.pressed && !chosen ? state.pressFill : Color.clear, in: shape)
-            .polkaChoiceCard(chosen: chosen, framed: framed)
+            .polkaFace(on: chosen && framed, pressed: state.pressed && !chosen, quiet: !framed, in: shape)
             .polkaFocusRing(state.focused, cornerRadius: PolkaRadius.md)
-    }
-}
-
-/// A choice's fill and frame: `paper`, or `surface-selected` in an `ink` frame of 2 while chosen; in a window it is the window's
-/// white with a field's shadow, chosen in the same `ink` frame.
-private struct PolkaChoiceCard: ViewModifier {
-    let chosen: Bool
-    let framed: Bool
-    @Environment(\.polkaWindowTones) private var window
-
-    func body(content: Content) -> some View {
-        let shape = RoundedRectangle(cornerRadius: PolkaRadius.md)
-        content
-            .background {
-                if framed, window {
-                    shape.fill(PolkaColor.raised).polkaShadow(PolkaShadow.field)
-                } else if framed {
-                    shape.fill(chosen ? PolkaColor.surfaceSelected : PolkaColor.paper)
-                }
-            }
-            .overlay { shape.strokeBorder(framed && chosen ? PolkaColor.ink : Color.clear, lineWidth: PolkaMeasure.selectedBorder) }
     }
 }
 
 extension View {
     /// Round a row and what it holds besides under its words, as one card (canvas B-149: the piece a recording goes to), the row
-    /// inside not `framed`, which draws neither.
-    func polkaChoiceCard(chosen: Bool, framed: Bool = true) -> some View {
-        modifier(PolkaChoiceCard(chosen: chosen, framed: framed))
+    /// inside not `framed`, which has no ground of its own.
+    func polkaChoiceCard(chosen: Bool) -> some View {
+        polkaFace(on: chosen, in: RoundedRectangle(cornerRadius: PolkaRadius.md))
     }
 }
 

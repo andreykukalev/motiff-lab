@@ -26,8 +26,8 @@ struct PolkaShelfMetronome: View {
     }
 }
 
-/// Two buttons in one plate of the shelf: what it switches, and «^», which opens its choice, «v» while it is open. On, the plate is `band` in an
-/// `edge` frame (canvas NE-06, DR-04). `id` names the first; the second is `id` with "-settings".
+/// Two buttons in one white plate of the shelf: what it switches, and «^», which opens its choice, «v» while it is open. On, the plate is `on`
+/// (kit rules, «Нажатие и включение»). `id` names the first; the second is `id` with "-settings".
 struct PolkaShelfPlate: View {
     let icon: PolkaIconName
     let title: String
@@ -40,7 +40,6 @@ struct PolkaShelfPlate: View {
     let id: String
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: PolkaRadius.xl)
         HStack(spacing: 0) {
             Button(action: press) {
                 PolkaIcon(icon, size: PolkaMeasure.iconShelf)
@@ -60,10 +59,9 @@ struct PolkaShelfPlate: View {
             .polkaSelected(moreOpen)
             .accessibilityIdentifier("\(id)-settings")
         }
-        .buttonStyle(PolkaPlateStyle(chosen: false, cornerRadius: PolkaRadius.xl))
+        .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md))
         .polkaUnavailable(unavailable)
-        .background(on ? PolkaColor.band : PolkaColor.surface2, in: shape)
-        .overlay { if on { shape.strokeBorder(PolkaColor.edge, lineWidth: PolkaMeasure.placeEdge).allowsHitTesting(false) } }
+        .polkaFace(on: on, in: RoundedRectangle(cornerRadius: PolkaRadius.md))
         .accessibilityElement(children: .contain)
     }
 }

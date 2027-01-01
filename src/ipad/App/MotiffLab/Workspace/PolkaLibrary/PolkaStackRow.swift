@@ -26,7 +26,7 @@ struct PolkaStackSign: View {
 }
 
 /// A piece in the list under the title (canvas SP-01, SP-02): the stack's sign, the title with its composer under it and where the
-/// piece was left, which open it, and at the end what the list gives (its grip). The open one stands on `band` with «Открыта».
+/// piece was left, which open it, and at the end what the list gives (its grip). The open one stands on `on-soft` with «Открыта».
 struct PolkaStackRow<End: View>: View {
     let entry: LibraryEntry
     let held: Bool
@@ -57,8 +57,8 @@ struct PolkaStackRow<End: View>: View {
             end
         }
         .fixedSize(horizontal: false, vertical: true)
-        .background(open ? PolkaColor.band : Color.clear)
-        .overlay(alignment: .bottom) { Rectangle().fill(PolkaColor.hair).frame(height: PolkaSize.lineWidth) }
+        .background(open ? PolkaColor.onSoft : Color.clear)
+        .overlay(alignment: .bottom) { Rectangle().fill(PolkaColor.line).frame(height: PolkaSize.lineWidth) }
     }
 
     private var words: some View {

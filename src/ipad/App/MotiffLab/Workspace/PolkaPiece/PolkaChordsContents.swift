@@ -119,7 +119,7 @@ struct PolkaChordCell: View {
     let text: UIText
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: PolkaToolMeasure.chordRadius)
+        let shape = RoundedRectangle(cornerRadius: PolkaRadius.md)
         VStack(spacing: PolkaSpace.xxs) {
             Text(barsSpan(bar.bar, bar.bar, pickupBeat: nil)).polkaText(PolkaType.small)
             Text(Self.words(bar, text)).polkaText(bar.state == .chord ? PolkaType.appLabel : PolkaType.small)
@@ -146,14 +146,14 @@ struct PolkaChordCell: View {
 
     private var ink: Color {
         guard bar.state == .chord else { return PolkaColor.textMuted }
-        return now ? PolkaColor.paper : PolkaColor.app
+        return now ? PolkaColor.onInk : PolkaColor.app
     }
 
     private var fill: Color {
         switch bar.state {
-        case .chord: now ? PolkaColor.app : PolkaColor.paper
+        case .chord: now ? PolkaColor.app : PolkaColor.raised
         case .silent: Color.clear
-        case .unnamed: PolkaColor.surface2
+        case .unnamed: PolkaColor.track
         }
     }
 

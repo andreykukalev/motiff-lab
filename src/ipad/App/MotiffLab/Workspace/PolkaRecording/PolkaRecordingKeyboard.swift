@@ -32,7 +32,7 @@ struct PolkaRecordingKeyboard: View {
                 }
             }
             .frame(height: PolkaRecordMeasure.keys, alignment: .top)
-            .background(PolkaColor.ground)
+            .background(PolkaColor.paper)
             .task(id: session.player.state == .playing) { await follow() }
             .onChange(of: session.moves, initial: true) { _, _ in look() }
             .onChange(of: shaping.semitones) { _, _ in look() }
@@ -150,7 +150,7 @@ struct PolkaPiano: View, Equatable {
         let lit = marks.lights(key)
         let edge = lit ? PolkaMeasure.selectedBorder : PolkaSize.lineWidth
         let shape = Path(roundedRect: range.frame(of: key, in: size).insetBy(dx: edge / 2, dy: edge / 2), cornerRadius: PolkaRecordMeasure.keysRadius)
-        context.fill(shape, with: .color(PolkaColor.paper))
+        context.fill(shape, with: .color(PolkaColor.raised))
         if lit { context.fill(shape, with: .color(PolkaColor.app.opacity(PolkaRecordMeasure.keysLit))) }
         context.stroke(shape, with: .color(lit ? PolkaColor.app : PolkaColor.line), lineWidth: edge)
         if lit || RecordingPianoRange.isC(key) { name(key, lit: lit, in: &context, size) }
@@ -162,7 +162,7 @@ struct PolkaPiano: View, Equatable {
         let shape = Path(roundedRect: frame, cornerRadius: PolkaRecordMeasure.keysRadius)
         context.fill(shape, with: .color(lit ? PolkaColor.app : PolkaColor.ink))
         guard lit else { return }
-        let words = Text(names[key]).font(PolkaType.label.sized(PolkaRecordMeasure.keysName).fixedFont).foregroundColor(PolkaColor.paper)
+        let words = Text(names[key]).font(PolkaType.label.sized(PolkaRecordMeasure.keysName).fixedFont).foregroundColor(PolkaColor.onInk)
         write(words, at: CGPoint(x: frame.midX, y: frame.maxY - PolkaRecordMeasure.keysName), within: frame.width, in: &context)
     }
 

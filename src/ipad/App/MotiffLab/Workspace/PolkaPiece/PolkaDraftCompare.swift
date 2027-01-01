@@ -74,7 +74,7 @@ private struct PolkaDraftCompareRow: View {
             .padding(.horizontal, PolkaSpace.md)
         }
         .buttonStyle(PolkaChoiceRowStyle(chosen: chosen, framed: false))
-        .background(chosen ? PolkaColor.band : Color.clear)
+        .background(chosen ? PolkaColor.on : Color.clear)
         .accessibilityLabel(row.spoken)
         .polkaSelected(chosen)
     }
@@ -108,14 +108,13 @@ private struct PolkaDraftTurnsStyle: PolkaPressable {
     let chosen: Bool
 
     func face(_ label: Configuration.Label, _ state: PolkaControlState) -> some View {
-        let shape = RoundedRectangle(cornerRadius: PolkaRadius.lg)
-        let line = StrokeStyle(lineWidth: chosen ? PolkaMeasure.placeEdge : PolkaMeasure.controlBorderWidth,
-                               dash: state.enabled ? [] : [PolkaMeasure.placeOfferDash, PolkaMeasure.placeOfferDashGap])
+        let shape = RoundedRectangle(cornerRadius: PolkaRadius.md)
+        let dashed = StrokeStyle(lineWidth: PolkaMeasure.controlBorderWidth, dash: [PolkaMeasure.placeOfferDash, PolkaMeasure.placeOfferDashGap])
         return label
             .foregroundStyle(state.enabled ? PolkaColor.ink : PolkaColor.nodata)
-            .background(chosen ? PolkaColor.band : state.pressed ? state.pressFill : PolkaColor.paper, in: shape)
-            .overlay { shape.strokeBorder(chosen ? PolkaColor.edge : PolkaColor.controlBorder, style: line).allowsHitTesting(false) }
-            .polkaFocusRing(state.focused, cornerRadius: PolkaRadius.lg)
+            .polkaFace(on: chosen, pressed: state.pressed, quiet: !state.enabled, in: shape)
+            .overlay { if !state.enabled { shape.strokeBorder(PolkaColor.line, style: dashed).allowsHitTesting(false) } }
+            .polkaFocusRing(state.focused, cornerRadius: PolkaRadius.md)
     }
 }
 
@@ -142,7 +141,7 @@ struct PolkaDraftPair: View {
     let list: () -> Void
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: PolkaRadius.xl)
+        let shape = RoundedRectangle(cornerRadius: PolkaRadius.md)
         let name = PolkaType.tempo.sized(PolkaShelfMeasure.pairName)
         Button(action: list) {
             VStack(spacing: PolkaSpace.xs) {
@@ -162,8 +161,7 @@ struct PolkaDraftPair: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(PolkaPlaceBlockStyle())
-        .background(PolkaColor.band, in: shape)
-        .overlay { shape.strokeBorder(PolkaColor.edge, lineWidth: PolkaMeasure.placeEdge).allowsHitTesting(false) }
+        .polkaFace(on: true, in: shape)
         .frame(maxWidth: PolkaShelfMeasure.pair)
         .fixedSize(horizontal: false, vertical: true)
         .accessibilityLabel(text.format("polkaDraft.sounds.both", written.title, made.title, text["polkaDraft.compare.\(turns.rawValue)"]))

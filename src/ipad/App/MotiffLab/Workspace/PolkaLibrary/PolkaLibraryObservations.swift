@@ -84,16 +84,14 @@ struct PolkaLibraryObservations: View {
     }
 
     private func list(_ observations: [OwnObservation], readOnly: Bool) -> some View {
-        let shape = RoundedRectangle(cornerRadius: PolkaRadius.lg)
-        return ScrollView {
+        ScrollView {
             LazyVStack(spacing: 0) {
                 ForEach(observations) { observation in
                     if observation.id != observations.first?.id { PolkaRule() }
                     PolkaLibraryObservationRow(observation: observation, actions: readOnly ? [] : actions(observation), text: text)
                 }
             }
-            .background(PolkaColor.paper, in: shape)
-            .overlay { shape.strokeBorder(PolkaColor.line, lineWidth: PolkaSize.lineWidth).allowsHitTesting(false) }
+            .polkaRaised()
             .padding(.bottom, PolkaSpace.lg)
         }
     }
@@ -131,7 +129,7 @@ private struct PolkaLibraryObservationRow: View {
                 PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame)
                 open = true
             } label: { words }
-            .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.lg))
+            .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md))
             .accessibilityHint(text["polkaLibrary.observations.more"])
             .accessibilityActions {
                 ForEach(Array(actions.enumerated()), id: \.offset) { _, action in

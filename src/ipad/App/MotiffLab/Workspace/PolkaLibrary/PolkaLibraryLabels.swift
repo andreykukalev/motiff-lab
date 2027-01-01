@@ -110,8 +110,7 @@ struct PolkaLibraryLabels: View {
             .foregroundStyle(PolkaColor.ink)
             .padding(.horizontal, PolkaSpace.sm)
             .frame(maxWidth: .infinity, minHeight: PolkaMeasure.labelMenuRow)
-            .background(chosen ? PolkaColor.band : Color.clear, in: shape)
-            .overlay { shape.strokeBorder(chosen ? PolkaColor.edge : Color.clear, lineWidth: PolkaMeasure.placeEdge) }
+            .polkaFace(on: chosen, quiet: true, in: shape)
         }
         .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md))
         .polkaSelected(chosen)

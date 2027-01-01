@@ -58,7 +58,6 @@ struct PolkaFingersHelp: View {
         let own = score.fingering.ownShown, ways = fingering.ways(own: own), shown = fingering.way(own: own)?.strategy
         if !ways.isEmpty {
             PolkaMoreHeading(words: text[ways.count == 1 ? "polkaPiece.fingers.ways.1" : "polkaPiece.fingers.ways.2"])
-            let shape = RoundedRectangle(cornerRadius: PolkaRadius.lg)
             VStack(spacing: 0) {
                 ForEach(ways, id: \.strategy) { way in
                     if way.strategy != ways.first?.strategy { PolkaRule() }
@@ -69,14 +68,12 @@ struct PolkaFingersHelp: View {
                             .frame(maxWidth: .infinity, minHeight: PolkaSize.control, alignment: .leading)
                     } else {
                         PolkaChoiceRow(title: name(way), chosen: way.strategy == shown, action: { score.fingering.choose(way: way.strategy) }, framed: false)
-                            .background(way.strategy == shown ? PolkaColor.surfaceSelected : PolkaColor.paper)
+                            .background(way.strategy == shown ? PolkaColor.on : Color.clear)
                             .accessibilityIdentifier("ml-fingers-way-\(way.strategy)")
                     }
                 }
             }
-            .background(PolkaColor.paper)
-            .clipShape(shape)
-            .overlay { shape.strokeBorder(PolkaColor.line, lineWidth: PolkaSize.lineWidth) }
+            .polkaRaised()
         }
         if fingering.suggestion?.unfingered.isEmpty == false {
             PolkaMissingLine(words: text["polkaPiece.fingers.unfingered"])

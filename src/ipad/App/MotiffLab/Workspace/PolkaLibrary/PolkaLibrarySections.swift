@@ -5,7 +5,7 @@ import SwiftUI
 /// (`LibraryShelf.columnTags`; brief 7.22, item 5), the saved selections (each deleted from its context menu) and, the
 /// last, «Метки приёмов» (T-03), always there and with no number, all the tags opening from the group's name, «Все · 14».
 /// Under a rule «Мои наблюдения» (B-155); «Справка» and «Играть поверх» of the canvas come with their screens: a row
-/// always opens something. The section shown is a row filled `band` in an `edge` frame, its words still `ink`, and read as
+/// always opens something. The section shown is a row filled `on`, its words still `ink`, and read as
 /// selected (kit, «Весь холст…»). At the foot the account and «Настройки» (PolkaLibraryFoot, AC-03). In portrait the
 /// same column opens from «Разделы» (P-05).
 struct PolkaLibrarySections: View {
@@ -47,9 +47,9 @@ struct PolkaLibrarySections: View {
                 .padding(.horizontal, PolkaSpace.md)
                 .padding(.vertical, PolkaSpace.sm)
                 .polkaCatches()
-                .background(PolkaColor.surface2)
+                .background(PolkaColor.track)
         }
-        .background(PolkaColor.surface2)
+        .background(PolkaColor.track)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(text["polkaLibrary.sections"])
         .accessibilityIdentifier("ml-library-sections")
@@ -152,7 +152,7 @@ struct PolkaLibrarySections: View {
 }
 
 /// A row of a column of sections (the library's, the settings'): its icon, its name and how many it holds; the one shown
-/// filled `band` in an `edge` frame, its words still `ink`, and read as selected (kit, «Весь холст…»; L2-01, B-97).
+/// filled `on`, its words still `ink`, and read as selected (kit, «Весь холст…»; L2-01, B-97).
 struct PolkaSectionRow: View {
     var icon: PolkaIconName?
     /// The canvas's sign where the kit has no icon.
@@ -177,8 +177,7 @@ struct PolkaSectionRow: View {
             .foregroundStyle(PolkaColor.ink)
             .padding(.horizontal, PolkaSpace.sm)
             .frame(maxWidth: .infinity, minHeight: PolkaSize.touchMin)
-            .background(chosen ? PolkaColor.band : Color.clear, in: shape)
-            .overlay { shape.strokeBorder(chosen ? PolkaColor.edge : Color.clear, lineWidth: PolkaMeasure.placeEdge) }
+            .polkaFace(on: chosen, quiet: true, in: shape)
         }
         .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md))
         .polkaSelected(chosen)
@@ -222,18 +221,18 @@ struct PolkaLibraryMainButton: View {
         func face(_ label: Configuration.Label, _ state: PolkaControlState) -> some View {
             let shape = RoundedRectangle(cornerRadius: PolkaRadius.md)
             return label
-                .foregroundStyle(!state.enabled ? PolkaColor.nodata : isMain ? PolkaColor.paper : PolkaColor.ink)
+                .foregroundStyle(!state.enabled ? PolkaColor.nodata : isMain ? PolkaColor.onInk : PolkaColor.ink)
                 .background(fill(state), in: shape)
                 .overlay {
                     if !state.enabled || !isMain {
-                        shape.strokeBorder(state.enabled ? PolkaColor.controlBorder : PolkaColor.hair, lineWidth: PolkaMeasure.controlBorderWidth)
+                        shape.strokeBorder(state.enabled ? PolkaColor.controlBorder : PolkaColor.line, lineWidth: PolkaMeasure.controlBorderWidth)
                     }
                 }
                 .polkaFocusRing(state.focused, cornerRadius: PolkaRadius.md)
         }
 
         private func fill(_ state: PolkaControlState) -> Color {
-            guard isMain, state.enabled else { return state.pressed ? state.pressFill : PolkaColor.paper }
+            guard isMain, state.enabled else { return state.pressed ? PolkaColor.track : PolkaColor.raised }
             return state.pressed ? PolkaColor.statePrimaryPressed : PolkaColor.ink
         }
     }

@@ -41,7 +41,7 @@ struct PolkaAccompanimentTiles: View {
                 Text(style.sign).polkaText(PolkaType.overline).foregroundStyle(PolkaColor.textMuted).monospacedDigit().padding(PolkaSpace.sm)
             }
         }
-        .buttonStyle(PolkaPresetStyle(chosen: false, cornerRadius: PolkaRadius.lg))
+        .buttonStyle(PolkaPresetStyle(chosen: false))
         .accessibilityLabel(text.format("polkaDraft.style", style.title, style.said(text)))
         .accessibilityIdentifier("ml-draft-style-\(style.style)")
     }

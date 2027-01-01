@@ -19,16 +19,16 @@ enum PolkaSpace {
 enum PolkaRadius {
     /// метки, теги, подписи нот
     static let xs: CGFloat = 6
-    /// мелкие кнопки, значки
+    /// сегмент внутри дорожки переключателя
     static let sm: CGFloat = 10
-    /// кнопки, поля, выпадающие списки
+    /// кнопки, поля, карточки, строки, плашки, дорожки
     static let md: CGFloat = 12
-    /// карточки, списки в рамке
-    static let lg: CGFloat = 14
-    /// всплывающие окна
+    /// То же, что radius.md
+    static let lg: CGFloat = 12
+    /// окна, меню, диалоги, панели, которые лежат поверх нот
     static let xl: CGFloat = 18
-    /// диалоги, лист настроек
-    static let xxl: CGFloat = 20
+    /// То же, что radius.xl
+    static let xxl: CGFloat = 18
 }
 
 /// Sizes of the screen's areas and controls (`size`), in points.
@@ -47,23 +47,23 @@ enum PolkaSize {
     static let strip: CGFloat = 96
     /// Боковая панель; сдвигает ноты, а не закрывает; от 1024 pt ширины окна
     static let panelWidth: CGFloat = 376
-    /// Ширина карточки ассистента справа; снизу кончается над картой (28.12, B-04)
-    static let assistantCard: CGFloat = 364
-    /// Плашка места у вопроса, фон color.context-chip; «+» рядом 44×44, рамка 1.5 пунктиром control-border (NT-14)
+    /// Ассистент стоит боковой панелью, как все: size.panel-width, вплотную к краю, вертикально 320
+    static let assistantCard: CGFloat = 376
+    /// Плашка места над полем вопроса, высота 44, заливка color.on
     static let contextChipHeight: CGFloat = 44
     static let contextChipRadius: CGFloat = 12
     static let panelHeader: CGFloat = 60
     /// Строка «о месте» под заголовком панели
     static let panelContext: CGFloat = 44
-    /// Кнопка звука и остановки на полке слева, та же форма, что у повтора (23.12 вечером; прежде круг 76 посередине)
-    static let play: CGFloat = 64
+    /// Кнопка звука слева на полке, та же форма, что у повтора
+    static let play: CGFloat = 60
     static let librarySidebar: CGFloat = 304
     static let referenceNav: CGFloat = 232
     /// iPad Pro 11" в точках; макеты нарисованы под него
     static let screenLandscape = CGSize(width: 1194, height: 834)
     /// Высота группы сегментов в рамке
     static let segmentGroup: CGFloat = 52
-    /// Высота сегмента внутри группы, по 4 pt сверху и снизу. Выбранный белый с чернильным контуром 2 pt и чернильным текстом; чёрной заливки у сегментов нет
+    /// Высота сегмента внутри дорожки: выбранный белый с shadow.raised, без контура; скругление radius.sm
     static let segment: CGFloat = 44
     /// Плитка значка в заголовке панели
     static let panelIconTile: CGFloat = 34
@@ -78,12 +78,6 @@ enum PolkaSize {
     static let shelfPortrait: CGFloat = 152
     /// Книжная, iPad 11"
     static let screenPortrait = CGSize(width: 834, height: 1194)
-    /// Снято 28.12: слов слева от карты нет
-    static let stripReadout: CGFloat = 292
-    /// Снято 28.12: кнопок справа от карты нет
-    static let stripSlot: CGFloat = 206
-    /// «Такт до места», «Добавить такт N»: значок, подпись, вторая строка
-    static let shelfItemWide: CGFloat = 110
     /// Выход из игры с листа сдвигом (D-01)
     static let exitSlider = CGSize(width: 216, height: 44)
     static let exitSliderHandle: CGFloat = 36
@@ -108,8 +102,8 @@ enum PolkaSize {
     static let cuePaddingX: CGFloat = 16
     /// Промежуток между пятью готовыми значениями темпа
     static let presetGap: CGFloat = 6
-    /// Высота всех целей полки, которые жмут с вытянутой руки: звук, повтор, руки, место, стрелки, метроном, − и + (правило 18)
-    static let reach: CGFloat = 64
+    /// Высота всех целей полки
+    static let reach: CGFloat = 60
     /// Карта пьесы, PDF и записи в покое: скобки фраз с номерами, закладки, место, курсор, рамка видимого
     static let stripRest: CGFloat = 32
     /// Рамка видимого на карте берётся в зоне не уже этого
@@ -122,20 +116,20 @@ enum PolkaSize {
     static let basisTagIcon: CGFloat = 14
     static let basisTagGap: CGFloat = 6
     static let basisTagHit: CGFloat = 44
-    /// Середина полки: флажок 48, имя и отрезок, × 48; ширина одна во всех состояниях (28.12, NT-02)
-    static let shelfPlace: CGFloat = 244
+    /// Место в центре полки: закладка 48, имя и такты, × 48. В половине экрана 212, с кнопкой возврата 196, при ширине 375 180
+    static let shelfPlace: CGFloat = 232
     /// То же, что size.shelf-place: длинное имя обрывается многоточием
-    static let shelfPlaceLong: CGFloat = 244
-    /// На сколько уходит середина полки, пока стоит кнопка возврата (28.12)
-    static let shelfPlaceShift: CGFloat = 17
-    /// Стрелка у места с номером фразы или страницы, к которой ведёт
-    static let shelfStep: CGFloat = 70
-    /// Одна из трёх рук на полке, высота 64, в общей плашке
-    static let shelfHand: CGFloat = 46
-    /// − и + у темпа на полке, высота 64 (NE-06)
-    static let shelfTempoStep: CGFloat = 48
-    /// Число темпа на полке и доля под ним (28.12)
-    static let shelfTempo: CGFloat = 108
+    static let shelfPlaceLong: CGFloat = 232
+    /// Не действует: место на полке не сдвигается, у кнопки возврата своё место
+    static let shelfPlaceShift: CGFloat = 0
+    /// Стрелка у места с номером фразы или страницы, высота 60, промежуток до места 4
+    static let shelfStep: CGFloat = 44
+    /// Одна из трёх рук внутри size.shelf-hands
+    static let shelfHand: CGFloat = 45
+    /// − и + у темпа на полке, высота 60
+    static let shelfTempoStep: CGFloat = 42
+    /// Число темпа на полке и доля под ним, высота 60
+    static let shelfTempo: CGFloat = 92
     /// Поле листа слева и справа, которое всегда пустая бумага: касание прячет и возвращает панели (PS-15)
     static let paperMargin: CGFloat = 44
     /// Зона края выбранного места, старше всех остальных
@@ -146,7 +140,7 @@ enum PolkaSize {
     static let hitStaff: CGFloat = 14
     /// Запас вокруг головок вне станов
     static let hitNotehead: CGFloat = 22
-    /// Боковая панель при ширине окна от 834 до 1023 pt, в том числе вертикально; панели снизу нет (25.12, NE-02)
+    /// Боковая панель при ширине окна от 834 до 1023 pt, в том числе вертикально (NE-02)
     static let panelWidthNarrow: CGFloat = 320
     /// Наименьшая ширина, которая остаётся нотам рядом с боковой панелью (решает экран, а не пьеса); меньше, панель открывается окном во всю ширину (25.12)
     static let notesWidthMin = PolkaMillimetres(90)
@@ -154,10 +148,10 @@ enum PolkaSize {
     static let backButton: CGFloat = 49
     /// Прежнее место на линии пьесы: пустая рамка, скругление 4, обводка edge 2
     static let backFrame: CGFloat = 8
-    /// Метроном на полке слева, сразу за руками: значок и «^» настроек 44; высота 64
-    static let metronomeGroup: CGFloat = 108
+    /// Метроном на полке: значок и «^» 44, высота 60
+    static let metronomeGroup: CGFloat = 94
     /// Та же группа в половине экрана
-    static let metronomeGroupHalf: CGFloat = 96
+    static let metronomeGroupHalf: CGFloat = 88
     /// Шаг точек долей; высота ряда 44 (NE-10)
     static let beatCell: CGFloat = 38
     /// Точка первой доли
@@ -198,15 +192,15 @@ enum PolkaSize {
     static let lineToggleHeight: CGFloat = 28
     static let lineToggleHit: CGFloat = 44
     static let lineToggleLeft: CGFloat = 10
-    /// Шапка окна над нотами с ручкой 44×5 (IN-05)
+    /// Не действует: у «Падающих нот» одна строка size.fall-header, в половине экрана вторая
     static let windowBar: CGFloat = 64
-    /// Строка над полосами: руки, имена нот, «Авто», такты и октавы (29.12, IN-05)
+    /// Не действует: у «Падающих нот» одна строка size.fall-header, в половине экрана вторая
     static let zoomRow: CGFloat = 60
     /// Знак заметки из чата на поле, цель 44 (CH-27)
     static let chatNote: CGFloat = 28
     /// Полка в один ряд от этой ширины окна; уже два ряда (NE-32, NE-33)
     static let shelfOneRow: CGFloat = 1172
-    /// Самая короткая нота (шестнадцатая) при «Авто» в «Падающих нотах» не ниже (29.12, IN-05). Проверить за инструментом
+    /// Самая короткая нота (шестнадцатая) при открытии «Падающих нот»
     static let fallBarMin: CGFloat = 20
     /// Строка «‹ Инструменты» под шапкой панели (IN-29)
     static let toolsBackRow: CGFloat = 44
@@ -234,8 +228,8 @@ enum PolkaSize {
     static let fallKeyGap: CGFloat = 10
     /// Список под названием пьесы: поиск, стопка, недавние; не ближе 8 к краям окна (30.12, SP-01)
     static let stackPopover: CGFloat = 560
-    /// Зона знака стопки слева в строке, знак 26 (30.12, SP-03)
-    static let stackSign: CGFloat = 58
+    /// Знак стопки слева в строке: рисунок 26, цель 44
+    static let stackSign: CGFloat = 44
     /// Строка списка библиотеки: название и композитор под ним, иконки материалов по 30, «Место» 104 (29.12, L2-01, L2-05)
     static let libraryRow: CGFloat = 52
     /// Полоса открытой пьесы внизу библиотеки, только если пьесы не видно в списке или она звучит (29.12, L2-01, IN-45)
@@ -246,20 +240,48 @@ enum PolkaSize {
     static let recordPlaque: CGFloat = 56
     /// Ширина зоны «двух чёрточек» у карточки инструмента (30.12, TL-01)
     static let toolGrip: CGFloat = 54
+    /// Группа трёх рук: дорожка с отступом 3, кнопки высотой 54, скругление 10
+    static let shelfHands: CGFloat = 142
+    /// Кнопки у правого края полки, высота 60, знак 24
+    static let shelfIcon: CGFloat = 48
+    /// Поле вопроса в «Разговоре»
+    static let assistantField: CGFloat = 54
+    /// Круглый знак карандаша у левого нижнего угла: слева 10, снизу 26, над картой 12, пока видны полка и карта
+    static let penSign: CGFloat = 50
+    /// Круги «назад» и «вперёд» над знаком карандаша, промежуток 10
+    static let penUndo: CGFloat = 44
+    /// Отступ панели карандаша от левого края, где стоит знак; справа 8, над картой 8
+    static let penBarInset: CGFloat = 70
+    /// Переключатель: дорожка 52×32, бегунок 26
+    static let toggle = CGSize(width: 52, height: 32)
+    /// Белая капсула внизу по центру без панелей: отсчёт и доли; снизу 26
+    static let sheetCapsule: CGFloat = 44
+    /// Верхняя строка панели «Падающие ноты» с ручкой, вкладками и крестиком
+    static let fallHeader: CGFloat = 60
+    /// Ширина окон Pro, «Написать нам» и пакетов: одна мысль, состав, пакет из плейлиста, две колонки (PRO-02, PRO-09, MSG-01, PKG-03, PKG-08)
+    static let dialogSmall: CGFloat = 520
+    static let dialogMedium: CGFloat = 600
+    static let dialogList: CGFloat = 680
+    static let dialogWide: CGFloat = 900
+    /// Карточка срока в окне покупки, наименьшая высота; сумма 28/700 (PRO-02)
+    static let planCard: CGFloat = 76
+    /// Полоса расхода Pro: ink на line, скругление 4 (PRO-15)
+    static let usageBar: CGFloat = 8
 }
 
 /// The shadows (`shadow`).
 enum PolkaShadow {
-    static let popover = PolkaShadowToken(x: 0, y: 16, blur: 44, spread: 0, colour: PolkaRGBA(0x1E180A, alpha: 0.2))
-    static let dialog = PolkaShadowToken(x: 0, y: 24, blur: 60, spread: 0, colour: PolkaRGBA(0x141008, alpha: 0.32))
+    static let popover = PolkaShadowToken(x: 0, y: 12, blur: 36, spread: 0, colour: PolkaRGBA(0x301E0A, alpha: 0.26))
+    static let dialog = PolkaShadowToken(x: 0, y: 24, blur: 60, spread: 0, colour: PolkaRGBA(0x1E1206, alpha: 0.36))
     static let cue = PolkaShadowToken(x: 0, y: 6, blur: 18, spread: 0, colour: PolkaRGBA(0x141008, alpha: 0.18))
-    static let field = PolkaShadowToken(x: 0, y: 1, blur: 2, spread: 0, colour: PolkaRGBA(0x1E180A, alpha: 0.1))
-    static let pill = PolkaShadowToken(x: 0, y: 1, blur: 3, spread: 0, colour: PolkaRGBA(0x1E180A, alpha: 0.22))
+    static let field = PolkaShadowToken(x: 0, y: 1, blur: 2, spread: 0, colour: PolkaRGBA(0x301E0A, alpha: 0.16))
+    static let pill = PolkaShadowToken(x: 0, y: 1, blur: 2, spread: 0, colour: PolkaRGBA(0x301E0A, alpha: 0.16))
+    static let raised = PolkaShadowToken(x: 0, y: 1, blur: 2, spread: 0, colour: PolkaRGBA(0x301E0A, alpha: 0.16))
 }
 
 /// Durations (`motion`), in seconds.
 enum PolkaMotion {
-    /// Панель выезжает справа, страница нот в это же время уменьшается; обратно так же. То же при любом изменении вида партитуры (30.12, behavior.md, часть 10); разворот с текущего положения (30.12, TL-04)
+    /// Любая панель, окно ассистента и инструментов открывается этим движением вместе со страницей нот; кривая cubic-bezier(.4,0,.1,1)
     static let panel: TimeInterval = 0.36
     /// `panel` along the kit's curve.
     static let panelMove = Animation.timingCurve(0.4, 0, 0.1, 1, duration: 0.36)
@@ -278,6 +300,8 @@ enum PolkaMotion {
     static let reflowCurve = (CGPoint(x: 0.4, y: 0), CGPoint(x: 0.1, y: 1))
     /// Соседние карточки инструментов расступаются при перетаскивании, ease-out (30.12)
     static let reorder: TimeInterval = 0.15
+    /// Пьеса перелетает из «Недавних» в стопку и обратно
+    static let stack: TimeInterval = 0.38
 }
 
 /// Opacities (`opacity`), from 0 to 1.
@@ -350,8 +374,10 @@ enum PolkaBehavior {
     static let humpMin: CGFloat = 22
     /// Наплыв на стыке повтора одного звука, чтобы не было щелчка (ZV-13). Для пробы
     static let soundLoopFade: TimeInterval = 0.01
-    /// «Авто» в «Падающих нотах»: вперёд видно не меньше, целыми тактами (29.12, IN-51). Проверить за инструментом
+    /// Не действует: масштаб «Падающих нот» задают такты и октавы, «Авто» нет
     static let fallAheadMin: TimeInterval = 4
-    /// «Авто» в «Падающих нотах»: вперёд видно не больше, целыми тактами (29.12, IN-51). Проверить за инструментом
+    /// Не действует: масштаб «Падающих нот» задают такты и октавы, «Авто» нет
     static let fallAheadMax: TimeInterval = 6
+    /// «Стилус сразу пишет» выключен: через столько без письма карандаш выключается сам
+    static let penIdleOff: TimeInterval = 60
 }

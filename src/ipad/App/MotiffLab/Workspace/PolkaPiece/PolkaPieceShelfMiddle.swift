@@ -1,14 +1,14 @@
 import SwiftUI
 
 /// The middle of the notes' shelf (kit rules, «Полка „Место в центре“»; canvas NT-01, NT-02, NT-04, PS-07, B-41, B-49): the place
-/// between the arrows to the neighbouring pages or own phrases, whichever «Стр. | Фразы» says (PolkaPieceLeafing, PolkaPhraseArrows). A place chosen goes by the own phrase or part it is
-/// («тема», «Фраза 2», «Часть 3б») over its bars, else by its bars over «такты» (`PlaceName`), with the flag of its bookmark, «^» to
-/// its panel and the cross; none chosen, the own phrase or the line at the cursor stands there dashed and a touch takes it
+/// between the arrows to the neighbouring pages or own phrases, whichever «Стр. | Фразы» says (PolkaPieceLeafing, PolkaPhraseArrows). A place chosen goes by its bars over the own phrase
+/// or part it is («тема», «Фраза 2», «Часть 3б»; `PlaceName`), with the flag of its bookmark and the cross; a touch of its words opens
+/// its panel; none chosen, the own phrase or the line at the cursor stands there dashed and a touch takes it
 /// (PolkaPlaceAtCursor), also while the piece sounds, the offer following the sound; «Повтор» makes it stand out (PolkaNoPlaceOffer). As the piece opens as it was left, the middle asks
 /// where to begin instead (PolkaWhereToBegin). While «Аккорды по кругу» or «Ритм без
-/// высоты» is on, «звучат аккорды» or «звучит только ритм» is under the name, which VoiceOver hears after the place; with
+/// высоты» is on, «звучат аккорды» or «звучит только ритм» is under the bars, which VoiceOver hears after the place; with
 /// both on the chords sound (`PlayerSound.request`), so it says them; with neither, «ноты спрятаны» while they are (B-09), then «стоит проба» where one stands in the piece (B-39); else, while «+1 перед местом» sounds a bar (`leadBar`), «+1 · с 21.» stands
-/// in the bars' place (NE-27…NE-29). It alone observes what follows the cursor, so a
+/// in the name's place (NE-27…NE-29). It alone observes what follows the cursor, so a
 /// phrase passed draws the middle again and not the rest of the shelf. The place's panel (PolkaPlacePanel) opens over it, a
 /// popover (`placePanel`, the screen's), but over notes that are not the main ones; so does «Метка приёма» opened from that panel or from a sign's menu (`labelling`).
 struct PolkaPieceShelfMiddle: View {
@@ -150,13 +150,12 @@ struct PolkaPieceShelfMiddle: View {
             let state = key.map { text[$0] }
             let spoken = text.format("polkaPiece.newPlace", heard(chosen))
             let lead = leadBar.map { session.placeWords.leadBar($0) }
-            let under = lead?.shown ?? (words.own ? words.bars : text[chosen.firstBar == chosen.lastBar ? "polkaPiece.place.bar" : "polkaPiece.place.bars"])
-            PolkaPlaceBlock(place: words.own ? .phrase(name: words.name, bars: under) : .bars(name: words.name, bars: under),
+            PolkaPlaceBlock(place: .place(bars: barsShown(session.address(of: chosen)), under: state ?? lead?.shown ?? (words.own ? words.name : nil)),
                             spoken: [spoken, lead?.spoken, state].compactMap { $0 }.joined(separator: ", "),
                             clear: PolkaAction(title: text["polkaPiece.clear"]) { session.score.clearSelection() },
                             flag: flag(chosen, name: words.name),
                             panel: session.piece.shownOnly ? nil : PolkaAction(title: text["polkaPiece.place.open"], perform: togglePanel),
-                            panelOpen: placePanel, state: state, tried: key == Self.tried)
+                            panelOpen: placePanel, tried: key == Self.tried)
         } else {
             switch atCursor.found {
             case .place(let found):
@@ -190,20 +189,22 @@ struct PolkaPieceShelfMiddle: View {
     /// The phrase or the line at the cursor, to take in work: exactly what its words say.
     private func offered(_ found: PolkaPlaceAtCursor.Place) -> some View {
         let name, bars, spoken: String
-        let own: Bool
         switch found {
         case .phrase(let phrase):
-            (name, bars, own) = (phrase.title(text), phrase.address(in: beats).text, true)
+            (name, bars) = (phrase.title(text), barsShown(phrase.address(in: beats)))
             spoken = phrase.spoken(in: beats, text)
         case .line(let ticks):
             let address = beats.address(of: ticks)
-            (name, bars, own) = (text["polkaPiece.line"], address?.text ?? "", false)
+            (name, bars) = (text["polkaPiece.line"], address.map(barsShown) ?? "")
             spoken = text.format("polkaPiece.line.spoken", address?.words(text) ?? "")
         }
-        return PolkaPlaceBlock(place: .offered(name: name, bars: bars, own: own),
+        return PolkaPlaceBlock(place: .offered(bars: bars, under: name),
                                spoken: text.format("polkaPiece.place.take", spoken),
                                take: { noPlace.choose(found.ticks) }, pointed: noPlace.pointed)
     }
+
+    /// «Такты 4–8», «Такт 22».
+    private func barsShown(_ address: BarSpan) -> String { address.written(text, one: "polkaPiece.place.bar", many: "polkaPiece.place.bars") }
 
     private func togglePanel() {
         if !placePanel { PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame) }

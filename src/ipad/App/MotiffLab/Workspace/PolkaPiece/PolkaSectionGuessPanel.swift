@@ -101,16 +101,14 @@ struct PolkaSectionGuessPanel: View {
 
     /// A card of rows, a line between two.
     private func list<Item, ID: Hashable, Row: View>(_ items: [Item], id: KeyPath<Item, ID>, @ViewBuilder row: @escaping (Item) -> Row) -> some View {
-        let shape = RoundedRectangle(cornerRadius: PolkaRadius.lg)
-        return VStack(spacing: 0) {
+        VStack(spacing: 0) {
             ForEach(items, id: id) { item in
                 row(item).padding(.horizontal, PolkaSpace.lg).padding(.vertical, PolkaSpace.xs)
                     .frame(maxWidth: .infinity, minHeight: PolkaSize.control)
                     .overlay(alignment: .bottom) { if item[keyPath: id] != items.last?[keyPath: id] { PolkaRule() } }
             }
         }
-        .background(PolkaColor.paper, in: shape)
-        .overlay { shape.strokeBorder(PolkaColor.line, lineWidth: PolkaSize.lineWidth) }
+        .polkaRaised()
     }
 
     private func takeAll() {

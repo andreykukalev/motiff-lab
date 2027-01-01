@@ -45,7 +45,7 @@ struct PolkaPlayNowPanel: View {
                     if session.handsApart, !place.offers.basses.isEmpty {
                         PolkaCard {
                             PolkaToggle(title: text["polkaPiece.playNow.together"], detail: text["polkaPiece.playNow.together.detail"],
-                                        isOn: Binding(get: { now.together }, set: { now.play(together: $0) }), framed: true)
+                                        isOn: Binding(get: { now.together }, set: { now.play(together: $0) }))
                         }
                     }
                 } else {
@@ -132,7 +132,7 @@ private struct PolkaGuessedChord: View {
             .padding(.horizontal, PolkaSpace.md)
             .padding(.vertical, PolkaSpace.xs)
             .overlay {
-                RoundedRectangle(cornerRadius: PolkaToolMeasure.chordRadius)
+                RoundedRectangle(cornerRadius: PolkaRadius.md)
                     .strokeBorder(PolkaColor.app, style: StrokeStyle(lineWidth: PolkaMeasure.controlBorderWidth, lineCap: PolkaSize.guessDashCap, dash: PolkaSize.guessDash))
             }
             .accessibilityLabel(chord.name.isEmpty ? chord.symbol : chord.name)

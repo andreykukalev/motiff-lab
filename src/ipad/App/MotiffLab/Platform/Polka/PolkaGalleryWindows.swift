@@ -33,8 +33,7 @@ struct PolkaGalleryWindows: View {
                                      outside: "Темп " + Self.bounds)
                 }
                 .padding(PolkaSpace.xl)
-                .polkaWindowTones()
-                .background(PolkaColor.window)
+                .background(PolkaColor.paper)
             }
         }
     }
@@ -58,8 +57,7 @@ struct PolkaGalleryWindows: View {
             Text("Где стоит «Не знаю», приложение предположит само.").polkaText(PolkaType.caption).foregroundStyle(PolkaColor.text2).polkaPlate()
         }
         .padding(PolkaSpace.xl)
-        .polkaWindowTones()
-        .background(PolkaColor.window)
+        .background(PolkaColor.paper)
     }
 }
 #endif

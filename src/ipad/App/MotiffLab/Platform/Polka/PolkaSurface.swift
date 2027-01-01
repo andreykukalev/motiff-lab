@@ -8,8 +8,6 @@ struct PolkaSurface: Sendable {
     var corner: CGFloat = 0
     var shadow: PolkaShadowToken?
     var edge: Edge?
-    /// Its controls are drawn in the tones of a window (PolkaWindowTones.swift), not outlined as beside the notes.
-    var windowTones = false
 
     /// The line round it.
     struct Edge: Sendable {
@@ -18,15 +16,12 @@ struct PolkaSurface: Sendable {
     }
 
     /// A window and the settings, over the `scrim` (`PolkaDialogCard`).
-    static let window = PolkaSurface(tone: PolkaColor.window, corner: PolkaRadius.xxl, shadow: PolkaShadow.dialog, windowTones: true)
-    /// A panel at the side of the notes or in a window over them (`PolkaPanel`); its one edge is the panel's.
-    static let panel = PolkaSurface(tone: PolkaColor.ground)
-    /// A menu or a small window at the control that opened it (`polkaPopover`), and what stands over the notes as one.
+    static let window = PolkaSurface(tone: PolkaColor.paper, corner: PolkaRadius.xxl, shadow: PolkaShadow.dialog)
+    /// A panel at the side of the notes or in a window over them (`PolkaPanel`): no corner and no shadow, a `line` at its left.
+    static let panel = PolkaSurface(tone: PolkaColor.paper)
+    /// A menu, a list or a small window at the control that opened it (`polkaPopover`, `PolkaListButton`), and what stands over the notes as one.
     static let popover = PolkaSurface(tone: PolkaColor.paper, corner: PolkaRadius.xl, shadow: PolkaShadow.popover,
                                       edge: Edge(colour: PolkaColor.line, width: PolkaSize.lineWidth))
-    /// A list opened from its field, over a popover or a window (`PolkaListButton`).
-    static let list = PolkaSurface(tone: PolkaColor.paper, corner: PolkaRadius.md, shadow: PolkaShadow.popover,
-                                   edge: Edge(colour: PolkaColor.controlBorder, width: PolkaMeasure.controlBorderWidth))
 
     var shape: RoundedRectangle { RoundedRectangle(cornerRadius: corner) }
 }
@@ -39,13 +34,12 @@ extension View {
 
     /// Lies on `surface` in another shape (a capsule).
     func polkaSurface(_ surface: PolkaSurface, in shape: some InsettableShape) -> some View {
-        transformEnvironment(\.polkaWindowTones) { if surface.windowTones { $0 = true } }
-            // The shadow is the plate's alone: laid on the whole view, every control in it would cast one too.
-            .background {
-                if let shadow = surface.shadow { shape.fill(surface.tone).polkaShadow(shadow) } else { shape.fill(surface.tone) }
-            }
-            .overlay {
-                if let edge = surface.edge { shape.strokeBorder(edge.colour, lineWidth: edge.width).allowsHitTesting(false) }
-            }
+        // The shadow is the plate's alone: laid on the whole view, every control in it would cast one too.
+        background {
+            if let shadow = surface.shadow { shape.fill(surface.tone).polkaShadow(shadow) } else { shape.fill(surface.tone) }
+        }
+        .overlay {
+            if let edge = surface.edge { shape.strokeBorder(edge.colour, lineWidth: edge.width).allowsHitTesting(false) }
+        }
     }
 }

@@ -145,8 +145,6 @@ enum PolkaMeasure {
     static let stripWaveStep: CGFloat = 3
     /// canvas R-01: тонкая линия волны в полосе записи, столбик 1.4 шириной
     static let stripWaveBar: CGFloat = 1.4
-    /// canvas B-17: выбранный инструмент капсулы, paper в рамке edge 2
-    static let capsuleToolBorder: CGFloat = 2
     /// kit rules, «Лист на пюпитре»: капсула «Карандаш», инструменты 44×40
     static let capsuleToolHeight: CGFloat = 40
     /// canvas F-04, F-12: «Фразы», колонка номера фразы 30 (номер почерком 28)
