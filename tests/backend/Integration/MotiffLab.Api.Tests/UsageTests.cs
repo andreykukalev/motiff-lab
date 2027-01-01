@@ -11,6 +11,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 
 using MotiffLab.Api.Assistant;
+using MotiffLab.Api.Subscriptions;
 using MotiffLab.MusicCore.Accounts;
 using MotiffLab.MusicCore.Assistant.Conversation;
 
@@ -78,8 +79,8 @@ public sealed class UsageTests : IClassFixture<TestResetTests.DevelopApi>, IClas
 
         await client.DeleteAsync("/me");
         Assert.Equal(5, (await Book(_api).NowAsync(player, default)).Used(ProCounter.Pages));
-        // In Cosmos DB the count lies beside the pieces, and the deletion passes it by.
-        Assert.False(CosmosProjectStore.IsErased(CosmosUsageStore.Kind));
+        // In Cosmos DB the count lies beside the pieces, and the deletion passes it by, as it does the subscription.
+        Assert.False(CosmosProjectStore.IsErased(CosmosUsageStore.Kind) || CosmosProjectStore.IsErased(CosmosSubscriptionStore.HoldingsKind));
         Assert.All(["project", "profile", "playlists", null], kind => Assert.True(CosmosProjectStore.IsErased(kind)));
         await client.PostAsync("/me/reset", null);
         Assert.Equal(0, (await Book(_api).NowAsync(player, default)).Used(ProCounter.Pages));
