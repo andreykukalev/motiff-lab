@@ -24,8 +24,8 @@ The API keeps one document a player (`player.usage`, in the container of the pro
 to it through `UsageBook`, which reads again and retries when two requests meet. It holds dates, counts and the names of what
 was counted (hashes and job ids), never music or words. `GET /account` shows it; the app computes no limit itself.
 
-`DELETE /me` leaves this document, or deleting the pieces would give the month anew. It goes with the account itself, and the
-privacy notice must say so before the release. «Очистить всё» of a testing cycle clears it.
+`DELETE /me` leaves this document, or deleting the pieces would give the month anew. It is to go with the
+account itself, once the API can delete the sign-in (`infra/README.md`), and the privacy notice must say so before the release. «Очистить всё» of a testing cycle clears it.
 
 ### 2. What counts, and when
 
@@ -37,7 +37,7 @@ privacy notice must say so before the release. «Очистить всё» of a 
   and no token is kept. A recording's part is named by the hash of its sound and a job of pages by its id, so a part sent
   again is free. The seconds that parts overlap are left out.
 
-When the counter cannot be read or kept, the musician is served all the same, and the log says so.
+When the counter cannot be read or kept within 5 seconds, the musician is served all the same, and the log says so.
 
 ### 3. Whose plan it is (part 3)
 

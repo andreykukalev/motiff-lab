@@ -95,14 +95,16 @@ internal sealed class CosmosProjectStore(Container container) : IProjectStore
             }
         }
 
-        // What Pro used this month stays, or deleting the pieces would give the month anew (0053).
-        foreach (IdOnly row in rows.Where(row => row.Kind != CosmosUsageStore.Kind))
+        foreach (IdOnly row in rows.Where(row => IsErased(row.Kind)))
         {
             await DeleteAsync(ownerId, row.Id, ifMatch: null, cancellationToken);
         }
 
         return rows.Count(row => row.Kind == Kind);
     }
+
+    /// <summary>Whether deleting everything takes this document too: what Pro used stays, or the month would start anew (0053).</summary>
+    internal static bool IsErased(string? kind) => kind != CosmosUsageStore.Kind;
 
     public async Task<long?> GetResetAsync(string ownerId, CancellationToken cancellationToken) =>
         (await container.ReadAsync<ResetDocument>(ownerId, ResetId, cancellationToken))?.Resource.Stamp;

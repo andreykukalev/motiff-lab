@@ -1,7 +1,5 @@
 using System.Text.Json;
 
-using Microsoft.Azure.Cosmos;
-
 using MotiffLab.MusicCore.Accounts;
 
 namespace MotiffLab.Api;
@@ -23,10 +21,10 @@ internal static class AccountEndpoints
                 {
                     usage = await book.NowAsync(Player.Id(http.User), cancel);
                 }
-                catch (CosmosException error)
+                catch (UsageUnavailableException error)
                 {
                     // The plan is known without the database, and the app needs it more than the counters.
-                    loggers.CreateLogger("MotiffLab.Api.Account").LogWarning("The usage could not be read: {Status}.", error.StatusCode);
+                    loggers.CreateLogger("MotiffLab.Api.Account").LogWarning("The usage could not be read: {Cause}.", error.InnerException!.GetType().Name);
                 }
             }
 

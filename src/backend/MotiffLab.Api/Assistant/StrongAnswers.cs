@@ -1,5 +1,3 @@
-using Microsoft.Azure.Cosmos;
-
 using MotiffLab.MusicCore.Accounts;
 using MotiffLab.MusicCore.Assistant.Conversation;
 
@@ -28,14 +26,14 @@ internal sealed class StrongAnswers(UsageBook book, ILoggerFactory loggers)
             ProUsage usage = await book.NowAsync(player, cancel);
             return usage.Left(ProCounter.StrongAnswers) > 0 ? strong : new Answerer(simple, usage.Renews, Counts: false);
         }
-        catch (CosmosException error)
+        catch (UsageUnavailableException error)
         {
-            _logger.LogWarning("The strong answers could not be read: {Status}.", error.StatusCode);
+            _logger.LogWarning("The strong answers could not be read: {Cause}.", error.InnerException!.GetType().Name);
             return strong;
         }
     }
 
-    /// <summary>Counts a whole answer of the strong model, which the musician has by now: leaving does not stop the count.</summary>
+    /// <summary>Counts a whole answer of the strong model, which is sent by now: leaving does not stop the count.</summary>
     public async Task CountAsync(string player, Answerer answerer, TurnReply reply)
     {
         if (!answerer.Counts || reply.Kind != TurnReplyKind.Answer)
@@ -47,9 +45,9 @@ internal sealed class StrongAnswers(UsageBook book, ILoggerFactory loggers)
         {
             await book.TakeAsync(player, ProCounter.StrongAnswers, 1, receipt: null, CancellationToken.None);
         }
-        catch (Exception error) when (error is CosmosException or ConflictException)
+        catch (UsageUnavailableException error)
         {
-            _logger.LogWarning("A strong answer could not be counted: {Error}.", error.GetType().Name);
+            _logger.LogWarning("A strong answer could not be counted: {Cause}.", error.InnerException!.GetType().Name);
         }
     }
 

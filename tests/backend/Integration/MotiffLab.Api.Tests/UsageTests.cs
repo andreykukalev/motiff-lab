@@ -3,6 +3,8 @@ using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
 
+using Azure.Identity;
+
 using Microsoft.Azure.Cosmos;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -43,11 +45,15 @@ public sealed class UsageTests : IClassFixture<TestResetTests.DevelopApi>, IClas
         Assert.Equal(JsonValueKind.Null, (await AccountAsync(_api, player, role: "None")).GetProperty("usage").ValueKind);
     }
 
-    [Fact]
-    public async Task Without_the_database_the_account_still_says_the_plan()
+    /// <summary>What a database that is down does, as seen with the SDK: it fails in one of these ways, or never answers.</summary>
+    public static TheoryData<string> Outages => [nameof(CosmosException), nameof(HttpRequestException), nameof(AuthenticationFailedException), "silence"];
+
+    [Theory]
+    [MemberData(nameof(Outages))]
+    public async Task Without_the_database_the_account_still_says_the_plan(string outage)
     {
         await using var api = new ProjectApiTests.Api();
-        Store(api).Down = Unavailable();
+        Store(api).Reading = Down(outage);
 
         JsonElement account = await AccountAsync(api, ProjectApiTests.Player());
         Assert.Equal("pro", account.GetProperty("plan").GetString());
@@ -72,6 +78,9 @@ public sealed class UsageTests : IClassFixture<TestResetTests.DevelopApi>, IClas
 
         await client.DeleteAsync("/me");
         Assert.Equal(5, (await Book(_api).NowAsync(player, default)).Used(ProCounter.Pages));
+        // In Cosmos DB the count lies beside the pieces, and the deletion passes it by.
+        Assert.False(CosmosProjectStore.IsErased(CosmosUsageStore.Kind));
+        Assert.All(["project", "profile", "playlists", null], kind => Assert.True(CosmosProjectStore.IsErased(kind)));
         await client.PostAsync("/me/reset", null);
         Assert.Equal(0, (await Book(_api).NowAsync(player, default)).Used(ProCounter.Pages));
     }
@@ -131,18 +140,38 @@ public sealed class UsageTests : IClassFixture<TestResetTests.DevelopApi>, IClas
         Assert.Equal(0, (await Book(_assistant).NowAsync("allowed-2", default)).Used(ProCounter.StrongAnswers));
     }
 
-    [Fact]
-    public async Task Without_the_database_the_strong_model_answers()
+    [Theory]
+    [MemberData(nameof(Outages))]
+    public async Task Without_the_database_the_strong_model_answers(string outage)
     {
         const string asked = "Is the count down?";
         await using var api = new TwoModels();
         api.Model.Script(asked, "Strong.");
-        Store(api).Down = Unavailable();
+        Store(api).Reading = Down(outage);
+        Assert.StartsWith("Strong.", (await AskAsync("allowed-1", asked, api)).GetProperty("text").GetString(), StringComparison.Ordinal);
 
+        // Only the count after the answer fails.
+        Store(api).Reading = static () => Task.CompletedTask;
+        Store(api).Writing = Down(outage);
         Assert.StartsWith("Strong.", (await AskAsync("allowed-1", asked, api)).GetProperty("text").GetString(), StringComparison.Ordinal);
     }
 
-    private static CosmosException Unavailable() => new("Down", HttpStatusCode.ServiceUnavailable, 0, "", 0);
+    [Fact]
+    public async Task Who_leaves_is_not_told_that_the_counter_is_down()
+    {
+        await using var api = new ProjectApiTests.Api();
+        Store(api).Reading = Down("silence");
+        using var left = new CancellationTokenSource(TimeSpan.FromMilliseconds(50));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => Book(api).NowAsync("player", left.Token));
+    }
+
+    private static Func<Task> Down(string outage) => outage switch
+    {
+        nameof(CosmosException) => static () => throw new CosmosException("Down", HttpStatusCode.ServiceUnavailable, 0, "", 0),
+        nameof(HttpRequestException) => static () => throw new HttpRequestException("Refused"),
+        nameof(AuthenticationFailedException) => static () => throw new CredentialUnavailableException("No identity"),
+        _ => static () => Task.Delay(Timeout.Infinite),
+    };
 
     private static UsageBook Book(ProjectApiTests.Api api) => api.Services.GetRequiredService<UsageBook>();
 
