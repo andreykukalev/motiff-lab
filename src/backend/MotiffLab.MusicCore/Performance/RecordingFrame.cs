@@ -15,9 +15,9 @@ internal sealed record FrameFound(BarGrid? Grid, int? RefusedAt, bool NotesRemov
     /// recording was being heard (<see cref="NotesRemoved"/>); null when they were.
     /// </summary>
     public string? Refusal(Words words) => NotesRemoved
-        ? words.T("The Notes chosen as the reference were removed from the piece: the notes are written from the recording", "Ноты, выбранные опорой, убраны из пьесы — ноты записаны по записи")
+        ? words.Say("performance.recordingFrame.theNotesChosenAsThe")
         : RefusedAt is int percent
-        ? words.T($"{percent} % of the notes matched the Notes: the notes are written from the recording", $"Совпало {percent} % нот — ноты записаны по записи")
+        ? words.Say("performance.recordingFrame.ofTheNotesMatchedThe", ("percent", percent))
         : null;
 }
 

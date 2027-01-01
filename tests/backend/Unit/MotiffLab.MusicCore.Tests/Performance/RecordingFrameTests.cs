@@ -295,4 +295,14 @@ public class RecordingFrameTests
         Assert.Equal("12b", new GridBarNumber(12, 2).Text(Words.English));
         Assert.Equal("", new GridBarNumber(null).Text(Words.Russian));
     }
+
+    [Theory]
+    [InlineData(TextLanguage.Russian, 28, "12я", "12а")]
+    [InlineData(TextLanguage.English, 26, "12z", "12a")]
+    public void The_letters_of_inserted_bars_start_again_past_the_alphabet(TextLanguage language, int letters, string last, string next)
+    {
+        var words = new Words(language);
+        Assert.Equal(last, new GridBarNumber(12, letters).Text(words));
+        Assert.Equal(next, new GridBarNumber(12, letters + 1).Text(words));
+    }
 }

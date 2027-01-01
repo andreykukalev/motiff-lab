@@ -10,8 +10,8 @@ public enum TextLanguage
 /// <summary>
 /// The language a fact, a basis or a place label is written in, and the few grammar helpers both
 /// languages need (#134); with <c>Words.Music.cs</c>, the one module of the words every analysis
-/// sentence shares (W1.8, D14). Each sentence is written in both languages where it is built, so the
-/// numbers, cases and plurals agree; the UI shows the text as it comes and never rewrites it.
+/// sentence shares (W1.8, D14). A sentence is a text of a translation file per language (0052, <see cref="Say"/>), or, in
+/// the areas not moved there yet, written in both languages where it is built, so the numbers, cases and plurals agree; the UI shows the text as it comes and never rewrites it.
 /// </summary>
 /// <remarks>
 /// The default is English, so a caller that names no language gets the text the tests and the AI
@@ -43,6 +43,9 @@ public readonly partial record struct Words(TextLanguage Language, NoteNaming No
         ? NoteNaming.Letters
         : language == TextLanguage.Russian ? NoteNaming.Syllables : NoteNaming.LatinSyllables;
 
+    /// <summary>The sentence under <paramref name="key"/> of the translation files (0052) in this language, with the values it names.</summary>
+    internal string Say(string key, params ReadOnlySpan<(string Name, MessageValue Value)> values) => Messages.Say(key, Language, values);
+
     /// <summary>The English or the Russian text.</summary>
     public string T(string english, string russian) => IsRussian ? russian : english;
 
@@ -66,9 +69,7 @@ public readonly partial record struct Words(TextLanguage Language, NoteNaming No
 
     /// <summary>A number to a tenth as the language writes it: "92.3"; "92,3".</summary>
     public string Decimal(decimal value) =>
-        value.ToString("0.#", IsRussian ? s_russianNumbers : System.Globalization.CultureInfo.InvariantCulture);
-
-    private static readonly System.Globalization.NumberFormatInfo s_russianNumbers = new() { NumberDecimalSeparator = "," };
+        value.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture).Replace(".", Say("words.decimalSeparator"), StringComparison.Ordinal);
 
     /// <summary>"of 5 notes"; "из 5 нот", "из 1 ноты": the Russian takes the genitive.</summary>
     public string OutOf(int count, string one, string many, string russianGenitiveOne, string russianGenitiveMany) =>
@@ -80,18 +81,12 @@ public readonly partial record struct Words(TextLanguage Language, NoteNaming No
     public string Joined(IReadOnlyList<string> items, bool or = false)
     {
         ArgumentNullException.ThrowIfNull(items);
-        return items.Count == 1 ? items[0] : $"{string.Join(", ", items.Take(items.Count - 1))} {(or ? T("or", "или") : T("and", "и"))} {items[^1]}";
+        string before = string.Join(", ", items.Take(items.Count - 1));
+        return items.Count == 1 ? items[0] : or ? Say("words.or", ("items", before), ("last", items[^1])) : Say("words.and", ("items", before), ("last", items[^1]));
     }
 
     /// <summary>"once", "twice", "3 times"; "1 раз", "2 раза", "5 раз".</summary>
-    public string Times(int count) => IsRussian
-        ? $"{count} {RussianForm(count, "раз", "раза", "раз")}"
-        : count switch
-        {
-            1 => "once",
-            2 => "twice",
-            _ => $"{count} times",
-        };
+    public string Times(int count) => Say("words.times", ("count", count));
 
     /// <summary>
     /// Each item once, in the order it first comes; when any of them comes more than once, each with how often: "A 3 times
@@ -102,32 +97,22 @@ public readonly partial record struct Words(TextLanguage Language, NoteNaming No
         IGrouping<string, string>[] groups = [.. items.GroupBy(item => item, StringComparer.Ordinal)];
         bool counted = groups.Any(group => group.Count() > 1);
         Words words = this;
-        return [.. groups.Select(group => counted ? $"{group.Key} {words.HowOften(group.Count())}" : group.Key)];
+        return [.. groups.Select(group => counted ? words.Say("words.tallied", ("item", group.Key), ("count", group.Count())) : group.Key)];
     }
 
-    /// <summary>As <see cref="Times"/>, with the Russian words for once and twice: "один раз", "дважды".</summary>
-    private string HowOften(int count) => (IsRussian, count) switch
-    {
-        (true, 1) => "один раз",
-        (true, 2) => "дважды",
-        _ => Times(count),
-    };
+    /// <summary>The letters a part of a phrase and an inserted bar are named by, in order: "a", "b"; «а», «б», without the letters that read as another.</summary>
+    internal string Letters => Say("words.letters");
 
     /// <summary>
     /// The Russian form for a count: <paramref name="one"/> for 1, 21, 31…; <paramref name="few"/>
     /// for 2–4, 22–24…; <paramref name="many"/> for 0, 5–20, 25–30…
     /// </summary>
-    public static string RussianForm(int count, string one, string few, string many)
+    public static string RussianForm(int count, string one, string few, string many) => PluralRules.FormOf(count, TextLanguage.Russian) switch
     {
-        int n = Math.Abs(count) % 100;
-        int last = n % 10;
-        return n is >= 11 and <= 14 ? many : last switch
-        {
-            1 => one,
-            >= 2 and <= 4 => few,
-            _ => many,
-        };
-    }
+        "one" => one,
+        "few" => few,
+        _ => many,
+    };
 
     /// <summary>The text with its first letter in capitals.</summary>
     public static string Capitalize(string text) => text.Length == 0 ? text : char.ToUpperInvariant(text[0]) + text[1..];

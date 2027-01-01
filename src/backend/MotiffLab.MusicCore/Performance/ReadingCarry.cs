@@ -59,24 +59,22 @@ internal sealed record ReadingCarry(NoteEditLog Edits, IReadOnlyList<CarriedCorr
         List<string> parts = [];
         if (carried > 0)
         {
-            string corrections = words.Count(carried, "correction", "corrections", "исправление", "исправления", "исправлений");
-            parts.Add(words.T($"{corrections} carried over", $"перенесено: {corrections}"));
+            parts.Add(words.Say("performance.readingCarry.carriedOver", ("carried", carried)));
         }
 
         if (byReading > 0)
         {
-            parts.Add(words.T($"already right in the new reading: {byReading}", $"уже верно в новом чтении: {byReading}"));
+            parts.Add(words.Say("performance.readingCarry.alreadyRightInTheNew", ("byReading", byReading)));
         }
 
         if (notCarried > 0)
         {
-            parts.Add(words.T($"not carried, in Check: {notCarried} ({words.Bars(where, bars.Count == 1)})", $"не перенесено, в «Проверить»: {notCarried} ({words.Bars(where, bars.Count == 1)})"));
+            parts.Add(words.Say("performance.readingCarry.notCarriedInCheck", ("notCarried", notCarried), ("bars", words.Bars(where, bars.Count == 1))));
         }
 
         if (ConfirmedBars.Count > 0)
         {
-            string confirmed = words.Count(ConfirmedBars.Count, "bar", "bars", "такт", "такта", "тактов");
-            parts.Add(words.T($"«Looks right» carried over: {confirmed}", $"«Верно» перенесено: {confirmed}"));
+            parts.Add(words.Say("performance.readingCarry.looksRightCarriedOver", ("bars", ConfirmedBars.Count)));
         }
 
         return parts.Count == 0 ? null : string.Join(" · ", parts);

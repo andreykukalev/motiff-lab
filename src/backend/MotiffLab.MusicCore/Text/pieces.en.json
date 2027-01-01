@@ -1,0 +1,18 @@
+{
+  "pieces.barGrid.barsAreCutShortWhere": "{text} {shortBarCount, plural, =1 {One bar is} other {{shortBarCount} bars are}} cut short where the downbeat moves.",
+  "pieces.barGrid.theBarsAndWereWorked": "The bars ({signature}) and {tempo} were worked out from the notes, with the bar lines where the bass falls, after a pickup of {pickup} 16ths.",
+  "pieces.barGrid.theBarsAndWereWorkedOut": "The bars ({signature}) and {tempo} were worked out from the notes, with the bar lines where the bass falls.",
+  "pieces.barGrid.theTempoAQuarterAt": "the tempo (a quarter at {quarterNotesPerMinute} a minute)",
+  "pieces.barGrid.theTempoWhichFollowsThe": "the tempo, which follows the playing (a quarter at about {quarterNotesPerMinute} a minute)",
+  "pieces.gridReference.aSemitone": "a semitone",
+  "pieces.gridReference.barsInserted": "{barsInserted} {barsInserted, plural, one {bar} other {bars}} inserted",
+  "pieces.gridReference.barsWrittenByTheRecording": "{barsOutside} {barsOutside, plural, one {bar} other {bars}} written by the recording, outside the Notes",
+  "pieces.gridReference.likelyOvertonesGrey": "Likely overtones: {overtonesCount} (grey)",
+  "pieces.gridReference.semitones": "{by} {by, plural, one {semitone} other {semitones}}",
+  "pieces.gridReference.theBarsMetreAndBeats": "The bars, metre and beats were inferred from the Notes «{source}», {anchorsCount} anchors",
+  "pieces.gridReference.theBeatsFollowTheNotes": "The beats follow the Notes «{source}», {anchorsCount} anchors; the bars as entered",
+  "pieces.gridReference.theKeySignaturesFromThe": "the key signatures from the Notes",
+  "pieces.gridReference.theRecordingSoundsHigherThan": "the recording sounds {interval} higher than the Notes",
+  "pieces.gridReference.theRecordingSoundsLowerThan": "the recording sounds {interval} lower than the Notes",
+  "pieces.importReport.track": "Track {index}: {message}"
+}

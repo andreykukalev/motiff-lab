@@ -60,7 +60,7 @@ internal sealed class PhrasesPart() : ContextPart("phrases", ContextLayer.Musici
             foreach (OwnPart part in phrase.Parts)
             {
                 json.WriteStartObject();
-                json.WriteString("part", OwnPhrases.Letter(part.Index, question.Words.IsRussian));
+                json.WriteString("part", OwnPhrases.Letter(part.Index, question.Words));
                 JsonBars.Write(json, question.Piece.BarsOf(part.Span));
                 JsonBars.WriteAddress(json, question.Piece, part.Span);
                 WriteName(json, part.Name);

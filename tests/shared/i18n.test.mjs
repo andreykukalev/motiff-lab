@@ -287,7 +287,7 @@ test("a folder's pair holds the keys only that folder names, the shared pair all
             const by = [...(users.get(key) ?? [])].sort();
             const owner = by.length === 1 && !PAGES.some((pattern) => pattern.test(key)) ? by[0] : null;
             if (owner === pair.folder) continue;
-            const home = owner ? `${owner}/Words/${owner}.{en,ru}.json` : pairs[0].name;
+            const home = owner ? `${owner}/Words/${owner === "Workspace" ? screenOf(key) : owner}.{en,ru}.json` : pairs[0].name;
             wrong.push(`${key}: in ${pair.name}, named by ${by.join(", ") || "no folder"}, belongs in ${home}`);
         }
     }

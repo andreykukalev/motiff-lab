@@ -54,7 +54,7 @@ internal sealed record ActionPlace(TickSpan Span, OwnPlace? Own)
             json.WriteNumber("phrase", own.Phrase.Number);
             if (own.Part is { } part)
             {
-                json.WriteString("part", OwnPhrases.Letter(part.Index, piece.Words.IsRussian));
+                json.WriteString("part", OwnPhrases.Letter(part.Index, piece.Words));
             }
         }
 

@@ -28,7 +28,7 @@ public sealed record ImportIssue(ImportIssueKind Kind, string Code, int? Track, 
 
     /// <summary>"Track 2: …"; "Дорожка 2: …" for an issue of one track.</summary>
     internal static string OnTrack(int? track, string message, Words words) =>
-        track is int index ? $"{words.T("Track", "Дорожка")} {index + 1}: {message}" : message;
+        track is int index ? words.Say("pieces.importReport.track", ("index", index + 1), ("message", message)) : message;
 }
 
 public enum ImportIssueKind

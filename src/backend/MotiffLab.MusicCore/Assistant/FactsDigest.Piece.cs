@@ -145,7 +145,7 @@ public sealed partial class FactsDigest
                 Unique(string.Create(CultureInfo.InvariantCulture, $"return.{idea.FirstBar}"), ids),
                 "return",
                 doubt.BarsOf(idea.Occurrences.SelectMany(static place => place.NoteIds)).Count > 0 ? "uncertain" : "inferred",
-                w.T("the opening ", "начало ") + w.InBars(idea.FirstBar, idea.LastBar) + w.T(" is heard again: ", " звучит ещё: ") + w.Bars(string.Join(", ", places), places is [var only] && !only.Contains('–', StringComparison.Ordinal)))
+                w.T("the opening ", "начало ") + w.InBars(idea.FirstBar, idea.LastBar) + w.T(" is heard again: ", " звучит ещё: ") + w.Bars(string.Join(", ", places), places.Length == 1 && !places[0].Contains('–', StringComparison.Ordinal)))
             { Bars = (idea.FirstBar, idea.LastBar), Shows = shown.Run(idea.FirstBar, idea.LastBar) };
         });
 

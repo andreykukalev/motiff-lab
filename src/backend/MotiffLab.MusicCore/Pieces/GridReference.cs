@@ -85,23 +85,22 @@ public sealed record GridReference
         var parts = new List<string>
         {
             BarsEntered
-                ? words.T($"The beats follow the Notes «{Source}», {Anchors.Count} anchors; the bars as entered", $"Доли — по нотам «{Source}», опорных точек: {Anchors.Count}; такты — как введено")
-                : words.T($"The bars, metre and beats were inferred from the Notes «{Source}», {Anchors.Count} anchors", $"Такты, размер и доли выведены из нот «{Source}», опорных точек: {Anchors.Count}"),
+                ? words.Say("pieces.gridReference.theBeatsFollowTheNotes", ("source", Source), ("anchorsCount", Anchors.Count))
+                : words.Say("pieces.gridReference.theBarsMetreAndBeats", ("source", Source), ("anchorsCount", Anchors.Count)),
         };
         if (BarsOutside > 0)
         {
-            parts.Add(words.T($"{words.Count(BarsOutside, "bar", "bars", "такт", "такта", "тактов")} written by the recording, outside the Notes",
-                $"{words.Count(BarsOutside, "bar", "bars", "такт", "такта", "тактов")} по записи, вне опоры"));
+            parts.Add(words.Say("pieces.gridReference.barsWrittenByTheRecording", ("barsOutside", BarsOutside)));
         }
 
         if (BarsInserted > 0)
         {
-            parts.Add(words.T($"{words.Count(BarsInserted, "bar", "bars", "такт", "такта", "тактов")} inserted", $"вставлено тактов: {BarsInserted}"));
+            parts.Add(words.Say("pieces.gridReference.barsInserted", ("barsInserted", BarsInserted)));
         }
 
         if (Keys.Count > 0)
         {
-            parts.Add(words.T("the key signatures from the Notes", "ключевые знаки из нот"));
+            parts.Add(words.Say("pieces.gridReference.theKeySignaturesFromThe"));
         }
 
         if (Transposed != 0)
@@ -115,18 +114,16 @@ public sealed record GridReference
     /// <summary>The row of the notes' ⓘ that counts the grey notes, «Вероятных призвуков: 3 (серые)»; null when there are none.</summary>
     public string? OvertonesLine(Words words) => Overtones.Count == 0
         ? null
-        : words.T($"Likely overtones: {Overtones.Count} (grey)", $"Вероятных призвуков: {Overtones.Count} (серые)");
+        : words.Say("pieces.gridReference.likelyOvertonesGrey", ("overtonesCount", Overtones.Count));
 
     /// <summary>«запись на полтона выше нот»: how far the recording sounds from the Notes.</summary>
     public static string TransposedText(int semitones, Words words)
     {
         int by = Math.Abs(semitones);
-        string interval = words.IsRussian
-            ? (by == 1 ? "полтона" : $"{by} {Words.RussianForm(by, "полутон", "полутона", "полутонов")}")
-            : (by == 1 ? "a semitone" : $"{by} semitones");
+        string interval = by == 1 ? words.Say("pieces.gridReference.aSemitone") : words.Say("pieces.gridReference.semitones", ("by", by));
         return semitones > 0
-            ? words.T($"the recording sounds {interval} higher than the Notes", $"запись на {interval} выше нот")
-            : words.T($"the recording sounds {interval} lower than the Notes", $"запись на {interval} ниже нот");
+            ? words.Say("pieces.gridReference.theRecordingSoundsHigherThan", ("interval", interval))
+            : words.Say("pieces.gridReference.theRecordingSoundsLowerThan", ("interval", interval));
     }
 }
 
@@ -137,8 +134,6 @@ public sealed record GridReference
 /// </summary>
 public readonly record struct GridBarNumber(int? Printed, int Inserted = 0)
 {
-    private const string RussianLetters = "абвгдежзиклмнопрстуфхцчшэюя";
-
     /// <summary>«12», «12а»; empty outside the Notes.</summary>
     public string Text(Words words)
     {
@@ -148,12 +143,7 @@ public readonly record struct GridBarNumber(int? Printed, int Inserted = 0)
         }
 
         string printed = number.ToString(CultureInfo.InvariantCulture);
-        if (Inserted == 0)
-        {
-            return printed;
-        }
-
-        int letter = (Inserted - 1) % RussianLetters.Length;
-        return printed + (words.IsRussian ? RussianLetters[letter] : (char)('a' + (letter % 26)));
+        string letters = words.Letters;
+        return Inserted == 0 ? printed : printed + letters[(Inserted - 1) % letters.Length];
     }
 }
