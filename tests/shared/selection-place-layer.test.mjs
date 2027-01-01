@@ -8,6 +8,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
+import { HOLD_MS } from "../../src/shared/wwwroot/js/selection/selection-gesture.js";
+
 class FakeElement {
     constructor(own = false) {
         this.own = own;
@@ -335,7 +337,7 @@ function touch(type, target = new FakeElement()) {
     return event;
 }
 
-test("while the rule is on the stylus' touches never move the page; a finger's do", () => {
+test("while the rule is on the touches of a stylus that selects at once never move the page; a finger's do", () => {
     const { root } = page();
     const start = touch("stylus");
     root.listeners.touchstart(start);
@@ -353,6 +355,25 @@ test("while the rule is on the stylus' touches never move the page; a finger's d
     off.root.listeners.touchstart(navigate);
     off.root.listeners.touchmove(navigate);
     assert.equal(navigate.defaultPrevented, false, "in Navigate the stylus scrolls");
+});
+
+// INK-01 (Andrei, 31 December): until the pencil is on the stylus does what a finger does, the page's scrolling and its own click among it.
+test("under the kit's touch the stylus' touches are a finger's: kept on an edge alone, and while a gesture moves the selection", async () => {
+    for (const type of ["direct", "stylus"]) {
+        const { root } = page({ rule: () => "touch" });
+        const kept = (name, clientX) => {
+            const event = touch(type);
+            Object.assign(event.changedTouches[0], { clientX, clientY: 140 });
+            root.listeners[name](event);
+            return event.defaultPrevented;
+        };
+        assert.deepEqual([kept("touchstart", 400), kept("touchmove", 400), kept("touchstart", 305)], [false, false, true], type);
+        root.listeners.pointerdown({ pointerId: 1, pointerType: type === "stylus" ? "pen" : "touch", isPrimary: true, button: 0, clientX: 750, clientY: 140, target: null, timeStamp: 1 });
+        assert.equal(kept("touchmove", 750), false, `${type}: before the hold it scrolls`);
+        await new Promise((done) => setTimeout(done, HOLD_MS + 20));
+        assert.equal(kept("touchmove", 850), true, `${type}: held, it draws the bars and the page stands`);
+        root.listeners.pointerup({ pointerId: 1, pointerType: type === "stylus" ? "pen" : "touch", clientX: 850, clientY: 140, timeStamp: 900 });
+    }
 });
 
 // #1381: WebKit lets no gesture over the web view take a touch the page kept, so the pen's own never began: on an iPad the
@@ -381,9 +402,9 @@ test("where the stylus writes the page keeps none of its touches, on the place's
 
 // #1330: WebKit sends no click once a move of the touch is kept, and the stylus never lifts without a move. The touch alone
 // tells the tap: the next page's half (`#ahead`) keeps its pointer's events to itself.
-test("a sign pressed by the stylus (a label's, a phrase's number, the next page's half) is the page's tap, a trembling hand's too; a finger's click stays the browser's", () => {
+test("a sign pressed by a stylus that selects at once (a label's, a phrase's number, the next page's half) is the page's tap, a trembling hand's too; a finger's click stays the browser's", () => {
     const press = (type, [from, to], { ends = "touchend", palm = false, together = false, ...options } = {}) => {
-        const { root, layer, said } = page({ rule: () => "touch", ...options });
+        const { root, layer, said } = page({ rule: (pointer) => (pointer === "pen" ? "now" : "touch"), ...options });
         const target = new FakeElement(true);
         const send = (name, identifier, touchType, [clientX, clientY], on) => {
             const event = { ...touch(touchType, on), type: name, changedTouches: [{ identifier, touchType, target: on, clientX, clientY }] };
@@ -434,10 +455,10 @@ test("under the kit's touch a tap on an edge is the page's tap, and on its ring 
     assert.deepEqual(press([[500, 335]]), { ...tap, tapped: 0, swallows: true }, "the end's ring, below the reach of its line: nothing, #1302");
     assert.deepEqual(press([[495, 300]], "direct", false), tap, "the same foot with no ring shown");
     assert.deepEqual(press([[305, 140], [309, 142]]), tap, "a finger that trembles still taps");
-    assert.deepEqual(press([[400, 140]], "stylus"), tap, "the stylus, whose touch is always kept");
-    assert.deepEqual(press([[750, 600], [759, 600]], "stylus"), tap, "on the paper, moved less than drag-start");
-    assert.deepEqual(press([[750, 600], [760, 600]], "stylus"), { ...tap, tapped: 0 }, "moved by it: no tap");
-    assert.deepEqual(press([[400, 140]]), { kept: false, tapped: 0, chosen: undefined, swallows: false }, "inside, the browser's own click brings the tap");
+    assert.deepEqual(press([[305, 140]], "stylus"), tap, "the stylus as a finger");
+    for (const type of ["direct", "stylus"]) {
+        assert.deepEqual(press([[400, 140]], type), { kept: false, tapped: 0, chosen: undefined, swallows: false }, "inside, the browser's own click brings the tap");
+    }
     const moved = press([[495, 140], [700, 140]]);
     assert.deepEqual([moved.tapped, moved.chosen], [0, { start: BAR, end: 3 * BAR }], "led on, the edge moves");
 });
@@ -477,22 +498,22 @@ test("two fingers are no tap, wherever each lands", () => {
     }
 });
 
-test("a hand beside the stylus takes nothing from its taps, and the stylus leaves nothing to two fingers", () => {
+test("a hand beside the stylus takes nothing from its tap on an edge, and the stylus leaves nothing to two fingers", () => {
     const resting = hands();
     resting.down([1, 400, 140]);
     resting.slide(1, 420, 150);
-    resting.down([2, 350, 140, "pen"]);
+    resting.down([2, 305, 140, "pen"]);
     resting.lift(2);
-    assert.deepEqual(resting.taps(), [350], "the hand first, slid a little");
+    assert.deepEqual(resting.taps(), [305], "the hand first, slid a little");
     const during = hands();
-    during.down([1, 350, 140, "pen"]);
+    during.down([1, 305, 140, "pen"]);
     during.down([2, 600, 280]);
     during.lift(1);
-    during.down([3, 360, 140, "pen"]);
+    during.down([3, 307, 140, "pen"]);
     during.lift(3);
-    assert.deepEqual(during.taps(), [350, 360], "the hand comes down during the first tap and stays for the second");
+    assert.deepEqual(during.taps(), [305, 307], "the hand comes down during the first tap and stays for the second");
     const after = hands();
-    after.down([1, 400, 140, "pen"]);
+    after.down([1, 305, 140, "pen"]);
     after.slide(1, 440, 140);
     after.lift(1);
     after.down([2, 350, 140], [3, 450, 140]);

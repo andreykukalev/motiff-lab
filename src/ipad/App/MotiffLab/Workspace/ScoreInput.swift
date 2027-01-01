@@ -8,13 +8,13 @@ extension ScoreController {
     /// Who writes, chooses and scrolls (InputRules): the pen's gesture and the scroll view take the pointers the rules give
     /// them, and the page is told how a finger and the stylus choose and tap.
     func applyInput() {
-        let rules = InputRules(writers: InputRules.writers(open: penModel.penOn, finger: penModel.fingerOn, pencilOnly: InkInput.stylusPreferred), placeHandles: placeHandles)
+        let rules = InputRules(writers: penModel.writers, placeHandles: placeHandles)
         ink.apply(rules)
         guard shown else { return }
         Task { await scorePage.send(.input, rules.page) }
     }
 
-    /// The stylus writes on the notes now, or no longer (PenModel.penOn): who takes a touch follows.
+    /// The notes are open for writing or no longer (PenModel.penOn), or the pencil was taken or put away: who takes a touch follows.
     func penTurned(_ on: Bool) {
         // Not on notes that are not the written ones, a guitar version or another key (ScoreKey.swift `penRefusal`):
         // turned off again at once, which comes back here.

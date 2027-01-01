@@ -70,7 +70,9 @@ final class StylusPaletteTests: XCTestCase {
         palette.squeezed(at: tip)
         XCTAssertEqual(palette.choices, ScoreController.Ink.allCases.map(StylusPalette.Choice.ink))
         XCTAssertTrue(palette.isChosen(.pencil) && palette.isChosen(.ink(.graphite)))
+        XCTAssertNil(pen.drawing, "opened alone it turns nothing on")
         palette.press(.pencil)
+        XCTAssertEqual(pen.drawing, .pencil)
         XCTAssertEqual(palette.choices, [.width(0), .width(1), .width(2)], "its second touch")
         palette.press(.pencil)
         XCTAssertFalse(palette.widths, "and back to the colours")
@@ -92,6 +94,29 @@ final class StylusPaletteTests: XCTestCase {
         XCTAssertEqual(pen.tool, .eraser)
         palette.squeezed(at: tip)
         XCTAssertEqual(palette.choices, [], "the eraser has nothing to choose")
+    }
+
+    /// Andrei, 31 December: what the palette chooses to write with turns the pencil on, once; the fill waits for one movement without it.
+    func testAToolOrAColourTurnsThePencilOnAndTheFillDoesNot() {
+        for (press, hand) in [(StylusPalette.Choice.ink(.carmine), PenState.Hand.pencil), (.width(2), .pencil), (.fill(.blue), nil), (.noFill, nil)] as [(StylusPalette.Choice, PenState.Hand?)] {
+            let score = made(), palette = score.stylus.palette
+            var turned = 0
+            palette.turnsOn = { turned += 1 }
+            palette.squeezed(at: tip)
+            palette.press(press)
+            XCTAssertEqual(score.penModel.drawing, hand, "\(press)")
+            XCTAssertEqual(turned, hand == nil ? 0 : 1, "\(press)")
+        }
+        let score = made(), palette = score.stylus.palette
+        var turned = 0
+        palette.turnsOn = { turned += 1 }
+        palette.press(.fill)
+        XCTAssertNil(score.penModel.drawing)
+        palette.press(.eraser)
+        XCTAssertEqual(score.penModel.drawing, .eraser)
+        palette.press(.marker)
+        XCTAssertEqual(score.penModel.drawing, .marker)
+        XCTAssertEqual(turned, 1)
     }
 
     func testTheFillTakesTheLastColourAtOnceAndAnotherByItsCircle() {

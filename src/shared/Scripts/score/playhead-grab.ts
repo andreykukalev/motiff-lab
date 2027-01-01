@@ -35,7 +35,7 @@ export interface ScoreGrabHost {
     point(event: PointerEvent): { x: number; y: number };
     /** The place dragged to changed: the playheads are drawn again. */
     moved(): void;
-    /** A press on a handle let go where it was taken (`TAP_SLOP`, a finger's `tapSlop`): no drag, a tap at its point if the page takes it so. */
+    /** A press on a handle let go where it was taken (`TAP_SLOP`, a finger's and the stylus' `tapSlop`): no drag, a tap at its point if the page takes it so. */
     tapped?(handle: Handle, event: PointerEvent): void;
 }
 
@@ -58,7 +58,7 @@ export function scoreDragTick(geometry: ScoreGeometry, onsetOf: (id: string) => 
     return snapTick(tick, { start: bar.tick, end: bar.end }, handle === "blue" ? selection : null, geometry.onsets(bar, onsetOf));
 }
 
-/** A stylus' or a pointer's press that moves less than this, in pixels, is a tap: it moves nothing. A finger's is `tapSlop`. */
+/** A mouse's press that moves less than this, in pixels, is a tap: it moves nothing. A finger's and the stylus' is `tapSlop`. */
 const TAP_SLOP = 4;
 
 /** A held handle: its element, which has the pointer captured, and where it was pressed. */
@@ -98,7 +98,7 @@ export class ScoreGrab {
         if (!this.drag.grab(handle, event.pointerId)) {
             return true;
         }
-        const grabbed: Grabbed = { element, pointer: event.pointerId, handle, from, slop: event.pointerType === "touch" ? tapSlop() : TAP_SLOP };
+        const grabbed: Grabbed = { element, pointer: event.pointerId, handle, from, slop: event.pointerType === "mouse" ? TAP_SLOP : tapSlop() };
         this.grabbed = grabbed;
         element.addEventListener("pointermove", this.onMove);
         for (const name of ["pointerup", "pointercancel", "lostpointercapture"] as const) {

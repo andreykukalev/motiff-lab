@@ -28,12 +28,24 @@ final class StylusTests: XCTestCase {
         XCTAssertEqual((writes.page["touch"] as? [String: Any])?["select"] as? String, "touch")
     }
 
-    /// #1135: a finger writes only through the pencil's capsule, over the place's edges too, and then two fingers scroll.
-    func testAFingerWritesOnlyWhereTheCapsuleLetsItAndTwoThenScroll() {
-        XCTAssertEqual(InputRules.writers(open: true, finger: false, pencilOnly: false), [.stylus])
-        XCTAssertEqual(InputRules.writers(open: true, finger: true, pencilOnly: false), [.stylus, .finger])
-        XCTAssertEqual(InputRules.writers(open: true, finger: true, pencilOnly: true), [.stylus], "«Only draw with Apple Pencil»")
-        XCTAssertEqual(InputRules.writers(open: false, finger: true, pencilOnly: false), [])
+    /// Andrei, 31 December: in the hand the stylus is a pointer first; INK-01.
+    func testWithoutThePencilTheStylusDoesWhatAFingerDoes() {
+        for only in [false, true] {
+            let rules = InputRules(writers: InputRules.writers(open: true, drawing: false, waits: false, pencilOnly: only))
+            for pointer in InputRules.Pointer.allCases {
+                XCTAssertFalse(rules.writes(pointer))
+                XCTAssertTrue(rules.taps(pointer) && rules.scrolls(pointer) && rules.choosesPlaces(pointer) && rules.takesHandles(pointer))
+            }
+            XCTAssertEqual(rules.page["pen"] as? NSDictionary, rules.page["touch"] as? NSDictionary)
+        }
+    }
+
+    /// #1135: both write only through the pencil's capsule, over the place's edges too, and then two fingers scroll.
+    func testTheStylusAndAFingerWriteOnlyWhereTheCapsuleLetsThemAndTwoThenScroll() {
+        XCTAssertEqual(InputRules.writers(open: true, drawing: true, waits: false, pencilOnly: false), [.stylus, .finger])
+        XCTAssertEqual(InputRules.writers(open: true, drawing: true, waits: false, pencilOnly: true), [.stylus], "«Only draw with Apple Pencil»")
+        XCTAssertEqual(InputRules.writers(open: true, drawing: false, waits: true, pencilOnly: false), [.stylus], "the palette's fill or place: one movement of the stylus's")
+        XCTAssertEqual(InputRules.writers(open: false, drawing: true, waits: true, pencilOnly: false), [])
         let finger = InputRules(writers: [.stylus, .finger])
         XCTAssertTrue(finger.writes(.finger))
         XCTAssertFalse(finger.takesHandles(.finger) || finger.choosesPlaces(.finger) || finger.taps(.finger))

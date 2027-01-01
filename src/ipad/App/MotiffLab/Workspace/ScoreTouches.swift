@@ -13,7 +13,7 @@ enum ScoreTouches {
         score.pageTurns.restored = { [weak score] in score?.restoreSize() }
         let touch = SheetTouch()
         // A mouse's and a trackpad's click is the page's own.
-        touch.takes = { [weak score] type in type == .direct && score?.ink.leaves(type) ?? false }
+        touch.takes = { [weak score] type in type != .indirectPointer && score?.ink.leaves(type) ?? false }
         touch.touched = { [weak score, weak web] point, held in
             guard let score, let web, score.shown else { return }
             var at: [String: Any] = web.pagePoint(point)

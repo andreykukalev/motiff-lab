@@ -14,7 +14,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Ink`.
 - `LastStroke.swift` (#1381): the stylus's last stroke and the step it came to, kept in the iPad's defaults for «О приложении».
   Written by `Workspace/ScoreStylus` alone, from what `PenModel.keep` answers; `isLost` is what the musician is told of.
 - `InputRules.swift`: whose a touch is, the one place that decides it (kit ST-01): `writers` are the pointers that write (the
-  stylus where the notes or the pages are open for it, `Workspace/SheetStylus`, and a finger too while the pencil's capsule draws, `writers(open:finger:pencilOnly:)`), every other pointer does what a finger
+  stylus and a finger while the pencil's capsule draws and the notes or the pages are open for it, `Workspace/SheetStylus`; the stylus alone for a fill's or «Место»'s one movement; `writers(open:drawing:waits:pencilOnly:)`, asked through `PenHolder.writers`), every other pointer does what a finger
   does by the kit's one gesture table. `InkInput.swift` follows it with the pen's gesture (`InkGesture.swift`; a stroke ends at the
   view's edge; `lean`, the hand's), the scroll view's pan and pinch (let go while the stylus writes and for `stylus-palm` after, `SheetStill.swift`) and the
   stroke drawn live (`LiveInkView.swift`, the eraser's ring too); `InkStray.swift` hears for the same gesture a stroke that comes down on the sheet inside a bar button's near-touch zone
@@ -34,7 +34,8 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Ink`.
   piece that comes back from behind another writes its own there again (`goOn`). Tests: `InkJournalTests`, `SelectionHistoryTests`.
 - `PenSteps.swift`: `PenSteps`, a pen's steps on one sheet: the history, its journal while the piece is open and who is told of each; what a step does to the marks is the pen's.
 - `InkGeometry.swift`: `InkSplit`, the eraser's cut of a stroke on a PDF's page, at the ring's very edge, as `Scripts/score/eraser.ts` cuts on the notes.
-- `PdfInk.swift`: `DocumentStroke`, a stroke on a PDF's page, `PageEraser`, a press of the eraser there, and `InkMark`, how PDFKit draws the strokes.
+- `PdfInk.swift`: `DocumentStroke`, a stroke on a PDF's page, `PageEraser`, a press of the eraser there, and `InkMark`, how PDFKit draws the strokes: two
+  annotations a page at most (E-pdf-61), changed by `put` alone; never one a stroke, for each is a layer drawn on the main thread. Test: `PdfMarksTests`.
 
 ## The contract others may rely on
 
@@ -52,7 +53,7 @@ page stay the root's, which hands the points in in the page's pixels.
 
 ## The state it owns
 
-- `PenModel`: the pen (`PenState`, kept on the device by `PenMemory`), `penOn` (whether the stylus writes on the notes now; written by `ScoreStylus`), the Pen's history
+- `PenModel`: the pen (`PenState`, kept on the device by `PenMemory`), `penOn` (whether the notes are open for writing now; written by `ScoreStylus`), `writers` (who writes there, from it, `fingerOn` and `PenState.waits`), the Pen's history
   (`PenSteps`, `canUndo`, `canRedo`; on the score its strokes and its colours), the eraser's points waiting and the ink queue.
 
 ## Baseline entries that protect it

@@ -8,6 +8,7 @@ extension PolkaPdfSession {
         PieceFileKeeper.shared.keep(piece, with: stylus)
         stylus.goes = { [weak self] in self?.go(to: $0) }
         stylus.said = { [text] kind, move in PolkaStylusTells.say(kind, move, text) }
+        stylus.palette.turnsOn = { [panels] in panels.bringBack() }
         stylus.steppedOn = { [told] in told.close(offering: .putDrawingsBack) }
         stylus.writes.lost = { [text, told] in told.show(PolkaStylusTells.lost(text)) }
     }

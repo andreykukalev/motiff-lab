@@ -2,6 +2,8 @@
 
 Status: accepted, 2026-11-21. Andrei decided it in the thread «Приблизить ноты с PDF к печати» (15:19–15:24 UTC): «давай реализовывать 4 движка и такую схему», the resilience at 15:21, and Transcoda's licence at 15:24. He started the work on 2026-11-24 (version 1.3, issue #768).
 
+**Develop's scan server (2026-12-31):** [0050](0050-servers-on-app-service.md) moves it to App Service, one copy reading one page at a time, once `AZURE_DEV_APP_SERVICE` is `true`; the jobs, engines and merging stay as described here.
+
 This record builds on:
 - [0011](0011-sheet-music-recognition.md), [0014](0014-hosted-scan-server.md): the scan server, on the player's own computer and hosted;
 - [0029](0029-vector-pdf-reading.md): born-digital PDF pages read on the device;
