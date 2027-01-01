@@ -45,7 +45,7 @@ A ZIP archive. The entries' names are fixed and numbered from 1; none comes from
 
 Made by `SharedPiece.Of`, which lists what goes. An original that stays home is a removed original of the copy (a tombstone): the notes still say what they were read from, and the same file added there takes its place, with the sender's marks on its pages if marks were sent. Descriptions carry neither the folder a file lay in nor which device holds it. The piece's dates are the package's.
 
-A piece that has no notes goes only with at least one of its originals. A piece saved by a later version of the app does not go.
+A piece that has no notes goes only with a PDF or a recording of it; when its first PDF stays home and another goes, that one is the copy's first (`src_pdf`). Bars taken into the notes from a performance go as note corrections, without the performance. A piece saved by a later version of the app does not go.
 
 ## For the musician's own iPad
 
@@ -55,6 +55,6 @@ A piece that has no notes goes only with at least one of its originals. A piece 
 
 - **Another kind of file** does not start as a package does.
 - **A later version**: `minReader` above 1, or `pieceVersion` above this build's project file. `app` tells which version made it.
-- **Damaged**: no readable archive (a file cut short has none), a list that cannot be read, a piece or file missing or of another size, a file whose bytes do not match its `sha256`.
+- **Damaged**: no readable archive (a file cut short has none), a list that cannot be read, a piece or file missing, a file of another size than listed or whose bytes do not match its `sha256`, a list or piece whose bytes do not match the check sum (CRC-32) the archive keeps of it.
 - Limits: the list unpacks to 16 MB at most, a piece to 200 MB, a file to the size listed.
 - A package's file is good only after it was copied to the end: the app copies it aside and puts it in its place then.

@@ -212,6 +212,69 @@ public class PackageTests
     }
 
     [Theory]
+    [InlineData("pieces/1.json")]
+    [InlineData(PackageArchive.Manifest)]
+    public void A_piece_or_list_changed_on_its_way_is_damaged(string name)
+    {
+        byte[] whole = OnePiece().ToArray();
+        (int start, int length) = Packed(whole, name);
+
+        string sent = Opened(whole)!;
+        int refused = 0;
+        // A bit no byte of the text depends on may change; any other changes the piece without breaking the archive, or breaks it.
+        for (int at = start; at < start + length; at += Math.Max(1, length / 60))
+        {
+            byte[] changed = [.. whole];
+            changed[at] ^= 1;
+            string? opened = Opened(changed);
+            Assert.True(opened is null || opened == sent, $"{name} opened with other content, byte {at}");
+            refused += opened is null ? 1 : 0;
+        }
+
+        Assert.InRange(refused, 40, int.MaxValue);
+    }
+
+    /// <summary>All a package says, its list and its piece; null when it is refused as damaged.</summary>
+    private static string? Opened(byte[] package)
+    {
+        try
+        {
+            using PackageReader reader = PackageReader.Open(new MemoryStream(package));
+            return Encoding.UTF8.GetString([.. PackageManifestFile.Write(reader.Manifest), .. ProjectFile.Write(reader.Piece(0))]);
+        }
+        catch (PackageException refused) when (refused.Failure == PackageFailure.Damaged)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>Where the packed bytes of an entry lie in the archive.</summary>
+    private static (int Start, int Length) Packed(byte[] package, string name)
+    {
+        using var archive = new ZipArchive(new MemoryStream(package));
+        int header = package.AsSpan().IndexOf(Encoding.ASCII.GetBytes(name)) - 30;
+        int extra = BitConverter.ToUInt16(package, header + 28);
+        return (header + 30 + name.Length + extra, (int)archive.GetEntry(name)!.CompressedLength);
+    }
+
+    [Fact]
+    public void Every_original_the_project_file_holds_is_taken_from_it()
+    {
+        Project project = Project.Create("p_1", "Étude.musicxml", OriginalOperationsTests.ScannedPdf().Source, s_now);
+        Assert.Equal(PieceOriginal.SourceFileId, Assert.Single(project.Originals).Id);
+        var file = new MemoryStream();
+        using (var writer = new PackageWriter(file, Header(PackageFor.Self), static (_, original) => throw new InvalidOperationException(original.Id)))
+        {
+            writer.Add(project, new HashSet<string> { PieceOriginal.SourceFileId }, marks: false);
+            writer.Finish();
+        }
+
+        file.Position = 0;
+        using PackageReader package = PackageReader.Open(file);
+        Assert.Equal(PieceOriginal.Fingerprint(project.Source), Assert.Single(package.Manifest.Files).Sha256);
+    }
+
+    [Theory]
     [InlineData("minReader", PackageManifestFile.Version + 1)]
     [InlineData("pieceVersion", ProjectFile.Version + 1)]
     public void A_package_of_a_later_version_says_which(string field, int version)

@@ -11,11 +11,6 @@ namespace MotiffLab.MusicCore.Projects.Packaged;
 /// </summary>
 internal sealed class PackageReader : IDisposable
 {
-    /// <summary>The most the list of a package, and a piece of it without its files, may unpack to: far above any real one.</summary>
-    private const long MostManifest = 16L * 1024 * 1024;
-
-    private const long MostPiece = 200L * 1024 * 1024;
-
     private readonly ZipArchive _archive;
 
     private PackageReader(ZipArchive archive, PackageManifest manifest) => (_archive, Manifest) = (archive, manifest);
@@ -40,7 +35,7 @@ internal sealed class PackageReader : IDisposable
             var archive = new ZipArchive(from, ZipArchiveMode.Read, leaveOpen: true);
             try
             {
-                PackageManifest manifest = PackageManifestFile.Read(PackageArchive.Bytes(Entry(archive, PackageArchive.Manifest), MostManifest));
+                PackageManifest manifest = PackageManifestFile.Read(PackageArchive.Bytes(Entry(archive, PackageArchive.Manifest), PackageArchive.MostManifest));
                 return new PackageReader(archive, HasAll(archive, manifest) ? manifest : throw PackageException.Damaged("files"));
             }
             catch
@@ -55,7 +50,7 @@ internal sealed class PackageReader : IDisposable
     /// <exception cref="PackageException">It is damaged, or a later version made it.</exception>
     public Project Piece(int index) => Whole("piece", () =>
     {
-        Project piece = ProjectFile.Read(PackageArchive.Bytes(Entry(_archive, PackageArchive.PieceEntry(index)), MostPiece));
+        Project piece = ProjectFile.Read(PackageArchive.Bytes(Entry(_archive, PackageArchive.PieceEntry(index)), PackageArchive.MostPiece));
         if (piece.IsReadOnly)
         {
             throw new PackageException(PackageFailure.Newer, "The piece was saved by a later version of the app.") { App = Manifest.Header.App };

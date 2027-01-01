@@ -30,7 +30,8 @@ The app opens the files, gives the streams and shows the progress. Nothing of a 
 someone decides otherwise; a test over every golden file holds this.
 
 - Always: the working notes with the corrections the sender sees, where they came from, the title and composer, the tempo
-  set for the piece.
+  set for the piece. Bars the sender took from a performance go as corrections; the performance, which may be their own
+  playing, stays home.
 - By choice: each PDF, set of photos and recording; «Мои пометки» as one (pencil, margin notes, highlights, fingering,
   phrases and bookmarks) with a signature.
 - Never: the stack, observations, takes, conversations, drafts, own versions and other Notes, and also what the sources do

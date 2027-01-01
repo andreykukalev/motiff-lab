@@ -20,6 +20,11 @@ internal static class PackageArchive
 
     public const string MediaType = "application/vnd.motiff-lab.package+zip";
 
+    /// <summary>The most the list of a package, and a piece of it without its files, may unpack to: far above any real one.</summary>
+    public const long MostManifest = 16L * 1024 * 1024;
+
+    public const long MostPiece = 200L * 1024 * 1024;
+
     private const int LocalHeader = 30;
 
     public static string PieceEntry(int index) => string.Create(CultureInfo.InvariantCulture, $"pieces/{index + 1}.json");
@@ -41,13 +46,33 @@ internal static class PackageArchive
             && rest.Length > name + extra && rest[(name + extra)..].StartsWith(Encoding.ASCII.GetBytes(MediaType));
     }
 
-    /// <summary>The whole of an entry that fits in memory; damage when it unpacks to more than <paramref name="most"/>.</summary>
+    /// <summary>
+    /// The whole of an entry that fits in memory; damage when it unpacks to more than <paramref name="most"/>, or not to what was
+    /// packed: the ZIP reader itself does not check its sums.
+    /// </summary>
     public static byte[] Bytes(ZipArchiveEntry entry, long most)
     {
         using Stream from = entry.Open();
         using var to = new MemoryStream();
         Copy(from, to, most, null, CancellationToken.None);
-        return to.ToArray();
+        byte[] bytes = to.ToArray();
+        return Crc32(bytes) == entry.Crc32 ? bytes : throw PackageException.Damaged(entry.FullName);
+    }
+
+    /// <summary>The check sum a ZIP keeps of each entry (CRC-32, ISO 3309).</summary>
+    private static uint Crc32(ReadOnlySpan<byte> bytes)
+    {
+        uint sum = uint.MaxValue;
+        foreach (byte each in bytes)
+        {
+            sum ^= each;
+            for (int bit = 0; bit < 8; bit++)
+            {
+                sum = (sum >> 1) ^ ((sum & 1) * 0xEDB88320u);
+            }
+        }
+
+        return ~sum;
     }
 
     /// <summary>
