@@ -17,6 +17,8 @@
     <PackageReference Include="Anthropic" Version="13.8.0" />
     <PackageReference Include="Anthropic.Foundry" Version="1.0.0" />
     <PackageReference Include="Azure.Identity" Version="1.21.0" />
+    <!-- The letters of «Написать нам» (Feedback, 0055); .NET's own SmtpClient is not recommended for new code. -->
+    <PackageReference Include="MailKit" Version="5.2.1" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.14" />
     <!-- Azure.Identity brings Microsoft.Bcl.Cryptography 10.0.2, which has a high severity advisory (GHSA-jhxf-6qff-p2jg);
          the patched release is pinned until Azure.Identity takes it. -->
