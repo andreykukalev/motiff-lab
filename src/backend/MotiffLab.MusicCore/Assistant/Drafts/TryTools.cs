@@ -55,7 +55,7 @@ internal static class TryTools
         AccompanimentStyle? style = Given(parameters, "style") is { } named ? ToolSchema.Read<AccompanimentStyle>(named) : null;
         if (style is null && (scope.Variant is not { } built || TryRecipe.Of(built)?.Accompaniment is null))
         {
-            return ToolResult.Refused(w.T("The variant built from is no accompaniment: name a pattern.", "Вариант, из которого собирают, не сопровождение: назовите рисунок."));
+            return ToolResult.Refused(w.Say("assistant.tryTools.theVariantBuiltFromIs"));
         }
 
         var change = new TryChange
@@ -77,7 +77,7 @@ internal static class TryTools
         TryRhythm? rhythm = Given(parameters, "rhythm") is { } named ? TryRecipe.Named<TryRhythm>(named) : null;
         if (meter is not null && rhythm is not null)
         {
-            return ToolResult.Refused(w.T("Another meter is a rhythm of its own: name one of the two.", "Другой размер — сам по себе ритм: назовите что-то одно."));
+            return ToolResult.Refused(w.Say("assistant.tryTools.anotherMeterIsARhythm"));
         }
 
         var change = new TryChange
@@ -92,7 +92,7 @@ internal static class TryTools
         };
         return parameters.GetProperty("from").GetString() == "written" ? Proposed(scope, "place.change", scope.Place.Base, change)
             : scope.Variant is { } variant ? Proposed(scope, "place.change", variant.Id, change)
-            : ToolResult.Refused(w.T("The place has nothing but what is written.", "В месте нет ничего, кроме написанного."));
+            : ToolResult.Refused(w.Say("assistant.tryTools.thePlaceHasNothingBut"));
     }
 
     /// <summary>The new try, or why these notes cannot take it (<see cref="AssistantTools.Call"/> tells the exception's message).</summary>
@@ -106,7 +106,7 @@ internal static class TryTools
         TryRecipe recipe = TryRecipe.Of(made)!;
         if (DraftTries.Same(scope.Place.Find(row)!.Music, made.Music))
         {
-            return ToolResult.Refused(w.T("That changes nothing here.", "Здесь это ничего не меняет."));
+            return ToolResult.Refused(w.Say("assistant.tryTools.thatChangesNothingHere"));
         }
 
         string changes = TryLabels.Changes(recipe, made.Music, w);
@@ -124,9 +124,9 @@ internal static class TryTools
         if (recipe.Accompaniment is { } built)
         {
             MusicalKey key = KeyOf(music);
-            said.Add(w.T("Chords: ", "Аккорды: ") + string.Join(", ", built.Chords.Where(static chord => chord.Root is not null).Select(chord => chord.Moved(recipe.Semitones, key).Symbol)) + ".");
-            AddBars(said, first, built, static chord => chord is { Root: null, Unnamed: false }, (word, bars) => w.T($"No chord, so silence: {word} {bars}.", $"Аккорда нет, там тишина: {word} {bars}."), w);
-            AddBars(said, first, built, static chord => chord.Unnamed, (word, bars) => w.T($"A chord the app cannot name, so silence: {word} {bars}.", $"Аккорд без имени, там тишина: {word} {bars}."), w);
+            said.Add(w.Say("assistant.tryTools.chords", ("chords", string.Join(", ", built.Chords.Where(static chord => chord.Root is not null).Select(chord => chord.Moved(recipe.Semitones, key).Symbol)))));
+            AddBars(said, first, built, static chord => chord is { Root: null, Unnamed: false }, (word, bars) => w.Say("assistant.tryTools.noChordSoSilence", ("word", word), ("bars", bars)), w);
+            AddBars(said, first, built, static chord => chord.Unnamed, (word, bars) => w.Say("assistant.tryTools.aChordTheAppCannot", ("word", word), ("bars", bars)), w);
         }
 
         if (TryFit.Reason(written, music, w) is { } reason)
@@ -142,7 +142,7 @@ internal static class TryTools
         int[] bars = [.. built.Chords.Index().Where(each => which(each.Item)).Select(each => first + each.Index)];
         if (bars.Length > 0)
         {
-            said.Add(say(bars.Length == 1 ? w.T("bar", "такт") : w.T("bars", "такты"), string.Join(", ", bars)));
+            said.Add(say(bars.Length == 1 ? w.Say("assistant.tryTools.bar") : w.Say("assistant.tryTools.bars"), string.Join(", ", bars)));
         }
     }
 

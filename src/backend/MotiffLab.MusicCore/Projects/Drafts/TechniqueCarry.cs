@@ -67,28 +67,28 @@ internal static class TechniqueCarry
         DraftPlace to = draft.FindPlace(toId) ?? throw new KeyNotFoundException($"The draft has no place {toId}.");
         if (toId == fromId)
         {
-            throw new ArgumentException("The приём is carried into another place.", nameof(toId));
+            throw new ArgumentException("The technique is carried into another place.", nameof(toId));
         }
 
         if (to.Bridge)
         {
-            throw new InvalidOperationException(words.T("A bridge holds candidates for its seam: a technique is not carried into it.", "В связке кандидаты для её стыка, приём в неё не переносят."));
+            throw new InvalidOperationException(words.Say("projects.techniqueCarry.aBridgeHoldsCandidatesFor"));
         }
 
         (SourceMusic music, IReadOnlyList<int> bars) = Applied(pattern, to.BaseVariant.Music);
         if (bars.Count > 0 && music.Notes.Count == 0)
         {
-            throw new InvalidOperationException(words.T("The technique would take out every note of that place.", "Этот приём убрал бы все ноты этого места."));
+            throw new InvalidOperationException(words.Say("projects.techniqueCarry.theTechniqueWouldTakeOut"));
         }
 
         if (bars.Count == 0)
         {
-            throw new InvalidOperationException(words.T("The technique fits no bar of that place.", "Этот приём не подходит ни к одному такту этого места."));
+            throw new InvalidOperationException(words.Say("projects.techniqueCarry.theTechniqueFitsNoBar"));
         }
 
         if (CarriedAlready(to, pattern, music))
         {
-            throw new InvalidOperationException(words.T("The technique is carried into that place already.", "Этот приём уже перенесён в это место."));
+            throw new InvalidOperationException(words.Say("projects.techniqueCarry.theTechniqueIsCarriedInto"));
         }
 
         DraftSource from = to.BaseVariant.From;
@@ -117,21 +117,21 @@ internal static class TechniqueCarry
     private static Pattern PatternOf(Draft draft, string fromId, int number, int? bar, Words words)
     {
         DraftPlace place = draft.FindPlace(fromId) ?? throw new KeyNotFoundException($"The draft has no place {fromId}.");
-        PlaceTechnique technique = draft.TechniquesOf(fromId).FirstOrDefault(each => each.Number == number) ?? throw new KeyNotFoundException($"The place {fromId} has no приём {number}.");
+        PlaceTechnique technique = draft.TechniquesOf(fromId).FirstOrDefault(each => each.Number == number) ?? throw new KeyNotFoundException($"The place {fromId} has no technique {number}.");
         if (technique.Kind == TechniqueKind.InsertBars)
         {
-            throw new InvalidOperationException(words.T("Inserted bars go in whole in their own place: they are not carried.", "Вставленные такты ставятся целиком в своём месте, их не переносят."));
+            throw new InvalidOperationException(words.Say("projects.techniqueCarry.insertedBarsGoInWhole"));
         }
 
         TechniqueOccurrence occurrence = bar is null ? technique.Occurrences[0]
-            : technique.Occurrences.FirstOrDefault(each => each.Bar == bar) ?? throw new KeyNotFoundException($"The приём {number} is not at bar {bar}.");
+            : technique.Occurrences.FirstOrDefault(each => each.Bar == bar) ?? throw new KeyNotFoundException($"The technique {number} is not at bar {bar}.");
         DraftVariant basis = place.BaseVariant, variant = place.Find(technique.Variant)!;
         AssemblyBar measure = basis.Music.Bars[occurrence.Bar - 1];
         Note[] inBar = [.. basis.Music.NotesIn(measure.Span.Onset, measure.Span.End)];
         Removal[] removals = Removals(inBar, [.. inBar.Where(note => occurrence.Removed.Contains(basis.NoteId(note.Id))).Select(static note => note.Id)], measure.Span.Onset);
         Addition[] additions = Additions(inBar, [.. occurrence.Added.Select(id => variant.Music.Notes.First(note => variant.NoteId(note.Id) == id))], DraftAlignment.Of(place, variant), measure, KeyAt(basis.Music, measure.Span.Onset));
         return removals.Length + additions.Length == 0
-            ? throw new InvalidOperationException(words.T("The technique has no note to carry.", "В этом приёме нет нот, которые можно перенести."))
+            ? throw new InvalidOperationException(words.Say("projects.techniqueCarry.theTechniqueHasNoNote"))
             : new Pattern(measure.Span.Duration, measure.Signature, removals, additions, Params(technique, fromId, occurrence.Bar));
     }
 

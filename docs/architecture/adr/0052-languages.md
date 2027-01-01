@@ -31,6 +31,9 @@ by reflection or carry the whole standard, and the core compiles ahead of time f
 A sentence is translated whole. Code never joins words of a language, and a noun that needs another case in some
 language gets a text of its own («малая терция», «на малую терцию»).
 
+The app's name is a value too: every text says `{app}`. music-core has the name in `AppIdentity`, the iPad app in
+`Config/Base.xcconfig`, and a test keeps the two the same.
+
 ### 3. What is translated
 
 The interface, music-core's sentences and the assistant's answers. What the musician wrote (notes, names, observations,
@@ -45,9 +48,8 @@ of the eight new languages are translated by AI, and the app says so; Andrei rea
 ### 5. Checks
 
 `MessagesTests`: every language has the same keys, the code says each of them and no other, a text reads only the values its
-sentence gives, and a plural has every form of its language. `tests/shared/i18n.test.mjs` does the same for the interface.
-
-Until the last area is moved, `Words.T(english, russian)` and its helpers stay beside `Say`; then they are deleted.
+sentence gives, and a plural has every form of its language. Words of a language stand in the code only where it reads what
+a musician, a file or an answer says; the test names those files. `tests/shared/i18n.test.mjs` does the same for the interface.
 
 ## Consequences
 

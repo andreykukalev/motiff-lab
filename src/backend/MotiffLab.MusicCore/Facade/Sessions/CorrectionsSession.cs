@@ -63,7 +63,7 @@ internal sealed class CorrectionsSession
     {
         if (Layer == EditsLayer.Off)
         {
-            throw FacadeException.Unavailable(words.T("Corrections are off.", "Правки выключены."));
+            throw FacadeException.Unavailable(words.Say("facade.correctionsSession.correctionsAreOff"));
         }
     }
 
@@ -72,7 +72,7 @@ internal sealed class CorrectionsSession
     {
         if (Editing)
         {
-            throw FacadeException.Unavailable(words.T("Save or discard the note editing first.", "Сначала сохраните или отмените правку нот."));
+            throw FacadeException.Unavailable(words.Say("facade.correctionsSession.saveOrDiscardTheNote"));
         }
     }
 
@@ -83,12 +83,12 @@ internal sealed class CorrectionsSession
     public NoteEditLog AcceptedBefore(SessionPiece piece) =>
         _acceptedDraft is { } accepted && accepted.After.Equals(piece.Project.Edits)
             ? accepted.Before
-            : throw FacadeException.Unavailable(piece.Words.T("Other corrections came after the draft: undo them one by one.", "После черновика были другие правки: отменяйте их по одной."));
+            : throw FacadeException.Unavailable(piece.Words.Say("facade.correctionsSession.otherCorrectionsCameAfterThe"));
 
     /// <summary>The assistant's draft made again over the notes (<see cref="AssistantRequest.Draft"/>), refused when it touches a note taken from a version.</summary>
     public static AssistantDraft Acceptable(SessionPiece piece, AssistantDraft draft) =>
         draft.Edits.Any(static edit => PerformanceTake.IsTaken(edit.NoteId))
-            ? throw FacadeException.Unavailable(piece.Words.T("The draft changes a note taken from a version.", "Черновик меняет ноту, взятую из версии."))
+            ? throw FacadeException.Unavailable(piece.Words.Say("facade.correctionsSession.theDraftChangesANote"))
             : draft;
 
     /// <summary>The note <paramref name="id"/> as it sounds now, refused when it came from a performance.</summary>
@@ -217,7 +217,7 @@ internal sealed class CorrectionsSession
         Note[] replaced = [.. piece.Notes.Where(note => bar.Span.Contains(note.Span.Onset) && staves.Any(staff => staff.Track == note.Track && staff.Staff == StaffOf(note)))];
         if (replaced.Any(static note => PerformanceTake.IsTaken(note.Id)))
         {
-            throw FacadeException.Unavailable(piece.Words.T("The bar has a note taken from a version.", "В такте есть нота, взятая из версии."));
+            throw FacadeException.Unavailable(piece.Words.Say("facade.correctionsSession.theBarHasANote"));
         }
 
         string group = piece.Ids.Next("g_", piece.Project.Edits.Edits.Select(static edit => edit.Group).OfType<string>());

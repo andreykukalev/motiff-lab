@@ -330,11 +330,11 @@ public sealed record CheckFlag(int Bar, CheckSource Source, CheckReason Reason, 
     /// </summary>
     public string Describe(Words words, TranscriptionOrigin? heard = null) => Reason switch
     {
-        CheckReason.ReferenceLeft => words.T($"Seam of the reference: from bar {Bar} the bars follow the recording", $"Шов опоры: с такта {Bar} такты по записи"),
+        CheckReason.ReferenceLeft => words.Say("import.checkFlag.seamOfTheReferenceFrom", ("bar", Bar)),
         // The first stretch on the Notes after free playing is no return to them: «снова» only when one came before (lead, з-5).
-        CheckReason.ReferenceBack when FirstOnTheNotes(heard?.Bars) => words.T($"Reference: from bar {Bar} the bars follow the Notes", $"Опора: с такта {Bar} такты по нотам"),
-        CheckReason.ReferenceBack => words.T($"Seam of the reference: from bar {Bar} the bars follow the Notes again", $"Шов опоры: с такта {Bar} снова по нотам"),
-        CheckReason.ReferenceJump when JumpIn(heard?.Bars) is var (from, to) => words.T($"Jump in the Notes: bar {from.Text(words)} → {to.Text(words)}", $"Переход в нотах: такт {from.Text(words)} → {to.Text(words)}"),
+        CheckReason.ReferenceBack when FirstOnTheNotes(heard?.Bars) => words.Say("import.checkFlag.referenceFromBarTheBars", ("bar", Bar)),
+        CheckReason.ReferenceBack => words.Say("import.checkFlag.seamOfTheReferenceFromBar", ("bar", Bar)),
+        CheckReason.ReferenceJump when JumpIn(heard?.Bars) is var (from, to) => words.Say("import.checkFlag.jumpInTheNotesBar", ("text", from.Text(words)), ("text2", to.Text(words))),
         _ => Describe(Reason, words),
     };
 
@@ -378,35 +378,19 @@ public sealed record CheckFlag(int Bar, CheckSource Source, CheckReason Reason, 
         CheckReason.OutOfPianoRange => ScanBar.Describe(ScanFlag.OutOfPianoRange, words),
         CheckReason.GraceNotes => ScanBar.Describe(ScanFlag.GraceNotes, words),
         CheckReason.PageQuality => ScanBar.Describe(ScanFlag.PageQuality, words),
-        CheckReason.PartSeam => words.T(
-            "Two parts of the recording were joined here, so a note may be missing or doubled.",
-            "Здесь склеены две части записи: нота могла потеряться или удвоиться."),
-        CheckReason.TempoUncertain => words.T(
-            "The tempo worked out from the playing fits this bar poorly, so its rhythm may be written wrong.",
-            "Темп, снятый с исполнения, плохо ложится на этот такт: его ритм мог записаться неверно."),
-        CheckReason.DenseCluster => words.T(
-            "Many notes sound close together here, where a transcription often hears extra ones.",
-            "Здесь много нот подряд: транскрипция в таких местах часто слышит лишние."),
-        CheckReason.HandsGuessed => words.T(
-            "The hands in this bar were guessed from the pitches alone.",
-            "Руки в этом такте угаданы только по высоте нот."),
-        CheckReason.RecordingOctave => words.T(
-            "The recording plays these notes an octave away from the recognised ones.",
-            "Запись звучит здесь на октаву иначе, чем распознанные ноты."),
-        CheckReason.RecordingBarLength => words.T(
-            "The recording plays this bar in the length of its time signature.",
-            "Запись играет этот такт ровно по размеру."),
+        CheckReason.PartSeam => words.Say("import.checkFlag.twoPartsOfTheRecording"),
+        CheckReason.TempoUncertain => words.Say("import.checkFlag.theTempoWorkedOutFrom"),
+        CheckReason.DenseCluster => words.Say("import.checkFlag.manyNotesSoundCloseTogether"),
+        CheckReason.HandsGuessed => words.Say("import.checkFlag.theHandsInThisBar"),
+        CheckReason.RecordingOctave => words.Say("import.checkFlag.theRecordingPlaysTheseNotes"),
+        CheckReason.RecordingBarLength => words.Say("import.checkFlag.theRecordingPlaysThisBar"),
         CheckReason.EnginesDisagree => ScanBar.Describe(ScanFlag.EnginesDisagree, words),
         CheckReason.ReadAgain => ScanBar.Describe(ScanFlag.ReadAgain, words),
-        CheckReason.MarkUnfit => words.T(
-            "Your mark on this bar could not be used in this reading: the reading has no such bar, staff or clef here, its notes do not add up as the mark says, or no engine read the bar otherwise. The mark stays; check the bar against the page.",
-            "Вашу отметку на этом такте не удалось учесть в этом чтении: в нём нет такого такта, стана или ключа, ноты не складываются так, как говорит отметка, или ни один движок не прочитал такт иначе. Отметка осталась; сверьте такт со страницей."),
-        CheckReason.CorrectionUnfit => words.T(
-            "Your correction on the earlier reading of these pages does not fit this reading: it reads the note neither as you found it nor as you corrected it. The earlier reading keeps the correction; compare the two in Sources.",
-            "Ваше исправление не подошло к новому чтению: оно читает эту ноту не так, как вы её нашли, и не так, как исправили. Исправление осталось в прежнем чтении; сравните их в «Источниках»."),
-        CheckReason.ReferenceLeft => words.T("Seam of the reference: from here the bars follow the recording", "Шов опоры: отсюда такты по записи"),
-        CheckReason.ReferenceBack => words.T("Seam of the reference: from here the bars follow the Notes again", "Шов опоры: отсюда снова по нотам"),
-        CheckReason.ReferenceJump => words.T("Jump in the Notes: the bars go on from another bar of the Notes", "Переход в нотах: такты идут с другого такта нот"),
+        CheckReason.MarkUnfit => words.Say("import.checkFlag.yourMarkOnThisBar"),
+        CheckReason.CorrectionUnfit => words.Say("import.checkFlag.yourCorrectionOnTheEarlier"),
+        CheckReason.ReferenceLeft => words.Say("import.checkFlag.seamOfTheReferenceFromHere"),
+        CheckReason.ReferenceBack => words.Say("import.checkFlag.seamOfTheReferenceFromHereThe"),
+        CheckReason.ReferenceJump => words.Say("import.checkFlag.jumpInTheNotesThe"),
         _ => throw new ArgumentOutOfRangeException(nameof(reason), reason, "Unknown check reason."),
     };
 
@@ -415,24 +399,24 @@ public sealed record CheckFlag(int Bar, CheckSource Source, CheckReason Reason, 
     {
         return reason switch
         {
-            CheckReason.BarTooLong => words.T("Bar too long", "Такт длиннее размера"),
-            CheckReason.BarTooShort => words.T("Bar too short", "Такт короче размера"),
-            CheckReason.StavesDiffer => words.T("Hands differ in length", "Руки разной длины"),
-            CheckReason.OutOfPianoRange => words.T("Note beyond the piano", "Нота вне диапазона фортепиано"),
-            CheckReason.GraceNotes => words.T("Grace notes", "Форшлаги"),
-            CheckReason.PageQuality => words.T("Poor page", "Плохая страница"),
-            CheckReason.EnginesDisagree => words.T("Engines disagree", "Движки разошлись"),
-            CheckReason.ReadAgain => words.T("Read by another engine", "Прочитан другим движком"),
-            CheckReason.CorrectionUnfit => words.T("Your correction did not fit", "Исправление не подошло"),
-            CheckReason.MarkUnfit => words.T("Your mark not used", "Отметка не учтена"),
-            CheckReason.PartSeam => words.T("Parts joined here", "Стык частей записи"),
-            CheckReason.TempoUncertain => words.T("Tempo fits poorly", "Темп плохо ложится на такт"),
-            CheckReason.DenseCluster => words.T("Crowded notes", "Скопление нот"),
-            CheckReason.HandsGuessed => words.T("Hands guessed", "Руки угаданы"),
-            CheckReason.RecordingOctave => words.T("Recording: other octave", "Запись: другая октава"),
-            CheckReason.RecordingBarLength => words.T("Recording: other bar length", "Запись: другая длина такта"),
-            CheckReason.ReferenceLeft or CheckReason.ReferenceBack => words.T("Seam of the reference", "Шов опоры"),
-            CheckReason.ReferenceJump => words.T("Jump in the Notes", "Переход в нотах"),
+            CheckReason.BarTooLong => words.Say("import.checkFlag.barTooLong"),
+            CheckReason.BarTooShort => words.Say("import.checkFlag.barTooShort"),
+            CheckReason.StavesDiffer => words.Say("import.checkFlag.handsDifferInLength"),
+            CheckReason.OutOfPianoRange => words.Say("import.checkFlag.noteBeyondThePiano"),
+            CheckReason.GraceNotes => words.Say("import.checkFlag.graceNotes"),
+            CheckReason.PageQuality => words.Say("import.checkFlag.poorPage"),
+            CheckReason.EnginesDisagree => words.Say("import.checkFlag.enginesDisagree"),
+            CheckReason.ReadAgain => words.Say("import.checkFlag.readByAnotherEngine"),
+            CheckReason.CorrectionUnfit => words.Say("import.checkFlag.yourCorrectionDidNotFit"),
+            CheckReason.MarkUnfit => words.Say("import.checkFlag.yourMarkNotUsed"),
+            CheckReason.PartSeam => words.Say("import.checkFlag.partsJoinedHere"),
+            CheckReason.TempoUncertain => words.Say("import.checkFlag.tempoFitsPoorly"),
+            CheckReason.DenseCluster => words.Say("import.checkFlag.crowdedNotes"),
+            CheckReason.HandsGuessed => words.Say("import.checkFlag.handsGuessed"),
+            CheckReason.RecordingOctave => words.Say("import.checkFlag.recordingOtherOctave"),
+            CheckReason.RecordingBarLength => words.Say("import.checkFlag.recordingOtherBarLength"),
+            CheckReason.ReferenceLeft or CheckReason.ReferenceBack => words.Say("import.checkFlag.seamOfTheReference"),
+            CheckReason.ReferenceJump => words.Say("import.checkFlag.jumpInTheNotes"),
             _ => throw new ArgumentOutOfRangeException(nameof(reason), reason, "Unknown Check reason."),
         };
     }
@@ -448,34 +432,18 @@ public sealed record CheckFlag(int Bar, CheckSource Source, CheckReason Reason, 
             CheckReason.OutOfPianoRange => ScanBar.Describe(ScanFlag.OutOfPianoRange, words),
             CheckReason.GraceNotes => ScanBar.Describe(ScanFlag.GraceNotes, words),
             CheckReason.PageQuality => ScanBar.Describe(ScanFlag.PageQuality, words),
-            CheckReason.PartSeam => words.T(
-                "Two parts of the recording were heard separately and joined in this bar: a note may be doubled or lost.",
-                "Две части записи распознавались отдельно и стыкуются в этом такте: нота может удвоиться или потеряться."),
-            CheckReason.TempoUncertain => words.T(
-                "Most notes start between the beats, so the tempo worked out from the playing may not fit this bar.",
-                "Большинство нот начинается между долями, поэтому темп, выведенный из игры, может не подходить этому такту."),
-            CheckReason.DenseCluster => words.T(
-                "Many notes start close together, where a transcription often hears notes that were not played.",
-                "Много нот начинается почти одновременно: в таких местах расшифровка часто слышит лишние ноты."),
-            CheckReason.HandsGuessed => words.T(
-                "Which hand plays these notes was guessed from their pitch alone.",
-                "Какой рукой играются эти ноты, угадано только по высоте."),
-            CheckReason.RecordingOctave => words.T(
-                "In the recording this hand sounds an octave away for two bars or more: the scan may have lost an octave sign (8va or 8vb) or a clef. Fix from the recording moves the notes; Keep as printed leaves them.",
-                "В записи эта рука звучит на октаву иначе два такта и больше: при распознавании мог потеряться знак октавы (8va, 8vb) или ключ. «Исправить по записи» переносит ноты, «Оставить как в нотах» не трогает их."),
-            CheckReason.RecordingBarLength => words.T(
-                "The scan reads this bar longer or shorter than its time signature, while the recording plays it exactly in it: a note or rest was probably misread. Compare the bar with the page and the recording.",
-                "При распознавании такт вышел длиннее или короче размера, а в записи он играется ровно по размеру: вероятно, неверно прочитана нота или пауза. Сравните такт со страницей и с записью."),
+            CheckReason.PartSeam => words.Say("import.checkFlag.twoPartsOfTheRecordingWere"),
+            CheckReason.TempoUncertain => words.Say("import.checkFlag.mostNotesStartBetweenThe"),
+            CheckReason.DenseCluster => words.Say("import.checkFlag.manyNotesStartCloseTogether"),
+            CheckReason.HandsGuessed => words.Say("import.checkFlag.whichHandPlaysTheseNotes"),
+            CheckReason.RecordingOctave => words.Say("import.checkFlag.inTheRecordingThisHand"),
+            CheckReason.RecordingBarLength => words.Say("import.checkFlag.theScanReadsThisBar"),
             CheckReason.EnginesDisagree => ScanBar.Describe(ScanFlag.EnginesDisagree, words),
             CheckReason.ReadAgain => ScanBar.Describe(ScanFlag.ReadAgain, words),
             CheckReason.CorrectionUnfit => Describe(CheckReason.CorrectionUnfit, words),
             CheckReason.MarkUnfit => Describe(CheckReason.MarkUnfit, words),
-            CheckReason.ReferenceLeft or CheckReason.ReferenceBack => words.T(
-                "The bars here are where the recording leaves the Notes or comes back to them: a note at the seam may be in the wrong bar or beat.",
-                "Здесь запись уходит от нот или возвращается к ним: нота на шве могла попасть не в тот такт или долю."),
-            CheckReason.ReferenceJump => words.T(
-                "The performer repeats or skips music here, so the Notes' bar numbers jump: check that the bars before and after are the right ones.",
-                "Здесь исполнитель повторяет или пропускает музыку, и номера тактов нот перескакивают: проверьте, те ли такты до и после."),
+            CheckReason.ReferenceLeft or CheckReason.ReferenceBack => words.Say("import.checkFlag.theBarsHereAreWhere"),
+            CheckReason.ReferenceJump => words.Say("import.checkFlag.thePerformerRepeatsOrSkips"),
             _ => throw new ArgumentOutOfRangeException(nameof(reason), reason, "Unknown Check reason."),
         };
     }

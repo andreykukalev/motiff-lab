@@ -53,18 +53,10 @@ internal static partial class ScanRequest
         {
             throw FacadeException.Unavailable(inserted.Refused switch
             {
-                PageRefusal.Work => words.T(
-                    "The page can be put into notes read from this PDF only while they are not compared with a version, assembled or in a draft, and keep nothing a newer Motiff Lab wrote.",
-                    "Страницу можно вставить в ноты из этого PDF, только пока их не сравнивают с версией, не собирают и не берут в черновик и в них нет записанного более новым Motiff Lab."),
-                PageRefusal.Notes => words.T(
-                    "The page cannot be put in: a motif, an idea's variation or a mark on a note would no longer be on the same notes.",
-                    "Страницу не вставить: мотив, вариация идеи или пометка на ноте перестали бы относиться к тем же нотам."),
-                PageRefusal.Across => words.T(
-                    "The page cannot be put in: a corrected note sounds across the place where it goes.",
-                    "Страницу не вставить: исправленная нота звучит через место, куда она встаёт."),
-                _ => words.T(
-                    "The page cannot be put in: a correction would no longer apply to the same notes.",
-                    "Страницу не вставить: правка перестала бы относиться к тем же нотам."),
+                PageRefusal.Work => words.Say("facade.scanRequestInsert.thePageCanBePut"),
+                PageRefusal.Notes => words.Say("facade.scanRequestInsert.thePageCannotBePut"),
+                PageRefusal.Across => words.Say("facade.scanRequestInsert.thePageCannotBePutIn"),
+                _ => words.Say("facade.scanRequestInsert.thePageCannotBePutInA"),
             });
         }
 

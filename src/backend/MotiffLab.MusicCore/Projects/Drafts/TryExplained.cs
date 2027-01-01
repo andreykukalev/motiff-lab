@@ -17,13 +17,11 @@ internal static class TryExplained
     {
         TryRhythm.AsWritten => null,
         TryRhythm.Earlier or TryRhythm.Later => Shifted(recipe.Rhythm == TryRhythm.Earlier, before, words),
-        TryRhythm.Dotted => Paired(before, after, first, words, static (hand, w) => w.T($"the even notes{hand} became pairs, long and short", $"ровные ноты{hand} стали парами: долгая и короткая")),
-        TryRhythm.Swing => Paired(before, after, first, words, static (hand, w) => w.T($"the even notes{hand} became pairs softer than dotted: the first a little longer, the second a little shorter", $"ровные ноты{hand} стали парами мягче пунктира: первая чуть дольше, вторая чуть короче")),
-        TryRhythm.Straight => Paired(before, after, first, words, static (hand, w) => w.T($"the long and short notes{hand} became even", $"долгие и короткие ноты{hand} стали ровными")),
-        TryRhythm.OtherMeter => words.T($"The same notes at the same time, the bar lines stand as in {recipe.Meter}.", $"Ноты те же и в то же время, черты тактов стоят по {recipe.Meter}."),
-        _ => words.T(
-            $"Every note is twice as {(recipe.Rhythm == TryRhythm.Longer ? "long" : "short")}: {words.Count(after.Bars.Count, "bar", "bars", "", "", "")} instead of {before.Bars.Count}.",
-            $"Каждая нота вдвое {(recipe.Rhythm == TryRhythm.Longer ? "длиннее" : "короче")}: {words.Count(after.Bars.Count, "", "", "такт", "такта", "тактов")} вместо {before.Bars.Count}."),
+        TryRhythm.Dotted => Paired(before, after, first, words, static (hand, w) => w.Say("projects.tryExplained.theEvenNotesBecamePairs", ("hand", hand))),
+        TryRhythm.Swing => Paired(before, after, first, words, static (hand, w) => w.Say("projects.tryExplained.theEvenNotesBecamePairsSofter", ("hand", hand))),
+        TryRhythm.Straight => Paired(before, after, first, words, static (hand, w) => w.Say("projects.tryExplained.theLongAndShortNotes", ("hand", hand))),
+        TryRhythm.OtherMeter => words.Say("projects.tryExplained.theSameNotesAtThe", ("meter", $"{recipe.Meter}")),
+        _ => words.Say("projects.tryExplained.everyNoteIsTwiceAs", ("isLonger", recipe.Rhythm == TryRhythm.Longer), ("barsCount", after.Bars.Count), ("barsCount2", before.Bars.Count)),
     };
 
     private static string Paired(SourceMusic before, SourceMusic after, int first, Words words, Func<string, Words, string> became)
@@ -31,18 +29,18 @@ internal static class TryExplained
         LaneDifference[] differences = TryLane.Differing(before, after);
         int[] bars = [.. after.Bars.Index().Where(bar => differences.Any(each => each.Span.Contains(bar.Item.Span.Onset))).Select(bar => first + bar.Index)];
         string hand = differences.Select(static each => each.Hand).Distinct().ToArray() is not [var only] ? ""
-            : only == Hand.Right ? words.T(" of the right hand", " правой руки") : words.T(" of the left hand", " левой руки");
-        string where = $"{words.T("In", "В")} {words.BarsPrepositional(words.BarRuns(bars, MostRuns), bars.Length == 1)}";
-        string rest = bars.Length == after.Bars.Count ? "" : words.T(", the other bars keep their rhythm", ", ритм остальных тактов прежний");
-        return $"{where} {became(hand, words)}. {words.T("The notes are the same", "Ноты те же")}{rest}.";
+            : only == Hand.Right ? words.Say("projects.tryExplained.ofTheRightHand") : words.Say("projects.tryExplained.ofTheLeftHand");
+        string where = words.Say("projects.tryExplained.in", ("barsPrepositional", words.BarsPrepositional(words.BarRuns(bars, MostRuns), bars.Length == 1)));
+        string rest = bars.Length == after.Bars.Count ? "" : words.Say("projects.tryExplained.theOtherBarsKeepTheir");
+        return words.Say("projects.tryExplained.theNotesAreTheSame", ("where", where), ("became", became(hand, words)), ("rest", rest));
     }
 
     private static string Shifted(bool earlier, SourceMusic before, Words words)
     {
         bool all = TryShift.Moving(before.Notes).Count == before.Notes.Count;
-        string who = all ? words.T("All the notes sound", "Все ноты звучат") : words.T("The right hand sounds", "Правая рука звучит");
+        string who = all ? words.Say("projects.tryExplained.allTheNotesSound") : words.Say("projects.tryExplained.theRightHandSounds");
         return earlier
-            ? words.T($"{who} an eighth earlier. The place is as long as it was: what left its start sounds at its end.", $"{who} на восьмую раньше. Место той же длины: что вышло за его начало, звучит в конце.")
-            : words.T($"{who} an eighth later. The place is as long as it was: what left its end sounds at its start.", $"{who} на восьмую позже. Место той же длины: что вышло за его конец, звучит в начале.");
+            ? words.Say("projects.tryExplained.anEighthEarlierThePlace", ("who", who))
+            : words.Say("projects.tryExplained.anEighthLaterThePlace", ("who", who));
     }
 }

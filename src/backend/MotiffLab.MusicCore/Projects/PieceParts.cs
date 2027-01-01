@@ -178,7 +178,7 @@ internal static class PieceParts
     private sealed record Shared(Project Collection, PieceOriginal? Original, string Playlist, PieceSplitOptions Options)
     {
         public string TitleOf(PartRange range, int number) =>
-            PieceMetadata.Clean(range.Title) ?? $"{Collection.Details.Title.Value} · {Options.Words.T("Part", "Часть")} {number}";
+            PieceMetadata.Clean(range.Title) ?? Options.Words.Say("projects.pieceParts.part", ("title", Collection.Details.Title.Value), ("number", number));
 
         /// <summary>A new project for the part: its id, file name, title, the playlist and the collection's original.</summary>
         public Project Create(PartRange range, int number, string extension, byte[] source)

@@ -12,7 +12,7 @@ internal static class TryRhythmOnly
         Dictionary<string, Hand> hands = StaffHands.Of(notes);
         Note[] only = [.. notes.GroupBy(note => hands[note.Id]).SelectMany(static hand => OnOnePitch(hand, hand.Key))];
         return TryLane.SameNotes(notes, only)
-            ? throw TryMusic.Refused(TryLabels.RhythmOnly(words), words.T("each hand is on one pitch already", "у каждой руки здесь и так одна высота"), words)
+            ? throw TryMusic.Refused(TryLabels.RhythmOnly(words), words.Say("projects.tryRhythmOnly.eachHandIsOnOne"), words)
             : only;
     }
 

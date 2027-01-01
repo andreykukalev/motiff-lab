@@ -130,9 +130,9 @@ internal static class DraftBridges
     /// <summary>A candidate's kind in words: «Доминанта», «Через общий аккорд», «Ход баса».</summary>
     public static string Label(BridgeKind kind, Words words) => kind switch
     {
-        BridgeKind.Dominant => words.T("Dominant", "Доминанта"),
-        BridgeKind.CommonChord => words.T("Through a common chord", "Через общий аккорд"),
-        _ => words.T("Bass walk", "Ход баса"),
+        BridgeKind.Dominant => words.Say("projects.draftBridges.dominant"),
+        BridgeKind.CommonChord => words.Say("projects.draftBridges.throughACommonChord"),
+        _ => words.Say("projects.draftBridges.bassWalk"),
     };
 
     /// <summary>
@@ -158,14 +158,12 @@ internal static class DraftBridges
             return null;
         }
 
-        string inKey = words.T($"{sounded[^1]} in {key.NameIn(words)}", $"{sounded[^1]} в тональности {key.NameIn(words)}");
+        string inKey = words.Say("projects.draftBridges.in", ("last", sounded[^1]), ("key", key.NameIn(words)));
         int bass = variant.Music.Notes.Count(static note => note.Hand?.Value == Hand.Left);
         return kind switch
         {
-            BridgeKind.CommonChord when sounded.Length > 1 => words.T($"{sounded[0]}, a chord of both keys, then {inKey}", $"{sounded[0]}, аккорд обеих тональностей, затем {inKey}"),
-            BridgeKind.BassWalk => words.T(
-                $"The bass by step to the dominant: {words.Count(bass, "note", "notes", "нота", "ноты", "нот")}, then {inKey}",
-                $"Бас шагами к доминанте: {words.Count(bass, "note", "notes", "нота", "ноты", "нот")}, затем {inKey}"),
+            BridgeKind.CommonChord when sounded.Length > 1 => words.Say("projects.draftBridges.aChordOfBothKeys", ("first", sounded[0]), ("inKey", inKey)),
+            BridgeKind.BassWalk => words.Say("projects.draftBridges.theBassByStepTo", ("bass", bass), ("inKey", inKey)),
             _ => inKey,
         };
     }

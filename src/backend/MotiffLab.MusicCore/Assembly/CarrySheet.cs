@@ -80,41 +80,39 @@ internal sealed record CarrySheet(
         SourceMusic notes = current.Music;
 
         IReadOnlyList<Events.Note> carried = source.NotesIn(carry.From.Onset, carry.From.End);
-        string title = words.T(
-            $"{words.Count(carried.Count, "note", "notes", "нота", "ноты", "нот")} from {sourceName}",
-            $"{words.Count(carried.Count, "note", "notes", "нота", "ноты", "нот")} из {sourceGenitive}");
+        string title = words.Say("assembly.carrySheet.notesFrom", ("carriedCount", carried.Count), ("sourceName", sourceName), ("sourceGenitive", sourceGenitive));
 
         Tick t0 = outcome.Span?.Onset ?? Tick.Zero;
         string fromBars = BarsText(source, carry.From.Onset, carry.From.End, words);
-        string route = words.T(
-            $"{fromBars} of {sourceName} → {BarText(notes, t0, words)} of the notes",
-            $"{fromBars} {sourceGenitive} → {BarText(notes, t0, words)} нот");
+        string route = words.Say(
+            "assembly.carrySheet.ofOfTheNotes", ("fromBars", fromBars), ("sourceName", sourceName), ("barText", BarText(notes, t0, words)),
+            ("sourceGenitive", sourceGenitive));
 
         string? replaceText = null;
         int replacedCount = 0;
         if (replaceable is not null && Place(notes, replaceable) is { } replaced)
         {
             replacedCount = notes.NotesIn(replaced.Start, replaced.End).Count;
-            replaceText = words.T(
-                $"replace {words.Count(replacedCount, "note", "notes", "нота", "ноты", "нот")} of {BarsText(notes, replaced.Start, replaced.End, words)}",
-                $"заменить {words.Count(replacedCount, "note", "notes", "нота", "ноты", "нот")} {BarsGenitive(notes, replaced.Start, replaced.End, words)}");
+            replaceText = words.Say(
+                "assembly.carrySheet.replaceNotesOf", ("replacedCount", replacedCount), ("barsText", BarsText(notes, replaced.Start, replaced.End, words)),
+                ("barsGenitive", BarsGenitive(notes, replaced.Start, replaced.End, words)));
         }
 
         (int playBar, int playBeat, _) = notes.PositionOf(playhead);
-        string insertText = words.T($"insert at bar {playBar}, beat {playBeat}", $"вставить в такт {playBar}, долю {playBeat}");
+        string insertText = words.Say("assembly.carrySheet.insertAtBarBeat", ("playBar", playBar), ("playBeat", playBeat));
 
         string? keepText = null, heardText = null;
         List<SheetLine> lines = [];
         if (heard && !carry.To.Inserts)
         {
-            keepText = words.T("keep your notes and add what the performer plays otherwise", "оставить ваши ноты, добавив то, что исполнитель играет иначе");
-            heardText = words.T("take the notes as the recording was heard", "взять ноты так, как они распознаны в записи");
-            lines.Add(new("how", SheetMark.Choice, words.T("How to get the notes", "Как получить ноты"), carry.Keep ? keepText : heardText));
+            keepText = words.Say("assembly.carrySheet.keepYourNotesAndAdd");
+            heardText = words.Say("assembly.carrySheet.takeTheNotesAsThe");
+            lines.Add(new("how", SheetMark.Choice, words.Say("assembly.carrySheet.howToGetTheNotes"), carry.Keep ? keepText : heardText));
         }
 
         lines.AddRange(
         [
-            new("where", SheetMark.Choice, words.T("Where", "Куда"), carry.To.Inserts ? insertText : replaceText ?? insertText),
+            new("where", SheetMark.Choice, words.Say("assembly.carrySheet.where"), carry.To.Inserts ? insertText : replaceText ?? insertText),
             LengthLine(notes, outcome, t0, words),
             SeamLine(ghost, source, carry, outcome, words),
         ]);
@@ -157,25 +155,23 @@ internal sealed record CarrySheet(
 
     private static SheetLine LengthLine(SourceMusic notes, StepOutcome outcome, Tick t0, Words words)
     {
-        string label = words.T("Length", "Длина");
+        string label = words.Say("assembly.assemblyJournal.length");
         if (outcome.Delta == 0)
         {
-            return new("length", SheetMark.Same, label, words.T("as long as what it replaces; the bars after it stay where they are.", "столько же, сколько заменяемое; такты после него не сдвинутся."));
+            return new("length", SheetMark.Same, label, words.Say("assembly.carrySheet.asLongAsWhatIt"));
         }
 
         (int bar, AssemblyBar at) = notes.BarAt(t0);
         string amount = AssemblyWords.Length(Math.Abs(outcome.Delta), at.Signature, words);
         bool longer = outcome.Delta > 0;
         int after = bar + 1;
-        string text = words.T(
-            $"the fragment is {amount} {(longer ? "longer" : "shorter")}. The notes become {amount} {(longer ? "longer" : "shorter")}, the bars after {bar} move and the numbering from bar {after} changes.",
-            $"фрагмент на {amount} {(longer ? "длиннее" : "короче")}. Ноты станут на {amount} {(longer ? "длиннее" : "короче")}, такты после {bar} сдвинутся, нумерация с {after}-го изменится.");
+        string text = words.Say("assembly.carrySheet.theFragmentIsLongerThe", ("amount", amount), ("longer", longer), ("bar", bar), ("after", after));
         return new("length", SheetMark.Changes, label, text);
     }
 
     private static SheetLine SeamLine(Assembled ghost, SourceMusic source, CarryStep carry, StepOutcome outcome, Words words)
     {
-        string label = words.T("Seam", "Стык");
+        string label = words.Say("assembly.carrySheet.seam");
         List<string> parts = [];
         if (outcome.Span is { } span)
         {
@@ -187,9 +183,7 @@ internal sealed record CarrySheet(
                 if (bar.IsShort && atSeam)
                 {
                     int number = ghost.Music.NumberOf(i);
-                    parts.Add(words.T(
-                        $"bar {number} becomes a short bar of {bar.Signature}",
-                        $"такт {number} станет неполным, в {bar.Signature}"));
+                    parts.Add(words.Say("assembly.carrySheet.barBecomesAShortBar", ("number", number), ("signature", $"{bar.Signature}")));
                 }
             }
         }
@@ -198,34 +192,32 @@ internal sealed record CarrySheet(
         if (outcome.Shortened.Count > 0)
         {
             string ends = endOffset == 0 && endBeat > 1
-                ? words.T($"the fragment ends on beat {endBeat}; ", $"фрагмент кончается на {endBeat}-й доле; ")
+                ? words.Say("assembly.carrySheet.theFragmentEndsOnBeat", ("endBeat", endBeat))
                 : "";
-            parts.Insert(0, ends + words.T(
-                $"{words.Count(outcome.Shortened.Count, "note", "notes", "нота", "ноты", "нот")} of the notes at the seam will be shortened",
-                outcome.Shortened.Count == 1 ? "нота на стыке будет укорочена" : $"{words.Count(outcome.Shortened.Count, "note", "notes", "нота", "ноты", "нот")} на стыке будут укорочены"));
+            parts.Insert(0, words.Say("assembly.carrySheet.notesOfTheNotesAt", ("ends", ends), ("shortenedCount", outcome.Shortened.Count)));
         }
 
         return parts.Count == 0
-            ? new("seam", SheetMark.Same, label, words.T("the fragment fits the beats on both sides.", "фрагмент ложится по долям с обеих сторон."))
+            ? new("seam", SheetMark.Same, label, words.Say("assembly.carrySheet.theFragmentFitsTheBeats"))
             : new("seam", SheetMark.Changes, label, Words.Capitalize(string.Join("; ", parts)) + ".");
     }
 
     private static (SheetLine Line, string? Choice, int Transpose) KeyLine(SourceMusic source, SourceMusic notes, CarryStep carry, StepOutcome outcome, string sourceName, Words words)
     {
-        string label = words.T("Key", "Тональность");
+        string label = words.Say("assembly.carrySheet.key");
         MusicalKey? from = source.KeyAround(carry.From.Onset, carry.From.End);
         Tick t0 = outcome.Span?.Onset ?? Tick.Zero;
         MusicalKey? to = notes.KeyAround(t0, t0.Offset(Math.Max(1, carry.From.Duration)));
         if (from is not { } a || to is not { } b)
         {
-            return (new("key", SheetMark.Same, label, words.T("not enough notes to tell.", "по нотам не определить.")), null, 0);
+            return (new("key", SheetMark.Same, label, words.Say("assembly.carrySheet.notEnoughNotesToTell")), null, 0);
         }
 
         if (a.Fifths == b.Fifths)
         {
             string same = a == b
-                ? words.T($"the same, {a.NameIn(words)}.", $"та же, {a.NameIn(words)}.")
-                : words.T($"{a.NameIn(words)} and {b.NameIn(words)}, the same key signature.", $"{a.NameIn(words)} и {b.NameIn(words)}, ключевые знаки те же.");
+                ? words.Say("assembly.carrySheet.theSameBut", ("a", a.NameIn(words)))
+                : words.Say("assembly.carrySheet.andTheSameKeySignature", ("a", a.NameIn(words)), ("b", b.NameIn(words)));
             return (new("key", SheetMark.Same, label, same), null, 0);
         }
 
@@ -235,15 +227,13 @@ internal sealed record CarrySheet(
             transpose -= 12;
         }
 
-        string text = words.T(
-            $"{sourceName} is in {a.NameIn(words)}, the notes in {b.NameIn(words)}.",
-            $"{sourceName} в {AssemblyWords.KeyPrepositional(a, words)}, ноты в {AssemblyWords.KeyPrepositional(b, words)}.");
+        string text = words.Say("assembly.carrySheet.keys", ("sourceName", sourceName), ("inSource", a.InKeyIn(words)), ("inNotes", b.InKeyIn(words)));
         return (new("key", SheetMark.Changes, label, text), AssemblyWords.Interval(transpose, words), transpose);
     }
 
     private static SheetLine MeterLine(SourceMusic source, SourceMusic notes, CarryStep carry, StepOutcome outcome, Words words)
     {
-        string label = words.T("Meter and tempo", "Размер и темп");
+        string label = words.Say("assembly.carrySheet.meterAndTempo");
         Tick t0 = outcome.Span?.Onset ?? Tick.Zero;
         TimeSignature a = source.BarAt(carry.From.Onset).Bar.Signature;
         TimeSignature b = notes.BarAt(t0).Bar.Signature;
@@ -252,31 +242,25 @@ internal sealed record CarrySheet(
         List<string> parts = [];
         if (a != b)
         {
-            parts.Add(words.T(
-                $"the fragment is in {a}, the notes in {b}: the bars inside the fragment will be barred in {a} and the time signature will appear in the notes",
-                $"фрагмент в {a}, ноты в {b}: такты внутри фрагмента будут размечены по {a}, подпись размера появится в нотах"));
+            parts.Add(words.Say("assembly.carrySheet.theFragmentIsInThe", ("a", $"{a}"), ("b", $"{b}")));
         }
 
         if (Math.Abs(ta - tb) > 3)
         {
-            parts.Add(words.T(
-                $"the fragment goes at {ta} a minute, the notes at {tb}: it will play at the notes' tempo",
-                $"фрагмент в темпе {ta}, ноты в {tb}: он прозвучит в темпе нот"));
+            parts.Add(words.Say("assembly.carrySheet.theFragmentGoesAtA", ("ta", ta), ("tb", tb)));
         }
 
         return parts.Count == 0
-            ? new("meter", SheetMark.Same, label, words.T("the same.", "совпадают."))
+            ? new("meter", SheetMark.Same, label, words.Say("assembly.carrySheet.theSame"))
             : new("meter", SheetMark.Changes, label, Words.Capitalize(string.Join("; ", parts)) + ".");
     }
 
     private static SheetLine NotesLine(StepOutcome outcome, AssemblyNames names, Words words)
     {
-        string label = words.T("Notes", "Ноты");
+        string label = words.Say("assembly.carrySheet.notes");
         int put = outcome.Put.Count;
         int removed = outcome.Removed.Count;
-        string text = words.T(
-            $"{put} go in, {(removed == 0 ? "none leave" : $"{removed} leave")}",
-            $"{put} {(Words.RussianForm(put, "войдёт", "войдут", "войдут"))}, {(removed == 0 ? "ни одна не уйдёт" : $"{removed} {Words.RussianForm(removed, "уйдёт", "уйдут", "уйдут")}")}");
+        string text = words.Say("assembly.carrySheet.goInNoneLeave", ("put", put), ("noRemoved", removed == 0), ("removed", removed));
         if (removed > 0)
         {
             List<string> from = [];
@@ -284,11 +268,13 @@ internal sealed record CarrySheet(
             {
                 int count = group.Count();
                 from.Add(group.Key == 0
-                    ? words.T($"{count} from the notes before the assembly", $"{count} из прежних нот")
-                    : words.T($"{count} from {names.OfStep(group.Key)} (carry No. {group.Key})", $"{count} из {names.GenitiveOfStep(group.Key)} (перенос №{group.Key})"));
+                    ? words.Say("assembly.carrySheet.fromTheNotesBeforeThe", ("count", count))
+                    : words.Say(
+                        "assembly.carrySheet.fromCarryNo", ("count", count), ("ofStep", names.OfStep(group.Key)), ("key", group.Key),
+                        ("genitiveOfStep", names.GenitiveOfStep(group.Key))));
             }
 
-            text += words.T($"; of them {words.Joined(from)}", $"; из них {words.Joined(from)}");
+            text += words.Say("assembly.carrySheet.ofThem", ("from", words.Joined(from)));
         }
 
         return new("notes", SheetMark.Same, label, text + ".");

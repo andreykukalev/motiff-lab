@@ -40,7 +40,7 @@ internal static partial class CheckRepairs
         Words w = piece.Words;
         if (flag.Bar < piece.FirstBar || flag.Bar > piece.LastBar)
         {
-            return None(flag, w.T($"The piece has bars {piece.FirstBar} to {piece.LastBar}.", $"В пьесе такты с {piece.FirstBar} по {piece.LastBar}."));
+            return None(flag, w.Say("assistant.assistantPiece.thePieceHasBarsTo", ("firstBar", piece.FirstBar), ("lastBar", piece.LastBar)));
         }
 
         var context = new RepairContext(piece, flag);
@@ -54,33 +54,15 @@ internal static partial class CheckRepairs
             CheckReason.PartSeam => Seam(context),
             CheckReason.TempoUncertain => Snapped(context),
             CheckReason.DenseCluster => Crowded(context),
-            CheckReason.GraceNotes => ([], w.T(
-                "Grace notes are kept beside the notes and are not played, so there is nothing among the notes to correct. Compare the bar with the page.",
-                "Форшлаги хранятся рядом с нотами и не звучат, поэтому среди нот исправлять нечего. Сверьте такт со страницей.")),
-            CheckReason.PageQuality => ([], w.T(
-                "The whole page was read poorly, and no rule tells which note is wrong. Compare the bar with the page.",
-                "Вся страница распознана плохо, и никакое правило не скажет, какая нота неверна. Сверьте такт со страницей.")),
-            CheckReason.EnginesDisagree => ([], w.T(
-                "The engines read this bar in different ways, and no rule tells which reading is right. Compare the bar with the page.",
-                "Движки распознавания прочитали этот такт по-разному, и никакое правило не скажет, какое прочтение верно. Сверьте такт со страницей.")),
-            CheckReason.ReadAgain => ([], w.T(
-                "Only you can tell which engine read this bar right: compare it with the page, and put in another reading or correct it with «Fix notes».",
-                "Какой движок прочитал этот такт верно, можете сказать только вы: сверьте его со страницей и возьмите другое чтение или исправьте его через «Исправить ноты».")),
-            CheckReason.MarkUnfit => ([], w.T(
-                "The reading could not take your mark here: compare the bar with the page and correct it with «Fix notes».",
-                "Чтение не смогло учесть вашу отметку здесь: сверьте такт со страницей и исправьте его через «Исправить ноты».")),
-            CheckReason.CorrectionUnfit => ([], w.T(
-                "Only you know which reading of this note is right: correct it with «Fix notes», or take the earlier reading in Sources.",
-                "Какое чтение этой ноты верно, знаете только вы: исправьте её через «Исправить ноты» или возьмите прежнее чтение в «Источниках».")),
-            CheckReason.HandsGuessed => ([], w.T(
-                "Corrections change a note's pitch, timing and loudness, not its hand, so the hands cannot be repaired here.",
-                "Правки меняют высоту, время и громкость ноты, но не руку, поэтому руки здесь не исправить.")),
-            CheckReason.RecordingOctave => ([], w.T(
-                "The recording tells which hand sounds an octave away and which way; use «Fix from the recording» in Check.",
-                "Какая рука звучит на октаву иначе и в какую сторону, знает запись: используйте «Исправить по записи» в «Проверить».")),
-            CheckReason.ReferenceLeft or CheckReason.ReferenceBack or CheckReason.ReferenceJump => ([], w.T(
-                "Corrections change notes, not the bars the Notes gave the recording: compare the bar with the recording, or write the bars by the recording in the notes' ⓘ.",
-                "Правки меняют ноты, но не такты, которые запись взяла из нот: сверьте такт с записью или запишите такты по записи в ⓘ нот.")),
+            CheckReason.GraceNotes => ([], w.Say("assistant.checkRepairs.graceNotesAreKeptBeside")),
+            CheckReason.PageQuality => ([], w.Say("assistant.checkRepairs.theWholePageWasRead")),
+            CheckReason.EnginesDisagree => ([], w.Say("assistant.checkRepairs.theEnginesReadThisBar")),
+            CheckReason.ReadAgain => ([], w.Say("assistant.checkRepairs.onlyYouCanTellWhich")),
+            CheckReason.MarkUnfit => ([], w.Say("assistant.checkRepairs.theReadingCouldNotTake")),
+            CheckReason.CorrectionUnfit => ([], w.Say("assistant.checkRepairs.onlyYouKnowWhichReading")),
+            CheckReason.HandsGuessed => ([], w.Say("assistant.checkRepairs.correctionsChangeANotesPitch")),
+            CheckReason.RecordingOctave => ([], w.Say("assistant.checkRepairs.theRecordingTellsWhichHand")),
+            CheckReason.ReferenceLeft or CheckReason.ReferenceBack or CheckReason.ReferenceJump => ([], w.Say("assistant.checkRepairs.correctionsChangeNotesNotThe")),
             _ => throw new ArgumentOutOfRangeException(nameof(flag), flag.Reason, "Unknown Check reason."),
         };
         RepairOptions options = candidates.Count > 0 ? new RepairOptions(flag, [.. candidates.Take(MostCandidates)], null) : None(flag, none!);
@@ -89,9 +71,7 @@ internal static partial class CheckRepairs
 
     private static RepairOptions None(CheckFlag flag, string reason) => new(flag, [], reason);
 
-    private static string ShortReason(Words w) => w.T(
-        "The bar itself is shorter in the piece's time line, and which note or rest is missing cannot be told from the notes; corrections do not change the bars. Compare the bar with the page.",
-        "Сам такт короче в шкале времени пьесы, а какой ноты или паузы не хватает, по нотам не понять; правки не меняют такты. Сверьте такт со страницей.");
+    private static string ShortReason(Words w) => w.Say("assistant.checkRepairs.theBarItselfIsShorter");
 
     /// <summary>A candidate from the notes before and after, or null when the result breaks an operation rule (range, grid, crossing) or changes nothing.</summary>
     private static RepairCandidate? Candidate(RepairContext context, string id, string title, IReadOnlyList<Note> before, IEnumerable<Note> after)

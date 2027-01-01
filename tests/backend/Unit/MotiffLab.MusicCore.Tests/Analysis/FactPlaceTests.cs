@@ -27,7 +27,7 @@ public class FactPlaceTests
             [
                 .. MotifAnalyzer.Analyze(piece.Notes, piece.Meter, selection, key, phrases: []).Facts
                     .Concat(StructureAnalyzer.Analyze(piece.Notes, piece.Meter, selection, []).Facts)
-                    .Concat(MotifAnalyzer.AnalyzeCharacter(piece.Notes, piece.Meter, selection, key, CharacterContext.FromPiece(piece)))
+                    .Concat(CharacterAnalyzer.Analyze(piece.Notes, piece.Meter, selection, key, CharacterContext.FromPiece(piece)))
                     .SelectMany(fact => fact.Places),
             ];
 

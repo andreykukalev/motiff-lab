@@ -137,7 +137,7 @@ internal static class NoteTools
         RuleReport rules = OperationRules.Check(before, after, piece.Words);
         if (rules.Violation is { } violation)
         {
-            return (null, piece.Words.T($"The edits {violation}.", $"Правка невозможна: {violation}."));
+            return (null, piece.Words.Say("assistant.noteTools.theEdits", ("violation", violation)));
         }
 
         Variation variation = VariationFacts.Build(tool, reading.Selection.Span, before, after, keep, rules.Flags, reading.Motif.Key?.Key, piece.Meter, piece.Words);
@@ -150,17 +150,17 @@ internal static class NoteTools
         string? text = edit.GetProperty("address").GetString();
         if (piece.Addresses.Resolve(text, w, out string? reason) is not { } note)
         {
-            return reason ?? w.T("Changing or removing a note needs its address.", "Чтобы изменить или убрать ноту, нужен её адрес.");
+            return reason ?? w.Say("assistant.noteTools.changingOrRemovingANote");
         }
 
         if (!notes.ContainsKey(note.Id))
         {
-            return w.T($"Note {text} is outside the bars of the draft.", $"Нота {text} вне тактов черновика.");
+            return w.Say("assistant.noteTools.noteIsOutsideTheBars", ("text", text));
         }
 
         if (!edited.Add(note.Id))
         {
-            return w.T($"Note {text} is edited twice; edit each note once.", $"Нота {text} правится дважды; правьте каждую ноту один раз.");
+            return w.Say("assistant.noteTools.noteIsEditedTwiceEdit", ("text", text));
         }
 
         if (ToolSchema.Read<DraftEditKind>(edit.GetProperty("kind")) == DraftEditKind.Remove)
@@ -192,12 +192,12 @@ internal static class NoteTools
         Words w = piece.Words;
         if (Int(edit, "bar") is not int barNumber || Int(edit, "start") is not int start || Int(edit, "length") is not int length || Int(edit, "pitch") is not int pitch)
         {
-            return w.T("Adding a note needs its bar, start, length and pitch.", "Чтобы добавить ноту, нужны её такт, начало, длина и высота.");
+            return w.Say("assistant.noteTools.addingANoteNeedsIts");
         }
 
         if (barNumber < from || barNumber > to)
         {
-            return w.T($"Bar {barNumber} is outside the bars of the draft.", $"Такт {barNumber} вне тактов черновика.");
+            return w.Say("assistant.noteTools.barIsOutsideTheBars", ("barNumber", barNumber));
         }
 
         Bar bar = piece.Meter.GetBar(barNumber);
@@ -224,10 +224,9 @@ internal static class NoteTools
 
     private static string OutsideBar(Bar bar, Words w)
     {
-        long first = (bar.Span.Onset.Value - bar.Origin) / AssistantTools.ThirtySecond, last = ((bar.Span.End.Value - bar.Origin) / AssistantTools.ThirtySecond) - 1;
-        return w.T(
-            $"In bar {bar.Number} a note starts at 32nd {first} to {last}.",
-            $"В такте {bar.Number} нота начинается с {first}-й по {last}-ю тридцать вторую.");
+        int first = (int)((bar.Span.Onset.Value - bar.Origin) / AssistantTools.ThirtySecond);
+        int last = (int)((bar.Span.End.Value - bar.Origin) / AssistantTools.ThirtySecond) - 1;
+        return w.Say("assistant.noteTools.inBarANoteStarts", ("number", bar.Number), ("first", first), ("last", last));
     }
 
     private static int? Int(JsonElement edit, string name) => edit.GetProperty(name) is { ValueKind: JsonValueKind.Number } number ? number.GetInt32() : null;

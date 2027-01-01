@@ -18,17 +18,13 @@ internal static partial class CheckRepairs
         Note[][] over = [.. context.Lines.Where(line => line.Max(static note => note.Span.End.Value) > end)];
         if (over.Length == 0)
         {
-            return ([], w.T(
-                "The notes already end within the bar; the extra length is in rests, which are not notes to correct. Compare the bar with the page.",
-                "Ноты и так заканчиваются в пределах такта; лишняя длина — в паузах, а их правками не исправить. Сверьте такт со страницей."));
+            return ([], w.Say("assistant.checkRepairsLength.theNotesAlreadyEndWithin"));
         }
 
         List<LineFix>[] fixes = [.. over.Select(line => LineFixes(context, line, line.Max(static note => note.Span.End.Value) - end))];
         if (fixes.Any(static line => line.Count == 0))
         {
-            return ([], w.T(
-                "No note of the bar is repeated, part of three equal notes or long enough to shorten by exactly the extra length, so no repair is safe. Compare the bar with the page.",
-                "В такте нет повторённой ноты, трёх равных нот или ноты, которую можно укоротить ровно на лишнюю длину, поэтому надёжной правки нет. Сверьте такт со страницей."));
+            return ([], w.Say("assistant.checkRepairsLength.noNoteOfTheBar"));
         }
 
         // The first hand's ways, each paired with the first way of every other hand that runs over.
@@ -42,7 +38,7 @@ internal static partial class CheckRepairs
                 fix.Apply(after);
             }
 
-            string title = string.Join(w.T("; ", "; "), together.Select(static fix => fix.Title));
+            string title = string.Join(w.Say("assistant.checkRepairsLength.sign"), together.Select(static fix => fix.Title));
             string id = string.Join("+", together.Select(static fix => fix.Id));
             if (Candidate(context, id, title, context.Notes, after.Values) is { } candidate)
             {
@@ -50,7 +46,7 @@ internal static partial class CheckRepairs
             }
         }
 
-        return (candidates, w.T("No repair keeps the notes within the piano's range and the grid.", "Ни одна правка не оставляет ноты в диапазоне и на сетке."));
+        return (candidates, w.Say("assistant.checkRepairsLength.noRepairKeepsTheNotes"));
     }
 
     /// <summary>The ways to take <paramref name="excess"/> ticks out of one hand's notes in the bar, best first.</summary>
@@ -70,7 +66,7 @@ internal static partial class CheckRepairs
                 Note[] later = [.. line.Where(other => other.Span.Onset > note.Span.Onset)];
                 fixes.Add(new LineFix(
                     $"doubled.{context.Address(note)}",
-                    w.T($"Remove the repeated {w.Name(note.Pitch)} ({context.Address(note)})", $"Убрать повторную {w.Name(note.Pitch)} ({context.Address(note)})"),
+                    w.Say("assistant.checkRepairsLength.removeTheRepeated", ("pitch", w.Name(note.Pitch)), ("address", context.Address(note))),
                     notes =>
                     {
                         notes.Remove(note.Id);
@@ -101,7 +97,7 @@ internal static partial class CheckRepairs
                 long part = length * 2 / 3;
                 fixes.Add(new LineFix(
                     $"triplet.{context.Address(three[0])}",
-                    w.T($"Read {string.Join(" ", three.Select(static note => note.Pitch))} as a triplet", $"Считать {string.Join(" ", three.Select(static note => note.Pitch))} триолью"),
+                    w.Say("assistant.checkRepairsLength.readAsATriplet", ("three", string.Join(" ", three.Select(static note => note.Pitch)))),
                     notes =>
                     {
                         for (int k = 0; k < 3; k++)
@@ -130,7 +126,7 @@ internal static partial class CheckRepairs
         {
             yield return new LineFix(
                 $"shorten.{context.Address(last[0])}",
-                w.T($"Shorten {string.Join(" ", last.Select(static note => note.Pitch))} to the bar's end", $"Укоротить {string.Join(" ", last.Select(static note => note.Pitch))} до конца такта"),
+                w.Say("assistant.checkRepairsLength.shortenToTheBarsEnd", ("last", string.Join(" ", last.Select(static note => note.Pitch)))),
                 notes =>
                 {
                     foreach (Note note in last)
@@ -160,7 +156,7 @@ internal static partial class CheckRepairs
         string by = NoteAddressBook.Fraction(excess);
         return new LineFix(
             $"before.{context.Address(note)}",
-            w.T($"Shorten {w.Name(note.Pitch)} ({context.Address(note)}) by {by} and move what follows earlier", $"Укоротить {w.Name(note.Pitch)} ({context.Address(note)}) на {by} и сдвинуть следующие ноты раньше"),
+            w.Say("assistant.checkRepairsLength.shortenByAndMoveWhat", ("pitch", w.Name(note.Pitch)), ("address", context.Address(note)), ("by", by)),
             notes =>
             {
                 notes[note.Id] = Lasting(note, note.Span.Duration - excess);
@@ -180,7 +176,7 @@ internal static partial class CheckRepairs
         Words w = context.Piece.Words;
         if (context.Lines.Count < 2)
         {
-            return ([], w.T("The bar has notes in one hand only, so there is no other hand to match.", "В такте ноты только одной руки, сравнивать не с чем."));
+            return ([], w.Say("assistant.checkRepairsLength.theBarHasNotesIn"));
         }
 
         long reach = Math.Min(context.Lines.Max(static line => line.Max(static note => note.Span.End.Value)), context.Bar.Span.End.Value);
@@ -193,17 +189,15 @@ internal static partial class CheckRepairs
             bool dot = gap * 2 == length;
             string pitches = string.Join(" ", last.Select(static note => note.Pitch));
             string title = dot
-                ? w.T($"Dot {pitches} ({context.Address(last[0])})", $"Поставить точку у {pitches} ({context.Address(last[0])})")
-                : w.T($"Hold {pitches} to the end of the other hand", $"Держать {pitches} до конца другой руки");
+                ? w.Say("assistant.checkRepairsLength.dot", ("pitches", pitches), ("address", context.Address(last[0])))
+                : w.Say("assistant.checkRepairsLength.holdToTheEndOf", ("pitches", pitches));
             if (Candidate(context, $"{(dot ? "dot" : "hold")}.{context.Address(last[0])}", title, context.Notes, context.Notes.Select(note => last.Contains(note) ? Lasting(note, reach - start) : note)) is { } candidate)
             {
                 candidates.Add(candidate);
             }
         }
 
-        return (candidates, w.T(
-            "Every hand already reaches as far as its notes allow; the gap is a rest, which needs no correction.",
-            "Каждая рука и так доходит до конца своих нот; разница — пауза, её исправлять не нужно."));
+        return (candidates, w.Say("assistant.checkRepairsLength.everyHandAlreadyReachesAs"));
     }
 
     /// <summary>Whether no other note of the line starts with this one: a chord is not read as a doubled note or a triplet.</summary>

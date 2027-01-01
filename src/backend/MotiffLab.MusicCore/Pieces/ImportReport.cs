@@ -5,8 +5,7 @@ namespace MotiffLab.MusicCore.Pieces;
 /// <remarks>
 /// Issues are grouped by code and track with a count, so a large file gives a short report.
 /// They appear in the order each kind of issue was first met, which is deterministic for a given
-/// file. Messages are plain English; <see cref="ImportIssue.Text"/> gives them in the player's language
-/// (0018, preparation item 13), and <see cref="ImportIssue.Code"/> is the stable key for tests.
+/// file. <see cref="ImportIssue.Text"/> gives them in the player's language (0018, preparation item 13), and <see cref="ImportIssue.Code"/> is the stable key for tests.
 /// </remarks>
 public sealed record ImportReport(
     string Format,
@@ -17,14 +16,17 @@ public sealed record ImportReport(
 
 /// <summary>One kind of thing the importer rounded, assumed, repaired or dropped.</summary>
 /// <param name="Track">Zero-based source track, or null when the issue concerns the whole file.</param>
-/// <param name="Message">The issue in plain English.</param>
-public sealed record ImportIssue(ImportIssueKind Kind, string Code, int? Track, int Count, string Message)
+/// <param name="Text">The issue in a language.</param>
+public sealed record ImportIssue(ImportIssueKind Kind, string Code, int? Track, int Count, Func<Words, string> Text)
 {
-    /// <summary>The issue in Russian; null where only the English is known.</summary>
-    public string? RussianMessage { get; init; }
+    /// <summary>The issue in plain English.</summary>
+    public string Message => Text(Words.English);
 
-    /// <summary>The issue in the language: the Russian when there is one, else the English.</summary>
-    public string Text(Words words) => words.IsRussian && RussianMessage is { } russian ? russian : Message;
+    /// <summary>The same kind, place, count and words: how the words are made is no part of an issue.</summary>
+    public bool Equals(ImportIssue? other) =>
+        other is not null && (Kind, Code, Track, Count, Message) == (other.Kind, other.Code, other.Track, other.Count, other.Message);
+
+    public override int GetHashCode() => HashCode.Combine(Kind, Code, Track, Count);
 
     /// <summary>"Track 2: …"; "Дорожка 2: …" for an issue of one track.</summary>
     internal static string OnTrack(int? track, string message, Words words) =>

@@ -68,7 +68,7 @@ internal static class DraftRecordingRequest
     {
         DraftPlace place = draft.Places[0];
         Found chosen = Search(owner.Project, owner.Ids, draft, place, draft.CreatedAt, notes, Own(owner, from)).FirstOrDefault()
-            ?? throw FacadeException.Unavailable(owner.Words.T("The recording has no stretch of the music selected.", "На записи нет выделенной музыки."));
+            ?? throw FacadeException.Unavailable(owner.Words.Say("facade.draftRecording.theRecordingHasNoStretch"));
         return (draft.With(chosen.Variant, DraftDrop.Variant, place.Id), chosen.Variant.Id);
     }
 
@@ -135,10 +135,10 @@ internal static class DraftRecordingRequest
     {
         (Draft draft, string placeId) = DraftTakeRequest.PlaceOf(owner, request);
         Found chosen = Search(owner.Project, owner.Ids, draft, draft.FindPlace(placeId)!, request.Now(), request.Text("notes"), null).FirstOrDefault()
-            ?? throw FacadeException.Unavailable(owner.Words.T("The recording has no stretch of this place's music.", "На записи нет музыки этого места."));
+            ?? throw FacadeException.Unavailable(owner.Words.Say("facade.draftRecording.theRecordingHasNoStretchOf"));
         if (chosen.Already is not null)
         {
-            throw FacadeException.Unavailable(owner.Words.T("The place has this stretch of the recording already.", "Этот отрезок записи уже есть в месте."));
+            throw FacadeException.Unavailable(owner.Words.Say("facade.draftRecording.thePlaceHasThisStretch"));
         }
 
         return DraftRequest.Restructured(owner, request, draft, placeId, chosen.Variant.Id, each => each.With(chosen.Variant, DraftDrop.Variant, placeId), (json, _) => json.WriteNumber("percent", chosen.Match.Percent));

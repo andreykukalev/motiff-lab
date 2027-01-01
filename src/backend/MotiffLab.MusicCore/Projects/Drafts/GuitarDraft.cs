@@ -131,11 +131,11 @@ internal static class GuitarDraft
     {
         string what = level switch
         {
-            GuitarLevel.MelodyAndBass => words.T("melody and bass", "мелодия и бас"),
-            GuitarLevel.MelodyAndChords => words.T("melody and chords", "мелодия и аккорды"),
-            _ => words.T("melody", "мелодия"),
+            GuitarLevel.MelodyAndBass => words.Say("projects.guitarDraft.melodyAndBass"),
+            GuitarLevel.MelodyAndChords => words.Say("projects.guitarDraft.melodyAndChords"),
+            _ => words.Say("projects.guitarDraft.melody"),
         };
-        string name = words.T($"Guitar · {what}", $"Гитара · {what}");
+        string name = words.Say("projects.guitarDraft.guitar", ("what", what));
         return movedTo is null ? name : $"{name} · {movedTo}";
     }
 

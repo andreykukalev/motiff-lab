@@ -122,9 +122,7 @@ public sealed class NoteAddressBook
     {
         if (!NoteAddress.TryParse(text, out NoteAddress address))
         {
-            reason = words.T(
-                $"\"{text}\" is not a note address: write bar.hand.index, such as 6.L.1 or 12.R.3.",
-                $"«{text}» не адрес ноты: пишите такт.рука.номер, например 6.L.1 или 12.R.3.");
+            reason = words.Say("assistant.noteAddress.isNotANoteAddress", ("text", text));
             return null;
         }
 
@@ -136,12 +134,8 @@ public sealed class NoteAddressBook
 
         int inLine = _byAddress.Keys.Count(other => other.Bar == address.Bar && other.Hand == address.Hand && other.Track == address.Track);
         reason = inLine == 0
-            ? words.T(
-                $"Bar {address.Bar} has no notes in {address.Line}, so there is no note {address}.",
-                $"В такте {address.Bar} нет нот в {address.Line}, поэтому ноты {address} нет.")
-            : words.T(
-                $"Bar {address.Bar} has {inLine} notes in {address.Line}, so there is no note {address}.",
-                $"В такте {address.Bar} в {address.Line} {words.Count(inLine, "note", "notes", "нота", "ноты", "нот")}, поэтому ноты {address} нет.");
+            ? words.Say("assistant.noteAddress.barHasNoNotesIn", ("bar", address.Bar), ("line", address.Line), ("address", $"{address}"))
+            : words.Say("assistant.noteAddress.barHasNotesInSo", ("bar", address.Bar), ("inLine", inLine), ("line", address.Line), ("address", $"{address}"));
         return null;
     }
 

@@ -33,7 +33,7 @@ internal static class AssemblyJournal
             bool applied = outcome?.Applied ?? false;
             TickSpan? span = applied ? outcome!.Span : null;
             string where = span is { } at ? " → " + CarrySheet.BarsText(music, at.Onset, at.End, words) : "";
-            string number = words.T($"No. {step.Number}", $"№{step.Number}");
+            string number = words.Say("assembly.assemblyJournal.no", ("number", step.Number));
             switch (step)
             {
                 case CarryStep carry:
@@ -44,7 +44,7 @@ internal static class AssemblyJournal
                         carry.SourceId,
                         $"{number} · {NotesFrom(work, carry, names, words)}{where}",
                         applied
-                            ? words.T($"put in {put}, took out {removed}", $"положил {put}, убрал {removed}")
+                            ? words.Say("assembly.assemblyJournal.putInTookOut", ("put", put), ("removed", removed))
                             : Lost(words),
                         applied,
                         span));
@@ -53,7 +53,7 @@ internal static class AssemblyJournal
                     rows.Add(new JournalRow(
                         step.Number,
                         null,
-                        $"{number} · {words.T("Note change", "Правка ноты")}",
+                        words.Say("assembly.assemblyJournal.noteChange", ("number", number)),
                         applied ? NoteChange(work, note, words) : Lost(words),
                         applied,
                         span));
@@ -62,7 +62,7 @@ internal static class AssemblyJournal
                     rows.Add(new JournalRow(
                         step.Number,
                         null,
-                        $"{number} · {words.T("Transposition", "Транспонирование")}{where}",
+                        words.Say("assembly.assemblyJournal.transposition", ("number", number), ("where", where)),
                         applied ? AssemblyWords.Interval(transpose.Semitones, words) : Lost(words),
                         applied,
                         span));
@@ -85,27 +85,25 @@ internal static class AssemblyJournal
         List<JournalLine> lines = [];
         if (outcome is { Applied: true })
         {
-            string put = words.Count(outcome.Put.Count, "note", "notes", "ноту", "ноты", "нот");
+            string put = words.Say("assembly.assemblyJournal.notesPut", ("putCount", outcome.Put.Count));
             int fromBase = outcome.Removed.Count(removed => removed.From == 0);
             int fromSteps = outcome.Removed.Count - fromBase;
             string took = outcome.Removed.Count == 0
-                ? words.T("nothing", "ничего")
+                ? words.Say("assembly.assemblyJournal.nothing")
                 : fromSteps == 0
-                    ? words.Count(fromBase, "earlier note", "earlier notes", "прежнюю ноту", "прежние ноты", "прежних нот")
-                    : words.Count(outcome.Removed.Count, "note", "notes", "ноту", "ноты", "нот");
-            lines.Add(new JournalLine(SheetMark.Same, words.T("Put in", "Положил"), words.T($"{put}. Took out: {took}.", $"{put}. Убрал: {took}.")));
+                    ? words.Say("assembly.assemblyJournal.earlierNotes", ("fromBase", fromBase))
+                    : words.Say("assembly.assemblyJournal.notesRemoved", ("removedCount", outcome.Removed.Count));
+            lines.Add(new JournalLine(SheetMark.Same, words.Say("assembly.assemblyJournal.putIn"), words.Say("assembly.assemblyJournal.tookOut", ("put", put), ("took", took))));
         }
 
         RevertPlan plan = work.PlanRevert(number);
         if (plan.Dependents.Count == 0)
         {
-            lines.Add(new JournalLine(SheetMark.Same, words.T("Leans on it", "Зависит"), words.T("nothing else changes if it is returned.", "ничего, вернуть можно отдельно.")));
+            lines.Add(new JournalLine(SheetMark.Same, words.Say("assembly.assemblyJournal.leansOnIt"), words.Say("assembly.assemblyJournal.nothingElseChangesIfIt")));
         }
         else
         {
-            lines.Add(new JournalLine(SheetMark.Changes, words.T("Leans on it", "Зависит"), words.T(
-                $"{Steps(plan.Dependents, work, names, words)} would go with it.",
-                $"вместе с ним уйдёт {Steps(plan.Dependents, work, names, words)}.")));
+            lines.Add(new JournalLine(SheetMark.Changes, words.Say("assembly.assemblyJournal.leansOnIt"), words.Say("assembly.assemblyJournal.wouldGoWithIt", ("steps", Steps(plan.Dependents, work, names, words)))));
         }
 
         return lines;
@@ -120,23 +118,21 @@ internal static class AssemblyJournal
         List<JournalLine> lines = [];
         if (plan.Dependents.Count > 0)
         {
-            lines.Add(new JournalLine(SheetMark.Changes, words.T("Goes with it", "Уйдёт вместе с ним"), words.T(
-                $"{Steps(plan.Dependents, work, names, words)}. They can be made again after: the notes before come back.",
-                $"{Steps(plan.Dependents, work, names, words)}. Их можно сделать снова: прежние ноты вернутся на место.")));
+            lines.Add(new JournalLine(SheetMark.Changes, words.Say("assembly.assemblyJournal.goesWithIt"), words.Say("assembly.assemblyJournal.theyCanBeMadeAgain", ("steps", Steps(plan.Dependents, work, names, words)))));
         }
 
         if (plan.Staying.Count > 0)
         {
-            lines.Add(new JournalLine(SheetMark.Same, words.T("Stays", "Останется"), Steps(plan.Staying, work, names, words) + "."));
+            lines.Add(new JournalLine(SheetMark.Same, words.Say("assembly.assemblyJournal.stays"), Steps(plan.Staying, work, names, words) + "."));
         }
 
         if (plan.Delta != 0)
         {
             TimeSignature signature = work.Result.Music.Bars.Count > 0 ? work.Result.Music.Bars[0].Signature : TimeSignature.CommonTime;
             string length = AssemblyWords.Length(Math.Abs(plan.Delta), signature, words);
-            lines.Add(new JournalLine(SheetMark.Changes, words.T("Length", "Длина"), plan.Delta < 0
-                ? words.T($"the notes become {length} shorter.", $"ноты станут на {length} короче.")
-                : words.T($"the notes become {length} longer.", $"ноты станут на {length} длиннее.")));
+            lines.Add(new JournalLine(SheetMark.Changes, words.Say("assembly.assemblyJournal.length"), plan.Delta < 0
+                ? words.Say("assembly.assemblyJournal.theNotesBecomeShorter", ("length", length))
+                : words.Say("assembly.assemblyJournal.theNotesBecomeLonger", ("length", length))));
         }
 
         return lines;
@@ -164,7 +160,7 @@ internal static class AssemblyJournal
 
         if (runs.Count == 0)
         {
-            return words.T("nothing", "ничего");
+            return words.Say("assembly.assemblyJournal.nothing");
         }
 
         return words.Bars(string.Join(", ", runs.Select(run => Words.Range(run.First, run.Last))), runs.Count == 1 && runs[0].First == runs[0].Last);
@@ -189,16 +185,11 @@ internal static class AssemblyJournal
             string bars = Words.Capitalize(CarrySheet.BarsText(music, span.Onset, span.End, words));
             string text = step switch
             {
-                CarryStep carry => words.T($"from {names.Of(carry.SourceId)}", $"из {names.GenitiveOf(carry.SourceId)}")
-                    + " · " + words.T(
-                        $"{words.Count(outcome.Put.Count, "note", "notes", "нота", "ноты", "нот")} in place of {outcome.Removed.Count}",
-                        $"{words.Count(outcome.Put.Count, "note", "notes", "нота", "ноты", "нот")} вместо {outcome.Removed.Count}")
-                    + (outcome.Delta == 0
-                        ? ""
-                        : outcome.Delta > 0
-                            ? words.T($", the piece {AssemblyWords.Length(outcome.Delta, signature, words)} longer", $", пьеса на {AssemblyWords.Length(outcome.Delta, signature, words)} длиннее")
-                            : words.T($", the piece {AssemblyWords.Length(-outcome.Delta, signature, words)} shorter", $", пьеса на {AssemblyWords.Length(-outcome.Delta, signature, words)} короче")),
-                NoteStep => words.T("a note change", "правка ноты"),
+                CarryStep carry => words.Say(
+                    "assembly.assemblyJournal.carried", ("source", names.GenitiveOf(carry.SourceId)), ("notes", outcome.Put.Count), ("replaced", outcome.Removed.Count),
+                    ("length", outcome.Delta == 0 ? "same" : outcome.Delta > 0 ? "longer" : "shorter"),
+                    ("by", outcome.Delta == 0 ? "" : AssemblyWords.Length(Math.Abs(outcome.Delta), signature, words))),
+                NoteStep => words.Say("assembly.assemblyJournal.aNoteChange"),
                 TransposeStep transpose => AssemblyWords.Interval(transpose.Semitones, words),
                 _ => "",
             };
@@ -217,9 +208,7 @@ internal static class AssemblyJournal
         int count = carry.Keep && work.Steps.Contains(carry) && work.Result.OutcomeOf(carry.Number) is { } outcome
             ? outcome.Put.Count
             : work.Source(carry.SourceId)?.NotesIn(carry.From.Onset, carry.From.End).Count ?? 0;
-        return words.T(
-            $"{words.Count(count, "note", "notes", "нота", "ноты", "нот")} from {names.Of(carry.SourceId)}",
-            $"{words.Count(count, "note", "notes", "нота", "ноты", "нот")} из {names.GenitiveOf(carry.SourceId)}");
+        return words.Say("assembly.assemblyJournal.notesFrom", ("count", count), ("value", names.Of(carry.SourceId)), ("genitiveOf", names.GenitiveOf(carry.SourceId)));
     }
 
     /// <summary>«перенос №1 и 2 правки нот», for a list of step numbers.</summary>
@@ -230,13 +219,13 @@ internal static class AssemblyJournal
         foreach (int number in carries)
         {
             CarryStep carry = (CarryStep)work.Steps.First(step => step.Number == number);
-            parts.Add(words.T($"carry No. {number} from {names.Of(carry.SourceId)}", $"перенос №{number} из {names.GenitiveOf(carry.SourceId)}"));
+            parts.Add(words.Say("assembly.assemblyJournal.carryNoFrom", ("number", number), ("value", names.Of(carry.SourceId)), ("genitiveOf", names.GenitiveOf(carry.SourceId))));
         }
 
         int changes = numbers.Count - carries.Length;
         if (changes > 0)
         {
-            parts.Add(words.Count(changes, "note change", "note changes", "правка нот", "правки нот", "правок нот"));
+            parts.Add(words.Say("assembly.assemblyJournal.noteChanges", ("changes", changes)));
         }
 
         return words.Joined(parts);
@@ -246,7 +235,7 @@ internal static class AssemblyJournal
     {
         if (NoteBefore(work, note.NoteId) is not { } before)
         {
-            return note.Removes ? words.T("a note removed", "нота убрана") : AssemblyWords.Interval(note.Semitones ?? 0, words);
+            return note.Removes ? words.Say("assembly.assemblyJournal.aNoteRemoved") : AssemblyWords.Interval(note.Semitones ?? 0, words);
         }
 
         SourceMusic music = work.Result.Music;
@@ -255,7 +244,7 @@ internal static class AssemblyJournal
         Note? now = music.Notes.FirstOrDefault(kept => kept.Id == note.NoteId);
         string bar = now is null ? "" : ", " + CarrySheet.BarsText(music, now.Span.Onset, now.Span.End, words);
         return note.Removes
-            ? words.T($"{name} removed{bar}", $"убрана {name}{bar}")
+            ? words.Say("assembly.assemblyJournal.removed", ("name", name), ("bar", bar))
             : $"{name} {AssemblyWords.Interval(note.Semitones ?? 0, words)}{bar}";
     }
 
@@ -278,5 +267,5 @@ internal static class AssemblyJournal
         return inSource with { Pitch = new Pitch(Math.Clamp(inSource.Pitch.MidiNumber + carry.Transpose, 0, Pitch.MaxMidiNumber)) };
     }
 
-    private static string Lost(Words words) => words.T("not applied: a note it held on to is gone", "не применён: нота, за которую он держался, ушла");
+    private static string Lost(Words words) => words.Say("assembly.assemblyJournal.notAppliedANoteIt");
 }

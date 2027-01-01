@@ -42,7 +42,7 @@ public static class OfferedTools
         }
 
         return inDraft
-            ? words.T($"There is no tool \"{tool}\" in a draft's place.", $"В месте черновика нет инструмента «{tool}».")
-            : words.T($"There is no tool \"{tool}\" for this question.", $"Для этого вопроса нет инструмента «{tool}».");
+            ? words.Say("assistant.offeredTools.thereIsNoToolIn", ("tool", tool))
+            : words.Say("assistant.offeredTools.thereIsNoToolFor", ("tool", tool));
     }
 }

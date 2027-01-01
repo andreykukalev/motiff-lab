@@ -90,7 +90,7 @@ public class RecordingFrameTests
         Assert.True(written.Meter.HasPickup);
         Assert.Equal(new TimeSignature(3, 4), written.Meter.BarAt(new Tick(written.Meter.PickupDuration)).Signature);
         Assert.Equal(1, Assert.Single(written.Keys).Fifths);
-        Assert.Contains("выведены из нот «Amazing Grace (MusicXML)»", written.Report.Issues.Single(issue => issue.Code == BarGrid.IssueCode).RussianMessage, StringComparison.Ordinal);
+        Assert.Contains("выведены из нот «Amazing Grace (MusicXML)»", written.Report.Issues.Single(issue => issue.Code == BarGrid.IssueCode).Text(Words.Russian), StringComparison.Ordinal);
         Assert.Equal(found, RecordingFrame.Find(heard, Grace(), "Amazing Grace (MusicXML)"));
     }
 

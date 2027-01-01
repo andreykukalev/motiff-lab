@@ -291,7 +291,7 @@ internal static class ChordProgressions
             if (i + 1 < links.Count && links[i].Source.Key == links[i + 1].Source.Key
                 && HarmonyAnalyzer.IsSecondaryDominant(Triad(links[i].Source.Chord), Triad(links[i + 1].Source.Chord), links[i].Source.Key))
             {
-                steps.Add(w.T($"D of {links[i + 1].Chord.Degree}", $"D к {links[i + 1].Chord.Degree}"));
+                steps.Add(w.Say("analysis.chordProgressions.dOf", ("degree", links[i + 1].Chord.Degree)));
                 i++;
                 continue;
             }
@@ -322,12 +322,12 @@ internal static class ChordProgressions
         string[] heard = [.. progression.Sections.Select(id => stretches.First(stretch => stretch.Id == id).Label).Distinct()];
         if (carries.Length == 0)
         {
-            string all = $"{progression.Symbols} · {progression.Steps} · {w.Times(progression.Passages.Count)}";
+            string all = w.Say("analysis.chordProgressions.times", ("symbols", progression.Symbols), ("steps", progression.Steps), ("passagesCount", progression.Passages.Count));
             return heard.Length switch
             {
                 0 => all,
-                1 => w.T($"In section {heard[0]}: {all}", $"В разделе {heard[0]}: {all}"),
-                _ => w.T($"In sections {w.Joined(heard)}: {all}", $"В разделах {w.Joined(heard)}: {all}"),
+                1 => w.Say("analysis.chordProgressions.inSection", ("first", heard[0]), ("all", all)),
+                _ => w.Say("analysis.chordProgressions.inSections", ("heard", w.Joined(heard)), ("all", all)),
             };
         }
 
@@ -335,11 +335,12 @@ internal static class ChordProgressions
         int times = progression.Passages.Count(passage => named.Any(stretch => passage.FirstBar >= stretch.FirstBar && passage.LastBar <= stretch.LastBar));
         string[] carried = [.. carries.Select(static stretch => stretch.Label).Where(static label => label.Length > 0).Distinct()];
         string[] also = [.. heard.Except(carried, StringComparer.Ordinal)];
-        string what = $"{progression.Symbols} · {progression.Steps} · {w.Times(times)}"
-            + (also.Length > 0 ? w.T($", also in {w.Joined(also)}", $", ещё в {w.Joined(also)}") : "");
-        return carried.Length == 0 ? w.T($"The piece stands on {what}", $"Пьеса стоит на {what}")
-            : carried.Length == 1 ? w.T($"Section {carried[0]} stands on {what}", $"Раздел {carried[0]} стоит на {what}")
-            : w.T($"Sections {w.Joined(carried)} stand on {what}", $"Разделы {w.Joined(carried)} стоят на {what}");
+        string what = w.Say(
+            "analysis.chordProgressions.timesAlsoIn", ("symbols", progression.Symbols), ("steps", progression.Steps), ("times", times), ("alsoCountUp", also.Length > 0),
+            ("also", also.Length > 0 ? w.Joined(also) : ""));
+        return carried.Length == 0 ? w.Say("analysis.chordProgressions.thePieceStandsOn", ("what", what))
+            : carried.Length == 1 ? w.Say("analysis.chordProgressions.sectionStandsOn", ("first", carried[0]), ("what", what))
+            : w.Say("analysis.chordProgressions.sectionsStandOn", ("carried", w.Joined(carried)), ("what", what));
     }
 
     /// <summary>

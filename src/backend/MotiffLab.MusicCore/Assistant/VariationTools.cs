@@ -86,7 +86,7 @@ internal static class VariationTools
             ("seed", ToolSchema.Integer(0, AssistantTools.MaxSeed), "Picks among equal choices; the same seed gives the same notes."),
             .. own,
         ]);
-        string description = $"{row.Name} ({operation.Id}): {row.WhatItChanges} Makes a draft for the player to hear; nothing is applied.";
+        string description = $"{row.NameIn(Words.English)} ({operation.Id}): {row.WhatItChangesIn(Words.English)} Makes a draft for the player to hear; nothing is applied.";
         return new AssistantTool($"variation.{slug}", ToolKind.ProposeDraft, description, schema, (piece, parameters) => RunVariation(piece, parameters, operation, $"variation.{slug}", read));
     }
 
@@ -127,8 +127,6 @@ internal static class VariationTools
         IntervalSet? onsets = IntervalsOf(parameters, "onsets");
         return (pattern == AccentPattern.Custom) == (onsets is not null)
             ? new AccentShiftParameters(pattern, onsets)
-            : throw new InvalidOperationException(w.T(
-                "A custom accent pattern needs \"onsets\"; the other patterns take null.",
-                "Своему рисунку акцентов нужны «onsets»; остальным рисункам — null."));
+            : throw new InvalidOperationException(w.Say("assistant.variationTools.aCustomAccentPatternNeeds"));
     }
 }

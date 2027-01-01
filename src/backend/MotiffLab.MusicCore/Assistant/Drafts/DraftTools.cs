@@ -44,7 +44,7 @@ internal static class DraftTools
     }
 
     internal static ToolResult InDraft(AssistantPiece piece, Func<DraftScope, ToolResult> run) =>
-        piece.Draft is { } scope ? run(scope) : ToolResult.Refused(piece.Words.T("This tool works only in a draft.", "Этот инструмент работает только в черновике."));
+        piece.Draft is { } scope ? run(scope) : ToolResult.Refused(piece.Words.Say("assistant.draftTools.thisToolWorksOnlyIn"));
 
     private static void WriteTechniques(Utf8JsonWriter json, DraftScope scope)
     {
@@ -100,14 +100,14 @@ internal static class DraftTools
             // Each against the draft as the takes before it leave it: an earlier take may have closed it.
             if (Of(after, scope).FirstOrDefault(technique => technique.Number == number) is not { } technique)
             {
-                return ToolResult.Refused(w.T($"The variant built from has no technique {number} in this place.", $"У варианта, из которого собирают, нет приёма {number} в этом месте."));
+                return ToolResult.Refused(w.Say("assistant.draftTools.theVariantBuiltFromHas", ("number", number)));
             }
 
             if (!technique.Open.Any(occurrence => bar is null || occurrence.Bar == bar))
             {
                 return ToolResult.Refused(bar is null
-                    ? w.T($"The technique {number} is decided everywhere.", $"Приём {number} уже решён везде.")
-                    : w.T($"The technique {number} is not open at bar {bar}.", $"Приём {number} не открыт в такте {bar}."));
+                    ? w.Say("assistant.draftTools.theTechniqueIsDecidedEverywhere", ("number", number))
+                    : w.Say("assistant.draftTools.theTechniqueIsNotOpen", ("number", number), ("bar", $"{bar}")));
             }
 
             after = DraftTakes.Take(after, scope.Place.Id, number, bar, scope.At, group, DraftProposal.Origin);
@@ -117,15 +117,15 @@ internal static class DraftTools
         string place = DraftLabels.Circled(scope.Index + 1);
         string listed = string.Join(", ", numbers);
         string taken = string.Join("; ", techniques.Select(technique =>
-            w.T($"technique {technique.Number}, {DraftLabels.Technique(technique.Kind, w)}", $"приём {technique.Number}, {DraftLabels.Technique(technique.Kind, w)}")));
-        string where = bar is { } at ? w.T($" at bar {at}", $" в такте {at}") : "";
+            w.Say("assistant.draftTools.technique", ("number", technique.Number), ("technique", DraftLabels.Technique(technique.Kind, w)))));
+        string where = bar is { } at ? w.Say("assistant.draftTools.atBar", ("at", at)) : "";
         return ToolResult.Proposing(new DraftProposal(
             "place.take",
             scope.Place.Id,
             scope.Draft,
             after,
-            numbers.Length == 1 ? w.T($"Take technique {listed}", $"Взять приём {listed}") : w.T($"Take techniques {listed}", $"Взять приёмы {listed}"),
-            w.T($"Into {place}{where} from {DraftLabels.Variant(scope.Variant!, w, named: false)}: {taken}.", $"В {place}{where} из «{DraftLabels.Variant(scope.Variant!, w, named: false)}»: {taken}.")));
+            numbers.Length == 1 ? w.Say("assistant.draftTools.takeTechnique", ("listed", listed)) : w.Say("assistant.draftTools.takeTechniques", ("listed", listed)),
+            w.Say("assistant.draftTools.intoFrom", ("place", place), ("where", where), ("variant", DraftLabels.Variant(scope.Variant!, w, named: false)), ("taken", taken))));
     }
 
     /// <summary>The draft with a bridge place before the place, and that place's id: the place itself when it is a bridge, else the candidates put; null where none is offered.</summary>
@@ -147,9 +147,7 @@ internal static class DraftTools
         }
     }
 
-    private static ToolResult NoBridge(DraftScope scope) => ToolResult.Refused(scope.Words.T(
-        "No bridge is offered before this place: the keys either side of its seam do not differ, or it is the first place.",
-        "Связка перед этим местом не предлагается: тональности по обе стороны стыка одинаковы, или это первое место."));
+    private static ToolResult NoBridge(DraftScope scope) => ToolResult.Refused(scope.Words.Say("assistant.draftTools.noBridgeIsOfferedBefore"));
 
     private static void WriteBridges(Utf8JsonWriter json, DraftPlace place, Words words)
     {
@@ -183,12 +181,12 @@ internal static class DraftTools
         DraftPlace place = draft.FindPlace(placeId)!;
         if (place.Variants.FirstOrDefault(variant => DraftBridges.KindOf(variant) == kind) is not { } chosen)
         {
-            return ToolResult.Refused(w.T($"There is no candidate «{DraftBridges.Label(kind, w)}» here.", $"Кандидата «{DraftBridges.Label(kind, w)}» здесь нет."));
+            return ToolResult.Refused(w.Say("assistant.draftTools.thereIsNoCandidateHere", ("label", DraftBridges.Label(kind, w))));
         }
 
         if (scope.Place.Bridge && chosen.Id == place.Base)
         {
-            return ToolResult.Refused(w.T($"«{DraftBridges.Label(kind, w)}» is the bridge's base already.", $"«{DraftBridges.Label(kind, w)}» уже основа связки."));
+            return ToolResult.Refused(w.Say("assistant.draftTools.isTheBridgesBaseAlready", ("label", DraftBridges.Label(kind, w))));
         }
 
         Draft after = chosen.Id == place.Base ? draft : draft.WithBase(placeId, chosen.Id);
@@ -197,7 +195,7 @@ internal static class DraftTools
             placeId,
             scope.Draft,
             after,
-            w.T($"Bridge: {DraftBridges.Label(kind, w)}", $"Связка: {DraftBridges.Label(kind, w)}"),
+            w.Say("assistant.draftTools.bridge", ("label", DraftBridges.Label(kind, w))),
             DraftBridges.Explanation(chosen, w) ?? DraftBridges.Label(kind, w))
         { Structure = true });
     }

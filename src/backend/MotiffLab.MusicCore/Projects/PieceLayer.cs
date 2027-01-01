@@ -92,7 +92,7 @@ internal static class PieceLayer
     }
 
     private static string TitleOf(PieceStart piece, int number, Words words) =>
-        string.IsNullOrWhiteSpace(piece.Title) ? words.T($"Piece {number}", $"Пьеса {number}") : piece.Title;
+        string.IsNullOrWhiteSpace(piece.Title) ? words.Say("projects.pieceLayer.piece", ("number", number)) : piece.Title;
 
     private static IEnumerable<Bookmark> Bookmarks(Project project) => project.Bookmarks.Where(mark => mark.CategoryId == BookmarkCategory.PiecesId);
 }

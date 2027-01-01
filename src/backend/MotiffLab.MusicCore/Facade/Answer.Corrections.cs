@@ -122,8 +122,8 @@ internal static partial class Answer
 
     private static string MisfitText(EditMisfit reason, Words words) => reason switch
     {
-        EditMisfit.Missing => words.T("The note is not there", "Ноты нет"),
-        EditMisfit.IdTaken => words.T("A note with this id is already there", "Нота с таким номером уже есть"),
-        _ => words.T("The note is different now", "Нота уже другая"),
+        EditMisfit.Missing => words.Say("facade.answerCorrections.theNoteIsNotThere"),
+        EditMisfit.IdTaken => words.Say("facade.answerCorrections.aNoteWithThisId"),
+        _ => words.Say("facade.answerCorrections.theNoteIsDifferentNow"),
     };
 }

@@ -98,35 +98,14 @@ internal sealed record PerformanceTiming(TimingKind Kind, int Onsets, int OffGri
     {
         GridFit sixteenths = Grids[0];
         long mean = sixteenths.MeanOffset(Onsets);
-        if (words.IsRussian)
-        {
-            string разброс = $"от сетки шестнадцатых они отстоят в среднем на {words.Count((int)mean, "tick", "ticks", "тик", "тика", "тиков")}";
-            return Kind switch
-            {
-                TimingKind.Performance when DefaultGrid is { } grid =>
-                    $"Этот файл сыгран, а не записан нотами: {OffGridPercent}% начал нот отстоят больше чем на {Tolerance} тиков от сеток шестнадцатых и восьмых триолей, и {разброс}. "
-                    + $"Игра следует темпу файла, поэтому «Восстановить ритм» притянет её к {(grid.Step == Sixteenth ? "шестнадцатым" : "восьмым триолям")}: к этой сетке она ближе всего.",
-                TimingKind.FreeTempo =>
-                    $"Этот файл сыгран без следования его темпу: {OffGridPercent}% начал нот не попадают в сетки шестнадцатых и восьмых триолей, и {разброс}, примерно четверть шага, как будто сетки нет. "
-                    + "В этой версии Motiff Lab не умеет восстанавливать игру в свободном темпе, поэтому файл звучит так, как был записан.",
-                _ => null,
-            };
-        }
-
-        string spread = $"on the 16th grid they are {Ticks(mean)} off on average";
         return Kind switch
         {
             TimingKind.Performance when DefaultGrid is { } grid =>
-                $"This file was played rather than written: {OffGridPercent}% of onsets are more than {Tolerance} ticks off the 16th and triplet-8th grids, and {spread}. "
-                + $"The playing follows the file's tempo, so Restore rhythm would snap it to {grid.Name}s, the grid it sits closest to.",
-            TimingKind.FreeTempo =>
-                $"This file was played without following its tempo: {OffGridPercent}% of onsets are off the 16th and triplet-8th grids, and {spread}, about a quarter of the step, as if the grid were not there. "
-                + "Motiff Lab cannot restore free-tempo playing in this version, so the file plays as it was recorded.",
+                words.Say("import.performanceTiming.performance", ("percent", OffGridPercent), ("tolerance", (int)Tolerance), ("mean", (int)mean), ("sixteenths", grid.Step == Sixteenth)),
+            TimingKind.FreeTempo => words.Say("import.performanceTiming.freeTempo", ("percent", OffGridPercent), ("mean", (int)mean)),
             _ => null,
         };
     }
-
-    private static string Ticks(long ticks) => ticks == 1 ? "1 tick" : $"{ticks} ticks";
 
     /// <summary>The onset's distance from its bar line, counting a pickup bar from where its full bar would start.</summary>
     private static long FromBarLine(Tick onset, MeterMap meter)

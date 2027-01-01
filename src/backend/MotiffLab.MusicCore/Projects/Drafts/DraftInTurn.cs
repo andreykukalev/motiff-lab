@@ -30,9 +30,7 @@ internal sealed record DraftInTurn(SourceMusic Music, IReadOnlyList<DraftTurn> T
     {
         if (by == TurnsBy.Bars && !TryFit.SameBars(written.Music, made.Music))
         {
-            throw new InvalidOperationException(words.T(
-                "Bar by bar needs the same bars in the same meter in both rows.",
-                "Такт за тактом можно, только когда у обеих строк те же такты в том же размере."));
+            throw new InvalidOperationException(words.Say("projects.draftInTurn.barByBarNeedsThe"));
         }
 
         TickSpan[] bars = [.. written.Music.Bars.Select(static bar => bar.Span)];

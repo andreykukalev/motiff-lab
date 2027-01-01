@@ -31,7 +31,7 @@ internal static class SectionNoveltyAnswer
             OwnReadingAnswer.Place(json, news.Section.Span, state);
             json.WriteString("name", news.Section.Name);
             json.WriteString("text", text);
-            json.WriteString("short", Counts(news) ? state.Words.T($"{news.New} of {news.Bars}", $"{news.New} из {news.Bars}") : text);
+            json.WriteString("short", Counts(news) ? state.Words.Say("facade.sectionNovelty.of", ("new", news.New), ("bars", news.Bars)) : text);
             json.WriteString("spoken", Said(news, sections[0].Section, state, BarText.Spoken(state.Words)));
         });
         json.WriteEndObject();
@@ -51,12 +51,12 @@ internal static class SectionNoveltyAnswer
         Words words = state.Words;
         return news switch
         {
-            { Bars: 0 } => words.T("no notes", "без нот"),
-            _ when Counts(news) => words.T($"{news.New} of {news.Bars} new", $"новых {news.New} из {news.Bars}"),
-            { Repeats: null } => words.T("heard before", "уже звучало раньше"),
-            { Repeats: { } earlier } when earlier == first && earlier.Span.Onset <= state.Piece.Meter.GetBar(1).Span.Onset => words.T("the opening again", "повтор начала"),
-            { Repeats.Name: { } name } => words.T($"“{name}” again", $"повтор раздела «{name}»"),
-            { Repeats: { } earlier } => $"{words.T("again", "повтор")}: {text.Bars(OwnPlaces.Bars(state.Piece.Meter, earlier.Span), 1)}",
+            { Bars: 0 } => words.Say("facade.sectionNovelty.noNotes"),
+            _ when Counts(news) => words.Say("facade.sectionNovelty.ofNew", ("new", news.New), ("bars", news.Bars)),
+            { Repeats: null } => words.Say("facade.sectionNovelty.heardBefore"),
+            { Repeats: { } earlier } when earlier == first && earlier.Span.Onset <= state.Piece.Meter.GetBar(1).Span.Onset => words.Say("facade.sectionNovelty.theOpeningAgain"),
+            { Repeats.Name: { } name } => words.Say("facade.sectionNovelty.againNamed", ("name", name)),
+            { Repeats: { } earlier } => words.Say("facade.sectionNovelty.againAtBars", ("bars", text.Bars(OwnPlaces.Bars(state.Piece.Meter, earlier.Span), 1))),
         };
     }
 }

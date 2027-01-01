@@ -19,7 +19,7 @@ public enum TechniqueKind
 /// <summary>The приём a step came from: its kind and the place's bars, from 1. A label only: the rebuild never reads it.</summary>
 internal sealed record DraftTechnique(TechniqueKind Kind, IReadOnlyList<int> Bars)
 {
-    public IReadOnlyList<int> Bars { get; } = Bars is { Count: > 0 } && Bars.All(static bar => bar >= 1) ? [.. Bars] : throw new ArgumentException("A приём names the place's bars, from 1.", nameof(Bars));
+    public IReadOnlyList<int> Bars { get; } = Bars is { Count: > 0 } && Bars.All(static bar => bar >= 1) ? [.. Bars] : throw new ArgumentException("A technique names the place's bars, from 1.", nameof(Bars));
 
     public bool Equals(DraftTechnique? other) => other is not null && Kind == other.Kind && Bars.SequenceEqual(other.Bars);
 
@@ -101,7 +101,7 @@ internal sealed record DraftTempo(int Number, DateTimeOffset At, string Place, i
 /// </summary>
 internal sealed record DraftString(int Number, DateTimeOffset At, string Place, string Note, FretPosition Position) : DraftStep(Number, At, Place)
 {
-    public string Note { get; } = !string.IsNullOrWhiteSpace(Note) ? Note : throw new ArgumentException("«Другая струна» names its note.", nameof(Note));
+    public string Note { get; } = !string.IsNullOrWhiteSpace(Note) ? Note : throw new ArgumentException("Another string names its note.", nameof(Note));
 
     public FretPosition Position { get; } = Position.String >= 1 && Position.Fret >= 0 ? Position : throw new ArgumentOutOfRangeException(nameof(Position), Position, "A string counts from 1 and a fret from 0.");
 }

@@ -90,7 +90,7 @@ public class ExplanationGoldenTests
                 string said = operation.UnavailableReason(notes, context, parameters) is { } reason
                     ? $"unavailable: {reason}"
                     : operation.Apply(notes, context, parameters).Explanation;
-                text.Append(operation.Id).Append(' ').Append(parameters).Append(context.Words.IsRussian ? " ru: " : " en: ").Append(said).Append('\n');
+                text.Append(operation.Id).Append(' ').Append(parameters).Append(context.Words.Language == TextLanguage.Russian ? " ru: " : " en: ").Append(said).Append('\n');
             }
         }
 

@@ -55,10 +55,8 @@ internal static class BeginningReturn
             FactId,
             FactLens.Structure,
             FactCertainty.Inferred,
-            w.T("The beginning seems to come back later.", "Начало, похоже, ещё вернётся."),
-            w.T(
-                "The highest notes of the first bars are heard again later, the same and in the same rhythm.",
-                "Верхние ноты первых тактов звучат позже ещё раз, те же и в том же ритме."))
+            w.Say("analysis.beginningReturn.theBeginningSeemsToCome"),
+            w.Say("analysis.beginningReturn.theHighestNotesOfThe"))
         {
             Places = [.. returns.Prepend(opening).Select(span => new FactPlace(w.Bars(meter.BarAt(span.Onset).Number, meter.BarAt(new Tick(span.End.Value - 1)).Number), span, []))],
         };

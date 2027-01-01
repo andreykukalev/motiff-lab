@@ -73,29 +73,29 @@ internal sealed class BassPattern : VariationOperation<BassPatternParameters>
         Words w = context.Words;
         if (MotifTexture.Read(notes).IsSingleLine)
         {
-            return NotAvailable(w, "needs a bass under the melody, and this selection is a single line", "это одна линия, а нужен бас под мелодией");
+            return NotAvailable(w, w.Say("variations.bassPattern.needsABassUnderThe"));
         }
 
         if (HarmonyAnalyzer.FindChords(notes, context.Beats, context.Span, context.Key).Count == 0)
         {
-            return NotAvailable(w, "found no chords to build a bass on", "не найдено аккордов, на которых можно построить бас");
+            return NotAvailable(w, w.Say("variations.bassPattern.foundNoChordsToBuild"));
         }
 
         (Note[] old, Note[] bass) = Plan(notes, context, parameters);
         if (bass.Length == 0)
         {
-            return NotAvailable(w, "found no bass note under the chords", "под аккордами нет ни одной ноты баса");
+            return NotAvailable(w, w.Say("variations.bassPattern.foundNoBassNoteUnder"));
         }
 
         var oldIds = old.Select(static note => note.Id).ToHashSet(StringComparer.Ordinal);
         Note[] upper = [.. notes.Where(note => !oldIds.Contains(note.Id))];
         if (bass.Any(added => upper.Any(note => note.Span.Contains(added.Span.Onset) || added.Span.Contains(note.Span.Onset) ? note.Pitch.MidiNumber <= added.Pitch.MidiNumber : false)))
         {
-            return NotAvailable(w, "would put a bass note at or above a note sounding over it", "нота баса оказалась бы на уровне звучащей над ней ноты или выше");
+            return NotAvailable(w, w.Say("variations.bassPattern.wouldPutABassNote"));
         }
 
         return old.Select(OperationTemplates.Shape).Order().SequenceEqual(bass.Select(OperationTemplates.Shape).Order())
-            ? w.T($"The bass already plays this pattern, so {Name} has nothing to change.", $"Бас уже играет этот рисунок: «{NameIn(w)}» ничего не изменит.")
+            ? w.Say("variations.bassPattern.theBassAlreadyPlaysThis", ("nameIn", NameIn(w)))
             : null;
     }
 

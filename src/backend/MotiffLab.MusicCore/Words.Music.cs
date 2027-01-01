@@ -122,18 +122,6 @@ public readonly partial record struct Words
         ? Say("words.accidentals.sharps", ("count", fifths))
         : Say("words.accidentals.flats", ("count", -fifths));
 
-    /// <summary>"a minor 3rd", "an octave", "a unison", "2 octaves": the English noun with its indefinite article.</summary>
-    internal static string WithArticle(string noun) => noun[0] switch
-    {
-        >= '0' and <= '9' => noun,
-        _ when noun.StartsWith("uni", StringComparison.Ordinal) => "a " + noun,
-        'a' or 'e' or 'i' or 'o' or 'u' => "an " + noun,
-        _ => "a " + noun,
-    };
-
-    /// <summary>"1 note", "3 notes": an English count, for a sentence written in English only.</summary>
-    internal static string EnglishCount(int count, string one, string many) => $"{count} {(count == 1 ? one : many)}";
-
     /// <summary>
     /// The items joined by <paramref name="separator"/>, the list cut after <paramref name="max"/> with how many more:
     /// "a, b and 3 more"; "a, b и ещё 3". <paramref name="beforeMore"/> goes before the "and".

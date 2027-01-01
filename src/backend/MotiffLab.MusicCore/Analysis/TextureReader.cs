@@ -6,11 +6,11 @@ namespace MotiffLab.MusicCore.Analysis;
 /// <summary>
 /// The texture of a selection (testing item 14): what the melody sounds over (broken chords, block chords, a bass line
 /// or long bass notes, or nothing) and whether the two parts take turns or sound together, read from the hands when every
-/// note has one, otherwise from the top line and the notes below it. Its sentence is in <c>MotifAnalyzer.Character.Facts.cs</c>.
+/// note has one, otherwise from the top line and the notes below it. Its sentence is in <see cref="CharacterFacts"/>.
 /// </summary>
-internal static partial class MotifAnalyzer
+internal static class TextureReader
 {
-    private enum Accompaniment
+    internal enum Accompaniment
     {
         None,
         BrokenChords,
@@ -20,7 +20,7 @@ internal static partial class MotifAnalyzer
     }
 
     /// <summary>Whether the accompaniment takes turns with the melody, sounds with it onset for onset, or neither clearly.</summary>
-    private enum Interplay
+    internal enum Interplay
     {
         Neither,
         TakeTurns,
@@ -32,10 +32,10 @@ internal static partial class MotifAnalyzer
     /// else the top line) and the notes under it, whether the melody is in chords, what the accompaniment does and how
     /// it sounds against the melody. For one line, <paramref name="Upper"/> is every note.
     /// </summary>
-    private sealed record TextureMeasure(bool SingleLine, bool ByHands, Note[] Upper, Note[] Lower, bool InChords, Accompaniment Kind, Interplay Interplay);
+    internal sealed record TextureMeasure(bool SingleLine, bool ByHands, Note[] Upper, Note[] Lower, bool InChords, Accompaniment Kind, Interplay Interplay);
 
     /// <summary>The texture, or null when the selection keeps only some of the notes (one hand, track or voice).</summary>
-    private static TextureMeasure? MeasureTexture(Note[] chosen, MotifSelection selection)
+    internal static TextureMeasure? MeasureTexture(Note[] chosen, MotifSelection selection)
     {
         if (chosen.Length == 0 || selection.Filter.Hand is not null || selection.Filter.Track is not null || selection.Filter.Voice is not null)
         {

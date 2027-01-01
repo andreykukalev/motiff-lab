@@ -47,7 +47,7 @@ internal sealed class HandEdit : IVariationOperation
 
     public string Name => "Edit by hand";
 
-    public string NameIn(Words words) => words.T(Name, "Правка вручную");
+    public string NameIn(Words words) => words.Say("variations.handEdit.name", ("name", Name));
 
     public string? DisabledReason(IReadOnlySet<KeepProperty> keep)
     {
@@ -82,38 +82,36 @@ internal sealed class HandEdit : IVariationOperation
         HandEditParameters edit = Cast(parameters);
         if (edit.Scope != OperationScope.All)
         {
-            return w.T(
-                $"{Name} names its note, so it can't be limited to {OperationScopes.Describe(edit.Scope)}.",
-                $"«{NameIn(w)}» относится к одной ноте: ограничить её слоем «{OperationScopes.Describe(edit.Scope, w)}» нельзя.");
+            return w.Say("variations.handEdit.namesItsNoteSoIt", ("nameIn", NameIn(w)), ("describe", OperationScopes.Describe(edit.Scope, w)));
         }
 
         Note? note = notes.FirstOrDefault(note => note.Id == edit.NoteId);
-        string missing = w.T($"Note {edit.NoteId} is not in the variation.", $"Ноты {edit.NoteId} нет в вариации.");
+        string missing = w.Say("variations.handEdit.noteIsNotInThe", ("noteId", edit.NoteId));
         switch (edit.Kind)
         {
             case HandEditKind.Remove:
                 return note is null ? missing
-                    : notes.Count == 1 ? w.T("A variation keeps at least one note.", "В вариации должна остаться хотя бы одна нота.")
+                    : notes.Count == 1 ? w.Say("variations.handEdit.aVariationKeepsAtLeast")
                     : null;
             case HandEditKind.Add when note is not null:
-                return w.T($"The variation already has a note {edit.NoteId}.", $"В вариации уже есть нота {edit.NoteId}.");
+                return w.Say("variations.handEdit.theVariationAlreadyHasA", ("noteId", edit.NoteId));
             case HandEditKind.Change when note is null:
                 return missing;
             case HandEditKind.Change when NoteValues.Of(note) == edit.Values:
-                return w.T("The note already has these values.", "У ноты уже эти значения.");
+                return w.Say("variations.handEdit.theNoteAlreadyHasThese");
         }
 
         if (edit.Values is not { } values)
         {
-            return w.T("The edit has no values for the note.", "В правке нет значений для ноты.");
+            return w.Say("variations.handEdit.theEditHasNoValues");
         }
 
         bool moved = note is null || note.Span.Onset != values.Span.Onset;
         return values.Pitch.MidiNumber is < OperationRules.LowestPitch or > OperationRules.HighestPitch
-                ? w.T("The note would be outside the piano's range (A0–C8).", "Нота вышла бы за пределы диапазона фортепиано (A0–C8).")
+                ? w.Say("variations.handEdit.theNoteWouldBeOutside")
             : values.Velocity is < Note.MinVelocity or > Note.MaxVelocity
-                ? w.T($"Velocity runs from {Note.MinVelocity} to {Note.MaxVelocity}.", $"Сила нажатия (velocity) — от {Note.MinVelocity} до {Note.MaxVelocity}.")
-            : moved && values.Span.Onset < context.Span.Onset ? w.T("A note cannot start before the selection.", "Нота не может начинаться раньше выделения.")
+                ? w.Say("variations.handEdit.velocityRunsFromTo", ("minVelocity", Note.MinVelocity), ("maxVelocity", Note.MaxVelocity))
+            : moved && values.Span.Onset < context.Span.Onset ? w.Say("variations.handEdit.aNoteCannotStartBefore")
             : null;
     }
 

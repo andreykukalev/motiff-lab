@@ -66,18 +66,12 @@ internal sealed record TempoProfile(IReadOnlyList<BarTempo> Bars, int Usual, int
     {
         FactCertainty certainty = Inferred ? FactCertainty.Inferred : FactCertainty.Detected;
         string basis = Inferred
-            ? words.T(
-                "Worked out from the beat found in the recording, bar by bar, in quarter notes per minute: the usual tempo is the median bar, the range the 10th to 90th percentile.",
-                "Выведено из доли, найденной в записи, по тактам, в четвертях в минуту: обычный темп — медианный такт, диапазон — от 10-го до 90-го процентиля.")
-            : words.T(
-                "Read from the file's tempo map, bar by bar, in quarter notes per minute: the usual tempo is the median bar, the range the 10th to 90th percentile.",
-                "Прочитано по темповой карте файла, по тактам, в четвертях в минуту: обычный темп — медианный такт, диапазон — от 10-го до 90-го процентиля.");
+            ? words.Say("analysis.tempoProfile.workedOutFromTheBeat")
+            : words.Say("analysis.tempoProfile.readFromTheFilesTempo");
         string usual = Bpm(Usual, words);
         string text = Varies
-            ? words.T(
-                $"Tempo: usually a quarter at {usual} BPM, from {Bpm(Low, words)} to {Bpm(High, words)} BPM; {Counted(words)}.",
-                $"Темп: обычно четверть {usual} BPM, от {Bpm(Low, words)} до {Bpm(High, words)} BPM; {Counted(words)}.")
-            : words.T($"Tempo: a quarter at {usual} BPM throughout.", $"Темп: четверть {usual} BPM на всём протяжении.");
+            ? words.Say("analysis.tempoProfile.tempoUsuallyAQuarterAt", ("usual", usual), ("bpm", Bpm(Low, words)), ("bpm2", Bpm(High, words)), ("counted", Counted(words)))
+            : words.Say("analysis.tempoProfile.tempoAQuarterAtBpm", ("usual", usual));
         var facts = new List<MotifFact>
         {
             new("piece.tempo.profile", FactLens.Character, certainty, text, basis)
@@ -90,8 +84,8 @@ internal sealed record TempoProfile(IReadOnlyList<BarTempo> Bars, int Usual, int
             TempoChange change = Changes[i];
             string at = Bpm(change.Tenths, words);
             string said = change.Slower
-                ? words.T($"Slower in {BarsOf(change, words)}: a quarter at about {at} BPM.", $"Медленнее в {BarsOf(change, words)}: четверть около {at} BPM.")
-                : words.T($"Faster in {BarsOf(change, words)}: a quarter at about {at} BPM.", $"Быстрее в {BarsOf(change, words)}: четверть около {at} BPM.");
+                ? words.Say("analysis.tempoProfile.slowerInAQuarterAt", ("barsOf", BarsOf(change, words)), ("at", at))
+                : words.Say("analysis.tempoProfile.fasterInAQuarterAt", ("barsOf", BarsOf(change, words)), ("at", at));
             facts.Add(new MotifFact($"piece.tempo.change.{i + 1}", FactLens.Character, certainty, said, basis)
             {
                 Places = [new FactPlace(Place(change, words), change.Span, [])],
@@ -105,28 +99,28 @@ internal sealed record TempoProfile(IReadOnlyList<BarTempo> Bars, int Usual, int
     public static string Bpm(int tenths, Words words) => words.Decimal(tenths / 10m);
 
     /// <summary>"bars 12–15" or "тактах 12–15".</summary>
-    public static string BarsOf(TempoChange change, Words words) => words.T($"bars {change.FirstBar}–{change.LastBar}", $"тактах {change.FirstBar}–{change.LastBar}");
+    public static string BarsOf(TempoChange change, Words words) => words.Say("analysis.tempoProfile.bars", ("firstBar", change.FirstBar), ("lastBar", change.LastBar));
 
     private static string Place(TempoChange change, Words words) => change.Slower
-        ? words.T($"Slower, bars {change.FirstBar}–{change.LastBar}", $"Медленнее, такты {change.FirstBar}–{change.LastBar}")
-        : words.T($"Faster, bars {change.FirstBar}–{change.LastBar}", $"Быстрее, такты {change.FirstBar}–{change.LastBar}");
+        ? words.Say("analysis.tempoProfile.slowerBars", ("firstBar", change.FirstBar), ("lastBar", change.LastBar))
+        : words.Say("analysis.tempoProfile.fasterBars", ("firstBar", change.FirstBar), ("lastBar", change.LastBar));
 
     private string Counted(Words words)
     {
         int slower = Changes.Count(change => change.Slower), faster = Changes.Count - slower;
-        string Stretches(int count) => words.Count(count, "stretch", "stretches", "отрезке", "отрезках", "отрезках");
+        string Stretches(int count) => words.Say("analysis.tempoProfile.stretches", ("count", count));
         var parts = new List<string>();
         if (slower > 0)
         {
-            parts.Add(words.T($"slower in {Stretches(slower)}", $"медленнее в {Stretches(slower)}"));
+            parts.Add(words.Say("analysis.tempoProfile.slowerIn", ("stretches", Stretches(slower))));
         }
 
         if (faster > 0)
         {
-            parts.Add(words.T($"faster in {Stretches(faster)}", $"быстрее в {Stretches(faster)}"));
+            parts.Add(words.Say("analysis.tempoProfile.fasterIn", ("stretches", Stretches(faster))));
         }
 
-        return parts.Count == 0 ? words.T("no stretch is markedly slower or faster", "заметно медленнее или быстрее нигде") : words.Joined(parts);
+        return parts.Count == 0 ? words.Say("analysis.tempoProfile.noStretchIsMarkedlySlower") : words.Joined(parts);
     }
 
     /// <summary>A bar's tempo in tenths of a quarter a minute: its ticks over its microseconds (times 480), rounded.</summary>

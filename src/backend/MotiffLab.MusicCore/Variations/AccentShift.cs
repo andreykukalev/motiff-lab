@@ -75,23 +75,17 @@ internal sealed class AccentShift : VariationOperation<AccentShiftParameters>
         long[] onsets = Onsets(notes);
         if (parameters.Onsets is { } picked && picked.Indices[^1] >= onsets.Length)
         {
-            return NotAvailable(
-                w,
-                $"is asked to accent onset {picked.Indices[^1] + 1}, and the notes start at {onsets.Length} {(onsets.Length == 1 ? "place" : "places")}",
-                $"нужно выделить начало {picked.Indices[^1] + 1}, а ноты начинаются в {w.Count(onsets.Length, "", "", "месте", "местах", "местах")}");
+            return NotAvailable(w, w.Say("variations.accentShift.isAskedToAccentOnset", ("last", picked.Indices[^1] + 1), ("onsetsCount", onsets.Length)));
         }
 
         int accented = onsets.Count(onset => Accented(onset, onsets, context.Beats, parameters));
         if (accented == 0 || accented == onsets.Length)
         {
-            return NotAvailable(
-                w,
-                accented == 0 ? "finds no note on the pattern to accent" : "would accent every note, so none would stand out",
-                accented == 0 ? "ни одна нота не попадает в рисунок акцентов" : "акцент получила бы каждая нота, и ни одна не выделилась бы");
+            return NotAvailable(w, w.Say("variations.accentShift.findsNoNoteOnThe", ("noAccented", accented == 0)));
         }
 
         return Transform(notes, context, parameters).Zip(notes).All(static pair => pair.First.Velocity == pair.Second.Velocity)
-            ? w.T($"The notes already play these accents, so {Name} has nothing to change.", $"Ноты уже звучат с этими акцентами: «{NameIn(w)}» ничего не изменит.")
+            ? w.Say("variations.accentShift.theNotesAlreadyPlayThese", ("nameIn", NameIn(w)))
             : null;
     }
 

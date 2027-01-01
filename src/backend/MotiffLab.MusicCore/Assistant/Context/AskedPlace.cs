@@ -42,7 +42,7 @@ public sealed record AskedPlace(TickSpan Span, (int From, int To) Bars, OwnPlace
     {
         int number = own.Phrase.Number;
         return own.Part is { } part
-            ? words.T($"Part {number}{OwnPhrases.Letter(part.Index, words)}", $"Часть {number}{OwnPhrases.Letter(part.Index, words)}")
-            : words.T($"Phrase {number}", $"Фраза {number}");
+            ? words.Say("assistant.askedPlace.part", ("number", number), ("letter", OwnPhrases.Letter(part.Index, words)))
+            : words.Say("assistant.askedPlace.phrase", ("number", number));
     }
 }

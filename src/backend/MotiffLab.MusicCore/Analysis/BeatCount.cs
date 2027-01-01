@@ -112,7 +112,7 @@ internal static class BeatCount
             {
                 yield return part == 0
                     ? new CountMark(new Tick(at), beat.Number.ToString(CultureInfo.InvariantCulture), CountKind.Beat)
-                    : parts == 2 ? new CountMark(new Tick(at), words.T("&", "и"), CountKind.Half) : new CountMark(new Tick(at), "·", CountKind.Part);
+                    : parts == 2 ? new CountMark(new Tick(at), words.Say("analysis.beatCount.sign"), CountKind.Half) : new CountMark(new Tick(at), "·", CountKind.Part);
             }
         }
     }

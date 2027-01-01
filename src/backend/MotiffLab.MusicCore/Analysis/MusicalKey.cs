@@ -39,17 +39,25 @@ public readonly record struct MusicalKey
     /// <summary>The name in a language: "A minor"; "ля минор", "ми-бемоль мажор".</summary>
     public string NameIn(Words words)
     {
-        if (!words.IsRussian)
-        {
-            return Name;
-        }
-
-        SpelledPitch tonic = PitchSpeller.Spell(60 + TonicPitchClass, Fifths);
-        return $"{new SpelledName(tonic.Step, tonic.Alter).Said(words)} {(Mode == KeyMode.Major ? "мажор" : "минор")}";
+        SpelledName tonic = Tonic;
+        return words.Say("analysis.musicalKey.name", ("letter", tonic.Letter), ("tonic", tonic.Said(words)), ("major", Mode == KeyMode.Major));
     }
 
     /// <summary>The key after "in": "in A minor"; «в ля миноре», «в ми-бемоль мажоре» (version 1.10, «Пьеса написана в ля миноре»).</summary>
-    public string InKeyIn(Words words) => words.T($"in {Name}", $"в {NameIn(words)}е");
+    public string InKeyIn(Words words)
+    {
+        SpelledName tonic = Tonic;
+        return words.Say("analysis.musicalKey.inKey", ("letter", tonic.Letter), ("tonic", tonic.Said(words)), ("major", Mode == KeyMode.Major));
+    }
+
+    private SpelledName Tonic
+    {
+        get
+        {
+            SpelledPitch tonic = PitchSpeller.Spell(60 + TonicPitchClass, Fifths);
+            return new SpelledName(tonic.Step, tonic.Alter);
+        }
+    }
 
     /// <summary>The key with the same signature and the other mode.</summary>
     public MusicalKey Relative => new(Fifths, Mode == KeyMode.Major ? KeyMode.Minor : KeyMode.Major);

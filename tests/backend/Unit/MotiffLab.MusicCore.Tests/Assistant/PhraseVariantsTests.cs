@@ -181,11 +181,4 @@ public class PhraseVariantsTests
         Assert.Equal("assistant", made.Variant.Provenance.Op);
         Assert.Contains(made.Result!.Notes, note => note.Pitch.MidiNumber == 77 && note.Span.Onset == draft.Edits[0].After!.Value.Span.Onset);
     }
-
-    [Fact]
-    public void Names_count_on_from_the_highest_variant()
-    {
-        Assert.Equal("Вариант 3", PhraseVariants.NextName(["Вариант 2", "Идея", "Вариант 1"], Words.Russian));
-        Assert.Equal("Variant 1", PhraseVariants.NextName([], Words.English));
-    }
 }

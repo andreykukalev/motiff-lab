@@ -102,24 +102,24 @@ internal static class FactRanking
     {
         ArgumentNullException.ThrowIfNull(fact);
         string places = fact.Places.Count > 0
-            ? words.T("names places to show in the score", "называет места, которые можно показать в нотах")
-            : words.T("names no places, like every fact here", "не называет мест, как и все факты здесь");
+            ? words.Say("analysis.factRanking.namesPlacesToShowIn")
+            : words.Say("analysis.factRanking.namesNoPlacesLikeEvery");
         string lens = fact.Lens switch
         {
-            FactLens.Structure => words.T("is about structure", "о структуре"),
-            FactLens.Melody => words.T("is about the line", "о линии"),
-            FactLens.Rhythm => words.T("is about the rhythm", "о ритме"),
-            FactLens.Character => words.T("is about the character", "о характере"),
-            FactLens.Harmony => words.T("is about the harmony", "о гармонии"),
-            _ => words.T("is about the key", "о тональности"),
+            FactLens.Structure => words.Say("analysis.factRanking.isAboutStructure"),
+            FactLens.Melody => words.Say("analysis.factRanking.isAboutTheLine"),
+            FactLens.Rhythm => words.Say("analysis.factRanking.isAboutTheRhythm"),
+            FactLens.Character => words.Say("analysis.factRanking.isAboutTheCharacter"),
+            FactLens.Harmony => words.Say("analysis.factRanking.isAboutTheHarmony"),
+            _ => words.Say("analysis.factRanking.isAboutTheKey"),
         };
         string certainty = fact.Certainty switch
         {
-            FactCertainty.Detected => words.T("is detected", "обнаружен"),
-            FactCertainty.Inferred => words.T("is inferred", "предположен"),
-            _ => words.T("is uncertain, like the rest", "под вопросом, как и остальные"),
+            FactCertainty.Detected => words.Say("analysis.factRanking.isDetected"),
+            FactCertainty.Inferred => words.Say("analysis.factRanking.isInferred"),
+            _ => words.Say("analysis.factRanking.isUncertainLikeTheRest"),
         };
-        return words.T($"It {places}, {lens}, and {certainty}.", $"Он {places}, {lens} и {certainty}.");
+        return words.Say("analysis.factRanking.itAnd", ("places", places), ("lens", lens), ("certainty", certainty));
     }
 
     private static int LensRank(FactLens lens)

@@ -98,16 +98,11 @@ public sealed class PhraseCloses
         PhraseClose close = Of(phrase.Number);
         string? text = close switch
         {
-            { Kind: CloseKind.Full } => _words.T(
-                $"Phrase {phrase.Number} ends on {close.TopName}, the tonic: a full close.",
-                $"Фраза {phrase.Number} заканчивается на {close.TopName}, тонике: полная каденция."),
-            { Kind: CloseKind.Half, Degree: { } half } => _words.T(
-                $"Phrase {phrase.Number} ends on {close.TopName}, {DegreeName(half, _words)}: a half close.",
-                $"Фраза {phrase.Number} заканчивается на {close.TopName}, {DegreeName(half, _words)}: половинная каденция."),
+            { Kind: CloseKind.Full } => _words.Say("analysis.phraseCloses.phraseEndsOnTheTonic", ("number", phrase.Number), ("topName", close.TopName)),
+            { Kind: CloseKind.Half, Degree: { } half } => _words.Say(
+                "analysis.phraseCloses.phraseEndsOnAHalf", ("number", phrase.Number), ("topName", close.TopName), ("degreeName", DegreeName(half, _words))),
             // A note outside the scale over the dominant in the bass still reads as a half close.
-            { Kind: CloseKind.Half } => _words.T(
-                $"Phrase {phrase.Number} ends on {close.TopName}, outside the scale, over the dominant in the bass: a half close.",
-                $"Фраза {phrase.Number} заканчивается на {close.TopName}, вне звукоряда, над доминантой в басу: половинная каденция."),
+            { Kind: CloseKind.Half } => _words.Say("analysis.phraseCloses.phraseEndsOnOutsideThe", ("number", phrase.Number), ("topName", close.TopName)),
             _ => null,
         };
         if (text is null)
@@ -116,10 +111,8 @@ public sealed class PhraseCloses
         }
 
         MusicalKey key = close.OwnKey ?? Key.Key;
-        string named = close.OwnKey is null ? KeyBasis() : _words.T("you named it", "её назвали вы");
-        string basis = _words.T(
-            $"The last notes to start in the phrase, read as degrees of {key.Name} ({named}). The tonic reads as a full close; the dominant, the second degree and the leading note as a half close. The harmony under them is not analysed.",
-            $"Последние ноты, начинающиеся во фразе, прочитаны как ступени тональности {key.NameIn(_words)} ({named}). Тоника читается как полная каденция; доминанта, вторая ступень и вводный тон — как половинная. Гармония под ними не анализируется.");
+        string named = close.OwnKey is null ? KeyBasis() : _words.Say("analysis.phraseCloses.youNamedIt");
+        string basis = _words.Say("analysis.phraseCloses.theLastNotesToStart", ("name", key.Name), ("named", named), ("key", key.NameIn(_words)));
         return new MotifFact($"phrase.close.{phrase.Number}", FactLens.Structure, close.Attribution.Confidence < CloseConfidence ? FactCertainty.Uncertain : FactCertainty.Inferred, text, basis)
         {
             Places = close.Place is { } place ? [place] : [],
@@ -149,7 +142,7 @@ public sealed class PhraseCloses
             _ => On(topDegree),
         };
         string name = key.Key.Spell(top.Pitch.MidiNumber, words);
-        string place = words.T($"the last notes of phrase {phrase.Number}, {name}", $"последние ноты фразы {phrase.Number}, {name}");
+        string place = words.Say("analysis.phraseCloses.theLastNotesOfPhrase", ("number", phrase.Number), ("name", name));
         return new PhraseClose(phrase, kind, name, topDegree, attribution, FactPlace.Of(place, lastNotes));
     }
 
@@ -170,21 +163,19 @@ public sealed class PhraseCloses
 
     private string KeyBasis() => Key.Certainty switch
     {
-        FactCertainty.Detected => _words.T("stated by the file", "указана в файле"),
-        FactCertainty.Uncertain => _words.T(
-            $"a weak reading of the pitches; {Key.RunnerUp?.Name} fits almost as well",
-            $"слабое чтение по высотам; {Key.RunnerUp?.NameIn(_words)} подходит почти так же"),
-        _ => _words.T("read from the pitches", "прочитана по высотам"),
+        FactCertainty.Detected => _words.Say("analysis.phraseCloses.statedByTheFile"),
+        FactCertainty.Uncertain => _words.Say("analysis.phraseCloses.aWeakReadingOfThe", ("value", Key.RunnerUp?.Name), ("value2", Key.RunnerUp?.NameIn(_words))),
+        _ => _words.Say("analysis.phraseCloses.readFromThePitches"),
     };
 
     /// <summary>The degree of a half close as the sentence names it after "ends on E5, …": "the dominant"; "доминанте" (the dative, after "на").</summary>
     private static string DegreeName(int degree, Words words) => degree switch
     {
-        2 => words.T("the second degree", "второй ступени"),
-        3 => words.T("the third degree", "третьей ступени"),
-        4 => words.T("the fourth degree", "четвёртой ступени"),
-        5 => words.T("the dominant", "доминанте"),
-        6 => words.T("the sixth degree", "шестой ступени"),
-        _ => words.T("the leading note", "вводном тоне"),
+        2 => words.Say("analysis.phraseCloses.theSecondDegree"),
+        3 => words.Say("analysis.phraseCloses.theThirdDegree"),
+        4 => words.Say("analysis.phraseCloses.theFourthDegree"),
+        5 => words.Say("analysis.phraseCloses.theDominant"),
+        6 => words.Say("analysis.phraseCloses.theSixthDegree"),
+        _ => words.Say("analysis.phraseCloses.theLeadingNote"),
     };
 }

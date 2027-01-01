@@ -32,7 +32,7 @@ public sealed partial record PieceDna
         {
             Tick at = stop.Arrival.Span.Onset;
             int bar = meter.BarAt(at).Number;
-            string kind = stop.Kind == CloseKind.Full ? w.T("full close", "полный каданс") : w.T("half close", "половинный каданс");
+            string kind = stop.Kind == CloseKind.Full ? w.Say("analysis.pieceDnaCadences.fullClose") : w.Say("analysis.pieceDnaCadences.halfClose");
             return new DnaCadence(bar, at, stop.Kind)
             {
                 Explanation = Explain(stop, bar, harmony, w),
@@ -51,12 +51,8 @@ public sealed partial record PieceDna
         string chord = harmony.FirstOrDefault(chord => chord.Bar == bar) is { Clear: true } named ? $" · {named.Symbol}" : "";
         string top = stop.Key.Spell(stop.Arrival.Pitch.MidiNumber, w);
         string what = stop.Kind == CloseKind.Full
-            ? w.T(
-                $"A full close: the melody comes to the tonic ({top}), and the music comes to rest.",
-                $"Полный каданс: мелодия приходит к тонике ({top}), музыка приходит к устою.")
-            : w.T(
-                $"A half close: the melody stops on the note {top}, not on the tonic, and the music waits to go on.",
-                $"Половинный каданс: мелодия останавливается на ноте {top}, не на тонике, музыка ждёт продолжения.");
-        return w.T($"Bar {bar}", $"Такт {bar}") + $"{chord}. {what}";
+            ? w.Say("analysis.pieceDnaCadences.aFullCloseTheMelody", ("top", top))
+            : w.Say("analysis.pieceDnaCadences.aHalfCloseTheMelody", ("top", top));
+        return w.Say("analysis.pieceDnaCadences.bar", ("bar", bar), ("chord", chord), ("what", what));
     }
 }

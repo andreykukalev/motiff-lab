@@ -72,24 +72,24 @@ internal sealed class Reharmonise : VariationOperation<ReharmoniseParameters>
         MotifTexture texture = MotifTexture.Read(notes);
         if (texture.IsSingleLine)
         {
-            return NotAvailable(w, "needs chords under the melody, and this selection is a single line", "это одна линия, а нужны аккорды под мелодией");
+            return NotAvailable(w, w.Say("variations.reharmonise.needsChordsUnderTheMelody"));
         }
 
         IReadOnlyList<ChordSpan> chords = HarmonyAnalyzer.FindChords(notes, context.Beats, context.Span, context.Key);
         if (!chords.Any(chord => Replacement(chord.Chord, parameters.Kind) is not null))
         {
-            return NotAvailable(w, "found no major or minor chord to replace", "не найдено мажорного или минорного аккорда для замены");
+            return NotAvailable(w, w.Say("variations.reharmonise.foundNoMajorOrMinor"));
         }
 
         Note[] after = [.. Moved(notes, chords, parameters.Kind)];
         var melody = texture.Melody.Select(static note => note.Id).ToHashSet(StringComparer.Ordinal);
         if (after.Any(note => !melody.Contains(note.Id) && texture.Melody.Any(top => top.Span.Contains(note.Span.Onset) && top.Pitch.MidiNumber <= note.Pitch.MidiNumber)))
         {
-            return NotAvailable(w, "would put an accompaniment note at or above the melody", "нота аккомпанемента оказалась бы на уровне мелодии или выше");
+            return NotAvailable(w, w.Say("variations.reharmonise.wouldPutAnAccompanimentNote"));
         }
 
         return after.Zip(notes.OrderBy(static note => note.Id, StringComparer.Ordinal)).All(static pair => pair.First.Pitch == pair.Second.Pitch)
-            ? w.T($"The accompaniment already plays only notes of the new chords, so {Name} has nothing to change.", $"Аккомпанемент уже играет только звуки новых аккордов: «{NameIn(w)}» ничего не изменит.")
+            ? w.Say("variations.reharmonise.theAccompanimentAlreadyPlaysOnly", ("nameIn", NameIn(w)))
             : null;
     }
 

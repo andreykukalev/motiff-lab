@@ -1,12 +1,16 @@
 namespace MotiffLab.MusicCore.Import.MusicXml;
 
 /// <summary>A MusicXML file that cannot be imported at all. The message is a plain reason for the player (N2).</summary>
-internal sealed class MusicXmlImportException(MusicXmlImportFailure failure, string message, string? russian = null) : Exception(message)
+internal sealed class MusicXmlImportException(MusicXmlImportFailure failure, string message) : Exception(message)
 {
+    /// <summary>A file refused for a reason written in every language.</summary>
+    public MusicXmlImportException(MusicXmlImportFailure failure, Func<Words, string> said)
+        : this(failure, said(Words.English)) => Said = said;
+
     public MusicXmlImportFailure Failure { get; } = failure;
 
-    /// <summary>The reason in Russian; null leaves it to the caller's general words.</summary>
-    public string? RussianMessage { get; } = russian;
+    /// <summary>The reason in a language; null leaves it to the caller's general words.</summary>
+    public Func<Words, string>? Said { get; }
 }
 
 internal enum MusicXmlImportFailure

@@ -11,7 +11,6 @@ internal readonly record struct SpelledName(int Step, int Alter)
 {
     private static readonly int[] s_natural = [0, 2, 4, 5, 7, 9, 11];
     private static readonly string[] s_letters = ["C", "D", "E", "F", "G", "A", "B"];
-    private static readonly string[] s_syllables = ["до", "ре", "ми", "фа", "соль", "ля", "си"];
 
     /// <summary>0 for C up to 11 for B.</summary>
     public int PitchClass => (((s_natural[Step] + Alter) % 12) + 12) % 12;
@@ -23,16 +22,7 @@ internal readonly record struct SpelledName(int Step, int Alter)
     public string Name(NoteNaming naming) => NoteNames.Name(new SpelledPitch(Step, Alter, 0), naming, octave: false);
 
     /// <summary>The name said in words: "F♯"; «фа-диез», «си-бемоль» (a key's tonic, a chord's root).</summary>
-    public string Said(Words words) => words.IsRussian
-        ? s_syllables[Step] + Alter switch
-        {
-            -2 => "-дубль-бемоль",
-            -1 => "-бемоль",
-            1 => "-диез",
-            2 => "-дубль-диез",
-            _ => "",
-        }
-        : Letter;
+    public string Said(Words words) => words.Say("analysis.noteName.said", ("letter", Letter), ("step", Step), ("alter", Alter));
 
     private string Accidental => Alter switch
     {
@@ -250,7 +240,7 @@ internal static class KeyReference
     {
         IReadOnlyList<SpelledName> notes = ScaleReference.Spell(tonic, form);
         int[] pitches = Upward([.. notes.Select(note => note.PitchClass), tonic.PitchClass], Around(tonic.PitchClass));
-        string title = form == ScaleForm.Major ? words.T("major scale", "мажорная гамма") : ScaleReference.Title(form, words);
+        string title = form == ScaleForm.Major ? words.Say("analysis.keyReference.majorScale") : ScaleReference.Title(form, words);
         return new ReferenceScale(form, title, [.. notes.Select(note => note.Name(naming))], Sound($"scale.{ScaleReference.Id(form)}", pitches, together: false)) { Tonic = tonic };
     }
 

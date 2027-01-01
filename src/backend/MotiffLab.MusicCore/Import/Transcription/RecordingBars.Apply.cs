@@ -94,7 +94,7 @@ internal static partial class RecordingBars
         ImportIssue[] issues =
         [
             .. piece.Report.Issues.Where(issue => issue.Code is not (MidiIssueCodes.TempoDefault or MidiIssueCodes.MeterDefault)),
-            new ImportIssue(ImportIssueKind.Assumed, BarGrid.IssueCode, null, 1, grid.Describe()) { RussianMessage = grid.Describe(Words.Russian) },
+            new ImportIssue(ImportIssueKind.Assumed, BarGrid.IssueCode, null, 1, grid.Describe),
         ];
         return piece with
         {

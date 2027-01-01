@@ -117,7 +117,7 @@ internal static class IdeaFinder
         occurrences.Sort((a, b) => a.Span.Onset.CompareTo(b.Span.Onset));
 
         string bars = w.Bars(firstBar, lastBar);
-        string title = w.T($"Idea {number} · {bars}", $"Идея {number} · {bars}");
+        string title = w.Say("analysis.ideaFinder.idea", ("number", number), ("bars", bars));
         return new DnaIdea($"idea_{id}", false, span, firstBar, lastBar, [.. motif.Select(note => note.Id)], occurrences, title, Summary(occurrences, meter, sections, w));
     }
 
@@ -133,12 +133,13 @@ internal static class IdeaFinder
         int lower = occurrences.Count(occurrence => occurrence.Transposition < 0);
         string[] kinds = [.. new[]
         {
-            exact > 0 && exact < occurrences.Count ? w.Count(exact, "exactly", "exactly", "точно", "точно", "точно") : null,
-            higher > 0 ? w.Count(higher, "higher", "higher", "выше", "выше", "выше") : null,
-            lower > 0 ? w.Count(lower, "lower", "lower", "ниже", "ниже", "ниже") : null,
+            exact > 0 && exact < occurrences.Count ? w.Say("analysis.ideaFinder.exactly", ("exact", exact)) : null,
+            higher > 0 ? w.Say("analysis.ideaFinder.higher", ("higher", higher)) : null,
+            lower > 0 ? w.Say("analysis.ideaFinder.lower", ("lower", lower)) : null,
         }.OfType<string>()];
-        string summary = w.T("Heard ", "Звучит ") + w.Times(occurrences.Count)
-            + (exact == occurrences.Count ? w.T(", always exactly", ", всегда точно") : ": " + w.Joined(kinds)) + ".";
+        string summary = w.Say(
+            "analysis.ideaFinder.heardTimesAlwaysExactly", ("occurrencesCount", occurrences.Count), ("isCount", exact == occurrences.Count),
+            ("kinds", !(exact == occurrences.Count) ? w.Joined(kinds) : ""));
 
         string[] opens = [.. sections
             .Where(section => occurrences.Any(occurrence => occurrence.Span.Onset >= section.Span.Onset && occurrence.Span.Onset < meter.GetBar(section.FirstBar).Span.End))
@@ -150,15 +151,15 @@ internal static class IdeaFinder
             .Distinct()];
         if (letters.Length > MaxListed)
         {
-            summary += " " + w.T("Opens ", "Открывает ") + w.Count(opens.Length, "section", "sections", "раздел", "раздела", "разделов") + ".";
+            summary += w.Say("analysis.ideaFinder.opensSections", ("opensCount", opens.Length));
         }
         else if (opens.Length > 0)
         {
-            summary += " " + w.T("Opens ", "Открывает ") + w.Joined(letters) + ".";
+            summary += w.Say("analysis.ideaFinder.opens", ("letters", w.Joined(letters)));
         }
         else if (sections.Count > 1 && within.Length == 1)
         {
-            summary += " " + w.T($"Only in {within[0]}.", $"Только в {within[0]}.");
+            summary += w.Say("analysis.ideaFinder.onlyIn", ("first", within[0]));
         }
 
         return summary;

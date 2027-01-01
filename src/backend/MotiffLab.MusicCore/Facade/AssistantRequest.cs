@@ -84,7 +84,7 @@ internal static class AssistantRequest
     {
         JsonElement parameters = request.Element("parameters") ?? throw FacadeException.BadRequest("Send \"parameters\", the tool's.");
         return new SessionDraft("d1", request.Required("tool"), parameters, request.Int("index") ?? 0, DraftState.Proposed).Make(piece)
-            ?? throw FacadeException.Unavailable(piece.Words.T("This draft no longer fits the notes. Ask again.", "Этот черновик больше не подходит к нотам. Спросите ещё раз."));
+            ?? throw FacadeException.Unavailable(piece.Words.Say("facade.assistant.thisDraftNoLongerFits"));
     }
 
     /// <summary>assistant.digest {"bars": {"from", "to"}, "hand"}: {"digest": …} of the bars, or of the whole piece without "bars".</summary>
@@ -136,7 +136,7 @@ internal static class AssistantRequest
     {
         if (piece.Notes.Count == 0)
         {
-            throw FacadeException.BadRequest(piece.Words.T("The assistant is asked only about a piece with notes.", "Ассистента спрашивают только о пьесе с нотами."));
+            throw FacadeException.BadRequest(piece.Words.Say("facade.assistant.theAssistantIsAskedOnly"));
         }
 
         return ContextQuestion.About(piece, Places(request, piece), request.Text("question"), request.Text("before"))!;
@@ -148,7 +148,7 @@ internal static class AssistantRequest
         IReadOnlyList<TickSpan> places = request.Spans("places");
         return places.All(place => place.Onset < piece.Meter.GetBar(piece.LastBar).Span.End)
             ? places
-            : throw FacadeException.BadRequest(piece.Words.T("The place is no longer in the notes. Choose it again.", "Этого места в нотах больше нет. Выберите его снова."));
+            : throw FacadeException.BadRequest(piece.Words.Say("facade.assistant.thePlaceIsNoLonger"));
     }
 
     /// <summary>
