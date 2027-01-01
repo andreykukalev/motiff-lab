@@ -70,6 +70,8 @@ public class GivenNameTests
     [InlineData("""{"kind":"guitar","level":"harmonics"}""")]
     [InlineData("""{"kind":"later","of":[1,2]}""")]
     [InlineData("\"черновик\"")]
+    [InlineData("""{"kind":"numbered","number":2,"of":5}""")]
+    [InlineData("""{"kind":"moved","semitones":1,"key":{"fifths":0,"mode":"major","from":1}}""")]
     public void One_this_build_cannot_read_leaves_the_name_as_written_and_is_written_back(string json)
     {
         Project read = Given(json);

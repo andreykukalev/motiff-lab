@@ -129,6 +129,20 @@ public class PackageTests
         Assert.Equal(project.DocumentMarks, piece.DocumentMarks);
     }
 
+    /// <summary>The list says the newest version among its pieces, so that an older build refuses it before it reads one.</summary>
+    [Fact]
+    public void A_package_says_the_newest_version_among_its_pieces()
+    {
+        Project layered = Piece("p_2") with { Received = [ReceivedMarksTests.Layer(notes: Piece().NotesId)] };
+        int Version(params Project[] pieces)
+        {
+            using PackageReader package = PackageReader.Open(Written(Header(PackageFor.Self), writer => Array.ForEach(pieces, piece => writer.Add(piece, s_files, marks: true))));
+            return package.Manifest.PieceVersion;
+        }
+
+        Assert.Equal((28, 29), (Version(Piece()), Version(layered, Piece())));
+    }
+
     [Fact]
     public void My_files_can_go_without_their_pieces_only_to_my_own_iPad()
     {

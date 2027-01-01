@@ -65,6 +65,8 @@ internal static class GivenNameCodec
         {
             return Text(Expected(given, Field), "kind") switch
             {
+                // A field of a later build would be lost on writing: the whole is kept.
+                _ when !Knows(given) => new UnreadName(given.GetRawText()),
                 Numbered when Integer(given, "number") is > 0 and var number => new NumberedName(number),
                 Moved => new MovedName(Integer(given, "semitones"), ReadKey(given)),
                 Guitar => new GuitarName(LowerName<GuitarLevel>(given, "level"), given.TryGetProperty("semitones", out _) ? Integer(given, "semitones") : null, ReadKey(given)),
@@ -76,6 +78,10 @@ internal static class GivenNameCodec
             return new UnreadName(given.GetRawText());
         }
     }
+
+    private static bool Knows(JsonElement given) =>
+        given.EnumerateObject().All(static field => field.Name is "kind" or "number" or "semitones" or "level"
+            || (field.Name == "key" && field.Value.ValueKind == JsonValueKind.Object && field.Value.EnumerateObject().All(static part => part.Name is "fifths" or "mode")));
 
     private static void Start(Utf8JsonWriter json, string kind)
     {

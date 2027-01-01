@@ -109,10 +109,13 @@ public class GuitarDraftTests
         Assert.Equal(note.Position, GuitarDraft.Of(draft with { Guitar = wrong }).Version.Notes.Single(each => each.Note.Id == note.Note.Id).Position);
     }
 
-    [Fact]
-    public void Two_copies_that_put_other_notes_on_other_strings_are_joined_with_both_steps()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Two_copies_that_put_other_notes_on_other_strings_are_joined_with_both_steps(bool named)
     {
-        Project before = Piece(Guitar());
+        GuitarName? given = named ? new GuitarName(GuitarLevel.MelodyAndBass, null, null) : null;
+        Project before = Piece(Guitar() with { Given = given });
         (FrettedNote one, FretPosition oneTo) = Movable(before.Drafts[0]);
         (FrettedNote two, FretPosition twoTo) = Movable(before.Drafts[0], besides: one.Note.Id);
         Project mine = before.ChangeDraft("d_1", draft => GuitarDraft.Moved(draft, one.Note.Id, oneTo, At.AddMinutes(2)));
@@ -124,7 +127,7 @@ public class GuitarDraftTests
         Assert.Empty(merged.Conflicts);
         Draft joined = merged.Project.Drafts.Single();
         Assert.Equal([(1, one.Note.Id), (2, two.Note.Id)], joined.Steps.Cast<DraftString>().Select(step => (step.Number, step.Note)));
-        Assert.Equal(3, joined.Next);
+        Assert.Equal((3, given), (joined.Next, joined.Given));
         GuitarVersion version = GuitarDraft.Of(joined).Version;
         Assert.Equal((oneTo, twoTo), (version.Notes.Single(each => each.Note.Id == one.Note.Id).Position, version.Notes.Single(each => each.Note.Id == two.Note.Id).Position));
     }

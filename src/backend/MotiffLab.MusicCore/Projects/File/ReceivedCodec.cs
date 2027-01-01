@@ -19,8 +19,17 @@ internal static class ReceivedCodec
 
     private static readonly HashSet<string> s_fields = new(StringComparer.Ordinal) { "id", "signature", "at", "notes", "marks", "phrases", "bookmarks", "pages" };
 
+    /// <summary>Where the layers of a later build's file are kept whole, as the file held them: this build reads them to show them, and writes them back as they came.</summary>
+    private const string Kept = "workspace/received";
+
     internal static void WriteReceived(Utf8JsonWriter json, Project project)
     {
+        if (project.IsReadOnly && project.UnknownFieldsAt(Kept) is { Count: > 0 } kept)
+        {
+            UnknownEntities.WriteUnknownFields(json, kept);
+            return;
+        }
+
         List<UnknownEntity> unknown = UnknownEntities.KeptUnknown(project.Unknown, ReceivedList, project.Received.Select(static layer => layer.Id), null, out _);
         if (project.Received.Count > 0 || unknown.Count > 0)
         {
@@ -29,11 +38,16 @@ internal static class ReceivedCodec
     }
 
     /// <summary>With the layers of its workspace; as it is when that has no "received".</summary>
-    internal static Project WithReceivedIn(this Project project, JsonElement work, UnknownEntities.Unknowns unknowns)
+    internal static Project WithReceivedIn(this Project project, JsonElement work, int version, UnknownEntities.Unknowns unknowns)
     {
-        if (!work.TryGetProperty(ReceivedList, out _))
+        if (!work.TryGetProperty(ReceivedList, out JsonElement received))
         {
             return project;
+        }
+
+        if (version > ProjectFile.Newest)
+        {
+            unknowns.Fields[Kept] = [new UnknownField(ReceivedList, received.GetRawText())];
         }
 
         List<ReceivedMarks> read = UnknownEntities.ReadList(Property(work, ReceivedList, JsonValueKind.Array), ReceivedList, ReadLayer, unknowns, s_fields);

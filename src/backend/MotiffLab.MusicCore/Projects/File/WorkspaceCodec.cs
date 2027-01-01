@@ -303,7 +303,7 @@ internal static class WorkspaceCodec
 
     /// <summary>With what the musician said of places: the labels of приёмы, their chords, keys and sections, and the trials left at them; and what other musicians marked.</summary>
     private static Project WithPlacesIn(this Project project, JsonElement work, int version, Unknowns unknowns) =>
-        project.WithLabelsIn(work, version).WithOwnReadingIn(work, version, unknowns).WithTriesIn(work, version).WithReceivedIn(work, unknowns);
+        project.WithLabelsIn(work, version).WithOwnReadingIn(work, version, unknowns).WithTriesIn(work, version).WithReceivedIn(work, version, unknowns);
 
     private static Observation ReadObservation(JsonElement observation, int version)
     {

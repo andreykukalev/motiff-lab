@@ -87,6 +87,26 @@ public class ReceivedMarksTests
         Assert.Equal(29, Node(ProjectFile.Write(read with { Received = [] }))["version"]!.GetValue<int>());
     }
 
+    /// <summary>1.39 is not the last build: what a later one adds inside a layer goes back into its file, and online, as it came.</summary>
+    [Fact]
+    public void A_later_builds_file_keeps_everything_a_layer_says_while_this_build_shows_it()
+    {
+        JsonObject file = Node(ProjectFile.Write(Worked() with { Received = [Layer()] }));
+        file["version"] = 30;
+        JsonNode layer = file["workspace"]!["received"]![0]!;
+        foreach (JsonNode place in new[] { layer, layer["marks"]!["notes"]![0]!, layer["phrases"]!, layer["bookmarks"]!["categories"]![4]!, layer["bookmarks"]!["items"]![0]!, layer["pages"]![0]! })
+        {
+            place["future"] = 1;
+        }
+
+        Project read = ProjectFile.Read(Bytes(file));
+
+        Assert.True(read.IsReadOnly);
+        Assert.Equal(("Ирина Смирнова", "не спешить"), (read.Received[0].Signature, read.Received[0].Marks.Notes[0].Text));
+        Assert.True(JsonNode.DeepEquals(file["workspace"]!["received"], Node(ProjectFile.Write(read))["workspace"]!["received"]));
+        Assert.True(JsonNode.DeepEquals(file["workspace"]!["received"], Node(ProjectFile.Write(ProjectSync.Pulled(read, Worked())))["workspace"]!["received"]));
+    }
+
     [Theory]
     [InlineData("""{}""")]
     [InlineData("""[1]""")]
