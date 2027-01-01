@@ -119,7 +119,7 @@ internal static class PlaylistsRequest
     }
 
     /// <summary>"pieces": [{"id", "formerIds"}] → each former id to the id now.</summary>
-    private static Dictionary<string, string> Current(Request fields)
+    internal static Dictionary<string, string> Current(Request fields)
     {
         Dictionary<string, string> current = new(StringComparer.Ordinal);
         foreach (JsonElement piece in fields.Elements("pieces"))

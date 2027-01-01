@@ -40,7 +40,7 @@ public partial class FacadeAnswersContractTests
     private static readonly HashSet<string> s_steps = ["performance.add", "performance.take"];
 
     /// <summary>Calls made on piece 0, with no piece, beside those on the piece open.</summary>
-    private static readonly HashSet<string> s_withoutPiece = ["project.drafts", "scan.join", "catalogue", "metronome.clicks", "reference.key", "reference.scale", "reference.chord", "reference.explorer", "settings.state", "library.plan", "playlists.migrate", "playlists", "playlists.create", "playlists.move", "playlists.resolve", "observations", "observations.add", "observations.edit", "observations.delete", "observations.restore", "project.card", "recording.hints", "recording.bars"];
+    private static readonly HashSet<string> s_withoutPiece = ["project.drafts", "scan.join", "catalogue", "metronome.clicks", "reference.key", "reference.scale", "reference.chord", "reference.explorer", "settings.state", "library.plan", "playlists.migrate", "playlists", "playlists.create", "playlists.move", "playlists.resolve", "stack.resolve", "observations", "observations.add", "observations.edit", "observations.delete", "observations.restore", "project.card", "recording.hints", "recording.bars"];
 
     /// <summary>The files whose answers tell the project's times: the piece is opened at a fixed time, so they read the same tomorrow.</summary>
     private static readonly HashSet<string> s_dated = ["open", "marks", "document.marks"];
