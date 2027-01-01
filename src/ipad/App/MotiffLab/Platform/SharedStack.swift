@@ -19,6 +19,16 @@ struct SharedStack: Codable, Equatable, Sendable {
     /// When `playlist` last changed; 0 when it never did.
     var linked: Int64 = 0
 
+    /// Every field is there, "playlist" null without one: music-core refuses a stack that lacks a field.
+    func encode(to encoder: Encoder) throws {
+        var fields = encoder.container(keyedBy: CodingKeys.self)
+        try fields.encode(pieces, forKey: .pieces)
+        try fields.encode(removed, forKey: .removed)
+        try fields.encode(arranged, forKey: .arranged)
+        try fields.encode(playlist, forKey: .playlist)
+        try fields.encode(linked, forKey: .linked)
+    }
+
     /// The time of the last action of all.
     var latest: Int64 { max((pieces + removed).map(\.at).max() ?? 0, arranged, linked) }
 }
