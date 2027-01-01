@@ -60,8 +60,16 @@ internal static partial class UsageEndpoints
             return ProjectEndpoints.Problem(StatusCodes.Status403Forbidden, "Reading music on Motiff Lab's server is part of Pro.", "pro");
         }
 
-        ProUsage usage = await ask(Player.Id(http.User), read);
-        return Results.Ok(new { left = usage.Left(read), renews = usage.Renews.UtcDateTime, counted = receipt is not null && usage.Receipts.Contains(receipt) });
+        try
+        {
+            ProUsage usage = await ask(Player.Id(http.User), read);
+            return Results.Ok(new { left = usage.Left(read), renews = usage.Renews.UtcDateTime, counted = receipt is not null && usage.Receipts.Contains(receipt) });
+        }
+        catch (RecordUnavailableException)
+        {
+            // Apart from a plan that could not be read ("unavailable"): who has Pro is served all the same.
+            return ProjectEndpoints.Problem(StatusCodes.Status503ServiceUnavailable, "The counter does not answer.", "usage");
+        }
     }
 
     private sealed record Taken(int Amount, string? Receipt);

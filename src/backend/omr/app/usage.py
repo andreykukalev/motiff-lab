@@ -15,6 +15,7 @@ import logging
 import os
 import secrets
 import threading
+import urllib.error
 import urllib.parse
 import urllib.request
 from collections.abc import Callable, Mapping
@@ -36,12 +37,27 @@ TIMEOUT_SECONDS = 12
 # The key of the receipts, beside the engines' figures and not among the jobs, which are deleted after a day.
 KEY_NAME = "usage/key"
 
+# URLError, HTTPError and a timeout are OSErrors; the rest are an answer cut off, of another shape or a wrong address.
+NO_ANSWER = (OSError, http.client.HTTPException, ValueError, KeyError, TypeError)
+
 _log = logging.getLogger("uvicorn.error")
+
+
+def _log_silence(error: Exception) -> None:
+    _log.warning("The usage API did not answer: %s.", type(error).__name__)
 
 
 def _send(request: urllib.request.Request) -> Any:
     with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:  # noqa: S310 (an https URL from configuration)
         return json.load(response)
+
+
+def _code(error: urllib.error.HTTPError) -> str:
+    """The code of the API's refusal; empty when it is not the API's, as of a host with no API on it."""
+    try:
+        return str(json.load(error)["code"])
+    except NO_ANSWER:
+        return ""
 
 
 class Standing(NamedTuple):
@@ -72,20 +88,36 @@ class Month:
     def take(self, counter: str, amount: int, receipt: str) -> None:
         self._ask(counter, {"amount": amount, "receipt": receipt})
 
+    def is_pro(self) -> bool | None:
+        """Whether the player has Pro, which the API checks before it answers of any counter; None when it does not answer."""
+        if self._base is None:
+            return False
+        try:
+            return self._answer(PAGES) is not None
+        except urllib.error.HTTPError as error:
+            _log_silence(error)
+            # "usage": only the counter does not answer, which is asked after the plan.
+            return {"pro": False, "usage": True}.get(_code(error))
+        except NO_ANSWER as error:
+            _log_silence(error)
+            return None
+
     def _ask(self, path: str, body: dict[str, Any] | None = None) -> Standing | None:
         if self._base is None:
             return None
+        try:
+            return self._answer(path, body)
+        except NO_ANSWER as error:
+            _log_silence(error)
+            return None
+
+    def _answer(self, path: str, body: dict[str, Any] | None = None) -> Standing:
         names = ("Authorization", auth.PLAN_HEADER)
         headers = {name: self._headers[name] for name in names if name in self._headers}
         data = None if body is None else json.dumps(body).encode()
-        try:
-            request = urllib.request.Request(f"{self._base}/usage/{path}", data, {**headers, "Content-Type": "application/json"})  # noqa: S310
-            answer = self._send(request)
-            return Standing(int(answer["left"]), str(answer["renews"]), bool(answer["counted"]))
-        # URLError, HTTPError and a timeout are OSErrors; the rest are an answer cut off, of another shape or a wrong address.
-        except (OSError, http.client.HTTPException, ValueError, KeyError, TypeError) as error:
-            _log.warning("The usage API did not answer: %s.", type(error).__name__)
-            return None
+        request = urllib.request.Request(f"{self._base}/usage/{path}", data, {**headers, "Content-Type": "application/json"})  # noqa: S310
+        answer = self._send(request)
+        return Standing(int(answer["left"]), str(answer["renews"]), bool(answer["counted"]))
 
 
 class Usage:
