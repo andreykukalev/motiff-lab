@@ -25,6 +25,8 @@ public class ReceivedMarksMergeTests
         return resolved with { Kept = ProjectFile.Read(ProjectFile.Write(resolved.Kept)) };
     }
 
+    private static Project WithBook(Project project, string id) => project.AddOriginal(new PieceOriginal(id, OriginalKind.Pdf, "Henle.pdf", OriginalKept.File, s_now), s_book);
+
     private static Project Layered(Project project, string notes) => project with { Received = [ReceivedMarksTests.Layer(notes: notes)] };
 
     [Theory]
@@ -75,7 +77,7 @@ public class ReceivedMarksMergeTests
     [InlineData(false)]
     public void Marks_on_a_PDF_both_iPads_added_stay_on_its_pages(bool hereWins)
     {
-        static Project Added(string id) => ProjectMergeTests.Piece().AddOriginal(new PieceOriginal(id, OriginalKind.Pdf, "Henle.pdf", OriginalKept.File, s_now), s_book);
+        static Project Added(string id) => WithBook(ProjectMergeTests.Piece(), id);
         Project here = Added("src_pdf_a").WithPageMarks("src_pdf_a", s_repeat) with
         {
             Received = [new ReceivedMarks("rm_1", "Ирина", s_now, null) { Pages = new Dictionary<string, DocumentMarks> { ["src_pdf_a"] = s_repeat } }],
@@ -86,5 +88,20 @@ public class ReceivedMarksMergeTests
         string id = Assert.Single(kept.Originals, static original => original.Kind == OriginalKind.Pdf).Id;
         Assert.Equal(s_repeat, kept.Received[0].Pages[id]);
         Assert.Equal(s_repeat, kept.PageMarksOf(id));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Each_of_two_PDFs_of_one_file_keeps_its_own_marks(bool hereWins)
+    {
+        DocumentMarks coda = DocumentMarks.Empty with { Bookmarks = [new PageBookmark("pb_2", 2, "Кода", s_now)] };
+        Project @base = WithBook(WithBook(ProjectMergeTests.Piece(), "src_pdf_a"), "src_pdf_b").WithPageMarks("src_pdf_a", s_repeat).WithPageMarks("src_pdf_b", coda);
+        Project here = ProjectMergeTests.WithIdeas(@base, ProjectMergeTests.Idea("o_1", "тише"));
+        Project online = @base.WithOriginal(@base.FindOriginal("src_pdf_b")! with { Name = "Второй" });
+
+        Project kept = Resolve(here, online, @base, hereWins).Kept;
+
+        Assert.Equal((s_repeat, coda), (kept.PageMarksOf("src_pdf_a"), kept.PageMarksOf("src_pdf_b")));
     }
 }

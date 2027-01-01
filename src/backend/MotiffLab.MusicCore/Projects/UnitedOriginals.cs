@@ -28,8 +28,9 @@ internal static class UnitedOriginals
         Dictionary<string, T> onto = new(StringComparer.Ordinal);
         foreach ((string id, T value) in kept)
         {
-            string? sha = project.FindOriginal(id)?.Sha256;
-            onto[(sha is null ? null : originals.FirstOrDefault(original => original.Matches(sha)))?.Id ?? id] = value;
+            // A piece may hold the same file twice: an id the list has for this file stays.
+            PieceOriginal[] same = project.FindOriginal(id)?.Sha256 is { } sha ? [.. originals.Where(original => original.Matches(sha))] : [];
+            onto[(same.FirstOrDefault(original => original.Id == id) ?? same.FirstOrDefault())?.Id ?? id] = value;
         }
 
         return onto;
