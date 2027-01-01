@@ -40,7 +40,7 @@ public partial class FacadeAnswersContractTests
         // The stack of two iPads made one (0054, on piece 0): the other's removal and this one's new piece both count.
         ["stack"] =
         [
-            ("stack.resolve", """{"here":{"pieces":[{"id":"p_a","at":"2027-01-02T10:00:00.000Z"},{"id":"p_b","at":"2027-01-02T10:00:00.000Z"},{"id":"p_c","at":"2027-01-02T10:05:00.000Z"}],"removed":[],"playlist":"list_0001","linked":"2027-01-02T10:00:00.000Z"},"online":"{\"format\":\"motiff-lab-stack\",\"version\":1,\"minReader\":1,\"pieces\":[{\"id\":\"p_b\",\"at\":\"2027-01-02T10:00:00.000Z\"}],\"removed\":[{\"id\":\"p_a\",\"at\":\"2027-01-02T10:04:00.000Z\"}],\"playlist\":\"list_0001\",\"linked\":\"2027-01-02T10:00:00.000Z\"}","known":true,"now":"2027-01-02T10:06:00Z"}"""),
+            ("stack.resolve", """{"here":{"pieces":[{"id":"p_a","at":1798884000000},{"id":"p_b","at":1798884000000},{"id":"p_c","at":1798884300000}],"removed":[],"arranged":0,"playlist":"list_0001","linked":1798884000000},"online":"{\"format\":\"motiff-lab-stack\",\"version\":1,\"minReader\":1,\"pieces\":[{\"id\":\"p_b\",\"at\":1798884000000}],\"removed\":[{\"id\":\"p_a\",\"at\":1798884240000}],\"arranged\":0,\"playlist\":\"list_0001\",\"linked\":1798884000000}","known":true,"now":1798884360000}"""),
         ],
         // The musician's own observations (brief 4.14.9, on piece 0): one written, two read, one changed, deleted and put
         // back; "<observations>" is their file with two of them.

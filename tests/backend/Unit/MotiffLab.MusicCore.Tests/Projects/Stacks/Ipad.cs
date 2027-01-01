@@ -20,12 +20,12 @@ internal sealed class Ipad(params string[] pieces)
 
     private bool _known;
 
-    public SharedStack Stack { get; private set; } = new() { Pieces = [.. pieces.Select(static id => new StackAction(id, DateTimeOffset.UnixEpoch))] };
+    public SharedStack Stack { get; private set; } = new() { Pieces = [.. pieces.Select(static id => new StackAction(id, 0))] };
 
     public IEnumerable<string> Ids => Stack.Pieces.Select(static piece => piece.Id);
 
     /// <summary>A minute of the day the tests happen on.</summary>
-    public static DateTimeOffset At(int minute) => new DateTimeOffset(2027, 1, 2, 10, 0, 0, TimeSpan.Zero).AddMinutes(minute);
+    public static long At(int minute) => 1_798_884_000_000 + (minute * 60_000L);
 
     /// <summary>The musician's change: the pieces that lie on the stack after it, in order.</summary>
     public void Change(int minute, params string[] after)

@@ -4,8 +4,8 @@ namespace MotiffLab.MusicCore.Projects.Stacks;
 
 /// <summary>A piece and when the musician last put it on the stack, or took it off.</summary>
 /// <param name="Id">The piece's project id.</param>
-/// <param name="At">When, by the server's clock (docs/stack-file.md, "Times").</param>
-internal sealed record StackAction(string Id, DateTimeOffset At)
+/// <param name="At">When, in milliseconds since 1970 by the server's clock (docs/stack-file.md, "Times").</param>
+internal sealed record StackAction(string Id, long At)
 {
     /// <summary>The fields a later version wrote with it, kept (0026 S6).</summary>
     public IReadOnlyList<UnknownField> Unknown { get; init; } = [];
@@ -26,14 +26,14 @@ internal sealed record SharedStack
     /// <summary>The pieces taken off, the latest first, none of them on the stack: one entry a piece, so they never outgrow the library.</summary>
     public IReadOnlyList<StackAction> Removed { get; init; } = [];
 
-    /// <summary>When the musician last changed the order of the pieces; null when they never did.</summary>
-    public DateTimeOffset? Arranged { get; init; }
+    /// <summary>When the musician last changed the order of the pieces; 0 when they never did.</summary>
+    public long Arranged { get; init; }
 
     /// <summary>The playlist the stack was taken from or saved as last; none for an empty stack.</summary>
     public string? Playlist { get; init; }
 
-    /// <summary>When <see cref="Playlist"/> was last changed, to none too.</summary>
-    public DateTimeOffset? Linked { get; init; }
+    /// <summary>When <see cref="Playlist"/> was last changed, to none too; 0 when never.</summary>
+    public long Linked { get; init; }
 
     /// <summary>The top-level fields this build does not know, kept (0026 S6).</summary>
     public IReadOnlyList<UnknownField> Unknown { get; init; } = [];

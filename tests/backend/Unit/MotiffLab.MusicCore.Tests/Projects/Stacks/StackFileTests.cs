@@ -12,9 +12,9 @@ public class StackFileTests
 {
     private const string Written = """
         {"format":"motiff-lab-stack","version":1,"minReader":1,
-         "pieces":[{"id":"p_a","at":"2027-01-02T10:00:00.123Z"},{"id":"p_b","at":"2027-01-02T10:01:00.000Z"}],
-         "removed":[{"id":"p_c","at":"2027-01-02T10:02:00.000Z"}],
-         "arranged":"2027-01-02T10:03:00.000Z","playlist":"list_1","linked":"2027-01-02T10:04:00.000Z"}
+         "pieces":[{"id":"p_a","at":1000},{"id":"p_b","at":2000}],
+         "removed":[{"id":"p_c","at":3000}],
+         "arranged":4000,"playlist":"list_1","linked":5000}
         """;
 
     private static JsonObject Json(string text) => JsonNode.Parse(text)!.AsObject();
@@ -40,7 +40,7 @@ public class StackFileTests
     public void A_piece_both_on_the_stack_and_taken_off_goes_by_the_later_of_the_two()
     {
         JsonObject file = Json(Written);
-        file["removed"] = JsonNode.Parse("""[{"id":"p_a","at":"2027-01-02T10:00:00.123Z"},{"id":"p_b","at":"2027-01-02T10:05:00Z"}]""");
+        file["removed"] = JsonNode.Parse("""[{"id":"p_a","at":1000},{"id":"p_b","at":2001}]""");
 
         SharedStack read = Read(file);
 
@@ -64,9 +64,10 @@ public class StackFileTests
     [InlineData("format", "\"motiff-lab-playlists\"")]
     [InlineData("pieces", "null")]
     [InlineData("pieces", """[{"id":"p_a"}]""")]
-    [InlineData("pieces", """[{"id":"p_a","at":"yesterday"}]""")]
-    [InlineData("removed", """[{"id":"","at":"2027-01-02T10:00:00Z"}]""")]
-    [InlineData("linked", "5")]
+    [InlineData("pieces", """[{"id":"p_a","at":"2027-01-02T10:00:00Z"}]""")]
+    [InlineData("removed", """[{"id":"","at":1000}]""")]
+    [InlineData("linked", "-5")]
+    [InlineData("playlist", "5")]
     public void A_damaged_file_is_refused(string field, string value)
     {
         JsonObject file = Json(Written);
@@ -79,13 +80,13 @@ public class StackFileTests
     public void Resolve_answers_the_stack_to_keep_and_the_file_to_send_only_when_the_online_copy_differs()
     {
         var facade = new MusicCoreFacade();
-        JsonObject here = Json("""{"pieces":[{"id":"p_a","at":"2027-01-02T10:00:00.123Z"}],"removed":[{"id":"p_b","at":"2027-01-02T11:00:00Z"}]}""");
+        JsonObject here = Json("""{"pieces":[{"id":"p_a","at":1000}],"removed":[{"id":"p_b","at":2500}],"arranged":0,"playlist":null,"linked":0}""");
         JsonNode Resolve(string online) => JsonNode.Parse(facade.Call(0, "stack.resolve", new JsonObject
         {
             ["here"] = here.DeepClone(),
             ["online"] = online,
             ["known"] = true,
-            ["now"] = "2027-01-02T12:00:00Z",
+            ["now"] = 6000,
         }.ToJsonString()))!;
 
         JsonNode merged = Resolve(Written);
@@ -104,7 +105,7 @@ public class StackFileTests
     public void Resolve_refuses_a_request_without_the_stack_or_the_time()
     {
         var facade = new MusicCoreFacade();
-        Assert.Contains("\"badRequest\"", facade.Call(0, "stack.resolve", """{"now":"2027-01-02T12:00:00Z"}"""), StringComparison.Ordinal);
-        Assert.Contains("\"badRequest\"", facade.Call(0, "stack.resolve", """{"here":{"pieces":[],"removed":[]}}"""), StringComparison.Ordinal);
+        Assert.Contains("\"badRequest\"", facade.Call(0, "stack.resolve", """{"now":6000}"""), StringComparison.Ordinal);
+        Assert.Contains("\"badRequest\"", facade.Call(0, "stack.resolve", """{"here":{"pieces":[],"removed":[],"arranged":0,"playlist":null,"linked":0}}"""), StringComparison.Ordinal);
     }
 }

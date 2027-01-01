@@ -9,47 +9,49 @@
      "pieces": [
       {
        "id": "p_a",
-       "at": "2027-01-02T10:00:00.000Z"
+       "at": 1798884000000
       },
       {
        "id": "p_b",
-       "at": "2027-01-02T10:00:00.000Z"
+       "at": 1798884000000
       },
       {
        "id": "p_c",
-       "at": "2027-01-02T10:05:00.000Z"
+       "at": 1798884300000
       }
      ],
      "removed": [],
+     "arranged": 0,
      "playlist": "list_0001",
-     "linked": "2027-01-02T10:00:00.000Z"
+     "linked": 1798884000000
     },
-    "online": "{\"format\":\"motiff-lab-stack\",\"version\":1,\"minReader\":1,\"pieces\":[{\"id\":\"p_b\",\"at\":\"2027-01-02T10:00:00.000Z\"}],\"removed\":[{\"id\":\"p_a\",\"at\":\"2027-01-02T10:04:00.000Z\"}],\"playlist\":\"list_0001\",\"linked\":\"2027-01-02T10:00:00.000Z\"}",
+    "online": "{\"format\":\"motiff-lab-stack\",\"version\":1,\"minReader\":1,\"pieces\":[{\"id\":\"p_b\",\"at\":1798884000000}],\"removed\":[{\"id\":\"p_a\",\"at\":1798884240000}],\"arranged\":0,\"playlist\":\"list_0001\",\"linked\":1798884000000}",
     "known": true,
-    "now": "2027-01-02T10:06:00Z"
+    "now": 1798884360000
    },
    "answer": {
     "stack": {
      "pieces": [
       {
        "id": "p_b",
-       "at": "2027-01-02T10:00:00.000Z"
+       "at": 1798884000000
       },
       {
        "id": "p_c",
-       "at": "2027-01-02T10:05:00.000Z"
+       "at": 1798884300000
       }
      ],
      "removed": [
       {
        "id": "p_a",
-       "at": "2027-01-02T10:04:00.000Z"
+       "at": 1798884240000
       }
      ],
+     "arranged": 0,
      "playlist": "list_0001",
-     "linked": "2027-01-02T10:00:00.000Z"
+     "linked": 1798884000000
     },
-    "file": "{\n  \"format\": \"motiff-lab-stack\",\n  \"version\": 1,\n  \"minReader\": 1,\n  \"pieces\": [\n    {\n      \"id\": \"p_b\",\n      \"at\": \"2027-01-02T10:00:00.000Z\"\n    },\n    {\n      \"id\": \"p_c\",\n      \"at\": \"2027-01-02T10:05:00.000Z\"\n    }\n  ],\n  \"removed\": [\n    {\n      \"id\": \"p_a\",\n      \"at\": \"2027-01-02T10:04:00.000Z\"\n    }\n  ],\n  \"playlist\": \"list_0001\",\n  \"linked\": \"2027-01-02T10:00:00.000Z\"\n}",
+    "file": "{\n  \"format\": \"motiff-lab-stack\",\n  \"version\": 1,\n  \"minReader\": 1,\n  \"pieces\": [\n    {\n      \"id\": \"p_b\",\n      \"at\": 1798884000000\n    },\n    {\n      \"id\": \"p_c\",\n      \"at\": 1798884300000\n    }\n  ],\n  \"removed\": [\n    {\n      \"id\": \"p_a\",\n      \"at\": 1798884240000\n    }\n  ],\n  \"arranged\": 0,\n  \"playlist\": \"list_0001\",\n  \"linked\": 1798884000000\n}",
     "readOnly": false
    }
   }

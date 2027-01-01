@@ -13,12 +13,12 @@ holds no piece and no title, only project ids, and nothing of what an iPad shows
 {
   "format": "motiff-lab-stack",
   "version": 1,
-  "minReader": 1,                                              // the oldest version that may read the file
-  "pieces": [ { "id": "p_…", "at": "2027-01-02T10:00:00.000Z" } ],   // on the stack, in order; when each was put
-  "removed": [ { "id": "p_…", "at": "2027-01-02T10:04:00.000Z" } ],  // taken off and when, the latest first
-  "arranged": "2027-01-02T10:03:00.000Z",                      // when the order was last changed; absent: never
-  "playlist": "list_…",                                        // the playlist the stack was taken from or saved as; absent: none
-  "linked": "2027-01-02T10:00:00.000Z"                         // when "playlist" last changed, to none too; absent: never
+  "minReader": 1,                                    // the oldest version that may read the file
+  "pieces": [ { "id": "p_…", "at": 1798884000000 } ],   // on the stack, in order; when each was put
+  "removed": [ { "id": "p_…", "at": 1798884240000 } ],  // taken off and when, the latest first
+  "arranged": 1798884180000,                         // when the order was last changed; 0: never
+  "playlist": "list_…",                              // the playlist the stack was taken from or saved as, or null
+  "linked": 1798884000000                            // when "playlist" last changed, to none too; 0: never
 }
 ```
 
@@ -36,7 +36,7 @@ by the rules of every file of the library ([playlists-file.md](playlists-file.md
 
 ## Times
 
-ISO 8601, UTC, to the millisecond, by the server's clock: the iPad adds the difference between the last answer's `Date` and
+Whole milliseconds since 1970 (UTC), so a time is the same number in C# and Swift, by the server's clock: the iPad adds the difference between the last answer's `Date` and
 its own clock. An action's time is the later of that and one millisecond after the latest time in the iPad's stack.
 
 ## The merge

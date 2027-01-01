@@ -14,15 +14,15 @@ internal sealed record StackResolution(SharedStack Kept, bool Upload, bool ReadO
 /// </summary>
 internal static class StackMerge
 {
-    /// <summary>A time further ahead of the server's clock than this is a wrong clock's.</summary>
-    private static readonly TimeSpan s_ahead = TimeSpan.FromMinutes(1);
+    /// <summary>A time this many milliseconds ahead of the server's clock is a wrong clock's.</summary>
+    private const long Ahead = 60_000;
 
     /// <param name="here">This iPad's stack.</param>
     /// <param name="online">The copy online; null when there is none.</param>
     /// <param name="known">False when this iPad has not synced its stack with this account yet.</param>
-    /// <param name="now">The time by the server's clock.</param>
+    /// <param name="now">The time by the server's clock, in milliseconds since 1970.</param>
     /// <param name="current">The pieces' ids now by the ids they had before (<see cref="SharedStack.Rekeyed"/>).</param>
-    public static StackResolution Resolve(SharedStack here, SharedStack? online, bool known, DateTimeOffset now, IReadOnlyDictionary<string, string> current)
+    public static StackResolution Resolve(SharedStack here, SharedStack? online, bool known, long now, IReadOnlyDictionary<string, string> current)
     {
         ArgumentNullException.ThrowIfNull(here);
         ArgumentNullException.ThrowIfNull(current);
@@ -40,11 +40,11 @@ internal static class StackMerge
     /// <summary>The later action on each piece; the order changed later, the other's for one of the same moment.</summary>
     private static SharedStack Merged(SharedStack mine, SharedStack theirs)
     {
-        (SharedStack first, SharedStack then) = IsLater(mine.Arranged, theirs.Arranged) ? (mine, theirs) : (theirs, mine);
-        Dictionary<string, DateTimeOffset> putThen = then.Pieces.ToDictionary(static piece => piece.Id, static piece => piece.At, StringComparer.Ordinal);
+        (SharedStack first, SharedStack then) = mine.Arranged > theirs.Arranged ? (mine, theirs) : (theirs, mine);
+        Dictionary<string, long> putThen = then.Pieces.ToDictionary(static piece => piece.Id, static piece => piece.At, StringComparer.Ordinal);
         // A piece the other side put again later stands where that put it, at the end.
-        IEnumerable<StackAction> standing = first.Pieces.Where(piece => !putThen.TryGetValue(piece.Id, out DateTimeOffset at) || at <= piece.At);
-        SharedStack linked = IsLater(mine.Linked, theirs.Linked) ? mine : theirs;
+        IEnumerable<StackAction> standing = first.Pieces.Where(piece => !putThen.TryGetValue(piece.Id, out long at) || at <= piece.At);
+        SharedStack linked = mine.Linked > theirs.Linked ? mine : theirs;
         return (theirs with
         {
             Pieces = [.. standing, .. then.Pieces],
@@ -59,11 +59,11 @@ internal static class StackMerge
     /// Two stacks that never met: the one online, and this iPad's pieces it does not hold at the end, put now. One taken off
     /// online stays too, as the musician still sees it here. A stack made of two is no playlist's.
     /// </summary>
-    private static SharedStack United(SharedStack mine, SharedStack theirs, DateTimeOffset now)
+    private static SharedStack United(SharedStack mine, SharedStack theirs, long now)
     {
         HashSet<string> there = [.. theirs.Pieces.Select(static piece => piece.Id)];
         List<StackAction> own = [.. mine.Pieces.Where(piece => !there.Contains(piece.Id))
-            .Select(piece => piece with { At = After(now, theirs.Removed.FirstOrDefault(off => off.Id == piece.Id)?.At) })];
+            .Select(piece => piece with { At = After(now, theirs.Removed.FirstOrDefault(off => off.Id == piece.Id)?.At ?? 0) })];
         if (own.Count == 0)
         {
             return theirs;
@@ -79,21 +79,18 @@ internal static class StackMerge
     }
 
     /// <summary>This iPad's stack with the times its clock set ahead brought back to now, so they do not outdo every later action.</summary>
-    private static SharedStack NoneAhead(SharedStack stack, DateTimeOffset now)
+    private static SharedStack NoneAhead(SharedStack stack, long now)
     {
-        DateTimeOffset limit = now + s_ahead;
-        StackAction Held(StackAction action) => action.At > limit ? action with { At = now } : action;
+        long Held(long at) => at > now + Ahead ? now : at;
         return stack with
         {
-            Pieces = [.. stack.Pieces.Select(Held)],
-            Removed = [.. stack.Removed.Select(Held)],
-            Arranged = stack.Arranged > limit ? now : stack.Arranged,
-            Linked = stack.Linked > limit ? now : stack.Linked,
+            Pieces = [.. stack.Pieces.Select(piece => piece with { At = Held(piece.At) })],
+            Removed = [.. stack.Removed.Select(off => off with { At = Held(off.At) })],
+            Arranged = Held(stack.Arranged),
+            Linked = Held(stack.Linked),
         };
     }
 
-    private static bool IsLater(DateTimeOffset? one, DateTimeOffset? other) => one is { } at && (other is null || at > other);
-
-    /// <summary>Now, or just after <paramref name="seen"/> when that is not before it.</summary>
-    private static DateTimeOffset After(DateTimeOffset now, DateTimeOffset? seen) => seen >= now ? seen.Value.AddMilliseconds(1) : now;
+    /// <summary>Now, or the next moment after <paramref name="seen"/> when that is not before it.</summary>
+    private static long After(long now, long seen) => Math.Max(now, seen + 1);
 }

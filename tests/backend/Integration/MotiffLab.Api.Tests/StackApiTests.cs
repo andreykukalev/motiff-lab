@@ -49,7 +49,7 @@ public sealed class StackApiTests(ProjectApiTests.Api api) : IClassFixture<Proje
     }
 
     private static byte[] Stack(string piece) => Encoding.UTF8.GetBytes(
-        $$"""{"format":"motiff-lab-stack","version":1,"minReader":1,"pieces":[{"id":"{{piece}}","at":"2027-01-02T10:00:00.000Z"}],"removed":[]}""");
+        $$"""{"format":"motiff-lab-stack","version":1,"minReader":1,"pieces":[{"id":"{{piece}}","at":1798884000000}],"removed":[],"arranged":0,"playlist":null,"linked":0}""");
 
     private static Task<HttpResponseMessage> SaveAsync(HttpClient client, byte[] file, EntityTagHeaderValue etag)
     {

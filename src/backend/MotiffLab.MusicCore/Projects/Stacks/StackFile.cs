@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Text.Json;
 
 using MotiffLab.MusicCore.Projects.File;
@@ -17,9 +16,6 @@ internal static class StackFile
     /// <summary>The version this build writes, and the oldest that reads it.</summary>
     public const int Version = 1;
 
-    /// <summary>A time to the millisecond, UTC, as the iPad reads it.</summary>
-    private const string TimeFormat = "yyyy-MM-dd'T'HH:mm:ss.fff'Z'";
-
     private static readonly LibraryFile s_file = new(FormatName, "stack", "сведения о стопке", Version, MinReader: 1);
     private static readonly HashSet<string> s_rootFields = new(StringComparer.Ordinal) { "format", "version", "minReader", "pieces", "removed", "arranged", "playlist", "linked" };
     private static readonly HashSet<string> s_pieceFields = new(StringComparer.Ordinal) { "id", "at" };
@@ -30,18 +26,14 @@ internal static class StackFile
         return s_file.Write(stack.Newer, json => WriteContent(json, stack));
     }
 
-    /// <summary>The stack's own fields, in the object open in <paramref name="json"/>; what is not set is left out.</summary>
+    /// <summary>The stack's own fields, in the object open in <paramref name="json"/>.</summary>
     public static void WriteContent(Utf8JsonWriter json, SharedStack stack)
     {
         WriteActions(json, "pieces", stack.Pieces);
         WriteActions(json, "removed", stack.Removed);
-        WriteTime(json, "arranged", stack.Arranged);
-        if (stack.Playlist is { } playlist)
-        {
-            json.WriteString("playlist", playlist);
-        }
-
-        WriteTime(json, "linked", stack.Linked);
+        json.WriteNumber("arranged", stack.Arranged);
+        json.WriteString("playlist", stack.Playlist);
+        json.WriteNumber("linked", stack.Linked);
         UnknownEntities.WriteUnknownFields(json, stack.Unknown);
     }
 
@@ -59,9 +51,9 @@ internal static class StackFile
     {
         Pieces = s_file.Entries(root, "pieces", ReadAction, static piece => piece.Id),
         Removed = s_file.Entries(root, "removed", ReadAction, static piece => piece.Id),
-        Arranged = ReadTime(root, "arranged"),
-        Playlist = Holds(root, "playlist") ? s_file.Text(root, "playlist") : null,
-        Linked = ReadTime(root, "linked"),
+        Arranged = Time(root, "arranged"),
+        Playlist = root.TryGetProperty("playlist", out JsonElement playlist) && playlist.ValueKind == JsonValueKind.Null ? null : s_file.Text(root, "playlist"),
+        Linked = Time(root, "linked"),
         Unknown = UnknownEntities.UnknownFieldsOf(root, s_rootFields),
     }.Settled();
 
@@ -80,7 +72,7 @@ internal static class StackFile
         {
             json.WriteStartObject();
             json.WriteString("id", action.Id);
-            WriteTime(json, "at", action.At);
+            json.WriteNumber("at", action.At);
             UnknownEntities.WriteUnknownFields(json, action.Unknown);
             json.WriteEndObject();
         }
@@ -88,20 +80,11 @@ internal static class StackFile
         json.WriteEndArray();
     }
 
-    private static void WriteTime(Utf8JsonWriter json, string name, DateTimeOffset? time)
-    {
-        if (time is { } at)
-        {
-            json.WriteString(name, at.UtcDateTime.ToString(TimeFormat, CultureInfo.InvariantCulture));
-        }
-    }
-
-    private static StackAction ReadAction(JsonElement action) => new(s_file.Id(action), s_file.Time(action, "at"))
+    private static StackAction ReadAction(JsonElement action) => new(s_file.Id(action), Time(action, "at"))
     {
         Unknown = UnknownEntities.UnknownFieldsOf(action, s_pieceFields),
     };
 
-    private static DateTimeOffset? ReadTime(JsonElement root, string name) => Holds(root, name) ? s_file.Time(root, name) : null;
-
-    private static bool Holds(JsonElement root, string name) => root.TryGetProperty(name, out JsonElement value) && value.ValueKind != JsonValueKind.Null;
+    private static long Time(JsonElement parent, string name) =>
+        parent.TryGetProperty(name, out JsonElement value) && value.ValueKind == JsonValueKind.Number && value.TryGetInt64(out long time) && time >= 0 ? time : throw s_file.Damaged(name);
 }
