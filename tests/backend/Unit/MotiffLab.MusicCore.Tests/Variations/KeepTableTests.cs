@@ -71,7 +71,7 @@ public class KeepTableTests
         foreach (IVariationOperation operation in VariationOperations.All)
         {
             KeepRow row = Assert.IsType<KeepRow>(KeepTable.Find(operation.Id));
-            Assert.Equal(row.Name, operation.Name);
+            Assert.Equal(row.NameIn(Words.English), operation.Name);
             foreach (KeepProperty property in Enum.GetValues<KeepProperty>())
             {
                 Assert.Equal(KeepTable.DisabledReason(operation.Id, Keep(property)), operation.DisabledReason(Keep(property)));
@@ -94,7 +94,7 @@ public class KeepTableTests
                 else
                 {
                     string name = property == KeepProperty.PitchOrder ? "pitch order" : property.ToString().ToLowerInvariant();
-                    Assert.Equal($"{row.Name} {row.WhatItChanges}, so it is off while Keep {name} is on.", reason);
+                    Assert.Equal($"{row.NameIn(Words.English)} {row.WhatItChangesIn(Words.English)}, so it is off while Keep {name} is on.", reason);
                 }
             }
         }
@@ -115,7 +115,7 @@ public class KeepTableTests
     public void Several_blocking_choices_are_all_named()
     {
         Assert.Equal(
-            "Simplify plays fewer, easier notes, so it is off while Keep pitches and Keep rhythm and Keep register are on.",
+            "Simplify plays fewer, easier notes, so it is off while Keep pitches, Keep rhythm and Keep register are on.",
             KeepTable.DisabledReason("V6", Keep(KeepProperty.Register, KeepProperty.Pitches, KeepProperty.Rhythm, KeepProperty.Harmony)));
     }
 

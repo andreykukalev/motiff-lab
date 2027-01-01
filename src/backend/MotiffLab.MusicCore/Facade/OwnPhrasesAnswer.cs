@@ -40,14 +40,14 @@ internal static class OwnPhrasesAnswer
             {
                 json.WriteStartObject();
                 json.WriteNumber("index", part.Index);
-                json.WriteString("letter", OwnPhrases.Letter(part.Index, words.IsRussian));
+                json.WriteString("letter", OwnPhrases.Letter(part.Index, words));
                 json.WriteString("name", part.Name);
                 PhrasePlace(json, part.Span, meter);
                 json.WriteEndObject();
             }
 
             json.WriteEndArray();
-            JsonWrite.Texts(json, "splitLetters", Enumerable.Range(0, Math.Max(phrase.Parts.Count, 1) + 1).Select(index => OwnPhrases.Letter(index, words.IsRussian)));
+            JsonWrite.Texts(json, "splitLetters", Enumerable.Range(0, Math.Max(phrase.Parts.Count, 1) + 1).Select(index => OwnPhrases.Letter(index, words)));
             json.WriteEndObject();
         }
 

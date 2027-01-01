@@ -23,7 +23,7 @@ internal static class PlaylistsFile
     /// <summary>The oldest build version that reads a file this build writes.</summary>
     public const int MinReader = 1;
 
-    private static readonly LibraryFile s_file = new(FormatName, "playlists", "плейлисты", Version, MinReader);
+    private static readonly LibraryFile s_file = new(FormatName, "playlists", Version, MinReader);
     private static readonly HashSet<string> s_rootFields = new(StringComparer.Ordinal) { "format", "version", "minReader", "playlists" };
     private static readonly HashSet<string> s_playlistFields = new(StringComparer.Ordinal) { "id", "name", "pieces" };
 

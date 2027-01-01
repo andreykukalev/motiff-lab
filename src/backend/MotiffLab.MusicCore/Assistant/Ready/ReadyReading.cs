@@ -39,21 +39,14 @@ internal sealed class ReadyReading(AssistantPiece piece)
     public string Run(AnswerPlace place) => _shown.Run(place.From, place.To);
 
     /// <summary>«Похоже, …»: what the app worked out from the notes.</summary>
-    public string Likely(string claim) => Words.T($"It seems {claim}", $"Похоже, {claim}");
+    public string Likely(string claim) => Words.Say("assistant.readyReading.itSeems", ("claim", claim));
 
     /// <summary>«ещё раз», «ещё 3 раза»; "once more", "3 more times": how often something is heard beside where it was asked about.</summary>
-    public string More(int count) => (Words.IsRussian, count) switch
-    {
-        (true, 1) => "ещё раз",
-        (true, _) => $"ещё {Words.Times(count)}",
-        (_, 1) => "once more",
-        (_, 2) => "twice more",
-        _ => $"{count} more times",
-    };
+    public string More(int count) => Words.Say("assistant.ready.more", ("count", count));
 
     /// <summary>«Часть нот ещё не проверена…» where <paramref name="noteIds"/> hold recognised notes still to check; null where none does.</summary>
     public string? Doubt(IEnumerable<string> noteIds) => Piece.Doubt.BarsOf(noteIds) is { Count: > 0 } bars
-        ? BarText.Ended(Words.T($"Some of the notes here are still to check: {Listed(bars)}", $"Часть нот здесь ещё нужно проверить: {Listed(bars)}"))
+        ? BarText.Ended(Words.Say("assistant.readyReading.someOfTheNotesHere", ("bars", Listed(bars))))
         : null;
 
     /// <summary>
@@ -72,12 +65,12 @@ internal sealed class ReadyReading(AssistantPiece piece)
     {
         [] => null,
         [var only] => Hear(only),
-        _ => new AnswerAction(AnswerActionKind.PlayAll, Words.T("Listen to all the places in a row", "Послушать все места подряд"), null) { Places = places },
+        _ => new AnswerAction(AnswerActionKind.PlayAll, Words.Say("assistant.readyReading.listenToAllThePlaces"), null) { Places = places },
     };
 
     public AnswerAction Hear(AnswerPlace place) =>
-        new(AnswerActionKind.Play, Words.T($"Listen to {Run(place)}", $"Послушать {Run(place)}"), place);
+        new(AnswerActionKind.Play, Words.Say("assistant.readyReading.listenTo", ("run", Run(place))), place);
 
     /// <summary>«Здесь первые 9.» where there are more places than an answer shows.</summary>
-    public string? Cut(int places) => places > MostPlaces ? Words.T($"The first {MostPlaces} here.", $"Здесь первые {MostPlaces}.") : null;
+    public string? Cut(int places) => places > MostPlaces ? Words.Say("assistant.readyReading.theFirstHere", ("mostPlaces", MostPlaces)) : null;
 }

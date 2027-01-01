@@ -39,7 +39,7 @@ internal abstract class MelodyOperation<TParameters> : VariationOperation<TParam
         MotifTexture texture = MotifTexture.Read(notes);
         if (texture.Melody.Count < 2)
         {
-            return NotAvailable(context.Words, "needs at least two melody notes", "нужны хотя бы две ноты мелодии");
+            return NotAvailable(context.Words, context.Words.Say("variations.melodyOperation.needsAtLeastTwoMelody"));
         }
 
         if (IsDiatonic(parameters) && context.Key is null)
@@ -50,10 +50,7 @@ internal abstract class MelodyOperation<TParameters> : VariationOperation<TParam
         int[] melody = [.. texture.Melody.Select(static note => note.Pitch.MidiNumber)];
         if (Intervals(parameters) is { } picked && picked.Indices[^1] >= melody.Length - 1)
         {
-            return NotAvailable(
-                context.Words,
-                $"is asked to change interval {picked.Indices[^1] + 1}, and the melody has {melody.Length - 1}",
-                $"нужно изменить интервал {picked.Indices[^1] + 1}, а в мелодии {context.Words.Count(melody.Length - 1, "", "", "интервал", "интервала", "интервалов")}");
+            return NotAvailable(context.Words, context.Words.Say("variations.melodyOperation.isAskedToChangeInterval", ("last", picked.Indices[^1] + 1), ("melodyCount", melody.Length - 1)));
         }
 
         if (MelodyPrecondition(melody, context.Key, parameters, context.Words) is { } reason)
@@ -67,7 +64,7 @@ internal abstract class MelodyOperation<TParameters> : VariationOperation<TParam
             Note note = texture.Melody[i];
             if (after[i] != melody[i] && texture.SoundingWith(note).Any(other => !IsMelody(texture, other) && other.Pitch.MidiNumber >= after[i]))
             {
-                return NotAvailable(context.Words, "would put a melody note at or under its accompaniment", "нота мелодии оказалась бы на уровне аккомпанемента или ниже");
+                return NotAvailable(context.Words, context.Words.Say("variations.melodyOperation.wouldPutAMelodyNote"));
             }
         }
 

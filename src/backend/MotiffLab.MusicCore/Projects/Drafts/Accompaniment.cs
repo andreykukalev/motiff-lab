@@ -52,14 +52,12 @@ internal static class Accompaniment
         ArgumentNullException.ThrowIfNull(made);
         if (made.Chords.Count != written.Bars.Count)
         {
-            throw new InvalidOperationException(words.T(
-                "The place has other bars now than this accompaniment was built for. Put the accompaniment again.",
-                "В месте теперь другие такты, чем те, на которые построено сопровождение. Положите сопровождение ещё раз."));
+            throw new InvalidOperationException(words.Say("projects.accompaniment.thePlaceHasOtherBars"));
         }
 
         if (made.Chords.All(static chord => chord.Root is null))
         {
-            throw new InvalidOperationException(words.T("There is no chord here to build on.", "Здесь нет ни одного аккорда, на котором строить."));
+            throw new InvalidOperationException(words.Say("projects.accompaniment.thereIsNoChordHere"));
         }
 
         AssemblyBar[] bars = Bars(written, MeterOver(made.Style, written.Bars));

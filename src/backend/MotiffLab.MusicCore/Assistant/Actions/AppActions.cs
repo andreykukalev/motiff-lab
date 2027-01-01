@@ -66,12 +66,12 @@ internal static class AppActions
         string[] sent = [.. new[] { "beats", "percent", "change" }.Where(name => parameters.GetProperty(name).ValueKind != JsonValueKind.Null)];
         if (sent.Length != 1)
         {
-            return ToolResult.Refused(piece.Words.T("Send one of \"beats\", \"percent\" and \"change\", the others null.", "Нужно одно из трёх: «beats», «percent» или «change», остальные — null."));
+            return ToolResult.Refused(piece.Words.Say("assistant.appActions.sendOneOfBeatsPercent"));
         }
 
         int value = parameters.GetProperty(sent[0]).GetInt32();
         return value == 0
-            ? ToolResult.Refused(piece.Words.T("A change of 0 changes nothing.", "Изменение на 0 ничего не меняет."))
+            ? ToolResult.Refused(piece.Words.Say("assistant.appActions.aChangeOf0Changes"))
             : ToolResult.Acting(new(json => json.WriteNumber(sent[0], value)));
     }
 
@@ -85,7 +85,7 @@ internal static class AppActions
         }
 
         return one.Span == other.Span
-            ? ToolResult.Refused(piece.Words.T("The two places are the same.", "Это одно и то же место."))
+            ? ToolResult.Refused(piece.Words.Say("assistant.appActions.theTwoPlacesAreThe"))
             : ToolResult.Acting(new(json =>
             {
                 one.Write(json, "one", piece);

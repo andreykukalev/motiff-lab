@@ -1,0 +1,20 @@
+{
+  "fingers.fingeringSuggestion.aStretchOf": "a stretch of {intervalBy} ({in})",
+  "fingers.fingeringSuggestion.awkward": "awkward",
+  "fingers.fingeringSuggestion.awkwardEvenThisWay": "Awkward even this way: {bars}",
+  "fingers.fingeringSuggestion.chosenForALargeHand": "Chosen by the app for a large hand.",
+  "fingers.fingeringSuggestion.chosenForAMediumHand": "Chosen by the app for a medium-sized hand.",
+  "fingers.fingeringSuggestion.chosenForASmallHand": "Chosen by the app for a small hand.",
+  "fingers.fingeringSuggestion.crossingOverTheThumb": "crossing over the thumb",
+  "fingers.fingeringSuggestion.crossingsOverTheThumb": "{overs} {overs, plural, =1 {crossing} other {crossings}} over the thumb",
+  "fingers.fingeringSuggestion.noThumbPassingsPositionShifts": "No thumb passings, position shifts or stretches.",
+  "fingers.fingeringSuggestion.positionShift": "position shift",
+  "fingers.fingeringSuggestion.positionShifts": "{shiftsCount} {shiftsCount, plural, =1 {position shift} other {position shifts}} ({in})",
+  "fingers.fingeringSuggestion.stretch": "stretch",
+  "fingers.fingeringSuggestion.theHandMovesToAnother": "The hand moves to another position {shiftsCount} {shiftsCount, plural, =1 {time} other {times}}: {in}",
+  "fingers.fingeringSuggestion.theHandsWereWorkedOut": "The hands were worked out by the app: check them.",
+  "fingers.fingeringSuggestion.theThumbPassesUnderOr": "The thumb passes under or a finger crosses over it {passingsCount} {passingsCount, plural, =1 {time} other {times}}: {in}",
+  "fingers.fingeringSuggestion.theWidestStretchIs": "The widest stretch is {intervalBy}, {in}",
+  "fingers.fingeringSuggestion.thumbUnder": "thumb-under",
+  "fingers.fingeringSuggestion.thumbUnders": "{unders} {unders, plural, =1 {thumb-under} other {thumb-unders}}"
+}

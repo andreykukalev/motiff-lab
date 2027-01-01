@@ -187,7 +187,7 @@ internal static class DraftTryRequest
         {
             { Recipe: { } recipe } => TryLabels.Changes(recipe, row.Music, words),
             { Variant: { } variant } => DraftLabels.Variant(variant, words),
-            _ => words.T("put together before", "собрано раньше"),
+            _ => words.Say("facade.draftTry.putTogetherBefore"),
         });
         json.WriteBoolean("changeable", row.Recipe is not null);
         if (row.Recipe is { } made)

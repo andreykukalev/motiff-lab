@@ -70,17 +70,17 @@ internal sealed class PlaceAnswers
         string last = moves[^1].Chords[^1];
         int rounds = moves.Count(move => move.Closes && move.Chords[0] == first);
         string goes = rounds > 0 || first == last
-            ? _words.T($"the harmony leaves {first} and comes back{(rounds > 1 ? $" {_words.Times(rounds)}" : "")}.", $"гармония уходит от {first} и возвращается{(rounds > 1 ? $" {_words.Times(rounds)}" : "")}.")
-            : _words.T($"the harmony goes from {first} to {last}.", $"гармония идёт от {first} к {last}.");
+            ? _words.Say("assistant.placeAnswers.theHarmonyLeavesAndComes", ("first", first), ("rounds", rounds > 1), ("rounds2", rounds))
+            : _words.Say("assistant.placeAnswers.theHarmonyGoesFromTo", ("first", first), ("last", last));
         var rows = new AnswerRows([.. moves.Take(MostMoves).Select(move => Row(move, unnamed))], Chords: true);
-        return new ReadyAnswer(Harmony, _words.T("Where does the harmony go here?", "Куда здесь идёт гармония?"), ReadyReading.Answer(
+        return new ReadyAnswer(Harmony, _words.Say("assistant.placeAnswers.whereDoesTheHarmonyGo"), ReadyReading.Answer(
             _reading.Likely(goes),
             [
                 rows,
-                moves.Length > MostMoves ? _words.T($"The first {MostMoves} moves here.", $"Здесь первые {MostMoves} ходов.") : null,
-                unnamed.Length > 0 ? BarText.Ended(_words.T($"Chords the app could not name: {_reading.Listed(unnamed)}", $"Аккорды без имени: {_reading.Listed(unnamed)}")) : null,
+                moves.Length > MostMoves ? _words.Say("assistant.placeAnswers.theFirstMovesHere", ("mostMoves", MostMoves)) : null,
+                unnamed.Length > 0 ? BarText.Ended(_words.Say("assistant.placeAnswers.chordsTheAppCouldNot", ("unnamed", _reading.Listed(unnamed)))) : null,
             ],
-            elsewhere ? new AnswerAction(AnswerActionKind.Ask, _words.T("Where else in the piece", "Где ещё в пьесе"), null) { Question = SameHarmony } : null));
+            elsewhere ? new AnswerAction(AnswerActionKind.Ask, _words.Say("assistant.placeAnswers.whereElseInThePiece"), null) { Question = SameHarmony } : null));
     }
 
     /// <summary>The move's bars and chords; with «→ ?» and its bar where the next chord has no name.</summary>
@@ -125,20 +125,20 @@ internal sealed class PlaceAnswers
 
         IReadOnlyList<Recurrence> found = StructureAnalyzer.Returns(_reading.Melody, motif, _reading.Piece.Meter);
         string what = _reading.Piece.OwnPhrases.Matching(_place) is { } own && (own.Part is { } part ? part.Name : own.Phrase.Name) is { } name
-            ? _words.T($"the melody of “{name}”", $"мелодия «{name}»")
-            : _words.T("this melody", "эта мелодия");
+            ? _words.Say("assistant.placeAnswers.theMelodyOf", ("name", name))
+            : _words.Say("assistant.placeAnswers.thisMelody");
         Recurrence[] shown = [.. found.Take(ReadyReading.MostPlaces)];
         AnswerPlace[] places = [.. shown.Select(place => _reading.Bars(place.FirstBar, place.LastBar))];
         string lead = found.Count == 0
-            ? _words.T($"{what} is heard nowhere else.", $"{what} больше нигде не звучит.")
-            : _words.T($"{what} is heard {_reading.More(found.Count)}{Pitch(found)}.", $"{what} звучит {_reading.More(found.Count)}{Pitch(found)}.");
+            ? _words.Say("assistant.placeAnswers.isHeardNowhereElse", ("what", what))
+            : _words.Say("assistant.placeAnswers.isHeard", ("what", what), ("more", _reading.More(found.Count)), ("pitch", Pitch(found)));
         int[] changed = [.. found.Where(static place => place.Changes > 0).Select(static place => place.FirstBar)];
-        return new ReadyAnswer(Returns, _words.T("Where does this music come back?", "Где эта музыка возвращается?"), ReadyReading.Answer(
+        return new ReadyAnswer(Returns, _words.Say("assistant.placeAnswers.whereDoesThisMusicCome"), ReadyReading.Answer(
             _reading.Likely(lead),
             [
                 places.Length > 0 ? new AnswerPlaces(places) : null,
                 _reading.Cut(found.Count),
-                changed.Length > 0 ? BarText.Ended(_words.T($"With some notes changed, from {_reading.Listed(changed)}", $"С изменёнными нотами, с тактов: {_reading.Listed(changed)}")) : null,
+                changed.Length > 0 ? BarText.Ended(_words.Say("assistant.placeAnswers.withSomeNotesChangedFrom", ("changed", _reading.Listed(changed)))) : null,
                 _reading.Doubt((found.Count == 0 ? _reading.Melody : motif).Select(static note => note.Id).Concat(found.SelectMany(static place => place.NoteIds))),
             ],
             _reading.Hear(places)));
@@ -148,25 +148,25 @@ internal sealed class PlaceAnswers
     private string Pitch(IReadOnlyList<Recurrence> found)
     {
         int moved = found.Count(static place => place.Transposition != 0);
-        return moved == 0 ? found.Count == 1 ? _words.T(", at the same pitch", ", на той же высоте") : _words.T(", always at the same pitch", ", всегда на той же высоте")
-            : moved == found.Count ? _words.T(", at another pitch", ", на другой высоте")
-            : _words.T($", {_words.Times(moved)} of them at another pitch", $", из них {_words.Times(moved)} на другой высоте");
+        return moved == 0 ? found.Count == 1 ? _words.Say("assistant.placeAnswers.atTheSamePitch") : _words.Say("assistant.placeAnswers.alwaysAtTheSamePitch")
+            : moved == found.Count ? _words.Say("assistant.placeAnswers.atAnotherPitch")
+            : _words.Say("assistant.placeAnswers.timesOfThemAtAnother", ("moved", moved));
     }
 
     /// <summary>«Где музыка здесь останавливается?»; asked only where the app read a stop, for it says nothing where it is not sure.</summary>
     private ReadyAnswer StopsAnswer(DnaCadence[] here, bool others)
     {
-        string count = _words.Count(here.Length, "stop", "stops", "остановка", "остановки", "остановок");
+        string count = _words.Say("assistant.placeAnswers.stops", ("hereCount", here.Length));
         DnaCadence[] told = [.. here.Take(MostStops)];
-        return new ReadyAnswer(Stops, _words.T("Where does the music stop here?", "Где музыка здесь останавливается?"), ReadyReading.Answer(
-            _reading.Likely(_words.T($"there {(here.Length == 1 ? "is" : "are")} {count} here.", $"здесь {count}.")),
+        return new ReadyAnswer(Stops, _words.Say("assistant.placeAnswers.whereDoesTheMusicStop"), ReadyReading.Answer(
+            _reading.Likely(_words.Say("assistant.placeAnswers.thereAreHere", ("hereCount", here.Length), ("count", count))),
             [
                 .. told.Select(Told),
-                here.Length > told.Length ? _words.T($"The first {told.Length} here.", $"Здесь первые {told.Length}.") : null,
+                here.Length > told.Length ? _words.Say("assistant.placeAnswers.theFirstHere", ("toldCount", told.Length)) : null,
             ],
             [
-                .. told.Select(stop => _reading.Hear(Heard(stop)) with { Label = _words.T($"Listen to the stop {_reading.In(stop.Bar, stop.Bar)}", $"Послушать остановку {_reading.In(stop.Bar, stop.Bar)}") }),
-                others ? new AnswerAction(AnswerActionKind.Ask, _words.T("Where else such stops are", "Где ещё такие остановки"), null) { Question = OtherStops } : null,
+                .. told.Select(stop => _reading.Hear(Heard(stop)) with { Label = _words.Say("assistant.placeAnswers.listenToTheStop", ("in", _reading.In(stop.Bar, stop.Bar))) }),
+                others ? new AnswerAction(AnswerActionKind.Ask, _words.Say("assistant.placeAnswers.whereElseSuchStopsAre"), null) { Question = OtherStops } : null,
             ]));
     }
 
@@ -176,8 +176,8 @@ internal sealed class PlaceAnswers
         string note = Name(stop.At);
         string where = Words.Capitalize(_reading.In(stop.Bar, stop.Bar));
         return stop.Kind == CloseKind.Full
-            ? _words.T($"{where} the melody comes to the note {note}, and the music comes to rest: a full stop.", $"{where} мелодия приходит к ноте {note}, и музыка успокаивается: это полная остановка.")
-            : _words.T($"{where} the melody pauses on the note {note}, and the music waits to go on.", $"{where} мелодия замирает на ноте {note}, и музыка ждёт продолжения.");
+            ? _words.Say("assistant.placeAnswers.theMelodyComesToThe", ("where", where), ("note", note))
+            : _words.Say("assistant.placeAnswers.theMelodyPausesOnThe", ("where", where), ("note", note));
     }
 
     /// <summary>The melody's note at <paramref name="at"/>, spelt in the key there.</summary>
@@ -194,10 +194,10 @@ internal sealed class PlaceAnswers
     private ReadyAnswer OtherStopsAnswer(DnaCadence[] others)
     {
         int full = others.Count(static stop => stop.Kind == CloseKind.Full);
-        string count = _words.Count(others.Length, "more stop", "more stops", "остановка", "остановки", "остановок");
+        string count = _words.Say("assistant.placeAnswers.moreStops", ("othersCount", others.Length));
         DnaCadence[] shown = [.. others.Take(ReadyReading.MostPlaces)];
-        return new ReadyAnswer(OtherStops, _words.T("Where else are there such stops?", "Где ещё такие остановки?"), ReadyReading.Answer(
-            _reading.Likely(_words.T($"the piece has {count}, {full} of them full.", $"в пьесе ещё {count}, из них полных: {full}.")),
+        return new ReadyAnswer(OtherStops, _words.Say("assistant.placeAnswers.whereElseAreThereSuch"), ReadyReading.Answer(
+            _reading.Likely(_words.Say("assistant.placeAnswers.thePieceHasOfThem", ("count", count), ("full", full))),
             [new AnswerPlaces([.. shown.Select(stop => _reading.Bars(stop.Bar, stop.Bar))]), _reading.Cut(others.Length)],
             _reading.Hear([.. shown.Select(Heard)])))
         { Listed = false };
@@ -212,10 +212,10 @@ internal sealed class PlaceAnswers
             return null;
         }
 
-        string question = _words.T("Where else is this harmony heard?", "Где ещё звучит эта гармония?");
+        string question = _words.Say("assistant.placeAnswers.whereElseIsThisHarmony");
         if (fact.Certainty == FactCertainty.Uncertain)
         {
-            return new ReadyAnswer(SameHarmony, question, ReadyReading.Answer(fact.Text, [_words.T("Looking by the few that have one would be a guess.", "Искать по обрывкам значило бы гадать.")]));
+            return new ReadyAnswer(SameHarmony, question, ReadyReading.Answer(fact.Text, [_words.Say("assistant.placeAnswers.lookingByTheFewThat")]));
         }
 
         AnswerPlace[] places = [.. fact.Places.Select(Bars)];
@@ -226,7 +226,7 @@ internal sealed class PlaceAnswers
             _reading.Likely(fact.Text),
             [
                 places.Length > 0 ? new AnswerPlaces(places) : null,
-                moved.Length > 0 ? _words.T($"The same steps in another key, with other chords: {others}.", $"Те же ступени в другой тональности, другими аккордами: {others}.") : null,
+                moved.Length > 0 ? _words.Say("assistant.placeAnswers.theSameStepsInAnother", ("others", others)) : null,
             ],
             _reading.Hear(places)));
 

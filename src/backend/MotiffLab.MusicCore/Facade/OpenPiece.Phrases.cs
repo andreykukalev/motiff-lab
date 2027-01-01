@@ -134,9 +134,7 @@ internal sealed partial class OpenPiece
 
         return StateOf(request.Object("expected")).In(Piece.End).Equals(phrases)
             ? StateOf(request.Object("restore"))
-            : throw FacadeException.Unavailable(Words.T(
-                "The phrases have changed since, so this step can no longer be undone.",
-                "Фразы с тех пор изменились, этот шаг уже не отменить."));
+            : throw FacadeException.Unavailable(Words.Say("facade.phrases.thePhrasesHaveChangedSince"));
     }
 
     /// <summary>

@@ -96,23 +96,23 @@ public sealed record ReadingMark(ReadingMarkKind Kind, int Bar, int Last, int? S
     public string Text(Words words)
     {
         string bars = Kind is ReadingMarkKind.Meter or ReadingMarkKind.Key
-            ? words.T($"from bar {Bar}", $"с такта {Bar}")
+            ? words.Say("import.readingMark.fromBar", ("bar", Bar))
             : words.Bars(Bar, Last);
         string staff = Staff switch
         {
-            1 => words.T("upper staff", "верхний стан"),
-            2 => words.T("lower staff", "нижний стан"),
-            _ => words.T($"staff {Staff}", $"стан {Staff}"),
+            1 => words.Say("import.readingMark.upperStaff"),
+            2 => words.Say("import.readingMark.lowerStaff"),
+            _ => words.Say("import.readingMark.staff", ("staff", $"{Staff}")),
         };
         string what = Kind switch
         {
-            ReadingMarkKind.Meter => words.T($"Time signature here: {Value}", $"Размер здесь {Value}"),
-            ReadingMarkKind.Key => words.T($"Key signature here: {KeyText(words)}", $"Тональность здесь: {KeyText(words)}"),
-            ReadingMarkKind.Clef => Value == "bass" ? words.T($"Bass clef here, {staff}", $"Здесь басовый ключ, {staff}") : words.T($"Treble clef here, {staff}", $"Здесь скрипичный ключ, {staff}"),
-            ReadingMarkKind.Octave => Value == "8va" ? words.T($"8va here (an octave higher), {staff}", $"Здесь 8va (октавой выше), {staff}") : words.T($"8vb here (an octave lower), {staff}", $"Здесь 8vb (октавой ниже), {staff}"),
-            ReadingMarkKind.Triplets => Value == "yes" ? words.T("Triplets here", "Здесь триоли") : words.T("No triplets here", "Здесь нет триолей"),
-            ReadingMarkKind.Hands => words.T("Hands swapped", "Руки перепутаны"),
-            _ => words.T("Read badly", "Прочитано плохо"),
+            ReadingMarkKind.Meter => words.Say("import.readingMark.timeSignatureHere", ("value", Value)),
+            ReadingMarkKind.Key => words.Say("import.readingMark.keySignatureHere", ("keyText", KeyText(words))),
+            ReadingMarkKind.Clef => Value == "bass" ? words.Say("import.readingMark.bassClefHere", ("staff", staff)) : words.Say("import.readingMark.trebleClefHere", ("staff", staff)),
+            ReadingMarkKind.Octave => Value == "8va" ? words.Say("import.readingMark.8vaHereAnOctaveHigher", ("staff", staff)) : words.Say("import.readingMark.8vbHereAnOctaveLower", ("staff", staff)),
+            ReadingMarkKind.Triplets => Value == "yes" ? words.Say("import.readingMark.tripletsHere") : words.Say("import.readingMark.noTripletsHere"),
+            ReadingMarkKind.Hands => words.Say("import.readingMark.handsSwapped"),
+            _ => words.Say("import.readingMark.readBadly"),
         };
         return $"{what}, {bars}";
     }

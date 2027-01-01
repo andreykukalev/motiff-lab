@@ -82,12 +82,12 @@ internal static class AnswerActions
             if (!ground.InDraft && Heard(part, ground) is { } bars && played.Add(Written(bars)))
             {
                 string place = ground.Bars.Numerals(bars);
-                actions.Add(new AnswerAction(AnswerActionKind.Play, ground.Words.T($"Play {place}", $"Сыграть {place}"), bars));
+                actions.Add(new AnswerAction(AnswerActionKind.Play, ground.Words.Say("assistant.answerActions.play", ("place", place)), bars));
             }
 
             if (compares(index) && ground.Compared is { } draft)
             {
-                actions.Add(new AnswerAction(AnswerActionKind.Compare, ground.Words.T("Play both versions", "Сыграть оба варианта"), Led(new AnswerPlace(draft.From, draft.To), ground), draft));
+                actions.Add(new AnswerAction(AnswerActionKind.Compare, ground.Words.Say("assistant.answerActions.playBothVersions"), Led(new AnswerPlace(draft.From, draft.To), ground), draft));
             }
 
             acting.Add(part with { Actions = actions });

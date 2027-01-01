@@ -170,8 +170,6 @@ internal static class HandLeaps
 
     /// <summary>"4 jumps, the widest an octave and a minor 6th", "a jump of an octave"; "4 прыжка, самый большой — на октаву и малую сексту".</summary>
     internal static string What(int count, int largest, Words w) => count == 1
-        ? w.T($"a jump of {w.IntervalBy(largest)}", $"прыжок на {w.IntervalBy(largest)}")
-        : w.T(
-            $"{count} jumps, the widest {w.IntervalBy(largest)}",
-            $"{w.Count(count, "", "", "прыжок", "прыжка", "прыжков")}, самый большой — на {w.IntervalBy(largest)}");
+        ? w.Say("analysis.handLeaps.aJumpOf", ("intervalBy", w.IntervalBy(largest)))
+        : w.Say("analysis.handLeaps.jumpsTheWidest", ("count", count), ("intervalBy", w.IntervalBy(largest)));
 }

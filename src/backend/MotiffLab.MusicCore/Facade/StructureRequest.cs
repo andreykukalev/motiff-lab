@@ -121,7 +121,7 @@ internal static class StructureRequest
         json.WriteEndObject();
 
         MusicalKey Moved(MusicalKey of) => new(Transposition.Moved(of.Fifths, semitones), of.Mode);
-        string Named(DnaKey of) => Guessed(of) ? words.T($"seems {Moved(of.Key).NameIn(words)}", $"похоже, {Moved(of.Key).NameIn(words)}") : Moved(of.Key).NameIn(words);
+        string Named(DnaKey of) => Guessed(of) ? words.Say("facade.structure.seems", ("moved", Moved(of.Key).NameIn(words))) : Moved(of.Key).NameIn(words);
         static bool Guessed(DnaKey of) => !of.Own && (of.ModeInferred || of.KeyInferred);
     }
 }

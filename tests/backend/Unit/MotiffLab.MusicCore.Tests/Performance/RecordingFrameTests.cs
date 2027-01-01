@@ -90,7 +90,7 @@ public class RecordingFrameTests
         Assert.True(written.Meter.HasPickup);
         Assert.Equal(new TimeSignature(3, 4), written.Meter.BarAt(new Tick(written.Meter.PickupDuration)).Signature);
         Assert.Equal(1, Assert.Single(written.Keys).Fifths);
-        Assert.Contains("выведены из нот «Amazing Grace (MusicXML)»", written.Report.Issues.Single(issue => issue.Code == BarGrid.IssueCode).RussianMessage, StringComparison.Ordinal);
+        Assert.Contains("выведены из нот «Amazing Grace (MusicXML)»", written.Report.Issues.Single(issue => issue.Code == BarGrid.IssueCode).Text(Words.Russian), StringComparison.Ordinal);
         Assert.Equal(found, RecordingFrame.Find(heard, Grace(), "Amazing Grace (MusicXML)"));
     }
 
@@ -294,5 +294,15 @@ public class RecordingFrameTests
         Assert.Equal("12а", new GridBarNumber(12, 1).Text(Words.Russian));
         Assert.Equal("12b", new GridBarNumber(12, 2).Text(Words.English));
         Assert.Equal("", new GridBarNumber(null).Text(Words.Russian));
+    }
+
+    [Theory]
+    [InlineData(TextLanguage.Russian, 28, "12я", "12а")]
+    [InlineData(TextLanguage.English, 26, "12z", "12a")]
+    public void The_letters_of_inserted_bars_start_again_past_the_alphabet(TextLanguage language, int letters, string last, string next)
+    {
+        var words = new Words(language);
+        Assert.Equal(last, new GridBarNumber(12, letters).Text(words));
+        Assert.Equal(next, new GridBarNumber(12, letters + 1).Text(words));
     }
 }

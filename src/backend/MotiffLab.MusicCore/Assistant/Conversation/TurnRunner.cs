@@ -19,9 +19,7 @@ public static class TurnRunner
         foreach ((ToolCall call, int index) in calls.Select((call, index) => (call, index)))
         {
             ToolResult result = callsBefore + index >= OfferedTools.MostToolCalls
-                ? ToolResult.Refused(w.T(
-                    $"A question takes at most {OfferedTools.MostToolCalls} tool calls; answer with what you have.",
-                    $"На один вопрос — не больше {OfferedTools.MostToolCalls} вызовов инструментов; ответьте по тому, что уже есть."))
+                ? ToolResult.Refused(w.Say("assistant.turnRunner.aQuestionTakesAtMost", ("mostToolCalls", OfferedTools.MostToolCalls)))
                 : OfferedTools.Call(piece, call.Name, call.Arguments);
             outcomes.Add(new ToolOutcome(call.Id, call.Name, Written(piece, call.Name, result)));
         }

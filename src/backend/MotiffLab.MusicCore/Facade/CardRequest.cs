@@ -156,7 +156,7 @@ internal static class CardRequest
 
         json.WriteStartObject("phrase");
         json.WriteNumber("number", own.Phrase.Number);
-        json.WriteString("letter", own.Part is { } part ? OwnPhrases.Letter(part.Index, words.IsRussian) : null);
+        json.WriteString("letter", own.Part is { } part ? OwnPhrases.Letter(part.Index, words) : null);
         json.WriteString("name", own.Part is null ? own.Phrase.Name : own.Part.Name);
         json.WriteEndObject();
     }

@@ -26,18 +26,20 @@ public enum TermOpens
     Map,
 }
 
-/// <summary>A music term an answer may link: its id, its name and one line in both languages, and where it leads.</summary>
-public sealed record AnswerTerm(string Id, string English, string Russian, string LineEnglish, string LineRussian, TermOpens Opens, string? Target = null)
+/// <summary>A music term an answer may link: its id, the keys of its name and its one line, and where it leads.</summary>
+public sealed record AnswerTerm(string Id, string NameKey, string LineKey, TermOpens Opens, string? Target = null)
 {
-    public string Name(Words words) => words.T(English, Russian);
+    private static readonly TextLanguage[] s_languages = Enum.GetValues<TextLanguage>();
 
-    public string Line(Words words) => words.T(LineEnglish, LineRussian);
+    public string Name(Words words) => words.Say(NameKey);
+
+    public string Line(Words words) => words.Say(LineKey);
 
     /// <summary>
-    /// Whether <paramref name="label"/> names this term, in either language and in any grammatical case
+    /// Whether <paramref name="label"/> names this term, in any language and in any grammatical case
     /// (<see cref="WordForms"/>): «квинтового круга» names «квинтовый круг», «тонику» names «тоника», «тональность» does not.
     /// </summary>
-    public bool IsNamedBy(string label) => WordForms.Is(label, English) || WordForms.Is(label, Russian);
+    public bool IsNamedBy(string label) => s_languages.Any(language => WordForms.Is(label, Name(new Words(language))));
 }
 
 /// <summary>
@@ -52,75 +54,29 @@ public static class AnswerTerms
     /// <summary>The terms, as an answer about a piece most often uses them.</summary>
     public static IReadOnlyList<AnswerTerm> All { get; } =
     [
-        new("circleOfFifths", "circle of fifths", "квинтовый круг",
-            "The keys in a ring, each a fifth from the next; neighbours share all their notes but one.",
-            "Тональности по кругу, каждая на квинту от соседней; у соседей все звуки, кроме одного, общие.", TermOpens.Keys),
-        new("keySignature", "key signature", "ключевые знаки",
-            "The sharps or flats after the clef that hold for the whole piece.",
-            "Диезы или бемоли после ключа, которые действуют во всей пьесе.", TermOpens.Keys),
-        new("relativeKey", "relative key", "параллельная тональность",
-            "A major and a minor key with the same key signature, like C major and A minor.",
-            "Мажор и минор с одинаковыми ключевыми знаками, как до мажор и ля минор.", TermOpens.Keys),
-        new("parallelKey", "parallel key", "одноимённая тональность",
-            "A major and a minor key on the same tonic, like C major and C minor.",
-            "Мажор и минор от одной тоники, как до мажор и до минор.", TermOpens.Keys),
-        new("tonic", "tonic", "тоника",
-            "The home note and chord of the key: where the music comes to rest.",
-            "Главный звук и аккорд тональности: здесь музыка приходит к покою.", TermOpens.Keys),
-        new("subdominant", "subdominant", "субдоминанта",
-            "The chord on the fourth step: a move away from home, often before the dominant.",
-            "Аккорд на четвёртой ступени: шаг в сторону от дома, часто перед доминантой.", TermOpens.Keys),
-        new("dominant", "dominant", "доминанта",
-            "The chord on the fifth step: the tension that pulls back to the tonic.",
-            "Аккорд на пятой ступени: напряжение, которое тянет обратно к тонике.", TermOpens.Keys),
-        new("triad", "triad", "трезвучие",
-            "Three notes stacked in thirds: the root, the third and the fifth.",
-            "Три звука по терциям: основной тон, терция и квинта.", TermOpens.Chord, "major"),
-        new("seventhChord", "seventh chord", "септаккорд",
-            "A triad with one more third on top: four notes.",
-            "Трезвучие с ещё одной терцией сверху: четыре звука.", TermOpens.Chord, "dominant7"),
-        new("dominantSeventh", "dominant seventh", "доминантсептаккорд",
-            "The seventh chord on the fifth step; it pulls to the tonic hardest.",
-            "Септаккорд на пятой ступени; тянет к тонике сильнее всего.", TermOpens.Chord, "dominant7"),
-        new("inversion", "inversion", "обращение",
-            "The same chord with another of its notes in the bass.",
-            "Тот же аккорд, но в басу другой его звук.", TermOpens.Chord, "major"),
-        new("harmonicMinor", "harmonic minor", "гармонический минор",
-            "Minor with a raised seventh step, which makes its dominant major.",
-            "Минор с повышенной седьмой ступенью: от неё доминанта становится мажорной.", TermOpens.Scale, "harmonicMinor"),
-        new("melodicMinor", "melodic minor", "мелодический минор",
-            "Minor with the sixth and seventh steps raised on the way up.",
-            "Минор с повышенными шестой и седьмой ступенями при движении вверх.", TermOpens.Scale, "melodicMinor"),
-        new("arpeggio", "arpeggio", "арпеджио",
-            "A chord played one note after another.",
-            "Аккорд, сыгранный по одному звуку.", TermOpens.Explorer, "arpeggio"),
-        new("albertiBass", "Alberti bass", "альбертиевы басы",
-            "A left-hand figure: the low, high, middle and high notes of a chord, over and over.",
-            "Фигура левой руки: нижний, верхний, средний и снова верхний звук аккорда, по кругу.", TermOpens.Explorer, "alberti"),
-        new("cadence", "cadence", "каденция",
-            "The chords that close a phrase: a full close comes to the tonic, a half close stops on the dominant.",
-            "Аккорды, которыми закрывается фраза: полная каденция приходит к тонике, половинная останавливается на доминанте.", TermOpens.Map),
-        new("modulation", "modulation", "модуляция",
-            "A move into another key that the music settles in for a while.",
-            "Переход в другую тональность, в которой музыка на время закрепляется.", TermOpens.Map),
-        new("form", "form", "форма",
-            "How the piece is built from its sections: what returns and what is new.",
-            "Как пьеса сложена из частей: что возвращается и что новое.", TermOpens.Map),
-        new("motif", "motif", "мотив",
-            "The shortest recognisable musical idea, which the piece repeats and changes.",
-            "Самая короткая узнаваемая музыкальная мысль, которую пьеса повторяет и меняет.", TermOpens.Map),
-        new("sequence", "sequence", "секвенция",
-            "The same figure repeated a step higher or lower.",
-            "Та же фигура, повторённая на ступень выше или ниже.", TermOpens.None),
-        new("syncopation", "syncopation", "синкопа",
-            "An accent on a weak beat or between beats, held over the strong one.",
-            "Акцент на слабой доле или между долями, который переходит через сильную.", TermOpens.None),
-        new("anacrusis", "upbeat", "затакт",
-            "Notes before the first full bar that lead into it.",
-            "Ноты перед первым полным тактом, которые ведут в него.", TermOpens.None),
-        new("pedalPoint", "pedal point", "органный пункт",
-            "A bass note held or repeated while the harmony above it changes.",
-            "Бас, который держится или повторяется, пока гармония над ним меняется.", TermOpens.None),
+        new("circleOfFifths", "assistant.terms.circleOfFifths.name", "assistant.terms.circleOfFifths.line", TermOpens.Keys),
+        new("keySignature", "assistant.terms.keySignature.name", "assistant.terms.keySignature.line", TermOpens.Keys),
+        new("relativeKey", "assistant.terms.relativeKey.name", "assistant.terms.relativeKey.line", TermOpens.Keys),
+        new("parallelKey", "assistant.terms.parallelKey.name", "assistant.terms.parallelKey.line", TermOpens.Keys),
+        new("tonic", "assistant.terms.tonic.name", "assistant.terms.tonic.line", TermOpens.Keys),
+        new("subdominant", "assistant.terms.subdominant.name", "assistant.terms.subdominant.line", TermOpens.Keys),
+        new("dominant", "assistant.terms.dominant.name", "assistant.terms.dominant.line", TermOpens.Keys),
+        new("triad", "assistant.terms.triad.name", "assistant.terms.triad.line", TermOpens.Chord, "major"),
+        new("seventhChord", "assistant.terms.seventhChord.name", "assistant.terms.seventhChord.line", TermOpens.Chord, "dominant7"),
+        new("dominantSeventh", "assistant.terms.dominantSeventh.name", "assistant.terms.dominantSeventh.line", TermOpens.Chord, "dominant7"),
+        new("inversion", "assistant.terms.inversion.name", "assistant.terms.inversion.line", TermOpens.Chord, "major"),
+        new("harmonicMinor", "assistant.terms.harmonicMinor.name", "assistant.terms.harmonicMinor.line", TermOpens.Scale, "harmonicMinor"),
+        new("melodicMinor", "assistant.terms.melodicMinor.name", "assistant.terms.melodicMinor.line", TermOpens.Scale, "melodicMinor"),
+        new("arpeggio", "assistant.terms.arpeggio.name", "assistant.terms.arpeggio.line", TermOpens.Explorer, "arpeggio"),
+        new("albertiBass", "assistant.terms.albertiBass.name", "assistant.terms.albertiBass.line", TermOpens.Explorer, "alberti"),
+        new("cadence", "assistant.terms.cadence.name", "assistant.terms.cadence.line", TermOpens.Map),
+        new("modulation", "assistant.terms.modulation.name", "assistant.terms.modulation.line", TermOpens.Map),
+        new("form", "assistant.terms.form.name", "assistant.terms.form.line", TermOpens.Map),
+        new("motif", "assistant.terms.motif.name", "assistant.terms.motif.line", TermOpens.Map),
+        new("sequence", "assistant.terms.sequence.name", "assistant.terms.sequence.line", TermOpens.None),
+        new("syncopation", "assistant.terms.syncopation.name", "assistant.terms.syncopation.line", TermOpens.None),
+        new("anacrusis", "assistant.terms.anacrusis.name", "assistant.terms.anacrusis.line", TermOpens.None),
+        new("pedalPoint", "assistant.terms.pedalPoint.name", "assistant.terms.pedalPoint.line", TermOpens.None),
     ];
 
     /// <summary>The term with this id, or null.</summary>

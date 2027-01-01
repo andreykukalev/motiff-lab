@@ -117,7 +117,7 @@ public sealed partial class MusicCoreFacade
             {
                 if (!fields.Has("pdf"))
                 {
-                    throw new FacadeException("originalAway", "This piece's PDF is not in its file: link the file again where it is (Привязать оригинал).");
+                    throw new FacadeException("originalAway", "This piece's PDF is not in its file: link the file again where it is.");
                 }
 
                 // Version 0.5, «Импорт папки»: the PDF read from where it is, matched by its fingerprint; never written into the file.

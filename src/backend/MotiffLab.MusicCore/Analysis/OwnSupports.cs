@@ -37,7 +37,7 @@ internal sealed class OwnSupports(OwnReading own, int? tempo, MeterMap meter, Wo
 
         if (tempo is not null && fact.Id == "character.tempo")
         {
-            supports.Add(Whole(SupportKind.Tempo, words.T("your tempo", "ваш темп")));
+            supports.Add(Whole(SupportKind.Tempo, words.Say("analysis.ownSupports.yourTempo")));
         }
 
         return supports.Count == 0 ? fact : fact with { Supports = supports };
@@ -53,13 +53,13 @@ internal sealed class OwnSupports(OwnReading own, int? tempo, MeterMap meter, Wo
         [.. own.Chords.Where(chord => chord.Span.Contains(tick) || chord == named).Select(chord => Of(chord.Span)), .. own.KeyAt(tick) is null ? [] : new[] { Key }];
 
     /// <summary>«ваша тональность».</summary>
-    public FactSupport Key => Whole(SupportKind.Key, words.T("your key", "ваша тональность"));
+    public FactSupport Key => Whole(SupportKind.Key, words.Say("analysis.ownSupports.yourKey"));
 
     /// <summary>«ваш аккорд, 13.»: a chord by its bars.</summary>
     public FactSupport Of(TickSpan chord)
     {
         int[] bars = OwnPlaces.Bars(meter, chord);
-        string Said(BarText text) => $"{words.T("your chord", "ваш аккорд")}, {text.Bars(bars, 1)}";
+        string Said(BarText text) => words.Say("analysis.ownSupports.yourChord", ("bars", text.Bars(bars, 1)));
         return new FactSupport(SupportKind.Chord, Said(_shown), Said(_spoken), chord);
     }
 

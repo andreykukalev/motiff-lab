@@ -52,12 +52,11 @@ internal static class HarmonyReturns
 
         string what = Said(moves, w);
         string text = found.Count == 0
-            ? w.T($"{what}: this move is heard nowhere else.", $"{what}: этот ход больше нигде не звучит.")
-            : w.T($"{what} is heard {More(found.Count)}", $"{what} звучит ещё {w.Times(found.Count)}")
-                + (found.Count > MostPlaces ? w.T($"; the first {MostPlaces} here.", $"; здесь первые {MostPlaces}.") : ".");
-        string basis = w.T(
-            "The selection's chords bar by bar as the piece map reads them: in each bar the chord held longest, by its triad; an unclear chord breaks the move. The same succession is looked for in the whole piece by step and function in the key of each place, so it is found in another key too.",
-            "Аккорды выделения по тактам, как их читает карта пьесы: в каждом такте аккорд, звучащий дольше всех, по трезвучию; неуверенный аккорд прерывает ход. Тот же ход ищется во всей пьесе по ступеням и функциям в тональности каждого места, поэтому находится и в другой тональности.");
+            ? w.Say("analysis.harmonyReturns.thisMoveIsHeardNowhere", ("what", what))
+            : w.Say(
+                "analysis.harmonyReturns.isHeardTheFirstHere", ("what", what), ("more", More(found.Count)), ("foundCount", found.Count > MostPlaces),
+                ("mostPlaces", MostPlaces), ("foundCount2", found.Count));
+        string basis = w.Say("analysis.harmonyReturns.theSelectionsChordsBarBy");
         var fact = new MotifFact(FactId, FactLens.Harmony, FactCertainty.Inferred, text, basis)
         {
             Places = [.. found.Take(MostPlaces).Select(links => Place(map, notes, links, moves[0].Source.Key, span => own.NameOf(span) ?? reading?.NameOf(span), w))],
@@ -79,11 +78,9 @@ internal static class HarmonyReturns
         }
 
         bool piece = firstBar == map.FirstBar && lastBar == map.LastBar;
-        string where = piece ? w.T("of the piece", "пьесы") : w.T("of this place", "этого места");
-        string text = w.T($"No answer: {unnamed} of the {chords.Length} chords {where} have no name.", $"Ответа нет: без имени {unnamed} из {chords.Length} аккордов {where}.");
-        return new MotifFact(FactId, FactLens.Harmony, FactCertainty.Uncertain, text, w.T(
-            "A move is looked for by the chords the piece map names; with half of them unsure, looking by the rest would be a guess.",
-            "Ход ищется по аккордам, которым карта пьесы дала имя; когда половина из них неуверенная, искать по остальным значило бы гадать."));
+        string where = piece ? w.Say("analysis.harmonyReturns.ofThePiece") : w.Say("analysis.harmonyReturns.ofThisPlace");
+        string text = w.Say("analysis.harmonyReturns.noAnswerOfTheChords", ("unnamed", unnamed), ("chordsCount", chords.Length), ("where", where));
+        return new MotifFact(FactId, FactLens.Harmony, FactCertainty.Uncertain, text, w.Say("analysis.harmonyReturns.aMoveIsLookedFor"));
     }
 
     /// <summary>"once more", "twice more", "3 more times".</summary>

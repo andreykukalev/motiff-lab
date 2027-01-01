@@ -16,12 +16,6 @@ internal static class NoteNames
 
     private static readonly string[] s_subscripts = ["", "₁", "₂", "₃"];
 
-    private static readonly string[] s_russianOctaves =
-    [
-        "субсубконтроктава", "субконтроктава", "контроктава", "большая октава", "малая октава",
-        "первая октава", "вторая октава", "третья октава", "четвёртая октава", "пятая октава", "шестая октава",
-    ];
-
     /// <summary>A note's name spelled for a key signature: "F♯4" or "фа♯¹" with one sharp, "G♭4" or "соль♭¹" with six flats.</summary>
     /// <param name="fifths">Sharps (positive) or flats (negative) of the key signature in force, −7 to 7.</param>
     public static string Name(int midiNumber, int fifths, NoteNaming naming) => Name(midiNumber, fifths, naming, octave: true);
@@ -81,6 +75,6 @@ internal static class NoteNames
         ArgumentOutOfRangeException.ThrowIfNegative(midiNumber);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(midiNumber, 127);
         int octave = (midiNumber / 12) - 1;
-        return words.IsRussian ? s_russianOctaves[octave + 1] : $"octave {octave}";
+        return words.Say("events.noteNames.octave", ("octave", octave));
     }
 }

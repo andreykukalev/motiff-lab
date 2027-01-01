@@ -92,9 +92,7 @@ public sealed partial record Project
                 continue;
             }
 
-            string bars = words.Bars(section.FirstBar, section.LastBar);
-            string title = words.T($"Section {section.Label}, {bars}", $"Раздел {section.Label}, {bars}");
-            project = project.AddBookmark(new Bookmark(project.NextBookmarkId(ids), title, BookmarkCategory.StructureId, section.Span, FromPhrase: false, now));
+            project = project.AddBookmark(new Bookmark(project.NextBookmarkId(ids), section.TitleIn(words), BookmarkCategory.StructureId, section.Span, FromPhrase: false, now));
         }
 
         return project;

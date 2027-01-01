@@ -56,7 +56,7 @@ public class StackFileTests
         Assert.True(Read(file).IsReadOnly);
 
         file["minReader"] = 2;
-        Assert.Throws<ProjectFileException>(() => Read(file));
+        Assert.Contains("stack", Assert.Throws<ProjectFileException>(() => Read(file)).Message, StringComparison.Ordinal);
         Assert.Equal(new StackEnvelope(2, 2), StackEnvelope.Read(Encoding.UTF8.GetBytes(file.ToJsonString())));
     }
 

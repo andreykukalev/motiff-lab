@@ -93,20 +93,16 @@ internal static class HeardLengths
     /// <summary>The reason in a few words, for the Check drawer: "Pedal held", «Педаль нажата».</summary>
     public static string NameOf(LengthDoubt reason, Words words) => reason switch
     {
-        LengthDoubt.Pedal => words.T("Pedal held at the end", "Педаль нажата в конце"),
-        LengthDoubt.Long => words.T("Long note", "Долгая нота"),
+        LengthDoubt.Pedal => words.Say("import.heardLengths.pedalHeldAtTheEnd"),
+        LengthDoubt.Long => words.Say("import.heardLengths.longNote"),
         _ => throw new ArgumentOutOfRangeException(nameof(reason), reason, "Unknown length doubt."),
     };
 
     /// <summary>What the reason means for the notes, in plain words for the player.</summary>
     public static string Explain(LengthDoubt reason, Words words) => reason switch
     {
-        LengthDoubt.Pedal => words.T(
-            "The pedal is down when these notes end, so their release cannot be heard and their length may be written wrong.",
-            "Когда эти ноты заканчиваются, педаль нажата: снятия не слышно, и длительность могла записаться неверно."),
-        LengthDoubt.Long => words.T(
-            "These notes sound longer than a half note while the piano tone dies away, so where they end is a guess.",
-            "Эти ноты звучат дольше половинной, а звук фортепиано затухает, поэтому их конец угадан."),
+        LengthDoubt.Pedal => words.Say("import.heardLengths.thePedalIsDownWhen"),
+        LengthDoubt.Long => words.Say("import.heardLengths.theseNotesSoundLongerThan"),
         _ => throw new ArgumentOutOfRangeException(nameof(reason), reason, "Unknown length doubt."),
     };
 }

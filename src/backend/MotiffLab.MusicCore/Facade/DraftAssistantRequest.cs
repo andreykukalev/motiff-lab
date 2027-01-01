@@ -68,7 +68,7 @@ internal static class DraftAssistantRequest
     {
         DraftScope scope = ScopeOf(owner, request);
         ToolResult result = AssistantRequest.Result(request, request.Required("tool"), scope.Base);
-        return result.Proposal ?? throw FacadeException.BadRequest(result.Refusal ?? owner.Words.T("The call proposes nothing to accept.", "Этот вызов ничего не предлагает."));
+        return result.Proposal ?? throw FacadeException.BadRequest(result.Refusal ?? owner.Words.Say("facade.draftAssistant.theCallProposesNothingTo"));
     }
 
     private static DraftScope ScopeOf(OpenPiece owner, Request request)

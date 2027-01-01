@@ -96,7 +96,7 @@ internal static class MidiExporter
         }
 
         string stem = safe.ToString().Trim().TrimEnd('.');
-        return $"{(stem.Length == 0 ? "Motiff Lab" : stem)}.mid";
+        return $"{(stem.Length == 0 ? AppIdentity.Name : stem)}.mid";
     }
 
     /// <summary>The notes split into tracks: by hand when every note has one (right, then left), otherwise by source track.</summary>

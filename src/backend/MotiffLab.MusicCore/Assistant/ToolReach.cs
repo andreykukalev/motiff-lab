@@ -19,7 +19,5 @@ public sealed record ToolReach(IReadOnlyList<(int From, int To)> Places, Questio
     internal string? Refusal(int from, int to, Words words) =>
         HoldsNotes(from, to)
             ? null
-            : words.T(
-                $"{words.Bars(from, to)}: only the places asked about and the places the musician names in the question are read. Answer from the facts you have, or ask the musician to name the bars.",
-                $"{words.Bars(from, to)}: читаются только места, о которых спрашивают, и места, которые музыкант назвал в вопросе. Ответьте по известным фактам или попросите назвать такты.");
+            : words.Say("assistant.toolReach.onlyThePlacesAskedAbout", ("bars", words.Bars(from, to)));
 }

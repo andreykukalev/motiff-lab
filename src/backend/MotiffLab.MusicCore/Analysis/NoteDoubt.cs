@@ -110,9 +110,7 @@ public sealed class NoteDoubt
     }
 
     /// <summary>The doubt's sentence: the bars after «in» in English, listed after the colon in Russian.</summary>
-    private string Said(string inBars, string bars) => BarText.Ended(_words.T(
-        $"Rests on recognised notes still to check {inBars}",
-        $"Опирается на распознанные ноты, которые ещё нужно проверить: {bars}"));
+    private string Said(string inBars, string bars) => BarText.Ended(_words.Say("analysis.noteDoubt.restsOnRecognisedNotesStill", ("inBars", inBars), ("bars", bars)));
 
     /// <summary>"The notes in bar 5 are still to check."; «Ноты в такте 5 ещё не проверены.» for the bars given; null for none.</summary>
     public string? Unchecked(IReadOnlyList<int> bars)
@@ -124,7 +122,7 @@ public sealed class NoteDoubt
         }
 
         string where = _words.InBars(_words.Joined([.. bars.Select(static bar => bar.ToString(System.Globalization.CultureInfo.InvariantCulture))]), bars.Count == 1);
-        return _words.T($"The notes {where} are still to check.", $"Ноты {where} ещё не проверены.");
+        return _words.Say("analysis.noteDoubt.theNotesAreStillTo", ("where", where));
     }
 
     /// <summary>

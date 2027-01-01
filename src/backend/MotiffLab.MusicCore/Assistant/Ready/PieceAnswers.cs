@@ -24,14 +24,14 @@ internal sealed class PieceAnswers(ReadyReading reading)
 
         int full = map.Cadences.Count(static stop => stop.Kind == CloseKind.Full);
         int half = map.Cadences.Count - full;
-        string bars = _words.Count(map.LastBar - Math.Max(1, map.FirstBar) + 1, "bar", "bars", "такт", "такта", "тактов");
+        string bars = _words.Say("assistant.pieceAnswers.bars", ("lastBar", map.LastBar - Math.Max(1, map.FirstBar) + 1));
         string stops = map.Cadences.Count == 0
-            ? _words.T("The app found no stops in it.", "Остановок приложение в ней не нашло.")
-            : half == 0 ? _words.T($"The music comes to rest {_words.Times(full)}.", $"Музыка успокаивается {_words.Times(full)}.")
-            : full == 0 ? _words.T($"The music pauses {_words.Times(half)}; the app found no full stop.", $"Музыка замирает в ожидании {_words.Times(half)}, полных остановок приложение не нашло.")
-            : _words.T($"The music comes to rest {_words.Times(full)} and pauses {_words.Times(half)}.", $"Музыка успокаивается {_words.Times(full)}, замирает в ожидании {_words.Times(half)}.");
-        return new ReadyAnswer("piece.built", _words.T("How is the piece built?", "Как устроена пьеса?"), ReadyReading.Answer(
-            reading.Likely(_words.T($"it begins {map.Keys[0].Key.InKeyIn(_words)}, {bars} long.", $"она начинается {map.Keys[0].Key.InKeyIn(_words)}, в ней {bars}.")),
+            ? _words.Say("assistant.pieceAnswers.theAppFoundNoStops")
+            : half == 0 ? _words.Say("assistant.pieceAnswers.theMusicComesToRest", ("full", full))
+            : full == 0 ? _words.Say("assistant.pieceAnswers.theMusicPausesTimesThe", ("half", half))
+            : _words.Say("assistant.pieceAnswers.theMusicComesToRestTimes", ("full", full), ("half", half));
+        return new ReadyAnswer("piece.built", _words.Say("assistant.pieceAnswers.howIsThePieceBuilt"), ReadyReading.Answer(
+            reading.Likely(_words.Say("assistant.pieceAnswers.itBeginsLong", ("inKeyIn", map.Keys[0].Key.InKeyIn(_words)), ("bars", bars))),
             [stops, .. Stretches()]));
     }
 
@@ -39,16 +39,16 @@ internal sealed class PieceAnswers(ReadyReading reading)
     private IEnumerable<object> Stretches()
     {
         AnswerRow[] sections = [.. reading.Piece.OwnReading.Sections.Select(section => (Bars: reading.Piece.BarsOf(section.Span), section.Name))
-            .Select(section => new AnswerRow(reading.Bars(section.Bars.From, section.Bars.To), section.Name ?? _words.T("a section with no name", "раздел без имени")))];
+            .Select(section => new AnswerRow(reading.Bars(section.Bars.From, section.Bars.To), section.Name ?? _words.Say("assistant.pieceAnswers.aSectionWithNoName")))];
         if (sections.Length > 0)
         {
-            return [_words.T("Your sections:", "Ваши разделы:"), new AnswerRows(sections, Chords: false)];
+            return [_words.Say("assistant.pieceAnswers.yourSections"), new AnswerRows(sections, Chords: false)];
         }
 
         IReadOnlyList<DnaKey> keys = reading.Map.Keys;
         return keys.Count < 2 ? [] :
         [
-            _words.T("Its keys:", "Тональности:"),
+            _words.Say("assistant.pieceAnswers.itsKeys"),
             new AnswerRows([.. keys.Take(ReadyReading.MostPlaces).Select(key => new AnswerRow(reading.Bars(key.FirstBar, key.LastBar), key.Key.NameIn(_words)))], Chords: false),
             .. reading.Cut(keys.Count) is { } cut ? new object[] { cut } : [],
         ];
@@ -69,14 +69,12 @@ internal sealed class PieceAnswers(ReadyReading reading)
         AnswerRow[] others = [.. ideas.Skip(1).Select(idea => new AnswerRow(
             reading.Bars(idea.FirstBar, idea.LastBar),
             reading.More(idea.Occurrences.Count - 1)))];
-        return new ReadyAnswer("piece.repeats", _words.T("What comes back in it?", "Что в ней повторяется?"), ReadyReading.Answer(
-            reading.Likely(_words.T(
-                $"what comes back most often is what is heard {reading.In(most.FirstBar, most.LastBar)}: {reading.More(again.Length)}.",
-                $"чаще всего возвращается то, что звучит {reading.In(most.FirstBar, most.LastBar)}: {reading.More(again.Length)}.")),
+        return new ReadyAnswer("piece.repeats", _words.Say("assistant.pieceAnswers.whatComesBackInIt"), ReadyReading.Answer(
+            reading.Likely(_words.Say("assistant.pieceAnswers.whatComesBackMostOften", ("in", reading.In(most.FirstBar, most.LastBar)), ("more", reading.More(again.Length)))),
             [
                 new AnswerPlaces(places),
                 reading.Cut(again.Length),
-                others.Length > 0 ? _words.T("Also heard again:", "Возвращаются и другие места:") : null,
+                others.Length > 0 ? _words.Say("assistant.pieceAnswers.alsoHeardAgain") : null,
                 others.Length > 0 ? new AnswerRows(others, Chords: false) : null,
                 reading.Doubt(ideas.SelectMany(static idea => idea.Occurrences).SelectMany(static place => place.NoteIds)),
             ],

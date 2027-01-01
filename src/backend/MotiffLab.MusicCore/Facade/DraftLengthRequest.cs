@@ -60,7 +60,7 @@ internal static class DraftLengthRequest
         Request bars = request.Object("bars");
         int first = bars.Int("first") ?? throw FacadeException.BadRequest("Send \"bars\" {\"first\", \"last\"}, the bars of the source.");
         int last = bars.Int("last") ?? throw FacadeException.BadRequest("Send \"bars\" {\"first\", \"last\"}, the bars of the source.");
-        (int lowest, int highest) = Most(source.Music) ?? throw FacadeException.Unavailable(owner.Words.T("The Notes the place was cut from have no bars.", "В нотах, из которых вырезано место, нет тактов."));
+        (int lowest, int highest) = Most(source.Music) ?? throw FacadeException.Unavailable(owner.Words.Say("facade.draftLength.theNotesThePlaceWas"));
         if (first > last)
         {
             throw FacadeException.BadRequest("A place keeps at least one bar: \"first\" is at most \"last\".");
@@ -105,7 +105,7 @@ internal static class DraftLengthRequest
 
         if ((from.Project is null ? owner.Project : pieces(from.Project)) is not { } holder)
         {
-            reason = words.T("Open the piece the place was taken from to change its length.", "Откройте пьесу, из которой взято место, чтобы изменить его длину.");
+            reason = words.Say("facade.draftLength.openThePieceThePlace");
             return null;
         }
 
@@ -119,7 +119,7 @@ internal static class DraftLengthRequest
             return new Source(notes, piece, music);
         }
 
-        reason = words.T("The Notes the place was cut from are no longer in the piece.", "Нот, из которых вырезано место, больше нет в пьесе.");
+        reason = words.Say("facade.draftLength.theNotesThePlaceWasCut");
         return null;
     }
 

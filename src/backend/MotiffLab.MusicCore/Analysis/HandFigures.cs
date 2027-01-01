@@ -106,15 +106,13 @@ internal static class HandFigures
         IGrouping<(Hand?, string), Run>[] lines = Said(runs);
         runs = [.. lines.SelectMany(static line => line)];
         bool inferred = runs.Any(static run => run.Notes.Any(StaffHands.IsInferred));
-        string basis = w.T(
-            "Read hand by hand and bar by bar: chords struck together, octaves, one bass note, root and fifth, bass and chord, waltz bass, Alberti bass, a broken chord, a scale, repeated notes, a melody by step or in leaps; bars with the same figure joined. A bar's chord is the one it holds longest, named by its triad and said only where every bar's chord is clear. A bar whose figure these rules do not name, such as voices, has no line.",
-            "По каждой руке и такту: аккорды разом, октавы, бас одной нотой, бас с квинтой, бас и аккорд, вальсовый бас, альбертиев бас, разложенный аккорд, гамма, повторяющиеся ноты, мелодия по ступеням или скачками; такты с одинаковым рисунком собраны вместе. Аккорд такта — тот, что звучит в нём дольше всех, назван по трезвучию и сказан, только если уверенно найден в каждом такте. Такт, рисунок которого эти правила не называют (например, голоса), без строки.");
+        string basis = w.Say("analysis.handFigures.readHandByHandAnd");
         return new MotifFact(
             FactId,
             FactLens.Character,
             inferred ? FactCertainty.Inferred : FactCertainty.Detected,
             string.Join("; ", lines.Select(static line => line.Key.Item2)) + ".",
-            inferred ? $"{basis} {w.T("The hands were worked out by the app: check them.", "Руки определены приложением, проверьте.")}" : basis)
+            inferred ? w.Say("analysis.handFigures.theHandsWereWorkedOut", ("basis", basis)) : basis)
         {
             OwnChords = [.. runs.SelectMany(static run => run.Own)],
             Places = [.. lines.Select(line => FactPlace.Of(line.Key.Item2, line.SelectMany(static run => run.Notes)) with
@@ -303,8 +301,8 @@ internal static class HandFigures
     private static Figure? Melodic(int[] line, int classes, bool monotone)
     {
         int[] moves = [.. line.Zip(line.Skip(1), static (a, b) => b - a)];
-        int leaps = moves.Count(MotifAnalyzer.IsLeap);
-        if (line.Length >= 3 && MotifAnalyzer.MostlyByLeaps(moves) && classes <= 4)
+        int leaps = moves.Count(TextureReader.IsLeap);
+        if (line.Length >= 3 && TextureReader.MostlyByLeaps(moves) && classes <= 4)
         {
             return new Figure(FigureKind.Broken, WorkPlaces.ShapeOf(line));
         }
@@ -335,9 +333,9 @@ internal static class HandFigures
     {
         string who = run.Hand switch
         {
-            Hand.Right => w.T("Right hand", "Правая"),
-            Hand.Left => w.T("Left hand", "Левая"),
-            _ => w.T("Both hands", "Обе руки"),
+            Hand.Right => w.Say("analysis.handFigures.rightHand"),
+            Hand.Left => w.Say("analysis.handFigures.leftHand"),
+            _ => w.Say("analysis.handFigures.bothHands"),
         };
         (string after, IReadOnlyList<OwnChord> own) = run.Figure.Kind is FigureKind.Steps or FigureKind.Leaps or FigureKind.Scale or FigureKind.Held or FigureKind.Repeated
             ? (Sequence(run, chosen, meter, w), [])
@@ -348,27 +346,27 @@ internal static class HandFigures
     /// <summary>The figure in words: «разложенный аккорд вверх», "Alberti bass".</summary>
     private static string Named(Figure figure, Hand? hand, Words w) => figure.Kind switch
     {
-        FigureKind.Chords => w.T("chords struck together", "аккорды целиком"),
-        FigureKind.Octaves => hand == Hand.Left ? w.T("bass in octaves", "бас октавами") : w.T("octaves", "октавы"),
-        FigureKind.OneNote => w.T("one bass note", "бас одной нотой"),
-        FigureKind.Held => w.T("a long note", "долгая нота"),
-        FigureKind.Repeated => w.T("repeated notes", "повторяющиеся ноты"),
-        FigureKind.RootFifth => w.T("bass with root and fifth", "бас с квинтой"),
-        FigureKind.BassChord => w.T("bass note, then a chord", "бас и аккорд"),
-        FigureKind.Waltz => w.T("waltz bass (a bass note, then the chord twice)", "вальсовый бас (бас, потом аккорд дважды)"),
-        FigureKind.Alberti => w.T("Alberti bass", "альбертиев бас"),
-        FigureKind.Broken => w.T("broken chord", "разложенный аккорд") + Way(figure.Way, w),
-        FigureKind.Scale => w.T("scale", "гамма") + Way(figure.Way, w),
-        FigureKind.Steps => w.T("melody by step", "мелодия по ступеням"),
-        _ => w.T("melody in leaps", "мелодия скачками"),
+        FigureKind.Chords => w.Say("analysis.handFigures.chordsStruckTogether"),
+        FigureKind.Octaves => hand == Hand.Left ? w.Say("analysis.handFigures.bassInOctaves") : w.Say("analysis.handFigures.octaves"),
+        FigureKind.OneNote => w.Say("analysis.handFigures.oneBassNote"),
+        FigureKind.Held => w.Say("analysis.handFigures.aLongNote"),
+        FigureKind.Repeated => w.Say("analysis.handFigures.repeatedNotes"),
+        FigureKind.RootFifth => w.Say("analysis.handFigures.bassWithRootAndFifth"),
+        FigureKind.BassChord => w.Say("analysis.handFigures.bassNoteThenAChord"),
+        FigureKind.Waltz => w.Say("analysis.handFigures.waltzBassABassNote"),
+        FigureKind.Alberti => w.Say("analysis.handFigures.albertiBass"),
+        FigureKind.Broken => w.Say("analysis.handFigures.brokenChord", ("way", Way(figure.Way, w))),
+        FigureKind.Scale => w.Say("analysis.handFigures.scale", ("way", Way(figure.Way, w))),
+        FigureKind.Steps => w.Say("analysis.handFigures.melodyByStep"),
+        _ => w.Say("analysis.handFigures.melodyInLeaps"),
     };
 
     private static string Way(WorkShape way, Words w) => way switch
     {
-        WorkShape.Up => w.T(" up", " вверх"),
-        WorkShape.Down => w.T(" down", " вниз"),
-        WorkShape.UpAndBack => w.T(" up and back", " вверх и обратно"),
-        WorkShape.DownAndBack => w.T(" down and back", " вниз и обратно"),
+        WorkShape.Up => w.Say("analysis.handFigures.up"),
+        WorkShape.Down => w.Say("analysis.handFigures.down"),
+        WorkShape.UpAndBack => w.Say("analysis.handFigures.upAndBack"),
+        WorkShape.DownAndBack => w.Say("analysis.handFigures.downAndBack"),
         _ => "",
     };
 
@@ -392,9 +390,9 @@ internal static class HandFigures
         }
 
         int by = Math.Abs(moved.Transposition);
-        string interval = by <= 2 ? w.T("a step", "на ступень") : w.IsRussian ? $"на {w.IntervalBy(by)}" : w.IntervalBy(by);
+        string interval = by <= 2 ? w.Say("analysis.handFigures.aStep") : w.Say("analysis.handFigures.intervalBy", ("intervalBy", w.IntervalBy(by)));
         return moved.Transposition < 0
-            ? w.T($"; then the same figure {interval} lower", $"; дальше тот же рисунок {interval} ниже")
-            : w.T($"; then the same figure {interval} higher", $"; дальше тот же рисунок {interval} выше");
+            ? w.Say("analysis.handFigures.thenTheSameFigureLower", ("interval", interval))
+            : w.Say("analysis.handFigures.thenTheSameFigureHigher", ("interval", interval));
     }
 }

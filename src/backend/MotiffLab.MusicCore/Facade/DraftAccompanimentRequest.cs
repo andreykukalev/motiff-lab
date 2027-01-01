@@ -27,9 +27,7 @@ internal static class DraftAccompanimentRequest
         (Draft draft, DraftPlace place) = DraftTryRequest.PlaceOf(owner, request);
         SourceMusic written = place.BaseVariant.Music;
         IReadOnlyList<AccompanimentChord> chords = ChordsOf(owner, place);
-        string? reason = chords.Any(static chord => chord.Root is not null) ? null : owner.Words.T(
-            "The app names no chord here, so there is nothing to build an accompaniment on.",
-            "Приложение не назвало здесь ни одного аккорда, строить сопровождение не на чем.");
+        string? reason = chords.Any(static chord => chord.Root is not null) ? null : owner.Words.Say("facade.draftAccompaniment.theAppNamesNoChord");
         return Answer.Write(json =>
         {
             json.WriteString("draft", draft.Id);

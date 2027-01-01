@@ -69,7 +69,8 @@ public class MusicXmlImportGoldenTests
         ImportReport report = import.Report;
         text.Append("report: ").Append(report.Format).Append(", ").Append(report.TrackCount).Append(" tracks, ")
             .Append(report.NoteCount).Append(" notes, ").Append(report.MeasureCount).Append(" measures\n");
-        Section("issues", report.Issues);
+        Section("issues", report.Issues.Select(static issue =>
+            $"ImportIssue {{ Kind = {issue.Kind}, Code = {issue.Code}, Track = {issue.Track}, Count = {issue.Count}, Message = {issue.Message}, RussianMessage = {issue.Text(Words.Russian)} }}"));
         Section("parts", import.Parts);
         Section("bars", import.Meter.BarsBefore(import.End));
         Section("measures", import.Measures);

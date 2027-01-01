@@ -73,14 +73,14 @@ internal sealed record BarComparison(
     /// <summary>The kind in a word or two, for the marker above the bar: «добавлены ноты», "different bass".</summary>
     public static string NameOf(BarDifference difference, Words words) => difference switch
     {
-        BarDifference.None => words.T("as printed", "как в нотах"),
-        BarDifference.AddedNotes => words.T("added notes", "добавлены ноты"),
-        BarDifference.DifferentBass => words.T("different bass", "другой бас"),
-        BarDifference.Ornament => words.T("ornament", "украшение"),
-        BarDifference.Simplified => words.T("simplified", "упрощено"),
-        BarDifference.Octave => words.T("octave", "октава"),
-        BarDifference.Rhythm => words.T("rhythm", "ритм"),
-        BarDifference.Other => words.T("played differently", "иначе"),
+        BarDifference.None => words.Say("performance.barComparison.asPrinted"),
+        BarDifference.AddedNotes => words.Say("performance.barComparison.addedNotes"),
+        BarDifference.DifferentBass => words.Say("performance.barComparison.differentBass"),
+        BarDifference.Ornament => words.Say("performance.barComparison.ornament"),
+        BarDifference.Simplified => words.Say("performance.barComparison.simplified"),
+        BarDifference.Octave => words.Say("performance.barComparison.octave"),
+        BarDifference.Rhythm => words.Say("performance.barComparison.rhythm"),
+        BarDifference.Other => words.Say("performance.barComparison.playedDifferently"),
         _ => throw new ArgumentOutOfRangeException(nameof(difference), difference, "Unknown difference."),
     };
 

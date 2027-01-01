@@ -13,7 +13,7 @@ namespace MotiffLab.MusicCore.Assistant.Observations;
 /// </summary>
 internal static class ObservationsFile
 {
-    private static readonly LibraryFile s_file = new("motiff-lab-observations", "observations", "наблюдения", Version: 1, MinReader: 1);
+    private static readonly LibraryFile s_file = new("motiff-lab-observations", "observations", Version: 1, MinReader: 1);
     private static readonly HashSet<string> s_rootFields = new(StringComparer.Ordinal) { "format", "version", "minReader", "observations" };
     private static readonly HashSet<string> s_fields = new(StringComparer.Ordinal) { "id", "text", "createdAt", "updatedAt" };
 

@@ -80,7 +80,7 @@ internal static class MxlArchive
             {
                 throw new MusicXmlImportException(
                     MusicXmlImportFailure.TooLarge,
-                    "This compressed MusicXML file unpacks to more than 50 MB, the most Motiff Lab can import.");
+                    $"This compressed MusicXML file unpacks to more than 50 MB, the most {AppIdentity.Name} can import.");
             }
 
             output.Write(buffer, 0, read);
@@ -91,6 +91,5 @@ internal static class MxlArchive
 
     private static MusicXmlImportException Damaged(string reason) => new(
         MusicXmlImportFailure.Damaged,
-        $"This compressed MusicXML file (.mxl) is damaged: {reason}. Try exporting it again, or export uncompressed MusicXML (.musicxml).",
-        "Этот сжатый файл MusicXML (.mxl) повреждён: ноты из него не распаковать.");
+        w => w.Say("import.mxlArchive.damaged", ("reason", reason)));
 }

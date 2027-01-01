@@ -44,13 +44,13 @@ internal sealed class PlacesAnswers
         // Where hardly anything is common, all of it would be listed: that is said instead (brief 4.6.8).
         (ComparedBar From, ComparedBar To)[] other = compared.Are is PlacesAre.LittleInCommon or PlacesAre.OtherMeter ? [] : [.. Runs(pairs)];
         ComparedBar[] lone = [.. compared.Bars.Where(static bar => bar.First is null || bar.Second is null)];
-        return new ReadyAnswer("places.notes", _words.T("How do the notes differ?", "Чем различаются ноты?"), ReadyReading.Answer(
+        return new ReadyAnswer("places.notes", _words.Say("assistant.placesAnswers.howDoTheNotesDiffer"), ReadyReading.Answer(
             Lead(compared, same, pairs.Length),
             [
-                same < pairs.Length && other.Length == 0 && same > 0 ? _words.T("They have little in common, so there is nothing to lay side by side.", "Общего мало, поэтому сравнивать такт за тактом нечего.") : null,
-                other.Length > 0 ? _words.T("Other notes are here:", "Другие ноты здесь:") : null,
+                same < pairs.Length && other.Length == 0 && same > 0 ? _words.Say("assistant.placesAnswers.theyHaveLittleInCommon") : null,
+                other.Length > 0 ? _words.Say("assistant.placesAnswers.otherNotesAreHere") : null,
                 other.Length > 0 ? Table(other.Take(MostRows)) : null,
-                other.Length > MostRows ? _words.T($"The first {MostRows} here.", $"Здесь первые {MostRows}.") : null,
+                other.Length > MostRows ? _words.Say("assistant.placesAnswers.theFirstHere", ("mostRows", MostRows)) : null,
                 lone.Count(static bar => bar.First is not null) is var more and > 0 ? Longer(more, first: true) : null,
                 lone.Count(static bar => bar.Second is not null) is var others and > 0 ? Longer(others, first: false) : null,
                 _reading.Doubt(_reading.Piece.Notes.Where(note => first.Contains(note.Span.Onset) || second.Contains(note.Span.Onset)).Select(static note => note.Id)),
@@ -63,17 +63,17 @@ internal sealed class PlacesAnswers
     {
         if (compared.Are == PlacesAre.OtherMeter)
         {
-            return _words.T("The two places are in different meters, so their bars are not compared.", "Размер в этих двух местах разный, поэтому такты не сравниваются.");
+            return _words.Say("assistant.placesAnswers.theTwoPlacesAreIn");
         }
 
         string lead = same > 0 && same == pairs
-            ? _words.T("Bar by bar the notes are the same.", "Такт за тактом ноты одинаковые.")
+            ? _words.Say("assistant.placesAnswers.barByBarTheNotes")
             : same == 0
-                ? _words.T("The two places have no bar with the same notes.", "Одинаковых по нотам тактов в этих двух местах нет.")
-                : _words.T($"The notes are the same in {same} of {pairs} bars.", $"Одинаковых тактов {same} из {pairs}.");
+                ? _words.Say("assistant.placesAnswers.theTwoPlacesHaveNo")
+                : _words.Say("assistant.placesAnswers.theNotesAreTheSame", ("same", same), ("pairs", pairs));
         return compared.Semitones == 0
             ? lead
-            : ComparisonWords.Moved(compared.Semitones, _words) + (compared.Are == PlacesAre.Same ? "." : _words.T(", with differences: ", ", с отличиями: ") + char.ToLowerInvariant(lead[0]) + lead[1..]);
+            : ComparisonWords.Moved(compared.Semitones, _words) + (compared.Are == PlacesAre.Same ? "." : _words.Say("assistant.placesAnswers.withDifferences") + char.ToLowerInvariant(lead[0]) + lead[1..]);
     }
 
     /// <summary>The pairs with other notes that follow one another, together.</summary>
@@ -105,8 +105,8 @@ internal sealed class PlacesAnswers
     private string Longer(int bars, bool first)
     {
         string name = NameOf(_places[first ? 0 : 1], first ? 0 : 1);
-        string count = _words.Count(bars, "bar", "bars", "такт", "такта", "тактов");
-        return _words.T($"“{name}” is {count} longer.", $"«{name}» длиннее на {count}.");
+        string count = _words.Say("assistant.placesAnswers.bars", ("bars", bars));
+        return _words.Say("assistant.placesAnswers.isLonger", ("name", name), ("count", count));
     }
 
     /// <summary>«Тема», «Фраза 2», «трудный поворот»: the name the musician gave the place, else its number, else its bars.</summary>
@@ -127,15 +127,15 @@ internal sealed class PlacesAnswers
             return null;
         }
 
-        string question = _words.T("What does the harmony have in common?", "Что общего в гармонии?");
+        string question = _words.Say("assistant.placesAnswers.whatDoesTheHarmonyHave");
         if (CommonMove(map) is { } heard)
         {
             AnswerRow[] rows = [.. heard.Select(links => new AnswerRow(_reading.Bars(links[0].FirstBar, links[^1].LastBar), ChordProgressions.SymbolsOf(links.Select(static link => link.Chord)))).DistinctBy(static row => row.Bars)];
             bool moved = heard.Any(links => links[0].Source.Key != heard[0][0].Source.Key);
             return new ReadyAnswer("places.harmony", question, ReadyReading.Answer(
                 _reading.Likely(moved
-                    ? _words.T("the same move of the harmony is heard in each, in another key.", "в каждом звучит один и тот же ход гармонии, в разных тональностях.")
-                    : _words.T("the same move of the harmony is heard in each.", "в каждом звучит один и тот же ход гармонии.")),
+                    ? _words.Say("assistant.placesAnswers.theSameMoveOfThe")
+                    : _words.Say("assistant.placesAnswers.theSameMoveOfTheHarmony")),
                 [new AnswerRows(rows, Chords: true)],
                 _reading.Hear([.. rows.Select(static row => row.Bars)])));
         }
@@ -143,8 +143,8 @@ internal sealed class PlacesAnswers
         string[] shared = [.. _bars.Select(bars => MainChords.Of(map, bars.From, bars.To).Select(static chord => chord.Symbol)).Aggregate(static (common, chords) => common.Intersect(chords))];
         return new ReadyAnswer("places.harmony", question, ReadyReading.Answer(
             _reading.Likely(shared.Length == 0
-                ? _words.T("these places have no chord in common.", "общих аккордов в этих местах нет.")
-                : _words.T($"the places share the {(shared.Length == 1 ? "chord" : "chords")} {_words.Joined(shared)}, but no move of the harmony.", $"в этих местах {(shared.Length == 1 ? "общий аккорд" : "общие аккорды")} {_words.Joined(shared)}, а общего хода нет.")),
+                ? _words.Say("assistant.placesAnswers.thesePlacesHaveNoChord")
+                : _words.Say("assistant.placesAnswers.thePlacesShareTheChords", ("sharedCount", shared.Length), ("shared", _words.Joined(shared)))),
             [],
             Hear));
     }

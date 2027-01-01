@@ -139,7 +139,7 @@ internal sealed partial class OpenPiece
         }
         catch (MidiImportException exception)
         {
-            throw FacadeException.BadRequest($"The performance is not a MIDI file Motiff Lab can read: {exception.Message}");
+            throw FacadeException.BadRequest($"The performance is not a MIDI file {AppIdentity.Name} can read: {exception.Message}");
         }
     }
 

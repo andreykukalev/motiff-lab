@@ -111,20 +111,20 @@ internal static class ChordReference
     /// <summary>The chord's name in words: "dominant seventh"; «малый мажорный септаккорд».</summary>
     public static string Name(ChordType type, Words words = default) => type switch
     {
-        ChordType.Major => words.T("major triad", "мажорное трезвучие"),
-        ChordType.Minor => words.T("minor triad", "минорное трезвучие"),
-        ChordType.Diminished => words.T("diminished triad", "уменьшённое трезвучие"),
-        ChordType.Augmented => words.T("augmented triad", "увеличенное трезвучие"),
-        ChordType.Sus2 => words.T("suspended second: a second in place of the third", "с секундой вместо терции"),
-        ChordType.Sus4 => words.T("suspended fourth: a fourth in place of the third", "с квартой вместо терции"),
-        ChordType.Dominant7 => words.T("dominant seventh", "малый мажорный септаккорд"),
-        ChordType.Major7 => words.T("major seventh", "большой мажорный септаккорд"),
-        ChordType.Minor7 => words.T("minor seventh", "малый минорный септаккорд"),
-        ChordType.HalfDiminished7 => words.T("half-diminished seventh", "малый уменьшённый септаккорд"),
-        ChordType.Diminished7 => words.T("diminished seventh", "уменьшённый септаккорд"),
-        ChordType.Major6 => words.T("major sixth", "мажорное трезвучие с секстой"),
-        ChordType.Minor6 => words.T("minor sixth", "минорное трезвучие с секстой"),
-        _ => words.T("added ninth", "трезвучие с добавленной ноной"),
+        ChordType.Major => words.Say("analysis.chordReference.majorTriad"),
+        ChordType.Minor => words.Say("analysis.chordReference.minorTriad"),
+        ChordType.Diminished => words.Say("analysis.chordReference.diminishedTriad"),
+        ChordType.Augmented => words.Say("analysis.chordReference.augmentedTriad"),
+        ChordType.Sus2 => words.Say("analysis.chordReference.suspendedSecondASecondIn"),
+        ChordType.Sus4 => words.Say("analysis.chordReference.suspendedFourthAFourthIn"),
+        ChordType.Dominant7 => words.Say("analysis.chordReference.dominantSeventh"),
+        ChordType.Major7 => words.Say("analysis.chordReference.majorSeventh"),
+        ChordType.Minor7 => words.Say("analysis.chordReference.minorSeventh"),
+        ChordType.HalfDiminished7 => words.Say("analysis.chordReference.halfDiminishedSeventh"),
+        ChordType.Diminished7 => words.Say("analysis.chordReference.diminishedSeventh"),
+        ChordType.Major6 => words.Say("analysis.chordReference.majorSixth"),
+        ChordType.Minor6 => words.Say("analysis.chordReference.minorSixth"),
+        _ => words.Say("analysis.chordReference.addedNinth"),
     };
 
     /// <summary>The chord's tones from <paramref name="root"/>, each on its own letter: G♯ augmented is G♯ B♯ D𝄪.</summary>
@@ -278,13 +278,7 @@ internal static class ChordReference
 
     private static string Title(ChordType type, int inversion, Words words)
     {
-        string[] english = ["root position", "first inversion", "second inversion", "third inversion"];
-        string[] russian = IsTriad(type)
-            ? ["основной вид", "секстаккорд", "квартсекстаккорд"]
-            : IsSeventh(type)
-                ? ["основной вид", "квинтсекстаккорд", "терцквартаккорд", "секундаккорд"]
-                : ["основной вид", "первое обращение", "второе обращение", "третье обращение"];
-        return words.T(english[inversion], russian[inversion]);
+        return words.Say("analysis.chordReference.inversion", ("of", IsTriad(type) ? "triad" : IsSeventh(type) ? "seventh" : "other"), ("inversion", inversion));
     }
 
     /// <summary>Each tone of a chord: the letters above the root and the semitones.</summary>

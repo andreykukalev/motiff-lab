@@ -1,0 +1,20 @@
+{
+  "fingers.fingeringSuggestion.aStretchOf": "растяжка на {intervalBy} ({in})",
+  "fingers.fingeringSuggestion.awkward": "неудобно",
+  "fingers.fingeringSuggestion.awkwardEvenThisWay": "Неудобно даже так: {bars}",
+  "fingers.fingeringSuggestion.chosenForALargeHand": "Подобрано приложением для большой руки.",
+  "fingers.fingeringSuggestion.chosenForAMediumHand": "Подобрано приложением для руки среднего размера.",
+  "fingers.fingeringSuggestion.chosenForASmallHand": "Подобрано приложением для небольшой руки.",
+  "fingers.fingeringSuggestion.crossingOverTheThumb": "перекладывание",
+  "fingers.fingeringSuggestion.crossingsOverTheThumb": "{overs} {overs, plural, one {перекладывание} few {перекладывания} many {перекладываний}} через первый",
+  "fingers.fingeringSuggestion.noThumbPassingsPositionShifts": "Без подкладываний, смен позиции и растяжек.",
+  "fingers.fingeringSuggestion.positionShift": "смена позиции",
+  "fingers.fingeringSuggestion.positionShifts": "{shiftsCount} {shiftsCount, plural, one {смена} few {смены} many {смен}} позиции ({in})",
+  "fingers.fingeringSuggestion.stretch": "растяжка",
+  "fingers.fingeringSuggestion.theHandMovesToAnother": "Рука меняет позицию: {shiftsCount} {shiftsCount, plural, one {раз} few {раза} many {раз}}, {in}",
+  "fingers.fingeringSuggestion.theHandsWereWorkedOut": "Руки определены приложением, проверьте.",
+  "fingers.fingeringSuggestion.theThumbPassesUnderOr": "Подкладывание первого пальца или перекладывание через него: {passingsCount} {passingsCount, plural, one {раз} few {раза} many {раз}}, {in}",
+  "fingers.fingeringSuggestion.theWidestStretchIs": "Самая большая растяжка — на {intervalBy}, {in}",
+  "fingers.fingeringSuggestion.thumbUnder": "подкладывание",
+  "fingers.fingeringSuggestion.thumbUnders": "{unders} {unders, plural, one {подкладывание} few {подкладывания} many {подкладываний}} первого пальца"
+}

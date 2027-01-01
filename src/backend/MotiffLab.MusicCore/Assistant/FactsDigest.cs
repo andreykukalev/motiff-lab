@@ -139,7 +139,7 @@ public sealed partial class FactsDigest
     {
         MetricPosition at = piece.Meter.ToPosition(chord.Span.Onset);
         MusicalKey spelling = reading.Motif.Key?.Key ?? MusicalKey.CMajor;
-        string place = piece.Words.T($"bar {at.Bar}, beat {at.Beat}", $"такт {at.Bar}, доля {at.Beat}");
+        string place = piece.Words.Say("assistant.digest.barBeat", ("bar", at.Bar), ("beat", at.Beat));
         return new DigestItem(
             Unique(string.Create(CultureInfo.InvariantCulture, $"chord.{at.Bar}.{at.Beat}"), ids),
             "chord",
@@ -161,7 +161,7 @@ public sealed partial class FactsDigest
             Unique(string.Create(CultureInfo.InvariantCulture, $"check.{flag.Bar}.{ToolSchema.Camel(flag.Reason.ToString())}"), ids),
             "check",
             flag.Resolved ? "resolved" : "open",
-            $"{CheckFlag.NameOf(flag.Reason, piece.Words)}, {piece.Words.T("bar", "такт")} {flag.Bar}")
+            piece.Words.Say("assistant.digest.bar", ("nameOf", CheckFlag.NameOf(flag.Reason, piece.Words)), ("bar", flag.Bar)))
         { Bars = (flag.Bar, flag.Bar) });
 
     /// <summary>Each hand's (or track's) notes in the range, or of the whole piece ("piece." before their ids): how many, the lowest and the highest.</summary>
@@ -172,9 +172,9 @@ public sealed partial class FactsDigest
             Unique($"{of}range.{line.Key}", ids),
             "range",
             line.Any(static note => note.Hand?.Attribution.Provenance == Provenance.Inferred) ? "inferred" : "detected",
-            w.T(
-                $"{line.Key}: {line.Count()} notes from {line.Min(static note => note.Pitch)} to {line.Max(static note => note.Pitch)}",
-                $"{line.Key}: {w.Count(line.Count(), "note", "notes", "нота", "ноты", "нот")}, от {line.Min(static note => note.Pitch)} до {line.Max(static note => note.Pitch)}")));
+            w.Say(
+                "assistant.digest.notesFromTo", ("key", line.Key), ("lineCount", line.Count()), ("min", $"{line.Min(static note => note.Pitch)}"),
+                ("max", $"{line.Max(static note => note.Pitch)}"))));
 
     private static string Meters(MeterMap meter, int from, int to) =>
         string.Join(", ", Enumerable.Range(from, to - from + 1).Select(bar => meter.GetBar(bar).Signature.ToString()).Distinct(StringComparer.Ordinal));

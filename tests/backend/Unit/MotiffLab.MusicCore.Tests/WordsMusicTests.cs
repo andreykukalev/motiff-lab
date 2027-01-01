@@ -53,15 +53,6 @@ public sealed class WordsMusicTests
         Assert.Equal(by, Words.Russian.IntervalBy(-semitones));
     }
 
-    [Theory]
-    [InlineData("minor 3rd", "a minor 3rd")]
-    [InlineData("octave", "an octave")]
-    [InlineData("unison", "a unison")]
-    [InlineData("eighth", "an eighth")]
-    [InlineData("2 octaves", "2 octaves")]
-    public void The_english_article_goes_by_the_sound(string noun, string withArticle) =>
-        Assert.Equal(withArticle, Words.WithArticle(noun));
-
     [Fact]
     public void A_key_signature_is_named_in_a_sentence_and_as_a_label()
     {
@@ -83,7 +74,5 @@ public sealed class WordsMusicTests
         Assert.Equal("a, b, c, d", Words.English.Listed(items, 4, ", ", " "));
         Assert.Equal("a, b and 2 more", Words.English.Listed(items, 2, ", ", " "));
         Assert.Equal("a; b; и ещё 2", Words.Russian.Listed(items, 2, "; ", "; "));
-        Assert.Equal("1 note", Words.EnglishCount(1, "note", "notes"));
-        Assert.Equal("0 notes", Words.EnglishCount(0, "note", "notes"));
     }
 }

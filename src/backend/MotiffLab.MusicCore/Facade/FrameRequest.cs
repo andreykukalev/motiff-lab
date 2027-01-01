@@ -95,9 +95,7 @@ internal static class FrameRequest
         if (edits.Edits.Count > 0)
         {
             // Carrying the corrections over to the new bars is a later item (lead, з-5); until then the bars stay.
-            throw FacadeException.Unavailable(words.T(
-                "The bars and rhythm cannot change here: you corrected these notes, and your corrections belong to the bars they were made in.",
-                "Такты и ритм здесь не поменять: в этих нотах есть ваши правки, а они привязаны к тактам, в которых сделаны."));
+            throw FacadeException.Unavailable(words.Say("facade.frame.theBarsAndRhythmCannot"));
         }
 
         ImportedPiece heard = PieceImporter.Import("recording.mid", midi).Piece ?? throw new InvalidOperationException("The notes heard no longer import.");
@@ -161,7 +159,7 @@ internal static class FrameRequest
             json.WriteBoolean("removed", removed);
             json.WriteEndObject();
             json.WriteString("line", removed
-                ? $"{reference.Describe(words)} {words.T("The reference Notes were removed: the bars stay as they were.", "Опора удалена: такты остались как были.")}"
+                ? words.Say("facade.frame.theReferenceNotesWereRemoved", ("describe", reference.Describe(words)))
                 : reference.Describe(words));
             Answer.OptionalText(json, "overtones", reference.OvertonesLine(words));
         }

@@ -27,8 +27,8 @@ internal static class VoiceNames
             }
 
             int upper = voices[0].Staves[0] < voices[1].Staves[0] ? 0 : 1;
-            named.Add(new(track.Key, voices[upper].Voice, words.T("upper voice", "верхний голос")));
-            named.Add(new(track.Key, voices[1 - upper].Voice, words.T("lower voice", "нижний голос")));
+            named.Add(new(track.Key, voices[upper].Voice, words.Say("playback.voiceNames.upperVoice")));
+            named.Add(new(track.Key, voices[1 - upper].Voice, words.Say("playback.voiceNames.lowerVoice")));
         }
 
         return named;

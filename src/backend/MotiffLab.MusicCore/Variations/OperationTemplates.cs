@@ -12,9 +12,9 @@ namespace MotiffLab.MusicCore.Variations;
 /// nothing and the shared sentences of <see cref="VariationFacts"/> stand alone.
 /// </summary>
 /// <remarks>
-/// One file per family of operations: rhythm, articulation, density and accents (<c>OperationTemplates.Rhythm.cs</c>);
-/// the melody's intervals, direction, passing notes and ornaments (<c>.Melody.cs</c>); accompaniment, bass, voicing,
-/// simplifying and harmony (<c>.Texture.cs</c>); and a step by hand (<c>.ByHand.cs</c>). This file holds the dispatch
+/// One file per family of operations: rhythm, articulation, density and accents (<see cref="RhythmTemplates"/>);
+/// the melody's intervals, direction, passing notes and ornaments (<c>OperationTemplates.Melody.cs</c>); accompaniment, bass, voicing,
+/// simplifying and harmony (<see cref="TextureTemplates"/>); and a step by hand (<c>.ByHand.cs</c>). This file holds the dispatch
 /// and the places, beats and lists every template writes.
 /// </remarks>
 internal static partial class OperationTemplates
@@ -36,55 +36,49 @@ internal static partial class OperationTemplates
         ArgumentNullException.ThrowIfNull(meter);
         return operation switch
         {
-            RhythmReshape.OperationId => Anticipated(changes, meter, words) ?? Dotted(changes, meter, words),
+            RhythmReshape.OperationId => RhythmTemplates.Anticipated(changes, meter, words) ?? RhythmTemplates.Dotted(changes, meter, words),
             IntervalReshape.OperationId => Reshaped(before, after, key, words),
             ChangeDirection.OperationId => Turned(before, after, key, words),
             HandEdit.OperationId => Edited(changes, before, after, meter, words),
-            Articulation.OperationId => Articulated(changes, words),
-            AccompanimentPattern.OperationId => Repatterned(before, after, meter, words),
-            DensityAndRests.OperationId => Densified(changes, before, after, words),
-            BassPattern.OperationId => Rebassed(before, after, meter, key, words),
+            Articulation.OperationId => RhythmTemplates.Articulated(changes, words),
+            AccompanimentPattern.OperationId => TextureTemplates.Repatterned(before, after, meter, words),
+            DensityAndRests.OperationId => RhythmTemplates.Densified(changes, before, after, words),
+            BassPattern.OperationId => TextureTemplates.Rebassed(before, after, meter, key, words),
             Ornament.OperationId => Ornamented(before, after, key, words),
-            AccentShift.OperationId => Accented(changes, words),
-            VoicingAndRegister.OperationId => Revoiced(changes, before, after, key, meter, words),
-            Simplify.OperationId => Simplified(changes, before, after, words),
+            AccentShift.OperationId => RhythmTemplates.Accented(changes, words),
+            VoicingAndRegister.OperationId => TextureTemplates.Revoiced(changes, before, after, key, meter, words),
+            Simplify.OperationId => TextureTemplates.Simplified(changes, before, after, words),
             PassingNotes.OperationId => Filled(before, after, key, words),
-            Reharmonise.OperationId => Reharmonised(changes, before, after, key, meter, words),
+            Reharmonise.OperationId => TextureTemplates.Reharmonised(changes, before, after, key, meter, words),
             _ => null,
         };
     }
 
     /// <summary>The notes of <paramref name="after"/> whose ids <paramref name="before"/> does not have: the notes added; the other way round, the notes removed.</summary>
-    private static Note[] Added(MotifTexture before, MotifTexture after) =>
+    internal static Note[] Added(MotifTexture before, MotifTexture after) =>
         [.. after.Notes.Where(note => !before.Notes.Any(other => other.Id == note.Id))];
 
     /// <summary>What a note is for comparing two versions of a passage whose ids may differ: its onset, length and pitch.</summary>
     internal static (long Onset, long Duration, int Pitch) Shape(Note note) => (note.Span.Onset.Value, note.Span.Duration, note.Pitch.MidiNumber);
 
     /// <summary>Whether the melody is note for note the same, by <see cref="Shape"/>.</summary>
-    private static bool MelodyHeld(MotifTexture before, MotifTexture after) =>
+    internal static bool MelodyHeld(MotifTexture before, MotifTexture after) =>
         before.Melody.Select(Shape).SequenceEqual(after.Melody.Select(Shape));
 
     /// <summary>From the first onset to the last end of a passage's notes.</summary>
-    private static TickSpan SpanOf(MotifTexture texture) =>
+    internal static TickSpan SpanOf(MotifTexture texture) =>
         TickSpan.FromBounds(texture.Notes.Min(static note => note.Span.Onset), texture.Notes.Max(static note => note.Span.End));
 
     /// <summary>"3 notes", "3 ноты": a count of notes in the language.</summary>
-    private static string NotesIn(int count, Words w) => w.Count(count, "note", "notes", "нота", "ноты", "нот");
+    internal static string NotesIn(int count, Words w) => w.Say("variations.operationTemplates.notes", ("count", count));
 
     /// <summary>"beat 2 of bar 1", or "1 sixteenth after beat 2 of bar 1" off the beat; "доля 2 такта 1", "1 шестнадцатая после доли 2 такта 1".</summary>
-    private static string Place(Tick onset, MeterMap meter, Words w)
+    internal static string Place(Tick onset, MeterMap meter, Words w)
     {
         MetricPosition position = meter.ToPosition(onset);
-        if (w.IsRussian)
-        {
-            return position.BeatOffset == 0
-                ? $"доля {position.Beat} такта {position.Bar}"
-                : $"{VariationFacts.Length(position.BeatOffset, w)} после доли {position.Beat} такта {position.Bar}";
-        }
-
-        string beat = $"beat {position.Beat} of bar {position.Bar}";
-        return position.BeatOffset == 0 ? beat : $"{VariationFacts.Length(position.BeatOffset)} after {beat}";
+        return position.BeatOffset == 0
+            ? w.Say("variations.operationTemplates.beatOfBar", ("beat", position.Beat), ("bar", position.Bar))
+            : w.Say("variations.operationTemplates.afterBeatOfBar", ("length", VariationFacts.Length(position.BeatOffset, w)), ("beat", position.Beat), ("bar", position.Bar));
     }
 
     /// <summary>
@@ -107,16 +101,14 @@ internal static partial class OperationTemplates
                 if (bar.Any(static position => position.BeatOffset != 0))
                 {
                     return bar.Select(position => position.BeatOffset == 0
-                        ? w.T($"beat {position.Beat} of bar {position.Bar}", $"доля {position.Beat} такта {position.Bar}")
-                        : w.T(
-                            $"{VariationFacts.Length(position.BeatOffset)} after beat {position.Beat} of bar {position.Bar}",
-                            $"{VariationFacts.Length(position.BeatOffset, w)} после доли {position.Beat} такта {position.Bar}"));
+                        ? w.Say("variations.operationTemplates.beatOfBar", ("beat", position.Beat), ("bar", position.Bar))
+                        : w.Say("variations.operationTemplates.afterBeatOfBar", ("length", VariationFacts.Length(position.BeatOffset, w)), ("beat", position.Beat), ("bar", position.Bar)));
                 }
 
                 int[] beats = [.. bar.Select(static position => position.Beat)];
                 return [beats.Length == 1
-                    ? w.T($"beat {beats[0]} of bar {bar.Key}", $"доля {beats[0]} такта {bar.Key}")
-                    : w.T($"beats {List(beats.Select(static beat => $"{beat}"), w)} of bar {bar.Key}", $"доли {List(beats.Select(static beat => $"{beat}"), w)} такта {bar.Key}")];
+                    ? w.Say("variations.operationTemplates.firstBeatOfBar", ("first", beats[0]), ("key", bar.Key))
+                    : w.Say("variations.operationTemplates.beatsOfBar", ("list", List(beats.Select(static beat => $"{beat}"), w)), ("key", bar.Key))];
             })];
         return List(bars, w);
     }

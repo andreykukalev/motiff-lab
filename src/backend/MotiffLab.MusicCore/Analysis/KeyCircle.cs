@@ -170,7 +170,7 @@ internal static class KeyCircle
             placed,
             null,
             Scale(key),
-            Lines(key, name, neighbours, placed, words, words.T("section", "раздела")));
+            Lines(key, name, neighbours, placed, words, words.Say("analysis.keyCircle.section")));
     }
 
     private static CircleNeighbour[] Neighbours(MusicalKey key, Words words) =>
@@ -208,15 +208,13 @@ internal static class KeyCircle
         FactPlace? outsidePlace = outside.Length == 0
             ? null
             : new FactPlace(
-                words.IsRussian
-                    ? $"{Words.Capitalize(words.Count(outside.Length, "", "", "нота", "ноты", "нот"))} вне звукоряда"
-                    : $"{(outside.Length == 1 ? "1 note" : $"{outside.Length} notes")} outside the scale",
+                words.Say("analysis.keyCircle.notesOutsideTheScale", ("outsideCount", outside.Length)),
                 TickSpan.FromBounds(outside.Min(note => note.Span.Onset), outside.Max(note => note.Span.End)),
                 [.. outside.Select(note => note.Id)]);
 
         MusicalKey? runnerUp = reading.Certainty == FactCertainty.Detected ? null : reading.RunnerUp;
         string? runnerUpNote = runnerUp is { } other
-            ? words.T($"{other.NameIn(words)} fits almost as well.", $"{Words.Capitalize(other.NameIn(words))} подходит почти так же.")
+            ? words.Say("analysis.keyCircle.fitsAlmostAsWell", ("other", other.NameIn(words)), ("other2", Words.Capitalize(other.NameIn(words))))
             : null;
 
         return new KeyCircleView(
@@ -232,7 +230,7 @@ internal static class KeyCircle
             chords,
             outsidePlace,
             Scale(key),
-            Lines(key, name, neighbours, chords, words, words.T("passage", "отрывка")));
+            Lines(key, name, neighbours, chords, words, words.Say("analysis.keyCircle.passage")));
     }
 
     private static CircleSector Sector(int position)
@@ -253,10 +251,10 @@ internal static class KeyCircle
     {
         string label = relation switch
         {
-            KeyRelation.Dominant => words.T("dominant", "доминанта"),
-            KeyRelation.Subdominant => words.T("subdominant", "субдоминанта"),
-            KeyRelation.Relative => words.T("relative key", "параллельная"),
-            _ => words.T("parallel key", "одноимённая"),
+            KeyRelation.Dominant => words.Say("analysis.harmony.dominant"),
+            KeyRelation.Subdominant => words.Say("analysis.harmony.subdominant"),
+            KeyRelation.Relative => words.Say("analysis.keyCircle.relativeKey"),
+            _ => words.Say("analysis.keyCircle.parallelKey"),
         };
         return new CircleNeighbour(relation, key, PositionOf(key), key.NameIn(words), label);
     }
@@ -272,8 +270,8 @@ internal static class KeyCircle
         string keyName = key.NameIn(words);
         string numeral = degree ?? HarmonyAnalyzer.Numeral(chord.Chord, key);
         string role = function == HarmonicFunction.None
-            ? words.T($"{symbol}: {numeral} in {keyName}, outside the tonic, subdominant and dominant.", $"{symbol}: {numeral} в тональности {keyName}, вне тоники, субдоминанты и доминанты.")
-            : words.T($"{symbol}: {numeral} in {keyName}, the {HarmonyAnalyzer.FunctionName(function, words)}.", $"{symbol}: {numeral} в тональности {keyName}, {HarmonyAnalyzer.FunctionName(function, words)}.");
+            ? words.Say("analysis.keyCircle.inOutsideTheTonicSubdominant", ("symbol", symbol), ("numeral", numeral), ("keyName", keyName))
+            : words.Say("analysis.keyCircle.inThe", ("symbol", symbol), ("numeral", numeral), ("keyName", keyName), ("functionName", HarmonyAnalyzer.FunctionName(function, words)));
         // A chord on recognised notes still to check says so where its role is told (#352).
         role = chord.Doubt is { } doubt ? $"{role} {doubt}" : role;
         return new CircleChord(number, symbol, degree, PositionOf(MusicalKey.OnTonic(root, ring)), ring, place) { Function = function, Role = role };
@@ -319,18 +317,14 @@ internal static class KeyCircle
         string signature = words.Accidentals(key.Fifths);
         List<string> lines =
         [
-            words.T(
-                $"{Words.Capitalize(name)}: {signature}, the same as its relative key, {relative}.",
-                $"{Words.Capitalize(name)}: {signature}, как у параллельной тональности, {relative}."),
-            words.T(
-                $"Its neighbours on the circle differ by one sharp or flat: {dominant} (dominant) and {subdominant} (subdominant).",
-                $"Соседи по кругу отличаются на один знак: {dominant} (доминанта) и {subdominant} (субдоминанта)."),
+            words.Say("analysis.keyCircle.theSameAsItsRelative", ("name", Words.Capitalize(name)), ("signature", signature), ("relative", relative)),
+            words.Say("analysis.keyCircle.itsNeighboursOnTheCircle", ("dominant", dominant), ("subdominant", subdominant)),
         ];
         if (chords.Length > 0)
         {
             string list = string.Join(" → ", chords.Take(MaxChordsInLine).Select(chord => chord.Degree is { } degree ? $"{chord.Symbol} ({degree})" : chord.Symbol))
                 + (chords.Length > MaxChordsInLine ? " …" : "");
-            lines.Add(words.T($"The chords of the {of}: {list}.", $"Аккорды {of}: {list}."));
+            lines.Add(words.Say("analysis.keyCircle.theChordsOfThe", ("of", of), ("list", list)));
         }
 
         return [.. lines];

@@ -6,7 +6,8 @@ namespace MotiffLab.MusicCore.Analysis;
 /// </summary>
 /// <param name="Of">How many parts lie before the position.</param>
 /// <param name="In">How many such parts the beat has.</param>
-internal sealed record BeatPart(int Of, int In, char Sign, string English, string Russian)
+/// <param name="Key">The key of its words after the beat's number: "and a half"; «с половиной».</param>
+internal sealed record BeatPart(int Of, int In, char Sign, string Key)
 {
     /// <summary>What every <see cref="In"/> divides, so that distances are compared in whole numbers.</summary>
     private const int Common = 24;
@@ -17,17 +18,17 @@ internal sealed record BeatPart(int Of, int In, char Sign, string English, strin
     /// <summary>The parts that have a sign, from the least to the largest.</summary>
     public static IReadOnlyList<BeatPart> All { get; } =
     [
-        new(1, 8, '⅛', "and an eighth", "и одна восьмая"),
-        new(1, 6, '⅙', "and a sixth", "и одна шестая"),
-        new(1, 4, '¼', "and a quarter", "с четвертью"),
-        new(1, 3, '⅓', "and a third", "с третью"),
-        new(3, 8, '⅜', "and three eighths", "и три восьмых"),
-        new(1, 2, '½', "and a half", "с половиной"),
-        new(5, 8, '⅝', "and five eighths", "и пять восьмых"),
-        new(2, 3, '⅔', "and two thirds", "и две трети"),
-        new(3, 4, '¾', "and three quarters", "и три четверти"),
-        new(5, 6, '⅚', "and five sixths", "и пять шестых"),
-        new(7, 8, '⅞', "and seven eighths", "и семь восьмых"),
+        new(1, 8, '⅛', "analysis.beatPart.oneEighth"),
+        new(1, 6, '⅙', "analysis.beatPart.oneSixth"),
+        new(1, 4, '¼', "analysis.beatPart.oneQuarter"),
+        new(1, 3, '⅓', "analysis.beatPart.oneThird"),
+        new(3, 8, '⅜', "analysis.beatPart.threeEighths"),
+        new(1, 2, '½', "analysis.beatPart.oneHalf"),
+        new(5, 8, '⅝', "analysis.beatPart.fiveEighths"),
+        new(2, 3, '⅔', "analysis.beatPart.twoThirds"),
+        new(3, 4, '¾', "analysis.beatPart.threeQuarters"),
+        new(5, 6, '⅚', "analysis.beatPart.fiveSixths"),
+        new(7, 8, '⅞', "analysis.beatPart.sevenEighths"),
     ];
 
     /// <summary>

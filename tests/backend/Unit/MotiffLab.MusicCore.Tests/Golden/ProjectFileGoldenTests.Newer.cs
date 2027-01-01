@@ -160,7 +160,7 @@ public partial class ProjectFileGoldenTests
         Assert.True(ProjectFile.Read(ProjectFile.Write(project)).IsReadOnly);
         ProjectFileException refused = Assert.Throws<ProjectFileException>(() => ProjectFile.Save(project));
         Assert.True(refused.ReadOnly);
-        Assert.StartsWith("Этот проект сохранён более новой версией Motiff Lab", refused.RussianMessage, StringComparison.Ordinal);
+        Assert.StartsWith("Этот проект сохранён более новой версией Motiff Lab", refused.Text(Words.Russian), StringComparison.Ordinal);
         // The variation of the unknown operation is kept whole with its motif, made by a later build; the others open.
         UnknownEntity newer = Assert.Single(project.Unknown, entity => entity.Enum == UnknownEntity.NewerOperation);
         Assert.Equal(("variations", 1), (newer.List, newer.Index));

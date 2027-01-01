@@ -117,7 +117,7 @@ internal static partial class Answer
         {
             json.WriteStartObject();
             json.WriteString("id", JsonWrite.Name(property));
-            json.WriteString("label", words.IsRussian ? KeepTable.RussianName(property) : property.ToString());
+            json.WriteString("label", KeepTable.NameOf(property, words));
             json.WriteEndObject();
         }
 
@@ -145,7 +145,7 @@ internal static partial class Answer
             json.WriteString("name", operation.NameIn(words));
             if (row is not null)
             {
-                json.WriteString("whatItChanges", words.IsRussian ? row.RussianWhatItChanges : row.WhatItChanges);
+                json.WriteString("whatItChanges", row.WhatItChangesIn(words));
                 Keep(json, "compatible", row.Compatible);
                 json.WriteStartArray("footnotes");
                 foreach ((KeepProperty property, KeepFootnote footnote) in row.Footnotes.OrderBy(pair => pair.Key))

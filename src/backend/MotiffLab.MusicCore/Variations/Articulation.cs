@@ -70,12 +70,8 @@ internal sealed class Articulation : VariationOperation<ArticulationParameters>
         notes.All(note => Length(note, notes, context, parameters.Kind) == note.Span.Duration)
             ? parameters.Kind switch
             {
-                ArticulationKind.Connected => context.Words.T(
-                    "Every note already holds until the next one starts, so Connected has nothing to change.",
-                    "Каждая нота уже держится до начала следующей: «Связно» ничего не изменит."),
-                _ => context.Words.T(
-                    $"Every note is already this short, so {parameters.Kind} has nothing to change.",
-                    $"Каждая нота уже настолько короткая: «{(parameters.Kind == ArticulationKind.Short ? "Коротко" : "Отрывисто")}» ничего не изменит."),
+                ArticulationKind.Connected => context.Words.Say("variations.articulation.everyNoteAlreadyHoldsUntil"),
+                _ => context.Words.Say("variations.articulation.everyNoteIsAlreadyThis", ("kind", $"{parameters.Kind}"), ("isShort", parameters.Kind == ArticulationKind.Short)),
             }
             : null;
 

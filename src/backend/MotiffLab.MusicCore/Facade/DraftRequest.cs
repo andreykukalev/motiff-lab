@@ -303,7 +303,7 @@ internal static class DraftRequest
         int index = request.RequiredInt("index");
         if (draft.FindPlace(place) is { Bridge: true })
         {
-            throw FacadeException.Unavailable(owner.Words.T("A bridge can't be moved: it is built for its seam.", "Связку нельзя переставить: она построена для своего стыка."));
+            throw FacadeException.Unavailable(owner.Words.Say("facade.draft.aBridgeCantBeMoved"));
         }
 
         return Restructured(owner, request, draft, place, null, each => each.WithPlaceAt(place, index));

@@ -41,7 +41,7 @@ internal static class LineContour
         }
 
         string text = line.Length < 2
-            ? w.T($"Stays on one note, {name(line[0])}.", $"Стоит на одной ноте — {name(line[0])}.")
+            ? w.Say("analysis.lineContour.staysOnOneNote", ("name", name(line[0])))
             : $"{Shape(line, w)} {Peak(line, meter, name, w)}";
         FactCertainty certainty = texture.IsSingleLine ? FactCertainty.Detected : FactCertainty.Inferred;
         return new MotifFact(FactId, FactLens.Melody, certainty, text, MotifAnalyzer.LineBasis(!texture.IsSingleLine, w));
@@ -61,9 +61,13 @@ internal static class LineContour
         int low = Array.FindIndex(line, note => note.Pitch.MidiNumber == line.Min(static other => other.Pitch.MidiNumber));
         int[] turns = [0, .. new[] { high, low }.Where(i => i > 0 && i < line.Length - 1).Distinct().Order(), line.Length - 1];
         string[] stretches = [.. turns.Zip(turns.Skip(1), (from, to) => Stretch(line, from, to, w))];
-        return stretches.Length == 1
-            ? w.T($"Goes {stretches[0]}.", $"Идёт {stretches[0]}.")
-            : w.T($"First {string.Join(", then ", stretches)}.", $"Сначала {string.Join(", потом ", stretches)}.");
+        return stretches switch
+        {
+            [var only] => w.Say("analysis.lineContour.goes", ("only", only)),
+            [var first, var second] => w.Say("analysis.lineContour.firstThen", ("first", first), ("second", second)),
+            [var first, var second, .. var last] => w.Say("analysis.lineContour.firstThenThen", ("first", first), ("second", second), ("first2", last[0])),
+            _ => "",
+        };
     }
 
     /// <summary>«вверх шагами», «вниз шагами и скачками, волнами»: one stretch's direction and how it moves.</summary>
@@ -75,15 +79,15 @@ internal static class LineContour
         int leaps = moves.Length - steps;
         string how = (steps, leaps) switch
         {
-            (_, 0) => w.T("by step", "шагами"),
-            (0, _) => w.T("by leaps", "скачками"),
-            _ when steps >= 2 * leaps => w.T("mostly by step", "в основном шагами"),
-            _ when leaps >= 2 * steps => w.T("mostly by leaps", "в основном скачками"),
-            _ => w.T("by steps and leaps", "шагами и скачками"),
+            (_, 0) => w.Say("analysis.lineContour.byStep"),
+            (0, _) => w.Say("analysis.lineContour.byLeaps"),
+            _ when steps >= 2 * leaps => w.Say("analysis.lineContour.mostlyByStep"),
+            _ when leaps >= 2 * steps => w.Say("analysis.lineContour.mostlyByLeaps"),
+            _ => w.Say("analysis.lineContour.byStepsAndLeaps"),
         };
         bool waves = moves.Count(move => up ? move < 0 : move > 0) >= Waves;
-        string direction = up ? w.T("up", "вверх") : w.T("down", "вниз");
-        return $"{direction} {how}{(waves ? w.T(", in waves", ", волнами") : "")}";
+        string direction = up ? w.Say("analysis.melody.up") : w.Say("analysis.melody.down");
+        return w.Say("analysis.lineContour.inWaves", ("direction", direction), ("how", how), ("waves", waves));
     }
 
     /// <summary>«Вершина — ми², такт 3.»; «Начинается с вершины — ми².»; «Вершина — в конце, ми².»</summary>
@@ -94,15 +98,15 @@ internal static class LineContour
         Note peak = line[index];
         if (index == 0)
         {
-            return w.T($"It starts on its peak, {name(peak)}.", $"Начинается с вершины — {name(peak)}.");
+            return w.Say("analysis.lineContour.itStartsOnItsPeak", ("name", name(peak)));
         }
 
         if (index == line.Length - 1)
         {
-            return w.T($"Its peak is at the end, {name(peak)}.", $"Вершина — в конце, {name(peak)}.");
+            return w.Say("analysis.lineContour.itsPeakIsAtThe", ("name", name(peak)));
         }
 
         int bar = meter.BarAt(peak.Span.Onset).Number;
-        return w.T($"Its peak: {name(peak)}, {w.Bars(bar, bar)}.", $"Вершина — {name(peak)}, {w.Bars(bar, bar)}.");
+        return w.Say("analysis.lineContour.itsPeak", ("name", name(peak)), ("bars", w.Bars(bar, bar)));
     }
 }

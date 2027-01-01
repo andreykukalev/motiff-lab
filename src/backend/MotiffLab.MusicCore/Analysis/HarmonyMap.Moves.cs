@@ -174,15 +174,15 @@ internal sealed partial record HarmonyMap
     {
         if (part.Section is not { } section)
         {
-            return w.T($"Like this {w.Times(heard)} in the piece.", $"Так {w.Times(heard)} в пьесе.");
+            return w.Say("analysis.harmonyMapMoves.likeThisTimesInThe", ("heard", heard));
         }
 
         int here = dna.Form.Where(other => other.Label == section.Label).Sum(other => ChordProgressions.PlacesOf(dna, chords, other.FirstBar, other.LastBar, names.Named).Count);
         string[] also = [.. dna.Form.Where(other => other.Label != section.Label && ChordProgressions.PlacesOf(dna, chords, other.FirstBar, other.LastBar, names.Named).Count > 0)
             .Select(static other => other.Label).Distinct(StringComparer.Ordinal)];
         return also.Length == 0
-            ? w.T($"Like this {w.Times(here)} in section {section.Label}.", $"Так {w.Times(here)} в разделе {section.Label}.")
-            : w.T($"Like this {w.Times(here)} in section {section.Label}, and also in {w.Joined(also)}.", $"Так {w.Times(here)} в разделе {section.Label} и ещё в {w.Joined(also)}.");
+            ? w.Say("analysis.harmonyMapMoves.likeThisTimesInSection", ("here", here), ("label", section.Label))
+            : w.Say("analysis.harmonyMapMoves.likeThisTimesInSectionAnd", ("here", here), ("label", section.Label), ("also", w.Joined(also)));
     }
 
     private static int Mod12(int value) => ((value % 12) + 12) % 12;

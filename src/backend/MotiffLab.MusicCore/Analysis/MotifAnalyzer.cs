@@ -67,29 +67,36 @@ internal static partial class MotifAnalyzer
 
     private static readonly string[] s_minorDegrees = ["1", "♭2", "2", "3", "♯3", "4", "♯4", "5", "6", "♯6", "7", "♯7"];
 
-    /// <summary>A note value by its length in ticks: English singular and plural, Russian for one, few and many.</summary>
-    private readonly record struct NoteValue(long Ticks, string One, string Many, string RussianOne, string RussianFew, string RussianMany)
+    /// <summary>A note value by its length in ticks and the key of its words: its name, its length said, what a place of such notes is called, a count of them.</summary>
+    private readonly record struct NoteValue(long Ticks, string Key)
     {
-        public string Name(Words words) => words.T(One, RussianOne);
+        public string Name(Words words) => words.Say(Key, ("as", "name"), ("count", 1));
 
-        public string Counted(int count, Words words) => words.Count(count, One, Many, RussianOne, RussianFew, RussianMany);
+        /// <summary>"a quarter"; «четверть».</summary>
+        public string Length(Words words) => words.Say(Key, ("as", "length"), ("count", 1));
+
+        /// <summary>"quarters"; «четверти»: the notes of that length, <paramref name="count"/> of them.</summary>
+        public string Notes(int count, Words words) => words.Say(Key, ("as", "notes"), ("count", count));
+
+        /// <summary>"3 quarters"; «3 четверти».</summary>
+        public string Counted(int count, Words words) => words.Say(Key, ("as", "counted"), ("count", count));
     }
 
     private static readonly NoteValue[] s_values =
     [
-        new(1920, "whole note", "whole notes", "целая", "целые", "целых"),
-        new(1440, "dotted half", "dotted halves", "половинная с точкой", "половинные с точкой", "половинных с точкой"),
-        new(960, "half", "halves", "половинная", "половинные", "половинных"),
-        new(720, "dotted quarter", "dotted quarters", "четверть с точкой", "четверти с точкой", "четвертей с точкой"),
-        new(480, "quarter", "quarters", "четверть", "четверти", "четвертей"),
-        new(360, "dotted eighth", "dotted eighths", "восьмая с точкой", "восьмые с точкой", "восьмых с точкой"),
-        new(320, "quarter-note triplet", "quarter-note triplets", "триольная четверть", "триольные четверти", "триольных четвертей"),
-        new(240, "eighth", "eighths", "восьмая", "восьмые", "восьмых"),
-        new(180, "dotted sixteenth", "dotted sixteenths", "шестнадцатая с точкой", "шестнадцатые с точкой", "шестнадцатых с точкой"),
-        new(160, "eighth-note triplet", "eighth-note triplets", "триольная восьмая", "триольные восьмые", "триольных восьмых"),
-        new(120, "sixteenth", "sixteenths", "шестнадцатая", "шестнадцатые", "шестнадцатых"),
-        new(80, "sixteenth-note triplet", "sixteenth-note triplets", "триольная шестнадцатая", "триольные шестнадцатые", "триольных шестнадцатых"),
-        new(60, "thirty-second", "thirty-seconds", "тридцать вторая", "тридцать вторые", "тридцать вторых"),
+        new(1920, "analysis.noteValue.wholeNote"),
+        new(1440, "analysis.noteValue.dottedHalf"),
+        new(960, "analysis.noteValue.half"),
+        new(720, "analysis.noteValue.dottedQuarter"),
+        new(480, "analysis.noteValue.quarter"),
+        new(360, "analysis.noteValue.dottedEighth"),
+        new(320, "analysis.noteValue.quarterTriplet"),
+        new(240, "analysis.noteValue.eighth"),
+        new(180, "analysis.noteValue.dottedSixteenth"),
+        new(160, "analysis.noteValue.eighthTriplet"),
+        new(120, "analysis.noteValue.sixteenth"),
+        new(80, "analysis.noteValue.sixteenthTriplet"),
+        new(60, "analysis.noteValue.thirtySecond"),
     ];
 
     /// <summary>The note value a length in ticks is, or null when it is no single note value.</summary>
@@ -99,20 +106,21 @@ internal static partial class MotifAnalyzer
         return index < 0 ? null : s_values[index];
     }
 
-    // Onset grids from coarse to fine, measured from the bar line; the Russian names the grid ("сетка восьмых") and goes after "с" ("с триольными восьмыми").
-    private static readonly (long Ticks, string Name, bool Triplet, string RussianGrid, string RussianWith)[] s_grids =
+    // Onset grids from coarse to fine, measured from the bar line, each with the key of its words: the grid ("the eighth-note
+    // grid", «сетку восьмых»), its notes after "with" («восьмыми») and how notes go in it ("in eighth-notes").
+    private static readonly (long Ticks, string Key, bool Triplet)[] s_grids =
     [
-        (480, "quarter-note", false, "четвертей", "четвертями"),
-        (240, "eighth-note", false, "восьмых", "восьмыми"),
-        (160, "eighth-note triplet", true, "триольных восьмых", "триольными восьмыми"),
-        (120, "sixteenth-note", false, "шестнадцатых", "шестнадцатыми"),
-        (80, "sixteenth-note triplet", true, "триольных шестнадцатых", "триольными шестнадцатыми"),
-        (60, "thirty-second-note", false, "тридцать вторых", "тридцать вторыми"),
+        (480, "analysis.noteGrid.quarter", false),
+        (240, "analysis.noteGrid.eighth", false),
+        (160, "analysis.noteGrid.eighthTriplet", true),
+        (120, "analysis.noteGrid.sixteenth", false),
+        (80, "analysis.noteGrid.sixteenthTriplet", true),
+        (60, "analysis.noteGrid.thirtySecond", false),
     ];
 
     /// <summary>"in sixteenth-notes", "in sixteenth-note triplets"; «шестнадцатыми»: notes <paramref name="ticks"/> apart named by their grid (the map's fast runs, v1.15), null off every grid.</summary>
     internal static string? InValues(long ticks, Words w) =>
-        Array.FindIndex(s_grids, grid => grid.Ticks == ticks) is var index and >= 0 ? w.T($"in {s_grids[index].Name}s", s_grids[index].RussianWith) : null;
+        Array.FindIndex(s_grids, grid => grid.Ticks == ticks) is var index and >= 0 ? w.Say(s_grids[index].Key, ("as", "in")) : null;
 
     /// <param name="notes">The notes of the piece; the selection's notes are picked by id.</param>
     /// <param name="signature">The key signature in force where the selection starts, or null when the file has none.</param>

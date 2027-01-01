@@ -16,7 +16,7 @@ internal static class StackFile
     /// <summary>The version this build writes, and the oldest that reads it.</summary>
     public const int Version = 1;
 
-    private static readonly LibraryFile s_file = new(FormatName, "stack", "сведения о стопке", Version, MinReader: 1);
+    private static readonly LibraryFile s_file = new(FormatName, "stack", Version, MinReader: 1);
     private static readonly HashSet<string> s_rootFields = new(StringComparer.Ordinal) { "format", "version", "minReader", "pieces", "removed", "arranged", "playlist", "linked" };
     private static readonly HashSet<string> s_pieceFields = new(StringComparer.Ordinal) { "id", "at" };
 

@@ -66,4 +66,4 @@ erased by `DELETE /me` and the test reset.
 
 `stack.resolve` on piece 0: {"here": the document's fields without the envelope, "online"?: the file's text, "known",
 "now": the server's time, "pieces"?: [{"id", "formerIds"}]} answers {"stack": what to keep here, as "here", "file": what goes
-online or null, "readOnly"}. A damaged file, or a request without "here" or "now", answers `badRequest`.
+online or null, "readOnly"}. A damaged file, or a request without "here", "known" or "now", answers `badRequest`.

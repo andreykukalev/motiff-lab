@@ -73,15 +73,15 @@ internal sealed class SourcesSession
             List<string> parts = [];
             if (Applied.Count > 0)
             {
-                string marks = words.Count(Applied.Count, "mark", "marks", "отметка", "отметки", "отметок");
-                parts.Add(words.T($"{marks} used", $"учтено: {marks}"));
+                string marks = words.Say("facade.sourcesSession.marks", ("appliedCount", Applied.Count));
+                parts.Add(words.Say("facade.sourcesSession.used", ("marks", marks)));
             }
 
             int[] bars = [.. Unfit.Select(static mark => mark.Bar).Distinct().Order()];
             if (bars.Length > 0)
             {
                 string where = words.Bars(string.Join(", ", bars), bars.Length == 1);
-                parts.Add(words.T($"not used, in Check: {Unfit.Count} ({where})", $"не учтено, в «Проверить»: {Unfit.Count} ({where})"));
+                parts.Add(words.Say("facade.sourcesSession.notUsedInCheck", ("unfitCount", Unfit.Count), ("where", where)));
             }
 
             return parts.Count == 0 ? null : string.Join(" · ", parts);
@@ -140,7 +140,7 @@ internal sealed class SourcesSession
         PieceImportResult imported = PieceImporter.Import(fileName, repaired);
         return imported.Piece is { } read
             ? new ReadScore(repaired, read)
-            : throw new FacadeException("import", imported.Rejection?.Text(words) ?? words.T("No notes could be read from these pages.", "На этих страницах не удалось прочитать нот."));
+            : throw new FacadeException("import", imported.Rejection?.Text(words) ?? words.Say("facade.openDocument.noNotesCouldBeRead"));
     }
 
     /// <summary>The notes the scan server read from the PDF kept in the piece (0022), as the notes of another version.</summary>
