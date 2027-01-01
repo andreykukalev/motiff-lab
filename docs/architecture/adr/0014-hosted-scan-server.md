@@ -2,7 +2,7 @@
 
 Status: accepted, 2026-10-28. Andrei chose sign-in with Apple, Google or an email code through Microsoft Entra External ID. The scan server, the API and the sign-in tenant wait on the one-time setup, `infra/azure/setup.ps1` (`infra/README.md`). Since version 1.8 the email account signs in with a password, not a code (item 10).
 
-**Develop's servers (2026-12-31):** [0050](0050-servers-on-app-service.md) moves them to App Service once `AZURE_DEV_APP_SERVICE` is `true`; `main` stays in Container Apps as described here.
+**Develop's API (2026-12-31):** [0050](0050-api-on-app-service.md) moves it to App Service once `AZURE_DEV_APP_SERVICE` is `true`; the scan server and `main` stay in Container Apps as described here.
 
 **Web on hold (2026-11-16):** [0032](0032-ipad-first-web-archived.md) archives the web app; the API, the scan server, the database and sign-in described here are shared and unchanged, and only the Static Web App is frozen.
 

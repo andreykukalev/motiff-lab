@@ -1,4 +1,4 @@
-// The spending notice for the subscription (docs/architecture/adr/0050-servers-on-app-service.md): e-mails when a month's
+// The spending notice for the subscription (docs/architecture/adr/0050-api-on-app-service.md): e-mails when a month's
 // spending reaches 80 % and 100 % of the Visual Studio credit, and when it is forecast to. It counts everything in the
 // subscription, other projects included, because the credit is one for all and every resource stops when it is spent. It
 // only sends mail; it stops nothing. Created once by infra/azure/app-service.ps1.
