@@ -87,7 +87,7 @@ struct PolkaTitleAndDetail: View {
 /// title, white as whatever is pressed. Chosen, it lies on `on` and its circle has a
 /// dot, so the choice shows by shape as well as colour, and VoiceOver reads it as selected. A row that cannot be chosen
 /// (`polkaUnavailable` round it) has its words in `nodata` and its circle in `line` (kit rules, «Недоступное»). Not
-/// `framed`, it leaves its fill and frame to the card it stands in with what it holds besides (`polkaChoiceCard`).
+/// `framed`, it is a row of a white sheet with no corners of its own, chosen filled as any row.
 struct PolkaChoiceRow: View {
     let title: String
     var detail: String?
@@ -138,7 +138,7 @@ struct PolkaChoiceMark: View {
 /// The choice row's fill and frame in each state.
 struct PolkaChoiceRowStyle: PolkaPressable {
     let chosen: Bool
-    /// Not framed, only a press fills the row: the card round it has the fill and the frame (`polkaChoiceCard`).
+    /// Not framed, a row of a sheet or a card that cuts its corners (`polkaRaised`, `polkaChoiceCard`).
     var framed = true
 
     func face(_ label: Configuration.Label, _ state: PolkaControlState) -> some View {
@@ -147,10 +147,10 @@ struct PolkaChoiceRowStyle: PolkaPressable {
 
     static func look<Label: View>(chosen: Bool, framed: Bool = true, state: PolkaControlState,
                                   @ViewBuilder label: () -> Label) -> some View {
-        let shape = RoundedRectangle(cornerRadius: PolkaRadius.md)
+        let shape = RoundedRectangle(cornerRadius: framed ? PolkaRadius.md : 0)
         return label()
             .frame(minHeight: PolkaSize.control)
-            .polkaFace(on: chosen && framed, pressed: state.pressed && !chosen, quiet: !framed, in: shape)
+            .polkaFace(on: chosen, pressed: state.pressed && !chosen, quiet: !framed, in: shape)
             .polkaFocusRing(state.focused, cornerRadius: PolkaRadius.md)
     }
 }
@@ -159,7 +159,8 @@ extension View {
     /// Round a row and what it holds besides under its words, as one card (canvas B-149: the piece a recording goes to), the row
     /// inside not `framed`, which has no ground of its own.
     func polkaChoiceCard(chosen: Bool) -> some View {
-        polkaFace(on: chosen, in: RoundedRectangle(cornerRadius: PolkaRadius.md))
+        let shape = RoundedRectangle(cornerRadius: PolkaRadius.md)
+        return clipShape(shape).polkaFace(on: chosen, in: shape)
     }
 }
 

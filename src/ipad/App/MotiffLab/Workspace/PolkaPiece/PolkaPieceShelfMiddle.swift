@@ -150,12 +150,13 @@ struct PolkaPieceShelfMiddle: View {
             let state = key.map { text[$0] }
             let spoken = text.format("polkaPiece.newPlace", heard(chosen))
             let lead = leadBar.map { session.placeWords.leadBar($0) }
-            PolkaPlaceBlock(place: .place(bars: barsShown(session.address(of: chosen)), under: state ?? lead?.shown ?? (words.own ? words.name : nil)),
+            PolkaPlaceBlock(place: .place(bars: barsShown(session.address(of: chosen)),
+                                          under: Self.under(state, tried: key == Self.tried, lead: lead?.shown, name: words.own ? words.name : nil)),
                             spoken: [spoken, lead?.spoken, state].compactMap { $0 }.joined(separator: ", "),
                             clear: PolkaAction(title: text["polkaPiece.clear"]) { session.score.clearSelection() },
                             flag: flag(chosen, name: words.name),
                             panel: session.piece.shownOnly ? nil : PolkaAction(title: text["polkaPiece.place.open"], perform: togglePanel),
-                            panelOpen: placePanel, tried: key == Self.tried)
+                            panelOpen: placePanel)
         } else {
             switch atCursor.found {
             case .place(let found):
@@ -176,6 +177,13 @@ struct PolkaPieceShelfMiddle: View {
 
     nonisolated private static let tried = "polkaTry.shelf"
 
+    /// What stands under the place's bars: what a tool does with it, before the bar played before it, before its own name, which alone is in the musician's hand.
+    nonisolated static func under(_ state: String?, tried: Bool, lead: String?, name: String?) -> PolkaPlaceBlock.Under? {
+        if let state { return tried ? .tried(state) : .said(state) }
+        if let lead { return .said(lead) }
+        return name.map { .name($0) }
+    }
+
     /// The place's bookmark as the flag shows it and a touch changes it; nil until the piece's bookmarks are read.
     private func flag(_ chosen: ScoreSelection, name: String) -> PolkaPlaceBlock.Flag? {
         guard let shelf = bookmarks.shelf else { return nil }
@@ -188,17 +196,18 @@ struct PolkaPieceShelfMiddle: View {
 
     /// The phrase or the line at the cursor, to take in work: exactly what its words say.
     private func offered(_ found: PolkaPlaceAtCursor.Place) -> some View {
-        let name, bars, spoken: String
+        let bars, spoken: String
+        let under: PolkaPlaceBlock.Under
         switch found {
         case .phrase(let phrase):
-            (name, bars) = (phrase.title(text), barsShown(phrase.address(in: beats)))
+            (under, bars) = (.name(phrase.title(text)), barsShown(phrase.address(in: beats)))
             spoken = phrase.spoken(in: beats, text)
         case .line(let ticks):
             let address = beats.address(of: ticks)
-            (name, bars) = (text["polkaPiece.line"], address.map(barsShown) ?? "")
+            (under, bars) = (.said(text["polkaPiece.line"]), address.map(barsShown) ?? "")
             spoken = text.format("polkaPiece.line.spoken", address?.words(text) ?? "")
         }
-        return PolkaPlaceBlock(place: .offered(bars: bars, under: name),
+        return PolkaPlaceBlock(place: .offered(bars: bars, under: under),
                                spoken: text.format("polkaPiece.place.take", spoken),
                                take: { noPlace.choose(found.ticks) }, pointed: noPlace.pointed)
     }

@@ -129,8 +129,8 @@ enum PolkaMeasure {
     static let videoDialogWidth: CGFloat = 900
     /// canvas B-152: круглая кнопка звука 48 в диалоге «Звук из видео»; на полке круга нет (kit rules, «Полка „Место в центре“», 23.12)
     static let playCircle: CGFloat = 48
-    /// canvas NT-02, NT-04: в месте слева флажок, справа крестик, по 54
-    static let placeSide: CGFloat = 54
+    /// kit rules, «Компоненты и состояния», «Место на полке»: слева закладка 48, справа крестик 48
+    static let placeSide: CGFloat = 48
     /// kit rules, «Лист на пюпитре»: справа тихие «Инструменты» и «Спросить» (значки 24 цвета text-muted)
     static let iconShelfQuiet: CGFloat = 24
     /// kit rules, «Запись: отрезок, курсор, скорость» (18.12), R-01: курсор записи с кружком-ручкой 20 наверху

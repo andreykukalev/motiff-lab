@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// A label's name as a chip (kit «Полка», «Метки приёмов»: «Имя метки везде рукописным шрифтом»; canvas T-01): the
-/// musician's word by hand in a touch target, in pencil after the kit's tag, `paper` in a `control-border` frame; on
+/// musician's word by hand in a touch target, in pencil after the kit's tag, white; on
 /// the place, checked and filled `on`, read as selected. A touch puts the label on the place or takes it off.
 struct PolkaLabelChip: View {
     let name: String
@@ -9,7 +9,6 @@ struct PolkaLabelChip: View {
     let toggle: () -> Void
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: PolkaRadius.md)
         Button(action: toggle) {
             HStack(spacing: PolkaMeasure.labelSignGap) {
                 PolkaIcon(on ? .check : .mtag, size: PolkaMeasure.labelSignIcon).foregroundStyle(PolkaColor.ink)
@@ -18,9 +17,8 @@ struct PolkaLabelChip: View {
             }
             .padding(.horizontal, PolkaSpace.md)
             .frame(minHeight: PolkaSize.touchMin)
-            .polkaFace(on: on, in: shape)
         }
-        .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md))
+        .buttonStyle(PolkaFaceStyle(on: on))
         .accessibilityLabel(name)
         .polkaSelected(on)
     }

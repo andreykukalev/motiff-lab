@@ -221,7 +221,7 @@ final class PolkaPdfBesideTests: XCTestCase {
                 let place = PolkaShelfMiddle {
                     PolkaShelfArrow(way: .back, title: "", leads: nil, why: "") {}
                 } place: {
-                    PolkaPlaceBlock(place: .offered(bars: "Такты 9–16", under: "Строка"), spoken: "")
+                    PolkaPlaceBlock(place: .offered(bars: "Такты 9–16", under: .said("Строка")), spoken: "")
                 } forward: {
                     PolkaShelfArrow(way: .forward, title: "", leads: nil, why: "") {}
                 }

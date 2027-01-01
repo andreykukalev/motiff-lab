@@ -6,12 +6,12 @@ import SwiftUI
 
 extension View {
     /// The ground of a control in `shape`: white with its shadow and a `line` round it; `track` while `pressed`; `on` with no line while it
-    /// is on, open or chosen. `quiet`, it has no ground until it is pressed or on (an icon of the top bar, a row of a white sheet).
+    /// is on, open or chosen, and darker under the finger. `quiet`, it has no ground until it is pressed or on (an icon of the top bar, a row of a white sheet).
     func polkaFace(on: Bool = false, pressed: Bool = false, quiet: Bool = false, line: Color = PolkaColor.line, lineWidth: CGFloat = PolkaSize.lineWidth,
                    in shape: some InsettableShape) -> some View {
         background {
             if on || pressed {
-                shape.fill(on ? PolkaColor.on : PolkaColor.track)
+                shape.fill(!on ? PolkaColor.track : pressed ? PolkaColor.statePlayPressed : PolkaColor.on)
             } else if !quiet {
                 // The shadow is the ground's alone: laid on the whole control, its words would cast one too.
                 shape.fill(PolkaColor.raised).polkaShadow(PolkaShadow.raised)
@@ -32,5 +32,20 @@ extension View {
     func polkaRaised() -> some View {
         let shape = RoundedRectangle(cornerRadius: PolkaRadius.md)
         return clipShape(shape).polkaFace(in: shape)
+    }
+}
+
+/// A button on `polkaFace`, its ground under the finger and its focus ring: what a button's label does not draw itself, for its own white
+/// ground would hide the press.
+struct PolkaFaceStyle: PolkaPressable {
+    var on = false
+    var quiet = false
+    var cornerRadius = PolkaRadius.md
+
+    func face(_ label: Configuration.Label, _ state: PolkaControlState) -> some View {
+        label
+            .foregroundStyle(state.enabled ? PolkaColor.ink : PolkaColor.nodata)
+            .polkaFace(on: on, pressed: state.pressed, quiet: quiet, in: RoundedRectangle(cornerRadius: cornerRadius))
+            .polkaFocusRing(state.focused, cornerRadius: cornerRadius)
     }
 }

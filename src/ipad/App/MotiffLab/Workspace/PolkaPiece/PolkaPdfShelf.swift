@@ -44,7 +44,7 @@ struct PolkaPdfShelf: View {
 
 /// The middle of the shelf while a PDF's pages are on the screen, over the piece's notes too (PS-12): the pages in view between
 /// the arrows that turn them; a touch of them opens all the pages, or closes them (canvas PD-04). The pages take what their wider arrows leave of
-/// the room of the notes' middle (`PolkaShelfMiddle.pages`), so what stands beside it is still.
+/// the room of the notes' middle (`polkaPagesRoom`), so what stands beside it is still.
 struct PolkaPdfShelfMiddle: View {
     let session: PolkaPdfSession
     @ObservedObject var pdf: PdfController

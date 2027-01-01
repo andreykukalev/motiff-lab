@@ -38,7 +38,6 @@ struct PolkaSpeedControl: View {
     }
 
     private func choice(_ value: Int, chosen: Bool) -> some View {
-        let shape = RoundedRectangle(cornerRadius: PolkaRadius.md)
         return Button {
             percent.wrappedValue = value
             isOpen = false
@@ -47,9 +46,8 @@ struct PolkaSpeedControl: View {
                 .dynamicTypeSize(...DynamicTypeSize.xLarge)
                 .frame(minWidth: PolkaSize.touchMin, idealWidth: PolkaRecordMeasure.speedChoiceWidth, maxWidth: PolkaRecordMeasure.speedChoiceWidth)
                 .frame(height: PolkaRecordMeasure.speedChoiceHeight)
-                .polkaFace(on: chosen, quiet: true, in: shape)
         }
-        .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md))
+        .buttonStyle(PolkaFaceStyle(on: chosen, quiet: true))
         .accessibilityLabel(text.percent(value))
         .polkaSelected(chosen)
         .accessibilityIdentifier("ml-speed-\(value)")

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// A button of the recording's bar (kit rules, «Запись: подбор на слух», «Нижняя панель»): `record-button` high, or as `height` says, on its own soft ground,
+/// A button of the recording's bar (kit rules, «Запись: подбор на слух», «Нижняя панель»): `record-button` high, or as `height` says, white,
 /// `lit`, filled `on`, while what it turns on is on, which VoiceOver hears unless its name says it already (`saysLit`).
 struct PolkaRecordingButton<Label: View>: View {
     let title: String

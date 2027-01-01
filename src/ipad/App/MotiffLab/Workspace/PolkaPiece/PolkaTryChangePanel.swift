@@ -258,8 +258,9 @@ struct PolkaTryChoice: View {
             }
             .padding(.horizontal, PolkaSpace.md)
             .padding(.vertical, PolkaSpace.sm)
+            .frame(minHeight: PolkaSize.control)
         }
-        .buttonStyle(PolkaChoiceRowStyle(chosen: chosen, framed: false))
+        .buttonStyle(PolkaPressStyle(cornerRadius: 0))
         .background(chosen ? PolkaColor.appBg : Color.clear)
         .polkaUnavailable(off)
         .polkaSelected(chosen)

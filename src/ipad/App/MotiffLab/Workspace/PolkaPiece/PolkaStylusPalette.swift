@@ -12,7 +12,6 @@ struct PolkaStylusPalette<Pen: PenHolder>: View {
     let margin: StylusMargin
     /// The hand beside the stylus, whose touch as it rests closes nothing.
     let hand: StylusHand
-    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         GeometryReader { proxy in
@@ -80,7 +79,7 @@ struct PolkaStylusPalette<Pen: PenHolder>: View {
     }
 
     private var ring: some View {
-        Circle().strokeBorder(scheme == .dark ? PolkaColor.on : PolkaColor.edge, lineWidth: PolkaStylusMeasure.paletteRing)
+        Circle().strokeBorder(PolkaColor.edge, lineWidth: PolkaStylusMeasure.paletteRing)
     }
 }
 

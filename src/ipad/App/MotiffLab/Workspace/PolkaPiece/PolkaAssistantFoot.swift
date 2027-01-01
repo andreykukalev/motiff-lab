@@ -107,7 +107,6 @@ struct PolkaAssistantFoot: View {
 
     private var field: some View {
         let prompt = PolkaPieceAssistant(session).prompt(more: begun)
-        let shape = RoundedRectangle(cornerRadius: PolkaRadius.md)
         return HStack(alignment: .bottom, spacing: 0) {
             TextField(prompt, text: $question.text, axis: .vertical)
                 .polkaText(PolkaType.body.sized(PolkaAssistantMeasure.fieldText)).foregroundStyle(PolkaColor.ink)
@@ -126,9 +125,7 @@ struct PolkaAssistantFoot: View {
         }
         .padding(.leading, PolkaSpace.lg)
         .padding(.trailing, PolkaSpace.xs)
-        .frame(minHeight: PolkaSize.assistantField)
-        .polkaFace(line: focused ? PolkaColor.ink : PolkaColor.line, lineWidth: focused ? PolkaAssistantMeasure.fieldLine : PolkaSize.lineWidth, in: shape)
-        .contentShape(shape)
+        .polkaField(focused: focused, opensEmpty: true, height: PolkaSize.assistantField)
     }
 
     private var sendButton: some View {

@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// A row of the list of bookmarks (NT-05; a recording's, ZV-34): the number and the name in the musician's hand, the bars
-/// (a recording's: the time) under the name or, with no name, alone; the chosen one filled `on`; «•••» at its
+/// (a recording's: the time) under the name or, with no name, alone; the chosen one filled `on-soft`; «•••» at its
 /// end where there is what to do with it.
 struct PolkaContentsRow: View {
     struct Menu {

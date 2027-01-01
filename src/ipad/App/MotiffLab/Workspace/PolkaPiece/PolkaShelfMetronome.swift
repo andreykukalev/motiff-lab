@@ -3,7 +3,7 @@ import SwiftUI
 /// The metronome on the shelf of the notes and of a PDF (kit rules, «Порядок на полке»; canvas NE-06, NE-19, PS-09), after the
 /// hands: a touch of its sign turns the click on and off at once, with or without a place and while the sound still loads (it clicks on
 /// its own), and «^» beside it opens its settings, the metronome's panel, or closes it. The two are one plate, lit while it runs. It
-/// fills the place the shelf gives it (`shelf-metronome`), «^» a whole touch target in every form. It alone observes the metronome, so the shelf is not
+/// fills the place the shelf gives it, «^» a whole touch target in every form. It alone observes the metronome, so the shelf is not
 /// drawn again when it changes.
 struct PolkaShelfMetronome: View {
     let text: UIText

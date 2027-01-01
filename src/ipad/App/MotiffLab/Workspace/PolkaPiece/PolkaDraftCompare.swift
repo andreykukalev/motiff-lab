@@ -74,7 +74,6 @@ private struct PolkaDraftCompareRow: View {
             .padding(.horizontal, PolkaSpace.md)
         }
         .buttonStyle(PolkaChoiceRowStyle(chosen: chosen, framed: false))
-        .background(chosen ? PolkaColor.on : Color.clear)
         .accessibilityLabel(row.spoken)
         .polkaSelected(chosen)
     }

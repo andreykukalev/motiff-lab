@@ -175,7 +175,7 @@ final class PolkaNarrowRowsTests: XCTestCase {
     }
 
     private func block(_ state: String) -> PolkaPlaceBlock {
-        PolkaPlaceBlock(place: .place(bars: "Такты 4.3–8", under: state), spoken: "", clear: PolkaAction(title: "") {},
+        PolkaPlaceBlock(place: .place(bars: "Такты 4.3–8", under: .said(state)), spoken: "", clear: PolkaAction(title: "") {},
                         panel: PolkaAction(title: "") {})
     }
 

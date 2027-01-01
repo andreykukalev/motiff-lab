@@ -84,10 +84,9 @@ struct PolkaRecordingTurnsPanel: View {
                     .frame(width: PolkaTakeMeasure.recordDot, height: PolkaTakeMeasure.recordDot)
             }
             .frame(width: PolkaTakeMeasure.recordButton, height: PolkaTakeMeasure.recordButton)
-            .background(PolkaColor.raised, in: Circle())
             .contentShape(Circle())
         }
-        .buttonStyle(PolkaPressStyle(cornerRadius: PolkaTakeMeasure.recordButton / 2))
+        .buttonStyle(PolkaFaceStyle(cornerRadius: PolkaTakeMeasure.recordButton / 2))
         .polkaUnavailable(waits)
         .accessibilityLabel(title)
         .help(title)

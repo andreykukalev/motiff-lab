@@ -103,7 +103,6 @@ struct PolkaTryNotesBar: View {
 
     /// «шаг сетки» over the step, and the steps to choose from under it.
     private var steps: some View {
-        let shape = RoundedRectangle(cornerRadius: PolkaRadius.md)
         return Button {
             PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame)
             stepsOpen.toggle()
@@ -120,9 +119,8 @@ struct PolkaTryNotesBar: View {
             .padding(.horizontal, PolkaSpace.md)
             .frame(minWidth: PolkaLaneMeasure.editStepWidth, minHeight: PolkaSize.controlCompact)
             .fixedSize(horizontal: true, vertical: false)
-            .polkaFace(in: shape)
         }
-        .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md))
+        .buttonStyle(PolkaFaceStyle())
         .accessibilityLabel(text["polkaDraft.notes.step"])
         .accessibilityValue(name(of: notes.step))
         .accessibilityIdentifier("ml-try-notes-step")

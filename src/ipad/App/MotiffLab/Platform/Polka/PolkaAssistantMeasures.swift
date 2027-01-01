@@ -5,8 +5,6 @@ import SwiftUI
 
 /// What the kit's rules or the canvas give for the assistant in words, not in tokens.json (tools/polka/kit-measures.json).
 enum PolkaAssistantMeasure {
-    /// canvas B-04, B-24 (29.12): рамка поля вопроса 2 control-border
-    static let fieldLine: CGFloat = 2
     /// behavior.md, часть 9, «Ассистент» (29.12): длинный вопрос растит поле вверх до пяти строк, дальше прокрутка внутри
     static let fieldLines: Int = 5
     /// canvas B-04, B-24 (29.12): слова в поле вопроса 17

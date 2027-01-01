@@ -31,10 +31,9 @@ struct PolkaTakeRecordRow: View {
                         }
                     }
                     .frame(width: PolkaTakeMeasure.recordButton, height: PolkaTakeMeasure.recordButton)
-                    .polkaFace(in: Circle())
                     .contentShape(Circle())
                 }
-                .buttonStyle(PolkaPressStyle(cornerRadius: PolkaTakeMeasure.recordButton / 2))
+                .buttonStyle(PolkaFaceStyle(cornerRadius: PolkaTakeMeasure.recordButton / 2))
                 .polkaUnavailable(waits)
                 .accessibilityLabel(name)
                 .help(name)

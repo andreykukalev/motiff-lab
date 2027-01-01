@@ -81,7 +81,6 @@ private struct PolkaRecordingBarCard: View {
     private var text: UIText { session.text }
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: PolkaRadius.md)
         Button(action: choose) {
             VStack(alignment: .leading, spacing: PolkaRecordMeasure.readCardInset) {
                 Text(bar.number.map { text.format("polkaRecording.read.bar", String($0)) } ?? session.exact(bar.startMs))
@@ -93,9 +92,8 @@ private struct PolkaRecordingBarCard: View {
             .foregroundStyle(PolkaColor.ink)
             .padding(PolkaRecordMeasure.readCardInset)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .polkaFace(on: chosen, in: shape)
         }
-        .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md))
+        .buttonStyle(PolkaFaceStyle(on: chosen))
         .polkaSelected(chosen)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(spoken)

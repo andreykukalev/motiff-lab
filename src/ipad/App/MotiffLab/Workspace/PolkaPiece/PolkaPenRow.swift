@@ -96,7 +96,7 @@ struct PolkaPenRow<Pen: PenHolder>: View {
             Text(text[StylusPalette.Choice.noFill.words]).polkaText(PolkaType.label)
                 .padding(.horizontal, PolkaSpace.lg).frame(minHeight: PolkaSize.control)
         }
-        .buttonStyle(PolkaPresetStyle(chosen: chosen))
+        .buttonStyle(PolkaFaceStyle(on: chosen))
         .polkaSelected(chosen)
         .accessibilityIdentifier("ml-pencil-unfill")
     }
@@ -106,7 +106,6 @@ struct PolkaPenRow<Pen: PenHolder>: View {
     /// «Карандаш» or «Маркер».
     private func tool(_ hand: PenState.Hand, named: Bool) -> some View {
         let chosen = pen.pen.inHand == hand
-        let shape = RoundedRectangle(cornerRadius: PolkaRadius.md)
         return Button { pen.pen.take(hand) } label: {
             HStack(spacing: PolkaStylusMeasure.rowToolGap) {
                 PolkaIcon(hand.icon, size: PolkaMeasure.iconMedium).accessibilityHidden(true)
@@ -115,9 +114,8 @@ struct PolkaPenRow<Pen: PenHolder>: View {
             .foregroundStyle(PolkaColor.ink)
             .padding(.horizontal, PolkaSpace.md)
             .frame(minWidth: named ? PolkaStylusMeasure.rowToolWidth : PolkaSize.control, minHeight: PolkaSize.control)
-            .polkaFace(on: chosen, in: shape)
         }
-        .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md))
+        .buttonStyle(PolkaFaceStyle(on: chosen))
         .accessibilityLabel(text[hand.words])
         .polkaSelected(chosen)
         .accessibilityIdentifier("ml-pen-\(hand.rawValue)")

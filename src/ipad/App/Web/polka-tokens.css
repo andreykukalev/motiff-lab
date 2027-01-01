@@ -406,7 +406,7 @@
   --polka-measure-library-missing: 0.14;
   --polka-measure-video-dialog-width: 900px;
   --polka-measure-play-circle: 48px;
-  --polka-measure-place-side: 54px;
+  --polka-measure-place-side: 48px;
   --polka-measure-shelf-back-corner: 14px;
   --polka-measure-shelf-back-corner-width: 2.5px;
   --polka-measure-shelf-edge-margin: 10px;
@@ -667,7 +667,6 @@
   --polka-measure-lacking-sign: 16px;
   --polka-measure-lacking-gap: 7px;
   --polka-measure-question-bubble-tail: 4px;
-  --polka-measure-assistant-field-line: 2px;
   --polka-measure-assistant-field-lines: 5;
   --polka-measure-assistant-field-text: 17px;
   --polka-measure-assistant-send: 36px;

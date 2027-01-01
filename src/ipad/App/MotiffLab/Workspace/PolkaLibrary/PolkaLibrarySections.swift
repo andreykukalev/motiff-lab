@@ -163,7 +163,6 @@ struct PolkaSectionRow: View {
     let show: () -> Void
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: PolkaRadius.md)
         Button(action: show) {
             HStack(spacing: PolkaSpace.md) {
                 if let icon { PolkaIcon(icon) }
@@ -177,9 +176,8 @@ struct PolkaSectionRow: View {
             .foregroundStyle(PolkaColor.ink)
             .padding(.horizontal, PolkaSpace.sm)
             .frame(maxWidth: .infinity, minHeight: PolkaSize.touchMin)
-            .polkaFace(on: chosen, quiet: true, in: shape)
         }
-        .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md))
+        .buttonStyle(PolkaFaceStyle(on: chosen, quiet: true))
         .polkaSelected(chosen)
     }
 }

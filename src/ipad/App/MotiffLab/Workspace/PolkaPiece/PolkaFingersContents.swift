@@ -68,7 +68,6 @@ struct PolkaFingersHelp: View {
                             .frame(maxWidth: .infinity, minHeight: PolkaSize.control, alignment: .leading)
                     } else {
                         PolkaChoiceRow(title: name(way), chosen: way.strategy == shown, action: { score.fingering.choose(way: way.strategy) }, framed: false)
-                            .background(way.strategy == shown ? PolkaColor.on : Color.clear)
                             .accessibilityIdentifier("ml-fingers-way-\(way.strategy)")
                     }
                 }

@@ -89,12 +89,12 @@ every screen of the app is built from it. As part of `Platform` it uses nothing 
   moves the window. `polkaWindow(_:seen:top:screen:)` on the whole window owns where it is (`PolkaWindowPull`), draws its corners
   and shadow. Let go below `window-close` of the screen, it goes
   down and the bar's `close` is performed, else it comes back. The notes under it are the screen's to keep built. `PolkaWindowTests.swift`.
-- `PolkaSurface.swift`: the one table of what things lie on: `window`, `panel`, `popover`, `list`, each with its tone (`paper` for all), corner,
+- `PolkaSurface.swift`: the one table of what things lie on: `window`, `panel`, `popover`, each with its tone (`paper` for all), corner,
   shadow and edge. `.polkaSurface(.popover)` lays a view on one (`in:` another shape). `PolkaDialogCard`, `PolkaPanel`,
   the popover and `PolkaList` take theirs from it. A screen never paints a surface itself, and `polka-kit.test.mjs` counts the places that still do.
 - `PolkaFace.swift`: the one look of what is touched, on the shelf, in a bar, a window or a list alike: `polkaFace(on:pressed:quiet:line:lineWidth:in:)`,
   white with a hairline and a small shadow, `track` while pressed, `on` with no frame while on, open or chosen; `quiet` has no white of its own
-  until then. `polkaPlate`, what is only read, on `track`; `polkaRaised`, a white card. Read it before any screen task: a screen writes neither
+  until then. `PolkaFaceStyle(on:quiet:cornerRadius:)` is a button's: never lay the white in the button's label, it hides the press. `polkaPlate`, what is only read, on `track`; `polkaRaised`, a white card. Read it before any screen task: a screen writes neither
   the fill, nor the frame, nor the shadow of a control itself. `band` is only the chosen place on the notes.
 - `PolkaFields.swift`: the one field. `View.polkaField` (one look and height everywhere, `size.field`) and its line, `PolkaFieldEdge` (a value, empty to be written in, focused, refused; no
   state changes its size); `polkaFieldFace`, a button that looks as a field; `PolkaLabelledField`, its name over it and where its value comes

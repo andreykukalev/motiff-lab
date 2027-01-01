@@ -59,9 +59,8 @@ struct PolkaTitleButton<Title: View, Under: View>: View {
             }
             .padding(.horizontal, PolkaSpace.sm)
             .frame(minHeight: PolkaSize.control)
-            .polkaFace(on: open, quiet: true, in: RoundedRectangle(cornerRadius: PolkaRadius.md))
         }
-        .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md))
+        .buttonStyle(PolkaFaceStyle(on: open, quiet: true))
         .accessibilityLabel(list.text.format("polkaPiece.title.other", spoken))
         .accessibilityValue(list.text[open ? "polkaPiece.title.open" : "polkaPiece.title.closed"])
         .accessibilityAddTraits(.isHeader)

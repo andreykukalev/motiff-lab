@@ -26,7 +26,7 @@ struct PolkaPresets<Value: Hashable>: View {
         ForEach(options) { option in
             let chosen = option.value == selection
             Button { selection = option.value } label: { words(option, chosen: chosen) }
-                .buttonStyle(PolkaPresetStyle(chosen: chosen))
+                .buttonStyle(PolkaFaceStyle(on: chosen))
                 .polkaSelected(chosen)
                 .accessibilityLabel(option.spoken ?? option.title)
         }
@@ -43,17 +43,5 @@ struct PolkaPresets<Value: Hashable>: View {
         .monospacedDigit()
         .fixedSize()
         .frame(maxWidth: .infinity, minHeight: detailed ? PolkaSize.reach : PolkaSize.touchMin)
-    }
-}
-
-/// One ready value in each state.
-struct PolkaPresetStyle: PolkaPressable {
-    let chosen: Bool
-
-    func face(_ label: Configuration.Label, _ state: PolkaControlState) -> some View {
-        label
-            .foregroundStyle(state.enabled ? PolkaColor.ink : PolkaColor.nodata)
-            .polkaFace(on: chosen, pressed: state.pressed, in: RoundedRectangle(cornerRadius: PolkaRadius.md))
-            .polkaFocusRing(state.focused, cornerRadius: PolkaRadius.md)
     }
 }
