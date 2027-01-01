@@ -8,7 +8,8 @@ namespace MotiffLab.Api;
 /// <summary>
 /// What the scan server asks and tells of a player's month (0053, section 2), with the player's own token, which it has just
 /// checked: whether something may still be read, and what was. The strong answers are this API's own to count, so they are not
-/// here. A player who calls this themselves can only add to their own month.
+/// here. A player who calls this themselves can only add to their own month: the receipts of what is read are signed by the
+/// scan server with a key of its own, so none can be told first with a smaller amount.
 /// </summary>
 internal static partial class UsageEndpoints
 {

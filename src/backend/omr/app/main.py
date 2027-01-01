@@ -196,7 +196,6 @@ def create_app(
             return upload
 
         month = usages.month(request.headers)
-        receipt = hashlib.sha256(upload.data).hexdigest()
         reports: list[dict[str, int | float]] = []
 
         def read(page: pages.Page, number: int) -> bytes:
@@ -208,13 +207,15 @@ def create_app(
             reports.append(pages.page_report(number, page.look, reading.found, reading.musicxml))
             return reading.musicxml
 
-        def run() -> tuple[bytes, int] | JSONResponse:
-            with busy, tempfile.TemporaryDirectory(prefix="motiff-scan-") as folder:
+        def run() -> tuple[bytes, int, str] | JSONResponse:
+            receipt = usages.receipt(work.store, hashlib.sha256(upload.data).hexdigest())
+            with tempfile.TemporaryDirectory(prefix="motiff-scan-") as folder:
                 written = pages.write_pages(upload, Path(folder), MAX_PAGES)
                 if (refused := month.refusal(usage.PAGES, len(written), receipt)) is not None:
                     return _over_limit(refused)
-                results = [read(page, number) for number, page in enumerate(written, 1)]
-                return merge.merge(results), len(written)
+                with busy:
+                    results = [read(page, number) for number, page in enumerate(written, 1)]
+                return merge.merge(results), len(written), receipt
 
         try:
             result = await run_in_threadpool(run)
@@ -223,7 +224,7 @@ def create_app(
             return _problem(422, str(error), headers=_report_header(reports))
         if isinstance(result, JSONResponse):
             return result
-        score, count = result
+        score, count, receipt = result
         await run_in_threadpool(month.take, usage.PAGES, count, receipt)
 
         return Response(
@@ -245,7 +246,7 @@ def create_app(
         month = usages.month(request.headers)
 
         def run() -> tuple[transcribe.Transcription, str] | JSONResponse:
-            with busy, tempfile.TemporaryDirectory(prefix="motiff-transcribe-") as folder:
+            with tempfile.TemporaryDirectory(prefix="motiff-transcribe-") as folder:
                 # The upload keeps no name of the player's: ffmpeg tells the format from the content.
                 source = Path(folder) / "upload"
                 with source.open("wb") as target:
@@ -255,10 +256,11 @@ def create_app(
                 if copied > MAX_RECORDING_BYTES:
                     return _problem(413, f"The recording is larger than {MAX_RECORDING_BYTES // (1024 * 1024)} MB. Record a shorter passage, or only the sound.")
                 with source.open("rb") as sound:
-                    receipt = hashlib.file_digest(sound, "sha256").hexdigest()
+                    receipt = usages.receipt(work.store, hashlib.file_digest(sound, "sha256").hexdigest())
                 if (refused := month.refusal(usage.SECONDS, receipt=receipt)) is not None:
                     return _over_limit(refused)
-                return transcribe_recording(source, MAX_RECORDING_SECONDS), receipt
+                with busy:
+                    return transcribe_recording(source, MAX_RECORDING_SECONDS), receipt
 
         try:
             heard = await run_in_threadpool(run)
@@ -367,14 +369,15 @@ def _add_job_routes(
         if isinstance(job, Response):
             return job
         month = month_of(request)
+        receipt = await run_in_threadpool(usages.receipt, work.store, job.id)
 
         def fetch() -> dict[str, object] | JSONResponse:
             # Another job may have used the month up since this one was made; what was counted once may be fetched again.
-            if (refused := month.refusal(usage.PAGES, receipt=job.id)) is not None:
+            if (refused := month.refusal(usage.PAGES, receipt=receipt)) is not None:
                 return _over_limit(refused)
             result = work.fetch_result(job)
             if (count := usage.pages_read(result)) > 0:
-                month.take(usage.PAGES, count, job.id)
+                month.take(usage.PAGES, count, receipt)
             return result
 
         try:

@@ -1,11 +1,13 @@
 """What a player reads is counted in their month by the Motiff Lab API (decision record 0053)."""
 
+import http.client
 import json
 from pathlib import Path
 
 import pytest
 
 from app import probe
+from app.job_store import FolderStore
 from app.transcribe import TranscribeError, Transcription
 from app.usage import PAGES, SECONDS, Usage, pages_read, seconds_of
 from tests.test_app import pdf, png
@@ -23,11 +25,11 @@ class Api:
         self.left = {PAGES: pages, SECONDS: seconds}
         self.counted: dict[str, int] = {}
         self.callers: list[dict[str, str]] = []
-        self.down = False
+        self.down = None
 
     def __call__(self, request):
-        if self.down:
-            raise TimeoutError
+        if self.down is not None:
+            return self.down()
         self.callers.append(dict(request.header_items()))
         path, _, query = request.full_url.removeprefix("https://api.example/usage/").partition("?receipt=")
         if request.data is not None:
@@ -76,11 +78,37 @@ def test_when_the_month_is_used_up_nothing_is_heard_but_what_was_counted():
     assert hear(api).status_code == 200
 
 
-def test_when_the_counter_does_not_answer_the_music_is_read(caplog):
+def raises(error: Exception):
+    def down():
+        raise error
+
+    return down
+
+
+@pytest.mark.parametrize("down", [raises(TimeoutError()), raises(http.client.IncompleteRead(b"{")), raises(http.client.BadStatusLine("?")), lambda: {}, lambda: None, lambda: "left"])
+def test_when_the_counter_does_not_answer_the_music_is_read(caplog, down):
     api = Api()
-    api.down = True
+    api.down = down
     assert hear(api).status_code == 200
-    assert "did not answer: TimeoutError" in caplog.text and "Bearer" not in caplog.text
+    assert "did not answer" in caplog.text and "Bearer" not in caplog.text
+
+
+def test_an_address_without_its_scheme_stops_nothing():
+    assert client(usages=Usage("api.example")).post("/transcribe", files={"file": ("recording.wav", RECORDING, "audio/wav")}, headers=ME).status_code == 200
+
+
+def test_what_is_read_is_named_so_that_the_player_cannot_name_it_first(tmp_path: Path):
+    store = FolderStore(tmp_path)
+    here, another_copy = Api().usage, Api().usage
+    assert here.receipt(store, "job") == another_copy.receipt(store, "job") != "job"
+    assert here.receipt(store, "other") != here.receipt(store, "job")
+    assert Api().usage.receipt(FolderStore(tmp_path / "other"), "job") != here.receipt(store, "job")
+
+    class Down(FolderStore):
+        def read(self, name):
+            raise OSError
+
+    assert Api().usage.receipt(Down(tmp_path / "down"), "job")
 
 
 @pytest.mark.parametrize("heard, overlap, counted", [(140.2, None, 140), (140.2, "10", 130), (140.2, "600", 130), (140.2, "-5", 140), (140.2, "nan", 140), (140.2, "x", 140), (4.0, "10", 1)])
