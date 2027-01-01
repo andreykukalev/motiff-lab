@@ -29,7 +29,7 @@ final class EnvironmentTests: XCTestCase {
         let test = try XCTUnwrap(setup.test, "Account.json has Test's servers")
         XCTAssertEqual(setup.main, AccountOptions.load(), "Main is the Account block, the published web app's values")
         XCTAssertEqual(URL(string: setup.main.api)?.host?.hasPrefix("ca-motifflab-api."), true)
-        XCTAssertEqual(URL(string: test.api)?.host?.hasPrefix("ca-motifflab-api-dev."), true)
+        XCTAssertEqual(URL(string: test.api)?.host?.hasPrefix("app-motifflab-api-dev."), true)
         XCTAssertEqual(URL(string: test.scan)?.host?.hasPrefix("ca-motifflab-scan-dev."), true)
         XCTAssertEqual([test.authority, test.clientId, test.apiScope, test.scanScope],
                        [setup.main.authority, setup.main.clientId, setup.main.apiScope, setup.main.scanScope], "the same tenant and registrations")

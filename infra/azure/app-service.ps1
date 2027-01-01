@@ -4,7 +4,7 @@
   Moves the develop environment's API to App Service, always on, once (decision record 0050). THIS COSTS MONEY.
 
 .DESCRIPTION
-  In the subscription that holds rg-motifflab-dev (Visual Studio Premium), Poland Central:
+  In the subscription that holds rg-motifflab-dev (Visual Studio Premium, shown as Claude Subscription), Poland Central:
   1. infra/budget.bicep: the budget motifflab-credit, which e-mails you at 80 % and 100 % of $150 a month for the whole
      subscription, other projects included; skipped when it is there;
   2. infra/app-service.bicep in rg-motifflab-dev: the App Service plan asp-motifflab-api-dev (B1, about $13 a month);
@@ -20,7 +20,7 @@
 #>
 [CmdletBinding()]
 param(
-  [string]$Subscription = '[Andrey Kukalev] Visual Studio Premium',
+  [string]$Subscription = 'a89940b5-fb2a-470e-95a4-5f71aa2c27e4',
   [ValidatePattern('^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$')][string]$Repository = 'andreykukalev/motiff-lab',
   [string]$ResourceGroup = 'rg-motifflab-dev',
   [string]$Location = 'polandcentral',

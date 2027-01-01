@@ -4,7 +4,7 @@
   Creates the develop environment's own servers and data, once: the group rg-motifflab-dev next to rg-motifflab.
 
 .DESCRIPTION
-  In the subscription that holds rg-motifflab (Visual Studio Premium), Poland Central:
+  In the subscription that holds rg-motifflab (Visual Studio Premium, shown as Claude Subscription), Poland Central:
   1. the resource group rg-motifflab-dev;
   2. infra/dev-env.bicep there: the API's Container Apps environment cae-motifflab-dev (Consumption only, scales to
      zero), the scan server's base (infra/scan-base.bicep: its environment cae-motifflab-scan-dev with workload profiles,
@@ -23,7 +23,7 @@
 #>
 [CmdletBinding()]
 param(
-  [string]$Subscription = '[Andrey Kukalev] Visual Studio Premium',
+  [string]$Subscription = 'a89940b5-fb2a-470e-95a4-5f71aa2c27e4',
   [ValidatePattern('^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$')][string]$Repository = 'andreykukalev/motiff-lab',
   [string]$ResourceGroup = 'rg-motifflab-dev',
   [string]$Location = 'polandcentral',
