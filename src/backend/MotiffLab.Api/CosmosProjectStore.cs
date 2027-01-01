@@ -7,7 +7,7 @@ using MotiffLab.MusicCore.Projects;
 namespace MotiffLab.Api;
 
 /// <summary>
-/// Projects, and the player's profile, playlists and reset stamp, in the <c>projects</c> container of the <c>motifflab</c>
+/// Projects, and the player's profile, library files and reset stamp, in the <c>projects</c> container of the <c>motifflab</c>
 /// database, partitioned by <c>/ownerId</c>, so every read and write stays inside the calling player's partition.
 /// </summary>
 internal sealed class CosmosProjectStore(Container container) : IProjectStore
@@ -21,10 +21,6 @@ internal sealed class CosmosProjectStore(Container container) : IProjectStore
     /// <summary>The reset stamp's kind and id (TestReset), with a dot for the same reason; lists read only projects.</summary>
     private const string ResetKind = "reset";
     private const string ResetId = "player.reset";
-
-    /// <summary>The playlists file's kind and id, with a dot for the same reason.</summary>
-    private const string PlaylistsKind = "playlists";
-    private const string PlaylistsId = "player.playlists";
 
     public async Task<IReadOnlyList<StoredSummary>> ListAsync(string ownerId, CancellationToken cancellationToken)
     {
@@ -127,11 +123,14 @@ internal sealed class CosmosProjectStore(Container container) : IProjectStore
             new ItemRequestOptions { EnableContentResponseOnWrite = false },
             cancellationToken);
 
-    public async Task<StoredPlaylists?> GetPlaylistsAsync(string ownerId, CancellationToken cancellationToken) =>
-        await ReadAsync<PlaylistsDocument>(ownerId, PlaylistsId, cancellationToken) is { } read ? new StoredPlaylists(read.Resource.File, read.ETag, read.Resource.SavedAt) : null;
+    public async Task<StoredFile?> GetFileAsync(string ownerId, LibraryFileKind kind, CancellationToken cancellationToken) =>
+        await ReadAsync<FileDocument>(ownerId, FileId(kind), cancellationToken) is { } read ? new StoredFile(read.Resource.File, read.ETag, read.Resource.SavedAt) : null;
 
-    public Task<string> PutPlaylistsAsync(string ownerId, string packedFile, string? ifMatch, CancellationToken cancellationToken) =>
-        WriteAsync(new PlaylistsDocument(PlaylistsId, ownerId, PlaylistsKind, DateTimeOffset.UtcNow, packedFile), PlaylistsId, ownerId, ifMatch, cancellationToken);
+    public Task<string> PutFileAsync(string ownerId, LibraryFileKind kind, string packedFile, string? ifMatch, CancellationToken cancellationToken) =>
+        WriteAsync(new FileDocument(FileId(kind), ownerId, kind.Name, DateTimeOffset.UtcNow, packedFile), FileId(kind), ownerId, ifMatch, cancellationToken);
+
+    /// <summary>The id of a library file's document, with a dot as the profile's: "player.playlists".</summary>
+    private static string FileId(LibraryFileKind kind) => $"player.{kind.Name}";
 
     /// <summary>The player's document with this id, or null when there is none.</summary>
     private async Task<ItemResponse<T>?> ReadAsync<T>(string ownerId, string id, CancellationToken cancellationToken)
@@ -180,7 +179,7 @@ internal sealed class CosmosProjectStore(Container container) : IProjectStore
 
     private sealed record ProfileDocument(string Id, string OwnerId, string Kind, string? Name, string? Photo, DateTimeOffset SavedAt);
 
-    private sealed record PlaylistsDocument(string Id, string OwnerId, string Kind, DateTimeOffset SavedAt, string File);
+    private sealed record FileDocument(string Id, string OwnerId, string Kind, DateTimeOffset SavedAt, string File);
 
     private sealed record ResetDocument(string Id, string OwnerId, string Kind, long Stamp);
 

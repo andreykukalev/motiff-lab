@@ -73,8 +73,9 @@ internal static partial class ProjectEndpoints
             Results.Ok(new { deletedProjects = await store.DeleteAllAsync(Player.Id(http.User), cancel) }))
             .RequireAuthorization(Player.Policy);
         app.MapTestReset();
-        // The playlists sit beside the projects, synced by the same rules.
-        app.MapPlaylists();
+        // The library's files sit beside the projects, synced by the same rules.
+        app.MapLibraryFile(LibraryFileKind.Playlists);
+        app.MapLibraryFile(LibraryFileKind.Stack);
     }
 
     /// <summary>Saves the project sent: over the stored one when <c>If-Match</c> still names it, else only as a new one.</summary>

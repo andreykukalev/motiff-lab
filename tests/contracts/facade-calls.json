@@ -248,6 +248,7 @@
     { "name": "sources.relink", "on": ["piece"] },
     { "name": "sources.rename", "on": ["piece", "pdf", "recording"] },
     { "name": "sources.view.hide", "on": ["piece", "pdf", "recording"] },
+    { "name": "stack.resolve", "on": ["piece0"] },
     { "name": "structure", "on": ["piece"] },
     { "name": "structure.count", "on": ["piece"] },
     { "name": "structure.guess", "on": ["piece"] },

@@ -1,0 +1,57 @@
+{
+ "note": "What music-core answers these calls on the example piece. Written and checked by tests/backend/Unit/MotiffLab.MusicCore.Tests/Facade/FacadeAnswersContractTests.cs (MOTIFF_UPDATE_SNAPSHOTS=1 writes it); decoded into the iPad's typed answers by tests/ipad/MotiffLabTests/FacadeAnswerFixturesTests.swift.",
+ "fixture": "FurElise.musicxml",
+ "answers": [
+  {
+   "call": "stack.resolve",
+   "request": {
+    "here": {
+     "pieces": [
+      {
+       "id": "p_a",
+       "at": "2027-01-02T10:00:00.000Z"
+      },
+      {
+       "id": "p_b",
+       "at": "2027-01-02T10:00:00.000Z"
+      },
+      {
+       "id": "p_c",
+       "at": "2027-01-02T10:05:00.000Z"
+      }
+     ],
+     "removed": [],
+     "playlist": "list_0001",
+     "linked": "2027-01-02T10:00:00.000Z"
+    },
+    "online": "{\"format\":\"motiff-lab-stack\",\"version\":1,\"minReader\":1,\"pieces\":[{\"id\":\"p_b\",\"at\":\"2027-01-02T10:00:00.000Z\"}],\"removed\":[{\"id\":\"p_a\",\"at\":\"2027-01-02T10:04:00.000Z\"}],\"playlist\":\"list_0001\",\"linked\":\"2027-01-02T10:00:00.000Z\"}",
+    "known": true,
+    "now": "2027-01-02T10:06:00Z"
+   },
+   "answer": {
+    "stack": {
+     "pieces": [
+      {
+       "id": "p_b",
+       "at": "2027-01-02T10:00:00.000Z"
+      },
+      {
+       "id": "p_c",
+       "at": "2027-01-02T10:05:00.000Z"
+      }
+     ],
+     "removed": [
+      {
+       "id": "p_a",
+       "at": "2027-01-02T10:04:00.000Z"
+      }
+     ],
+     "playlist": "list_0001",
+     "linked": "2027-01-02T10:00:00.000Z"
+    },
+    "file": "{\n  \"format\": \"motiff-lab-stack\",\n  \"version\": 1,\n  \"minReader\": 1,\n  \"pieces\": [\n    {\n      \"id\": \"p_b\",\n      \"at\": \"2027-01-02T10:00:00.000Z\"\n    },\n    {\n      \"id\": \"p_c\",\n      \"at\": \"2027-01-02T10:05:00.000Z\"\n    }\n  ],\n  \"removed\": [\n    {\n      \"id\": \"p_a\",\n      \"at\": \"2027-01-02T10:04:00.000Z\"\n    }\n  ],\n  \"playlist\": \"list_0001\",\n  \"linked\": \"2027-01-02T10:00:00.000Z\"\n}",
+    "readOnly": false
+   }
+  }
+ ]
+}

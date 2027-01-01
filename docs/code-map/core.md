@@ -86,6 +86,7 @@ through the facade; the API references it.
   entity by `ProjectMerge` over the file's JSON, the phrases and the trials by where they start by `LaidMerge`, with `SourcesMerge` for Notes, corrections, versions and drafts, and records
   `MergeConflict`s; `MergeRules` says how each part of the file merges, `MergeCheck` is the merge's self-check, c-17a; `LaterAdditions` what an earlier build dropped, kept from this device; a guitar draft's «другая струна» of both copies joined, v1.9 я-2), `PieceDetails`, `PieceOrigin`;
   `Projects.Playlists` (version 1.7): the library's playlists, a file of their own (`PlaylistsFile`, docs/playlists-file.md; its envelope, and how a file is refused, are `Projects/LibraryFile`, shared with the observations' file; `PlaylistsEnvelope`, the public envelope the API checks), `LibraryPlaylists` (the edits, `Moved` from the pieces' `metadata.playlists` into the playlists there, `Joined`: one playlist a name), `PlaylistsMerge` (three-way by playlist id, `Resolve` the copy saved last winning);
+  `Projects.Stacks` (0054, docs/stack-file.md): the stack of pieces on all the musician's iPads: `SharedStack` (the last action on each piece, `Settled` its rules), `StackFile`, `StackEnvelope`, `StackMerge` (the later action on each piece; two stacks that never met are united);
   `ProjectFile` (`Read`, `Write`, `Save`: refuses a file of a later version, `NewerFile` on `Project.Newer`, opened
   read-only since version 18, the newest one it was taught to read in `Readable`, 28 since build 1.31; the facade's
   `LaterBuildsPiece` refuses what would change such a piece; version 21 since 1.9, with a guitar draft (0038 section 8); version 20 since 1.8, with a recording's frame from the Notes (a Notes' `frameReference`, `frameEntered`; 0037); version 19 since 1.7, with the notes' size a version before 1.28 kept, `Project.LargerNotes`, only read since, its
@@ -146,7 +147,7 @@ through the facade; the API references it.
   whole-piece draft in a key is `drafts.newInKey` (`DraftRequest.NewInKey`: `Started(whole, semitones)`, a `transpose`
   step, named by `DraftLabels.InKey`), as drafts.newGuitar with "semitones";
   the musician's own observations on piece 0: `ObservationsRequest` (`observations.*`);
-  the playlists on piece 0: `PlaylistsRequest` (`playlists.*`, its `Calls` in `CallRegistry.WithoutPiece`; ids from `MusicCoreFacade.Ids`);
+  the playlists on piece 0: `PlaylistsRequest` (`playlists.*`, its `Calls` in `CallRegistry.WithoutPiece`; ids from `MusicCoreFacade.Ids`); the stack there too: `StackRequest` (`stack.resolve`);
   the time of a call is read once, `Request.Now` («now», else the clock) and `Request.SentNow` (project.save), by the
   adapters only (D15); the one exception is sync.online's «now», read as its other times are (`SyncRequest.Time`);
   check.mark and check.unmark in `ReadingMarkRequest` (with check's "marks");
