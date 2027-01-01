@@ -13,7 +13,7 @@ enum PageCommand: String, CaseIterable {
     case show, layout, anchor, rub, rubEnd, input, draw, frames, inView, select, menuSize, menuMoved
     case menuClosed, pen, beats, inset, highlight, bookmarks, clearLeft, outline, excerptPicture, showPage, showTick
     case firstTickOn, placeAt, lineAt, standAt, reveal, showStep, notes, checks, performance, phraseMarks, labelMarks, moveLabel, lead, layers, playing, returnToPlayhead
-    case mode, playheads, writing, pressSign, freeSpot, barAt, markForgotten, pageView, leave, arrive, arriveLines, turn, showEnd, concert, notesOnly, guitar, fingering, inkHidden, closed, count, differs
+    case mode, playheads, writing, pressSign, onPaper, barAt, markForgotten, pageView, leave, arrive, arriveLines, turn, showEnd, concert, notesOnly, guitar, fingering, inkHidden, closed, count, differs
     case noteNames, signs, signFrame, placeOffer, wayBack, showStretch, byHand, wholeLine, onlyWholeLines
     case chords, trace, asked, tries, wholePicture, strokeShown, pagesInk, touched
 }

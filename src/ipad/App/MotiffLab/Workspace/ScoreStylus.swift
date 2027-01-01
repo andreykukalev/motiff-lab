@@ -3,19 +3,18 @@ import UIKit
 import WebKit
 
 /// The stylus on the notes (kit «Полка»: canvas ST-01; design/polka/behavior.ru.md, 4.11.9). It points as a
-/// finger does until a drawing tool of the pencil's capsule is on; then it writes wherever the notes are open for writing, the panels
-/// shown or away, and a finger with it, by the same rules (Andrei, 31 December). A type of its own that the controller holds (`ScoreController.stylus`): it decides whether the notes are open
+/// finger does until the pencil is on, or always writes with «Стилус сразу пишет»: wherever the notes are open for writing, the panels
+/// shown or away (who writes: InputRules). A type of its own that the controller holds (`ScoreController.stylus`): it decides whether the notes are open
 /// for writing (`opens`, the one writer of `PenModel.penOn`, which who takes a touch follows: InputRules), hands what was
 /// written to the pen in the page's pixels, tells a dot from a press of a sign, knows what the hand did just before (`hand`),
-/// takes back and does again what the pen did, by the buttons on the page's margin (`margin`), the iPad's gestures and the
+/// takes back and does again what the pen did, by the buttons over the pencil's sign, the iPad's gestures and the
 /// keyboard, for as long as the piece is open, and changes the tool by the palette at its tip (`palette`). What it does as on a PDF's
 /// pages is SheetStylus's.
 @MainActor
 final class ScoreStylus: SheetStylus {
     let hand = StylusHand()
-    let margin = StylusMargin()
-    /// Whether a stylus has written on this iPad (`used`).
-    static let usedKey = "motiff.stylus.used"
+    let side = StylusSide()
+    let panel = PencilPanel()
     /// What the hand's touches chose on the notes, asked of every event of the page first.
     private(set) lazy var palm = PalmTouches(hand: hand)
     /// An edge of the place or a label's word led by it.
@@ -28,10 +27,7 @@ final class ScoreStylus: SheetStylus {
     var notesAway = false {
         didSet { look() }
     }
-    var said: (InkStep.Kind, InkHistory.Move) -> Void = { _, _ in }
-    var steppedOn: () -> Void = {}
-    /// A line the musician wrote could not be kept, and is gone.
-    var lost: () -> Void = {}
+    var tells = StylusTells()
     /// The stroke being written, for «О приложении».
     private var writing: LastStroke?
     /// The score written on; set once, by the controller that holds this.
@@ -55,11 +51,10 @@ final class ScoreStylus: SheetStylus {
         palette.follow(score.webView.scrollView)
         palette.unchoose = { [weak score] in Task { await score?.showSelection() } }
         palette.note = { [weak self] tip in Task { await self?.note(at: tip) } }
-        if !Self.used { score.penModel.pen.writeOnChoosing() }
+        if !StylusHand.used { score.penModel.pen.writeOnChoosing() }
         score.penModel.steps.stepped = { [weak self] in self?.stepped($0, $1) }
-        margin.clear = { [weak self] in await self?.clear(of: $0) ?? 0 }
         score.ink.pencil.perform = { [weak self] in self?.gestured($0, at: $1) }
-        score.$pages.removeDuplicates().dropFirst().sink { [weak self] _ in self?.pageTurned() }.store(in: &following)
+        score.$pages.removeDuplicates().dropFirst().sink { [weak self] _ in self?.palette.pageTurned() }.store(in: &following)
         let ink = score.ink
         ink.style = { [weak self] point in self.flatMap { $0.taken(point) ? nil : $0.liveStyle } }
         ink.ended = { [weak self] samples in self?.wrote(samples) }
@@ -71,7 +66,11 @@ final class ScoreStylus: SheetStylus {
         }
         ink.hover.look = { [weak self] in self?.hovers(at: $0) }
         ink.penDown = { [weak self] in self?.pressed($0, byPencil: $1) }
+        score.penModel.$pen.dropFirst().sink { [weak self] _ in self?.panel.used() }.store(in: &following)
         // Read on the next turn of the main queue, once the change each tells of is made.
+        StylusAtOnce.shared.$on.dropFirst().receive(on: DispatchQueue.main).sink { [weak self] _ in self?.applyInput() }.store(in: &following)
+        score.fingering.model.$digits.map { _ in }.merge(with: score.selectionModel.$phraseSteps.map { _ in }).dropFirst(2)
+            .receive(on: DispatchQueue.main).sink { [weak self] in self?.panel.used() }.store(in: &following)
         Publishers.MergeMany(
             score.$shown.map { _ in }.eraseToAnyPublisher(), score.keyModel.objectWillChange.map { _ in }.eraseToAnyPublisher(),
             score.phraseSigns.$tool.map { _ in }.eraseToAnyPublisher(),
@@ -103,23 +102,23 @@ final class ScoreStylus: SheetStylus {
         return true
     }
 
-    /// The sound starts: what stands on the sheet for the stylus goes.
-    func soundStarts() {
-        margin.hide()
-        rings.go()
-    }
+    /// The sound starts: the rings go.
+    func soundStarts() { rings.go() }
+
+    func applyInput() { score?.applyInput() }
 
     /// Looks again whether the notes are open for writing (`opens`), and turns the pen on or off as they are.
     func look() {
         guard let score else { return }
-        // The capsule's tool waits for nothing: notes that open again are the stylus's.
+        // The panel's tool waits for nothing: notes that open again are the stylus's.
         if !opens { score.penModel.stopDrawing() }
         guard score.penModel.penOn != opens else { return }
         // What was chosen on the piece's PDF meanwhile; the fill just taken from the phrases' or the fingers' tool is not kept there.
         if opens {
-            let filling = score.penModel.pen.filling
+            let was = score.penModel.pen
             score.penModel.pen = PenMemory.saved()
-            if let filling { score.penModel.pen.fill(filling) }
+            if let filling = was.filling { score.penModel.pen.fill(filling) }
+            if was.fillLasts { score.penModel.pen.take(.fill) }
         }
         score.penModel.penOn = opens
         if !opens {
@@ -134,7 +133,7 @@ final class ScoreStylus: SheetStylus {
     func showStep(at tick: Double) async {
         guard let score, let went = try? await score.scorePage.call(.showStep, ["start": tick]), went as? Bool != false else { return }
         if let bar = went as? [String: Double], let x = bar["x"], let y = bar["y"] { centre(CGPoint(x: x, y: y), in: score.webView.scrollView) }
-        margin.sheetGoes()
+        palette.sheetGoes()
         try? await Task.sleep(for: .seconds(PolkaStylusMeasure.backGoes))
     }
 
@@ -143,18 +142,6 @@ final class ScoreStylus: SheetStylus {
         let size = sheet.bounds.size, zoom = sheet.zoomScale
         sheet.scrollRectToVisible(CGRect(x: point.x * zoom - size.width / 2, y: point.y * zoom - size.height / 2, width: size.width, height: size.height),
                                   animated: true)
-    }
-
-    /// The first of the boxes, in the web view, clear of the page's signs (page-stylus.ts `freeSpot`).
-    private func clear(of boxes: [CGRect]) async -> Int {
-        guard let score, score.shown else { return 0 }
-        let web = score.webView
-        let spots = boxes.map { box -> [String: Double] in
-            let from = web.pagePoint(CGPoint(x: box.minX, y: box.minY)), to = web.pagePoint(CGPoint(x: box.maxX, y: box.maxY))
-            return ["left": from["x"] ?? 0, "top": from["y"] ?? 0, "right": to["x"] ?? 0, "bottom": to["y"] ?? 0]
-        }
-        guard let free = try? await score.scorePage.call(.freeSpot, ["spots": spots]) else { return 0 }
-        return (free as? NSNumber)?.intValue ?? 0
     }
 
     /// «Заметка» of the palette: a note over the bar under the tip, a point of the web view, else over the one in its middle.
@@ -180,6 +167,7 @@ final class ScoreStylus: SheetStylus {
             }
         } else if !down {
             hand.stylus(down: false)
+            panel.used()
             // Not handed over (`wrote`) before the stylus was gone.
             writing?.came(to: .letGo)
             writing = nil
@@ -220,7 +208,7 @@ final class ScoreStylus: SheetStylus {
         let ended: @MainActor (LastStroke.Step) -> Void = { [weak self] step in
             self?.score?.ink.live.dropOldest()
             stroke?.came(to: step)
-            if step.isLost { self?.lost() }
+            if step.isLost { self?.tells.lost() }
         }
         guard let score, let piece = score.piece, score.shown, !samples.isEmpty else { return ended(.noBar) }
         let points: [[String: Double]] = samples.map { sample in
@@ -230,11 +218,25 @@ final class ScoreStylus: SheetStylus {
         }
         let dot = InkSample.isDot(samples, within: PolkaStylusMeasure.stroke) ? points.first : nil
         if palette.onlyClosed(samples) { return ended(.sign) }
+        let byPencil = score.ink.stroke.byPencil
         score.penModel.keep(points, in: piece.id, unless: { [self, weak score] in
-            if let dot, (try? await score?.scorePage.call(.pressSign, dot)) as? Bool == true { return true }
+            if let dot, let page = score?.scorePage {
+                if (try? await page.call(.pressSign, dot)) as? Bool == true { return true }
+                if await takesAway(dot, byPencil: byPencil) { return true }
+            }
             self.showDrawings()
             return false
         }, then: ended)
+    }
+
+    /// Whether a dot at a point of the page took the panels away instead of staying (`PencilPanel`): the stylus's on the empty paper, a
+    /// finger's anywhere.
+    @discardableResult
+    private func takesAway(_ dot: [String: Double], byPencil: Bool) async -> Bool {
+        guard panel.stands else { return false }
+        if byPencil, (try? await score?.scorePage.call(.onPaper, dot)) as? Bool != true { return false }
+        panel.paperTouched()
+        return true
     }
 
     /// Drawings hidden in the notes show again; whether they were hidden.
@@ -254,6 +256,10 @@ final class ScoreStylus: SheetStylus {
         guard !onlyShows, let score else { return }
         if lifted, palette.onlyClosed(press) { return score.ink.unrubbed() }
         let web = score.webView
+        if lifted, panel.stands, InkSample.isDot(press, within: PolkaStylusMeasure.stroke), let point = press.first?.point {
+            let (dot, byPencil) = (web.pagePoint(point), score.ink.stroke.byPencil)
+            Task { await takesAway(dot, byPencil: byPencil) }
+        }
         score.penModel.rub(points.map(web.pagePoint), reach: reach / web.shownZoom, lifted: lifted, in: score.piece?.id)
     }
 

@@ -259,7 +259,7 @@ struct PolkaPdfHeader: View {
             } else {
                 PolkaPencilButton(text: text, name: "polkaPiece.pencil.open.pdf", on: tool != nil) {
                     if tool == nil { leavePanel() }
-                    session.take(tool == nil ? .draw(pen.pen.writing.hand) : nil)
+                    session.turnPencil(tool == nil)
                 }
             }
             PolkaMoreButton(name: text["polkaPiece.more"]) { close in

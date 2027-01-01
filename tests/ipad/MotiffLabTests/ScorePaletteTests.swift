@@ -102,11 +102,13 @@ final class ScorePaletteTests: XCTestCase {
     func testThePaletteStaysWhileItsBackLeadsTheSheet() async throws {
         let score = try await notes(), palette = score.stylus.palette
         palette.squeezed(at: StylusPalette.Tip())
-        score.stylus.margin.sheetGoes()
+        palette.sheetGoes()
         score.handle(.pages(first: 3, last: 3, count: 9))
         try await Task.sleep(for: .milliseconds(100))
         XCTAssertNotNil(palette.open)
-        score.stylus.margin.writes(leaning: 0)
+        palette.came(to: StylusPalette.Tip())
+        palette.left()
+        palette.squeezed(at: StylusPalette.Tip())
         score.handle(.pages(first: 4, last: 4, count: 9))
         await comes { palette.open == nil }
     }

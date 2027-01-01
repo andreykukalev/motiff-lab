@@ -117,10 +117,9 @@ final class PolkaPieceTools {
     }
 
     /// The empty paper round the notes, in the window round the lanes, or round two places side by side, touched by a finger
-    /// (`PolkaPencil.paperTouched`).
+    /// (`PencilPanel.paperTouched`).
     func paperTouched() {
-        PolkaPencil.paperTouched(panels, by: score.stylus.hand,
-                                 with: PolkaPencil.tool(boundary: score.phraseSigns.tool, taking: score.fingering.model.taking, drawing: score.penModel.drawing))
+        score.stylus.panel.paperTouched(beside: score.stylus.hand)
     }
 
     /// Another view covers the notes (a recording of the piece): the window over them goes, hidden notes show again (brief

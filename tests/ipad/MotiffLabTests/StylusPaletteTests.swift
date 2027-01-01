@@ -96,27 +96,20 @@ final class StylusPaletteTests: XCTestCase {
         XCTAssertEqual(palette.choices, [], "the eraser has nothing to choose")
     }
 
-    /// Andrei, 31 December: what the palette chooses to write with turns the pencil on, once; the fill waits for one movement without it.
-    func testAToolOrAColourTurnsThePencilOnAndTheFillDoesNot() {
-        for (press, hand) in [(StylusPalette.Choice.ink(.carmine), PenState.Hand.pencil), (.width(2), .pencil), (.fill(.blue), nil), (.noFill, nil)] as [(StylusPalette.Choice, PenState.Hand?)] {
-            let score = made(), palette = score.stylus.palette
-            var turned = 0
-            palette.turnsOn = { turned += 1 }
-            palette.squeezed(at: tip)
-            palette.press(press)
-            XCTAssertEqual(score.penModel.drawing, hand, "\(press)")
-            XCTAssertEqual(turned, hand == nil ? 0 : 1, "\(press)")
-        }
-        let score = made(), palette = score.stylus.palette
-        var turned = 0
-        palette.turnsOn = { turned += 1 }
+    /// 4.11.9: the palette's fill is for one movement with the pencil on too, the panel's until another tool.
+    func testThePalettesFillIsForOneMovementAndThePanelsStays() {
+        let score = made(), palette = score.stylus.palette, pen = score.penModel
+        pen.draw(with: .marker)
         palette.press(.fill)
-        XCTAssertNil(score.penModel.drawing)
-        palette.press(.eraser)
-        XCTAssertEqual(score.penModel.drawing, .eraser)
-        palette.press(.marker)
-        XCTAssertEqual(score.penModel.drawing, .marker)
-        XCTAssertEqual(turned, 1)
+        palette.press(.fill(.blue))
+        XCTAssertEqual(pen.pen.filling, .lay(.blue))
+        pen.fill(0, 480)
+        XCTAssertEqual(pen.drawing, .marker, "what it wrote with")
+        pen.draw(with: .fill)
+        palette.press(.fill)
+        palette.press(.fill(.forest))
+        pen.fill(0, 480)
+        XCTAssertEqual(pen.pen.filling, .lay(.forest))
     }
 
     func testTheFillTakesTheLastColourAtOnceAndAnotherByItsCircle() {

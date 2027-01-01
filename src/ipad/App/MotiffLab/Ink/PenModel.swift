@@ -43,14 +43,13 @@ final class PenModel: ObservableObject, PenHolder {
         didSet {
             guard pen != oldValue else { return }
             PenMemory.keep(pen)
-            if pen.waits != oldValue.waits { score?.penTurned(penOn) }
         }
     }
     /// Whether the notes are open for writing; turned on and off by ScoreStylus alone, which decides it.
     @Published var penOn = false {
         didSet { score?.penTurned(penOn) }
     }
-    /// Whether the pencil's capsule draws (PolkaPencil), so the stylus writes and a finger with it.
+    /// Whether a tool of the pencil draws (PolkaPencil): who writes with it is `writers`.
     @Published var fingerOn = false {
         didSet { if fingerOn != oldValue { score?.penTurned(penOn) } }
     }
@@ -157,7 +156,7 @@ final class PenModel: ObservableObject, PenHolder {
     /// movement alone, but in the capsule, where it is on until another tool.
     func fill(_ start: Double, _ end: Double) {
         guard let fill = pen.filling, end > start else { return }
-        if !fingerOn { pen.endFill() }
+        if !pen.fillLasts { pen.endFill() }
         inkQueue.then { [weak self] in
             guard let self, let score = self.score else { return }
             let change = await score.fillBars(start..<end, fill)

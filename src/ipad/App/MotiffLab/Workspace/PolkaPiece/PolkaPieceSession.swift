@@ -150,9 +150,10 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
 
     /// A tap on the notes: the sound's position goes to the beat tapped (kit rules, «Зоны касания и жесты»); no sound.
     /// Kept as the first tap of a double tap it may be (`PolkaCursorReturn.tapped`). While the trace of the work shows,
-    /// the tap also opens the card of the stretch tapped (PolkaWorkTrace). The palm's beside the stylus does nothing (StylusHand).
+    /// the tap also opens the card of the stretch tapped (PolkaWorkTrace). The palm's beside the stylus does nothing (StylusHand), and with the pencil on it may
+    /// be the paper's (`PencilPanel.takesTap`).
     private func placeTapped(_ beat: Range<Double>) {
-        guard !score.stylus.hand.rests else { return }
+        guard !score.stylus.hand.rests, !score.stylus.panel.takesTap(beside: score.stylus.hand) else { return }
         PolkaSpeed.untilDrawn(PolkaSpeed.tap)
         if !sheet.eye.on { tools.trace.touched(at: beat.lowerBound) }
         let stood = player.tick

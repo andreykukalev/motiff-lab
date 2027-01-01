@@ -7,20 +7,31 @@ extension PolkaPdfSession {
     func wireStylus() {
         PieceFileKeeper.shared.keep(piece, with: stylus)
         stylus.goes = { [weak self] in self?.go(to: $0) }
-        stylus.said = { [text] kind, move in PolkaStylusTells.say(kind, move, text) }
-        stylus.palette.turnsOn = { [panels] in panels.bringBack() }
-        stylus.steppedOn = { [told] in told.close(offering: .putDrawingsBack) }
+        stylus.panel.follow(panels) { [weak self] in self?.pencil != nil } turn: { [weak self] in self?.turnPencil($0) }
+        stylus.tells.said = { [text] kind, move in PolkaStylusTells.say(kind, move, text) }
+        stylus.tells.steppedOn = { [told] in told.close(offering: .putDrawingsBack) }
         stylus.writes.lost = { [text, told] in told.show(PolkaStylusTells.lost(text)) }
     }
 
-    /// The capsule's tool that is on; nil while the pencil is put away.
+    /// The panel's tool that is on; nil while the pencil is put away.
     var pencil: PolkaPencilTool? { stylus.writes.drawing.map(PolkaPencilTool.draw) }
 
     /// The pencil taken with `tool`, or put away (nil). All the pages at once close for it.
     func take(_ tool: PolkaPencilTool?) {
-        guard case .draw(let hand)? = tool else { return stylus.writes.stopDrawing() }
-        contents.close()
-        stylus.writes.draw(with: hand)
+        let was = pencil != nil
+        if case .draw(let hand)? = tool {
+            contents.close()
+            stylus.writes.draw(with: hand)
+        } else {
+            stylus.writes.stopDrawing()
+        }
+        if !was { stylus.side.settle() }
+        stylus.panel.taken(pencil != nil, was: was)
+    }
+
+    /// The pencil turned on with the tool last in hand, or off.
+    func turnPencil(_ on: Bool) {
+        take(on ? .draw(stylus.writes.pen.active.hand) : nil)
     }
 
     /// The pages in view are to lose their drawings: `ask` opens the question, unless there are none.

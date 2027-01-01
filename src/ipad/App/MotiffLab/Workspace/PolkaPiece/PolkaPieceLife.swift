@@ -52,7 +52,6 @@ extension PolkaPieceSession {
         tools.drafts.leave()
         tools.assistant.desk.leave()
         player.shutdown()
-        score.stylus.margin.hide()
         score.marksModel.desk.close()
         score.lines.leave()
         let id = piece.id

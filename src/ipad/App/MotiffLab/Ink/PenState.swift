@@ -52,8 +52,10 @@ struct PenState: Equatable {
     /// The colour the fill lays, pink the first time.
     private(set) var fillInk: HighlightInk
     /// The next movement fills bars, or takes their colour off; nil while the stylus does what its tool does. The tool stays in
-    /// hand under it, and nothing keeps it: a piece opens writing. While the capsule's fill is on, every movement does.
+    /// hand under it, and nothing keeps it: a piece opens writing.
     private(set) var filling: BarFill?
+    /// The fill is the panel's tool: every movement fills, until another tool is taken. The palette's is for one movement.
+    private(set) var fillLasts = false
     /// The next movement chooses a place («Место» of the palette, ST-10), over whatever is in hand, which stays as it was.
     private(set) var placing = false
 
@@ -80,22 +82,21 @@ struct PenState: Equatable {
         return active.hand
     }
 
-    /// The next movement alone is the stylus's: it fills bars or chooses a place.
-    var waits: Bool { filling != nil || placing }
-
     /// The writing tool in hand, or the one before the eraser.
     var writing: ActiveTool {
         guard active == .eraser else { return active }
         return previous == .eraser ? .pencil : previous
     }
 
-    /// Takes one of them in hand; the fill in the colour laid last, unless one is laid already.
+    /// Takes one of them in hand to stay; the fill in the colour laid last, unless one is laid already.
     mutating func take(_ hand: Hand) {
         switch hand {
         case .pencil: choose(.pencil)
         case .marker: choose(.marker)
         case .eraser: choose(.eraser)
-        case .fill: if filling == nil { fill() } else { placing = false }
+        case .fill:
+            if filling == nil { fill() } else { placing = false }
+            fillLasts = true
         }
     }
 
@@ -174,6 +175,7 @@ struct PenState: Equatable {
     /// The movement is over, or is not wanted: the stylus does again what it did before.
     mutating func endFill() {
         filling = nil
+        fillLasts = false
         placing = false
     }
 

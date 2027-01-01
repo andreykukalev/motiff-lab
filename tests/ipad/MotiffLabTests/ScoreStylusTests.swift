@@ -83,14 +83,13 @@ final class ScoreStylusTests: XCTestCase {
         pen.stopDrawing()
         points("×")
 
-        // The palette's fill and «Место» are the stylus's for one movement, and never a finger's.
-        for (what, wait) in [("the fill", { pen.pen.fill() }), ("a new place", { pen.takePlace() })] {
-            wait()
-            XCTAssertEqual(score.ink.gesture.allowedTouchTypes, [pencil], what)
-            XCTAssertTrue(score.ink.gesture.isEnabled, what)
-            pen.pen.endFill()
-            points("after \(what)")
-        }
+        StylusAtOnce.shared.on = true
+        defer { StylusAtOnce.shared.on = false }
+        await comes({ score.ink.gesture.isEnabled }, "«Стилус сразу пишет»")
+        XCTAssertEqual(score.ink.gesture.allowedTouchTypes, [pencil], "never a finger")
+        StylusAtOnce.shared.on = false
+        await comes { !score.ink.gesture.isEnabled }
+        points("the switch off")
     }
 
     func testTheStylusWritesWithThePencilOnAndNotWhereNothingIsDrawn() async throws {
@@ -155,26 +154,24 @@ final class ScoreStylusTests: XCTestCase {
     }
 
     func testAnEraserLeftFromAnOlderVersionDoesNotComeInHandAndOneTakenSinceStays() {
-        let saved = PenMemory.saved(), used = UserDefaults.standard.bool(forKey: ScoreStylus.usedKey)
+        let saved = PenMemory.saved(), used = UserDefaults.standard.bool(forKey: StylusHand.usedKey)
         defer {
             PenMemory.keep(saved)
-            UserDefaults.standard.set(used, forKey: ScoreStylus.usedKey)
+            UserDefaults.standard.set(used, forKey: StylusHand.usedKey)
         }
         for (left, since, now) in [(ActiveTool.eraser, false, ActiveTool.marker), (.eraser, true, .eraser)] {
-            UserDefaults.standard.set(since, forKey: ScoreStylus.usedKey)
+            UserDefaults.standard.set(since, forKey: StylusHand.usedKey)
             PenMemory.keep(PenState(active: left, previous: .marker))
             let score = ScoreController(mode: .select)
             XCTAssertEqual(score.penModel.pen.active, now, "\(left), used since: \(since)")
-            score.stylus.leaveEraser()
-            XCTAssertEqual(score.penModel.pen.active, .marker, "what wrote before it")
         }
     }
 
     func testThePencilsGestureAndTheIPadsOwnTakeBackWhereItWritesAlone() async throws {
-        let saved = PenMemory.saved(), used = UserDefaults.standard.bool(forKey: ScoreStylus.usedKey)
+        let saved = PenMemory.saved(), used = UserDefaults.standard.bool(forKey: StylusHand.usedKey)
         defer {
             PenMemory.keep(saved)
-            UserDefaults.standard.set(used, forKey: ScoreStylus.usedKey)
+            UserDefaults.standard.set(used, forKey: StylusHand.usedKey)
         }
         let score = try await notes()
         await comes { score.penModel.penOn }
@@ -183,7 +180,6 @@ final class ScoreStylusTests: XCTestCase {
         XCTAssertFalse(undo.canUndo)
         score.stylus.wrote([InkSample(CGPoint(x: 10, y: 10)), InkSample(CGPoint(x: 60, y: 10))])
         await comes({ undo.canUndo }, "three fingers have a step to take back")
-        await comes({ score.stylus.margin.shows }, "«назад» has come")
         undo.undo()
         await comes { undo.canRedo }
         score.ink.pencil.perform(.eraser, PencilPose())
@@ -213,6 +209,9 @@ final class ScoreStylusTests: XCTestCase {
     func testAFingerWritesWhileTheCapsulesToolIsOn() async throws {
         let saved = PenMemory.saved()
         defer { PenMemory.keep(saved) }
+        let used = UserDefaults.standard.bool(forKey: StylusHand.usedKey)
+        defer { UserDefaults.standard.set(used, forKey: StylusHand.usedKey) }
+        UserDefaults.standard.set(false, forKey: StylusHand.usedKey)
         let score = try await notes(), pen = score.penModel, pan = score.webView.scrollView.panGestureRecognizer
         await comes { pen.penOn }
         let finger = NSNumber(value: UITouch.TouchType.direct.rawValue)
@@ -222,6 +221,8 @@ final class ScoreStylusTests: XCTestCase {
         XCTAssertEqual(pan.minimumNumberOfTouches, InkInput.stylusPreferred ? 1 : 2)
         pen.fill(0, 1_920)
         XCTAssertNotNil(pen.pen.filling, "on until another tool")
+        score.stylus.uses()
+        XCTAssertFalse(score.ink.gesture.allowedTouchTypes.contains(finger), "a stylus came")
         pen.stopDrawing()
         XCTAssertNil(pen.drawing)
         XCTAssertNil(pen.pen.filling)
@@ -289,7 +290,7 @@ final class ScoreStylusTests: XCTestCase {
         defer { UserDefaults.standard.set(before, forKey: LastStroke.key) }
         let score = try await notes()
         var lost = 0
-        score.stylus.lost = { lost += 1 }
+        score.stylus.tells.lost = { lost += 1 }
         page.noBars = true
         score.stylus.wrote([InkSample(CGPoint(x: 10, y: 10)), InkSample(CGPoint(x: 60, y: 10))])
         await comes({ lost == 1 }, "not kept")

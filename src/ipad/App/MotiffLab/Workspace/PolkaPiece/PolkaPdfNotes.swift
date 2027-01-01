@@ -45,7 +45,7 @@ struct PolkaPdfNotesFollow: ViewModifier {
         content.background {
             if let notes {
                 Follower(session: session, notes: notes, reading: notes.reading, contents: session.contents, panels: session.panels,
-                         pen: session.stylus.writes, margin: session.stylus.margin, asking: asking, panelOpen: panelOpen, covered: covered)
+                         pen: session.stylus.writes, asking: asking, panelOpen: panelOpen, covered: covered)
             }
         }
     }
@@ -57,7 +57,6 @@ struct PolkaPdfNotesFollow: ViewModifier {
         @ObservedObject var contents: PolkaPdfContents
         @ObservedObject var panels: PolkaPanelsAway
         @ObservedObject var pen: PdfPen
-        @ObservedObject var margin: StylusMargin
         let asking: Bool
         let panelOpen: Bool
         let covered: Bool
@@ -66,7 +65,7 @@ struct PolkaPdfNotesFollow: ViewModifier {
 
         private var quiet: Bool {
             Quiet(panelsAway: panels.away, covered: panelOpen || covered || notes.covered || contents.open, metronome: metronome.running,
-                  sightReading: pageViews.concert, writing: pen.writing || pen.fingerOn || margin.shows).holds
+                  sightReading: pageViews.concert, writing: pen.writing || pen.fingerOn).holds
         }
 
         var body: some View {

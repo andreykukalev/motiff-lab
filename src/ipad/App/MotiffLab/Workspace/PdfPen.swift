@@ -12,14 +12,13 @@ final class PdfPen: ObservableObject, PenHolder {
         didSet {
             guard pen != oldValue else { return }
             PenMemory.keep(pen)
-            if pen.waits != oldValue.waits { applyInput() }
         }
     }
     /// Whether the pages are open for writing; turned on and off by PdfStylus alone, which decides it.
     @Published var penOn = false {
         didSet { if penOn != oldValue { applyInput() } }
     }
-    /// Whether the pencil's capsule draws, so the stylus writes and a finger with it.
+    /// Whether a tool of the pencil draws: who writes with it is `writers`.
     @Published var fingerOn = false {
         didSet { if fingerOn != oldValue { applyInput() } }
     }

@@ -6,7 +6,7 @@ import { test } from "node:test";
 
 import { Element, module, page, posted } from "./page-stand-in.mjs";
 
-const { barAt, freeSpot, pressSign } = await module("page-stylus");
+const { barAt, onPaper, pressSign } = await module("page-stylus");
 const { playing, writing } = await module("page-sounding");
 const { state } = await module("page-state");
 
@@ -123,12 +123,15 @@ test("the page stands while the stylus is on the screen and two seconds after, t
     playing({ tick: 10, playing: false });
 });
 
-test("«назад» takes the first of the places on the margin that stands over no margin note's sign (ST-02)", () => {
-    const spot = (top) => ({ left: 296, right: 340, top, bottom: top + 44 });
-    page.querySelectorAll = (asked) => (asked.includes(".marker") ? [hidden, note] : []);
-    assert.equal(freeSpot({ spots: [spot(200), spot(20)] }), 0);
-    assert.equal(freeSpot({ spots: [spot(50), spot(20), spot(90)] }), 2, "over the note's sign, over its top edge, then clear under it");
-    assert.equal(freeSpot({ spots: [spot(50), spot(40)] }), 0, "a sign at each: where it always stands");
+test("a point of the sheet is the empty paper's by the same rule as a finger's tap; none with no notes", () => {
+    const { geometry } = state;
+    page.querySelectorAll = () => [];
+    state.geometry = { systems: [{ left: 0, right: 400, top: 300, bottom: 360 }], notes: [], barAt: () => undefined };
+    assert.equal(onPaper({ x: 200, y: 330 }), false, "on a system");
+    assert.equal(onPaper({ x: 200, y: 900 }), true, "under the last one");
+    state.geometry = null;
+    assert.equal(onPaper({ x: 200, y: 900 }), false);
+    state.geometry = geometry;
 });
 
 test("the bar under the tip is the nearest one; none with no notes or an end not known", () => {

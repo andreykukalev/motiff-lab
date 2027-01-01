@@ -70,19 +70,29 @@ final class PdfStylusTests: XCTestCase {
         stylus.away = false
         XCTAssertTrue(stylus.canGoBack, "the steps are there as long as the piece is open")
         XCTAssertFalse(session.pdf.ink.gesture.isEnabled, "and the pencil is away again")
-        session.panels.hide()
-        stylus.palette.press(.marker)
-        XCTAssertEqual(session.pencil, .draw(.marker), "the palette turns the pencil on")
-        XCTAssertFalse(session.panels.away, "and its capsule is there with its ×")
+        session.pdf.ink.pencil.perform(.palette, PencilPose())
+        XCTAssertEqual(session.pencil, .draw(.pencil), "a squeeze turns the pencil on")
+        XCTAssertNil(stylus.palette.open)
+        session.pdf.ink.pencil.perform(.palette, PencilPose())
+        XCTAssertNotNil(stylus.palette.open, "the next opens the palette")
     }
 
-    func testAFingerWritesThroughTheCapsuleAndNothingElseWhileItIsOn() async throws {
+    func testAFingerWritesWithThePencilOnAndItsDotTakesThePanelsAway() async throws {
+        let used = UserDefaults.standard.bool(forKey: StylusHand.usedKey)
+        defer { UserDefaults.standard.set(used, forKey: StylusHand.usedKey) }
+        UserDefaults.standard.set(false, forKey: StylusHand.usedKey)
         let session = try await session(), finger = NSNumber(value: UITouch.TouchType.direct.rawValue)
         session.take(.draw(.marker))
         XCTAssertEqual(session.pencil, .draw(.marker))
         XCTAssertEqual(session.pdf.ink.gesture.allowedTouchTypes.contains(finger), !InkInput.stylusPreferred)
-        session.paperTouched()
-        XCTAssertEqual(session.panels.away, InkInput.stylusPreferred, "its touch writes")
+        let dot = try XCTUnwrap(line(session).first)
+        session.pdf.ink.ended([dot])
+        await session.stylus.writes.keepLast()
+        XCTAssertTrue(session.panels.away && !session.stylus.panel.shows)
+        XCTAssertEqual(session.pdf.strokes.count, 0, "and leaves none")
+        session.pdf.ink.ended([dot])
+        await session.stylus.writes.keepLast()
+        XCTAssertEqual(session.pdf.strokes.count, 1, "nothing to take away: it stays")
         session.take(nil)
         XCTAssertNil(session.pencil)
         XCTAssertFalse(session.pdf.ink.gesture.allowedTouchTypes.contains(finger))
