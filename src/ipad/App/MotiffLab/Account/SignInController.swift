@@ -107,11 +107,7 @@ final class SignInController: ObservableObject {
 
     /// What is wrong with a mail before the service is asked; it answers one that is no mail with no reason told.
     private static func problem(ofMail mail: String) -> SignInProblem? {
-        guard !mail.isEmpty else { return .mailMissing }
-        let parts = mail.split(separator: "@", omittingEmptySubsequences: false)
-        guard parts.count == 2, !parts[0].isEmpty, !mail.contains(where: \.isWhitespace) else { return .badMail }
-        let domain = parts[1].split(separator: ".", omittingEmptySubsequences: false)
-        return domain.count > 1 && !domain.contains(where: \.isEmpty) ? nil : .badMail
+        mail.isEmpty ? .mailMissing : TypedMail.isMail(mail) ? nil : .badMail
     }
 
     /// What the form open lacks before the service is asked, from its top field down.

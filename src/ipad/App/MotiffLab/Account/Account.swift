@@ -508,9 +508,7 @@ final class Account: ObservableObject {
 
     /// A request to the API with the player's token and a tester's choice.
     func request(path: String, token: String) -> URLRequest? {
-        guard let options, let base = URL(string: options.api.hasSuffix("/") ? options.api : options.api + "/"),
-              let url = URL(string: path, relativeTo: base)
-        else { return nil }
+        guard let url = options?.address(of: path) else { return nil }
         var request = URLRequest(url: url)
         request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         addPlanChoice(to: &request)

@@ -1,0 +1,13 @@
+{
+  "polkaFeedback.topic.broken": "Что-то сломалось",
+  "polkaFeedback.topic.translation": "Неточный перевод",
+  "polkaFeedback.topic.music": "Неверно о музыке",
+  "polkaFeedback.topic.question": "Пожелание или вопрос",
+  "polkaFeedback.field.broken": "Что случилось",
+  "polkaFeedback.field.translation": "Какой текст вы увидели",
+  "polkaFeedback.field.music": "Приложение сказало",
+  "polkaFeedback.field.question": "Сообщение",
+  "polkaFeedback.goes.pair": "{0}, {1}",
+  "polkaFeedback.goes.screen": "Экран: {0}",
+  "polkaFeedback.goes.email": "Почта: {0}"
+}

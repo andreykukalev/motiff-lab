@@ -10,7 +10,7 @@ servers) stays at the top of `src/ipad/App/MotiffLab`, where `src/ipad/build-ver
 
 ## Files
 
-`About`, `AboutPanel`, `Account`, `AccountPanel`, `AccountWords`, `CloudSync`, `EnvironmentPanel`, `Environments`, `LastAnswers`, `Licences`,
+`About`, `AboutPanel`, `Account`, `AccountPanel`, `AccountWords`, `ApiAddress`, `CloudSync`, `EnvironmentPanel`, `Environments`, `FeedbackAddress`, `FeedbackDraft`, `FeedbackFacts`, `FeedbackForm`, `FeedbackMessage`, `FeedbackOutbox`, `FeedbackPicture`, `FeedbackSender`, `FeedbackStore`, `LastAnswers`, `Licences`,
 `NativeSignIn`, `NewPasswordLack`, `OnlineEdits`, `OnlineProjects`, `OnlineShelf`, `PlanTold`, `PlaylistsSync`, `ProblemReport`, `ProfileController`, `ProfileEditor`, `SignInController`, `SignInName`, `SignInService`, `SyncConflict`, `SyncRecords`,
 `TestLibrary`, `TestLibraryPanel` (`.swift`).
 
@@ -68,6 +68,19 @@ servers) stays at the top of `src/ipad/App/MotiffLab`, where `src/ipad/build-ver
   `replace(_:with:)` only over the file it read); `PlaylistsSyncRecord` (`sync-playlists.json`, `sync-test-playlists.json`:
   ETag, base, `deletedOnline`); the step by `project.sync`'s facts, `playlists.resolve` with the base and the pieces'
   `formerIds` (`rekeyed`, only when it merges); a later build's copy online left apart (`Outcome.playlistsNewerOnline`).
+
+### «Написать нам» (0055, behavior.md part 13), the part without a screen
+
+- `FeedbackForm.swift`: the one message being written and what becomes of it (`Phase`), kept while the window is closed; the
+  window's `open(from:picture:)`, `close()` (true: a draft was kept), `change`, `choose(picture:)`, `send()`, `startOver()`.
+  `FeedbackOutbox.swift`: the messages that wait, and the one way a message goes: written to the iPad, sent, erased; `follow()`
+  sends them when the network is back. The server tells a message sent twice by its bytes, so `FeedbackMessage.body` is the same each time.
+- `FeedbackDraft.swift` (`FeedbackTopic`, `FeedbackOrigin`: where the form was opened; `message(picture:)`), `FeedbackMessage.swift`
+  (the server's format, `tests/contracts/feedback-message.json`, and its limits), `FeedbackAddress.swift` (a slip in the service's
+  name, no address), `FeedbackFacts.swift` (build, system, iPad, language; `Platform/DeviceName.swift`), `FeedbackPicture.swift`
+  (a JPEG small enough, drawn anew), `FeedbackSender.swift` (no sign-in, no account), `FeedbackStore.swift`
+  (`Feedback/` in Application Support: the draft, its picture, `Outbox/`). `ApiAddress.swift`: a path of the API.
+  The form's words: `Workspace/PolkaShared/PolkaFeedbackWords.swift`. Tests: `FeedbackDraftTests`, `FeedbackFormTests`, `FeedbackPictureTests`.
 
 ### Settings (W2.12, v1.6 i-14)
 

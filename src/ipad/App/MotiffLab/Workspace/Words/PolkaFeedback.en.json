@@ -1,0 +1,13 @@
+{
+  "polkaFeedback.topic.broken": "Something broke",
+  "polkaFeedback.topic.translation": "Inexact translation",
+  "polkaFeedback.topic.music": "Wrong about the music",
+  "polkaFeedback.topic.question": "A wish or a question",
+  "polkaFeedback.field.broken": "What happened",
+  "polkaFeedback.field.translation": "The text you saw",
+  "polkaFeedback.field.music": "The app said",
+  "polkaFeedback.field.question": "Message",
+  "polkaFeedback.goes.pair": "{0}, {1}",
+  "polkaFeedback.goes.screen": "Screen: {0}",
+  "polkaFeedback.goes.email": "Email: {0}"
+}

@@ -231,6 +231,7 @@ const SCREENS = [
     ["PolkaPdf", ["polkaPdf"]],
     ["PolkaIntake", ["polkaIntake"]],
     ["PolkaMaterials", ["polkaMaterials"]],
+    ["PolkaFeedback", ["polkaFeedback"]],
 ];
 const screenOf = (key) =>
     SCREENS.find(([, starts]) => starts.some((start) => key === start || key.startsWith(`${start}.`)))?.[0] ?? "Workspace";

@@ -9,6 +9,8 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
 
 ## Files
 
+- `DeviceName.swift`: the iPad's model by its identifier, «iPad Pro 11″ (M4)»; a new iPad is a line of its table, until then it
+  is named by its identifier. `TypedMail.swift`: whether what was typed has the shape of a mail address (sign-in, «Написать нам»).
 - `AppIdentity.swift`: the app's `name` and the piece package's `fileExtension`, read from the bundle; both are set in one place, `Config/Base.xcconfig`
   (`MOTIFF_APP_NAME`, `MOTIFF_FILE_EXTENSION`), and a text says `{app}`, which `UIText` fills in as it loads.
 - `InkQueue.swift`: changes of a piece one after another, `settled` once the last has ended (the pen's, a note in words').

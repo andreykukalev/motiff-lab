@@ -1,4 +1,5 @@
 using System.Net;
+using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.Json.Nodes;
 
@@ -61,6 +62,19 @@ public sealed class FeedbackApiTests
         using var bytes = new MemoryStream();
         picture.Content!.DecodeTo(bytes);
         Assert.Equal(s_jpeg, bytes.ToArray());
+    }
+
+    /// <summary>The message as the iPad writes it: its own test makes these bytes (FeedbackDraftTests).</summary>
+    [Fact]
+    public async Task The_iPads_message_is_read()
+    {
+        await using var api = new FeedbackApi();
+
+        Assert.Equal(HttpStatusCode.Accepted, (await api.SendAsync(await File.ReadAllTextAsync(ContractPath()))).Status);
+
+        MimeMessage letter = Assert.Single(api.Mail.Letters);
+        Assert.Equal("anna@example.com", Assert.Single(letter.ReplyTo.Mailboxes).Address);
+        Assert.Single(letter.Attachments);
     }
 
     [Fact]
@@ -258,4 +272,7 @@ public sealed class FeedbackApiTests
     }
 
     private static string Words(MimeMessage letter) => letter.TextBody!.ReplaceLineEndings("\n");
+
+    private static string ContractPath([CallerFilePath] string source = "") =>
+        Path.Combine(Path.GetDirectoryName(source)!, "..", "..", "..", "contracts", "feedback-message.json");
 }
