@@ -41,6 +41,18 @@ param assistantAllowed string = ''
 @description('The provider\'s API key (Assistant:Key), from the GitHub secret ASSISTANT_API_KEY; empty for none. App Service keeps app settings encrypted.')
 param assistantKey string = ''
 
+// The support mailbox of «Написать нам» (0055): while the address, the server or the password is empty, the API answers
+// "not configured" and sends nothing.
+@description('The address of the support mailbox (Feedback:To).')
+param feedbackTo string = ''
+
+@description('The mail server that takes its letters, on port 587 with STARTTLS (Feedback:Host).')
+param feedbackHost string = ''
+
+@secure()
+@description('The mailbox\'s password for apps (Feedback:Password), from the GitHub secret FEEDBACK_PASSWORD; empty for none.')
+param feedbackPassword string = ''
+
 param tags object = {
   app: 'motiff-lab'
   service: 'api'
@@ -67,6 +79,10 @@ var settings = {
   Assistant__Endpoint: assistantEndpoint
   Assistant__Allowed: assistantAllowed
   Assistant__Key: assistantKey
+  ASPNETCORE_FORWARDEDHEADERS_ENABLED: 'true' // the sender's address from App Service's front end, which the limits of 0055 count by
+  Feedback__To: feedbackTo
+  Feedback__Host: feedbackHost
+  Feedback__Password: feedbackPassword
   WEBSITE_RUN_FROM_PACKAGE: '1' // the uploaded zip is mounted whole, so a deploy never leaves half of the old files
 }
 
