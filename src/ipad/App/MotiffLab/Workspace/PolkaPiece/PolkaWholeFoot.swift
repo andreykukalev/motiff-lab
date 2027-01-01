@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// The line over the shelf of the whole piece: that the musician has no sections yet, with the two ways to have them (canvas B-16), and while they mark them
-/// what to do, or the section chosen (VP-05…VP-09).
+/// what to do, or the section chosen, in the panel at the foot (PolkaFootPanel; VP-05…VP-09).
 struct PolkaWholeFoot: View {
     let session: PolkaPieceSession
     @Binding var panel: PolkaPieceScreen.Panel?
@@ -21,10 +21,7 @@ struct PolkaWholeFoot: View {
 
     var body: some View {
         if marking.on {
-            line(PolkaSectionLine(marking: marking, own: own, session: session)).overlay(alignment: .top) {
-                Rectangle().fill(PolkaColor.line).frame(height: PolkaSize.lineWidth)
-            }
-            .polkaAboveKeyboard()
+            marks.polkaAboveKeyboard()
         } else if panel == nil, structure.answer != nil, own.sections.isEmpty {
             line(HStack(spacing: PolkaSpace.lg) {
                 PolkaMissingLine(words: text["polkaPiece.sections.none"])
@@ -32,6 +29,32 @@ struct PolkaWholeFoot: View {
                 Spacer(minLength: 0)
             })
         }
+    }
+
+    /// The panel of the marking (canvas VP-05): what it is, its line, and its own steps and ×.
+    private var marks: some View {
+        PolkaFootPanel {
+            HStack(spacing: PolkaSpace.md) {
+                HStack(spacing: PolkaSpace.sm) {
+                    PolkaIcon(.section, size: PolkaMeasure.iconMedium)
+                    ViewThatFits(in: .horizontal) {
+                        Text(text["polkaPiece.sections"]).polkaText(PolkaType.label).lineLimit(1).fixedSize()
+                        EmptyView()
+                    }
+                }
+                .foregroundStyle(PolkaColor.ink)
+                .padding(.leading, PolkaSpace.sm)
+                .accessibilityHidden(true)
+                PolkaSectionLine(marking: marking, own: own, session: session).frame(maxWidth: .infinity)
+                HStack(spacing: 0) {
+                    PolkaCapsuleSteps(undo: .init(can: own.canUndo) { marking.step(redo: false) }, redo: .init(can: own.canRedo) { marking.step(redo: true) }, text: text)
+                    PolkaCapsuleButton(icon: .x, title: text["polkaPiece.sections.done.spoken"], action: marking.end).accessibilityIdentifier("ml-sections-done")
+                }
+            }
+            .frame(minHeight: PolkaSize.reach)
+        }
+        .accessibilityLabel(text["polkaPiece.sections"])
+        .accessibilityIdentifier("ml-sections-panel")
     }
 
     private func line(_ content: some View) -> some View {

@@ -55,7 +55,7 @@ struct PolkaPencil {
         if panels.away != away { hand.did { [panels] in away ? panels.hide() : panels.bringBack() } }
     }
 
-    /// The pencil put away by what takes the notes (the window «Падающие ноты», sight-reading, another view over them): no tool is
+    /// The pencil put away by what takes the notes (the panel «Падающие ноты», sight-reading, another view over them): no tool is
     /// on, whichever was (review of #1081). Changes `PhraseSignsModel.tool`, what takes a notehead's tap and whether a finger writes.
     func putAway() {
         phrases.putPencilAway()

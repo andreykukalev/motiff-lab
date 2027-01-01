@@ -1,14 +1,14 @@
 import SwiftUI
 
-/// The pencil's capsule in the top bar while its lens is on (kit rules, «Лист на пюпитре»; canvas B-17, B-71…B-74): on
-/// `paper`, «Карандаш», its tools, one on at a time (`on`): on the notes the phrases' boundary (a
+/// The pencil's tools in its panel at the foot while its lens is on (PolkaFootPanel; kit rules, «Панель карандаша»; canvas PS-05, B-17,
+/// B-71…B-74): «Карандаш», its tools, one on at a time (`on`): on the notes the phrases' boundary (a
 /// touch of the notes sets a boundary, of a boundary takes it away, a drag moves it), the pencil with the marker in it, the fill, «Заметка», which begins a note in words and is never on (ST-13),
-/// the musician's own finger digits (canvas B-93: a touch of a note, then a digit of the row in the map's place, PolkaFingersRow) and
+/// the musician's own finger digits (canvas B-93: a touch of a note, then a digit of the row under the tools, PolkaFingersRow) and
 /// the eraser; on a PDF's pages the pencil, the marker and the eraser. Then «Отменить» and «Вернуть» for the tool that is on, and ×,
 /// which puts the pencil away. Tools the app has not got are not shown. Each
 /// tool is drawn 44×40 in a touch target of 44. In a narrow window the word «Карандаш» gives way first (its name
 /// stays the capsule's for VoiceOver), then the room between the tools, and in a third of the screen the tools are led sideways, so the
-/// capsule keeps to the title's room with its targets whole; «Отменить», «Вернуть» and × are always there (E-shelf26-11).
+/// row keeps to its panel with its targets whole; «Отменить», «Вернуть» and × are always there (E-shelf26-11).
 struct PolkaPencilCapsule: View {
     let text: UIText
     let tools: [PolkaPencilTool]
@@ -61,12 +61,11 @@ struct PolkaPencilCapsule: View {
             } else {
                 buttons
             }
+            Spacer(minLength: 0)
             PolkaCapsuleSteps(undo: undo, redo: redo, text: text)
             PolkaCapsuleButton(icon: .x, title: text["polkaPiece.pencil.done.spoken"], action: done).accessibilityIdentifier("ml-pencil-done")
         }
-        .padding(.horizontal, tight ? 0 : PolkaSpace.xs)
         .frame(height: PolkaSize.controlCompact)
-        .background(PolkaColor.track, in: Capsule())
     }
 
     private var buttons: some View {

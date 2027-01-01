@@ -98,7 +98,7 @@ struct PolkaObservationOnLine: View {
         }
     }
 
-    /// What stands over the notes gives way to them, where the places are ringed (E-beginning-5); the window «Падающие ноты» after them, as
+    /// What stands over the notes gives way to them, where the places are ringed (E-beginning-5); the panel «Падающие ноты» after them, as
     /// for an answer's place (PolkaPieceAssistant).
     private func show() {
         session.tools.acts.beside?.leave(in: session)

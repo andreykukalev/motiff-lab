@@ -38,7 +38,7 @@ struct PolkaPanelHeader: View {
     }
 }
 
-/// What a panel that stands as a card has besides (the assistant's; canvas B-24, NE-24): its icon on a disc of `on`, one more
+/// What a panel's header has besides (the assistant's; canvas B-24, NE-24): its icon on a disc of `on`, one more
 /// button before the ×, and under both, with no rule between, the panel's own row.
 struct PolkaPanelCard {
     /// The button before the ×; nil while there is nothing behind it.

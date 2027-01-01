@@ -43,8 +43,10 @@ final class PolkaFrameMotion: ObservableObject {
     struct Room: Equatable {
         var beside = false
         var filled = false
-        /// What the plaque of a take takes of the content's top (PolkaFramePlaque), and the beats over it where the content fills the screen.
+        /// What the plaque of a take takes of the content's top (PolkaFramePlaque).
         var lowered: CGFloat = 0
+        /// What stands at the content's foot takes of it (PolkaFrameFoot).
+        var foot: CGFloat = 0
     }
 
     /// What of the frame is seen.
@@ -52,12 +54,12 @@ final class PolkaFrameMotion: ObservableObject {
         var room: Room
         /// The open panel is in its place.
         var panel: Bool
+        /// What stands at the content's foot is in its place.
+        var foot = false
         /// The top bar, the piece's line and the shelf are in theirs.
         var bars: Bool
         /// The notes stand in the top bar's place, at the size they have.
         var raised = false
-        /// The bars are away, and the beats are seen in the top bar's place.
-        var beats = false
     }
 
     /// The notes as they were, over the notes as they are.
@@ -82,11 +84,13 @@ final class PolkaFrameMotion: ObservableObject {
     @Published private(set) var way: CGFloat = 1
     /// The panel is on the screen or on its way out, though it may be closed already.
     @Published private(set) var holdsPanel = false
+    /// The same of what stands at the foot.
+    @Published private(set) var holdsFoot = false
     /// The content's room on the screen, for where the notes stand in it.
     weak var place: UIView?
 
     /// The panel and the bars wait this long at most for the notes' page, then go without it: a panel's budget (docs/performance.md).
-    private static let patience: Duration = .milliseconds(150)
+    static let patience: Duration = .milliseconds(150)
     /// A frame of the screen.
     static let frame: Duration = .milliseconds(17)
 
@@ -102,6 +106,7 @@ final class PolkaFrameMotion: ObservableObject {
         wanted = shape
         guard let laid, !still else { return stand(at: shape) }
         if shape.panel { holdsPanel = true }
+        if shape.foot { holdsFoot = true }
         if shape.room == laid {
             switch stage {
             case .rest, .settles: run()
@@ -126,7 +131,7 @@ final class PolkaFrameMotion: ObservableObject {
     private func stand(at shape: Shape) {
         runs += 1
         waits += 1
-        (stage, carried, way, laid, seen, holdsPanel) = (.rest, nil, 1, shape.room, shape, shape.panel)
+        (stage, carried, way, laid, seen, holdsPanel, holdsFoot) = (.rest, nil, 1, shape.room, shape, shape.panel, shape.foot)
     }
 
     /// Lays the notes out in `room` under the picture, and goes once their page is there.
@@ -211,6 +216,7 @@ final class PolkaFrameMotion: ObservableObject {
         } completion: { [weak self] in
             guard let self, mine == self.runs else { return }
             self.holdsPanel = self.wanted?.panel ?? false
+            self.holdsFoot = self.wanted?.foot ?? false
             then(self)
         }
     }
@@ -288,6 +294,15 @@ private struct PolkaRoomMark: UIViewRepresentable {
         motion.place = view
         return view
     }
+
+    func updateUIView(_ view: UIView, context: Context) {}
+}
+
+/// A picture of a view that UIKit took (`snapshotView`), in SwiftUI.
+private struct PolkaPicture: UIViewRepresentable {
+    let picture: UIView
+
+    func makeUIView(context: Context) -> UIView { picture }
 
     func updateUIView(_ view: UIView, context: Context) {}
 }

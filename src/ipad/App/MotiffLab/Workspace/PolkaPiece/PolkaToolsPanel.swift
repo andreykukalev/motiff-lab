@@ -135,7 +135,7 @@ struct PolkaToolsPanel: View {
         }
     }
 
-    /// The place's notes hidden, after a try with the same hands; the window «Падающие ноты» goes first, since the lanes hide no notes yet
+    /// The place's notes hidden, after a try with the same hands; the panel «Падающие ноты» goes first, since the lanes hide no notes yet
     /// and hidden notes are hidden in every view (brief 4.9.1).
     private func hide() {
         session.tools.window.leave()
@@ -182,7 +182,7 @@ struct PolkaToolsLeads {
     /// The piece's PDF is over its notes.
     let overPdf: Bool
     let toNotes: () -> Void
-    /// Opens the window «Падающие ноты» in one of its views.
+    /// Opens the panel «Падающие ноты» in one of its views.
     let fall: (PolkaFallingWindow.View) -> Void
     /// Opens «Ритм места» in the panel's place.
     let facts: () -> Void

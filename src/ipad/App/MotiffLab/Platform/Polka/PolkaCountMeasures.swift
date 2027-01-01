@@ -5,16 +5,46 @@ import SwiftUI
 
 /// What the kit's rules or the canvas give for the count before the music and the beats' dots in words, not in tokens.json (tools/polka/kit-measures.json).
 enum PolkaCountMeasure {
-    /// kit rules, «Семь правок» (23.12), canvas PS-06: доля отсчёта 28 text-muted
-    static let beat: CGFloat = 28
-    /// kit rules, «Семь правок» (23.12), canvas PS-06: звучащая доля отсчёта 42 на плашке 48 brass
-    static let beatSounding: CGFloat = 42
-    /// canvas PS-06: черта между тактами отсчёта 2×28 control-border
-    static let barLineWidth: CGFloat = 2
+    /// canvas IN-24: доля отсчёта в середине полки 22/600 text-muted
+    static let beat: CGFloat = 22
+    /// canvas IN-24: звучащая доля 32/700 playhead
+    static let beatSounding: CGFloat = 32
+    /// canvas IN-24: между долями 13
+    static let gap: CGFloat = 13
+    /// canvas IN-24, BP-09: число доли не уже 14
+    static let least: CGFloat = 14
+    /// canvas BP-09: доля отсчёта в капсуле без панелей 26
+    static let sheetBeat: CGFloat = 26
+    /// canvas BP-09: звучащая доля в капсуле 38
+    static let sheetBeatSounding: CGFloat = 38
+    /// canvas BP-09: между долями в капсуле 16
+    static let sheetGap: CGFloat = 16
+    /// kit token sheet-capsule, canvas NE-11, BP-09: капсула в 26 от низа экрана
+    static let sheetFoot: CGFloat = 26
+    /// canvas NE-11, BP-09: поля капсулы 20
+    static let sheetSide: CGFloat = 20
+    /// canvas IN-24: черта между тактами отсчёта 1,5×24 control-border
+    static let barLineWidth: CGFloat = 1.5
+    /// canvas IN-24: черта между тактами отсчёта 1,5×24 control-border
+    static let barLineHeight: CGFloat = 24
+    /// canvas NE-10: точка первой доли под значком метронома 6
+    static let dotFirst: CGFloat = 6
+    /// canvas NE-10: точка другой доли 5
+    static let dotRest: CGFloat = 5
+    /// canvas NE-10: звучащая доля 9 playhead
+    static let dotNow: CGFloat = 9
+    /// canvas NE-10: между точками 5
+    static let dotGap: CGFloat = 5
+    /// canvas NE-11: точка первой доли в капсуле 12
+    static let sheetDotFirst: CGFloat = 12
+    /// canvas NE-11: точка другой доли в капсуле 10
+    static let sheetDotRest: CGFloat = 10
+    /// canvas NE-11: звучащая доля в капсуле 18 playhead
+    static let sheetDotNow: CGFloat = 18
+    /// canvas NE-11: между точками в капсуле 10
+    static let sheetDotGap: CGFloat = 10
     /// canvas IN-26: точка тихого щелчка между числами 6 control-border
     static let half: CGFloat = 6
-    /// kit rules, «Метроном (NE-10…NE-12, NE-19)»: рамка текущей точки edge 2,5
-    static let rim: CGFloat = 2.5
     /// canvas NE-13: такт без щелчка, пустая точка с кольцом 2
     static let ring: CGFloat = 2
     /// canvas IN-27: точка картинки «Когда щёлкает» 9

@@ -23,6 +23,9 @@ struct PolkaSurface: Sendable {
     static let popover = PolkaSurface(tone: PolkaColor.paper, corner: PolkaRadius.xl, shadow: PolkaShadow.popover,
                                       edge: Edge(colour: PolkaColor.line, width: PolkaSize.lineWidth))
 
+    /// The white capsule at the sheet's foot while the panels are away (`PolkaSheetBeats`; canvas NE-11, BP-09): on no band, so the sheet's own white.
+    static let capsule = PolkaSurface(tone: PolkaColor.raised, corner: PolkaRadius.md, shadow: PolkaShadow.popover)
+
     var shape: RoundedRectangle { RoundedRectangle(cornerRadius: corner) }
 }
 

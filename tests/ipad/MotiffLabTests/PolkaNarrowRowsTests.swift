@@ -63,12 +63,10 @@ final class PolkaNarrowRowsTests: XCTestCase {
         }
     }
 
-    /// The pencil's capsule in the room the top bar leaves it in a third of the screen: its tools led under a finger, and
+    /// The pencil's tools in its panel at the foot in a third of the screen, beside the place of its sign: led under a finger, and
     /// «Отменить», «Вернуть» and × whole (E-shelf26-11).
-    func testThePencilsCapsuleFitsAThirdOfTheScreen() {
-        // Of the bar: its margins, «Библиотека», the gaps, and the eye, the pencil and «Ещё»; «Закладки» stand back (E-toprow-18).
-        let controls = PolkaPieceTopBar<EmptyView>.holdsBookmarks(in: third, beside: true) ? 4 : 3
-        let room = third - PolkaSpace.sm - PolkaSpace.xs - PolkaSize.control - 2 * PolkaSpace.xs - CGFloat(controls) * PolkaSize.control
+    func testThePencilsToolsFitAThirdOfTheScreen() {
+        let room = third - PolkaSize.penBarInset - 3 * PolkaSpace.sm
         for text in [ru, UIText.of("en")] {
             for tools in [PolkaPencilCapsule.onNotes(writing: .pencil), PolkaPencilCapsule.onPages] {
                 let step = PolkaCapsuleSteps.Step(can: false) {}
@@ -234,11 +232,24 @@ final class PolkaNarrowRowsTests: XCTestCase {
         }
     }
 
-    /// A cell of 38 for every beat, closer where there is less room, and the beat heard alone in a very narrow one.
+    /// The bar's dots under the metronome's sign: each in its cell, closer where there is less room, and the beat heard alone in a very narrow one.
     func testTheDotsGiveWayToTheRoom() {
-        let dots = PolkaBeatDots(shown: .init(beats: 4, now: 2, silent: false))
-        for (room, width) in [(200, 4 * PolkaSize.beatCell), (120, 4 * PolkaSize.beatNowFirst), (60, PolkaSize.beatCell)] as [(CGFloat, CGFloat)] {
-            XCTAssertEqual(OfferedSize.of(dots, width: room).width, width, accuracy: 0.5, "in \(room)")
+        let cell = PolkaCountMeasure.dotNow, pitch = (PolkaCountMeasure.dotFirst + PolkaCountMeasure.dotRest) / 2 + PolkaCountMeasure.dotGap
+        func width(_ beats: Int, in room: CGFloat) -> CGFloat {
+            OfferedSize.of(PolkaBeatDots(shown: .init(beats: beats, now: 2, silent: false), place: .shelf), width: room).width
+        }
+        let plate = PolkaSize.metronomeGroup - PolkaSize.touchMin
+        XCTAssertEqual(width(4, in: plate), 3 * pitch + cell, accuracy: 0.5)
+        XCTAssertEqual(width(6, in: plate), 5 * (cell + PolkaCountMeasure.dotRest) / 2 + cell, accuracy: 0.5, "six beats are closer")
+        XCTAssertEqual(width(12, in: plate), cell, accuracy: 0.5)
+    }
+
+    /// The count in the middle of the shelf is never wider than the place it stands over.
+    func testTheCountKeepsToThePlacesRoom() {
+        for beats in [3, 6, 12] {
+            let count = CountIn(beats: (1...beats).map { .init(before: 0, number: $0) }, clicks: [], beatTicks: 1, into: 0, barTicks: Double(beats), halved: false)
+            XCTAssertLessThanOrEqual(OfferedSize.of(PolkaCountBeats(shown: .init(count: count, sounding: 1), place: .shelf), width: PolkaSize.shelfPlace).width,
+                                     PolkaSize.shelfPlace + 0.5, "\(beats) beats")
         }
     }
 }

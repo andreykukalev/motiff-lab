@@ -19,6 +19,8 @@ struct PolkaOtherNotesScreen: View {
     @State private var landscape = true
     /// A panel stands beside the notes.
     @State private var beside = false
+    /// «Падающие ноты» were open before the last change (PolkaFootOrPanel).
+    @State private var footStood = false
     @Environment(\.colorScheme) private var colorScheme
 
     private var session: PolkaPieceSession { shown.session }
@@ -38,27 +40,24 @@ struct PolkaOtherNotesScreen: View {
     }
 
     private func screen(away: Bool, falling: PolkaFallingWindow.View?) -> some View {
-        PolkaPieceFrame(panelOpen: open.kept != nil, panelBehind: open.behind, leave: { open.leave() }, hasStrip: falling == nil, away: away,
-                        notes: falling == nil ? PolkaCarriedScore(score: session.score) : nil,
+        let foot = PolkaFootOrPanel.seesFoot(falling != nil, panel: open.kept != nil, stood: footStood)
+        return PolkaPieceFrame(panelOpen: open.kept != nil && !foot, panelBehind: open.behind, leave: { open.leave() }, hasStrip: true, away: away,
+                        notes: PolkaCarriedScore(score: session.score, cursor: session.tools.window.takeCursor),
                         bringBack: session.tools.panels.bringBack,
-                        behind: falling.map { _ in PolkaNotesBehind(picture: session.tools.window.behind) },
+                        foot: foot ? PolkaFrameFoot.falling(falling, session) : nil,
                         turned: { now in
                             landscape = now
                             fitPages()
                         }) { _ in
-            PolkaFallingBar(session: session) { topBar } bookmarks: { bookmarks(worded: false) }
+            topBar
         } content: { layout, panelBeside in
             VStack(spacing: 0) {
-                if falling == nil {
-                    PolkaOtherNotesLine(notes: shown.notes, check: session.score.checkModel, text: session.text,
-                                        make: others.mayBecomeMain ? { await others.becomeMain(by: $0) } : nil)
-                        .polkaAway(away)
-                }
-                PolkaFallingContent(shown: falling, session: session, told: !away, labelling: false) {
-                    PolkaPieceNotes(session: session, spoken: true)
-                        .overlay { PolkaPieceOverNotes(session: session, cursorSign: !away && falling == nil).polkaOnPage() }
-                        .overlay { PolkaScrollStrip(watch: session.sheet.scrolling) }
-                }
+                PolkaOtherNotesLine(notes: shown.notes, check: session.score.checkModel, text: session.text,
+                                    make: others.mayBecomeMain ? { await others.becomeMain(by: $0) } : nil)
+                    .polkaAway(away)
+                PolkaPieceNotes(session: session, spoken: true)
+                    .overlay { PolkaPieceOverNotes(session: session, cursorSign: !away && falling == nil).polkaOnPage() }
+                    .overlay { PolkaScrollStrip(watch: session.sheet.scrolling) }
             }
             .onChange(of: layout.side == nil, initial: true) { _, window in open.isWindow = window }
             .onChange(of: panelBeside, initial: true) { _, now in
@@ -77,29 +76,26 @@ struct PolkaOtherNotesScreen: View {
         } shelf: {
             PolkaPieceShelf(session: session, placePanel: .constant(false), labelling: .constant(false), panel: $open, name: { _ in })
         } over: {
-            if away { PolkaAwayFoot(text: session.text) { PolkaPieceTells(session: session, openNotes: {}) } }
+            if away { PolkaAwayFoot(text: session.text, counting: session.tools.counting) { PolkaPieceTells(session: session, openNotes: {}) } }
         }
         .environment(\.polkaOpensMaterials) { open.shown = .materials }
         .modifier(PolkaPanelsFollow(session: session, away: away, place: .constant(false), answer: false, open: [open.shown != nil]))
         .onChange(of: falling) { _, _ in fitPages() }
+        .modifier(PolkaFootOrPanel(foot: falling != nil, panel: open.kept != nil, stood: $footStood, closeFoot: session.tools.window.leave) { open.shown = nil })
         .modifier(PolkaToolsCardsFollow(line: session.offers.line, cards: cards, open: open))
     }
 
     private var topBar: some View {
         let text = session.text
         return PolkaPieceTopBar(title: details?.title ?? session.piece.title, composer: details?.composer, pair: PolkaSourcePair(materials: materials),
-                                counting: session.tools.counting, way: .library(PolkaAction(title: text["polkaPiece.library"], perform: back))) {
-            bookmarks(worded: true)
+                                way: .library(PolkaAction(title: text["polkaPiece.library"], perform: back))) {
+            PolkaBookmarksButton(text: text, open: false, press: {}).polkaUnavailable(telling: session.onlyInMain)
             PolkaEyeButton(text: text, eye: session.sheet.eye)
             PolkaPencilButton(text: text, on: false, press: {}).polkaUnavailable(telling: session.onlyInMain)
             PolkaMoreButton(name: text["polkaPiece.more"]) { close in
                 PolkaPieceMore(session: session, landscape: landscape, details: details?.open, openSettings: settings, close: close)
             }
         }
-    }
-
-    private func bookmarks(worded: Bool) -> some View {
-        PolkaBookmarksButton(text: session.text, open: false, worded: worded, press: {}).polkaUnavailable(telling: session.onlyInMain)
     }
 
     private func fitPages() {

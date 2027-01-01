@@ -15,8 +15,8 @@ import SwiftUI
 /// of приёмы (kit «Метки приёмов»; canvas T-01, T-02, T-04, T-05): «Метка приёма» is the shelf's popover, which the
 /// place's panel opens too; a sign's menu stands over the notes (PolkaPieceLabelMenu); a piece opened
 /// from a label arrives at its place (`links`), and two of a label's places stand side by side as two phrases do
-/// or, of different pieces, by themselves (PolkaPieceLabelCompare). The window «Падающие ноты» (PolkaFallingWindow) takes the top bar's and the notes' places,
-/// the same web view in it, the shelf staying and the map away; what stands over the notes in their place closes it.
+/// or, of different pieces, by themselves (PolkaPieceLabelCompare). «Падающие ноты» (PolkaFallingWindow) is the panel at the notes' foot, over the map
+/// (`PolkaPieceFrame.foot`); what stands over the notes in their place closes it, and so does a panel at the side.
 struct PolkaPieceScreen: View {
     @StateObject private var session: PolkaPieceSession
     @StateObject private var materials: PolkaPieceMaterials
@@ -57,6 +57,8 @@ struct PolkaPieceScreen: View {
     @State private var besidePanel = false
     /// Off while the screen is out of sight, the library or another piece in its place (PolkaLibraryRoot).
     @Environment(\.isEnabled) private var enabled
+    /// «Падающие ноты» were open before the last change (PolkaFootOrPanel).
+    @State private var footStood = false
     @Environment(\.colorScheme) private var colorScheme
 
     init(piece: OpenPiece, panel: String? = nil, details: PolkaPieceDetails? = nil, links: PolkaLabelLinks? = nil,
@@ -179,31 +181,28 @@ struct PolkaPieceScreen: View {
     }
 
     /// The notes' screen in the piece screen's frame; `covered` by a recording's, the notes alone, with nothing over them;
-    /// with the panels round them `away`, clean paper in their places; `plaque`, the take's over them; `falling`, what the window over them shows.
+    /// with the panels round them `away`, clean paper in their places; `plaque`, the take's over them; `falling`, what the panel at their foot shows.
     private func notes(covered: Bool, away: Bool, plaque: PolkaFramePlaque?, falling: PolkaFallingWindow.View?) -> some View {
         let sight = atSight
-        return PolkaPieceFrame(bare: sight, covered: covered, panelOpen: framePanel != nil, panelBehind: open.behind,
-                               leave: leavePanel, hasStrip: falling == nil && beside.hasStrip, away: away,
-                               notes: falling == nil && !comparing ? PolkaCarriedScore(score: session.score) : nil, bringBack: session.tools.panels.bringBack, plaque: plaque,
-                               behind: falling.map { _ in PolkaNotesBehind(picture: session.tools.window.behind) }, turned: turned) { wide in
-            PolkaFallingBar(session: session) { topBar(wide: wide) } bookmarks: {
-                PolkaBookmarksButton(text: text, open: open.shows(.bookmarks), worded: false, press: pressBookmarks)
-            }
+        let foot = PolkaFootOrPanel.seesFoot(falling != nil, panel: framePanel != nil, stood: footStood)
+        return PolkaPieceFrame(bare: sight, covered: covered, panelOpen: framePanel != nil && !foot, panelBehind: open.behind,
+                               leave: leavePanel, hasStrip: beside.hasStrip, away: away,
+                               notes: comparing ? nil : PolkaCarriedScore(score: session.score, cursor: session.tools.window.takeCursor),
+                               bringBack: session.tools.panels.bringBack, plaque: plaque,
+                               foot: foot ? PolkaFrameFoot.falling(falling, session) : nil, turned: turned) { wide in
+            topBar(wide: wide)
         } content: { layout, panelBeside in
-            PolkaFallingContent(shown: falling, session: session, told: !covered && !away, labelling: labelling) {
-                PolkaPieceNotes(session: session, spoken: !covered && !comparing,
-                                allLabelPlaces: links?.list)
-                    .accessibilityHidden(sight || comparing)
-                    .modifier(PolkaNotesRoom(isWhole: framePanel == nil && !covered && !sight && falling == nil, landscape: landscape ?? true))
-                    .modifier(PolkaSightPages(session: session, on: sight))
-                    .overlay { overNotes(sight: sight, covered: covered, cursorSign: !away && falling == nil) }
-                    .overlay {
-                        if !sight, !covered, !comparing { PolkaScrollStrip(watch: session.sheet.scrolling) }
-                    }
-                    .overlay {
-                        if !sight, !covered, !comparing, !away { PolkaPencilHintOverNotes(phrases: session.phrases, eye: session.sheet.eye, text: text).polkaOnPage() }
-                    }
-            }
+            PolkaPieceNotes(session: session, spoken: !covered && !comparing, allLabelPlaces: links?.list)
+                .accessibilityHidden(sight || comparing)
+                .modifier(PolkaNotesRoom(isWhole: framePanel == nil && !covered && !sight && falling == nil, landscape: landscape ?? true))
+                .modifier(PolkaSightPages(session: session, on: sight))
+                .overlay { overNotes(sight: sight, covered: covered, cursorSign: !away && falling == nil) }
+                .overlay {
+                    if !sight, !covered, !comparing { PolkaScrollStrip(watch: session.sheet.scrolling) }
+                }
+                .overlay {
+                    if !sight, !covered, !comparing, !away { PolkaPencilHintOverNotes(phrases: session.phrases, eye: session.sheet.eye, text: text).polkaOnPage() }
+                }
                 // «Здесь вы работали», while the trace of the work shows and a stretch of it was touched (B-106).
                 .overlay {
                     if !sight, !covered, !comparing {
@@ -223,11 +222,11 @@ struct PolkaPieceScreen: View {
                     pageView.show()
                 }
         } panel: { layout in panels(layout) } strip: {
-            PolkaPieceFoot(session: session, links: links, popover: panel == .place, labelling: labelling, ask: ask)
+            PolkaPieceFoot(session: session, links: links, popover: panel == .place, labelling: labelling, pencil: turnPencil, ask: ask)
         } shelf: {
             shelf()
         } over: {
-            if away { PolkaAwayFoot(text: text) { PolkaPieceTells(session: session, openNotes: {}) } }
+            if away { PolkaAwayFoot(text: text, counting: session.tools.counting) { PolkaPieceTells(session: session, openNotes: {}) } }
         }
         .task {
             session.tools.acts.beside = beside
@@ -258,6 +257,7 @@ struct PolkaPieceScreen: View {
         .onChange(of: open.kept == .assistant) { _, open in if !open { PolkaPieceAssistant(session).clearShown() } }
         .onChange(of: pageViews.settings) { _, _ in pageView.show() }
         .onChange(of: falling) { _, _ in pageView.show() }
+        .modifier(PolkaFootOrPanel(foot: falling != nil, panel: framePanel != nil, stood: $footStood, closeFoot: session.tools.window.leave) { panel = nil })
         // Two places side by side, the whole piece and sight-reading take the notes' whole room.
         .onChange(of: comparing || sight) { _, on in if on { session.tools.window.leave() } }
         .onChange(of: colorScheme, initial: true) { _, scheme in session.tools.window.falling.dark = scheme == .dark }
@@ -269,7 +269,7 @@ struct PolkaPieceScreen: View {
         }
     }
 
-    /// The top bar with no window over the notes: the notes' own, or of what stands in their place.
+    /// The top bar: the notes' own, or of what stands in their place.
     @ViewBuilder private func topBar(wide: Bool) -> some View {
         if let instead {
             instead.header(title: details?.title ?? session.piece.title)
@@ -356,8 +356,8 @@ struct PolkaPieceScreen: View {
         beside.shown = .places(places.map(\.ticks))
     }
 
-    /// The pencil in the top bar, a tool of its capsule or its ×: the pencil taken with `tool`, or put away
-    /// (nil); taken, the open panel closes, so nothing but the capsule and the shelf stands round the notes.
+    /// The pencil in the top bar, a tool of its panel or its ×: the pencil taken with `tool`, or put away
+    /// (nil); taken, the open panel closes, so nothing but the pencil's panel and the shelf stands round the notes.
     private func turnPencil(_ tool: PolkaPencilTool?) {
         if tool != nil { panel = nil }
         PolkaPencil(session).take(tool)

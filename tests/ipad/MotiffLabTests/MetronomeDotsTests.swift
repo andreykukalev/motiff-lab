@@ -2,7 +2,7 @@ import XCTest
 
 @testable import MotiffLab
 
-/// The dots of the beats at the top (kit rules, «Точки долей»): each lights when its click is heard and stays until the next.
+/// The dots of the beats under the metronome's sign (kit rules, «Точки долей»): each lights when its click is heard and stays until the next.
 @MainActor
 final class MetronomeDotsTests: XCTestCase {
     private func beat(_ index: Int, sounds: Bool = true) -> ClickBeat { ClickBeat(index: index, of: 3, sounds: sounds) }

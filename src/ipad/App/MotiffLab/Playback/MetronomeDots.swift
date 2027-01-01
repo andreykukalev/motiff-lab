@@ -1,7 +1,7 @@
 import Foundation
 import QuartzCore
 
-/// The dots of the beats at the top of a piece's screen while the metronome is on (kit rules, «Точки долей»; canvas NE-10,
+/// The dots of the beats under the metronome's sign while the metronome is on (kit rules, «Точки долей»; canvas NE-10,
 /// NE-11, NE-13): each lights as its click is heard, the headphones' delay counted in, and stays lit until the next one. With
 /// the notes the beats come from their player (`take`), the metronome alone is asked of its clock. Published only as a dot
 /// changes, so nothing but the dots is drawn again. The metronome owns it and says what it follows.

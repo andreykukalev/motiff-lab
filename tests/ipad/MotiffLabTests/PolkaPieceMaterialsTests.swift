@@ -343,7 +343,7 @@ final class PolkaPieceMaterialsTests: XCTestCase {
         XCTAssertFalse(Bar.holdsPair(164, in: 590, controls: controls + PolkaSize.control, plate: 140), "the plate is not cut for the pair")
     }
 
-    /// E-toprow-18: a third of an 11″ screen has «Закладки», but not while the pencil's capsule or the state's plate needs the room.
+    /// E-toprow-18: a third of an 11″ screen has «Закладки», but not while the state's plate needs the room.
     func testAThirdOfTheScreenGivesTheRoomOfBookmarksToTheCapsule() {
         typealias Bar = PolkaPieceTopBar<EmptyView>
         XCTAssertTrue(Bar.holdsBookmarks(in: 375, beside: false))

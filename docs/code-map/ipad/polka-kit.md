@@ -89,7 +89,8 @@ every screen of the app is built from it. As part of `Platform` it uses nothing 
   moves the window. `polkaWindow(_:seen:top:screen:)` on the whole window owns where it is (`PolkaWindowPull`), draws its corners
   and shadow. Let go below `window-close` of the screen, it goes
   down and the bar's `close` is performed, else it comes back. The notes under it are the screen's to keep built. `PolkaWindowTests.swift`.
-- `PolkaSurface.swift`: the one table of what things lie on: `window`, `panel`, `popover`, each with its tone (`paper` for all), corner,
+- `PolkaFootPanel.swift`: the panel at the foot over the map or the shelf, for what a tool of the notes needs (the pencil's, the sections'); it moves nothing.
+- `PolkaSurface.swift`: the one table of what things lie on: `window`, `panel`, `popover`, `capsule`, each with its tone (`paper` for all), corner,
   shadow and edge. `.polkaSurface(.popover)` lays a view on one (`in:` another shape). `PolkaDialogCard`, `PolkaPanel`,
   the popover and `PolkaList` take theirs from it. A screen never paints a surface itself, and `polka-kit.test.mjs` counts the places that still do.
 - `PolkaFace.swift`: the one look of what is touched, on the shelf, in a bar, a window or a list alike: `polkaFace(on:pressed:quiet:line:lineWidth:in:)`,

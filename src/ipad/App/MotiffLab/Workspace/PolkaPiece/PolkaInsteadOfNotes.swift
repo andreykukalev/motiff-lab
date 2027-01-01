@@ -34,7 +34,7 @@ struct PolkaInsteadOfNotes: View {
         case .places(let places): PolkaPieceCompare.header(places, piece: title, session: session, close: toNotes)
         case .labelled(let pair): PolkaPieceLabelCompare.header(pair, text: session.text) { links?.list($0) }
         case .whole:
-            PolkaWholeHeader(title: title, text: session.text, own: session.offers.structure.own, marking: session.offers.structure.marking, panel: $open.shown, close: toNotes)
+            PolkaWholeHeader(title: title, text: session.text, panel: $open.shown, close: toNotes)
         }
     }
 

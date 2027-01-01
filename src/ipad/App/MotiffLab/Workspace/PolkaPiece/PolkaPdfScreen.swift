@@ -172,7 +172,7 @@ struct PolkaPdfFrame<Header: View, Panel: View, Shelf: View>: View {
                     if sight {
                         PolkaPdfSightReading(session: session, pdf: session.pdf, numberHeight: $sightNumber).polkaOnPage()
                     } else if away {
-                        PolkaAwayFoot(text: session.text) {
+                        PolkaAwayFoot(text: session.text, counting: session.notes?.tools.counting ?? .nothing) {
                             if let notes = session.notes { PolkaPieceTells(session: notes, openNotes: session.openNotes, pdfSteps: session.stylus) } else { PolkaPdfTells(session: session) }
                         }
                         .polkaOnPage()
@@ -210,8 +210,8 @@ struct PolkaPdfRoom: Equatable {
 }
 
 /// The top bar of a PDF's screen (canvas B-75, PS-09, PS-12, PD-15): the way back, «PDF | Ноты» or «PDF | Распознать»
-/// (PolkaSourcePair), the title as the library has it, the pencil, whose capsule stands in the title's place while a finger draws
-/// (PolkaPdfCapsule), and «Ещё» (PolkaPdfMore).
+/// (PolkaSourcePair), the title as the library has it, the pencil, lit while a finger draws (its tools
+/// stand over the map, PolkaPdfFoot), and «Ещё» (PolkaPdfMore).
 struct PolkaPdfHeader: View {
     let session: PolkaPdfSession
     let room: PolkaPdfRoom
@@ -249,7 +249,6 @@ struct PolkaPdfHeader: View {
         let text = session.text, tool = session.pencil
         PolkaPieceTopBar(title: details?.title ?? session.piece.title, composer: details?.composer,
                          pair: materials.paired ? PolkaSourcePair(materials: materials, asking: asking, ask: ask) : nil,
-                         middle: tool.map { AnyView(PolkaPdfCapsule(session: session, pen: pen, tool: $0)) }, counting: session.notes?.tools.counting,
                          way: .library(PolkaAction(title: text["polkaPiece.library"], perform: back))) {
             PolkaReadOnlySign(piece: session.piece, text: text)
             // The places of «Закладки» and the eye on the notes.

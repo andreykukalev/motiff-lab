@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The counts whose beats show at the top of a piece's screen: the notes' and a take's (brief 4.4.16).
+/// The counts whose beats show on a piece's screen: the notes' and a take's (brief 4.4.16).
 @MainActor
 struct PolkaCounting {
     let notes: CountInBeats
@@ -10,54 +10,68 @@ struct PolkaCounting {
     static let nothing = PolkaCounting(notes: CountInBeats(), take: CountInBeats())
 }
 
-/// The bar's `paper` over the title while the beats stand in its place (canvas PS-06, NE-10): nothing moves, and the title is
-/// back as they go. A touch goes through it, so a title that opens the piece's sources still does.
-struct PolkaBeatsCover: View {
-    @ObservedObject var notes: CountInBeats
-    @ObservedObject var take: CountInBeats
-    /// Something else stands there, over which only a count comes: the pencil's capsule.
-    var taken = false
-    @ObservedObject private var dots = Metronome.shared.dots
+/// Where the beats of a count and of the metronome stand, which gives their sizes: on the shelf (canvas IN-24, NE-10), or in the
+/// capsule at the sheet's foot while the panels are away (BP-09, NE-11).
+enum PolkaBeatsPlace {
+    case shelf, sheet
 
-    var body: some View {
-        if notes.shown != nil || take.shown != nil || (!taken && dots.shown != nil) {
-            PolkaColor.paper.frame(height: PolkaSize.topbar)
-                .transaction { $0.animation = nil }
-                .allowsHitTesting(false)
-                .accessibilityHidden(true)
-        }
+    var beat: CGFloat { self == .shelf ? PolkaCountMeasure.beat : PolkaCountMeasure.sheetBeat }
+    var beatSounding: CGFloat { self == .shelf ? PolkaCountMeasure.beatSounding : PolkaCountMeasure.sheetBeatSounding }
+    var gap: CGFloat { self == .shelf ? PolkaCountMeasure.gap : PolkaCountMeasure.sheetGap }
+    var dotFirst: CGFloat { self == .shelf ? PolkaCountMeasure.dotFirst : PolkaCountMeasure.sheetDotFirst }
+    var dotRest: CGFloat { self == .shelf ? PolkaCountMeasure.dotRest : PolkaCountMeasure.sheetDotRest }
+    var dotNow: CGFloat { self == .shelf ? PolkaCountMeasure.dotNow : PolkaCountMeasure.sheetDotNow }
+    var dotGap: CGFloat { self == .shelf ? PolkaCountMeasure.dotGap : PolkaCountMeasure.sheetDotGap }
+}
+
+/// The count before the music in the middle of the shelf, over the place, which is back as the music comes in (canvas IN-24): nothing
+/// moves. Not VoiceOver's, for the beats sound (brief 4.4.16); with no animation at all.
+struct PolkaCountOverPlace: ViewModifier {
+    @ObservedObject private var notes: CountInBeats
+    @ObservedObject private var take: CountInBeats
+
+    init(_ counting: PolkaCounting) {
+        notes = counting.notes
+        take = counting.take
+    }
+
+    func body(content: Content) -> some View {
+        let count = notes.shown ?? take.shown
+        content
+            .opacity(count == nil ? 1 : 0)
+            .allowsHitTesting(count == nil)
+            .overlay {
+                if let count {
+                    PolkaCountBeats(shown: count, place: .shelf)
+                        .padding(.horizontal, PolkaSpace.xs)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .polkaFace(in: RoundedRectangle(cornerRadius: PolkaRadius.md))
+                        .allowsHitTesting(false)
+                        .accessibilityHidden(true)
+                }
+            }
+            .transaction { $0.animation = nil }
     }
 }
 
-/// Beats show at the top of the screen, for the frame round the notes, which keeps their place free (PolkaPieceFrame).
-struct PolkaCountShows: PreferenceKey {
-    static let defaultValue = false
-
-    static func reduce(value: inout Bool, nextValue: () -> Bool) { value = value || nextValue() }
-}
-
-/// The beats at the top of a piece's screen (kit rules, «Отсчёт», «Метроном»): those of a count while one goes, the dots of
-/// the bar while the metronome is on, on a plate of `paper` of their own, for with the panels away they lie on the page. Not
-/// VoiceOver's, for the beats sound (brief 4.4.16); with no animation at all.
-struct PolkaTopBeats: View {
-    @ObservedObject var notes: CountInBeats
-    @ObservedObject var take: CountInBeats
-    /// Something else stands there, over which only a count comes: the pencil's capsule.
-    var taken = false
+/// The same beats while the panels are away, in a white capsule in the middle of the sheet's foot (canvas BP-09, NE-11): a count's while
+/// one goes, else the metronome's dots while it is on.
+struct PolkaSheetBeats: View {
+    @ObservedObject private var notes: CountInBeats
+    @ObservedObject private var take: CountInBeats
     @ObservedObject private var dots = Metronome.shared.dots
 
-    init(_ counting: PolkaCounting?, taken: Bool = false) {
-        notes = (counting ?? .nothing).notes
-        take = (counting ?? .nothing).take
-        self.taken = taken
+    init(_ counting: PolkaCounting) {
+        notes = counting.notes
+        take = counting.take
     }
 
     var body: some View {
-        ZStack {
+        Group {
             if let count = notes.shown ?? take.shown {
-                PolkaCountBeats(shown: count).modifier(Plate())
-            } else if !taken, let dots = dots.shown {
-                PolkaBeatDots(shown: dots).modifier(Plate())
+                plate(PolkaCountBeats(shown: count, place: .sheet))
+            } else if let dots = dots.shown {
+                plate(PolkaBeatDots(shown: dots, place: .sheet))
             }
         }
         .transaction { $0.animation = nil }
@@ -65,19 +79,32 @@ struct PolkaTopBeats: View {
         .accessibilityHidden(true)
     }
 
-    private struct Plate: ViewModifier {
-        func body(content: Content) -> some View {
-            content.padding(.horizontal, PolkaSpace.xs).background(PolkaColor.paper, in: RoundedRectangle(cornerRadius: PolkaRadius.md))
-                .preference(key: PolkaCountShows.self, value: true)
+    private func plate(_ beats: some View) -> some View {
+        beats
+            .padding(.horizontal, PolkaCountMeasure.sheetSide)
+            .frame(minHeight: PolkaSize.sheetCapsule)
+            .polkaSurface(.capsule)
+    }
+}
+
+/// The metronome's dots under its sign on the shelf, in its plate's own room (canvas NE-10); nothing while it is off.
+struct PolkaDotsUnderSign: View {
+    @ObservedObject var dots: MetronomeDots
+
+    var body: some View {
+        if let shown = dots.shown {
+            PolkaBeatDots(shown: shown, place: .shelf)
+                .transaction { $0.animation = nil }
+                .accessibilityHidden(true)
         }
     }
 }
 
-/// «1 2 3 | 1 2 ♫»: every beat in a cell of its own, so none moves as the count goes; the one sounding large on a brass
-/// plate, a line between the bars, a small dot between two beats longer than a second, and where the music comes in inside a
+/// «1 2 3 | 1 2 ♫»: every beat in a cell as wide as it is sounding, so none moves as the count goes; the one sounding larger and red, a line between the bars, a small dot between two beats longer than a second, and where the music comes in inside a
 /// bar a note on its beat (canvas IN-24…IN-26). Where they do not all fit, the bar being counted, then its sounding beat alone.
 struct PolkaCountBeats: View {
     let shown: CountInBeats.Shown
+    let place: PolkaBeatsPlace
 
     /// The count's beats bar by bar, as indexes into it.
     static func bars(of count: CountIn) -> [[Int]] {
@@ -99,13 +126,13 @@ struct PolkaCountBeats: View {
 
     private func row(_ bars: [[Int]]) -> some View {
         let last = shown.count.beats.count - 1
-        return HStack(spacing: PolkaSpace.sm) {
+        return HStack(spacing: place.gap) {
             ForEach(bars, id: \.self) { bar in
                 if bar != bars.first {
                     Rectangle().fill(PolkaColor.controlBorder)
-                        .frame(width: PolkaCountMeasure.barLineWidth, height: PolkaCountMeasure.beat)
+                        .frame(width: PolkaCountMeasure.barLineWidth, height: PolkaCountMeasure.barLineHeight)
                 }
-                HStack(spacing: PolkaSpace.xs) {
+                HStack(spacing: place.gap) {
                     ForEach(bar, id: \.self) { index in
                         beat(index)
                         if shown.count.halved, index != last || shown.count.entersInside {
@@ -121,51 +148,52 @@ struct PolkaCountBeats: View {
 
     private func beat(_ index: Int) -> some View {
         let sounds = index == shown.sounding
-        let face = PolkaType.speedValue.sized(sounds ? PolkaCountMeasure.beatSounding : PolkaCountMeasure.beat)
-        return Text(String(shown.count.beats[index].number))
-            .font(face.fixedFont).monospacedDigit()
-            .foregroundStyle(sounds ? PolkaColor.ink : PolkaColor.textMuted)
-            .frame(width: PolkaSize.control, height: PolkaSize.control)
-            .background(sounds ? PolkaColor.on : Color.clear, in: RoundedRectangle(cornerRadius: PolkaRadius.md))
+        let number = String(shown.count.beats[index].number)
+        return ZStack {
+            written(number, size: place.beatSounding, weight: .bold).hidden()
+            written(number, size: sounds ? place.beatSounding : place.beat, weight: sounds ? .bold : .semibold)
+                .foregroundStyle(sounds ? PolkaColor.playhead : PolkaColor.textMuted)
+        }
+        .frame(minWidth: PolkaCountMeasure.least)
+    }
+
+    private func written(_ number: String, size: CGFloat, weight: Font.Weight) -> some View {
+        Text(number).font(PolkaType.speedValue.sized(size).fixedFont.weight(weight)).monospacedDigit()
     }
 
     /// The beat the music comes in on: a note, not a number.
     private var entry: some View {
-        PolkaIcon(.note, size: PolkaMeasure.iconMedium).foregroundStyle(PolkaColor.ink)
-            .frame(width: PolkaSize.beatCell, height: PolkaSize.beatCell)
-            .overlay { Circle().strokeBorder(PolkaColor.edge, lineWidth: PolkaCountMeasure.rim) }
-            .frame(width: PolkaSize.control, height: PolkaSize.control)
+        PolkaIcon(.note, size: place.beat).foregroundStyle(PolkaColor.ink)
     }
 }
 
-/// The bar's beats as dots (canvas NE-10, NE-11, NE-13), a cell each: the first larger, the one heard brass in an `edge` rim
-/// until the next; in a bar that does not click all hollow. Where they do not fit, their cells are closer, then the beat heard
-/// stands alone.
+/// The bar's beats as dots (canvas NE-10, NE-11, NE-13): the first larger, the one heard red and the largest until the next; in a bar
+/// that does not click all hollow. Every dot in a cell as wide as the heard one, closer where they do not fit; then the beat heard stands alone.
 struct PolkaBeatDots: View {
     let shown: MetronomeDots.Shown
+    let place: PolkaBeatsPlace
 
     var body: some View {
         ViewThatFits(in: .horizontal) {
-            row(0..<shown.beats, cell: PolkaSize.beatCell)
-            row(0..<shown.beats, cell: PolkaSize.beatNowFirst)
-            row((shown.now ?? 0)..<(shown.now ?? 0) + 1, cell: PolkaSize.beatCell)
+            row(0..<shown.beats, gap: (place.dotFirst + place.dotRest) / 2 + place.dotGap - place.dotNow)
+            row(0..<shown.beats, gap: (place.dotRest - place.dotNow) / 2)
+            row((shown.now ?? 0)..<(shown.now ?? 0) + 1, gap: 0)
         }
     }
 
-    private func row(_ beats: Range<Int>, cell: CGFloat) -> some View {
-        HStack(spacing: 0) {
-            ForEach(beats, id: \.self) { dot($0).frame(width: cell, height: PolkaSize.touchMin) }
+    private func row(_ beats: Range<Int>, gap: CGFloat) -> some View {
+        HStack(spacing: gap) {
+            ForEach(beats, id: \.self) { dot($0).frame(width: place.dotNow, height: place.dotNow) }
         }
         .fixedSize()
     }
 
     private func dot(_ beat: Int) -> some View {
-        let first = beat == 0, now = beat == shown.now
-        let size = now ? (first ? PolkaSize.beatNowFirst : PolkaSize.beatNow) : first ? PolkaSize.beatFirst : PolkaSize.beatRest
-        return Circle().fill(now ? PolkaColor.on : shown.silent ? Color.clear : PolkaColor.controlBorder)
+        let now = beat == shown.now
+        let size = now ? place.dotNow : beat == 0 ? place.dotFirst : place.dotRest
+        return Circle().fill(now ? PolkaColor.playhead : shown.silent ? Color.clear : PolkaColor.textMuted)
             .overlay {
-                Circle().strokeBorder(now ? PolkaColor.edge : shown.silent ? PolkaColor.controlBorder : Color.clear,
-                                      lineWidth: now ? PolkaCountMeasure.rim : PolkaCountMeasure.ring)
+                if shown.silent, !now { Circle().strokeBorder(PolkaColor.textMuted, lineWidth: PolkaCountMeasure.ring) }
             }
             .frame(width: size, height: size)
     }

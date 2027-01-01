@@ -257,7 +257,6 @@ test("no screen draws the ground or the shadow of a window, a panel or a menu it
         [`${kit}/PolkaWindow.swift`]: 1, // a window over the notes while it is pulled down
         [`${app}/Workspace/PolkaLibrary/PolkaLibraryScreen.swift`]: 1, // its column over the list
         [`${app}/Workspace/PolkaPiece/PolkaWholeSections.swift`]: 1, // the lens over the whole piece
-        [`${app}/Workspace/PolkaShared/PolkaPiecePanelHost.swift`]: 1, // the assistant's card beside the notes
     };
     const made = new Set([table, ...SWIFT_TOKEN_FILES]);
     const drawn = {};

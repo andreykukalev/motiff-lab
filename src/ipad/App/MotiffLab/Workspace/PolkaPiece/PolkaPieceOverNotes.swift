@@ -30,7 +30,7 @@ struct PolkaPieceLine: View {
         var walk = false
     }
 
-    /// What the line is of: the notes, the pencil's row in its place, the window «Падающие ноты», or the notes' PDF.
+    /// What the line is of: the notes, the pencil's row in its place, the panel «Падающие ноты», or the notes' PDF.
     enum Under {
         case notes, row, window, pdf
     }

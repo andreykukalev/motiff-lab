@@ -27,7 +27,7 @@ final class PolkaToolsUITests: XCTestCase {
             let walk = piece.walk
             try piece.next(WorkedPiece.second)
             try walk.press(walk.element(id: "ml-falling"), "«Падающие ноты» on the shelf")
-            try walk.need(walk.element(id: "ml-falling-bar"), "the window with its bar", timeout: 10)
+            try walk.need(walk.element(id: "ml-lanes"), "the panel at the foot", timeout: 10)
             try walk.see("the lanes drawn", timeout: 20) { walk.button("Авто").isEnabled && walk.button("Авто").isSelected }
             walk.shot("lanes-1-keyboard", settle: 2)
             try piece.play()
@@ -45,7 +45,6 @@ final class PolkaToolsUITests: XCTestCase {
             try walk.need(walk.said("руки вместе"), "the two hands' rhythm")
             walk.shot("lanes-4-hands", settle: 2)
             try walk.press(walk.button("Закрыть"), "the ×")
-            try walk.need(walk.button("Библиотека"), "the pages again")
             try piece.chosen(WorkedPiece.second)
         }
     }

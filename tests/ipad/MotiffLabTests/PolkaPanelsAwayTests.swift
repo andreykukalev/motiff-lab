@@ -276,8 +276,8 @@ final class PolkaPanelsAwayTests: XCTestCase {
         XCTAssertFalse(session.tools.panels.away)
     }
 
-    /// The window «Падающие ноты» opens with its panels; there the paper round the notes and round the lanes hides them as
-    /// anywhere (BP-06).
+    /// The panel «Падающие ноты» opens with its panels; the paper round the notes and round the lanes hides them and it as
+    /// anywhere, and brings all back (BP-06).
     func testThePaperOfTheWindowHidesThePanels() async throws {
         let kit = try await OpenedKitSession.open()
         defer { kit.close() }
@@ -295,11 +295,11 @@ final class PolkaPanelsAwayTests: XCTestCase {
         XCTAssertFalse(session.tools.panels.away, "back as it opens")
         session.score.handle(.blank)
         XCTAssertTrue(session.tools.panels.away)
-        session.tools.window.falling.roll.received([.blank])
+        session.score.handle(.blank)
         XCTAssertFalse(session.tools.panels.away)
         session.tools.window.falling.roll.received([.blank])
         XCTAssertTrue(session.tools.panels.away)
-        XCTAssertTrue(session.tools.window.open, "the window stays")
+        XCTAssertTrue(session.tools.window.open, "open still, to come back with the rest")
     }
 
     func testOnlyWhatOpensBringsThePanelsBack() {

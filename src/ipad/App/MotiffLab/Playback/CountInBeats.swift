@@ -1,7 +1,7 @@
 import Foundation
 import QuartzCore
 
-/// The count as it is heard, for the beats at the top of the screen: published only as the beat changes, never with each
+/// The count as it is heard, for the beats on the shelf: published only as the beat changes, never with each
 /// position report, so nothing but the beats is drawn again. The player's and a take's each have one.
 @MainActor
 final class CountInBeats: ObservableObject {

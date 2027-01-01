@@ -39,7 +39,7 @@ extension PolkaPdfSession {
     }
 }
 
-/// The pencil's capsule in a PDF's top bar.
+/// The pencil's tools over a PDF's map.
 struct PolkaPdfCapsule: View {
     let session: PolkaPdfSession
     /// Observed for the tool in hand and the steps there are.
@@ -52,7 +52,7 @@ struct PolkaPdfCapsule: View {
     }
 }
 
-/// What stands over the shelf of a PDF: its map, or while the pencil draws its colours and thicknesses in the map's place; and what is
+/// What stands over the shelf of a PDF: its map, and while the pencil draws its panel over that (PolkaFootPanel; canvas PS-11); and what is
 /// told, on the line as over the notes (E-notice-2).
 struct PolkaPdfFoot: View {
     let session: PolkaPdfSession
@@ -70,13 +70,15 @@ struct PolkaPdfFoot: View {
     }
 
     var body: some View {
-        if pen.fingerOn {
-            VStack(spacing: PolkaSpace.sm) {
-                line
-                PolkaPenRow(text: session.text, pen: pen, pair: false) { session.askErase(ask) }
+        VStack(spacing: 0) {
+            if let tool = session.pencil {
+                line.padding(.bottom, PolkaSpace.sm)
+                PolkaFootPanel(sign: true) {
+                    PolkaPdfCapsule(session: session, pen: pen, tool: tool)
+                    PolkaPenRow(text: session.text, pen: pen, pair: false) { session.askErase(ask) }
+                }
             }
-        } else {
-            PolkaPdfMap(session: session).overlay(alignment: .bottom) { line }
+            PolkaPdfMap(session: session).overlay(alignment: .bottom) { if session.pencil == nil { line } }
         }
     }
 
