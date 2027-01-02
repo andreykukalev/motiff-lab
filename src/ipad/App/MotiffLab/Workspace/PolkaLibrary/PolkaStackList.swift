@@ -16,7 +16,6 @@ struct PolkaStackList: View {
     @State private var found: [LibraryEntry] = []
     /// What was not written.
     @State private var problem: String?
-    @State private var measured = PolkaStackRoom()
     @Environment(\.accessibilityReduceMotion) private var still
     @Environment(\.polkaPopoverWidth) private var width
     @Environment(\.polkaPopoverHeight) private var height
@@ -26,13 +25,12 @@ struct PolkaStackList: View {
 
     var body: some View {
         let others = searches ? found : Self.others(another.library.entries, stack: stack.rows, open: another.open?.url)
-        VStack(alignment: .leading, spacing: 0) {
+        PolkaStackParts(height: height.map { $0 - 2 * PolkaSpace.xs }) {
             if !searches {
                 VStack(alignment: .leading, spacing: 0) {
                     heading
                     if let problem { PolkaProblemLine(line: problem).padding(.bottom, PolkaSpace.sm) }
                 }
-                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { measured.heading = $0 }
                 card
             }
             VStack(alignment: .leading, spacing: 0) {
@@ -41,7 +39,6 @@ struct PolkaStackList: View {
                 if !others.isEmpty || searches { name(of: searches ? "polkaStack.found" : "polkaLibrary.recent") }
             }
             .padding(.top, searches ? 0 : PolkaSpace.lg)
-            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { measured.search = $0 }
             if searches && found.isEmpty {
                 said("polkaStack.search.none")
             } else {
@@ -99,9 +96,7 @@ struct PolkaStackList: View {
 
     @ViewBuilder private var card: some View {
         if stack.rows.isEmpty {
-            said("polkaStack.empty")
-                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { measured.rows = $0 }
-                .polkaRaised()
+            said("polkaStack.empty").polkaRaised()
         } else {
             ScrollViewReader { proxy in
                 ScrollView {
@@ -112,13 +107,12 @@ struct PolkaStackList: View {
                             .id(entry.url)
                             .transition(.identity)
                     }
-                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in grow { measured.rows = height } }
                 }
                 .scrollBounceBehavior(.basedOnSize)
-                .frame(height: measured.card(in: height))
                 .onChange(of: stack.rows.count) { before, now in if now == before + 1, flight.way?.toStack == true { proxy.scrollTo(stack.rows.last?.url) } }
             }
             .polkaRaised()
+            .layoutValue(key: PolkaStackPart.self, value: .stack)
         }
     }
 
@@ -143,22 +137,30 @@ struct PolkaStackList: View {
 
     private func list(_ pieces: [LibraryEntry]) -> some View {
         ScrollView {
-            LazyVStack(spacing: 0) {
-                ForEach(pieces) { entry in
-                    row(entry, AnyView(EmptyView()))
-                        .polkaStackLanding(flight, entry, onStack: false)
-                        .transition(.identity)
-                }
+            Group {
+                if pieces.count > Self.few { LazyVStack(spacing: 0) { rows(pieces) } } else { VStack(spacing: 0) { rows(pieces) } }
             }
-            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in grow { measured.others = height } }
             .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(PolkaStackFlight.space)) } action: { flight.others = $0 }
         }
         // What is found is read from its first row.
         .id(search)
         .scrollBounceBehavior(.basedOnSize)
         .scrollDismissesKeyboard(.immediately)
-        .frame(height: measured.list(in: height, alone: searches))
+        // Lazy rows do not say how high they all are.
+        .frame(idealHeight: pieces.count > Self.few ? CGFloat(pieces.count) * PolkaStackMeasure.row : nil)
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(PolkaStackFlight.space)) } action: { flight.window = $0 }
+        .layoutValue(key: PolkaStackPart.self, value: .others)
+    }
+
+    /// As many rows as are all laid out at once: more than any window has in view.
+    private static let few = 30
+
+    private func rows(_ pieces: [LibraryEntry]) -> some View {
+        ForEach(pieces) { entry in
+            row(entry, AnyView(EmptyView()))
+                .polkaStackLanding(flight, entry, onStack: false)
+                .transition(.identity)
+        }
     }
 
     private func row(_ entry: LibraryEntry, _ grip: AnyView) -> some View {
@@ -166,11 +168,6 @@ struct PolkaStackList: View {
                       place: PolkaLibraryFactsWords.place(facts.cards[entry.url], entry: entry, text: text), text: text,
                       toggle: { toggle(entry) }, press: { pick(entry) }) { grip }
             .task(id: entry.url) { if entry.sources.contains(.notes) { await facts.want(entry.url) } }
-    }
-
-    /// The card and the list under it grow and shrink with the piece that flies; nothing else of theirs is slowed.
-    private func grow(_ change: () -> Void) {
-        withAnimation(flight.way == nil ? nil : PolkaStackFlight.move, change)
     }
 
     private func said(_ words: String) -> some View {
@@ -201,29 +198,5 @@ struct PolkaStackList: View {
 
     private func ended(_ edit: StackEdit) {
         problem = edit == .failed ? text["polkaStack.failed"] : nil
-    }
-}
-
-/// How the list shares the room it has: the stack's card as high as its rows, as the canvas has it at most, and no higher than leaves a row
-/// of the other pieces in view; they take the rest.
-struct PolkaStackRoom: Equatable {
-    /// «Стопка» and its buttons; the search with the name of the list under it.
-    var heading: CGFloat = 0
-    var search: CGFloat = 0
-    /// The stack's rows, or the line in their place, and the other pieces', whole.
-    var rows: CGFloat = 0
-    var others: CGFloat = 0
-
-    private static let around = 2 * PolkaSpace.xs
-
-    func card(in height: CGFloat?) -> CGFloat {
-        let left = (height ?? .infinity) - Self.around - heading - search - min(others, PolkaStackMeasure.row)
-        return min(rows, PolkaStackMeasure.card, max(left, PolkaStackMeasure.row))
-    }
-
-    /// `alone`: under the search there is no stack.
-    func list(in height: CGFloat?, alone: Bool) -> CGFloat {
-        let over = alone ? search : heading + card(in: height) + search
-        return min(others, max((height ?? .infinity) - Self.around - over, PolkaStackMeasure.row))
     }
 }

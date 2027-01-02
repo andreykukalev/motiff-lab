@@ -32,17 +32,18 @@ final class PolkaStackListTests: XCTestCase {
 
     /// Canvas SP-01, SP-06: the card is no higher than it needs nor than the canvas has it, and a row of the others stays in view.
     func testTheCardAndTheOthersShareTheRoom() {
-        var room = PolkaStackRoom(heading: 60, search: 100, rows: 270, others: 2000)
-        XCTAssertEqual(room.card(in: 700), 270)
-        XCTAssertEqual(room.list(in: 700, alone: false), 262)
+        var room = PolkaStackRoom(fixed: 160, rows: 270, others: 2000)
+        XCTAssertEqual(room.card(in: 692), 270)
+        XCTAssertEqual(room.list(in: 692), 262)
+        XCTAssertEqual(room.list(in: nil), 2000)
         room.rows = 1080
-        XCTAssertEqual(room.card(in: 1000), PolkaStackMeasure.card)
-        XCTAssertEqual(room.card(in: 400), 178, "over the keyboard")
-        XCTAssertEqual(room.list(in: 400, alone: false), PolkaStackMeasure.row)
-        XCTAssertEqual(room.list(in: 400, alone: true), 292, "what is found has the whole room")
-        XCTAssertEqual(room.card(in: 100), PolkaStackMeasure.row, "never nothing")
+        XCTAssertEqual(room.card(in: 992), PolkaStackMeasure.card)
+        XCTAssertEqual(room.card(in: 392), 178, "over the keyboard")
+        XCTAssertEqual(room.list(in: 392), PolkaStackMeasure.row)
+        XCTAssertEqual(room.card(in: 92), PolkaStackMeasure.row, "never nothing")
         room.others = 108
-        XCTAssertEqual(room.list(in: 1000, alone: false), 108)
+        XCTAssertEqual(room.list(in: 992), 108)
+        XCTAssertEqual(PolkaStackRoom(fixed: 100, others: 2000).list(in: 392), 292, "what is found has the whole room")
     }
 
     /// Canvas SP-02: the piece flies from its row to the one it has now, and a row on its way out does not call it back.

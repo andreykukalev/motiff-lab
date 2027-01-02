@@ -5313,7 +5313,8 @@ What this part says of writing holds while the pencil is on.
 ### The list under the piece's title (canvas SP-01, SP-02)
 
 - `E-title-1` · All the stack and the other pieces do not fit · the card scrolls in itself, 356 high at most as on SP-01, the other pieces in the room left, a row of them at the
-  least; the heading and the search stay · self-decided · `PolkaStackListTests.testTheCardAndTheOthersShareTheRoom`
+  least; the heading and the search stay, and the popover is as high as all of them, also as the last of the other pieces goes to the stack · self-decided ·
+  `PolkaStackListTests.testTheCardAndTheOthersShareTheRoom`, `PolkaLibraryStackTests.testThePopoverOfTheListIsAsHighAsWhatItHolds`
 - `E-title-2` · A piece taken off or put on with its sign · its row goes at once and flies to its new place, or to the edge of the list it is past; a second touch is
   made there. «Вернуть пьесы» stands in the place of «Очистить» until the musician changes the stack, also after the list is closed, in the library and when another iPad
   puts a piece (then beside «Очистить»); «Отменить» of a stack replaced or joined until the list or the section is closed or opened anew · part 11, the way back self-decided ·

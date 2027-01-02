@@ -159,8 +159,32 @@ final class PolkaLibraryStackTests: OwnLibraryTestCase {
         }
     }
 
+    /// Canvas SP-02: whatever moves between the stack and «Недавние», the popover round the list is as high as all it holds: the search
+    /// does not go under its edge with the last of the other pieces.
+    func testThePopoverOfTheListIsAsHighAsWhatItHolds() async throws {
+        let list = PolkaStackList(stack: stack, facts: PolkaLibraryFacts(language: "en"), another: PolkaAnotherPiece(library: library), close: {})
+        let window = try await shown(AnyView(Color.clear.frame(width: 100, height: 44).polkaPopover(isPresented: .constant(true)) { list }
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top).polkaPopoverHost()))
+        defer { window.isHidden = true }
+        let popover = try XCTUnwrap(Self.scroll(in: window))
+        let changes: [(String, () -> Void)] = [("some", { self.stack.put(["A", "B", "C"].map(self.entry)) }), ("all", { self.stack.put([self.entry("D")]) }),
+                                               ("one off", { self.stack.remove([self.entry("A")]) }), ("none", { self.stack.clear() })]
+        for (what, change) in changes {
+            change()
+            try await Task.sleep(for: .seconds(2 * PolkaMotion.stack))
+            XCTAssertGreaterThan(popover.bounds.height, PolkaStackMeasure.row, what)
+            XCTAssertEqual(popover.contentSize.height, popover.bounds.height, accuracy: 1, what)
+        }
+    }
+
     /// The step that can be taken back while the view stands on the screen: what it does as it goes is another rule.
     private func back(under view: AnyView) async throws -> StackStep? {
+        let window = try await shown(view)
+        defer { window.isHidden = true }
+        return stack.back
+    }
+
+    private func shown(_ view: AnyView) async throws -> UIWindow {
         let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
         let window = UIWindow(windowScene: scene)
         window.frame = CGRect(x: 0, y: 0, width: 600, height: 800)
@@ -168,9 +192,13 @@ final class PolkaLibraryStackTests: OwnLibraryTestCase {
         let sync = LibrarySync(copyTitle: { _ in "" })
         window.rootViewController = UIHostingController(rootView: view.environmentObject(account).environmentObject(sync))
         window.isHidden = false
-        defer { window.isHidden = true }
         try await Task.sleep(for: .milliseconds(300))
-        return stack.back
+        return window
+    }
+
+    /// The outermost scroll view.
+    private static func scroll(in view: UIView) -> UIScrollView? {
+        view as? UIScrollView ?? view.subviews.lazy.compactMap { scroll(in: $0) }.first
     }
 
     // MARK: - The words of the choice

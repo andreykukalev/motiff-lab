@@ -18,7 +18,7 @@ L2-01…L2-10, IN-42…IN-45, B-26, B-58–B-61, B-99, B-139, B-143), built of t
   its screen leaves once the file has gone, or says that it would not go); under `-ml-screens` it runs
   `ScreensHook.start()` first (the walk's reset and copies, [`../ipad.md`](../ipad.md)).
 - The list under a piece's title (part 11; SP-01, SP-02, SP-06), over the stack's data (`LibraryStack`, [library](library.md)): `PolkaStackList.swift`: `PolkaStackList`, what the root puts under
-  `polkaPieceList`: the heading, the stack's rows on a card, the search (`LibrarySearch`) and every other piece (`others`), and `PolkaStackRoom`, how they share the height. `PolkaStackRow.swift`: `PolkaStackSign`, the
+  `polkaPieceList`: the heading, the stack's rows on a card, the search (`LibrarySearch`) and every other piece (`others`); `PolkaStackParts.swift`: its layout, in which `PolkaStackRoom` says how they share the height. `PolkaStackRow.swift`: `PolkaStackSign`, the
   sign that puts a piece on the stack or takes it off, for every list of pieces, and the row; `PolkaStackRows.swift`: the rows with their grips; `PolkaStackFlight.swift`: the piece on its way between the two lists
   (`polkaStackLanding` of a row, `polkaStackFlight` of the list). `PolkaStackTools.swift`: «•••» and «Очистить» with its way back, here and in the library; `PolkaStackPlaylists.swift`: what «•••» holds, saving and
   taking from a playlist. `PolkaAnotherPiece.swift`: the one way to open another piece from a piece's screen (a row here, a place of a label) and what is told when it does not open. Tests: `PolkaStackListTests`; walk: `MotiffLabScreens/PolkaStackUITests`, this list and the section below.
