@@ -32,9 +32,8 @@ export interface EditedLanes {
 
 /** A black key's length as a share of a white one's (canvas IN-05: 59.2 of 99). */
 const BLACK_LENGTH = 0.6;
-/** Under the keys, and between two white ones (canvas IN-05: 3 and 1.5). */
-const KEYS_FOOT = 3;
-const KEYS_APART = 1.5;
+/** The line between two white keys, which lie side by side down to the view's foot (canvas IN-05 to IN-11). */
+const KEYS_APART = 1;
 /** A bar's number stands this much over its line, and never higher than this under the view's top. */
 const NUMBER_LIFT = 13;
 const NUMBER_TOP = 30;
@@ -51,7 +50,7 @@ const STEP_DASH = [2, 5];
 /** Where the keys lie under the line, and how long the black ones are. */
 export function keysAt(layout: FallLayout): { top: number; length: number; black: number } {
     const top = layout.line + layout.keyGap;
-    const length = Math.max(0, layout.height - KEYS_FOOT - top);
+    const length = Math.max(0, layout.height - top);
     return { top, length, black: length * BLACK_LENGTH };
 }
 
@@ -151,7 +150,7 @@ function drawKeys(context: CanvasRenderingContext2D, layout: FallLayout, boxes: 
         const apart = key.black ? 0 : KEYS_APART;
         context.fillStyle = fill(key);
         context.beginPath();
-        context.roundRect(key.left + apart / 2, at.top, key.width - apart, key.black ? at.black : at.length, measures.keyRadius);
+        context.roundRect(key.left + apart / 2, at.top, key.width - apart, key.black ? at.black : at.length, key.black ? measures.keyRadius : 0);
         context.fill();
     }
 }

@@ -632,7 +632,6 @@
   --polka-measure-lane-left: #B27F22;
   --polka-measure-lane-count-width: 78px;
   --polka-measure-lane-count-number: 18px;
-  --polka-measure-lane-count-arrow: 12px;
   --polka-measure-lane-menu-width: 232px;
   --polka-measure-lane-menu-row: 52px;
   --polka-measure-lane-gap: 4px;
@@ -668,10 +667,9 @@
   --polka-measure-lane-half-under: 700px;
   --polka-measure-lane-number: 16px;
   --polka-measure-lane-sound-line: 3px;
-  --polka-measure-lane-fade: 26px;
   --polka-measure-lane-rhythm-row: 52px;
   --polka-measure-lane-rhythm-stroke: 6px;
-  --polka-measure-lane-rhythm-bridge: 8px;
+  --polka-measure-lane-key-radius: 3px;
   --polka-measure-lane-keys-share: 0.29;
   --polka-measure-lane-keys-least: 54px;
   --polka-measure-lane-keys-most: 84px;

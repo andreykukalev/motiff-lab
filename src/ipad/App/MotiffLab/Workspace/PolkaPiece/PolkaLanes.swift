@@ -32,7 +32,7 @@ struct PolkaLanes: View {
                     .padding(.bottom, keyboard ? PolkaLaneMeasure.keysLeast : 0)
             }
             .overlay(alignment: .bottom) {
-                if keyboard { PolkaLaneKeysElement(roll: roll, text: text) }
+                if keyboard { PolkaLaneKeysElement(roll: roll, text: text) } else { PolkaRhythmBarsElement(roll: roll, text: text) }
             }
     }
 
@@ -79,7 +79,8 @@ struct PolkaLanes: View {
 
     @ViewBuilder
     private var zoom: some View {
-        if !roll.failed { PolkaLanesZoom(shown: shown, roll: roll, text: text) }
+        // The two hands' rhythm has no buttons of its own (canvas IN-10, IN-50): two fingers change its scale.
+        if !roll.failed, shown == .falling { PolkaLanesZoom(roll: roll, text: text) }
     }
 }
 
@@ -190,10 +191,8 @@ private struct PolkaLanesInferred: View {
     }
 }
 
-/// The notes' names on the lanes and the lanes' scale, the bars and the octaves in view (canvas IN-05 to IN-07); of the two hands'
-/// rhythm the bars alone (behavior.ru.md, part 9).
+/// The notes' names on the lanes and the lanes' scale, the bars and the octaves in view (canvas IN-05 to IN-07).
 struct PolkaLanesZoom: View {
-    let shown: PolkaFallingWindow.View
     @ObservedObject var roll: RollController
     let text: UIText
     @ObservedObject var settings = DeviceSettings.shared
@@ -216,27 +215,21 @@ struct PolkaLanesZoom: View {
         .disabled(roll.zoom == nil)
     }
 
-    /// The rhythm has no names.
-    @ViewBuilder private var names: some View {
-        if shown == .falling {
-            let isOn = settings[PolkaLanesModel.namesSetting] != "off"
-            PolkaShelfIconButton(icon: .text, title: text["polkaPiece.lanes.names"], selected: isOn,
-                                 size: CGSize(width: PolkaSize.touchMin, height: PolkaSize.touchMin), iconSize: PolkaLaneMeasure.namesIcon, plate: true) {
-                settings.set(PolkaLanesModel.namesSetting, isOn ? "off" : "on")
-            }
-            .accessibilityIdentifier("ml-lanes-names")
+    private var names: some View {
+        let isOn = settings[PolkaLanesModel.namesSetting] != "off"
+        return PolkaShelfIconButton(icon: .text, title: text["polkaPiece.lanes.names"], selected: isOn,
+                                    size: CGSize(width: PolkaSize.touchMin, height: PolkaSize.touchMin), iconSize: PolkaLaneMeasure.namesIcon, plate: true) {
+            settings.set(PolkaLanesModel.namesSetting, isOn ? "off" : "on")
         }
+        .accessibilityIdentifier("ml-lanes-names")
     }
 
     private var bars: some View {
         count("bars", name: text["polkaPiece.zoom.bars"], roll.zoom.map { Double($0.bars) }, fewer: .timeIn, more: .timeOut)
     }
 
-    /// The rhythm has no keys to show wider.
-    @ViewBuilder private var octaves: some View {
-        if shown == .falling {
-            count("octaves", name: text["polkaPiece.zoom.octaves"], roll.zoom?.octaves, fewer: .keysIn, more: .keysOut, opens: shifts)
-        }
+    private var octaves: some View {
+        count("octaves", name: text["polkaPiece.zoom.octaves"], roll.zoom?.octaves, fewer: .keysIn, more: .keysOut, opens: shifts)
     }
 
     /// The keys an octave aside, for the finger as two fingers sideways do it (canvas IN-07).
@@ -285,6 +278,24 @@ private struct PolkaLaneKeysElement: View {
         if roll.zoom?.can(step) ?? false {
             Button(text["polkaPiece.lanes.keys.\(key)"]) { roll.step(step) }
         }
+    }
+}
+
+/// How many bars of the two hands' rhythm are in view, for VoiceOver: two fingers change it, and here a swipe up or down.
+private struct PolkaRhythmBarsElement: View {
+    @ObservedObject var roll: RollController
+    let text: UIText
+
+    var body: some View {
+        let amount = PolkaZoomAmount(Double(roll.zoom?.bars ?? 1), key: "polkaPiece.zoom.bars", text)
+        Color.clear
+            .frame(maxWidth: .infinity)
+            .frame(height: PolkaLaneMeasure.keysLeast)
+            .allowsHitTesting(false)
+            .accessibilityElement()
+            .accessibilityLabel(text["polkaPiece.zoom.bars"])
+            .accessibilityValue("\(amount.number) \(amount.word)")
+            .accessibilityAdjustableAction { roll.step($0 == .increment ? .timeOut : .timeIn) }
     }
 }
 

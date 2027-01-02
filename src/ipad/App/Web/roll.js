@@ -71,7 +71,7 @@ function passage(span) {
     if (!span) {
         rhythmView.closed();
     }
-    rhythmView.wake();
+    rhythmView.arrange();
 }
 
 /** Whether the notes' names are written on the lanes (the eye with «А»). */
