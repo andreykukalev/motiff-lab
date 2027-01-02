@@ -16,7 +16,9 @@ final class PolkaDraftUITests: XCTestCase {
             try walk.see("the draft can be made", timeout: 10) { take.exists && take.isEnabled }
             try WorkedPiece.show(take, walk)
             walk.shot("draft-1-take")
-            try walk.press(take, "«Взять в черновик» at the foot")
+            walk.shot("draft-1b-button")
+            try walk.need(take, "«Взять в черновик» at the foot").tap()
+            crossing("there", walk)
             try walk.need(walk.element(id: "ml-draft-bar"), "the draft's sheet", timeout: 15)
             walk.shot("draft-2-sheet", settle: 2)
 
@@ -44,9 +46,16 @@ final class PolkaDraftUITests: XCTestCase {
             walk.shot("draft-7-by-hand", settle: 2)
             try walk.press(walk.element(id: "ml-draft-notes"), "the notes by hand closed")
 
-            try walk.press(walk.button("Закрыть, вернуться к нотам"), "the ×")
+            try walk.need(walk.button("Закрыть, вернуться к нотам"), "the ×").tap()
+            crossing("back", walk)
             try walk.see("the notes again") { !walk.element(id: "ml-draft-bar").exists }
             try piece.chosen(WorkedPiece.theme)
+            walk.shot("draft-8-notes", settle: 1)
         }
+    }
+
+    /// The place on its way from one view to the other, as often as pictures can be taken.
+    private func crossing(_ way: String, _ walk: Walk) {
+        for step in 1...5 { walk.shot("draft-crossing-\(way)-\(step)", settle: 0) }
     }
 }
