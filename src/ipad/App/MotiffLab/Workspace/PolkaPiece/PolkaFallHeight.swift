@@ -1,5 +1,5 @@
 import Combine
-import CoreGraphics
+import Foundation
 
 /// How high «Падающие ноты» stand (behavior.md, 4.4.9): over them exactly the two lines on the screen, from the finger on as high as it left them. It owns
 /// that height and the finger on the panel's edge. What the lines need, and how large the sheet is in what room, the notes' page tells (ipad-page/page-fall-sheet.ts);
