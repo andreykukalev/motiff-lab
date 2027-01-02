@@ -114,7 +114,7 @@ extension PolkaWholePicture {
     private var barsSeen: [PolkaPieceBarFrame] {
         guard let drawn, let sheet, drawn.size.width > 0 else { return [] }
         let fit = sheet.width / drawn.size.width
-        return drawn.bars.bars.map { $0.seen(scale: fit, at: sheet.origin) }
+        return drawn.bars.bars.map { PolkaPieceBarFrame(tick: $0.tick, line: $0.line, frame: $0.frame).seen(scale: fit, at: sheet.origin) }
     }
 
     /// The place `ticks` as the whole piece shows it.
