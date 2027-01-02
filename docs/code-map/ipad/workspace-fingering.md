@@ -36,8 +36,8 @@ and E-reading-* (the 1.10 card's E-fingering-1 to 20 went with the old interface
   (`reading.anchors` on the core's thread, then the page's `noteNames`), `readSigns` (`understand`, then the page's
   `signs` for the pictures), `chooseSign`, `took` (the page's `sign` event).
 - Elsewhere: `MarksShelf.fingers` (the marks' "fingering"); `Workspace/FingerChanges.swift`, `FingerChanges`: the digits set one after another
-  through `FingerScore` and taken back (`takeBack`), a `FingerChange` each, apart from the pen's steps; `MarksModel.fingeringHidden` and
-  `fingeringShown` (the page's layer "fingering": the musician's digits). `Engraver.engrave`, `OpenPiece` and
+  through `FingerScore` and taken back (`takeBack`), a `FingerChange` each, apart from the pen's steps; `MarksModel.fingeringShown`
+  (the setting `layers.fingering`) (the page's layer "fingering": the musician's digits). `Engraver.engrave`, `OpenPiece` and
   `MovedPages` carry no fingers.
 
 ## The guitar's left-hand fingers (v1.10, spec item 10, ADR 0038 section 9)

@@ -119,9 +119,11 @@ test("the digits are drawn over the notes: the musician's own and the suggested 
     state.geometry = null;
 });
 
-test("the layer «Аппликатура» is one of the page's layers", async () => {
+test("the layers «Аппликатура» and the places' names are among the page's layers", async () => {
     globalThis.document = anything;
     const { layers } = await import("../../src/shared/wwwroot/js/score/ipad-page/page-marks.js");
+    const { shown, shownPlaces } = await import("../../src/shared/wwwroot/js/score/ipad-page/page-phrase-state.js");
+    shown.flags = new Set([480]);
     const toggled = [];
     globalThis.document = {
         body: { classList: { toggle: (name, on) => toggled.push([name, on]), contains: () => false } },
@@ -130,4 +132,8 @@ test("the layer «Аппликатура» is one of the page's layers", async (
     };
     assert.deepEqual(layers({ hidden: ["fingering"] }), ["fingering"]);
     assert.deepEqual(toggled.find(([name]) => name === "hide-fingering"), ["hide-fingering", true]);
+    assert.deepEqual(layers({ hidden: ["places"] }), ["places"]);
+    assert.equal(shownPlaces().flags.size + shownPlaces().names.length, 0, "no flag and no name is drawn while theirs is hidden");
+    layers({ hidden: [] });
+    assert.deepEqual([...shownPlaces().flags], [480]);
 });

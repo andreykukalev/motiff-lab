@@ -50,7 +50,7 @@ struct MotiffLabApp: App {
             #endif
             .environmentObject(account)
             .environmentObject(settings)
-            .preferredColorScheme(settings.colorScheme)
+            .preferredColorScheme(settings.appearance.colorScheme)
             .task { await settings.load() }
             // The player signed in last time, without asking anything (0014).
             .task { await account.restore() }

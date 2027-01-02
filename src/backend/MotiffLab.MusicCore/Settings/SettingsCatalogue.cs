@@ -30,6 +30,11 @@ internal static class SettingsCatalogue
         Switch("layers.notes", SettingSection.MarksAndLayers, Governs(true, true, false), SettingScope.Piece),
         Switch("layers.bookmarks", SettingSection.MarksAndLayers, Governs(true, true, true), SettingScope.Piece),
         Switch("layers.analysis", SettingSection.MarksAndLayers, Governs(true, true, false), SettingScope.Piece),
+        // The signs of the player's own phrases, the names and flags of their places and their own fingering digits: shown or
+        // hidden for every piece at once. A piece's "layers.bookmarks" of before 2.0 stays in its file, unread.
+        Switch("layers.phrases", SettingSection.MarksAndLayers, null, SettingScope.Device, on: true),
+        Switch("layers.places", SettingSection.MarksAndLayers, null, SettingScope.Device, on: true),
+        Switch("layers.fingering", SettingSection.MarksAndLayers, null, SettingScope.Device, on: true),
         Switch("layers.check", SettingSection.MarksAndLayers, Governs(true, true, false), SettingScope.Piece),
         Switch("layers.performance", SettingSection.MarksAndLayers, Governs(true, true, false), SettingScope.Piece),
         // Extra information (testing item 33): what the app adds over the notes (a version's differences, the bars taken from

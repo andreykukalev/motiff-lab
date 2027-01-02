@@ -10,4 +10,13 @@ extension XCTestCase {
             try? await Task.sleep(for: .milliseconds(10))
         }
     }
+
+    /// A layer of the marks hidden by this iPad's settings over an open score, until the test ends.
+    @MainActor
+    func hideInSettings(_ layer: String, of score: ScoreController) async {
+        addTeardownBlock { await DeviceSettings.shared.update(["set": ["id": "layers.\(layer)", "value": "on"]]) }
+        DeviceSettings.shared.set("layers.\(layer)", "off")
+        await until { score.marksModel.hiddenLayers.contains(layer) }
+        XCTAssertTrue(score.marksModel.hiddenLayers.contains(layer))
+    }
 }

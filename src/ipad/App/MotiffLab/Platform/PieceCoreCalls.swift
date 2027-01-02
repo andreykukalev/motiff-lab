@@ -42,7 +42,6 @@ extension PieceCore {
         case structureCount = "structure.count"
         case structureGuess = "structure.guess"
         case settings = "settings"
-        case settingsOverride = "settings.override"
         case bookmarks = "bookmarks"
         case bookmarkAdd = "bookmark.add"
         case bookmarkChange = "bookmark.change"

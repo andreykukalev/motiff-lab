@@ -188,8 +188,8 @@ final class NoteDeskTests: XCTestCase {
         XCTAssertNotNil(desk.draft)
     }
 
-    func testANoteOpenedShowsTheHiddenNotes() {
-        score.marksModel.showLayers(["notes"], false)
+    func testANoteOpenedShowsTheHiddenNotes() async {
+        await hideInSettings("notes", of: score)
         desk.start(over: bar)
         XCTAssertFalse(score.marksModel.hiddenLayers.contains("notes"))
     }
