@@ -87,7 +87,7 @@
   "polkaPiece.metronome.more": "{0}: more",
   "polkaPiece.metronome.perMinute": "{0} a minute",
   "polkaPiece.metronome.with": "I play along with it",
-  "polkaPiece.metronome.with.detail": "off: ▶ starts at once",
+  "polkaPiece.metronome.with.detail": "off: ▶︎ starts at once",
   "polkaPiece.metronome.with.hint": "Off: the sound starts at once, with no count",
   "polkaPiece.metronome.when": "When it clicks",
   "polkaPiece.metronome.when.both": "Count and music",

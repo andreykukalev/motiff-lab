@@ -148,10 +148,12 @@ struct WorkedPiece {
         try walk.need(walk.element(id: "ml-tools-panel"), "the tools")
     }
 
-    /// A tool opened from «Инструменты» by the name of its row.
+    /// A tool's card of «Инструменты» touched by its name, unless it is unfolded already, as it was left or since the tool acts: a touch
+    /// would fold it.
     func tool(_ name: String) throws {
         try tools()
-        try pressInPanel(name)
+        let unfolded = NSPredicate(format: "label == %@ AND (value CONTAINS %@ OR value == %@)", name, "развёрнута", "действует")
+        if !walk.element(id: "ml-panel").descendants(matching: .any).matching(unfolded).firstMatch.exists { try pressInPanel(name) }
     }
 
     /// A button of the open panel, by the start of its name; the sheet has its phrases' buttons by the same names.

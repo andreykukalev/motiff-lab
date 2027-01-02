@@ -87,7 +87,7 @@
   "polkaPiece.metronome.more": "{0}: больше",
   "polkaPiece.metronome.perMinute": "{0} в минуту",
   "polkaPiece.metronome.with": "Играю вместе с ним",
-  "polkaPiece.metronome.with.detail": "выключен: ▶ начинает сразу",
+  "polkaPiece.metronome.with.detail": "выключен: ▶︎ начинает сразу",
   "polkaPiece.metronome.with.hint": "Выключен: звук начинается сразу, без отсчёта",
   "polkaPiece.metronome.when": "Когда щёлкает",
   "polkaPiece.metronome.when.both": "Отсчёт и музыка",
