@@ -3365,9 +3365,10 @@ canvas PS-01…PS-08, P-01, R-01. Format: id · the case · what the app does ·
   hands · B-41 of 23.12 · none (layout)
 - `E-shelf26-7` · The sound could not be loaded · the sound, the repeat, the hands and the tempo cannot act and say why; the
   arrows and the place still can, since they choose in the notes · B-14 · none (device check)
-- `E-shelf26-8` · A recording's or a PDF's shelf · what they have not (the metronome, the way back, the hands, the sound)
-  leaves its place empty, so the same button stands at the same place on every view; a PDF's pages are 204 in the middle of the notes' room · R-01, PS-09, issue #1413 ·
-  `PolkaShelfLayoutTests.testAPdfAloneHasThePlacesOfTheNotes`, `PolkaPlaceInTheMiddleUITests.testARecordingsShelfStandsAsTheNotes`
+- `E-shelf26-8` · A PDF's shelf · what it has not (the way back, the hands, the sound) leaves its place empty, so the same button stands
+  at the same place as over the notes; a PDF's pages are 204 in the middle of the notes' room. A recording has a shelf of its own: the
+  sound and the repeat begin it too, its segment is in the middle too (behaviour, «Одна полка на ноты и PDF, у записи своя») · R-01, PS-09, issue #1413 ·
+  `PolkaShelfLayoutTests.testAPdfAloneHasThePlacesOfTheNotes`, `PolkaPlaceInTheMiddleUITests.testARecordingsShelfIsItsOwn`
 - `E-shelf26-9` · A recording's segment · no «^» in its frame: a segment has no settings to open, though R-01 draws the sign
   (a question for the owner) · a button that opens nothing is worse than none · none (layout)
 - `E-shelf26-10` · The place is a phrase longer than 32 bars whose first part is longer too, so both are the same first 32

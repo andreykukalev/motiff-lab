@@ -24,7 +24,7 @@ extension SpeedUITests {
         }
     }
 
-    /// «Вся пьеса» from the open strip until the picture of Für Elise's 106 bars is on the screen (`whole-piece.picture`).
+    /// «Вся пьеса» of «Ещё» until the picture of Für Elise's 106 bars is on the screen (`whole-piece.picture`).
     /// The picture is kept while the piece is open, so the piece is opened again for each.
     func testWholePiece() throws {
         try session(.landscapeLeft, ["-ml-screens-reset"]) { walk in
@@ -33,7 +33,7 @@ extension SpeedUITests {
             XCTAssertTrue(Speed.wait(since: Speed.now(), timeout: 60, until: ready), "the notes ready")
             let whole = walk.element(id: "ml-whole-piece")
             Speed.signposts([SpeedMark(action: "whole-piece.picture", signpost: "whole-piece.picture", budget: .openPiece)], in: self, timeout: 20, act: {
-                try? walk.touchInStrip("Вся пьеса")
+                try? walk.openFromMore("whole")
             }, until: {
                 // The phases since the piece was opened (ProbeCounts): none of a picture that failed.
                 walk.probe()?["phases"]?.contains("whole@") ?? false

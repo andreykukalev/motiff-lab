@@ -183,6 +183,7 @@ final class PolkaPageTests: XCTestCase {
             window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
         }
         window.isHidden = true
+        window.rootViewController = nil // a hidden window may live on, and the dark bar's window over the screen with it
         let image = try XCTUnwrap(picture.cgImage)
         var pixel: [UInt8] = [0, 0, 0, 0]
         let context = try XCTUnwrap(CGContext(data: &pixel, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4,

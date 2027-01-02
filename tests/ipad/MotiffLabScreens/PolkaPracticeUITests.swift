@@ -2,7 +2,7 @@ import UIKit
 import XCTest
 
 /// A place practised at the instrument (canvas B-44, B-48, B-65, B-106, O-03), each by a musician's task on «К Элизе»
-/// worked at (WorkedPiece): slower than the piece and faster lap by lap, with a bar counted before the music, under the
+/// worked at (WorkedPiece): slower than the piece and faster lap by lap, with two bars counted before the music, under the
 /// metronome that then goes silent for some bars, and one's own recordings of a phrase with the trace they leave in the
 /// notes. The recordings are the walk's own (`-ml-screens-takes`): the simulator has no one to play into its microphone.
 @MainActor
@@ -19,21 +19,15 @@ final class PolkaPracticeUITests: XCTestCase {
     func testWhereOneWorked() throws { try trace(.light) }
     func testWhereOneWorkedDark() throws { try trace(.dark) }
 
-    /// Half the speed, a bar counted before the phrase, and the repeat that speeds up. The count's picture is taken at
-    /// once after Play, at a speed where the bar lasts longest; what is asserted is only the sound that follows it.
+    /// Half the tempo, two bars counted before the phrase, and the repeat that speeds up. The count's picture is taken at
+    /// once after Play, at a tempo where the count lasts 5 s; what is asserted is only the sound that follows it.
     private func speed(_ look: ScreensLook) throws {
         try WorkedPiece.journey("practice", look, of: self) { piece in
             let walk = piece.walk
             try piece.next(WorkedPiece.second)
-            try walk.press(walk.tempo(), "the tempo's «Скорость»")
-            try walk.press(walk.button("50 %"), "the preset «50 %»")
-            walk.outside()
-            try walk.see("half the speed") { walk.tempo().value as? String == "50 %" }
-
-            try piece.tool("Метроном")
-            try piece.turn("Отсчёт", on: true)
-            walk.shot("practice-1-count-on")
-            try piece.closePanel()
+            let controls = PieceControls(walk: walk)
+            try controls.speed(.half)
+            try controls.countIn(on: true, picture: "practice-1-count-on")
             try walk.press(walk.button("Слушать место"), "Play of the place", timeout: 30)
             walk.shot("practice-2-counting", settle: 0)
             try walk.until("the place sounds after the count", timeout: 15) {
@@ -57,7 +51,7 @@ final class PolkaPracticeUITests: XCTestCase {
             let walk = piece.walk
             let metronome = walk.element(id: "ml-panel").switches["Метроном"]
             try piece.next(WorkedPiece.second)
-            try piece.tool("Метроном")
+            try walk.press(walk.element(id: "ml-metronome-settings"), "«^» beside the metronome")
             try walk.need(walk.element(id: "ml-metronome-panel"), "the metronome's panel")
             try walk.press(metronome, "the metronome's switch")
             let onTheShelf = walk.element(id: "ml-metronome")
@@ -73,19 +67,26 @@ final class PolkaPracticeUITests: XCTestCase {
         }
     }
 
-    /// A tempo of the metronome's own gives way to the notes' while they play, and is back at the pause (issue #1334).
+    /// The metronome's two tempos (issue #1334; IN-27): with the music it is the notes', whatever it is without; without the music it is
+    /// its own once set, while the notes play too, until «Темп пьесы» brings the notes' back.
     private func ownTempo(_ piece: WorkedPiece) throws {
         let walk = piece.walk
-        let tempo = walk.element("Темп метронома")
-        let reads = { (words: String) in (tempo.value as? String)?.contains(words) == true }
-        try walk.see("the metronome at the notes' speed") { reads("% темпа") }
-        tempo.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
-        try walk.see("a tempo of its own") { !reads("% темпа") }
-        let own = tempo.value as? String
+        let alone = walk.element("Темп без музыки"), withMusic = walk.element("С музыкой")
+        func reads(_ eighths: Int, _ what: String) throws {
+            try walk.see(what) {
+                alone.value as? String == "\(eighths) восьмых в минуту" && withMusic.value as? String == "144 восьмых в минуту"
+            }
+        }
+        try WorkedPiece.show(alone, walk)
+        try reads(144, "both tempos the notes'")
+        alone.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
+        try reads(145, "a tempo of its own without the music")
         try piece.play()
-        try walk.see("the notes' tempo while they play") { reads("вместе с нотами") }
+        try reads(145, "the notes' tempo with them while they play, its own kept")
         try piece.pause()
-        try walk.see("its own tempo back") { tempo.value as? String == own }
+        try reads(145, "its own tempo still")
+        try piece.pressInPanel("Темп пьесы")
+        try reads(144, "the notes' tempo back")
     }
 
     /// The second phrase with two recordings of itself and one of two of its bars: the newest heard, what one may do with
