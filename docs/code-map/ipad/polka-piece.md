@@ -164,7 +164,7 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   place by its bars over «такты» (`PlaceName`, `Workspace/PhrasePlace.swift`, the one rule, through
   `PolkaPiecePhrases.words(of:titled:)`), or by the name its bookmark has, with the flag of its bookmark (`PolkaPieceBookmarks.flip`), «^» to the place's panel, a popover over it in landscape, not modal; with no
   place what `PolkaPlaceAtCursor` found, dashed; the arrows by `PolkaPhraseArrows`; «+1 · с 21.» in place of the bars while «+1 перед местом» sounds a bar; `PolkaPieceLabelPicker` over
-  the place; `PolkaPieceShelfBack`, what stands right of the second arrow: «Подсказка» while the notes are hidden, B-09, the hints' only place, else the way back), `PolkaPieceHands.swift` (issue #1200: left, both, right in one plate, one
+  the place; `PolkaPieceShelfBack`, what stands right of the second arrow: «Подсказка» while the notes are hidden, B-09, the hints' only place, `offersHints`, but the way to a cursor out of sight first; else the way back), `PolkaPieceHands.swift` (issue #1200: left, both, right in one plate, one
   touch each, `sounding`: both where the notes do not tell the hands apart),
   `PolkaPlacePanel.swift` (PS-04: the place's panel, rows of 64: «+1 перед местом» as a switch with its footnote in an (i)
   or why it cannot act in its second line, «+1 после места» with what the place becomes and the button «До 5.»;

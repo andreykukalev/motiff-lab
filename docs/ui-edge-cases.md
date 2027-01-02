@@ -3354,9 +3354,9 @@ shelf itself is the next section's. Format: id · the case · what the app does 
   `PolkaShelfTests.testTheThreeHandsStandInTheOrderOfTheKeyboardAndTheOneThatSoundsIsChosen`
 - `E-shelf136-4` · The place's notes are hidden · the shelf stays as it was, with «ноты спрятаны» under the place's name; its three buttons
   keep their places. «Подсказка», the kit's «i», 49 wide, stands before the tempo and opens the hints over the shelf (brief 4.9.3); the place's arrows give it their
-  room as they do for the way back. While the way back stands there it stays, and the hints are in the card of «Спрятать ноты», on every width. The notes come back in
-  «Инструменты»: that card acts and holds «Показать ноты» (brief 4.9.4) and which hand is hidden. With the chords or the rhythm alone sounding the
-  shelf says that instead: what sounds is not seen · canvas B-09, IN-46, the instruction of 30.12, part 10 (#1490); the way back first: self-decided · `PolkaHiddenNotesTests`
+  room as they do for the way back. With the notes scrolled away from the cursor the way to it stands there first; the way to a place left waits until the notes are back. The notes come back in
+  «Инструменты»: that card acts and holds «Показать ноты» alone (brief 4.9.4, TL-01). With the chords or the rhythm alone sounding the
+  shelf says that instead: what sounds is not seen · canvas B-09, IN-46, the instruction of 30.12, part 10 (#1490); the way to the cursor first: self-decided · `PolkaHiddenNotesTests`
 - `E-shelf136-5` · The notes are open after a try · the card of «Спрятать ноты» folds, and a touch hides them again with the same hands; the shelf
   is as always, so a place just tried can be labelled from its panel · no board draws this state · none (device check)
 - `E-shelf136-10` · «Ещё метка этому месту» in the menu of a sign, or «Метка приёма» in the place's panel, while the notes are
@@ -3523,8 +3523,7 @@ Format: id · the case · what the app does · source · tests.
 - `E-back-7` · The place left is no longer in the notes · the place stays as it is · nothing is put in its stead · none (device check)
 - `E-back-8` · The palm's touch chose a place just before the stylus wrote · the way back it left goes with it · E-stylus rules ·
   `PolkaWayBackTests.testThePalmsPlaceLeavesNoWay`
-- `E-back-9` · The place's notes are hidden · their hints stand in the button's place while it leads nowhere; while it leads to a place or to the cursor, they are in the card of
-  «Спрятать ноты» · B-09 · `PolkaHiddenNotesTests`
+- `E-back-9` · The place's notes are hidden · their hints stand in the button's place, and nowhere else; only the way to the cursor out of sight comes before them · B-09 · `PolkaHiddenNotesTests`
 - `E-back-10` · The map divided by pages, or grown under the finger · the frame of the place left stands on its line there too, as the place does; of a
   very short place the frame is as wide as it is high · kit; NE-06 draws it on the resting map; assumption · `PolkaWayBackTests.testTheMapShowsThePlaceLeft`
 - `E-back-15` · VoiceOver with the panels away · «Вернуться назад» among the sheet's actions, after «Показать панели»: nothing leads back on the paper itself ·
@@ -4173,7 +4172,7 @@ Brief of 29.12 and `design/polka/behavior.ru.md`; canvas NT-10 to NT-12, IN-32, 
   card says so under its name: «строку 6–12, где курсор», «фразу 3, где курсор», of the falling notes «с 6. и до конца»; the row under the header says
   «Ничего не выбрано». «Названия» of the whole piece take no line · IN-32 · `PolkaNotesOnlyTests`, `PolkaToolCardsTests`
 - `E-toolsline-2` · The same while the notes sound · nothing is taken until they stop, so what sounds never changes by itself; a touch of what
-  needs a place («Ритм без высоты», the chords, a name, a note) takes the line there and then; «Знаки и обозначения» and «Черновик»
+  needs a place («Ритм без высоты», how the rhythm is made, the chords, a name, a note) takes the line there and then; «Знаки и обозначения» and «Черновик»
   say «Место не выбрано» meanwhile · self-decided, the cards as drawn · device check
 - `E-toolsline-3` · The cursor put on another line · the open tool goes there; with no tool open the place is no longer chosen · IN-32 ·
   `PolkaNotesOnlyTests`

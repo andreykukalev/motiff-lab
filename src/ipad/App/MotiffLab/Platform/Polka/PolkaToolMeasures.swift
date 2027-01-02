@@ -25,6 +25,8 @@ enum PolkaToolMeasure {
     static let chordsNow: CGFloat = 44
     /// canvas B-45: колонка ритмического рисунка 96
     static let figure: CGFloat = 96
+    /// canvas B-45: знаки ритмического рисунка 29
+    static let figureSigns: CGFloat = 29
     /// canvas B-45: номер рисунка в квадрате 22
     static let figureNumber: CGFloat = 22
     /// canvas B-09: строка «Показать ноты» 56

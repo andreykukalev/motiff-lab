@@ -115,7 +115,7 @@ final class PolkaNotesOnlyTests: XCTestCase {
         XCTAssertEqual(chosen(session), phrases[0].span)
         tools.rhythm.soundAlone(false)
         session.score.clearSelection()
-        line.inPlace { await tools.chords.begin() }
+        line.inPlace { tools.chords.begin() }
         await until { tools.chords.on }
         XCTAssertTrue(tools.chords.on, "once the bars it took are read")
         XCTAssertEqual(line.taken, phrases[0].span)

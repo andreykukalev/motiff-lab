@@ -22,9 +22,10 @@ struct PolkaRhythmFacts: View {
     var body: some View {
         VStack(alignment: .leading, spacing: PolkaSpace.md) {
             if let answer = findings.facts {
-                if !answer.patterns.isEmpty { patterns(answer.patterns) }
-                syncopations(answer.syncopations)
-                if answer.inferred, !answer.isEmpty {
+                let ground: PolkaGround = answer.inferred ? .assumed : .determined
+                if !answer.patterns.isEmpty { patterns(answer.patterns, ground) }
+                syncopations(answer.syncopations, ground)
+                if answer.inferred {
                     Text(text["polkaPiece.rhythm.inferred"]).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.app)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -35,11 +36,11 @@ struct PolkaRhythmFacts: View {
     }
 
     /// A part of the reading under its name: what it comes to in a sentence, and its findings.
-    private func card<Findings: View>(_ title: String, _ lead: String?, more: String? = nil, @ViewBuilder findings: () -> Findings) -> some View {
-        PolkaStripeCard(ground: .determined) {
+    private func card<Findings: View>(_ title: String, _ lead: String?, _ ground: PolkaGround, more: String? = nil, @ViewBuilder findings: () -> Findings) -> some View {
+        PolkaStripeCard(ground: ground) {
             VStack(alignment: .leading, spacing: 0) {
                 VStack(alignment: .leading, spacing: PolkaSpace.sm) {
-                    PolkaCardTitle(title: text[title], ground: .determined)
+                    PolkaCardTitle(title: text[title], ground: ground)
                     if let lead { Text(lead).polkaText(PolkaType.lead).foregroundStyle(PolkaColor.ink).fixedSize(horizontal: false, vertical: true) }
                     if let more { Text(more).polkaText(PolkaType.body).foregroundStyle(PolkaColor.ink).fixedSize(horizontal: false, vertical: true) }
                 }
@@ -50,8 +51,17 @@ struct PolkaRhythmFacts: View {
         }
     }
 
-    private func patterns(_ patterns: [RhythmPlaceAnswer.Pattern]) -> some View {
-        card("polkaPiece.rhythm.patterns", text.count("polkaPiece.rhythm.patterns.here", patterns.count)) {
+    /// «В этом месте два ритмических рисунка.», the number in words as B-45 writes it.
+    nonisolated static func patternsHere(_ count: Int, _ text: UIText) -> String {
+        let words = NumberFormatter()
+        words.numberStyle = .spellOut
+        words.locale = Locale(identifier: text.language)
+        let number = words.string(from: NSNumber(value: count)) ?? String(count)
+        return text.format("polkaPiece.rhythm.patterns.here.\(UIText.pluralForm(text.language, count))", number)
+    }
+
+    private func patterns(_ patterns: [RhythmPlaceAnswer.Pattern], _ ground: PolkaGround) -> some View {
+        card("polkaPiece.rhythm.patterns", Self.patternsHere(patterns.count, text), ground) {
             ForEach(Array(patterns.enumerated()), id: \.offset) { index, pattern in
                 PolkaRule(colour: PolkaColor.line)
                 patternRow(index + 1, pattern)
@@ -59,11 +69,11 @@ struct PolkaRhythmFacts: View {
         }
     }
 
-    @ViewBuilder private func syncopations(_ found: [RhythmPlaceAnswer.Syncopation]) -> some View {
+    @ViewBuilder private func syncopations(_ found: [RhythmPlaceAnswer.Syncopation], _ ground: PolkaGround) -> some View {
         if found.isEmpty {
-            card("polkaPiece.rhythm.syncopations", text["polkaPiece.rhythm.syncopations.none"], more: text["polkaPiece.rhythm.syncopations.none.why"]) { EmptyView() }
+            card("polkaPiece.rhythm.syncopations", text["polkaPiece.rhythm.syncopations.none"], ground, more: text["polkaPiece.rhythm.syncopations.none.why"]) { EmptyView() }
         } else {
-            card("polkaPiece.rhythm.syncopations", nil) {
+            card("polkaPiece.rhythm.syncopations", nil, ground) {
                 ForEach(Array(found.enumerated()), id: \.offset) { _, place in
                     PolkaRule(colour: PolkaColor.line)
                     finding(RhythmSpan(onset: place.onset, end: place.end), spoken: place.spoken) {
@@ -86,8 +96,8 @@ struct PolkaRhythmFacts: View {
                 HStack(spacing: PolkaSpace.md) {
                     Self.number(number)
                     if let figure = pattern.figure {
-                        Text(figure).polkaText(PolkaType.musicInline).foregroundStyle(PolkaColor.ink)
-                            .fixedSize()
+                        Text(figure).polkaText(PolkaType.musicInline.sized(PolkaToolMeasure.figureSigns)).foregroundStyle(PolkaColor.ink)
+                            .fixedSize(horizontal: false, vertical: true)
                             .frame(minWidth: PolkaToolMeasure.figure, alignment: .leading)
                     }
                     Text(barsList(pattern.bars, pickupBeat: pickupBeat)).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)

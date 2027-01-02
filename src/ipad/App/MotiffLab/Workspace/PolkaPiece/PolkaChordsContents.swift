@@ -37,7 +37,7 @@ struct PolkaChordsContents: View {
 
     private var on: Binding<Bool> {
         Binding { chords.on } set: { on in
-            if on { session.offers.line.inPlace { await chords.begin() } } else { chords.set(false) }
+            if on { session.offers.line.inPlace { chords.begin() } } else { chords.set(false) }
         }
     }
 
@@ -103,7 +103,7 @@ struct PolkaChordsContents: View {
     }
 }
 
-/// The chord that sounds now, in `app`, and the one after (B-49: «сейчас E  дальше Am»).
+/// The chord that sounds now and the one after, in `app` (B-49: «сейчас E  дальше Am»).
 /// VoiceOver reads the two as one line each, «сейчас, такт 3, ми мажор».
 private struct PolkaChordsNow: View {
     let now: ChordRoundAnswer.Bar
@@ -112,16 +112,16 @@ private struct PolkaChordsNow: View {
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: PolkaSpace.lg) {
-            half(now, key: "polkaPiece.chords.now", colour: PolkaColor.app)
-            if let next { half(next, key: "polkaPiece.chords.next", colour: PolkaColor.ink) }
+            half(now, key: "polkaPiece.chords.now")
+            if let next { half(next, key: "polkaPiece.chords.next") }
         }
     }
 
-    private func half(_ bar: ChordRoundAnswer.Bar, key: String, colour: Color) -> some View {
+    private func half(_ bar: ChordRoundAnswer.Bar, key: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: PolkaSpace.sm) {
             Text(text[key]).polkaText(PolkaType.body).foregroundStyle(PolkaColor.textMuted)
             Text(PolkaChordCell.words(bar, text)).polkaText(bar.own ? PolkaType.handMark : bar.state == .chord ? PolkaType.titlePanel : PolkaType.label)
-                .foregroundStyle(bar.own ? PolkaColor.pencil : bar.state == .chord ? colour : PolkaColor.textMuted)
+                .foregroundStyle(bar.own ? PolkaColor.pencil : bar.state == .chord ? PolkaColor.app : PolkaColor.textMuted)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel([text[key], barsText(bar.bar, bar.bar, text), PolkaChordRound.spoken(bar, text)].joined(separator: ", "))

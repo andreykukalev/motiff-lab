@@ -29,7 +29,7 @@ final class RhythmAnswerFixturesTests: FacadeFixturesCase {
 
         let made = try XCTUnwrap(FacadeAnswerFixturesTests.answers("rhythm", call: "rhythm.place").first).text
         let place = try XCTUnwrap(FacadeAnswer.decode(RhythmPlaceAnswer.self, made, of: "rhythm.place"), "\(reported)")
-        XCTAssertFalse(place.isEmpty)
+        XCTAssertFalse(place.patterns.isEmpty && place.syncopations.isEmpty)
         XCTAssertNotNil(place.patterns.first?.figure)
         XCTAssertNotNil(place.patterns.first?.spoken)
         XCTAssertEqual(reported, [])
