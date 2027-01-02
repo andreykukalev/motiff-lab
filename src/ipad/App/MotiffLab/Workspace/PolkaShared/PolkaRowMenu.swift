@@ -1,13 +1,16 @@
 import SwiftUI
 
 /// «•••» at a list's row or at a menu's heading (canvas B-132, NT-06, SP-02): what can be done with what the row is of, one item under
-/// another (`PolkaMenuItem`), in a menu at the button (`polkaMenu`), over the menu the button stands in too.
+/// another (`PolkaMenuItem`), in a menu at the button (`polkaMenu`), over the menu the button stands in too. Open, it is on `on` as
+/// everything open is (kit, rule 3; SP-02 draws `track`).
 struct PolkaRowMenu<Items: View>: View {
     /// What the button does, «Переименовать, удалить», and of what, for VoiceOver.
     let name: String
     let of: String
     var iconSize = PolkaMeasure.iconMedium
     var target = PolkaSize.touchMin
+    /// At a heading it is `textMuted` while its menu is closed (SP-02); at a row `ink` (B-132).
+    var quiet = false
     @ViewBuilder let items: (_ close: @escaping () -> Void) -> Items
     @State private var open = false
 
@@ -15,7 +18,8 @@ struct PolkaRowMenu<Items: View>: View {
         Button { open = true } label: {
             PolkaIcon(.more, size: iconSize).frame(width: target, height: target)
         }
-        .buttonStyle(PolkaPressStyle())
+        .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md, ink: quiet && !open ? PolkaColor.textMuted : PolkaColor.ink))
+        .background(open ? PolkaColor.on : Color.clear, in: RoundedRectangle(cornerRadius: PolkaRadius.md))
         .accessibilityLabel([name, of].joined(separator: ". "))
         .help(name)
         .polkaMenu(isPresented: $open, width: PolkaMeasure.menuWidth) {

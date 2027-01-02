@@ -12,10 +12,9 @@ struct PolkaStackTools: View {
 
     var body: some View {
         HStack(spacing: PolkaSpace.xs) {
-            PolkaRowMenu(name: text["polkaLibrary.playlists"], of: text["polkaStack.title"]) { close in
+            PolkaRowMenu(name: text["polkaLibrary.playlists"], of: text["polkaStack.title"], iconSize: PolkaMeasure.iconLarge, quiet: true) { close in
                 PolkaStackPlaylists(stack: stack, library: library, text: text, tell: tell, close: close)
             }
-            .foregroundStyle(PolkaColor.ink)
             if let back = stack.back {
                 Button(text[back.cleared ? "polkaStack.bringBack" : "polkaStack.undo"]) { takeBack(back) }.buttonStyle(Self.quiet)
             }
