@@ -81,7 +81,7 @@ final class PolkaPdfBeside: ObservableObject {
             .sink { _ in back() }.store(in: &following)
     }
 
-    /// The window «Падающие ноты» opened over the pages: over the notes, which come back for it, from the page in view where no
+    /// The panel «Падающие ноты» opened over the pages: over the notes, which come back for it, from the page in view where no
     /// place is chosen and the sound's line stands on a page not in view, and closed it leads back to the pages. Its place, not the pages', is what the
     /// notes then stand at. Moves the cursor there.
     private func openFalling(from pdf: PdfController, _ notes: PolkaPieceSession, _ materials: PolkaPieceMaterials, _ pages: PageMap) {

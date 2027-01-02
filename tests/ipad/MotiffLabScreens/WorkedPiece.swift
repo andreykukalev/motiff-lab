@@ -99,13 +99,21 @@ struct WorkedPiece {
 
     /// The arrow to the phrase (or part) after, and to the one before: `place` is chosen.
     func next(_ place: Range<Int>) throws {
+        try byPhrases()
         try walk.press(walk.button("Следующая фраза"), "the arrow to the next phrase")
         try chosen(place)
     }
 
     func previous(_ place: Range<Int>) throws {
+        try byPhrases()
         try walk.press(walk.button("Предыдущая фраза"), "the arrow to the phrase before")
         try chosen(place)
+    }
+
+    /// The shelf's arrows turn the pages until «Фразы» is chosen on the piece's map (behavior.md, «Стр. | Фразы»).
+    private func byPhrases() throws {
+        let phrases = walk.element(id: "ml-leaf-phrases")
+        if phrases.exists, !phrases.isSelected { try walk.press(phrases, "«Фразы» on the piece's map") }
     }
 
     func chosen(_ place: Range<Int>) throws {

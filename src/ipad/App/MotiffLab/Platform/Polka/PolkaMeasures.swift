@@ -207,6 +207,8 @@ enum PolkaMeasure {
     static let listWidth: CGFloat = 318
     /// canvas NE-31: закрытый список «Тактов в строке» 210 шириной, касание 44
     static let listButtonWidth: CGFloat = 210
+    /// canvas PS-05, VP-05: поля панели карандаша сверху и снизу 6
+    static let footPanelEnds: CGFloat = 6
     /// kit rules, «Вся пьеса» (25.12, B-07): горизонтально три столбца
     static let wholePieceColumns: Int = 3
     /// kit rules, «Вся пьеса» (25.12, P-06): вертикально два

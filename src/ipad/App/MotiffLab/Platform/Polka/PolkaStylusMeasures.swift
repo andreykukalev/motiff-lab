@@ -111,8 +111,6 @@ enum PolkaStylusMeasure {
     static let rowToolWidth: CGFloat = 132
     /// canvas B-71: от значка до слова 9
     static let rowToolGap: CGFloat = 9
-    /// canvas B-71: выбранное в ряду рамкой 2 ink
-    static let rowToolBorder: CGFloat = 2
     /// canvas B-71: черта между группами 1×36
     static let rowDivider: CGFloat = 36
     /// canvas B-71…B-74: кружок цвета в ряду 30

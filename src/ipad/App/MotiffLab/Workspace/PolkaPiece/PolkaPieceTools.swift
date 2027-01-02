@@ -2,7 +2,7 @@ import Combine
 import Foundation
 
 /// Stage 3's tools of one open piece, each the one owner of its state: the place's rhythm and how it is made (PolkaRhythmModel),
-/// the window «Падающие ноты» (PolkaFallingWindow), «Спрятать ноты» for the chosen place and what
+/// the panel «Падающие ноты» (PolkaFallingWindow), «Спрятать ноты» for the chosen place and what
 /// ends it (PolkaHiddenNotes), the musician's takes of the place (PolkaTakes), «Аккорды по кругу» (PolkaChordRound),
 /// the trace of the musician's work (PolkaWorkTrace), whether the panels round the notes are away (PolkaPanelsAway), the
 /// piece's assistant (AssistantController), what its answers let hear (PolkaHeardAlone) and what it does by the
@@ -27,7 +27,7 @@ final class PolkaPieceTools {
     let drafts: PolkaDrafts
     private let score: ScoreController
     private let player: Player
-    /// The count before the notes and before a take, for the beats at the top (PolkaTopBeats).
+    /// The count before the notes and before a take, for the beats on the shelf and at the sheet's foot (PolkaCountOverPlace, PolkaSheetBeats).
     var counting: PolkaCounting { PolkaCounting(notes: player.counting, take: takes.run.beats) }
     /// Whether a tool works in the chosen place: its notes are hidden, a take of it is made, its chords sound or the lanes show it.
     var workInPlace: Bool { hiding.hidden || takes.run.stage != .none || chords.on || window.open }

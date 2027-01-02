@@ -4,6 +4,8 @@ import SwiftUI
 /// (`motiff.leave` and `arrive`, ipad-page/page-motion.ts).
 struct PolkaCarriedScore: PolkaCarriedNotes {
     let score: ScoreController
+    /// The cursor to bring into view in the room given, asked once the notes are laid out there; nil: the notes stay at the line they have.
+    var cursor: @MainActor @Sendable () -> Double? = { nil }
 
     var view: UIView { score.webView }
 
@@ -13,11 +15,13 @@ struct PolkaCarriedScore: PolkaCarriedNotes {
         let told = score.pageViewWanted
         let move = await arrived(more: true)
         // Beside a panel two pages side by side are one, and back: the screen wants that view as the room is another, and it is a layout of its own.
-        guard score.pageViewWanted != told else {
+        let tick = cursor(), another = score.pageViewWanted != told
+        guard another || tick != nil else {
             score.scorePage.post(.arrive, ["more": false])
             return move
         }
-        await score.sendPageViewNow()
+        if another { await score.sendPageViewNow() }
+        if let tick { await score.reveal(tick) }
         return await arrived(more: false)
     }
 

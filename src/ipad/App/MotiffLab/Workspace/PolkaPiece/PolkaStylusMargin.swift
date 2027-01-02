@@ -11,7 +11,7 @@ struct PolkaStylusMargin<Pen: PenHolder, Stylus: SheetStylus>: View {
     @ObservedObject var margin: StylusMargin
     /// Observed for the steps there are, the tool in hand and whether the sheet is open for writing.
     @ObservedObject var pen: Pen
-    /// Observed for whether the capsule is seen in the top bar.
+    /// Observed for whether the capsule is seen over the map.
     @ObservedObject var panels: PolkaPanelsAway
 
     var body: some View {

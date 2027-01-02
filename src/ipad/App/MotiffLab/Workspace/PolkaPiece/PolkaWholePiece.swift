@@ -65,7 +65,7 @@ struct PolkaWholePiece: View {
         VStack(spacing: 0) {
             sheet(marks).overlay(alignment: .bottom) {
                 // It has no strip: what the screen has to say stands over its foot, as over the lanes'.
-                if !away { PolkaPieceLine(session: session, under: .window, labelling: false).padding(.bottom, PolkaSpace.sm).polkaCatches() }
+                if !away { PolkaPieceLine(session: session, under: .whole, labelling: false).padding(.bottom, PolkaSpace.sm).polkaCatches() }
             }
             PolkaWholeFoot(session: session, panel: $panel).polkaAway(away)
         }

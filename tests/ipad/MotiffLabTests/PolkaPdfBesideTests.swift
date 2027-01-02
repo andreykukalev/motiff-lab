@@ -88,7 +88,7 @@ final class PolkaPdfBesideTests: XCTestCase {
         XCTAssertNotNil(beside.session, "the pages stay read")
     }
 
-    /// The window «Падающие ноты» is not over the PDF: its button there brings the notes with the lanes back, in the view they
+    /// The panel «Падающие ноты» is not over the PDF: its button there brings the notes with the lanes back, in the view they
     /// were left in, and closed they lead to the PDF again.
     func testTheFallingNotesComeBackFromOverThePdf() async throws {
         let (session, materials, beside) = try await opened()
@@ -246,10 +246,8 @@ final class PolkaPdfBesideTests: XCTestCase {
         let bar = PolkaTopBarRow {
             Color.clear.frame(width: 44, height: 44)
             Text("К Элизе").onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { seen.title = $0 }
-            ZStack {}
             Text(String(repeating: "Очень длинное название записи ", count: 6)).lineLimit(1)
                 .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { seen.controls = $0 }
-            ZStack {}
         }
         let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 600, height: 200))
         window.rootViewController = UIHostingController(rootView: bar.frame(width: 600, height: 52))

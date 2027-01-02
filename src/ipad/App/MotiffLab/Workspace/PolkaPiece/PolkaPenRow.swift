@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The row over the shelf in the map's place while a drawing tool of the pencil's capsule is on (canvas B-71…B-74, P-04), for the
+/// The row in the pencil's panel (PolkaFootPanel) while a drawing tool is on (canvas B-71…B-74, P-04), for the
 /// notes and a PDF's pages: with the pencil and the marker their colours and thicknesses, on the notes with the choice of the two
 /// first (`pair`; a PDF's capsule has both); with the eraser «Стереть все рисунки на странице…»; with the fill its colours and the
 /// taking of it off. What it chooses is the stylus's too: one pen on the sheet. Narrow, the names give way, then it takes more lines.
@@ -19,12 +19,8 @@ struct PolkaPenRow<Pen: PenHolder>: View {
             case .fill: filling
             }
         }
-        .padding(.horizontal, PolkaSpace.xl)
-        .padding(.vertical, PolkaSpace.xs)
+        .padding(.horizontal, PolkaSpace.sm)
         .frame(maxWidth: .infinity, minHeight: PolkaStylusMeasure.rowHeight, alignment: .leading)
-        .background(PolkaColor.paper)
-        .overlay(alignment: .top) { Rectangle().fill(PolkaColor.line).frame(height: PolkaSize.lineWidth) }
-        .polkaCatches(overNotes: true)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(text[pen.pen.inHand.words])
         .accessibilityIdentifier("ml-pen-row")

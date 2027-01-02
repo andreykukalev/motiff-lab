@@ -12,7 +12,7 @@ import SwiftUI
 struct PolkaPieceShelf: View {
     @ObservedObject var session: PolkaPieceSession
     @ObservedObject var selection: SelectionModel
-    /// The window «Падающие ноты», whose button is lit while it is open.
+    /// The panel «Падающие ноты», whose button is lit while it is open.
     @ObservedObject var window: PolkaFallingWindow
     /// The pages of the piece's PDF while they are on the screen; nil over the notes.
     let pages: PolkaPdfSession?
