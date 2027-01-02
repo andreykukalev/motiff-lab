@@ -47,18 +47,14 @@ struct PlaylistsSync {
     /// Who is signed in, as `CloudSync.account`.
     let account: String?
 
-    /// The online copy as it came: its text, ETag and save time (Last-Modified).
-    private typealias Fetched = (file: String, etag: String?, saved: Date?)
+    private typealias Fetched = OnlineProjects.LibraryCopy
 
     /// One step; true when the online copy is a later build's, left as it is with the file here (the library says so).
     @discardableResult
     func run() async -> Bool {
         let fetched: Fetched?
-        switch await online.fetchPlaylists() {
-        case .success(let got):
-            guard let file = String(data: got.data, encoding: .utf8) else { return false }
-            fetched = (file, got.etag, got.saved)
-        case .failure(.notFound): fetched = nil
+        switch await online.fetch(.playlists) {
+        case .success(let got): fetched = got.copy
         case .failure: return false
         }
         var record = PlaylistsSyncRecord.load(for: recordsURL).told(to: account, listed: fetched != nil)
@@ -131,7 +127,7 @@ struct PlaylistsSync {
     /// Sends the file; once it is online it is what both sides agree on. Refused (412: changed online since) or failed,
     /// the record stays, so the next pass fetches and merges again, or sends again.
     private func send(_ file: String, ifMatch: String?, _ record: inout PlaylistsSyncRecord) async {
-        guard case .saved(let etag) = await online.uploadPlaylists(file, ifMatch: ifMatch) else { return }
+        guard case .saved(let etag) = await online.upload(.playlists, file: file, ifMatch: ifMatch) else { return }
         record = PlaylistsSyncRecord(etag: etag, base: file)
     }
 

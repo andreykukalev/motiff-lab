@@ -45,9 +45,18 @@ final class LibrarySync: ObservableObject {
     /// The title of the previous copy a pass keeps beside a piece, by when it was made, "{0}" standing for the piece's
     /// title (`CloudSync.copyTitle`).
     private let copyTitle: @Sendable (Date) -> String
+    /// The library's stack, which goes online too (`syncStack`).
+    private let stack: (any SharedStackStore)?
 
-    init(copyTitle: @escaping @Sendable (Date) -> String) {
+    init(stack: (any SharedStackStore)? = nil, copyTitle: @escaping @Sendable (Date) -> String) {
+        self.stack = stack
         self.copyTitle = copyTitle
+    }
+
+    /// The stack of pieces alone (`StackSync`, 0054): with every pass, and soon after the musician changed it.
+    func syncStack(_ account: Account, syncOn: Bool) async {
+        guard syncOn, account.player != nil, let stack else { return }
+        await StackSync(online: account.online, store: stack, folder: account.environment.projectsFolder, account: account.accountId).run()
     }
 
     /// One sync pass (version 0.2) while saving online is on (`syncOn`) and no pass runs, then the projects saved online
@@ -81,6 +90,7 @@ final class LibrarySync: ObservableObject {
             if !outcome.conflicts.isEmpty { conflicts = outcome.conflicts }
             // The pass may have written the playlists file: it is read again with the pieces, or alone.
             if outcome.changed { await library.reload() } else { await library.reloadPlaylists() }
+            await syncStack(account, syncOn: syncOn)
         }
         let listing = await account.online.listing()
         // Another account signed in meanwhile asks for its own.

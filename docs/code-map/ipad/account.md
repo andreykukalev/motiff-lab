@@ -11,7 +11,7 @@ servers) stays at the top of `src/ipad/App/MotiffLab`, where `src/ipad/build-ver
 ## Files
 
 `About`, `AboutPanel`, `Account`, `AccountPanel`, `AccountWords`, `CloudSync`, `EnvironmentPanel`, `Environments`, `LastAnswers`, `Licences`,
-`NativeSignIn`, `NewPasswordLack`, `OnlineEdits`, `OnlineProjects`, `OnlineShelf`, `PlanTold`, `PlaylistsSync`, `ProblemReport`, `ProfileController`, `ProfileEditor`, `SignInController`, `SignInName`, `SignInService`, `SyncConflict`, `SyncRecords`,
+`NativeSignIn`, `NewPasswordLack`, `OnlineEdits`, `OnlineProjects`, `OnlineShelf`, `PlanTold`, `PlaylistsSync`, `ProblemReport`, `ProfileController`, `ProfileEditor`, `SignInController`, `SignInName`, `SignInService`, `StackSync`, `SyncConflict`, `SyncRecords`,
 `TestLibrary`, `TestLibraryPanel` (`.swift`).
 
 - `SignInService.swift` (2.0): the sign-in service as the app's own forms ask it (`SignInService`: start signing in, a new
@@ -58,8 +58,8 @@ servers) stays at the top of `src/ipad/App/MotiffLab`, where `src/ipad/build-ver
   first (`PlaylistsRecord.move`, v1.7 p-4 reviews 1-2) and is not taken while they cannot be moved;
   `OnlineProjects.keep` («Получить здесь») moves them too, its file kept as it came.
 - `OnlineProjects.swift`: the API's projects (list, fetch with ETag, `upload` with If-Match, `delete(_:ifMatch:)`,
-  `deleteEverything` = DELETE /me), the playlists document (`fetchPlaylists` with ETag and Last-Modified,
-  `uploadPlaylists`), «Нет на этом iPad» (`OnlineList`, `OnlineShelf`).
+  `deleteEverything` = DELETE /me), the library's files online (`LibraryFileOnline`: the playlists, the stack;
+  `fetch` with ETag, Last-Modified and Date, `upload`), «Нет на этом iPad» (`OnlineList`, `OnlineShelf`).
 - `SyncRecords.swift`: the records, and whose online copy a record is of (`SyncRecord.account`, `PlaylistsSyncRecord.account`, by
   `Account.accountId`) and what it says to another account (`told`, E-sync-8). `OnlineEdits.swift`: the pieces here that
   another device changed online and this iPad did not take, counted before an account is deleted (E-account-9).
@@ -68,6 +68,10 @@ servers) stays at the top of `src/ipad/App/MotiffLab`, where `src/ipad/build-ver
   `replace(_:with:)` only over the file it read); `PlaylistsSyncRecord` (`sync-playlists.json`, `sync-test-playlists.json`:
   ETag, base, `deletedOnline`); the step by `project.sync`'s facts, `playlists.resolve` with the base and the pieces'
   `formerIds` (`rekeyed`, only when it merges); a later build's copy online left apart (`Outcome.playlistsNewerOnline`).
+- `StackSync.swift` (0054, [stack-file](../../stack-file.md)): the stack of pieces with the one online, by `stack.resolve`: read, made
+  one, kept here (`SharedStackStore`, Platform; `LibraryStack` is it), sent over the copy read, again when another iPad saved
+  meanwhile; the server's clock against this iPad's. Run by `Workspace/LibrarySync.syncStack`. Its record (`StackOnline`) is kept
+  with the stack, not beside the sync records.
 
 ### Settings (W2.12, v1.6 i-14)
 

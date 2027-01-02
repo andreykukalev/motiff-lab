@@ -175,8 +175,6 @@ export interface PageCommands {
     phraseMarks(given: { phrases?: PagePhraseMark[]; end?: number; tool?: boolean; bars?: NumberedBar[]; boundary?: string; divide?: string }): number;
     /** The system «Место не выбрано» offers to choose, its edges dashed (page-place-offer.ts); null takes them away. */
     placeOffer(given: { start: number; end: number } | null | undefined): boolean;
-    /** The place left, its two corners on the paper while the panels are away (page-way-back.ts), a touch of one posting `wayBack`; null takes them away. */
-    wayBack(given: { start: number; end: number } | null | undefined): boolean;
     /** The system `line` from the top of what belongs to it to its lowest ink, in the document's pixels (page-whole-line.ts). */
     wholeLine(of: { line: number }): FootLine | null;
     /** Whether the panels are away, so that no system is cut at the view's foot: clean paper lies over one that is (page-cut-line.ts). */
@@ -326,7 +324,6 @@ export interface PageEvents {
     heads: Grip[];
     drag: DragMessage;
     blank: true;
-    wayBack: true;
     /** The plate of a try that stands in the piece touched, by where the try starts: `back`, its button that puts back what is written. */
     standingTry: { onset: number; back: boolean };
     /** A gesture that chooses a place opened the eye (page-notes-only.ts). */
