@@ -135,20 +135,9 @@ internal static class DraftLabels
     }
 
     /// <summary>
-    /// The name of a draft of the whole piece moved by <paramref name="semitones"/> (version 1.10, «Сохранить в этой
-    /// тональности»): by the key it is in now, «В до миноре», "In C minor"; by the semitones where the piece states no key,
-    /// «+3 полутона», "−2 semitones"; an octave by its direction, «На октаву выше», "An octave down", as the key stays.
-    /// </summary>
-    public static string InKey(MusicalKey? key, int semitones, Words words)
-    {
-        string where = MovedTo(key, semitones, words);
-        return char.ToUpperInvariant(where[0]) + where[1..];
-    }
-
-    /// <summary>
     /// Where a draft of the piece moved by <paramref name="semitones"/> is, within a name: «в до миноре», "in C minor";
     /// «+3 полутона» where the piece states no key (none, or only one the app worked out); «на октаву выше», "an octave down", as the key stays. A new draft in
-    /// another key (<see cref="InKey"/>) and a guitar draft saved in one (<see cref="GuitarDraft.Name"/>) both say it so.
+    /// another key (<see cref="MovedName"/>) and a guitar draft saved in one (<see cref="GuitarName"/>) both say it so.
     /// </summary>
     public static string MovedTo(MusicalKey? key, int semitones, Words words)
     {
@@ -193,22 +182,6 @@ internal static class DraftLabels
     /// <summary>The offer of a bridge at a seam: «Связка · 3 кандидата», "Bridge · 3 candidates".</summary>
     public static string Bridge(int candidates, Words words) =>
         words.Say("projects.draft.candidates", ("bridge", Name(DraftSourceKind.Bridge, words)), ("candidates", candidates));
-
-    /// <summary>The name of a new draft of <paramref name="project"/>: «Черновик N», "Draft N", N one more than its drafts, the first such name not taken.</summary>
-    public static string NewName(Project project, Words words)
-    {
-        ArgumentNullException.ThrowIfNull(project);
-        HashSet<string> taken = [.. project.Drafts.Select(static draft => draft.Name)];
-        int number = project.Drafts.Count + 1;
-        while (taken.Contains(NameNumbered(number, words)))
-        {
-            number++;
-        }
-
-        return NameNumbered(number, words);
-    }
-
-    private static string NameNumbered(int number, Words words) => words.Say("projects.draft.draft", ("number", number));
 
     /// <summary>The bars a variant was copied from, after a space: " 9–16", " 9"; none when it does not say.</summary>
     private static string Bars(DraftVariant variant) => variant.From.Bars is var (from, to) ? $" {Words.Range(from, to)}" : "";

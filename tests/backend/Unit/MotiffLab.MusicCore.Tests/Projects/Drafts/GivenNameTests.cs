@@ -65,6 +65,9 @@ public class GivenNameTests
 
     [Theory]
     [InlineData("""{"kind":"moved","semitones":"три"}""")]
+    [InlineData("""{"kind":"moved","semitones":0}""")]
+    [InlineData("""{"kind":"moved","semitones":13}""")]
+    [InlineData("""{"kind":"guitar","level":"melody","semitones":-2147483648}""")]
     [InlineData("""{"kind":"numbered","number":0}""")]
     [InlineData("""{"kind":"moved","semitones":1,"key":{"fifths":99,"mode":"minor"}}""")]
     [InlineData("""{"kind":"guitar","level":"harmonics"}""")]
@@ -78,7 +81,39 @@ public class GivenNameTests
 
         Assert.Equal(Drafted().Drafts[0].Name, read.Drafts[0].Name);
         Assert.IsType<UnreadName>(read.Drafts[0].Given);
+        Assert.Equal(read.Drafts[0].Name, read.Drafts[0].NameIn(Words.For("en")));
         Assert.True(JsonNode.DeepEquals(JsonNode.Parse(json), Node(ProjectFile.Write(read))["workspace"]!["drafts"]![0]!["given"]));
+    }
+
+    [Theory]
+    [InlineData(0, "Черновик 2", "Draft 2")]
+    [InlineData(1, "В до миноре", "In C minor")]
+    [InlineData(2, "−2 полутона", "−2 semitones")]
+    [InlineData(3, "Гитара · мелодия и бас · в до миноре", "Guitar · melody and bass · in C minor")]
+    [InlineData(4, "Гитара · мелодия", "Guitar · melody")]
+    public void Each_kind_is_said_in_the_language_asked(int kind, string russian, string english)
+    {
+        Draft draft = With(s_kinds[kind].Given).Drafts[0];
+
+        Assert.Equal((russian, english), (draft.NameIn(Words.For("ru")), draft.NameIn(Words.For("en"))));
+    }
+
+    [Fact]
+    public void The_musicians_own_name_stays_in_every_language()
+    {
+        Draft draft = With(new NumberedName(2)).Drafts[0].Renamed("К концерту");
+
+        Assert.Equal("К концерту", draft.NameIn(Words.For("en")));
+    }
+
+    [Fact]
+    public void The_next_number_is_one_no_draft_shows()
+    {
+        Project project = Drafted();
+        int count = project.Drafts.Count;
+        project = project with { Drafts = [project.Drafts[0] with { Given = new NumberedName(count + 1) }, .. project.Drafts.Skip(1)] };
+
+        Assert.Equal(new NumberedName(count + 2), NumberedName.Next(project, Words.For("en")));
     }
 
     [Fact]

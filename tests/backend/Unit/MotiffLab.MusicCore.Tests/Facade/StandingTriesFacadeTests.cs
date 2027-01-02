@@ -345,7 +345,7 @@ public class StandingTriesFacadeTests
         string file = Encoding.UTF8.GetString(SavedFile(WithChords()));
         var later = new MusicCoreFacade();
 
-        later.Open("elise.motiff.json", Encoding.UTF8.GetBytes(Regex.Replace(file, "\"version\":\\s*28", "\"version\": 30")), """{"language": "ru"}""");
+        later.Open("elise.motiff.json", Encoding.UTF8.GetBytes(Regex.Replace(file, "\"version\":\\s*\\d+", "\"version\": 30")), """{"language": "ru"}""");
 
         Assert.Equal(["d_0001 v_0002 240–5760"], Standing(later));
         Assert.Equal("readOnly", Error(later, "drafts.takeOut", """{"draft": "d_0001"}"""));

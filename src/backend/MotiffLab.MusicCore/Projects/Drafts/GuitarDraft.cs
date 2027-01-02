@@ -122,23 +122,6 @@ internal static class GuitarDraft
         }
     }
 
-    /// <summary>
-    /// The name a new guitar draft takes: «Гитара · мелодия и аккорды», "Guitar · melody and chords"; saved in another key
-    /// (version 1.10), where it is said as a draft in that key says it, «Гитара · мелодия · в до миноре» (<see cref="DraftLabels.MovedTo"/>).
-    /// </summary>
-    /// <param name="movedTo">Where the piece was moved, <see cref="DraftLabels.MovedTo"/>'s words; null as written.</param>
-    public static string Name(GuitarLevel level, Words words, string? movedTo = null)
-    {
-        string what = level switch
-        {
-            GuitarLevel.MelodyAndBass => words.Say("projects.guitarDraft.melodyAndBass"),
-            GuitarLevel.MelodyAndChords => words.Say("projects.guitarDraft.melodyAndChords"),
-            _ => words.Say("projects.guitarDraft.melody"),
-        };
-        string name = words.Say("projects.guitarDraft.guitar", ("what", what));
-        return movedTo is null ? name : $"{name} · {movedTo}";
-    }
-
     /// <summary>The engine's guitar version of a score, in the key it opens in.</summary>
     private static GuitarVersion Engine(SourceMusic music, GuitarRequest request, GuitarInstrument instrument) =>
         GuitarVersion.Of(music.Notes, music.Meter, music.Keys, music.End, request, instrument);

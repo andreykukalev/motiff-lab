@@ -29,8 +29,8 @@ internal static class DraftGuitarRequest
     {
         GuitarRequest asked = OpenPiece.GuitarAsked(request);
         int semitones = OpenPiece.SemitonesOf(request);
-        string? movedTo = semitones == 0 ? null : DraftLabels.MovedTo(from.Open.StatedKeyMovedBy(semitones), semitones, owner.Words);
-        Draft started = DraftRequest.Started(owner, from, request, whole: true, name: GuitarDraft.Name(asked.Level, owner.Words, movedTo), semitones: semitones);
+        GuitarName given = semitones == 0 ? new(asked.Level, null, null) : new(asked.Level, semitones, from.Open.StatedKeyMovedBy(semitones));
+        Draft started = DraftRequest.Started(owner, from, request, whole: true, given: given, semitones: semitones);
         Draft made;
         try
         {
@@ -58,7 +58,7 @@ internal static class DraftGuitarRequest
         SourceMusic music = made.Score.Music;
         if (music.Notes.Count == 0)
         {
-            throw FacadeException.Unavailable(owner.Words.Say("facade.draftGuitar.theDraftHasNoNotes", ("name", draft.Name)));
+            throw FacadeException.Unavailable(owner.Words.Say("facade.draftGuitar.theDraftHasNoNotes", ("name", draft.NameIn(owner.Words))));
         }
 
         GuitarDisplay display = request.Enum<GuitarDisplay>("display") ?? GuitarDisplay.Both;
@@ -68,7 +68,7 @@ internal static class DraftGuitarRequest
         IEnumerable<KeyChange> keys = OpenPiece.NotationKeys(Transcribed.AreHeard(music.Notes), music.Keys, music.Notes);
         GuitarFingering fingering = made.Version.Fingering();
         bool fingers = OpenPiece.FingersAsked(request);
-        GeneratedNotation notation = made.Version.Notation(music.Meter, keys, music.End, display, request.Text("title") ?? draft.Name, bars, made.Score.Spelling, fingers ? fingering : null);
+        GeneratedNotation notation = made.Version.Notation(music.Meter, keys, music.End, display, request.Text("title") ?? draft.NameIn(owner.Words), bars, made.Score.Spelling, fingers ? fingering : null);
         return Answer.Write(json =>
         {
             json.WriteString("draft", draft.Id);

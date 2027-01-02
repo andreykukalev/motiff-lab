@@ -18,7 +18,7 @@ internal static class RemovedNotesRequest
     /// (strokes and bookmarks on its pages), "phrases", "recordings"}, "goes": {"fingers", "marginNotes", "drawn" (strokes and
     /// highlights in the notes), "corrections", "drafts": [the names of those shown no longer]}}. Refused as the removal would be.
     /// </summary>
-    public static string Removing(Request request, Project project)
+    public static string Removing(Request request, Project project, Words words)
     {
         string id = request.Required("id");
         Project left = SourceRequest.Done(project, piece => piece.RemoveNotes(id, request.Now()));
@@ -38,7 +38,7 @@ internal static class RemovedNotesRequest
             json.WriteNumber("marginNotes", marks.Notes.Count);
             json.WriteNumber("drawn", marks.Ink.Count + marks.Highlights.Count);
             json.WriteNumber("corrections", notes?.Edits.Edits.Count ?? 0);
-            JsonWrite.Texts(json, "drafts", project.ShownDrafts().Except(left.ShownDrafts()).Select(static draft => draft.Name));
+            JsonWrite.Texts(json, "drafts", project.ShownDrafts().Except(left.ShownDrafts()).Select(draft => draft.NameIn(words)));
             json.WriteEndObject();
         });
     }

@@ -146,7 +146,7 @@ through the facade; the API references it.
   keys and spelling moved by `Transposition.By`) for notation, playback, roll and guitar.view, and answers notation's
   "key"; a draft open to be shown writes its moved notes by `DraftMusic.Spelling` (`OpenPiece.ShownSpelling`); the
   whole-piece draft in a key is `drafts.newInKey` (`DraftRequest.NewInKey`: `Started(whole, semitones)`, a `transpose`
-  step, named by `DraftLabels.InKey`), as drafts.newGuitar with "semitones";
+  step, named by `MovedName`), as drafts.newGuitar with "semitones";
   the musician's own observations on piece 0: `ObservationsRequest` (`observations.*`);
   the playlists on piece 0: `PlaylistsRequest` (`playlists.*`, its `Calls` in `CallRegistry.WithoutPiece`; ids from `MusicCoreFacade.Ids`); the stack there too: `StackRequest` (`stack.resolve`);
   the time of a call is read once, `Request.Now` («now», else the clock) and `Request.SentNow` (project.save), by the

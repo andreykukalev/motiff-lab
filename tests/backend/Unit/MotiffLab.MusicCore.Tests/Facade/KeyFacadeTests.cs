@@ -29,6 +29,9 @@ public class KeyFacadeTests
         return facade;
     }
 
+    private static string[] DraftNames(MusicCoreFacade facade) =>
+        [.. Call(facade, "sources.layers").GetProperty("drafts").EnumerateArray().Select(static draft => draft.GetProperty("name").GetString()!)];
+
     /// <summary>Für Elise as a MIDI file that states no key signature.</summary>
     private static MusicCoreFacade WithoutKey()
     {
@@ -280,6 +283,20 @@ public class KeyFacadeTests
         JsonElement added = Call(FurElise(language), "drafts.newInKey", $$"""{"semitones": {{semitones}}, "now": "2026-12-04T10:00:00Z"}""");
 
         Assert.Equal(name, added.GetProperty("drafts")[0].GetProperty("name").GetString());
+    }
+
+    [Fact]
+    public void A_name_the_app_gave_is_said_in_the_apps_language_and_the_musicians_own_stays()
+    {
+        MusicCoreFacade facade = FurElise();
+        Call(facade, "drafts.newInKey", """{"semitones": 3, "now": "2026-12-04T10:00:00Z"}""");
+        Call(facade, "drafts.newGuitar", """{"level": "melody", "now": "2026-12-04T10:00:00Z"}""");
+        Call(facade, "drafts.newInKey", """{"semitones": 3, "name": "К концерту", "now": "2026-12-04T10:00:00Z"}""");
+
+        Assert.Equal(["В до миноре", "Гитара · мелодия", "К концерту"], DraftNames(facade));
+        var english = new MusicCoreFacade();
+        Json(english.Open("FurElise.motiff.json", MusicCore.Projects.ProjectFile.Write(Saved(facade)), """{"language": "en"}"""));
+        Assert.Equal(["In C minor", "Guitar · melody", "К концерту"], DraftNames(english));
     }
 
     [Fact]
