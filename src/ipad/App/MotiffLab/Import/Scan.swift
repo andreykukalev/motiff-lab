@@ -270,6 +270,7 @@ final class ScanServer: ObservableObject {
     /// its own message, or that the address is not a scan server.
     static func problem(_ status: Int, _ answer: Data, hosted: Bool, engine: String?) -> ScanProblem {
         if status == 403 && hosted { return .needsPro }
+        if status == 402, let used = MonthUsed(answer) { return .monthUsed(used) }
         let problem = try? JSONSerialization.jsonObject(with: answer) as? [String: Any]
         if let engine, problem?["code"] as? String == "engine" { return .engineMissing(engine) }
         if let message = problem?["message"] as? String, !message.isEmpty { return .server(message) }
@@ -313,6 +314,8 @@ enum ScanProblem: Error, Equatable {
     /// The sign-in service gave no token now, though the sign-in stands (`AccessToken.unavailable`).
     case signInUnavailable
     case needsPro
+    /// More pages than are left of this month's.
+    case monthUsed(MonthUsed)
     /// Larger than the scan server reads; nothing was sent.
     case tooLarge
     /// A PDF of more pages than a score may have (`ScanParts.mostPages`); nothing was sent.
@@ -359,7 +362,7 @@ enum ScanProblem: Error, Equatable {
     var failsOnlyItsPage: Bool {
         switch self {
         case .server, .engineMissing, .unreadableAnswer, .unreadablePdf, .noneRead, .notJoined, .noJobs, .marksNotRead, .fileMissing, .onPage, .slow: true
-        case .notAScanServer, .unreachable, .signIn, .signInAgain, .offline, .signInUnavailable, .needsPro, .tooLarge, .tooManyPages, .stopped: false
+        case .notAScanServer, .unreachable, .signIn, .signInAgain, .offline, .signInUnavailable, .needsPro, .monthUsed, .tooLarge, .tooManyPages, .stopped: false
         }
     }
 
@@ -387,6 +390,7 @@ enum ScanProblem: Error, Equatable {
         case .offline: text["scan.offline"]
         case .signInUnavailable: text["scan.signInUnavailable"]
         case .needsPro: text["scan.needsPro"]
+        case .monthUsed(let used): used.words(text)
         default: nil
         }
     }
@@ -408,28 +412,5 @@ enum ScanProblem: Error, Equatable {
         case .onPage(let page, let problem): text.format("scan.pageFailed", String(page), problem.text(text))
         default: ""
         }
-    }
-}
-
-/// Where the PDFs would go: the scan server the player chose, whether it is Motiff Lab's (Pro, with a daily limit), and
-/// whether the player may send to it now.
-struct RecognitionOffer: Equatable {
-    let address: URL
-    let hosted: Bool
-    let signedIn: Bool
-    let pro: Bool
-    /// Pages read today on Motiff Lab's server.
-    let usedToday: Int
-
-    var allowed: Bool { !hosted || (signedIn && pro) }
-    var leftToday: Int { max(0, DailyPages.limit - usedToday) }
-
-    @MainActor
-    static func of(_ account: Account, defaults: UserDefaults = .standard) -> RecognitionOffer? {
-        let hostedAddress = ScanServer.hosted(account)
-        guard let address = ScanServer.shared.address(hosted: hostedAddress) else { return nil }
-        let hosted = address == hostedAddress
-        let used = hosted ? account.player.map { DailyPages.used(player: $0, defaults: defaults) } ?? 0 : 0
-        return RecognitionOffer(address: address, hosted: hosted, signedIn: account.player != nil, pro: account.allows(.scan), usedToday: used)
     }
 }

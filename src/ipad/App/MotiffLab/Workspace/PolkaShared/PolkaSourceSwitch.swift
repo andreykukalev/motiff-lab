@@ -147,6 +147,8 @@ struct PolkaSourceNotesTab: View {
         case .none where materials.readings.closesStretch != nil: break
         case .none where ways != nil: open = true
         case .none, .refused: ask()
+        // Each page sent has its row in the panel (B-78).
+        case .reading where materials.readings.isSent(source): ask()
         case .queued, .reading, .away: open = true
         }
     }
@@ -182,6 +184,7 @@ struct PolkaSourceNotesTab: View {
         case .refused: return text["polkaPiece.source.recognise.refused"]
         case .queued: return text["polkaPdf.notes.queued.spoken"]
         case .reading where source.kind == .recording: return materials.readings.words(text)
+        case .reading(let page, let count) where materials.readings.isSent(source): return text.format("polkaPdf.scan.read.spoken", String(page), String(count))
         case .reading(let page, let count): return text.format("polkaPdf.notes.progress.spoken", String(page), String(count))
         }
     }

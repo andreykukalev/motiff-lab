@@ -35,9 +35,16 @@ extension PolkaPdfNotesProgress {
         case .queued: self.init(at: nil, text: materials.text, stop: materials.readings.stop(source))
         case .reading(let page, let count):
             self.init(at: (page, count), text: materials.text, stop: materials.readings.stop(source),
-                      said: source.kind == .recording ? (materials.readings.words(materials.text), materials.text["polkaRecording.read.more"]) : nil)
+                      said: Self.said(materials, source, page, count))
         case .main, .ready, .none, .refused, .others, .away: return nil
         }
+    }
+
+    /// What the scan server has is not told in the words of a PDF the iPad reads.
+    private static func said(_ materials: PolkaPieceMaterials, _ source: PolkaPieceSource, _ page: Int, _ count: Int) -> (title: String, more: String)? {
+        let text = materials.text
+        if source.kind == .recording { return (materials.readings.words(text), text["polkaRecording.read.more"]) }
+        return materials.readings.isSent(source) ? (text.format("polkaPdf.scan.read", String(page), String(count)), text["polkaPdf.scan.leave"]) : nil
     }
 }
 

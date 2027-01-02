@@ -46,6 +46,13 @@ final class PartHearingTests: XCTestCase {
         XCTAssertEqual(told.last.map { [$0.0, $0.1] }, [5, 5])
     }
 
+    /// The seconds a part shares with the one before it are told, so that the month does not count them twice (0053).
+    func testAPartSaysHowMuchOfItThePartBeforeHas() {
+        let parts = parts(2)
+        XCTAssertEqual(parts.map { $0.overlap(after: parts) }, [0, 5])
+        XCTAssertEqual(parts[1].overlap(after: [parts[1]]), 0)
+    }
+
     func testAServerNeverReachedOrARefusalEndsTheHearing() async {
         let unreachable = await PartHearing.hear(parts(3), most: 4, send: { _ in .busy("lost", after: nil, reached: false) },
                                                  wait: { _ in }, progress: { _, _, _ in })

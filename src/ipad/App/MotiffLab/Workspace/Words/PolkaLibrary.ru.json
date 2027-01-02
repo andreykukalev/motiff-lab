@@ -341,5 +341,6 @@
   "polkaLibrary.source": "Издание и лицензия",
   "polkaLibrary.source.edition": "{0}, по изданию {1}. Набор: {2}.",
   "polkaLibrary.source.licence": "Лицензия: {0}",
-  "polkaLibrary.source.page": "Страница издания"
+  "polkaLibrary.source.page": "Страница издания",
+  "polkaLibrary.reading.sent": "Распознаётся · {0} %"
 }

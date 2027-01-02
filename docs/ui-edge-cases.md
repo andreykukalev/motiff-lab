@@ -344,7 +344,7 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   panel are back, on the same pages; not kept, and not offered while the panels cannot be hidden (E-pdf-15); of a piece
   with notes the notes under the PDF stay as they are · PD-14, brief 4.2.11 · `PolkaPdfTests`, `PolkaPdfUITests`
 - `E-pdf-35` · «Распознать ноты» (the pair's «Распознать»): whether a PDF's notes can be read is known only by reading · the library's check answers at
-  once, and nothing is read a second time; a PDF not checked yet is checked then, «Проверяю PDF…», and the check is kept for the library; music-core not answering is told as a failure, to try again; of no page can they be: PD-19, a scan where every page with music is a picture; PD-22, the
+  once, and nothing is read a second time; a PDF not checked yet is checked then, «Проверяю PDF…», and the check is kept for the library; music-core not answering is told as a failure, to try again; of no page can they be: PD-19, a scan where every page with music is a picture, which may be sent (E-pdf-62); PD-22, the
   notes are written in a way the iPad does not know; or there is only text · PD-15, PD-19, PD-22, 1.31, #1429 · `PdfNotesReadingTests`
 - `E-pdf-36` · The piece left, another opened or the app in the background while its notes are read · the reading goes on, on a
   copy of the PDF, one piece after another (E-polka-library-24), and the notes go into the piece's file; closed by iPadOS or the player,
@@ -413,6 +413,17 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   read; meanwhile the pair and the panel say «В очереди», with «Остановить» · self-decided, 1.31
 - `E-pdf-61` · Long strokes on a PDF rubbed into hundreds of pieces · the app goes on answering: only the part of the page that changed is drawn again, and
   no piece is outlined twice; zoomed in, only what is seen of the page has a picture · Andrei, 31.12, build 1.38 · `PdfMarksTests`
+- `E-pdf-62` · A PDF with pages that are pictures · «Распознать» offers to send them to the scan server, with «Pro»; what goes, and that the server deletes it, is shown before every
+  sending, and nothing goes before «Отправить»; with some pages the iPad reads itself the whole file goes, and only the others are read there · B-77; the mixed file self-decided · `PdfScanSendingTests`
+- `E-pdf-63` · No account, no Pro, no scan server in this build, or a file over the server's limit · the window says which, and «Отправить» is not available · as a recording's (B-90) · device check
+- `E-pdf-64` · Pages sent, and the piece left or the app in the background · the reading goes on, one piece after another with those the iPad reads; «Остановить» deletes the file on the
+  server and the PDF is as it was; the app closed by iPadOS or the musician, nothing is read again by itself and the server deletes the file within a day · B-78; closing self-decided · `PdfScanSendingTests`
+- `E-pdf-65` · The sending came to nothing (no connection, the server silent, no notes found, the month's pages used up) · the cause and that nothing is lost, in the panel and in «Материалы пьесы», with
+  «Распознать ещё раз», until it is sent again or the app closes; the library's row says «Распознавание не удалось» · B-140 · `PdfScanSendingTests`, `PdfNotesQueueTests`
+- `E-pdf-67` · The connection or the server lost while pages sent are read · the panel says which, and where the pages were stays; after over two minutes it ends with the cause (E-pdf-65), so
+  PDFs the iPad reads itself wait no longer, and «Распознать ещё раз» goes on with what the server read meanwhile: nothing is sent or counted twice, but where the server has it no more · self-decided · `PdfScanSendingTests`
+- `E-pdf-68` · «Остановить» while the server still wakes · nothing is sent · self-decided · `PdfScanSendingTests`
+- `E-pdf-66` · The month's pages, or minutes of recordings, used up or too few · how many are left and the day there are more; not «нужен Pro», and nothing is sent again by itself · decision record 0053 · `MonthUsedTests`
 - `E-pdf-15` · «Спрятать панели» while a PDF's pages are still read or cannot be · not offered: no page is there whose
   touch would bring them back · kit rules, «Скрыть панели» (the next touch returns everything) ·
   `PolkaPdfTests.testThePanelsStayWhileThereAreNoPagesToTouch`

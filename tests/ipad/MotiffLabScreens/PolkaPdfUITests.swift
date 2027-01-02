@@ -354,6 +354,19 @@ final class PolkaPdfUITests: XCTestCase {
         }
     }
 
+    /// B-77: of a scan «Распознать» asks about sending it, says what goes and what is wanted first, and nothing goes by itself.
+    func testAScanIsAskedAboutBeforeItIsSent() throws {
+        try WorkedPiece.launched("pdf-scan", .light, of: self, ["-ml-screens-pdf-scan", "3"]) { walk in
+            try pages(walk, "1-2", "the PDF added", of: 3)
+            try walk.press(walk.element(id: "ml-source-notes"), "«Распознать»")
+            try walk.need(walk.element(id: "ml-scan-send"), "«Отправить 3 страницы»", timeout: 30)
+            try walk.need(walk.element(id: "ml-recognise-blocked"), "what it needs first")
+            walk.shot("pdf-18-scan")
+            try walk.press(walk.button("Отмена"), "«Отмена»")
+            try pages(walk, "1-2", "nothing sent", of: 3)
+        }
+    }
+
     /// The launch with a PDF of music-core's own fixtures, engraved by a notation program.
     private static func engraved(_ name: String) -> [String] {
         let tests = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()

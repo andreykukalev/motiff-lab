@@ -13,12 +13,13 @@ struct PolkaLibraryReading: Equatable {
     /// `mark`: what the check says of the PDF. `reading`: nil while none was asked for.
     @MainActor
     static func of(_ reading: PdfNotesReading?, _ mark: PdfMark?, _ text: UIText) -> PolkaLibraryReading {
-        of(reading?.step ?? PdfNotesReading.Step.none, page: reading?.page ?? 1, count: reading?.count ?? 1, mark, text)
+        of(reading?.step ?? PdfNotesReading.Step.none, page: reading?.page ?? 1, count: reading?.count ?? 1, sent: reading?.sentPercent, mark, text)
     }
 
-    static func of(_ step: PdfNotesReading.Step, page: Int, count: Int, _ mark: PdfMark?, _ text: UIText) -> PolkaLibraryReading {
+    static func of(_ step: PdfNotesReading.Step, page: Int, count: Int, sent: Int? = nil, _ mark: PdfMark?, _ text: UIText) -> PolkaLibraryReading {
         let readable = if case .checked(let check) = mark { check.isReadable } else { false }
-        let reading = text.format("polkaLibrary.reading.page", String(page), String(count))
+        let reading = sent.map { text.format("polkaLibrary.reading.sent", String($0)) }
+            ?? text.format("polkaLibrary.reading.page", String(page), String(count))
         switch step {
         case .none, .looking, .offered: return PolkaLibraryReading(offer: readable ? .read : nil)
         case .queued: return PolkaLibraryReading(words: text["polkaPdf.notes.queued"], offer: .cancel)
@@ -26,6 +27,7 @@ struct PolkaLibraryReading: Equatable {
         case .placing: return PolkaLibraryReading(words: reading)
         // A PDF that was not found says so itself.
         case .failed: return PolkaLibraryReading(words: mark == .away ? nil : text["polkaPdf.notes.failed"], offer: readable ? .read : nil)
+        case .unsent: return PolkaLibraryReading(words: text["polkaPdf.scan.failed"], offer: readable ? .read : nil)
         case .refused, .ready: return PolkaLibraryReading()
         }
     }

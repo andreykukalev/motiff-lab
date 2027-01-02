@@ -174,8 +174,9 @@ enum Transcriber {
         Task { _ = await ScanServer.health(server, session: session) }
     }
 
+    /// `overlap`: the seconds of it that the part before it has too, which the month of Pro does not count twice (0053).
     @MainActor
-    static func hear(_ wav: Data, account: Account, text: UIText, session: URLSession = .shared) async -> Heard {
+    static func hear(_ wav: Data, overlap: Double = 0, account: Account, text: UIText, session: URLSession = .shared) async -> Heard {
         guard let options = account.options, let base = URL(string: options.scan.hasSuffix("/") ? options.scan : options.scan + "/"),
               base.host != nil, let url = URL(string: "transcribe", relativeTo: base)
         else { return .failed(text["version.recordingNoServer"]) }
@@ -196,6 +197,7 @@ enum Transcriber {
         request.timeoutInterval = 600
         request.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
         request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        if overlap > 0 { request.setValue(String(overlap), forHTTPHeaderField: "Motiff-Overlap") }
         account.addPlanChoice(to: &request)
         var body = Data()
         body.append(Data("--\(boundary)\r\nContent-Disposition: form-data; name=\"file\"; filename=\"recording.wav\"\r\nContent-Type: application/octet-stream\r\n\r\n".utf8))
@@ -203,33 +205,40 @@ enum Transcriber {
         body.append(Data("\r\n--\(boundary)--\r\n".utf8))
         do {
             let (data, response) = try await session.upload(for: request, from: body)
-            let status = (response as? HTTPURLResponse)?.statusCode ?? 0
-            switch status {
-            case 200..<300:
-                let engine = (response as? HTTPURLResponse)?.value(forHTTPHeaderField: "X-Engine") ?? "unknown engine"
-                return .notes(midi: data, engine: engine)
-            case 403:
-                return .failed(text["transcribe.needsPro"])
-            case 404, 405:
-                return .failed(text["transcribe.oldServer"])
-            case 422:
-                return .nothing
-            case 429, 502, 503, 504:
-                var after: Double?
-                if let header = (response as? HTTPURLResponse)?.value(forHTTPHeaderField: "Retry-After"), let seconds = Double(header), seconds > 0 {
-                    after = min(120, seconds)
-                }
-                return .busy(text["transcribe.busyServer"], after: after, reached: true)
-            default:
-                let message = (try? JSONSerialization.jsonObject(with: data) as? [String: Any])?["message"] as? String
-                return .failed(message.flatMap { $0.isEmpty ? nil : $0 } ?? text["transcribe.failed"])
-            }
+            return answered(response as? HTTPURLResponse, data, text)
         } catch let error as URLError where error.code == .timedOut {
             return .busy(text["transcribe.tooLong"], after: nil, reached: true)
         } catch let error as URLError where [URLError.Code.networkConnectionLost, .notConnectedToInternet, .cannotConnectToHost].contains(error.code) {
             return .busy(text["transcribe.failed"], after: nil, reached: false)
         } catch {
             return .failed(text["transcribe.failed"])
+        }
+    }
+
+    /// What the server's answer says: the notes, or why there are none.
+    private static func answered(_ response: HTTPURLResponse?, _ data: Data, _ text: UIText) -> Heard {
+        let status = response?.statusCode ?? 0
+        switch status {
+        case 200..<300:
+            let engine = response?.value(forHTTPHeaderField: "X-Engine") ?? "unknown engine"
+            return .notes(midi: data, engine: engine)
+        case 402:
+            return .failed(MonthUsed(data)?.words(text) ?? text["transcribe.failed"])
+        case 403:
+            return .failed(text["transcribe.needsPro"])
+        case 404, 405:
+            return .failed(text["transcribe.oldServer"])
+        case 422:
+            return .nothing
+        case 429, 502, 503, 504:
+            var after: Double?
+            if let header = response?.value(forHTTPHeaderField: "Retry-After"), let seconds = Double(header), seconds > 0 {
+                after = min(120, seconds)
+            }
+            return .busy(text["transcribe.busyServer"], after: after, reached: true)
+        default:
+            let message = (try? JSONSerialization.jsonObject(with: data) as? [String: Any])?["message"] as? String
+            return .failed(message.flatMap { $0.isEmpty ? nil : $0 } ?? text["transcribe.failed"])
         }
     }
 }
@@ -289,7 +298,7 @@ enum RecordingHearing {
         guard !parts.isEmpty else { return .failure(RecordingProblem(text["transcribe.failed"])) }
         let heard = await PartHearing.hear(parts, most: mostAtOnce, send: { part in
             let wav = await Task.detached { sound.wav(from: part.sendFrom, to: part.sendTo) }.value
-            return await Transcriber.hear(wav, account: account, text: text)
+            return await Transcriber.hear(wav, overlap: part.overlap(after: parts), account: account, text: text)
         }, progress: { done, total, retrying in
             progress(.hearing(done: done, count: total, again: retrying))
         })
@@ -327,6 +336,12 @@ enum RecordingParts {
         var index: Int
         var sendFrom: Int64
         var sendTo: Int64
+
+        /// The seconds of sound it has in common with the one before it of `parts`.
+        func overlap(after parts: [Part]) -> Double {
+            guard let before = parts.first(where: { $0.index == index - 1 }) else { return 0 }
+            return Double(max(0, before.sendTo - sendFrom)) / 1000
+        }
     }
 
     /// The parts of `milliseconds` of sound, the seams at the quietest moment near each even cut when `levels` (every 100 ms)
