@@ -51,21 +51,12 @@ final class PolkaWayBackTests: XCTestCase {
         XCTAssertNil(way(through: [phrase, nil, phrase]).leads(from: phrase), "nothing was left for it")
     }
 
-    /// NE-08: on the paper only while the panels are away, and only a place, never the cursor alone.
-    func testThePlaceLeftStandsOnThePaperWhileThePanelsAreAway() {
-        let left = way(through: [phrase, episodes[0]])
-        XCTAssertEqual(PolkaWayBackCorners.shown(left, from: episodes[0], away: true), phrase)
-        XCTAssertNil(PolkaWayBackCorners.shown(left, from: episodes[0], away: false))
-        XCTAssertNil(PolkaWayBackCorners.shown(Way(cleared: stood(nil)), from: nil, away: true))
-    }
-
     /// A place a tool took by itself is none of the musician's: the way leads as with no place, but never to that very place.
     func testWithAToolsPlaceItLeadsAsWithNoneAndNeverToIt() {
         let off = way(through: [phrase, episodes[0], nil])
         XCTAssertEqual(off.leads(from: nil, taken: other)?.place?.ticks, episodes[0])
         XCTAssertEqual(off.leads(from: nil, taken: episodes[0])?.place?.ticks, phrase, "the one taken off stands already")
         XCTAssertNil(way(through: [phrase, nil]).leads(from: nil, taken: phrase))
-        XCTAssertEqual(PolkaWayBackCorners.shown(off, from: nil, taken: other, away: true), episodes[0], "the corners as the button")
     }
 
     // MARK: - On the piece
@@ -129,7 +120,7 @@ final class PolkaWayBackTests: XCTestCase {
         XCTAssertEqual(session.wayBack.leads?.cursor ?? -1, cursor, accuracy: 1)
     }
 
-    /// NE-06: the empty frame on the map stands where the button leads, by phrases and by pages; none where only the cursor comes back.
+    /// NE-06: the empty frame on the map stands where the button leads, by phrases and by pages.
     func testTheMapShowsThePlaceLeft() async throws {
         let (kit, session, phrase, _) = try await opened()
         defer { kit.close() }
@@ -141,26 +132,6 @@ final class PolkaWayBackTests: XCTestCase {
             XCTAssertEqual(PolkaPieceMap(session: session).what.left, phrase.span)
             XCTAssertEqual(PolkaPieceMap(session: session).what.place, chosen(session))
         }
-        session.score.clearSelection()
-        await until { self.chosen(session) == nil }
-        session.wayBack.leftForStart(cursor: 960)
-        XCTAssertNil(session.wayBack.leads?.place)
-        XCTAssertNil(PolkaPieceMap(session: session).what.left)
-    }
-
-    /// A corner touched on the paper goes back and leaves the panels away; the corners then stand at the place this left.
-    func testACornerTouchedGoesBackWithThePanelsAway() async throws {
-        let (kit, session, phrase, _) = try await opened()
-        defer { kit.close() }
-        session.chooseBar(12)
-        await until { self.chosen(session) != phrase.span && session.wayBack.leads != nil }
-        let bar = try XCTUnwrap(chosen(session))
-        session.tools.panels.hide()
-        session.score.handle(.wayBack)
-        await until { self.chosen(session) == phrase.span }
-        XCTAssertEqual(chosen(session), phrase.span)
-        XCTAssertTrue(session.tools.panels.away)
-        XCTAssertEqual(PolkaWayBackCorners.shown(session.wayBack.way, from: chosen(session), away: true), bar)
     }
 
     /// A touch that was the palm's leaves no way back behind it.
@@ -175,30 +146,25 @@ final class PolkaWayBackTests: XCTestCase {
         XCTAssertEqual(session.wayBack.way, PolkaWayBack.Way())
     }
 
-    /// A corner touched by the palm just before the stylus: all that the touch brought is put back, the way too; beside the stylus the
-    /// palm goes nowhere (E-back-14).
-    func testACornerUnderThePalmLeavesEverythingAsItStood() async throws {
-        let (kit, session, phrase, _) = try await opened()
+    /// NT-09: with no place left the button leads to the cursor out of sight, and is gone as the cursor shows; a place left comes first.
+    func testTheButtonLeadsToTheCursorOutOfSightAndToThePlaceBeforeIt() async throws {
+        let kit = try await OpenedKitSession.open()
         defer { kit.close() }
+        let session = kit.session
+        let bar = try XCTUnwrap(session.player.barBeats.span(bars: 12...12))
+        XCTAssertFalse(session.wayBack.stands)
+        session.score.handle(.playheadAway(bar.lowerBound))
+        XCTAssertTrue(session.wayBack.stands)
+        XCTAssertNil(session.wayBack.leads)
+        let words = try XCTUnwrap(PolkaPieceShelfBack.words(ofCursor: XCTUnwrap(session.wayBack.cursorAway), beats: session.player.barBeats, session.text))
+        XCTAssertEqual(words.shown, session.text.format("polkaPiece.wayBack.bar", "12"))
+        session.phrases.choose(PhrasePlace(unit: kit.units[0]))
+        await until { self.chosen(session) != nil }
         session.chooseBar(12)
-        await until { self.chosen(session) != phrase.span && session.wayBack.leads != nil }
-        let bar = try XCTUnwrap(chosen(session)), way = session.wayBack.way
-        session.player.sound.hands = .both
-        session.player.tempo.share = 1
-
-        PolkaPalm(session).goesBack()
-        session.score.stylus.hand.stylus(down: true)
-        await until { self.chosen(session) == bar && session.wayBack.way == way && session.player.tempo.share == 1 }
-        // What the touch chose has had its time to land.
-        try await Task.sleep(for: .milliseconds(300))
-        XCTAssertEqual(chosen(session), bar)
-        XCTAssertEqual(session.wayBack.way, way)
-        XCTAssertEqual(session.player.sound.hands, .both)
-        XCTAssertEqual(session.player.tempo.share, 1)
-
-        PolkaPalm(session).goesBack()
-        try await Task.sleep(for: .milliseconds(300))
-        XCTAssertEqual(chosen(session), bar, "the hand rests beside the stylus")
+        await until { session.wayBack.leads != nil }
+        XCTAssertEqual(session.wayBack.leads?.place?.ticks, PhrasePlace(unit: kit.units[0]).span)
+        session.score.handle(.playheadAway(-1))
+        XCTAssertNil(session.wayBack.cursorAway)
     }
 
     /// NE-05…NE-08: «Назад к» and the bars, one bar without its point; VoiceOver has an own phrase by its name too.

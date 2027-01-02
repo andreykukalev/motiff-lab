@@ -68,7 +68,9 @@ is built on the same model and shelf rules, under `-ml-polka` until the cutover.
   `LibraryStack`, the one place it is changed, owned by the library's root and in the environment: `rows`, `keeping`
   (saved as a playlist or not), `offer` (what «Сделать стопкой» would do), each change answering a `StackEdit` whose
   `StackStep` `undo` takes back; it follows `LibraryModel.entries`. `PieceStackFile.swift`: its file, `.Stack.json` beside
-  the project files of the environment, on this iPad only; no sync reads it.
+  the project files of the environment. On all the musician's iPads (0054): `StackSharing.swift`, pure, kept in the same
+  file: when each piece was put or taken off, when the order and the playlist changed (`noting`, by `LibraryStack.change`, the
+  musician's changes only) and what is known online; `LibraryStack` is the sync's `SharedStackStore` ([account](account.md)).
 
 ## The contract others may rely on
 
@@ -126,10 +128,10 @@ is built on the same model and shelf rules, under `-ml-polka` until the cutover.
 `LibraryModel` alone writes the files' list, the summaries, the shelf, the playlists shown, the piece on screen, the pieces opened last and `opening`; the views get
 bindings to `tab`, `query`, `picked`, `piece` (Back) and `away`. The screen keeps only what it presents (sheets, the
 search's focus, picking to recognise) and the copies online.
- `LibraryStack` alone writes the stack and its file.
+ `LibraryStack` alone writes the stack and its file, for the sync too (`keep`, only over the stack it read).
 
 ## Baseline entries that protect it
 
-UX baseline: `VIEW-01`, `VIEW-02` (switching PDF | Notes), `ADD-01` (reads `AddPieceWay.openable`), `ADD-03`, `LIB-01`, `LIB-02` (the first-launch page; «Начать с классики» since v1.17); `PieceCard.kind` is read by `Baseline/AddPieceBaselineTests`. Tests: `LibraryModelTests` (with the starter pieces added once, v1.17), `StarterPiecesTests`, `LibraryShelfTests`, `LibraryPlaylistsTests`, `PieceStackTests`, `LibraryStackTests`, `Baseline/PlaylistsBaselineTests`. Quality ratchet:
+UX baseline: `VIEW-01`, `VIEW-02` (switching PDF | Notes), `ADD-01` (reads `AddPieceWay.openable`), `ADD-03`, `LIB-01`, `LIB-02` (the first-launch page; «Начать с классики» since v1.17); `PieceCard.kind` is read by `Baseline/AddPieceBaselineTests`. Tests: `LibraryModelTests` (with the starter pieces added once, v1.17), `StarterPiecesTests`, `LibraryShelfTests`, `LibraryPlaylistsTests`, `PieceStackTests`, `StackSharingTests`, `LibraryStackTests`, `StackSyncTests`, `Baseline/PlaylistsBaselineTests`. Quality ratchet:
 the folder edges of the views to Account, Import and Sources, and `LibraryModel`'s two to `Pdf` (`OtherView`,
 `PieceFamily`, moved from the screen).

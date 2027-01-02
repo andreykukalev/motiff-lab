@@ -1,6 +1,6 @@
 // The stylus' «Закраска» on the iPad's score page (behavior.md, 4.11.9; canvas ST-05; #1303): led over the notes it shades the
 // bars it goes over whole, told by the app's `lead` as its touches are the app's, a tap takes the one bar, on a note or beside it; what is shaded is to be seen, a note under it as
-// dark as ever, and goes with the eye closed and the hidden handwriting. Run by run.mjs.
+// dark as ever, stays with the eye closed and goes with the hidden handwriting. Run by run.mjs.
 import { readFileSync } from "node:fs";
 
 const fixture = JSON.parse(readFileSync(new URL("../contracts/page-scenarios/fixtures/fur-elise-score.json", import.meta.url), "utf8"));
@@ -85,7 +85,7 @@ export async function fillFaults(browser, open) {
         }, fill);
         is(`two bars in ${ink}`, await bands(".hl"), { count: 1, fill: wanted });
     }
-    for (const [how, command, off, on, left] of [["the eye closed", "notesOnly", { on: true }, { on: false }, 0], ["the handwriting hidden", "layers", { hidden: ["ink"] }, { hidden: [] }, 0], ["sight-reading", "concert", { on: true }, { on: false }, 1]]) {
+    for (const [how, command, off, on, left] of [["the eye closed", "notesOnly", { on: true }, { on: false }, 1], ["the handwriting hidden", "layers", { hidden: ["ink"] }, { hidden: [] }, 0], ["sight-reading", "concert", { on: true }, { on: false }, 1]]) {
         await page.evaluate(([command, sent]) => window.motiff[command](sent), [command, off]);
         is(how, (await bands(".hl")).count, left);
         await page.evaluate(([command, sent]) => window.motiff[command](sent), [command, on]);

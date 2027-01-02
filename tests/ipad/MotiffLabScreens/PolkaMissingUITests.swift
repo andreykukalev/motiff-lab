@@ -17,9 +17,8 @@ final class PolkaMissingUITests: XCTestCase {
         try walk.openFurElise()
         try walk.until("the notes ready", timeout: 30) { $0.screen == "score" && $0.ready }
         try walk.need(walk.button("Слушать пьесу"), "Play with no place", timeout: 20)
-        // With no own phrases the arrow is dimmed and its touch says why, the words alone.
-        try walk.press(walk.button("Следующая фраза. Своих фраз нет"), "the arrow to the next phrase, with no own phrases")
-        try walk.need(walk.element("Своих фраз нет"), "the notice of the arrow")
+        // With no own phrases the arrows turn the pages (E-leaf-1).
+        try walk.need(walk.button(beginning: "Вперёд"), "the arrow to the next page")
         // With no place «Инструменты» says which line its tools take, the one with the cursor (#1424); no row waits for a place.
         try walk.press(walk.element(id: "ml-tools"), "«Инструменты» with no place")
         try walk.need(walk.element(beginning: "Возьмут строку"), "the line the tools take")

@@ -5,7 +5,7 @@ import UIKit
 /// The piece screen's reading (canvas B-27, B-66, B-102 to B-104; brief 4.2): how the pages go (PageViewModel, the one
 /// owner of «Вид страницы»), how many bars a line has and how even they are (`PieceLinesModel`, the notes engraved again
 /// at the place in view), the way back from a fragment zoomed by a pinch,
-/// the way back to the playing, and sight-reading (concert mode of ADR 0036, only the pages and the musician's marks).
+/// and sight-reading (concert mode of ADR 0036, only the pages and the musician's marks).
 extension PolkaPieceSession {
     /// Half a page turned followed. Once, from `wire`.
     func wireReading() {
@@ -51,12 +51,6 @@ extension PolkaPieceSession {
     func normalSize() {
         PolkaSpeed.untilDrawn(PolkaSpeed.tap)
         score.restoreSize()
-    }
-
-    /// «Вернуться к игре»: the notes go to where the sound is and follow it again (B-66).
-    func returnToPlay() {
-        PolkaSpeed.untilDrawn(PolkaSpeed.tap)
-        score.returnToPlayhead()
     }
 
     /// «Тактов в строке»: the notes laid out on other lines, the old ones seen until then, the bar at the top still there. «Как в PDF» reads

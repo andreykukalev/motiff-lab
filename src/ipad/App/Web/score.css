@@ -334,14 +334,6 @@ button.phrase-divide::before { content: ""; flex: none; width: var(--polka-measu
    phrases it would make by hand on a strip of paper, «1–4 · 5–8», with no × (canvas B-17; kit rules of 22.12). */
 /* «Место не выбрано» (canvas PS-07; page-place-offer.ts): the edges of the system offered, pencil brackets, dashed. */
 .place-offer { position: absolute; z-index: 1; overflow: visible; fill: none; stroke: var(--polka-color-pencil); stroke-width: var(--polka-measure-place-offer-line); stroke-dasharray: var(--polka-measure-place-offer-dash) var(--polka-measure-place-offer-dash-gap); pointer-events: none; }
-/* The place left while the panels are away (canvas NE-08; page-way-back.ts): a pencil corner whose point stands at the element's
-   place, in a touch target about the corner's middle; under the musician's signs, whose targets come first. */
-.way-back { --leg: var(--polka-measure-shelf-back-corner); position: absolute; z-index: 1; width: var(--h-touch); height: var(--h-touch); -webkit-tap-highlight-color: transparent; }
-.way-back.start { transform: translate(calc((var(--leg) - 100%) / 2), calc((var(--leg) + 100%) / -2)); }
-.way-back.end { transform: translate(calc((var(--leg) + 100%) / -2), calc((var(--leg) + 100%) / -2)); }
-.way-back::before { content: ""; position: absolute; inset: calc((100% - var(--leg) - var(--polka-measure-shelf-back-corner-width)) / 2); border: var(--polka-measure-shelf-back-corner-width) solid var(--polka-color-pencil); border-top: 0; }
-.way-back.start::before { border-right: 0; }
-.way-back.end::before { border-left: 0; }
 /* A try that stands in the piece (canvas B-38…B-40; page-tries.ts): the dashed line round its bars and the plate at their start,
    filled `trial` as nothing else on the notes is, the same in both themes, whatever sounds or is chosen, the eye closed and in
    sight-reading. Its second button is as high as a touch target, past the plate's own edges. */
@@ -468,8 +460,7 @@ body:is(.hide-notes, [data-ink-hidden], [data-concert], [data-notes-only]) :is(b
 
 /* Sight-reading (canvas B-27, page-concert.ts `data-concert`): only the pages and the musician's own marks; the place, the
    bar before it and the sound's cursor go, the notes in `ink`. The same with the eye closed (NT-10, page-notes-only.ts), touches taken. */
-body:is([data-concert], [data-notes-only]) :is(.sel-band, .asked-band, .sel-edge, .sel-ghost, .sel-add, .sel-trace, .sel-target, .lead-bar, .lead-bar-label, .ph-black, .count-mark, .phrase-sign, .label-sign, .label-carried, .label-room, .label-corner, .label-address, button.label-mark, button.phrase-mark, button.place-mark, button.phrase-boundary, .phrase-divide, .phrase-split, .phrase-caption, .differ-mark, .check-frame, .check-flag, .head-mark.suggested, .head-mark.name, .head-pick, .sign-frame, .round-chord, .work-trace, .ring, .place-offer, .way-back) { display: none; }
-body[data-notes-only] .hl { display: none; }
+body:is([data-concert], [data-notes-only]) :is(.sel-band, .asked-band, .sel-edge, .sel-ghost, .sel-add, .sel-trace, .sel-target, .lead-bar, .lead-bar-label, .ph-black, .count-mark, .phrase-sign, .label-sign, .label-carried, .label-room, .label-corner, .label-address, button.label-mark, button.phrase-mark, button.place-mark, button.phrase-boundary, .phrase-divide, .phrase-split, .phrase-caption, .differ-mark, .check-frame, .check-flag, .head-mark.suggested, .head-mark.name, .head-pick, .sign-frame, .round-chord, .work-trace, .ring, .place-offer) { display: none; }
 /* The button's room stays, as its page is not laid out again. */
 body:is([data-concert], [data-notes-only]) .unread-words button { visibility: hidden; }
 body:is([data-concert], [data-notes-only]) .page :is(g.note, g.chord):is(.sel-picked, .playing) { fill: var(--polka-color-ink); stroke: var(--polka-color-ink); color: var(--polka-color-ink); }

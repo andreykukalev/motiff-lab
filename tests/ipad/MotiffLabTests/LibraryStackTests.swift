@@ -180,13 +180,13 @@ final class LibraryStackTests: OwnLibraryTestCase {
         try FileManager.default.createDirectory(at: test, withIntermediateDirectories: true)
         var now = main
         stack = LibraryStack(library: library, folder: { now })
-        XCTAssertTrue(PieceStackFile(folder: test).write(PieceStack.of("list_x", [PieceStack.Item(id: "p_y", file: "Y.motiff.json")])))
+        XCTAssertTrue(PieceStackFile(folder: test).write(.init(stack: PieceStack.of("list_x", [PieceStack.Item(id: "p_y", file: "Y.motiff.json")]))))
         now = test
         await library.reloadPlaylists()
         XCTAssertEqual(shown, "")
         let edit = await stack.replace(with: concert)
         XCTAssertEqual(edit, .unchanged)
-        XCTAssertEqual(PieceStackFile(folder: test).read()?.ids, ["p_y"])
+        XCTAssertEqual(PieceStackFile(folder: test).read()?.stack.ids, ["p_y"])
         now = main
         await library.reloadPlaylists()
         XCTAssertEqual(shown, "AB")
