@@ -96,6 +96,9 @@ final class PolkaFrameMotion: ObservableObject {
     /// A frame of the screen.
     static let frame: Duration = .milliseconds(17)
 
+    /// Where the finger holds the foot's edge, which is drawn there as it is let go too, until `footStands`. Not published: under the finger the frame is
+    /// drawn by what holds it.
+    var footHeld: CGFloat?
     private var wanted: Shape?
     private var stage = Stage.rest
     /// Which run and which wait is the last begun: the ends of those before are nobody's.
@@ -131,7 +134,7 @@ final class PolkaFrameMotion: ObservableObject {
     }
 
     /// What stands at the foot is `height` high now, left so by the finger or in another room: from there it goes.
-    func footStands(_ height: CGFloat) { seen?.room.foot = height }
+    func footStands(_ height: CGFloat) { (footHeld, seen?.room.foot) = (nil, height) }
 
     private func stand(at shape: Shape) {
         runs += 1

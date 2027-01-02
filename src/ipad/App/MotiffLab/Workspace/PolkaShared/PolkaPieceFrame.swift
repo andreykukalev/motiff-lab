@@ -227,7 +227,8 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
                                          foot: covered || !away ? footHeight : 0, held: held != nil)
         let wanted = PolkaFrameMotion.Shape(room: room, panel: seen && !away, foot: foot != nil && !alone && !away, bars: !away || alone,
                                             raised: notes != nil && !fills && !alone && away)
-        let shown = motion.seen ?? wanted
+        var shown = motion.seen ?? wanted
+        if held == nil, let left = motion.footHeld { shown.room.foot = left }
         return Stand(layout: layout, safe: safe, alone: alone, window: window, wanted: wanted, shown: shown, laid: motion.laid ?? room,
                      raised: shown.raised ? PolkaSize.topbar : 0, sunk: shown.bars ? 0 : shelfHeight + (hasStrip ? max(stripHeight, PolkaSize.strip) : 0) + safe.bottom,
                      foot: safe.top + size.height + safe.bottom)
@@ -235,6 +236,7 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
 
     /// The screen is wanted otherwise: all of it goes there together, or is there at once where the screen itself is another.
     private func goes(from was: Wanted, to now: Wanted, _ stand: Stand) {
+        if let held = now.held { motion.footHeld = held }
         // Under the finger it is drawn where that is, and the notes with it.
         if was != now, was.shape == now.shape, now.held != nil { return }
         if let held = was.held, now.held == nil { motion.footStands(held) }
