@@ -43,7 +43,7 @@ struct PolkaStackList: View {
             }
         }
         .padding(PolkaSpace.xs)
-        .polkaStackFlight(flight) { row($0, AnyView(EmptyView())) }
+        .polkaStackFlight(flight) { row($0) }
         .frame(width: min(PolkaSize.stackPopover - 2 * PolkaSpace.sm, width ?? .infinity))
         .animation(still ? nil : PolkaStackFlight.move, value: stack.rows.map(\.url))
         .modifier(PolkaStackAsked())
@@ -98,7 +98,7 @@ struct PolkaStackList: View {
             ScrollViewReader { proxy in
                 ScrollView {
                     PolkaStackRows(stack: stack, text: text, done: ended) { entry, grip in
-                        row(entry, grip)
+                        row(entry, card: true, grip)
                             .overlay(alignment: .top) { if entry != stack.rows.first { PolkaRule() } }
                             .polkaStackLanding(flight, entry, onStack: true)
                             .id(entry.url)
@@ -116,7 +116,7 @@ struct PolkaStackList: View {
     // MARK: - Every other piece
 
     private var field: some View {
-        PolkaSearchField(search: $search, text: text, prompt: "polkaStack.search", height: PolkaLibraryMeasure.searchHeight) {
+        PolkaSearchField(search: $search, text: text, prompt: "polkaStack.search") {
             if let first = found.first { pick(first) }
         }
         .onChange(of: search) { _, typed in
@@ -159,17 +159,17 @@ struct PolkaStackList: View {
             Group {
                 // What is found stays in its row, and its sign says all: no piece flies from there.
                 if searches {
-                    row(entry, AnyView(EmptyView()))
+                    row(entry)
                 } else {
-                    row(entry, AnyView(EmptyView())).polkaStackLanding(flight, entry, onStack: false)
+                    row(entry).polkaStackLanding(flight, entry, onStack: false)
                 }
             }
             .transition(.identity)
         }
     }
 
-    private func row(_ entry: LibraryEntry, _ grip: AnyView) -> some View {
-        PolkaStackRow(entry: entry, held: stack.holds(entry), open: entry.url == another.open?.url,
+    private func row(_ entry: LibraryEntry, card: Bool = false, _ grip: AnyView = AnyView(EmptyView())) -> some View {
+        PolkaStackRow(entry: entry, held: stack.holds(entry), open: entry.url == another.open?.url, card: card,
                       text: text, toggle: { toggle(entry) }, press: { pick(entry) }) { grip }
     }
 

@@ -32,12 +32,13 @@ struct PolkaStackSign: View {
 }
 
 /// A piece in the list under the title (canvas SP-01, SP-02, SP-06): the stack's sign, the title with the composer,
-/// the playlists and the tags in one line under it (`LibraryEntry.belongs`), which open it, and at the end what the list gives (its grip). The open one has «Открыта», and on the stack stands on `on-soft`.
+/// the playlists and the tags in one line under it (`LibraryEntry.belongs`), which open it, and at the end what the list gives (its grip). The open one has «Открыта», and on the stack's card (`card`) stands on `on-soft`.
 /// A long line is cut, the sign and the grip never.
 struct PolkaStackRow<End: View>: View {
     let entry: LibraryEntry
     let held: Bool
     let open: Bool
+    let card: Bool
     let text: UIText
     let toggle: () -> Void
     let press: () -> Void
@@ -59,14 +60,14 @@ struct PolkaStackRow<End: View>: View {
         }
         .padding(.leading, PolkaSpace.xs)
         .fixedSize(horizontal: false, vertical: true)
-        .background(open && held ? PolkaColor.onSoft : Color.clear)
+        .background(open && card ? PolkaColor.onSoft : Color.clear)
     }
 
     private var words: some View {
         VStack(alignment: .leading, spacing: PolkaSpace.xxs) {
             HStack(spacing: PolkaSpace.sm) {
-                Text(entry.title).polkaText(PolkaType.cardTitle).foregroundStyle(PolkaColor.ink)
-                if open { PolkaLibraryOpenPill(words: text["polkaLibrary.open"]).layoutPriority(1) }
+                Text(entry.title).polkaText(PolkaType.label).foregroundStyle(PolkaColor.ink)
+                if open { PolkaLibraryOpenPill(words: text["polkaLibrary.open"], small: true).layoutPriority(1) }
             }
             if !entry.belongs.isEmpty {
                 Text(entry.belongs.joined(separator: PolkaLibraryFactsWords.separator)).polkaText(PolkaType.cardKey).foregroundStyle(PolkaColor.textMuted)
