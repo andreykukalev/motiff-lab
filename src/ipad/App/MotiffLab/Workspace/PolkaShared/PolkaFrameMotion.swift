@@ -134,7 +134,10 @@ final class PolkaFrameMotion: ObservableObject {
     }
 
     /// What stands at the foot is `height` high now, left so by the finger or in another room: from there it goes.
-    func footStands(_ height: CGFloat) { (footHeld, seen?.room.foot) = (nil, height) }
+    func footStands(_ height: CGFloat) {
+        footHeld = nil
+        seen?.room.foot = height
+    }
 
     private func stand(at shape: Shape) {
         runs += 1
