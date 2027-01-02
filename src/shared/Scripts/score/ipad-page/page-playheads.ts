@@ -15,6 +15,7 @@ import { places, placesOn } from "./page-selection.js";
 import { shortPress } from "./page-sheet.js";
 import { followAgain, heard } from "./page-sounding.js";
 import { besideView, showPlace } from "./page-turning.js";
+import { reportFall } from "./page-fall-sheet.js";
 import { followTurnsAgain } from "./page-following.js";
 import { drawLeadBar } from "./page-lead-bar.js";
 import { cursorRests } from "./page-phrase-divide.js";
@@ -225,6 +226,7 @@ export function cursorPlace(): { x: number; top: number; bottom: number; page: n
  * comes to report it.
  */
 export function reportPlayheadAway(): void {
+    reportFall();
     if (!playhead.shown) {
         reportAway(-1);
         return;

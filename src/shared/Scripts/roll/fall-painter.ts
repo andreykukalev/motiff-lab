@@ -103,8 +103,8 @@ export class FallPainter {
         }
     }
 
-    /** The keys marked and the sound's line over the keys' upper edge, thicker while the musician leads it (`held`). */
-    drawMarks(layout: FallLayout, marked: ReadonlySet<number>, held: boolean): void {
+    /** The keys marked and the sound's line over the keys' upper edge, thicker while the musician leads it (`held`), no cursor while that is out of sight (`away`). */
+    drawMarks(layout: FallLayout, marked: ReadonlySet<number>, { held, away }: { held: boolean; away: boolean }): void {
         const { width, height, line, keys } = layout;
         const context = prepare(this.marks, width, height);
         context.clearRect(0, 0, width, height);
@@ -112,7 +112,7 @@ export class FallPainter {
         const beside = keys.boxes.filter((key) => marked.has(key.pitch) || (key.black && (marked.has(key.pitch - 1) || marked.has(key.pitch + 1))));
         drawKeys(context, layout, beside, (key) => marked.has(key.pitch) ? palette.keyOn : palette.keyBlack);
         const thick = held ? measures.soundLineHeld : measures.soundLine;
-        context.fillStyle = palette.playhead;
+        context.fillStyle = away ? palette.barLine : palette.playhead;
         context.fillRect(0, line - thick / 2, width, thick);
         context.beginPath();
         context.moveTo(width - measures.headHeight, line);

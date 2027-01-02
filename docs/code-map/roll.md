@@ -13,7 +13,7 @@ Tests: `tests/shared/fall-*.test.mjs`, `falling-notes.test.mjs` (the whole view 
   scale anew), `position`, `step`, and what the fingers ask (`LaneTarget`); it tells its host `drag`, `seek`, `paper`, `key`, `zoom`.
   Draws a frame only while something moves.
 - `sound-line.ts`: `SoundLine`, the one owner of what stands at the line of the sound: the player's place (`fall-clock.ts`), the one the
-  musician leads it to (`grab`, `lead`, `release`) or the one it glides to after a tap, and the stretch that comes with it
+  musician leads it to (`grab`, `lead`, `release`) or the one it glides to after a tap, or the line on the screen while the cursor is scrolled away (`look`, `away`), and the stretch that comes with it
   (`fall-stretch.ts`). The lanes make it (`FallingNotes.sound`) and the two hands' rhythm shares it.
 - `fall-clock.ts`: `SoundClock`, the one owner of the sound's place between the player's words (about 30 a second):
   `hear`, `at`, `repeat` (the place goes over its end into its start and never back; outside the place, straight on).

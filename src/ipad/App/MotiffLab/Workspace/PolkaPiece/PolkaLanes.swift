@@ -64,8 +64,8 @@ struct PolkaLanes: View {
         }
         .padding(.leading, PolkaSpace.md)
         .padding(.trailing, PolkaSpace.sm)
-        .padding(.vertical, PolkaSpace.xs)
-        .frame(maxWidth: .infinity, minHeight: PolkaSize.fallHeader, alignment: .leading)
+        .padding(.top, PolkaLaneMeasure.handleRoom)
+        .frame(maxWidth: .infinity, minHeight: PolkaSize.fallHeader, alignment: .topLeading)
         .polkaCatches()
     }
 

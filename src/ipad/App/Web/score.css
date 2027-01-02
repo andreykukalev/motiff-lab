@@ -42,6 +42,12 @@ body {
 body:not([data-turning="pages"]) #pages > .page:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; }
 /* The sheet over the falling notes (E-large-15): one page to a row, across the room in a low one too. */
 body[data-turning="scroll"][data-size="width"] #pages { grid-template-columns: auto; --page-w: calc(100vw - var(--polka-space-lg) * 2); }
+/* Its pages are as wide as their two lines let them be and lie line under line, one over the blank foot of another (page-fall-sheet.ts). */
+body[data-fall] { padding-left: 0; padding-right: 0; }
+body[data-fall] #pages { row-gap: 0; }
+body[data-fall] .page { background: none; }
+/* The title over the first of two lines would show by its foot alone. */
+body[data-fall] .page .pgHead { visibility: hidden; }
 @media (orientation: portrait) {
   #pages { grid-template-columns: auto; --page-w: calc(100vw - var(--polka-space-lg) * 2); }
 }

@@ -184,7 +184,7 @@ struct PolkaPieceScreen: View {
         let foot = PolkaFootOrPanel.seesFoot(falling != nil, panel: framePanel != nil, stood: footStood)
         return PolkaPieceFrame(bare: sight, covered: covered, panelOpen: framePanel != nil && !foot, panelBehind: open.behind,
                                leave: leavePanel, hasStrip: beside.hasStrip, away: away,
-                               notes: comparing ? nil : PolkaCarriedScore(score: session.score, cursor: session.tools.window.takeCursor),
+                               notes: comparing ? nil : PolkaCarriedScore(score: session.score),
                                bringBack: session.tools.panels.bringBack, plaque: plaque,
                                foot: foot ? PolkaFrameFoot.falling(falling, session) : nil,
                                hand: comparing || falling != nil ? nil : AnyView(PolkaPieceHand(session: session, choose: turnPencil)), turned: turned) { wide in
@@ -213,6 +213,7 @@ struct PolkaPieceScreen: View {
                     session.score.stylus.notesAway = on
                 }
                 .onChange(of: layout.side == nil, initial: true) { _, window in open.isWindow = window }
+                .modifier(PolkaFallRoom(height: session.tools.window.height, room: layout.room, above: plaque == nil ? 0 : PolkaFramePlaque.room))
                 // «Две рядом» shows one page while a panel takes the other's room.
                 .onChange(of: panelBeside, initial: true) { _, now in
                     guard now != besidePanel else { return }

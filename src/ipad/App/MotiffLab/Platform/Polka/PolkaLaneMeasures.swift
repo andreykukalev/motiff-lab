@@ -37,10 +37,26 @@ enum PolkaLaneMeasure {
     static let swatchGap: CGFloat = 7
     /// canvas IN-06, IN-10 (1.01): между левой и правой рукой 7 и 8
     static let handsGap: CGFloat = 15
-    /// canvas IN-05: вертикально обычный лист нот занимает 402 из 978 между шапкой окна и полкой
-    static let sheetTall: CGFloat = 0.41
-    /// canvas IN-06, IN-10: горизонтально обычный лист нот занимает 222 из 682 между шапкой окна и полкой
-    static let sheetWide: CGFloat = 0.32
+    /// behavior.md, 4.4.9: горизонтально лист над падающими нотами от 0,88 до полной ширины
+    static let sheetLeast: CGFloat = 0.88
+    /// canvas, проба приложения (1.01): вертикально наименьшая высота панели падающих нот 300
+    static let panelLeast: CGFloat = 300
+    /// behavior.md, 4.4.9: стрелки меняют высоту падающих нот на 40
+    static let heightStep: CGFloat = 40
+    /// canvas IN-05 (1.01): строка панели падающих нот в 13 от её верха
+    static let handleRoom: CGFloat = 13
+    /// kit rules, «Падающие ноты», «Панель»: цель ручки 200×44
+    static let handleTarget: CGFloat = 200
+    /// canvas IN-05 (1.01): цель ручки выходит за верх панели на 16
+    static let handleOver: CGFloat = 16
+    /// canvas IN-05 (1.01): черта ручки в 7 от верха панели
+    static let handleTop: CGFloat = 7
+    /// canvas IN-05 (1.01): черта ручки 56×6
+    static let handleWidth: CGFloat = 56
+    /// canvas, проба приложения (1.01): черта ручки под пальцем 84
+    static let handleHeld: CGFloat = 84
+    /// canvas IN-05 (1.01): черта ручки 56×6
+    static let handleLine: CGFloat = 6
     /// canvas B-31: цвет руки и «было написано» в легенде правки 14×18
     static let editSwatchWidth: CGFloat = 14
     /// canvas B-31: цвет руки и «было написано» в легенде правки 14×18

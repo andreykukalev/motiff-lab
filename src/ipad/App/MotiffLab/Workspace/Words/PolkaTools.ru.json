@@ -13,6 +13,8 @@
   "polkaPiece.lanes.right": "правая рука",
   "polkaPiece.lanes.left": "левая рука",
   "polkaPiece.lanes.hand.right": "правая",
+  "polkaPiece.lanes.height": "Высота падающих нот",
+  "polkaPiece.lanes.height.two": "Две строки нот",
   "polkaPiece.lanes.hand.left": "левая",
   "polkaPiece.lanes.inferred": "Руки определило приложение, в нотах они не указаны.",
   "polkaPiece.lanes.strip": "Ритм места двумя строками: правая рука сверху, левая снизу, между ними доли. Перемычка стоит там, где руки ударяют вместе",

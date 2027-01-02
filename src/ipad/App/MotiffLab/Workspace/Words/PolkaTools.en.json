@@ -13,6 +13,8 @@
   "polkaPiece.lanes.right": "right hand",
   "polkaPiece.lanes.left": "left hand",
   "polkaPiece.lanes.hand.right": "right",
+  "polkaPiece.lanes.height": "Height of the falling notes",
+  "polkaPiece.lanes.height.two": "Two lines of notes",
   "polkaPiece.lanes.hand.left": "left",
   "polkaPiece.lanes.inferred": "The app worked out the hands; the notes do not name them.",
   "polkaPiece.lanes.strip": "The place's rhythm in two lines: the right hand above, the left below, the beats between them. A bridge stands where the hands strike together",

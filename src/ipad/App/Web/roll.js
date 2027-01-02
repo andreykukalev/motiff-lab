@@ -59,6 +59,12 @@ function position({ tick, playing, at }) {
     rhythmView.wake();
 }
 
+/** The tick the lanes stand at while the cursor is scrolled out of sight; null: at the cursor. */
+function look(tick) {
+    view.look(tick);
+    rhythmView.wake();
+}
+
 /** The stretch that sounds, { start, end } in ticks, round and round or `once`, and where the place in it begins (`from`); null for none. */
 function passage(span) {
     view.setPassage(span ? { start: span.start, end: span.end } : null, span?.once, span?.from);
@@ -96,5 +102,5 @@ function rhythm({ hands, words }) {
     }
 }
 
-window.roll = { load, theme, position, passage, names, edit, zoom, rhythm };
+window.roll = { load, theme, position, look, passage, names, edit, zoom, rhythm };
 post("ready");

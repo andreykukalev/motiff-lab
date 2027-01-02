@@ -99,6 +99,32 @@ test("a tap on a hand's name is the empty paper's, though strokes that have soun
     assert.equal(told.length, before, "it leads nothing more");
 });
 
+test("while the cursor is scrolled out of sight the strip stands at the line on the screen, its own line grey till the sound goes on or is led", () => {
+    const { strip, sound, canvas, told, send } = opened();
+    strip.show(DATA);
+    const drawn = () => {
+        canvas.log.length = 0;
+        strip.wake();
+        page.frame();
+        return [sound.tick(), canvas.log.includes('fillStyle="#d2381c"')];
+    };
+    sound.look(960);
+    assert.deepEqual(drawn(), [960, false]);
+    sound.hear({ tick: 480, playing: true, at: 0 });
+    assert.equal(drawn()[1], true, "the music plays from the cursor");
+    sound.hear({ tick: 480, playing: false, at: 0 });
+    sound.look(null);
+    assert.deepEqual(drawn(), [480, true], "the cursor in sight again");
+    sound.look(960);
+    told.length = 0;
+    send("pointerdown", 600, 60);
+    assert.deepEqual(drawn(), [960, false], "taken, not led yet");
+    send("pointermove", 590, 60);
+    send("pointermove", 590 - 240 * strip.scale, 60);
+    assert.deepEqual(drawn(), [1200, true]);
+    assert.deepEqual(told.at(-1), ["drag", "move", 1200], "led from what the lanes show");
+});
+
 test("a finger leads the strip to the left forward and to the right back, and it stays where it is let go", () => {
     const { strip, told, send } = opened();
     strip.show(DATA);

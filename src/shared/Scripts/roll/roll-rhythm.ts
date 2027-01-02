@@ -227,7 +227,7 @@ export class RollRhythm implements LaneTarget {
             drawStrokes(context, layout, scene);
         }
         drawNames(context, layout, this.words);
-        drawLine(context, layout, this.sound.held);
+        drawLine(context, layout, this.sound);
         if (this.sound.moves || this.rescale.runs()) {
             this.wake();
         }
@@ -336,10 +336,10 @@ function drawNames(context: CanvasRenderingContext2D, layout: StripLayout, words
     context.fillText(words.left, edge, layout.left);
 }
 
-/** The line of the sound, thicker while the musician leads it. */
-function drawLine(context: CanvasRenderingContext2D, { line, height }: StripLayout, held: boolean): void {
+/** The line of the sound, thicker while the musician leads it, and no cursor while that is out of sight (`away`). */
+function drawLine(context: CanvasRenderingContext2D, { line, height }: StripLayout, { held, away }: SoundLine): void {
     const thick = held ? measures.soundLineHeld : measures.soundLine;
     const top = BAR_LINE.top - SOUND_PAST;
-    context.fillStyle = palette.playhead;
+    context.fillStyle = away ? palette.barLine : palette.playhead;
     context.fillRect(line - thick / 2, top, thick, height - BAR_LINE.foot + SOUND_PAST - top);
 }

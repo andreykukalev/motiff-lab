@@ -64,17 +64,20 @@ final class PolkaFallingWindowTests: XCTestCase {
         XCTAssertEqual(back, 1, "the former way back is forgotten")
     }
 
-    /// The cursor is brought into view in the notes' lower room once, and not by a panel closed meanwhile.
-    func testTheCursorIsBroughtIntoViewOnceAsItOpens() async throws {
+    /// It is seen once the notes' page has told how high it stands, and not if it was closed meanwhile.
+    func testItIsSeenOnceItsHeightIsKnown() async throws {
         let (kit, window) = try await opened()
         defer { kit.close() }
         window.present(at: 480)
-        XCTAssertEqual(window.takeCursor(), 480)
-        XCTAssertNil(window.takeCursor())
+        XCTAssertNil(window.seen)
+        await until { window.seen != nil }
+        XCTAssertEqual(window.seen, .falling)
         window.close()
+        XCTAssertNil(window.seen)
         window.present(at: 960)
         window.close()
-        XCTAssertNil(window.takeCursor())
+        try await Task.sleep(for: .milliseconds(200))
+        XCTAssertNil(window.seen)
     }
 
     /// A panel at the side and the falling notes are never there together: the one opened last is seen, the other closes.

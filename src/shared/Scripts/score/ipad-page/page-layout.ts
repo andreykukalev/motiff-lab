@@ -39,6 +39,7 @@ import { forgetSheet, reportSheet } from "./page-sheet-view.js";
 import { drawPlaceOffer } from "./page-place-offer.js";
 import { forgetGoneTo } from "./page-gone-to.js";
 import { coverCut } from "./page-cut-line.js";
+import { fallScrolled, refitFallSheet, sizeFallSheet } from "./page-fall-sheet.js";
 
 /** What each engraved page holds, read when it is shown. */
 let engraved: PageGeometry[] = [];
@@ -95,7 +96,11 @@ export function standingPages(): readonly PageGeometry[] {
  */
 export function layout(): LaidOut {
     forgetGoneTo();
+    sizeFallSheet();
     stand();
+    if (refitFallSheet()) {
+        stand();
+    }
     // The signs by hand need other room between the systems than they had (another width, other pages): once more, with it.
     if (signsNeedRoom()) {
         stand();
@@ -246,6 +251,7 @@ export function listenScroll(): void {
         scrolling = requestAnimationFrame(() => {
             reportPages();
             reportSheet();
+            fallScrolled();
             reportPlayheadAway();
             showTopSystem();
             selection.placeMenu();

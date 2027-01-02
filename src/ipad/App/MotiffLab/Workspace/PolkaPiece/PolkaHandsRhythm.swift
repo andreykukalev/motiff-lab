@@ -13,6 +13,8 @@ final class PolkaHandsRhythm {
     private var shows = false
     /// The place chosen; nil: none.
     private var place: Range<Double>?
+    /// Where the strip stands while the cursor is scrolled out of sight; nil: at the cursor.
+    private var looked: Double?
     /// The stretch shown or being read; nil while the rhythm is not shown.
     private var stretch: Range<Double>?
     /// Told whether the app worked out the hands of the stretch shown.
@@ -38,6 +40,12 @@ final class PolkaHandsRhythm {
         self.inferred = inferred
         self.place = place
         shows = true
+        follow(player.tick, player.selection)
+    }
+
+    /// The strip stands at `tick`, the cursor being out of sight; nil: at the cursor.
+    func look(at tick: Double?) {
+        looked = tick
         follow(player.tick, player.selection)
     }
 
@@ -67,9 +75,10 @@ final class PolkaHandsRhythm {
         return beats.span(bars: max(first, bar - before)...min(last, bar + after))
     }
 
-    /// The sound's line is at `tick`, and `sounding` is the stretch of a place as it sounds: past the piece's end it leaves nothing.
-    private func follow(_ tick: Double, _ sounding: Range<Double>?) {
+    /// The sound's line is at `heard`, unless the strip stands elsewhere, and `sounding` is the stretch of a place as it sounds: past the piece's end it leaves nothing.
+    private func follow(_ heard: Double, _ sounding: Range<Double>?) {
         guard shows else { return }
+        let tick = looked ?? heard
         if let place {
             let whole = sounding ?? place
             if whole.contains(tick) || tick == whole.upperBound { return read(whole) }

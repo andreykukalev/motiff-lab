@@ -87,6 +87,9 @@ final class PolkaLanesModel {
         fall(player.selection)
     }
 
+    /// The cursor is out of sight, and the lanes stand at `tick`, where the notes on the screen begin; nil: at the cursor.
+    func look(at tick: Double?) { roll.look(at: tick) }
+
     /// The sound's position in words, and what sounds there, for VoiceOver: «4.1, звучат A большой
     /// октавы, D диез второй октавы»; the place alone where nothing does.
     func sounding(_ text: UIText) -> String {

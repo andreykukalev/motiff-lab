@@ -122,6 +122,14 @@ final class RollController: NSObject, ObservableObject {
         Task { await page.position(place) }
     }
 
+    /// Where the lanes stand while the cursor is scrolled out of sight; nil: at the cursor.
+    func look(at tick: Double?) {
+        guard tick != shown.looked else { return }
+        shown.looked = tick
+        guard loaded else { return }
+        Task { await page.look(at: tick) }
+    }
+
     /// The stretch that sounds, round and round or `once`, which falls onto the keys, and where the place in it begins
     /// (`from`; nil: at its start); nil for none.
     func bind(_ span: Range<Double>?, once: Bool = false, from: Double? = nil) {
@@ -199,6 +207,7 @@ final class RollController: NSObject, ObservableObject {
         await page.edit(shown.edit, names: notes?.keyNames ?? [])
         await page.passage(shown.passage, once: shown.once, from: shown.from)
         if let position = shown.position { await page.position(position) }
+        await page.look(at: shown.looked)
     }
 }
 
@@ -214,6 +223,7 @@ struct RollShown {
     var once = false
     var from: Double?
     var position: RollPosition?
+    var looked: Double?
     var edit: RollEdit?
 
     func sameNotes(as other: RollShown) -> Bool { piece == other.piece && semitones == other.semitones && hand == other.hand }
