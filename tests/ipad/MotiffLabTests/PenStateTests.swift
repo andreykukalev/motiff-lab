@@ -36,6 +36,18 @@ final class PenStateTests: XCTestCase {
         XCTAssertEqual(pen.marker.width, 0, "a thickness that does not exist changes nothing")
     }
 
+    /// Beside «Фраза» the pencil's panel has the pencil's settings (canvas B-17), whatever is in hand.
+    func testThePencilsSettingsAreChosenWithAnotherToolInHand() {
+        var pen = PenState()
+        pen.choose(.marker)
+        pen.take(.width(2), of: .pencil)
+        pen.take(.ink(.violet), of: .pencil)
+        XCTAssertTrue(pen.has(.width(2), of: .pencil) && pen.has(.ink(.violet), of: .pencil))
+        XCTAssertEqual(pen.inHand, .marker)
+        XCTAssertEqual(pen.width, PenSizes.defaultWidth, "the marker's is as it was")
+        XCTAssertEqual(PenState.colours(of: .pencil).count, ScoreController.Ink.allCases.count)
+    }
+
     func testAnInkIsThePencilsAndNeverSwitchesTheTool() {
         var pen = PenState()
         pen.setInk(.violet)

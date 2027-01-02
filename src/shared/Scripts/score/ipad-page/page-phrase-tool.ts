@@ -6,10 +6,11 @@
 // 22.12). Nothing here changes the phrases: Swift is told, and draws them again (page-phrases.ts).
 import type { ScoreBar, ScoreGeometry } from "../score-geometry.js";
 import { type PhraseBoundary, type SignSizes, boundaryCaption, boundaryDrop, boundaryTap, phraseBoundaries, stopIn } from "../phrase-signs.js";
+import type { Rect } from "../page-reader.js";
 import { HOLD_SLOP } from "../../selection/selection-gesture.js";
 import { token } from "../../layout/tokens.js";
 import { documentPoint, post, state } from "./page-state.js";
-import { button, moveTo } from "./page-phrase-elements.js";
+import { button, fitTo, moveTo } from "./page-phrase-elements.js";
 import { endAnchor, endOf, onsetOf, sizes, startAnchor, systemBottom } from "./page-phrase-places.js";
 import { paperTap, sheetOwner } from "./page-sheet.js";
 import { phraseToolOn, shown } from "./page-phrase-state.js";
@@ -26,16 +27,22 @@ function lineAt(geometry: ScoreGeometry, { before }: PhraseBoundary, tick: numbe
 
 /** Each boundary as a line down its system with a ring at its foot (canvas B-17), a touch target wide. */
 export function drawBoundaries(geometry: ScoreGeometry, measures: SignSizes): void {
-    const ring = Number.parseFloat(token("polka-measure-phrase-boundary-ring")) || 0;
     for (const boundary of boundaries()) {
-        const at = lineAt(geometry, boundary, boundary.at);
-        if (at === null) {
-            continue;
+        const box = gripBox(geometry, boundary, boundary.at, measures);
+        if (box !== null) {
+            button("phrase-boundary", box, shown.boundaryLabel).dataset.at = String(boundary.at);
         }
-        const top = at.staffTop - measures.commaAbove;
-        const grip = button("phrase-boundary", { left: at.x - measures.target / 2, right: at.x + measures.target / 2, top, bottom: systemBottom(at.bar) + ring }, shown.boundaryLabel);
-        grip.dataset.at = String(boundary.at);
     }
+}
+
+/** A boundary's line with its ring where it stands at `tick`; null where nothing is shown there. */
+function gripBox(geometry: ScoreGeometry, boundary: PhraseBoundary, tick: number, measures: SignSizes): Rect | null {
+    const at = lineAt(geometry, boundary, tick);
+    if (at === null) {
+        return null;
+    }
+    const ring = Number.parseFloat(token("polka-measure-phrase-boundary-ring")) || 0;
+    return { left: at.x - measures.target / 2, right: at.x + measures.target / 2, top: at.staffTop - measures.commaAbove, bottom: systemBottom(at.bar) + ring };
 }
 
 /**
@@ -88,7 +95,7 @@ export function phraseToolTap(event: MouseEvent, target: Element | null, bar: Sc
 }
 
 /** The boundary a pointer holds by its line: where the press came down, and where it would be let go now. */
-let drag: { pointer: number; boundary: PhraseBoundary; x: number; y: number; moving: boolean; to: number | null } | null = null;
+let drag: { pointer: number; grip: HTMLElement; boundary: PhraseBoundary; x: number; y: number; moving: boolean; to: number | null } | null = null;
 /** The click that ends a drag of a boundary is no tap on it. */
 let swallowNextClick = false;
 
@@ -98,12 +105,12 @@ export function listenPhraseTool(): void {
         const grip = event.target instanceof Element ? event.target.closest<HTMLElement>("button.phrase-boundary") : null;
         const geometry = state.geometry;
         const boundary = grip === null || geometry === null ? undefined : boundaries().find((each) => String(each.at) === grip.dataset.at);
-        if (!phraseToolOn() || boundary === undefined || (event.pointerType === "mouse" && event.button !== 0)) {
+        if (!phraseToolOn() || grip === null || boundary === undefined || (event.pointerType === "mouse" && event.button !== 0)) {
             return;
         }
         endDrag(false);
         swallowNextClick = false;
-        drag = { pointer: event.pointerId, boundary, ...documentPoint(event), moving: false, to: null };
+        drag = { pointer: event.pointerId, grip, boundary, ...documentPoint(event), moving: false, to: null };
     });
     window.addEventListener("pointermove", (event) => {
         if (drag?.pointer === event.pointerId) {
@@ -122,7 +129,7 @@ export function listenPhraseTool(): void {
     });
 }
 
-/** The boundary follows the pointer from stop to stop: a dashed line where it would stand, and the phrases it would end and start. */
+/** The boundary follows the pointer from stop to stop, its line with the ring, and beside the finger stand the phrases it would end and start (canvas B-17). */
 function moveDrag(point: { x: number; y: number }): void {
     const geometry = state.geometry;
     if (drag === null || geometry === null) {
@@ -132,42 +139,45 @@ function moveDrag(point: { x: number; y: number }): void {
         return;
     }
     drag.moving = true;
-    clearDragMarks();
-    drag.to = boundaryDrop(drag.boundary, stopAt(geometry, point.x, point.y));
-    const where = drag.to === null ? null : lineAt(geometry, drag.boundary, drag.to);
-    if (drag.to === null || where === null) {
-        return;
-    }
+    clearCaption();
     const measures = sizes();
-    const line = document.createElement("div");
-    line.className = "phrase-split phrase-dragged";
-    moveTo(line, where.x, where.staffTop - measures.commaAbove);
-    line.style.height = `${systemBottom(where.bar) - where.staffTop + measures.commaAbove}px`;
-    const words = boundaryCaption(shown.bars, drag.boundary, drag.to, shown.pieceEnd);
+    drag.to = boundaryDrop(drag.boundary, stopAt(geometry, point.x, point.y));
+    const stands = drag.to ?? drag.boundary.at;
+    standGrip(geometry, drag.grip, drag.boundary, stands, measures);
+    const words = boundaryCaption(shown.bars, drag.boundary, stands, shown.pieceEnd);
     const caption = document.createElement("div");
-    caption.className = "phrase-caption phrase-dragged";
+    caption.className = "phrase-caption";
     caption.textContent = words;
     caption.hidden = words === "";
-    document.body.append(line, caption);
-    moveTo(caption, point.x - caption.offsetWidth / 2, point.y - measures.target - caption.offsetHeight);
+    document.body.append(caption);
+    const right = point.x + measures.target / 2;
+    const fits = right + caption.offsetWidth <= document.documentElement.scrollWidth;
+    moveTo(caption, fits ? right : point.x - measures.target / 2 - caption.offsetWidth, point.y - caption.offsetHeight / 2);
 }
 
-/** The drag ends: let go (`dropped`) where the boundary may stand, Swift moves it there; else everything stays. */
+function standGrip(geometry: ScoreGeometry, grip: HTMLElement, boundary: PhraseBoundary, tick: number, measures: SignSizes): void {
+    const box = gripBox(geometry, boundary, tick, measures);
+    if (box !== null) {
+        fitTo(grip, box);
+    }
+}
+
+/** The drag ends: let go (`dropped`) where the boundary may stand, Swift moves it there, and its line stands there already; else the line goes back. */
 export function endDrag(dropped: boolean): void {
     if (drag === null) {
         return;
     }
-    const { boundary, moving, to } = drag;
+    const { grip, boundary, moving, to } = drag;
     drag = null;
-    clearDragMarks();
+    clearCaption();
     swallowNextClick = dropped && moving;
     if (dropped && moving && to !== null) {
         post({ phraseMoved: { from: boundary.at, to } });
+    } else if (moving && state.geometry !== null) {
+        standGrip(state.geometry, grip, boundary, boundary.at, sizes());
     }
 }
 
-function clearDragMarks(): void {
-    for (const old of document.querySelectorAll("body > .phrase-dragged")) {
-        old.remove();
-    }
+function clearCaption(): void {
+    document.querySelector("body > .phrase-caption")?.remove();
 }

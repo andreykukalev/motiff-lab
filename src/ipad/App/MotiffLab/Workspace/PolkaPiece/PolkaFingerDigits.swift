@@ -7,7 +7,7 @@ struct PolkaFingerDigits: View {
     @ObservedObject var fingering: FingeringModel
     let score: ScoreController
     let text: UIText
-    /// In the row of the pencil's panel, as its colours are: no wider than it must be.
+    /// In the row of the pencil's panel: the digits bare, as its colours are, the one chosen on white (B-93).
     let inPanel: Bool
 
     init(score: ScoreController, text: UIText, inPanel: Bool = false) {
@@ -24,14 +24,21 @@ struct PolkaFingerDigits: View {
     }
 
     var body: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: PolkaSpace.md) {
+        if inPanel {
+            HStack(spacing: 0) {
                 digits
                 remove
             }
-            VStack(alignment: .leading, spacing: PolkaSpace.sm) {
-                digits
-                remove
+        } else {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: PolkaSpace.md) {
+                    digits
+                    remove
+                }
+                VStack(alignment: .leading, spacing: PolkaSpace.sm) {
+                    digits
+                    remove
+                }
             }
         }
     }
@@ -40,8 +47,7 @@ struct PolkaFingerDigits: View {
         HStack(spacing: inPanel ? 0 : PolkaSpace.sm) {
             ForEach(Array(FingeringModel.fingers), id: \.self) { finger in
                 let chosen = fingering.picked?.finger == finger
-                Button(String(finger)) { score.fingering.choose(finger: finger) }
-                    .buttonStyle(.polka(chosen ? .main : .normal, place: .panel, sides: inPanel ? 0 : PolkaSpace.lg))
+                digit(finger, chosen)
                     .polkaSelected(chosen)
                     .polkaUnavailable(waits)
                     .accessibilityLabel(text.format("polkaPiece.fingers.row.digit", String(finger)))
@@ -51,14 +57,26 @@ struct PolkaFingerDigits: View {
         }
     }
 
+    @ViewBuilder private func digit(_ finger: Int, _ chosen: Bool) -> some View {
+        let choose = { score.fingering.choose(finger: finger) }
+        if inPanel {
+            Button(action: choose) {
+                Text(verbatim: String(finger)).polkaText(PolkaType.tempo.sized(PolkaStylusMeasure.digit)).frame(width: PolkaSize.touchMin, height: PolkaMeasure.footToolHeight)
+            }
+            .buttonStyle(PolkaFootToolStyle(chosen: chosen))
+        } else {
+            Button(String(finger), action: choose).buttonStyle(.polka(chosen ? .main : .normal, place: .panel))
+        }
+    }
+
     private var remove: some View {
         Button { score.fingering.choose(finger: nil) } label: {
             HStack(spacing: PolkaSpace.xs) {
-                PolkaIcon(.x, size: PolkaMeasure.iconSmall).accessibilityHidden(true)
+                if !inPanel { PolkaIcon(.x, size: PolkaMeasure.iconSmall).accessibilityHidden(true) }
                 Text(text["polkaPiece.fingers.row.remove"]).lineLimit(1)
             }
         }
-        .buttonStyle(.polka(.normal, place: .panel, sides: inPanel ? PolkaSpace.sm : PolkaSpace.lg))
+        .buttonStyle(.polka(.normal, place: inPanel ? .screen : .panel))
         .polkaUnavailable(fingering.picked?.removable == true ? nil : text["polkaPiece.fingers.row.nothingToRemove"])
         .accessibilityIdentifier("ml-finger-remove")
     }

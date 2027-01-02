@@ -2,7 +2,7 @@ import SwiftUI
 
 // What a tool in hand shows at a piece screen's foot: the buttons of its panel (PolkaFootPanel) and its round sign.
 
-/// A button of the panel at the foot: its sign over its word, 60 high (canvas PS-05, ST-13), `on` while it is `chosen` (kit rules, «Панель карандаша»).
+/// A button of the panel at the foot: its sign over its word, 60 high (canvas PS-05, ST-13), white while it is `chosen`, as the canvas draws it.
 struct PolkaFootTool: View {
     let icon: PolkaIconName
     let title: String
@@ -24,19 +24,20 @@ struct PolkaFootTool: View {
             .frame(minWidth: PolkaMeasure.footToolWidth, minHeight: PolkaMeasure.footToolHeight)
             .contentShape(shape)
         }
-        .buttonStyle(PolkaFootToolStyle(on: on))
+        .buttonStyle(PolkaFootToolStyle(chosen: on))
         .accessibilityLabel(spoken ?? title)
         .polkaSelected(on)
     }
 }
 
-private struct PolkaFootToolStyle: PolkaPressable {
-    let on: Bool
+/// What is chosen in the panel stands on white with neither line nor shadow (canvas B-17, B-71…B-74): a tool, a colour, a thickness, a finger.
+struct PolkaFootToolStyle: PolkaPressable {
+    let chosen: Bool
 
     func face(_ label: Configuration.Label, _ state: PolkaControlState) -> some View {
         label
             .foregroundStyle(state.enabled ? PolkaColor.ink : PolkaColor.nodata)
-            .polkaFace(on: on, pressed: state.pressed, quiet: true, in: RoundedRectangle(cornerRadius: PolkaRadius.md))
+            .background { if chosen || state.pressed { RoundedRectangle(cornerRadius: PolkaRadius.md).fill(state.pressed ? PolkaColor.track : PolkaColor.raised) } }
             .polkaFocusRing(state.focused, cornerRadius: PolkaRadius.md)
     }
 }

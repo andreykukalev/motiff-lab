@@ -29,6 +29,13 @@ export function moveTo(element: HTMLElement, left: number, top: number): void {
     element.style.top = `${top}px`;
 }
 
+/** Puts an element over a box of the document. */
+export function fitTo(element: HTMLElement, box: Rect): void {
+    moveTo(element, box.left, box.top);
+    element.style.width = `${box.right - box.left}px`;
+    element.style.height = `${box.bottom - box.top}px`;
+}
+
 /** Cuts a word by hand to `width`: it ends in «…» there (Web/score.css, `.cut`). */
 export function cutTo(element: HTMLElement, width: number): void {
     element.classList.add("cut");
@@ -41,9 +48,7 @@ export function button(kind: string, box: Rect, label: string): HTMLButtonElemen
     element.type = "button";
     element.className = kind;
     element.setAttribute("aria-label", label);
-    moveTo(element, box.left, box.top);
-    element.style.width = `${box.right - box.left}px`;
-    element.style.height = `${box.bottom - box.top}px`;
+    fitTo(element, box);
     document.body.append(element);
     return element;
 }

@@ -93,6 +93,8 @@ enum PolkaStylusMeasure {
     static let swatchMiddle: CGFloat = 10
     /// canvas PS-05: толщина толсто, точка 15
     static let swatchThick: CGFloat = 15
+    /// canvas B-93: цифра пальца в панели карандаша 700/20
+    static let digit: CGFloat = 20
     /// canvas ST-17: поля подсказки 9 и 13
     static let hintSide: CGFloat = 13
     /// canvas ST-17: поля подсказки 9 и 13

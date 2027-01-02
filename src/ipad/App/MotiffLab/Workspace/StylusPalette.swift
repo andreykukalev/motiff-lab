@@ -264,9 +264,12 @@ final class StylusPalette: NSObject, ObservableObject {
 extension PenState {
     static let widths = PenSizes.pen.indices.map(StylusPalette.Choice.width)
 
-    /// The colours of the tool in hand; the fill's, with the taking of it off; none for the eraser.
-    var colours: [StylusPalette.Choice] {
-        switch inHand {
+    /// The colours of the tool in hand.
+    var colours: [StylusPalette.Choice] { Self.colours(of: inHand) }
+
+    /// The colours of a tool; the fill's, with the taking of it off; none for the eraser.
+    static func colours(of hand: Hand) -> [StylusPalette.Choice] {
+        switch hand {
         case .pencil: ScoreController.Ink.allCases.map(StylusPalette.Choice.ink)
         case .marker: MarkerInk.allCases.map(StylusPalette.Choice.marker)
         case .fill: HighlightInk.allCases.map(StylusPalette.Choice.fill) + [.noFill]
@@ -274,23 +277,25 @@ extension PenState {
         }
     }
 
-    func has(_ choice: StylusPalette.Choice) -> Bool {
+    /// Whether it is chosen: of the tool in hand, or of `hand`.
+    func has(_ choice: StylusPalette.Choice, of hand: Hand? = nil) -> Bool {
         switch choice {
         case .ink(let ink): pencil.ink == ink
         case .marker(let ink): marker.ink == ink
         case .fill(let ink): filling == .lay(ink)
         case .noFill: filling == .clear
-        case .width(let width): self.width == width
+        case .width(let width): self.width(of: hand ?? inHand) == width
         }
     }
 
-    mutating func take(_ choice: StylusPalette.Choice) {
+    /// Chosen for the tool in hand, or for `hand`, which it does not take in hand.
+    mutating func take(_ choice: StylusPalette.Choice, of hand: Hand? = nil) {
         switch choice {
         case .ink(let ink): setInk(ink)
         case .marker(let ink): setInk(ink)
         case .fill(let ink): fill(.lay(ink))
         case .noFill: fill(.clear)
-        case .width(let width): setWidth(width)
+        case .width(let width): setWidth(width, of: hand ?? inHand)
         }
     }
 }
