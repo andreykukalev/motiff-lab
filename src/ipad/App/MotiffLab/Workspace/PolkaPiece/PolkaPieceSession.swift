@@ -238,12 +238,13 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
     }
 
     /// The musician led an edge of the place, before the player follows («+1 после места» tells its own, `tellAdded`): the way back leads to
-    /// the place as it was, and where the panels and the shelf with it are away the notice has that way (BP-08).
+    /// the place as it was, and where the panels and the shelf with it are away the notice has that way (BP-08); else VoiceOver alone is told.
     private func edgeMoved() {
         guard let step = score.selectionModel.steps.done.last, let place = score.selectionModel.selection,
               let moved = placeWords.moved(step, to: place, beats: player.barBeats) else { return }
         wayBack.left(by: step)
-        if tools.panels.away, notice?.made != place.onset..<place.end { show(moved) }
+        if !tools.panels.away { return say(moved.spoken ?? moved.text) }
+        if notice?.made != place.onset..<place.end { show(moved) }
     }
 
     /// How a step of the place's history moves the one cursor (17.12, kit «Курсор звука, место и что звучит», brief 6.8.4
@@ -312,6 +313,7 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
     func bringPlaceBack(cursor: Double? = nil) {
         wayBack.cursor.bringBack(to: score.selectionModel.steps.canUndo ? cursor : nil)
         told.close()
+        wayBack.undoesLastStep()
         score.undoSelection()
     }
 

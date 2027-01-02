@@ -3,7 +3,7 @@ import XCTest
 
 /// Andrei's acceptance tests of milestone 04 (the issue is named at each), as far as the simulator can walk them and no
 /// other journey does, on a Für Elise just opened: his steps by touch, what must happen by the probe and the screen. The
-/// rest of them: the piece opened as it was left, «С начала пьесы» and the repeat with no place in PolkaOpeningUITests
+/// rest of them: the piece opened as it was left and the repeat with no place in PolkaOpeningUITests
 /// (#1116, #1173), another piece and back in ScreensUITests (#1172), the falling notes in PolkaToolsUITests (#1119).
 /// Pictures are those journeys' too. What only the ear, the Pencil or a real iPad tells stays Andrei's.
 @MainActor

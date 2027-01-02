@@ -120,7 +120,7 @@ final class PolkaWayBackTests: XCTestCase {
         XCTAssertEqual(session.wayBack.leads?.cursor ?? -1, cursor, accuracy: 1)
     }
 
-    /// NE-06: the empty frame on the map stands where the button leads, by phrases and by pages;
+    /// NE-06: the empty frame on the map stands where the button leads, by phrases and by pages.
     func testTheMapShowsThePlaceLeft() async throws {
         let (kit, session, phrase, _) = try await opened()
         defer { kit.close() }

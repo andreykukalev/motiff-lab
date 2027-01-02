@@ -102,6 +102,18 @@ final class PolkaPieceCursorTests: XCTestCase {
         XCTAssertEqual(session.notice?.bringsBack, true)
     }
 
+    /// E-back-4: «Вернуть» of an edge moved takes the edge back alone; the button leads where it led before it.
+    func testAnEdgeTakenBackKeepsTheWayToThePlaceBefore() {
+        let session = session(9_000_805)
+        choose(first, in: session)
+        choose(second, in: session, replaces: true)
+        session.tools.panels.hide()
+        choose(ScoreSelection(onset: 4_800, end: 5_760, firstBar: 11, lastBar: 12), in: session)
+        XCTAssertEqual(session.wayBack.leads?.place, SelectionSpan(second))
+        session.bringPlaceBack()
+        XCTAssertEqual(session.wayBack.leads?.place, SelectionSpan(first))
+    }
+
     /// A double tap's first tap moves the cursor (the page's); the new place its second tap chooses brings the cursor
     /// back to where it stood before that tap, not to the beat tapped (screenshots run 50331946690: the place came back
     /// and the cursor played on after it).

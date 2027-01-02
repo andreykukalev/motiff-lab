@@ -23,10 +23,6 @@ enum PolkaShelfMeasure {
     static let up: CGFloat = 15
     /// kit rules, «Середина полки»: такты 17/700
     static let placeBars: CGFloat = 17
-    /// canvas NT-01: «С начала» 17/700
-    static let beginName: CGFloat = 17
-    /// canvas NT-01: 10 между значком и словами кнопок «Продолжить» и «С начала»
-    static let beginGap: CGFloat = 10
     /// canvas PS-02, R-01: место номера у стрелки не уже 14, и пустое
     static let stepNumber: CGFloat = 14
     /// canvas PS-09: номер страницы у стрелки полки PDF, Golos 19/600 text-muted

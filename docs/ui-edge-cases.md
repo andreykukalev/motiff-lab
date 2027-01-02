@@ -3469,8 +3469,8 @@ Format: id · the case · what the app does · source · tests.
 - `E-back-3` · A place taken off with its cross, then another chosen · back to the one taken off while there is none; then to the phrase the chain
   began at · assumption · `PolkaWayBackTests.testAPlaceTakenOffComesBackAndAnotherPlaceLeadsToThePhraseAgain`
 - `E-back-4` · An edge led off the place · no notice while the panels are there: the way back leads to the place as it was before the gesture, its own phrase
-  first, as through any places (E-back-2); with the panels away the notice has the way back (BP-08). «+1 после места» tells its own and leaves no place ·
-  behaviour, «Новое место сообщения не вызывает»; Andrei, 31.12 · `PolkaPieceCursorTests.testAnEdgeMovedLeavesThePlaceBeforeForTheWayBack`
+  first, as through any places (E-back-2); VoiceOver is told the new bars; with the panels away the notice has the way back (BP-08), and its «Вернуть» leaves the button leading where it led before the edge. «+1 после места» tells its own and leaves no place ·
+  behaviour, «Новое место сообщения не вызывает»; Andrei, 31.12 · `PolkaPieceCursorTests.testAnEdgeMovedLeavesThePlaceBeforeForTheWayBack`, `testAnEdgeTakenBackKeepsTheWayToThePlaceBefore`
 - `E-back-5` · A ramp ran as the place was left · the speed of that moment comes back, the ramp does not begin anew · assumption · none
 - `E-back-6` · Another place left and the cursor out of sight, both · the button leads to the place, and the notes go with it · behaviour, «Оба случая сразу» ·
   `PolkaWayBackTests.testTheButtonLeadsToTheCursorOutOfSightAndToThePlaceBeforeIt`

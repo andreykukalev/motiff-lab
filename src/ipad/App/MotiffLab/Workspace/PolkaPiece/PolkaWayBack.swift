@@ -67,6 +67,8 @@ final class PolkaWayBack: ObservableObject {
     private var going: (to: Stood, from: SelectionSpan?)?
     /// What a gesture left as it began: every change it makes of the place is one leaving.
     private var gesture: (name: String, stood: Stood, way: Way)?
+    /// The musician's last step: the place it led to, and the ways as they were before it.
+    private var lastStep: (to: Range<Double>?, way: Way)?
     private let score: ScoreController
     private let player: Player
 
@@ -94,7 +96,15 @@ final class PolkaWayBack: ObservableObject {
             if let gesture, gesture.name == name { began = (gesture.stood, gesture.way) }
             gesture = (name, began.stood, began.way)
         }
+        lastStep = (after, began.way)
         leave(began.stood, for: after, from: began.way)
+    }
+
+    /// The musician's last step is about to be undone («Вернуть» of an edge moved): the ways are again as they were before it. Changes `way`.
+    func undoesLastStep() {
+        guard let lastStep, lastStep.to == chosen?.ticks else { return }
+        self.lastStep = nil
+        takeBack(to: lastStep.way)
     }
 
     /// A place chosen where there was none. Changes `way`.
