@@ -104,7 +104,7 @@ final class PolkaPlaceInTheMiddleUITests: XCTestCase {
         try WorkedPiece.launched("middle-recording", .light, of: self, ["-ml-screens-materials"]) { walk in
             try walk.openNotesWithRecording()
             try WorkedPiece.soundReady(walk)
-            func begins(_ sound: XCUIElement, _ again: XCUIElement) throws {
+            @MainActor func begins(_ sound: XCUIElement, _ again: XCUIElement) throws {
                 let first = try walk.settled(sound, "the sound").frame, next = try walk.settled(again, "the repeat").frame
                 XCTAssertLessThan(first.minX, 48, "the sound begins the shelf")
                 XCTAssertTrue((0...48).contains(next.minX - first.maxX), "the repeat right after it: \(first), \(next)")

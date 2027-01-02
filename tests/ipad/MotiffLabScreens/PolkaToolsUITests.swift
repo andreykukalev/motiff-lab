@@ -86,11 +86,13 @@ final class PolkaToolsUITests: XCTestCase {
             let walk = piece.walk
             try piece.next(WorkedPiece.second)
             try piece.tool("Аккорды по кругу")
-            try walk.need(walk.said("Аккорды места, по тактам"), "the place's chords", timeout: 10)
+            try walk.need(walk.element(id: "ml-chords-switch"), "«Аккорды места»", timeout: 10)
+            try walk.need(walk.element(id: "ml-panel").descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "такт ")).firstMatch,
+                          "the place's chords by bars", timeout: 10)
             walk.shot("chords-1-panel")
             try piece.turn("Аккорды места", on: true)
             try piece.play()
-            try walk.need(walk.said("Что звучит"), "the chord that sounds")
+            try walk.need(walk.element(beginning: "сейчас, "), "the chord that sounds")
             walk.shot("chords-2-playing")
             try piece.pause()
             try piece.turn("Аккорды места", on: false)
@@ -140,7 +142,7 @@ final class PolkaToolsUITests: XCTestCase {
                 try walk.need(walk.element(id: button), "the shelf as it was")
             }
             let place = walk.element(id: "ml-place"), bar = walk.element("такт 6")
-            func hidden(_ on: Bool, _ what: String) throws {
+            @MainActor func hidden(_ on: Bool, _ what: String) throws {
                 // The engraved notes are no elements of VoiceOver's: the app's own bars say what is hidden (#1229, E-closed-15).
                 try walk.see("\(what): said by the place and by bar 6") {
                     place.label.contains("ноты спрятаны") == on && (bar.value as? String == "Ноты спрятаны") == on

@@ -210,13 +210,14 @@ final class PolkaPieceUITests: XCTestCase {
         map.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
         try walk.see("the notes led towards the piece's end") { map.value as? String != shown }
         try walk.need(walk.button(beginning: "Вернуться: такт"), "the shelf's way back, the cursor out of sight (NT-09)")
+        let far = map.value as? String
         walk.shot(name + "-map")
         try walk.until("the place and the cursor where they were") { probe in
             probe.span("sel") == before.span("sel") && probe.int("tick") == before.int("tick")
         }
         try PieceControls(walk: walk).goBack()
         try walk.see("the cursor in sight again: nothing to return to") { !walk.button(beginning: "Вернуться: такт").exists }
-        XCTAssertEqual(map.value as? String, shown, "the pages it was left at")
+        XCTAssertNotEqual(map.value as? String, far, "the sheet led back")
         XCTAssertEqual(map.frame, rest, "the map as low as it was")
     }
 

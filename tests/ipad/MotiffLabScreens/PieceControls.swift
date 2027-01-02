@@ -116,7 +116,8 @@ struct PieceControls {
         try walk.need(panel, "the metronome's panel")
         try body(walk.element(id: "ml-panel"))
         try walk.press(settings, "«^» again")
-        try walk.see("the metronome's panel closed") { !panel.exists }
+        // Asked of the button: a window put away in half the screen stays in the tree (PolkaPanelWindowUITests).
+        try walk.see("the metronome's panel closed") { !settings.isSelected }
     }
 
     /// The count before the music, the metronome's since it has no switch of its own (behavior.md, «Отсчёт и метроном»): «Только отсчёт»
