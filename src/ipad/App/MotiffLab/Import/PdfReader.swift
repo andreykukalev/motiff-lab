@@ -55,6 +55,15 @@ final class PdfReader {
         await MusicCore.run { facadeObject(PieceCore(piece: piece).send(beside ? .sourcesPdf : .document)).flatMap { $0["pdf"] as? String }.flatMap { Data(base64Encoded: $0) } }
     }
 
+    /// The PDF itself of what `AwayPdf.document` gives: as it is, or out of the project file that keeps it, opened for it; nil when there is none.
+    static func document(in found: (name: String, data: Data)) async -> Data? {
+        if found.data.starts(with: Data("%PDF".utf8)) { return found.data }
+        guard case .success(let piece) = await OpenPiece.open(fileName: found.name, data: found.data, language: AppLanguage.current) else { return nil }
+        let pdf = await document(of: piece.id)
+        _ = await MusicCore.run { MusicCore.close(piece: piece.id) }
+        return pdf
+    }
+
     /// Opens the copy of the PDF of the open `piece`; false when there is none to read. `beside`: the PDF kept in a piece open
     /// as its notes.
     func open(_ piece: Int32, beside: Bool = false) async -> Bool {

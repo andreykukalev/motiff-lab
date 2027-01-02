@@ -37,6 +37,12 @@ struct PolkaPdfNotesPanel: View {
             guard step == .failed, !away else { return }
             UIAccessibility.post(notification: .announcement, argument: text["polkaPdf.notes.failed"] + ". " + text["polkaPdf.notes.failed.more"])
         }
+        // Said here, the notice over the pages does not say it again.
+        .onChange(of: !away ? reading.trouble(text) : nil, initial: true) { _, why in
+            guard let why else { return }
+            if !reading.isTold { UIAccessibility.post(notification: .announcement, argument: text["polkaPdf.scan.failed"] + ". " + why) }
+            reading.told()
+        }
         // The PDF was only just found to be a scan: what will be sent is asked about at once.
         .onChange(of: reading.step) { before, step in
             if before == .looking, case .refused = step, reading.toSend != nil { send() }

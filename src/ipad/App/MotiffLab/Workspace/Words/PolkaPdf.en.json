@@ -127,6 +127,7 @@
   "polkaPdf.scan.panel": "Recognition",
   "polkaPdf.scan.going": "The pages are being read",
   "polkaPdf.scan.waking": "The server is waking up, which takes up to two minutes.",
+  "polkaPdf.scan.offline": "No connection. The server goes on reading, and the iPad waits for the connection.",
   "polkaPdf.scan.read": "{0} of {1} read",
   "polkaPdf.scan.read.spoken": "Recognition: {0} of {1} read. Details and stop",
   "polkaPdf.scan.left.one": "about {0} minute left",

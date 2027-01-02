@@ -105,6 +105,80 @@ final class PdfScanSendingTests: XCTestCase {
         try await ScanSupport.wait("the notes", seconds: 60) { reading.step == .ready }
     }
 
+    /// E-pdf-68: the musician's yes is taken back before the server answers, so nothing goes.
+    func testStoppedWhileTheServerWakesNothingIsSent() async throws {
+        let (reading, _) = try await scan()
+        server(status("done", "read", "read"))
+        var health = ScanSupport.health
+        health.delay = 1
+        StubAPI.answer(["http://scan.test/health": health])
+        reading.send(to: target)
+        try await ScanSupport.wait("the server asked") { ScanSupport.sent("GET", "health") == 1 }
+        reading.stop()
+        try await Task.sleep(for: .seconds(2))
+        XCTAssertEqual(ScanSupport.sent("POST", "jobs"), 0)
+    }
+
+    /// E-pdf-64: the piece is left while its pages wait for their turn: its PDF comes out of its file.
+    func testAPieceLeftBeforeItsTurnIsSentAllTheSame() async throws {
+        let (reading, piece) = try await scan()
+        reading.left(piece.id)
+        let pdf = await reading.document()
+        XCTAssertEqual(pdf?.data.prefix(4), Data("%PDF".utf8))
+        server(status("done", "read", "read"))
+        reading.send(to: target)
+        try await ScanSupport.wait("the notes", seconds: 60) { reading.step == .ready }
+        XCTAssertEqual(ScanSupport.sent("POST", "jobs"), 1)
+    }
+
+    /// E-pdf-67: the connection lost on the way is said and ends after a while; sent again, the same job is gone on with.
+    func testAConnectionLostEndsAndTheJobIsGoneOnWith() async throws {
+        let (reading, _) = try await scan()
+        server(status("running", "read", "reading"))
+        var said: [String?] = []
+        reading.send(to: target) { _ in
+            said.append(reading.progress.sent?.state)
+            StubAPI.answer(["http://scan.test/jobs/j1": StubAPI.Answer(status: 0, body: Data(), failure: .notConnectedToInternet)])
+        }
+        try await ScanSupport.wait("given up") { reading.step == .unsent(.offline) }
+        XCTAssertEqual(said, ["running"] + Array(repeating: "offline", count: ScanJobs.mostAsks - 1))
+        XCTAssertEqual(reading.page, 1, "where the pages were stays")
+        XCTAssertEqual(ScanSupport.sent("DELETE", "jobs/j1"), 0, "the server goes on with it")
+
+        StubAPI.answer(["http://scan.test/jobs/j1": status("done", "read", "read")])
+        reading.send(to: target)
+        try await ScanSupport.wait("the notes", seconds: 60) { reading.step == .ready }
+        XCTAssertEqual(ScanSupport.sent("POST", "jobs"), 1, "not sent twice")
+        try await ScanSupport.wait("deleted") { ScanSupport.sent("DELETE", "jobs/j1") == 1 }
+    }
+
+    /// The same of a silent server; a job it has no more is sent again.
+    func testAJobTheServerHasNoMoreIsSentAgain() async throws {
+        let (reading, _) = try await scan()
+        server(ScanSupport.answer(503, ""))
+        reading.send(to: target) { _ in }
+        try await ScanSupport.wait("given up") { reading.step == .unsent(.unreachable(ScanSupport.server)) }
+        StubAPI.answer(["http://scan.test/jobs/j1": ScanSupport.answer(404, #"{"message": "No such job."}"#)])
+        reading.send(to: target) { _ in StubAPI.answer(["http://scan.test/jobs/j1": self.status("done", "read", "read")]) }
+        try await ScanSupport.wait("sent again") { ScanSupport.sent("POST", "jobs") == 2 }
+    }
+
+    /// B-140: told once, in the panel or over the pages, and the reason stays for both.
+    func testWhyIsToldOnce() async throws {
+        let (reading, _) = try await scan()
+        server(ScanSupport.health)
+        StubAPI.answer(["POST http://scan.test/jobs": ScanSupport.answer(402, #"{"code": "limit", "counter": "pages", "left": 0}"#)])
+        reading.send(to: target)
+        try await ScanSupport.wait("refused") { if case .unsent = reading.step { true } else { false } }
+        func tells() -> Bool { PolkaPdfNotesFollow.tells(reading.step, told: reading.isTold, asking: false, panelsAway: false, covered: false) }
+        XCTAssertTrue(tells())
+        reading.told()
+        XCTAssertFalse(tells())
+        XCTAssertNotNil(reading.trouble(UIText.of("ru")))
+        reading.send(to: target)
+        XCTAssertFalse(reading.isTold)
+    }
+
     /// Of a PDF with some pages photographed only those go; one with none is not sent at all.
     func testOnlyAPdfWithPicturesOfPagesIsForTheServer() {
         func check(_ kind: PdfCheck.Kind, _ reasons: String...) -> PdfCheck {

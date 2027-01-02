@@ -30,6 +30,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Import`.
   `PhotoReadingPanel` (`PhotoPagesCheck`). Still mixed: `PhotoReader`
   (`PhotoReading.swift`), `AddPiece`, `FolderImport`, `Recording`.
 
+- `ScanJobAnswer.swift`: what one request on a scan job came to, whether it may be asked again, and its body or the reason.
 - `ScanJobs.swift` (v1.3, the engine choice «Четыре движка», `ScanServer.allEngines`, the default since the 1.3 hotfix; decision record 0035 section 6): `ScanHealth` (`/health`'s
   seconds a page and queue, the estimate), `ScanJobPlan` (the pages the vector reader read here and those for the server,
   the line before sending), `ScanJobStatus`, `ScanJobRecord`; `ScanServer.takesJobs` (`/health` before a job, waited for up

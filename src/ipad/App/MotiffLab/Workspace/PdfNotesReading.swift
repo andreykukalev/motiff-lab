@@ -37,6 +37,14 @@ final class PdfNotesReading: ObservableObject, PdfNotesTurn {
         var sent: ScanJobStatus?
     }
 
+    /// What a sending that came to nothing leaves, until the pages are sent again.
+    private struct Unsent {
+        /// What it left reading on the server, for the next to go on with.
+        var lost: PdfScanSending.Job?
+        /// That it came to nothing was told.
+        var isTold = false
+    }
+
     @Published private(set) var step = Step.none
     @Published private(set) var progress = Progress()
     /// The notes show at once as the piece opens with them, asked for in the top bar, rather than its PDF.
@@ -59,6 +67,7 @@ final class PdfNotesReading: ObservableObject, PdfNotesTurn {
     private var reader: PdfReader?
     /// The pages sent, in place of `reader`; another, or nil, ends what was sent before.
     private var sending: PdfScanSending?
+    private var unsent = Unsent()
     private var notes: [String: Any]?
     /// What became of the work done in the notes the musician removed before these, in words; nil where there was nothing to tell.
     private(set) var followed: String?
@@ -69,6 +78,9 @@ final class PdfNotesReading: ObservableObject, PdfNotesTurn {
 
     /// Whether the notes may still be asked for: they are neither on their way nor there.
     var mayAsk: Bool { ![.queued, .reading, .placing, .ready].contains(step) }
+
+    /// That the pages sent came to nothing was told already.
+    var isTold: Bool { unsent.isTold }
 
     /// The page being read, of `count`; of pages sent, how many are read.
     var page: Int { progress.sent?.progress.done ?? progress.page }
@@ -130,11 +142,12 @@ final class PdfNotesReading: ObservableObject, PdfNotesTurn {
         queue?.add(self, ahead: ahead)
     }
 
-    /// «Отправить 5 страниц»: the musician's yes to sending this PDF to `target`, this once. Changes `step` and `progress`.
-    func send(to target: ScanTarget) {
+    /// «Отправить 5 страниц»: the musician's yes to sending this PDF to `target`, this once. Changes `step` and `progress`. `pause`: the tests' own.
+    func send(to target: ScanTarget, pause: @escaping (Double) async -> Void = { try? await Task.sleep(nanoseconds: UInt64($0 * 1_000_000_000)) }) {
         guard let pages = toSend?.forServer else { return }
         looking?.cancel()
-        sending = PdfScanSending(to: target)
+        sending = PdfScanSending(to: target, lost: unsent.lost, pause: pause)
+        unsent = Unsent()
         (step, progress) = (.queued, Progress(sent: .beforeSending(pages: pages, waking: false)))
         queue?.add(self, ahead: true)
     }
@@ -146,8 +159,8 @@ final class PdfNotesReading: ObservableObject, PdfNotesTurn {
             var pdf: (name: String, data: Data)?
             if let piece {
                 pdf = await PdfReader.document(of: piece).map { ("score.pdf", $0) }
-            } else if let summary = await PieceSummary.read(file), summary.id == project, case .success(let found) = await AwayPdf.document(file, summary) {
-                pdf = found
+            } else if let summary = await PieceSummary.read(file), summary.id == project, !summary.hasNotes, case .success(let found) = await AwayPdf.document(file, summary) {
+                pdf = await PdfReader.document(in: found).map { ("score.pdf", $0) }
             }
             // Its screen came or went meanwhile.
             if pdf != nil || screen == piece { return pdf }
@@ -182,7 +195,9 @@ final class PdfNotesReading: ObservableObject, PdfNotesTurn {
         let read = await sending.read(pdf) { progress.sent = $0 }
         guard self.sending === sending else { return }
         switch read {
-        case .failure(let problem): end(.unsent(problem))
+        case .failure(let problem):
+            unsent.lost = sending.lost
+            end(.unsent(problem))
         case .success(let notes): await place(notes)
         }
     }
@@ -219,9 +234,10 @@ final class PdfNotesReading: ObservableObject, PdfNotesTurn {
         end(.none)
     }
 
-    /// A failure was told.
+    /// A failure was told. Pages that came back unread stay so, to be sent again, and are not told of again.
     func told() {
         if step == .failed { step = .none }
+        if case .unsent = step { unsent.isTold = true }
     }
 
     private func end(_ step: Step) {

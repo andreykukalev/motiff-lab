@@ -23,8 +23,9 @@ enum PolkaScanWords {
         return account.allows(.scan) ? nil : text["polkaPdf.scan.pro"]
     }
 
-    /// «Прочитано 1 из 3 · осталось около 2 минут»; while the server wakes, that.
+    /// «Прочитано 1 из 3 · осталось около 2 минут»; while the server wakes or there is no connection, that.
     static func progress(_ sent: ScanJobStatus, _ text: UIText) -> String {
+        if sent.state == "offline" { return text["polkaPdf.scan.offline"] }
         if sent.state == "waking" { return text["polkaPdf.scan.waking"] }
         let progress = sent.progress
         let read = text.format("polkaPdf.scan.read", String(progress.done), String(progress.pages))

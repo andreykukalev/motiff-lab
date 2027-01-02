@@ -130,6 +130,7 @@
   "polkaPdf.scan.panel": "Распознавание",
   "polkaPdf.scan.going": "Читаются страницы",
   "polkaPdf.scan.waking": "Сервер просыпается, это до двух минут.",
+  "polkaPdf.scan.offline": "Нет сети. Сервер читает дальше, iPad ждёт связи.",
   "polkaPdf.scan.read": "Прочитано {0} из {1}",
   "polkaPdf.scan.read.spoken": "Распознавание: прочитано {0} из {1}. Подробнее и остановить",
   "polkaPdf.scan.left.one": "осталось около {0} минуты",

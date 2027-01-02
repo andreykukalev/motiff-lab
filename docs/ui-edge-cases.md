@@ -420,6 +420,9 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   server and the PDF is as it was; the app closed by iPadOS or the musician, nothing is read again by itself and the server deletes the file within a day · B-78; closing self-decided · `PdfScanSendingTests`
 - `E-pdf-65` · The sending came to nothing (no connection, the server silent, no notes found, the month's pages used up) · the cause and that nothing is lost, in the panel and in «Материалы пьесы», with
   «Распознать ещё раз», until it is sent again or the app closes; the library's row says «Распознавание не удалось» · B-140 · `PdfScanSendingTests`, `PdfNotesQueueTests`
+- `E-pdf-67` · The connection or the server lost while pages sent are read · the panel says which, and where the pages were stays; after over two minutes it ends with the cause (E-pdf-65), so
+  PDFs the iPad reads itself wait no longer, and «Распознать ещё раз» goes on with what the server read meanwhile: nothing is sent or counted twice, but where the server has it no more · self-decided · `PdfScanSendingTests`
+- `E-pdf-68` · «Остановить» while the server still wakes · nothing is sent · self-decided · `PdfScanSendingTests`
 - `E-pdf-66` · The month's pages, or minutes of recordings, used up or too few · how many are left and the day there are more; not «нужен Pro», and nothing is sent again by itself · decision record 0053 · `MonthUsedTests`
 - `E-pdf-15` · «Спрятать панели» while a PDF's pages are still read or cannot be · not offered: no page is there whose
   touch would bring them back · kit rules, «Скрыть панели» (the next touch returns everything) ·

@@ -23,10 +23,10 @@ struct PolkaPdfNotesFollow: ViewModifier {
     /// A recording stands over the pages: what is told waits for them, for nothing of theirs is seen.
     let covered: Bool
 
-    /// Whether a reading that failed is told now: not under a recording, nor where «Распознать ноты» says it.
-    static func tells(_ step: PdfNotesReading.Step, asking: Bool, panelsAway: Bool, covered: Bool) -> Bool {
+    /// Whether a reading that failed is told now: not where it was `told` already, nor under a recording, nor where «Распознать ноты» says it.
+    static func tells(_ step: PdfNotesReading.Step, told: Bool = false, asking: Bool, panelsAway: Bool, covered: Bool) -> Bool {
         let failed = if case .unsent = step { true } else { step == .failed }
-        return failed && !covered && (!asking || panelsAway)
+        return failed && !told && !covered && (!asking || panelsAway)
     }
 
     /// What the piece opened again would break, none of it going on.
@@ -73,7 +73,7 @@ struct PolkaPdfNotesFollow: ViewModifier {
             Color.clear
                 .onAppear { reading.opened(session.piece.id) }
                 .onChange(of: reading.step == .ready && quiet, initial: true) { _, may in if may { notes.show(false) } }
-                .onChange(of: PolkaPdfNotesFollow.tells(reading.step, asking: asking, panelsAway: panels.away, covered: covered), initial: true) { _, tells in
+                .onChange(of: PolkaPdfNotesFollow.tells(reading.step, told: reading.isTold, asking: asking, panelsAway: panels.away, covered: covered), initial: true) { _, tells in
                     guard tells else { return }
                     let text = session.text
                     session.told.show(reading.trouble(text).map { PolkaSessionNotice(text: text["polkaPdf.scan.failed"], detail: $0) }
