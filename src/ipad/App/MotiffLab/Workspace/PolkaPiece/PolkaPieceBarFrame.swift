@@ -24,6 +24,13 @@ struct PolkaPieceBarFrame: Equatable {
 }
 
 extension PolkaPieceBarFrame {
+    /// The bar where it is seen in the window: its view `scale` times its page, with the top left corner `at`; its ticks those of a page that begins at the
+    /// piece's tick `from`.
+    func seen(scale: CGFloat = 1, at corner: CGPoint, from onset: Double = 0) -> PolkaPieceBarFrame {
+        let frame = self.frame.applying(CGAffineTransform(scaleX: scale, y: scale)).offsetBy(dx: corner.x, dy: corner.y)
+        return PolkaPieceBarFrame(tick: tick + onset, line: line, frame: frame)
+    }
+
     /// A bar as a page answers it, in that page's pixels; nil for anything else.
     init?(_ answer: [String: Any]) {
         func number(_ key: String) -> CGFloat? { (answer[key] as? NSNumber).map { CGFloat($0.doubleValue) } }

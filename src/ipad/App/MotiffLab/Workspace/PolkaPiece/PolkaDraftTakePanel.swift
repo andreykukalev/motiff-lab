@@ -56,18 +56,27 @@ struct PolkaDraftTakePanel: View {
         .onChange(of: span) { written = nil }
     }
 
-    /// In one row, two to a row where their words need more: none is cut.
+    /// In one row, two to a row or one where their words need more: none is cut.
     private var tiles: some View {
         ViewThatFits(in: .horizontal) {
             HStack(spacing: PolkaToolMeasure.chordGap) { buttons }
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: PolkaToolMeasure.chordGap), count: 2), spacing: PolkaToolMeasure.chordGap) { buttons }
+            // Two of them as wide as their words need, unlike a grid's, which would hide that they do not fit.
+            Grid(horizontalSpacing: PolkaToolMeasure.chordGap, verticalSpacing: PolkaToolMeasure.chordGap) {
+                let all = parts ?? Self.every
+                ForEach(Array(stride(from: 0, to: all.count, by: 2)), id: \.self) { first in
+                    GridRow { buttons(all[first..<min(first + 2, all.count)]) }
+                }
+            }
+            VStack(spacing: PolkaToolMeasure.chordGap) { buttons }
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(text["polkaDraft.what"])
     }
 
-    private var buttons: some View {
-        ForEach(parts ?? Self.every, id: \.self) { one in
+    private var buttons: some View { buttons((parts ?? Self.every)[...]) }
+
+    private func buttons(_ parts: ArraySlice<String>) -> some View {
+        ForEach(parts, id: \.self) { one in
             Button { part = one } label: {
                 VStack(spacing: PolkaSpace.xs) {
                     PolkaDraftPartSign(part: one)

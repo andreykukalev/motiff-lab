@@ -31,7 +31,7 @@ piece taken into a draft, its sheet of rows over the notes, the list of the piec
   hidden notes ask it (`tried`). `takeOut`, the way back; `leave` and `putBack` for a draft deleted. Putting one in is `PolkaDraftTries.putIn`.
 - `PolkaStandingTryViews.swift`: the plates' elements for VoiceOver, the strip under a draft of the list, «На месте стоит ваша проба» of «Аккорды» and «Аппликатура».
 - `PolkaTryChangePanel.swift`: «Изменить пробу» and its «Ритм пробы», the panels `.change` and `.rhythm` of the sheet; `PolkaTryCard`, rows in one card.
-- `PolkaTryMenus.swift`: «Новая проба» of the bar (`PolkaNewTryStyle`, on `on` while open) and its list, a try's «•••» at the button the page draws (`DraftEvent.more`), the dialog of its name.
+- `PolkaTryMenus.swift`: «Новая проба» of the bar (`PolkaOpeningStyle`, on `on` while open) and its list, a try's «•••» at the button the page draws (`DraftEvent.more`), the dialog of its name.
 - `PolkaTryNotes.swift` (#1147; canvas B-31): a try's notes changed by hand: the one owner of the note `chosen`, of the `step` and of the lanes' `RollController`; a change goes
   through `PolkaDraftTries.note` in the same queue as every other, and the lanes and the sheet show its answer. `PolkaTryNotesBar.swift`: the bar in the place of the
   sheet's; `PolkaTryNotesLanes.swift`: the lanes under the try's own line, the legend with the scale, `PolkaTryNoteButton` (the steppers that do what a finger does) and

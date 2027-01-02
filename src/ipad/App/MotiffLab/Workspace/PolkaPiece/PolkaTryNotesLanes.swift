@@ -121,7 +121,7 @@ private struct PolkaTryNoteButton: View {
                     PolkaIcon(.down, size: PolkaMeasure.iconSmall)
                 }
             }
-            .buttonStyle(.polka(open ? .main : .normal, place: .panel, sides: PolkaSpace.md))
+            .buttonStyle(PolkaOpeningStyle(open: open, sides: PolkaSpace.md))
             .accessibilityLabel(text.format("polkaDraft.notes.note", NoteNaming.said(notes.name, text)))
             .accessibilityIdentifier("ml-try-note")
             .polkaPopover(isPresented: $open) { steps(chosen) }

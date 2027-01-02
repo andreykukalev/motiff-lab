@@ -19,6 +19,15 @@ struct PolkaPlaceSeen: Equatable, Sendable {
         return PolkaPlaceSeen(bars: Set(line.map(\.tick)), frame: line.dropFirst().reduce(first.frame) { $0.union($1.frame) })
     }
 
+    /// What of it stands on one line with its first bar among `others`, those of the view it goes to; `bars` are those it was seen among. nil where
+    /// that view has no such bar.
+    func onOneLine(of others: [PolkaPieceBarFrame], among bars: [PolkaPieceBarFrame]) -> PolkaPlaceSeen? {
+        guard let first = others.first(where: { $0.tick == self.bars.min() }) else { return nil }
+        let together = self.bars.intersection(others.filter { $0.line == first.line }.map(\.tick))
+        let frames = bars.filter { together.contains($0.tick) }.map(\.frame)
+        return frames.first.map { PolkaPlaceSeen(bars: together, frame: frames.reduce($0) { $0.union($1) }) }
+    }
+
     /// Where the same bars are among `bars` of another view; nil where they are not all whole in the `room` on one line.
     func frame(among bars: [PolkaPieceBarFrame], in room: CGRect) -> CGRect? {
         let mine = bars.filter { self.bars.contains($0.tick) }
@@ -47,10 +56,7 @@ struct PolkaNotesStand {
 
     private var bars: [PolkaPieceBarFrame] {
         get async {
-            await PolkaPieceBarFrame.drawn(in: score).map { bar in
-                let frame = bar.frame.applying(CGAffineTransform(scaleX: zoom, y: zoom)).offsetBy(dx: corner.x, dy: corner.y)
-                return PolkaPieceBarFrame(tick: bar.tick, line: bar.line, frame: frame)
-            }
+            await PolkaPieceBarFrame.drawn(in: score).map { $0.seen(scale: zoom, at: corner) }
         }
     }
 
@@ -82,10 +88,13 @@ struct PolkaDraftStand {
         room = sheet.convert(sheet.bounds, to: nil)
     }
 
-    /// The draft's place on the first line of the sheet's first row, by the piece's ticks; nil where the piece no longer has it.
-    func place() async -> PolkaPlaceSeen? {
+    /// The draft's place on the first line of the sheet's first row, as much of it as the notes of `score` have on one line, for that goes back to
+    /// them; nil where the piece no longer has it.
+    func place(goingTo score: ScoreController) async -> PolkaPlaceSeen? {
         guard let place = draft.from?.inPiece else { return nil }
-        return await PolkaPlaceSeen.first(of: Double(place.onset)..<Double(place.end), among: bars(from: place.onset), in: room)
+        let bars = await bars(from: place.onset)
+        let seen = PolkaPlaceSeen.first(of: Double(place.onset)..<Double(place.end), among: bars, in: room)
+        return await seen?.onOneLine(of: PolkaPieceBarFrame.drawn(in: score), among: bars)
     }
 
     /// Where the sheet has the `place` seen in the notes.
@@ -96,9 +105,7 @@ struct PolkaDraftStand {
 
     /// The bars of the first row, which begins at the piece's `onset`, in the window.
     private func bars(from onset: Int) async -> [PolkaPieceBarFrame] {
-        await draft.sheet.bars().map { bar in
-            PolkaPieceBarFrame(tick: bar.tick + Double(onset), line: bar.line, frame: bar.frame.offsetBy(dx: room.minX, dy: room.minY))
-        }
+        await draft.sheet.bars().map { $0.seen(at: room.origin, from: Double(onset)) }
     }
 }
 
@@ -107,10 +114,7 @@ extension PolkaWholePicture {
     private var barsSeen: [PolkaPieceBarFrame] {
         guard let drawn, let sheet, drawn.size.width > 0 else { return [] }
         let fit = sheet.width / drawn.size.width
-        return drawn.bars.bars.map { bar in
-            let frame = bar.frame.applying(CGAffineTransform(scaleX: fit, y: fit)).offsetBy(dx: sheet.minX, dy: sheet.minY)
-            return PolkaPieceBarFrame(tick: bar.tick, line: bar.line, frame: frame)
-        }
+        return drawn.bars.bars.map { $0.seen(scale: fit, at: sheet.origin) }
     }
 
     /// The place `ticks` as the whole piece shows it.

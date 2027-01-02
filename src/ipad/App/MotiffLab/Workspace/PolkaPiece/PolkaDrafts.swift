@@ -219,7 +219,7 @@ final class PolkaDrafts: ObservableObject {
         guard let closed = open, let session else { return }
         let score = session.score
         let sheet = PolkaDraftStand(closed)
-        let run = PolkaViewCrossing.shared.begin(in: score.webView.window) { await sheet.place() }
+        let run = PolkaViewCrossing.shared.begin(in: score.webView.window) { await sheet.place(goingTo: score) }
         closed.close()
         tries.end()
         offers.end()
