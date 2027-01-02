@@ -23,7 +23,7 @@ struct PolkaNotePanel: View {
     private var text: UIText { session.text }
 
     var body: some View {
-        PolkaPiecePanelHost(layout: layout, title: text["polkaPiece.note"], icon: .note, row: EmptyView(), text: text,
+        PolkaPiecePanelHost(layout: layout, title: text["polkaPiece.note"], icon: .text, row: EmptyView(), text: text,
                             close: desk.close, left: desk.close) {
             if let draft = desk.draft {
                 let notes = marks.marks.numbered(with: draft)
@@ -111,7 +111,7 @@ struct PolkaNotePanel: View {
             Task { await session.score.reveal(note.onset) }
         } label: {
             HStack(spacing: PolkaSpace.sm) {
-                PolkaIcon(.note, size: PolkaMeasure.iconSmall)
+                PolkaIcon(.text, size: PolkaMeasure.iconSmall)
                     .frame(width: PolkaMarginMeasure.number, height: PolkaMarginMeasure.number)
                     .background(PolkaColor.track, in: Circle())
                 Text(text.format("polkaPiece.note.row", String(number), MarksShelf.firstWords(note.text))).polkaText(PolkaType.label)

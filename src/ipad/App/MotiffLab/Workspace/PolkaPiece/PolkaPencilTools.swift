@@ -24,7 +24,7 @@ struct PolkaPencilTools<Settings: View>: View {
     var body: some View {
         ViewThatFits(in: .horizontal) {
             row
-            row.environment(\.polkaSwatchWidth, PolkaStylusMeasure.swatchWidth)
+            row.environment(\.polkaPencilGap, PolkaSpace.xs)
             VStack(spacing: PolkaSpace.xs) {
                 HStack(spacing: 0) { hands }
                 HStack(spacing: 0) {
@@ -44,7 +44,7 @@ struct PolkaPencilTools<Settings: View>: View {
     private var row: some View {
         HStack(spacing: 0) {
             hands
-            if adjusts { PolkaPencilGap() } else { Spacer(minLength: 0) }
+            PolkaPencilGap()
             set
             ends
         }
@@ -65,15 +65,13 @@ struct PolkaPencilTools<Settings: View>: View {
         }
     }
 
-    /// The settings and the line after them; the eraser and the phrases' tool have none.
+    /// The settings and the line after them; the eraser has none.
     @ViewBuilder private var set: some View {
-        if adjusts {
+        if chosen != .draw(.eraser) {
             settings
             PolkaPencilGap()
         }
     }
-
-    private var adjusts: Bool { chosen != .boundary && chosen != .draw(.eraser) }
 
     @ViewBuilder private var ends: some View {
         PolkaCapsuleSteps(undo: steps.undo, redo: steps.redo, text: text)
@@ -151,11 +149,25 @@ struct PolkaPencilSteps {
     let redo: PolkaCapsuleSteps.Step
 }
 
-/// The line between two groups of the panel, in the room the row leaves it: least of all with «Меню» on the 11-inch iPad (canvas ST-13).
+/// The line between two groups of the panel, in the room the row leaves it: least of all with «Меню» on the 11-inch iPad (`polkaPencilGap`; canvas ST-13).
 struct PolkaPencilGap: View {
+    @Environment(\.polkaPencilGap) private var least
+
     var body: some View {
-        Spacer(minLength: PolkaSpace.xs)
+        Spacer(minLength: least)
         PolkaUpright(height: PolkaMeasure.footGroupRule)
-        Spacer(minLength: PolkaSpace.xs)
+        Spacer(minLength: least)
+    }
+}
+
+private struct PolkaPencilGapLeast: EnvironmentKey {
+    static let defaultValue = PolkaSpace.sm
+}
+
+extension EnvironmentValues {
+    /// The least room at each side of the line between two groups.
+    var polkaPencilGap: CGFloat {
+        get { self[PolkaPencilGapLeast.self] }
+        set { self[PolkaPencilGapLeast.self] = newValue }
     }
 }

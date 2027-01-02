@@ -166,7 +166,7 @@ final class PolkaPiecePhrases: ObservableObject {
         host?.closeNotice()
         Task {
             guard await score.phraseSigns.stepPhraseEdit(redo: redo) else { return }
-            host?.show(PolkaSessionNotice(text: text[redo ? "polkaPiece.phrases.redone" : "polkaPiece.phrases.undone"]))
+            tell(PolkaSessionNotice(text: text[redo ? "polkaPiece.phrases.redone" : "polkaPiece.phrases.undone"]))
         }
     }
 
@@ -195,7 +195,13 @@ final class PolkaPiecePhrases: ObservableObject {
     /// boundaries the edit took with it (`edited`, the boundary edited itself, is none of them).
     private func tellEdited(_ words: String, before: PiecePhrases?, edited: Int?, offer: PolkaSessionNotice.Offer = .undoPhrases) {
         let lost = Self.partsLost(before: before?.state.cuts ?? [], after: score.selectionModel.phrases?.state.cuts ?? [], edited: edited)
-        host?.show(PolkaSessionNotice(text: words, detail: lost > 0 ? text.format("polkaPiece.partsGone", String(lost)) : nil, offer: offer))
+        tell(PolkaSessionNotice(text: words, detail: lost > 0 ? text.format("polkaPiece.partsGone", String(lost)) : nil, offer: offer))
+    }
+
+    /// Told over the shelf; while the pencil's tool is on, whose «Отменить» stands in its panel or over its sign, only to VoiceOver (B-17 draws no line).
+    private func tell(_ notice: PolkaSessionNotice) {
+        guard score.phraseSigns.tool else { host?.show(notice); return }
+        UIAccessibility.post(notification: .announcement, argument: [notice.text, notice.detail].compactMap { $0 }.joined(separator: ". "))
     }
 
     /// How many parts' boundaries an edit of a phrase's boundary took with it (brief 4.3.19): those of `before` that

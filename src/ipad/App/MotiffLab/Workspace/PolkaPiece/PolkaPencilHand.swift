@@ -2,7 +2,7 @@ import SwiftUI
 
 /// What the pencil lays over the sheet's foot, on the notes and on a PDF's pages alike, in the frame's place for it (`PolkaPieceFrame.hand`): its
 /// panel (PolkaFootPanel; canvas PS-05, ST-13) and its round sign with «назад» and «вперёд» over it, which are in the panel while that is open, and
-/// beside it the one hint (ST-02, ST-17, ST-19). Whether the panel is open is PencilPanel's; the sign is there while a tool is in hand, and with
+/// beside the sign alone the one hint (ST-02, ST-17, ST-19). Whether the panel is open is PencilPanel's; the sign is there while a tool is in hand, and with
 /// «Стилус сразу пишет» wherever the stylus writes.
 struct PolkaPencilHand<Pen: PenHolder, Settings: View>: View {
     let text: UIText
@@ -25,9 +25,6 @@ struct PolkaPencilHand<Pen: PenHolder, Settings: View>: View {
                 PolkaFootPanel(sign: true, mirrored: side.onRight) { tools(tool) }
                     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { panel.height = $0 }
                     .transition(.opacity)
-                told.frame(maxWidth: .infinity, alignment: side.onRight ? .trailing : .leading)
-                    .padding(.horizontal, PolkaSpace.sm)
-                    .padding(.bottom, panel.height + PolkaSpace.sm)
             }
             if tool != nil || atOnce.on && pen.penOn {
                 PolkaFootSigns(mirrored: side.onRight) {
@@ -47,8 +44,10 @@ struct PolkaPencilHand<Pen: PenHolder, Settings: View>: View {
 
     private var eraser: Bool { tool.map { $0 == .draw(.eraser) } ?? (pen.pen.inHand == .eraser) }
 
-    /// The colour the sign's dot shows: of what the stylus leaves.
-    private var colour: Color? {
+    /// The colour the sign's dot shows: of what the stylus leaves; the phrases and the digits are the pencil's graphite (B-17, B-93).
+    private var colour: Color? { tool == .boundary || tool == .fingers ? PolkaColor.pencil : penColour }
+
+    private var penColour: Color? {
         switch pen.pen.inHand {
         case .pencil: Color(polka: InkPaint.pen(pen.pen.pencil.ink.rawValue))
         case .marker: Color(polka: InkPaint.marker(pen.pen.marker.ink.rawValue))
@@ -122,7 +121,7 @@ struct PolkaPieceHand: View {
                 .accessibilityLabel(session.text["polkaPiece.fingers.tool"])
                 .accessibilityIdentifier("ml-fingers-row")
         } else {
-            PolkaPenSettings(text: session.text, pen: pen)
+            PolkaPenSettings(text: session.text, pen: pen, of: tool == .boundary ? PenState.Hand.pencil : nil)
         }
     }
 

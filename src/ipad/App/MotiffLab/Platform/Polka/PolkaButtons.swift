@@ -12,7 +12,7 @@ struct PolkaButtonStyle: PolkaPressable {
 
     let kind: Kind
     var place: Place = .screen
-    /// The room at the words' two sides: less only where a narrow window would cut the words (PolkaFingerDigits).
+    /// The room at the words' two sides: less only where a narrow window would cut the words (PolkaPieceOwnTempo).
     var sides = PolkaSpace.lg
 
     func face(_ label: Configuration.Label, _ state: PolkaControlState) -> some View {

@@ -60,7 +60,6 @@ final class PolkaPhrasesUITests: XCTestCase {
             try walk.need(divide, "«Разделить здесь» at the cursor")
             walk.shot("phrases-6-divide")
             try walk.press(divide, "«Разделить здесь»")
-            try walk.need(walk.said("Граница поставлена"), "the notice of the phrase divided")
             try walk.need(walk.said("Граница части после"), "the boundary between its two parts")
             walk.shot("phrases-7-divided", settle: 0)
             try controls.putPencilAway()

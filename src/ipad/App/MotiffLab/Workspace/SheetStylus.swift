@@ -97,7 +97,7 @@ extension SheetStylus {
         panel.used()
         if move != .made {
             tells.said(kind, move)
-        } else if kind == .stroke, hint.byStylus {
+        } else if kind == .stroke, hint.byStylus, !panel.shows {
             hint.wrote()
         }
     }

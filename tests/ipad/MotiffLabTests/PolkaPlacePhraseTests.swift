@@ -75,6 +75,22 @@ final class PolkaPlacePhraseTests: XCTestCase {
         XCTAssertNotEqual(session.told.notice?.offer, .undoPhrases, "nothing was set, so nothing is told")
     }
 
+    /// With the pencil's tool on, whose «Отменить» is in its panel, nothing stands over the shelf (B-17); put away, it is told there.
+    func testWithThePencilABoundaryIsToldToVoiceOverAlone() async {
+        let before = units(), at = before[1][0] + 1440
+        session.phrases.setPencil(true)
+        session.phrases.editBoundary(.set(at))
+        await until { self.units().count == before.count + 1 }
+        session.phrases.stepEdit(redo: false)
+        await until { self.units() == before }
+        XCTAssertEqual(units(), before)
+        XCTAssertNil(session.told.notice)
+        session.phrases.setPencil(false)
+        session.phrases.editBoundary(.set(at))
+        await until { self.session.told.notice != nil }
+        XCTAssertEqual(session.told.notice?.offer, .undoPhrases)
+    }
+
     /// The panel says why no phrase is made, and that a name can be given.
     func testAPlaceThatCannotBeAPhraseSaysWhy() {
         XCTAssertNil(PolkaPlacePhrase.free(number: 1, before: false).refusal(russian))

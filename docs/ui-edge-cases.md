@@ -3717,6 +3717,8 @@ Canvas B-23; brief of 29.12, parts 1 and 9.
   two · as the tool's tap does · `OwnPhrasesApartTests.cs`
 - `E-phrase-divide-6` · A boundary set, moved or taken away leaves a phrase with no name exactly on a place the musician named · the phrase takes that
   name, as «Сделать фразой» does, so the word stays in the notes, by the number · «Имя места» · `OwnPhraseMadeFacadeTests.cs`
+- `E-phrase-tool-1` · A boundary set, moved or taken away with the pencil's tool, and its «Отменить» · seen in the notes and told to VoiceOver alone: no line over the shelf, as
+  B-17 draws none and «Отменить» is in the panel or over the sign; with the pencil away it is told over the shelf with «Отменить» · `PolkaPlacePhraseTests`
 - `E-phrase-sight-1` · «Игра с листа» starts while the pencil is on · the pencil is put away (sight-reading shows no
   boundaries, so no touch there may set or take one); the page takes no tap or drag for the tool in concert mode
   either; back from sight-reading the pencil stays away until it is taken again · review of #1072 (MUST 1), as
@@ -5153,7 +5155,7 @@ What this part says of writing holds while the pencil is on.
   «Настройки» wins over the lean for the sign too · ST-05, ST-19 · `PaletteArcTests`, `StylusSideTests`
 - `E-stylus-37` · «Назад» in the palette · one step at each touch, and the palette stays, also where the sheet goes to another page for it; grey with nothing to take back, and VoiceOver says why; what
   each «назад» and «вперёд» did is told to VoiceOver · ST-05; the grey self-decided · `PenModelTests.testTheMarginAndVoiceOverHearWhatEachStepWas`, `ScorePaletteTests`
-- `E-stylus-38` · The hint · once on this iPad, after the very first stroke kept, four seconds beside «назад», by the squeeze only where the stylus has
+- `E-stylus-38` · The hint · once on this iPad, after the first stroke kept with the pencil's panel closed, as ST-17 draws it, four seconds beside the sign, by the squeeze only where the stylus has
   one and the iPad leaves it to the app; none for who has opened the palette before · ST-17; the last self-decided · `StylusPaletteTests`
 - `E-stylus-39` · A stroke that comes down on the sheet within the near-touch zone of a button of the bar over it · the stylus writes from its first point;
   a finger there presses the button (#1457). Beside a button of a window over the notes it writes nothing. With the pencil away the stylus in that zone does nothing: it presses only the button itself, as IN-01 has it exact · IN-01 · `PolkaPressTests`; the writing itself on a device
@@ -5183,7 +5185,7 @@ What this part says of writing holds while the pencil is on.
   takes only from the page it came down on · 4.11.9; the eraser self-decided · `PdfStylusTests.testAStrokeEndsAtThePagesEdge`
 - `E-stylus-52` · The notes read from a PDF are ready while the musician writes on it · they wait until the pencil is put away, with «Стилус сразу пишет» a minute after the last stroke, or for «Ноты»; the last stroke is in the
   piece's file before it opens again · self-decided · `PolkaPieceReopeningTests`, `PdfStylusTests`
-- `E-stylus-53` · The pencil's panel where its row is too narrow · first the colours and thicknesses draw in from 44 to the canvas's 38 (ST-13 on the 11-inch iPad), then two rows, the tools and under them the settings with the steps and ×; narrower still the tools, and the
+- `E-stylus-53` · The pencil's panel where its row is too narrow · first the room round the lines between the groups goes from 8 to 4 (ST-13 on the 11-inch iPad), then two rows, the tools and under them the settings with the steps and ×; narrower still the tools, and the
   settings, move sideways under a finger, and «Отменить», «Вернуть» and × are always whole · P-04; the last self-decided · `PolkaNarrowRowsTests`
 - `E-stylus-54` · The piece opens again in its place: its notes read, deleted, brought back or other ones its main ones, a PDF added · the stroke in hand is finished and kept first; from
   then until the piece is there again, about a second, the stylus and a drawing finger do nothing and «назад» and «вперёд» rest, so nothing written is lost. Where it did not open, they go on ·
