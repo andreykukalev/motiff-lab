@@ -1,6 +1,5 @@
 // How many bars the two hands' rhythm shows from the line of the sound on (roll-rhythm.ts; behavior.md, part 9; canvas IN-10,
-// IN-50): each opening begins with as many whole bars as the canvas shows sixteenths, and after that only the musician's own
-// steps and pinch change them. One owner of the number, told to the controls Swift draws in the lanes' own words
+// IN-50): each opening begins with two, and after that only the musician's own steps and pinch change them, whatever bars come. One owner of the number, told to the controls Swift draws in the lanes' own words
 // (ZoomReport). Pure, so Node tests it.
 
 import type { ZoomReport, ZoomStep } from "./fall-zoom.js";
@@ -12,20 +11,20 @@ export interface RhythmRoom {
     touch: number;
 }
 
-/** What an opening shows: thirty sixteenths (canvas IN-10, IN-50), in whole bars. */
-const OPENING_TICKS = 30 * 120;
+/** What an opening shows. */
+const OPENING_BARS = 2;
 /** The most bars the steps go to, none narrower than two touch targets. */
 const MOST_BARS = 16;
 const NARROWEST_TOUCHES = 2;
 
 export class RhythmZoom {
-    /** The musician's own number of bars, whole but while two fingers are spreading them; none before they set one. */
-    private own: number | null = null;
+    /** The bars wanted, whole but while two fingers are spreading them. */
+    private own = OPENING_BARS;
     private room: RhythmRoom = { barTicks: 1920, width: 0, touch: 1 };
 
     /** The strip opens: what the musician set the last time is not remembered. */
     open(): void {
-        this.own = null;
+        this.own = OPENING_BARS;
     }
 
     /** The strip in another room, or of other bars. */
@@ -39,7 +38,7 @@ export class RhythmZoom {
     }
 
     private get bars(): number {
-        return Math.min(this.most, Math.max(1, this.own ?? Math.round(OPENING_TICKS / this.room.barTicks)));
+        return Math.min(this.most, Math.max(1, this.own));
     }
 
     step(step: ZoomStep): void {
@@ -57,7 +56,7 @@ export class RhythmZoom {
     }
 
     settle(): void {
-        this.own &&= Math.round(this.bars);
+        this.own = Math.round(this.bars);
     }
 
     report(): ZoomReport {

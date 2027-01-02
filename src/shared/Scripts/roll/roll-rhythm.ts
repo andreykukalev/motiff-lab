@@ -170,14 +170,15 @@ export class RollRhythm implements LaneTarget {
         this.wake();
     }
 
-    /** As on the lanes: a tap on a stroke brings its start to the line, one beside them all is the empty paper's. */
+    /** As on the lanes: a tap on a stroke brings its start to the line, one beside them all or on the hands' names is the empty paper's. */
     tap(y: number, back: number): void {
         const { layout } = this;
         const scene = this.scene();
         if (layout === null || scene === null) {
             return;
         }
-        const stroke = strokeNear(scene, layout, -back, y);
+        const named = -back < namesWidth(this.canvas.getContext("2d")!, layout, this.words);
+        const stroke = named ? undefined : strokeNear(scene, layout, -back, y);
         if (stroke === undefined) {
             if (this.press.wasTap()) {
                 this.tells.paper();
@@ -316,13 +317,18 @@ function drawStrokes(context: CanvasRenderingContext2D, layout: StripLayout, sce
     }
 }
 
+/** How much of the strip's left the hands' names cover. Sets the words' font. */
+function namesWidth(context: CanvasRenderingContext2D, { line }: StripLayout, { right, left }: RhythmWords): number {
+    context.font = palette.wordFont;
+    return Math.min(measures.fitMargin * 2 + Math.max(context.measureText(right).width, context.measureText(left).width), line);
+}
+
 /** The hands' names at the left, on the paper's ground so that the strokes that have sounded go under them. */
 function drawNames(context: CanvasRenderingContext2D, layout: StripLayout, words: RhythmWords): void {
     const edge = measures.fitMargin;
-    context.font = palette.wordFont;
-    const widest = Math.max(context.measureText(words.right).width, context.measureText(words.left).width);
+    const covered = namesWidth(context, layout, words);
     context.fillStyle = palette.paper;
-    context.fillRect(0, 0, Math.min(edge * 2 + widest, layout.line), layout.height);
+    context.fillRect(0, 0, covered, layout.height);
     context.fillStyle = palette.muted;
     context.textAlign = "left";
     context.textBaseline = "middle";

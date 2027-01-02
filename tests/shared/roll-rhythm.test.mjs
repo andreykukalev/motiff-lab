@@ -39,6 +39,13 @@ test("the beats have their numbers in the bar, a pickup's its last ones, and an 
     assert.deepEqual(data.bars.map((bar) => lackingMeter(data, bar)), ["1/8", undefined, undefined, "2/8"]);
 });
 
+test("a place that begins inside a bar has the numbers of that bar's beats, and no line of it", () => {
+    const data = { bars: [{ number: 1, onset: 0, end: 1920 }, { number: 2, onset: 1920, end: 3840 }], beats: [960, 1440, 1920, 2400, 2880, 3360], right: [], left: [], together: [] };
+    const scene = rhythmScene(data, { span: { start: 960, end: 3840 }, once: true, from: 960 }, { tick: 960, line: 240, scale: 0.1, width: 1000 });
+    assert.deepEqual(scene.bars.map(({ number }) => number), [2]);
+    assert.deepEqual(scene.beats.map(({ number }) => number), [3, 4, 1, 2, 3, 4]);
+});
+
 /** The strip over the place at its start, standing; what it told, and its canvas to press. */
 function opened() {
     globalThis.matchMedia = () => ({ matches: true });
@@ -75,6 +82,25 @@ test("the strip draws the right hand in ink, the left in brass, one red line tha
     assert.deepEqual(line(), ["fillRect 238.5 28 3 164"], "the strokes go, the line does not");
     strip.show(null);
     assert.deepEqual([canvas.hidden, strip.shown], [true, false]);
+});
+
+test("a tap on a hand's name is the empty paper's, though strokes that have sounded lie under it, and another place lets go of a finger", () => {
+    const { strip, sound, told, send } = opened();
+    strip.show(DATA, { strip: "", right: "правая", left: "левая" });
+    sound.hear({ tick: 1920 + 1200, playing: false, at: 0 });
+    told.length = 0;
+    send("pointerdown", 20, 66);
+    send("pointerup", 20, 66);
+    assert.deepEqual(told, [["paper"]]);
+    told.length = 0;
+    send("pointerdown", 600, 60);
+    send("pointermove", 590, 60);
+    send("pointermove", 500, 60);
+    sound.take({ start: 1920, end: 3840 }, false, 1920);
+    assert.deepEqual(told.at(-1), ["drag", "release", undefined]);
+    const before = told.length;
+    send("pointermove", 400, 60);
+    assert.equal(told.length, before, "it leads nothing more");
 });
 
 test("a finger leads the strip to the left forward and to the right back, and it stays where it is let go", () => {

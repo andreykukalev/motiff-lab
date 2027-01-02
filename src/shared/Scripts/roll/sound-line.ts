@@ -39,9 +39,11 @@ export class SoundLine {
         return this.stretch.span !== null && (this.held || this.glide !== null || this.clock.playing);
     }
 
-    /** Another stretch, or none (`FallingNotes.setPassage`). */
+    /** Another stretch, or none (`FallingNotes.setPassage`); a finger that leads the former one lets go of it. */
     take(span: Span | null, once: boolean, from: number): void {
         this.glide = null;
+        this.taken = null;
+        this.drag.release();
         this.stretch.take(span, once, from, performance.now());
         this.clock.keepTo(span, once);
     }

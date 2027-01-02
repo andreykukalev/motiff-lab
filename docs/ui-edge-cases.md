@@ -3869,8 +3869,8 @@ Brief 4.3.15, 4.4.9 to 4.4.14, 4.6.9, 7.1 rules 13 to 19; kit rules (revision 54
 - `E-large-6` · A place with no repeated figure and no syncopation · «Разобрать» and its row are not in «Ритм»; no
   «Синкоп здесь нет», no count of findings · brief 4.6.9 («если сказать нечего, приложение молчит»), 7.1 rule 19 ·
   `PlaceRhythmTests` (music-core)
-- `E-large-7` · A tap on the two hands' strip beside the bars (the hands' names, over and under the lines) · it is
-  the empty paper's (E-paper-22); inside a bar the sound's cursor goes to that tick, on a stroke to its start · BP-06 · `roll-rhythm.test.mjs`
+- `E-large-7` · A tap on the two hands' strip beside the strokes, or on the hands' names, under which strokes have gone · it is
+  the empty paper's (E-paper-22); a tap on a stroke brings its start to the line · BP-06; behavior.md, part 9 · `roll-rhythm.test.mjs`
 - `E-large-8` · «Счёт над нотами» while sight-reading · the count is not drawn there (the pages' layer;
   the card is engraved apart); it is back with the pages · self-decided, question in the pull request ·
   `page-count.test.mjs`
@@ -3903,8 +3903,8 @@ Brief 4.3.15, 4.4.9 to 4.4.14, 4.6.9, 7.1 rules 13 to 19; kit rules (revision 54
 - `E-large-18` · A panel at the side and «Падающие ноты» · never together: the one opened closes the other, in one motion, and seen in the one frame where
   both are still open is the one opened last · behavior.md, part 9; the frame self-decided · `PolkaFallingWindowTests.testThePanelOpenedLastIsTheOneSeen`,
   `PolkaFrameMotionTests.testWhatStandsAtTheFootComesAsThePanelGoes`
-- `E-large-19` · «−» and «+» of the two hands' rhythm · a bar fewer or more in view, the button off at the end; it opens with about as much as
-  the canvas shows, thirty sixteenths, in whole bars · IN-10; the number of bars self-decided · `rhythm-zoom.test.mjs`
+- `E-large-19` · «−» and «+» of the two hands' rhythm · a bar fewer or more in view, the button off at the end; it opens on two bars in
+  any meter, and bars of another length leave that number · instruction of 1.01, part 5 (the canvas draws more of a short bar) · `rhythm-zoom.test.mjs`
 - `E-large-20` · The panel closed and opened again · the falling notes, two bars and five octaves, whatever it was left in; «Ритм двух рук» is a tap
   away · instruction of 1.01, parts 1 and 5 · `PolkaFallingWindowTests.testEachOpeningBeginsWithTheFallingNotes`
 - `E-large-21` · A notice told while the panel is open · on the line of the map, as anywhere: the map stays under the panel · behavior.md, part 9 · none (device check)
@@ -3914,8 +3914,8 @@ Brief 4.3.15, 4.4.9 to 4.4.14, 4.6.9, 7.1 rules 13 to 19; kit rules (revision 54
 - `E-large-23` · Half the screen, or the iPad upright · the hands' colours go and the scale goes to a second row; that the app worked the hands out itself is
   said in every width; in a third the views' words take a second line before the × gives way · IN-50, IN-51 ·
   `PolkaNarrowRowsTests.testTheLanesViewsAndTheirCloseFitAThirdOfTheScreen`
-- `E-large-24` · The panel is open and the PDF is shown · it closes, so its button is not lit over the pages; pressed there it brings
-  the lanes back in their view, and their × leads to the PDF · walk of 1.29 · `PolkaPdfBesideTests.testTheFallingNotesComeBackFromOverThePdf`
+- `E-large-24` · The panel is open and the PDF is shown · it closes, so its button is not lit over the pages; pressed there it opens
+  on the falling notes, and their × leads to the PDF · walk of 1.29 · `PolkaPdfBesideTests.testTheFallingNotesComeBackFromOverThePdf`
 - `E-large-25` · The cursor is off the sheet over the falling notes · no sign «21.» there: the lanes show the cursor's moment, and the sheet follows
   it again with the next Play · NT-09 is of the notes' screen; Andrei's build 1.30 · none (device check)
 - `E-large-26` · «Закладки» while the panel is open · the top bar stays whole; its list opens at the side and closes the panel (E-large-18); under 500 wide the

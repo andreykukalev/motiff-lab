@@ -12,15 +12,21 @@ const opened = (barTicks, width = 907) => {
     return zoom;
 };
 
-test("an opening shows about thirty sixteenths in whole bars, at least one", () => {
-    assert.deepEqual([720, 960, 1440, 1920, 9600].map((ticks) => opened(ticks).report().bars), [5, 4, 3, 2, 1]);
-    assert.equal(opened(720).scale, 907 / (5 * 720), "as the canvas draws it");
+test("an opening shows two bars, and bars of another length or another room do not change the number", () => {
+    const zoom = opened(1440);
+    assert.equal(zoom.report().bars, 2);
+    zoom.fit({ barTicks: 1920, width: 500, touch: 44 });
+    assert.equal(zoom.report().bars, 2);
+    assert.equal(zoom.scale, 500 / (2 * 1920));
+    zoom.step("timeOut");
+    zoom.fit({ barTicks: 720, width: 907, touch: 44 });
+    assert.equal(zoom.report().bars, 3, "the musician's own");
 });
 
 test("a step is a bar, never narrower than two touch targets; a pinch settles on whole bars; the next opening forgets both", () => {
     const zoom = opened(720);
     zoom.step("timeIn");
-    assert.equal(zoom.report().bars, 4);
+    assert.equal(zoom.report().bars, 1);
     zoom.scaleTo(907 / (6.4 * 720));
     assert.ok(Math.abs(zoom.scale - 907 / (6.4 * 720)) < 1e-9);
     zoom.settle();
@@ -34,5 +40,5 @@ test("a step is a bar, never narrower than two touch targets; a pinch settles on
     }
     assert.deepEqual([zoom.report().bars, zoom.report().timeOut, zoom.report().timeIn], [1, true, false]);
     zoom.open();
-    assert.equal(zoom.report().bars, 5);
+    assert.equal(zoom.report().bars, 2);
 });
