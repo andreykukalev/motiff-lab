@@ -86,10 +86,10 @@ export function fallLines({ at }: Parameters<PageCommands["fallLines"]>[0]): Fal
 }
 
 /**
- * A finger holds the panel's edge (`on`): the line on the screen goes to the view's top, and the sheet keeps its size; or none does, and the
- * two lines told last stand over the panel as it is. Where the panel did not come after all, its lines are not waited for.
+ * A finger holds the panel's edge (`on`): the line on the screen goes to the view's top, and the sheet keeps its size; or none does, and it has its
+ * lines' size in the room as it is. `stand`: the two lines told last stand there whole again. Where the panel did not come after all, they are not waited for.
  */
-export function fallHold({ on }: Parameters<PageCommands["fallHold"]>[0]): FallSheet | null {
+export function fallHold({ on, stand }: Parameters<PageCommands["fallHold"]>[0]): FallSheet | null {
     if (shape === null) {
         coming = false;
         return null;
@@ -101,7 +101,7 @@ export function fallHold({ on }: Parameters<PageCommands["fallHold"]>[0]): FallS
             standUpper();
         } else if (Math.abs(shareNow() - share) * window.innerWidth > 1) {
             standAnew();
-        } else {
+        } else if (stand) {
             travel(standUpper);
         }
         return null;

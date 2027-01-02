@@ -78,14 +78,14 @@ final class PolkaFallHeight: ObservableObject {
     }
 
     /// The panel stands, and the two lines on the screen are asked for again: by two touches of its edge it is at them, whatever height it had; after the
-    /// iPad was turned or the notes engraved anew (`keeps`) as high as the finger left it. Where the height is the same, the page is to stand them there itself.
+    /// iPad was turned or the notes engraved anew (`keeps`) as high as the finger left it. Where the height is the same, the page is to stand them there, or only to give them their size.
     func fitAgain(keeps: Bool = false) async {
         let was = height(in: room.size)
         let told = PolkaFallSheet(try? await page.call(.fallLines, [:] as [String: Any]))
         guard let told, finger == nil else { return }
         sheet = told
         if !keeps { chosen = nil }
-        if height(in: room.size) == was { await page.send(.fallHold, ["on": false]) }
+        if height(in: room.size) == was { await page.send(.fallHold, ["on": false, "stand": !keeps]) }
     }
 
     /// The panel goes: a finger on its edge leads it no more, and the page waits for it no longer if it had not come yet.

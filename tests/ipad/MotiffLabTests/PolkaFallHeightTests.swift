@@ -13,7 +13,8 @@ final class PolkaFallHeightTests: XCTestCase {
 
         func run(_ command: PageCommand, _ argument: Any?) async throws -> Any? {
             let on = (argument as? [String: Any])?["on"] as? Bool
-            asked.append(command.rawValue + (on.map { " \($0)" } ?? ""))
+            let stand = (argument as? [String: Any])?["stand"] as? Bool ?? false
+            asked.append(command.rawValue + (on.map { " \($0)" } ?? "") + (stand ? " stand" : ""))
             return on == false ? nil : sheet
         }
 
@@ -89,7 +90,9 @@ final class PolkaFallHeightTests: XCTestCase {
     func testTheSameHeightStandsTheLinesAgain() async {
         let (page, height) = await opened(wide)
         await height.fitAgain()
-        XCTAssertEqual(page.asked, ["fallLines", "fallLines", "fallHold false"])
+        XCTAssertEqual(page.asked, ["fallLines", "fallLines", "fallHold false stand"])
+        await height.fitAgain(keeps: true)
+        XCTAssertEqual(page.asked.last, "fallHold false", "engraved anew, the notes stay where they were")
         height.step(1)
         await height.fitAgain(keeps: true)
         XCTAssertEqual(height.height(in: wide), 348 + PolkaLaneMeasure.heightStep)

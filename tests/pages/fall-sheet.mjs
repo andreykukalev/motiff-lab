@@ -102,11 +102,30 @@ async function faultsIn(page, shape) {
     await wait(page, 100);
     await page.evaluate(() => {
         window.motiff.fallLines({});
-        window.motiff.fallHold({ on: false });
+        window.motiff.fallHold({ on: false, stand: true });
     });
     await wait(page, 450);
     const again = (await seen(page)).lines[0]?.tick;
     await whole(again, "asked for again at the same height");
+
+    // The cursor on the cut second line, and the finger lets go where it is whole: the notes do not go on to it after the finger.
+    const tight = await open(starts[1]);
+    const low = Math.min(tight.two, tight.most);
+    await resized(notesRoom((tight.line + low) / 2));
+    await page.evaluate((tick) => { window.motiff.playing({ tick, playing: false }); }, starts[2]);
+    await page.evaluate(() => { window.motiff.fallHold({ on: true }); });
+    await wait(page, 450);
+    // Under the finger the room is that over the lowest panel, and let go it is lower.
+    await resized(notesRoom(low) + 40);
+    await resized(notesRoom(low));
+    await page.evaluate(() => { window.scrollBy(0, 1); });
+    await wait(page, 100);
+    const led = await seen(page);
+    await page.evaluate(() => { window.motiff.fallHold({ on: false }); });
+    await wait(page, 450);
+    const rests = await seen(page);
+    if (led.lines[0]?.tick !== starts[1]) fault(`led with the cursor on the cut line, ${led.lines[0]?.tick} is the upper one`);
+    if (rests.lines[0]?.tick !== starts[1]) fault(`let go, the notes went on to ${rests.lines[0]?.tick}`);
 
     // The cursor's line partly cut is in sight: «Назад к такту…» is not there, and the line of the lanes is its own.
     await open(starts[1]);

@@ -218,8 +218,8 @@ export interface PageCommands {
     pageView(chosen: { turning?: string; size?: string; ahead?: boolean; fall?: string }): void;
     /** The two lines on the screen that are to stand over the falling notes, the upper one with the bar at `at` where it is told (page-fall-sheet.ts); null with no notes. */
     fallLines(asked: { at?: number }): FallSheet | null;
-    /** A finger holds the edge of their panel (`on`), and the notes are laid out once, or it let go. */
-    fallHold(asked: { on: boolean }): FallSheet | null;
+    /** A finger holds the edge of their panel (`on`), and the notes are laid out once, or it let go; `stand`: the lines told last are to stand whole at the height there is. */
+    fallHold(asked: { on: boolean; stand?: boolean }): FallSheet | null;
     /** The app gives the notes another room next and moves them there itself: where the page stands is noted (page-motion.ts). */
     leave(): void;
     /** Once the notes stand in the room given since `leave`: how their page came there; null where no page was in view. `more`: the way goes on with another call. */
