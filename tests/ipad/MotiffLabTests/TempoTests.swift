@@ -161,6 +161,7 @@ final class TempoTests: XCTestCase {
         let words = PolkaTempoWords(UIText(language: "ru"), try tempo(countTicks: 240))
         XCTAssertEqual(words.number(0.7), "♪ = 101")
         XCTAssertEqual(words.share(0.7), "(0.7×)")
+        XCTAssertEqual(words.underNumber(0.7), "0,7×", "on the shelf, as NT-01 writes it")
         XCTAssertEqual(words.end(0.1), "14 (0.1×)")
         XCTAssertEqual(words.end(1.25), "180 (1.25×)")
         XCTAssertEqual(words.said(0.7), SaidWords(shown: "♪ = 101 (0.7×)", spoken: "восьмая 101 в минуту, 0.7 от темпа пьесы"))
@@ -168,6 +169,7 @@ final class TempoTests: XCTestCase {
         XCTAssertEqual(PolkaBehavior.tempoPresets.map(words.beats), ["36", "72", "108", "144", "180"])
         let english = PolkaTempoWords(UIText(language: "en"), try tempo(countTicks: 240)).said(0.7)
         XCTAssertEqual(english.shown, "♪ = 101 (0.7×)")
+        XCTAssertEqual(PolkaTempoWords(UIText(language: "en"), try tempo(countTicks: 240)).underNumber(0.7), "0.7×")
         XCTAssertFalse(english.spoken.contains("polkaPiece"), english.spoken)
     }
 

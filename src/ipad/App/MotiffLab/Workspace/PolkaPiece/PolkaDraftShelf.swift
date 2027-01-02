@@ -70,7 +70,7 @@ struct PolkaDraftShelf: View {
 
     private func edge(_ icon: PolkaIconName, _ title: String, selected: Bool, unavailable: String? = nil, action: @escaping () -> Void) -> some View {
         PolkaShelfIconButton(icon: icon, title: text[title], selected: selected, unavailable: unavailable,
-                             size: CGSize(width: PolkaSize.shelfIcon, height: PolkaSize.reach), iconSize: PolkaMeasure.iconShelfQuiet, quiet: true, action: action)
+                             size: CGSize(width: PolkaSize.shelfIcon, height: PolkaSize.reach), iconSize: PolkaMeasure.iconShelfQuiet, action: action)
     }
 
     /// Why the row chosen cannot be changed: it is not there yet, or it is no try of the draft.

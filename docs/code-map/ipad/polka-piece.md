@@ -161,11 +161,11 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   place, named by the own phrase or part it is over its bars («Часть 3б», «Фраза 2» / «5–8»), a named one by its name, any other
   place by its bars over «такты» (`PlaceName`, `Workspace/PhrasePlace.swift`, the one rule, through
   `PolkaPiecePhrases.words(of:titled:)`), or by the name its bookmark has, with the flag of its bookmark (`PolkaPieceBookmarks.flip`), «^» to the place's panel, a popover over it in landscape, not modal; with no
-  place what `PolkaPlaceAtCursor` found, dashed; the arrows by `PolkaPhraseArrows`; «+1 · с 21.» in place of the bars while «+1 перед местом» sounds a bar; `PolkaPieceLabelPicker` over
+  place what `PolkaPlaceAtCursor` found, dashed; the arrows by `PolkaPhraseArrows`; «+1 · с 21.» under the bars or the name while «+1 перед местом» sounds a bar; `PolkaPieceLabelPicker` over
   the place; `PolkaPieceShelfHint`, what stands right of the second arrow: «Подсказка» while the notes are hidden, B-09, the hints' only place), `PolkaPieceHands.swift` (issue #1200: left, both, right in one plate, one
   touch each, `sounding`: both where the notes do not tell the hands apart),
-  `PolkaPlacePanel.swift` (PS-04: the place's panel, rows of 64: «+1 перед местом» as a switch with its footnote in an (i)
-  or why it cannot act in its second line, «+1 после места» with what the place becomes and the button «До 5.»;
+  `PolkaPlacePanel.swift` (PS-04: the place's panel, rows of 64: «+1 перед местом» as a switch,
+  in its second line why it cannot act, «+1 после места» with what the place becomes and the button «До 5.»;
   «Назвать» only when the caller
   gives it (`name`, for any place: `PolkaPieceBookmarks.asking`, the screen's `PolkaPieceDialog`, the kit's `PolkaNameDialog`), «Метка приёма» with the place's labels and «Поставить» (`label`), the first row, «Снять место»; «Фраза» is `PolkaPlacePhrase.swift`: `PolkaPlacePhrase`, what the place is to the phrases (free, own, inside, over) and why it cannot be one, and its row; `popoverReach`, how far its popover
   reaches from the shelf's middle, for the notices beside it),
@@ -340,7 +340,7 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   that the musician's reading changed), `PolkaOwnChord.swift` (B-18: `PolkaOwnChord`, the one owner of the bar whose chord is open, its `sheet` and the chord put
   together, `chosen`; `put` and `clear` go through `PolkaOwnReading`; `PolkaChordParts`, a chord's symbol by its parts), `PolkaReferenceHeard.swift` (a chord or a scale of the
   reference heard at the place), their panels `PolkaHarmonyPanel.swift` and `PolkaOwnChordPanel.swift` (`PolkaChordKeys`), tests `PolkaHarmonyTests.swift`; the shelf's `PolkaPieceShelfMiddle` («звучат аккорды» or «звучит
-  только ритм», else «ноты спрятаны», in `PolkaPlaceBlock.state`, `state(chords:rhythm:hidden:)`),
+  только ритм», else «ноты спрятаны», `state(chords:rhythm:hidden:)`, under the place's name or, where it has none, its bars, `over`),
   `PolkaWorkTrace.swift` (brief 4.3.16, 4.3.17, 7.34, B-106: the trace of the musician's work, from what is already
   kept: `WorkTrace.places` joins the piece's path memory, `path`, and the takes of `TakesStore` into `WorkTracePlace`s,
   `lines` says what was done and when last with no count, `place(at:)` the stretch a touch means; the model
@@ -349,10 +349,10 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   and `PolkaWorkTraceViews.swift` (the card `PolkaWorkTraceCard` «Здесь вы
   работали», which names a stretch that is an own phrase or part as `PlaceName` does, `WorkTrace.name`, `spokenName`, and `PolkaToolsBar`, what VoiceOver's bar says of its chord and of the work done there),
   `PolkaMetronomePanel.swift` (IN-27: the switch under the header, `PolkaMetronomeSwitchRow`, a PDF's too; «Когда щёлкает», `PolkaMetronomeTempo` with
-  the music's tempo and the metronome's own; «Щелчок и точки вверху», both `MetronomeChoices`; «Что щёлкает» as six choice rows with a picture of each one's bar, «Щелчок с
+  the music's tempo and the metronome's own; «Щелчок и точки», both `MetronomeChoices`; «Что щёлкает» as six choice rows with a picture of each one's bar, «Щелчок с
   перерывами» with its two counts and the bars in turn; the choice is `Metronome.pattern`, the pictures are music-core's
   `metronome.clicks` answers, read off the main thread after the panel's first frame),
-  `PolkaPieceTempo.swift` (NT-01: the notes' tempo on the shelf, «♪ = 101» over «(0.7×)» or «до 144» while the ramp climbs, its − and + by a
+  `PolkaPieceTempo.swift` (NT-01: the notes' tempo on the shelf, «♪ = 101» over «0,7×» or «до 144» while the ramp climbs, its − and + by a
   metronome's marks; `PolkaPieceTempoAhead`, its window made once ahead), `PolkaPieceTempoWindow.swift` (IN-22: the number large between −1 and
   +1, the slider, five ready shares, then the next two), `PolkaPieceOwnTempo.swift` («Темп пьесы» with where it comes from and «вернуть 144»;
   `PolkaPieceTempoEdit` tells music-core once the finger rests), `PolkaTempoRamp.swift` (IN-23: «Ускорять по кругу», `line` the round and the next

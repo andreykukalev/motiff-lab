@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The notes' tempo on the shelf (kit of 29.12, «Темп»; canvas NT-01, IN-22): «− ♪ = 101 +» over «(0.7×)», the tempo that
+/// The notes' tempo on the shelf (kit of 29.12, «Темп»; canvas NT-01, IN-22): «− ♪ = 101 +» over «0,7×», the tempo that
 /// sounds and its share of the piece's; over «до 144» while the ramp has not come to its target. − and + go by a metronome's
 /// marks, faster the longer they are held; the number opens the tempo's window and is lit while it is open. The
 /// number alone where the shelf has no room for − and + (a third of the screen), whose −1 and +1 are the window's. Set by
@@ -28,8 +28,8 @@ struct PolkaPieceTempo: View {
         let target = tempo.ramp.flatMap { $0.next == nil ? nil : $0.ramp.target }
         let number = words.number(tempo.share)
         return PolkaTempo(value: number,
-                          caption: target.map { text.format("polkaPiece.tempo.upTo", words.beats($0)) } ?? words.share(tempo.share),
-                          marked: PolkaTempoMark.line(number, PolkaTempoLook.shelf.number), captionIcon: .stopwatch,
+                          caption: target.map { text.format("polkaPiece.tempo.upTo", words.beats($0)) } ?? words.underNumber(tempo.share),
+                          marked: PolkaTempoMark.line(number, PolkaTempoLook.shelf.number),
                           name: text["polkaPiece.tempo.name"],
                           slower: PolkaAction(title: text["polkaPiece.slower"]) { step(up: false) },
                           faster: PolkaAction(title: text["polkaPiece.faster"]) { step(up: true) },

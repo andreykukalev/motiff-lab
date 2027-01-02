@@ -18,7 +18,7 @@ struct PolkaTempoLook {
 
     /// In a panel (canvas B-65, B-102).
     static let panel = PolkaTempoLook(number: PolkaType.tempo.sized(PolkaTempoMeasure.number))
-    /// The notes' tempo on the shelf (NT-01): «♪ = 101» over «(0.7×)».
+    /// The notes' tempo on the shelf (NT-01): «♪ = 101» over «0,7×».
     static let shelf = PolkaTempoLook(number: PolkaType.tempo, caption: PolkaType.tempoShare, width: PolkaSize.shelfTempo,
                                       gap: PolkaTempoMeasure.captionGap, height: PolkaSize.reach, onShelf: true)
     /// Another number on the shelf, of the metronome (PS-09) or of a recording.
@@ -57,8 +57,6 @@ struct PolkaTempo: View {
     let value: String
     let caption: String?
     var marked: AttributedString?
-    /// Stands before the caption: the stopwatch of the tempo's share.
-    var captionIcon: PolkaIconName?
     let name: String
     let slower: PolkaAction
     let faster: PolkaAction
@@ -145,13 +143,10 @@ struct PolkaTempo: View {
             }
             .polkaText(look.number).monospacedDigit()
             if let caption {
-                HStack(spacing: PolkaSpace.xs) {
-                    if let captionIcon { PolkaIcon(captionIcon, size: PolkaMeasure.iconSmall) }
-                    Text(caption).polkaText(look.caption)
-                        .lineLimit(wide || look.onShelf ? 1 : nil)
-                        .fixedSize(horizontal: wide || look.onShelf, vertical: false)
-                }
-                .foregroundStyle(PolkaColor.textMuted)
+                Text(caption).polkaText(look.caption)
+                    .lineLimit(wide || look.onShelf ? 1 : nil)
+                    .fixedSize(horizontal: wide || look.onShelf, vertical: false)
+                    .foregroundStyle(PolkaColor.textMuted)
             }
         }
         // In a card's row the room is the row's: in the largest text + would stand past its edge.

@@ -13,9 +13,8 @@ import SwiftUI
 /// counts before the notes, are on the shelf, not here. It is a popover over the shelf's middle (PolkaPieceShelfMiddle); while it
 /// is open the place's edges in the notes show their handles (PlaceRings).
 struct PolkaPlacePanel: View {
-    /// How far from the middle of the screen its popover, over the middle of the shelf, reaches to either side
-    /// (PolkaPopoverLayer: the kit's `sm` round its content), for what must stand beside it: the notices.
-    static let popoverReach = PolkaSize.panelWidth / 2 + PolkaSpace.sm
+    /// How far from the middle of the screen its popover, over the middle of the shelf, reaches to either side, for what must stand beside it: the notices.
+    static let popoverReach = PolkaMeasure.placePanel / 2
 
     @ObservedObject var session: PolkaPieceSession
     @ObservedObject var selection: SelectionModel
@@ -56,7 +55,6 @@ struct PolkaPlacePanel: View {
                     PolkaRule(colour: PolkaColor.line)
                     PolkaPlacePhraseRow(place: phrase, text: text, make: { session.phrases.make(chosen) }, remove: session.phrases.remove)
                 }
-                PolkaRule(colour: PolkaColor.line)
                 HStack(spacing: PolkaSpace.sm) {
                     let named = !session.phrases.nameGiven(to: chosen).isEmpty
                     foot(.pencil, text[named ? "polkaPiece.name.change" : "polkaPiece.name"], main: phrase?.refusal(text) != nil) {
@@ -68,8 +66,8 @@ struct PolkaPlacePanel: View {
                 .padding(.top, PolkaSpace.md)
             }
         }
-        // The kit's panel's width, or the screen's where that is narrower.
-        .frame(width: min(PolkaSize.panelWidth, room ?? .infinity))
+        // Of 440 with its margins (PolkaPopoverLayer: the kit's `sm` round its content), or the screen's where that is narrower.
+        .frame(width: min(PolkaMeasure.placePanel - 2 * PolkaSpace.sm, room ?? .infinity))
         // A container of its own, else its id takes the place of the rows' (as PolkaToolsPanel).
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("ml-place-panel")
@@ -89,10 +87,9 @@ struct PolkaPlacePanel: View {
         let why = waits ?? starts
         let title = text["polkaPiece.leadBar"]
         let note = text["polkaPiece.leadBar.note"]
-        // The (i)'s footnote is VoiceOver's in the switch's hint, after what the switch does now (kit 21.12: «текст по
-        // касанию и для VoiceOver»).
+        // What the sheet does not draw is VoiceOver's, in the switch's hint, after what the switch does now.
         let does = why ?? lead.map { text.format("polkaPiece.leadBar.hint", session.placeWords.spokenFrom($0)) }
-        return PolkaPlacePanelRow(sign: .icon(.ctx), title: title, detail: starts, note: why == nil ? note : nil, enabled: why == nil) {
+        return PolkaPlacePanelRow(sign: .canvas(.leadBar), title: title, detail: starts, enabled: why == nil) {
             PolkaSwitch(isOn: Binding(get: { session.leadBar && lead != nil }, set: { on in
                 if on != session.leadBar { session.toggleLeadBar() }
             }), name: title, hint: [does, note].compactMap { $0 }.joined(separator: ". "))
@@ -131,7 +128,7 @@ struct PolkaPlacePanel: View {
         }
     }
 
-    /// «Метка приёма»: «своё слово об этом месте», or the labels the place has, and «Поставить». It needs no sound.
+    /// «Метка приёма»: «своё слово об этом приёме», or the labels the place has, and «Поставить». It needs no sound.
     private var labelRow: some View {
         let title = text["polkaPiece.label.title"]
         let put = text["polkaPiece.label.put"]
@@ -190,40 +187,33 @@ struct PolkaPlacePanel: View {
 
 /// A row of the place's panel: 64 high, an icon of 22, its name in `label` over a
 /// second line where it has one (`detail`, what it makes or why it cannot act), and its control at its end, or under its
-/// words where an accessibility size of the text leaves them no room beside it (E-row-4). Its footnote
-/// (`note`) is folded into an (i) beside the name: a touch shows it under the row, and VoiceOver has it as the
-/// control's hint, so the (i) is not VoiceOver's.
+/// words where an accessibility size of the text leaves them no room beside it (E-row-4).
 struct PolkaPlacePanelRow<Control: View>: View {
     let sign: PolkaMoreItem.Sign
     let title: String
     var detail: String?
     /// The detail is the musician's own words.
     var byHand = false
-    var note: String?
     var enabled = true
     @ViewBuilder let control: () -> Control
-    @State private var noteShown = false
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Group {
-                if typeSize.isAccessibilitySize {
-                    ViewThatFits(in: .horizontal) {
-                        beside
-                        VStack(alignment: .trailing, spacing: PolkaSpace.sm) {
-                            words.frame(maxWidth: .infinity, alignment: .leading)
-                            control()
-                        }
-                    }
-                } else {
+        Group {
+            if typeSize.isAccessibilitySize {
+                ViewThatFits(in: .horizontal) {
                     beside
+                    VStack(alignment: .trailing, spacing: PolkaSpace.sm) {
+                        words.frame(maxWidth: .infinity, alignment: .leading)
+                        control()
+                    }
                 }
+            } else {
+                beside
             }
-            .padding(.vertical, PolkaSpace.sm)
-            .frame(minHeight: PolkaSize.reach)
-            if noteShown, let note { PolkaInfoText(detail: note).padding(.bottom, PolkaSpace.md) }
         }
+        .padding(.vertical, PolkaSpace.sm)
+        .frame(minHeight: PolkaSize.reach)
         .padding(.horizontal, PolkaSpace.sm)
     }
 
@@ -239,7 +229,6 @@ struct PolkaPlacePanelRow<Control: View>: View {
         HStack(spacing: PolkaSpace.md) {
             sign.drawn(PolkaMeasure.iconLarge).foregroundStyle(enabled ? PolkaColor.ink : PolkaColor.nodata)
             PolkaTitleAndDetail(title: title, detail: detail, byHand: byHand, enabled: enabled).accessibilityHidden(true)
-            if let note { PolkaInfoButton(detail: note, shown: $noteShown) }
         }
     }
 }

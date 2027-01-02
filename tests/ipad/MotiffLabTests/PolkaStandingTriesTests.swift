@@ -45,6 +45,9 @@ final class PolkaStandingTriesTests: XCTestCase {
         XCTAssertEqual(PolkaPieceShelfMiddle.under(nil, tried: false, lead: "+1", name: "тема"), .said("+1"))
         XCTAssertEqual(PolkaPieceShelfMiddle.under(nil, tried: false, lead: nil, name: "тема"), .name("тема"))
         XCTAssertNil(PolkaPieceShelfMiddle.under(nil, tried: false, lead: nil, name: nil))
+        XCTAssertEqual(PolkaPieceShelfMiddle.over(.said("ноты спрятаны"), name: "Тема"), "Тема", "its name over what is on for it (B-41)")
+        XCTAssertNil(PolkaPieceShelfMiddle.over(.name("Тема"), name: "Тема"), "its bars over its name")
+        XCTAssertNil(PolkaPieceShelfMiddle.over(.said("+1"), name: nil))
     }
 
     /// Put in, the try is told to the page, and neither the app's chords nor its fingers are of the place; taken out, all is as before. The try stays in the draft.

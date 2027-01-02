@@ -51,6 +51,10 @@ enum PolkaCountMeasure {
     static let pictureDot: CGFloat = 9
     /// canvas IN-27: точки картинки через 15, между ними 6
     static let pictureGap: CGFloat = 6
+    /// canvas IN-27, B-44: «Что щёлкает», доли картинки через 36, её части делят это место поровну
+    static let pictureBeat: CGFloat = 36
+    /// canvas IN-27, B-44: «Что щёлкает», картинка такта 114 у всех строк
+    static let pictureBar: CGFloat = 114
     /// canvas IN-27: черта вступления 2,5×16 edge
     static let pictureLine: CGFloat = 2.5
     /// canvas IN-27: черта вступления 2,5×16 edge

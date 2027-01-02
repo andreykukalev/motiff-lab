@@ -21,6 +21,12 @@ struct PolkaTempoWords {
     /// «(0.7×)» beside the number; nil where the number is the share.
     func share(_ share: Double) -> String? { reading == nil ? nil : "(\(times(share)))" }
 
+    /// «0,7×» under the number on the shelf, where the canvas writes it alone and as the language does (NT-01, IN-21); nil where the number
+    /// is the share.
+    func underNumber(_ share: Double) -> String? {
+        reading == nil ? nil : times(share).replacingOccurrences(of: ".", with: text.locale.decimalSeparator ?? ".")
+    }
+
     /// «14 (0.1×)».
     func end(_ share: Double) -> String { [beats(share), self.share(share)].compactMap { $0 }.joined(separator: " ") }
 

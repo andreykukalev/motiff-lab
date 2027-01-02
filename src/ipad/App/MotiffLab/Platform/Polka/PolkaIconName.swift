@@ -137,7 +137,7 @@ extension PolkaIconName {
     var coloured: Bool { self == .stopkaDobavit || self == .stopkaLezhit }
 }
 
-/// The 27 signs the canvas draws that the kit's icons lack (tools/polka/canvas-signs.json, each with its source): an image of
+/// The 28 signs the canvas draws that the kit's icons lack (tools/polka/canvas-signs.json, each with its source): an image of
 /// PolkaIcons.xcassets each, under PolkaCanvas/.
 enum PolkaSignName: String, CaseIterable, Sendable {
     case sightReading = "sight-reading"
@@ -157,6 +157,7 @@ enum PolkaSignName: String, CaseIterable, Sendable {
     case chooseLine = "choose-line"
     case pdfMark = "pdf-mark"
     case classics
+    case leadBar = "lead-bar"
     case bookmarkOn = "bookmark-on"
     case ornaments
     case grip
