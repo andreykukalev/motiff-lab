@@ -136,9 +136,15 @@ struct PolkaStackList: View {
     }
 
     private func list(_ pieces: [LibraryEntry]) -> some View {
-        ScrollView {
+        // Lazy rows do not say how high they all are: only a long list is of them, and its height is counted.
+        let counted = CGFloat(pieces.count) * PolkaStackMeasure.row, long = counted > 2 * PolkaStackMeasure.card
+        return ScrollView {
             Group {
-                if pieces.count > Self.few { LazyVStack(spacing: 0) { rows(pieces) } } else { VStack(spacing: 0) { rows(pieces) } }
+                if long {
+                    LazyVStack(spacing: 0) { rows(pieces) }.transition(.identity)
+                } else {
+                    VStack(spacing: 0) { rows(pieces) }.transition(.identity)
+                }
             }
             .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(PolkaStackFlight.space)) } action: { flight.others = $0 }
         }
@@ -146,14 +152,10 @@ struct PolkaStackList: View {
         .id(search)
         .scrollBounceBehavior(.basedOnSize)
         .scrollDismissesKeyboard(.immediately)
-        // Lazy rows do not say how high they all are.
-        .frame(idealHeight: pieces.count > Self.few ? CGFloat(pieces.count) * PolkaStackMeasure.row : nil)
+        .frame(idealHeight: long ? counted : nil)
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(PolkaStackFlight.space)) } action: { flight.window = $0 }
         .layoutValue(key: PolkaStackPart.self, value: .others)
     }
-
-    /// As many rows as are all laid out at once: more than any window has in view.
-    private static let few = 30
 
     private func rows(_ pieces: [LibraryEntry]) -> some View {
         ForEach(pieces) { entry in

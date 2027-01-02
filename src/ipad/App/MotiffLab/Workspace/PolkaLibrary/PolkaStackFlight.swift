@@ -21,7 +21,7 @@ final class PolkaStackFlight: ObservableObject {
     /// «Недавние» whole, as they are scrolled, and the part of them that is seen.
     var others = CGRect.zero { didSet { aim() } }
     var window = CGRect.zero { didSet { aim() } }
-    /// How far down «Недавние» the piece goes, until its row there calls it: one out of sight is not drawn.
+    /// How far down «Недавние» the piece goes, until its row there calls it: one out of sight does not.
     private var share: CGFloat?
 
     /// The piece leaves its row: to the stack, or to «Недавние».
@@ -55,10 +55,10 @@ final class PolkaStackFlight: ObservableObject {
         withAnimation(Self.move) { way?.place = place }
     }
 
-    /// Where a row stands now; the one a piece flies to calls it there, and a row on its way out does not.
+    /// Where a row stands now; the one a piece flies to calls it there, and a row on its way out or out of sight does not.
     func stands(_ entry: LibraryEntry, onStack: Bool, at place: CGRect) {
         places[entry.url] = place
-        guard let way, way.entry.url == entry.url, way.toStack == onStack else { return }
+        guard let way, way.entry.url == entry.url, way.toStack == onStack, onStack || window.isEmpty || window.intersects(place) else { return }
         share = nil
         goes(to: place)
     }
