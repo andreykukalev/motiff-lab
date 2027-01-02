@@ -406,6 +406,7 @@
   --polka-measure-library-missing: 0.14;
   --polka-measure-video-dialog-width: 900px;
   --polka-measure-play-circle: 48px;
+  --polka-measure-place-panel: 440px;
   --polka-measure-place-side: 48px;
   --polka-measure-shelf-back-corner: 14px;
   --polka-measure-shelf-back-corner-width: 2.5px;
@@ -577,6 +578,8 @@
   --polka-measure-count-ring: 2px;
   --polka-measure-count-picture-dot: 9px;
   --polka-measure-count-picture-gap: 6px;
+  --polka-measure-count-picture-beat: 36px;
+  --polka-measure-count-picture-bar: 114px;
   --polka-measure-count-picture-line: 2.5px;
   --polka-measure-count-picture-line-height: 16px;
   --polka-measure-count-fade-first: 0.6;

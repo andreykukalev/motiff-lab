@@ -3,8 +3,8 @@ import SwiftUI
 /// The place in the middle of the shelf (kit rules, «Полка „Место в центре“», 29.12; canvas NT-02, NT-04, PS-07, B-41, B-118,
 /// R-01), one frame of one size, `size.shelf-place` wide, in every state, so nothing beside it moves:
 /// - taken: filled `on` with no frame; the flag on the left puts the place in the bookmarks or takes it out (`flag`),
-///   the cross on the right lets the place go (`clear`), and between them its bars over its name in the musician's hand, or over what
-///   is on for it in the app's («звучит только ритм»; B-41, B-49). Where it has a panel (`panel`) its words open it;
+///   the cross on the right lets the place go (`clear`), and between them its bars over its name, or its name
+///   over what is on for it («звучит только ритм»; B-41, B-49). Where it has a panel (`panel`) its words open it;
 /// - a row of a draft's sheet: its name over its bars, with a small «^» beside them, «v» while the list is open;
 /// - offered: the same frame dashed with a «+» on the right, the bars of the phrase or the line at the cursor; the whole of it is one button
 ///   that takes it (`take`);
@@ -25,10 +25,11 @@ struct PolkaPlaceBlock: View {
         case offered(bars: String, under: Under)
     }
 
-    /// What stands under the bars. Only the musician's own name is in their hand.
+    /// What stands under the bars, all but the try in the hand's face, as the canvas draws every one (IN-21, B-09, B-41, NE-27).
     enum Under: Equatable {
+        /// What the place is, in `pencil`: its name, or «Строка» of the line offered.
         case name(String)
-        /// The app's words: «звучит только ритм», «+1 · с 21.», «Строка».
+        /// What is on for it, in `ink`: «звучит только ритм», «+1 · с 21.».
         case said(String)
         /// A try stands in the piece there (B-39): green, with a dot.
         case tried(String)
@@ -168,15 +169,13 @@ struct PolkaPlaceBlock: View {
                 .multilineTextAlignment(.center)
             switch under {
             case .name(let name):
-                Text(name).polkaText(PolkaType.handMark.sized(PolkaShelfMeasure.placeName)).foregroundStyle(PolkaColor.pencil)
-                    .lineLimit(1)
-                    .minimumScaleFactor(PolkaBar.leastScale)
+                written(name, PolkaColor.pencil)
             case .said(let words):
-                said(words, PolkaColor.ink)
+                written(words, PolkaColor.ink)
             case .tried(let words):
                 HStack(spacing: PolkaSpace.xxs) {
                     Circle().fill(PolkaColor.trial).frame(width: PolkaShelfMeasure.tryDot, height: PolkaShelfMeasure.tryDot)
-                    said(words, PolkaColor.trialWords)
+                    Text(words).polkaText(PolkaType.labelSm).foregroundStyle(PolkaColor.trialWords).lineLimit(2).multilineTextAlignment(.center)
                 }
             case nil:
                 EmptyView()
@@ -184,8 +183,10 @@ struct PolkaPlaceBlock: View {
         }
     }
 
-    private func said(_ words: String, _ colour: Color) -> some View {
-        Text(words).polkaText(PolkaType.labelSm).foregroundStyle(colour).lineLimit(2).multilineTextAlignment(.center)
+    private func written(_ words: String, _ colour: Color) -> some View {
+        Text(words).polkaText(PolkaType.handMark.sized(PolkaShelfMeasure.placeName)).foregroundStyle(colour)
+            .lineLimit(1)
+            .minimumScaleFactor(PolkaBar.leastScale)
     }
 
     /// A draft's row: its name, in the musician's hand where it is `own`, over its bars with «^» where a touch opens the list of the rows.

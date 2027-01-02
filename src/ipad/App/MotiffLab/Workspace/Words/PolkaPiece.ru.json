@@ -231,7 +231,7 @@
   "polkaPiece.compare.to.spoken": "Открыть в нотах: {0}",
   "polkaPiece.compare.failed": "Не получилось сравнить эти места.",
   "polkaPiece.label.title": "Метка приёма",
-  "polkaPiece.label.own": "своё слово об этом месте",
+  "polkaPiece.label.own": "своё слово об этом приёме",
   "polkaPiece.label.put": "Поставить",
   "polkaPiece.label.title.place": "Метка приёма · {0}",
   "polkaPiece.label.field": "Найти или написать свою метку",

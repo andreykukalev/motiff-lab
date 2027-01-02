@@ -3,14 +3,15 @@ import XCTest
 
 /// The screens' two appearances the journeys of a piece worked at are taken in: light in landscape, which also asserts
 /// in the walk without pictures, and dark in portrait, only when the pictures are asked for (SCREENS_DIR); and light in
-/// portrait where the screen differs in kind, or in half the screen beside another app.
+/// portrait or dark in landscape where the screen differs in kind, or in half the screen beside another app.
 @MainActor
 enum ScreensLook {
-    case light, dark, lightPortrait, half
+    case light, dark, lightPortrait, darkLandscape, half
 
     /// The screen stands as on the whole iPad in landscape: one row of the shelf, its panels beside the notes.
-    var wide: Bool { self == .light }
-    var landscape: Bool { self == .light || self == .half }
+    var wide: Bool { self == .light || self == .darkLandscape }
+    var landscape: Bool { wide || self == .half }
+    var isDark: Bool { self == .dark || self == .darkLandscape }
     /// What the launch says of it: half of an 11-inch iPad's screen in landscape.
     var arguments: [String] { self == .half ? WindowPart.arguments(590, 820) : [] }
     /// The end of each picture's name.
@@ -19,6 +20,7 @@ enum ScreensLook {
         case .light: "land"
         case .dark: "port-dark"
         case .lightPortrait: "port"
+        case .darkLandscape: "land-dark"
         case .half: "half"
         }
     }
@@ -74,7 +76,7 @@ struct WorkedPiece {
         if look != .light { try Walk.picturesAsked() }
         XCUIDevice.shared.orientation = look.landscape ? .landscapeLeft : .portrait
         defer { XCUIDevice.shared.orientation = .portrait }
-        let walk = Walk(tag: look.tag, dark: look == .dark, test: test)
+        let walk = Walk(tag: look.tag, dark: look.isDark, test: test)
         walk.launch(["-ml-screens-reset", "-ml-screens-spoken"] + look.arguments + arguments)
         defer { walk.app.terminate() }
         do {

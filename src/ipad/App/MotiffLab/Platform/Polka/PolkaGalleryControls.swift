@@ -65,9 +65,9 @@ struct PolkaGalleryShelf: View {
                     PolkaShelfArrow(way: .forward, title: "Следующая фраза", leads: ("3", "Фраза 3, такты 9–15")) {}
                     PolkaShelfArrow(way: .back, title: "Предыдущая фраза", why: "Своих фраз нет") {}
                     PolkaShelfArrow(way: .forward, title: "Следующий отрезок") {}
-                    tempo(caption: "(0.7×)", compact: false)
+                    tempo(caption: "0,7×", compact: false)
                     tempo(caption: "до 144", compact: false)
-                    tempo(caption: "(0.7×)", compact: true)
+                    tempo(caption: "0,7×", compact: true)
                 }
             }
             PolkaGallerySample(name: "Круглая кнопка звука в диалоге: стоит, играет, нажатая, недоступная") {
@@ -108,7 +108,7 @@ struct PolkaGalleryShelf: View {
     }
 
     private func tempo(caption: String, compact: Bool) -> some View {
-        PolkaTempo(value: "♪ = 101", caption: caption, captionIcon: .stopwatch, name: "Темп", slower: polkaGalleryAction("Медленнее"),
+        PolkaTempo(value: "♪ = 101", caption: caption, name: "Темп", slower: polkaGalleryAction("Медленнее"),
                    faster: polkaGalleryAction("Быстрее"), look: .shelf, compact: compact)
     }
 }

@@ -3265,7 +3265,7 @@ Format: id · the case · what the app does · source · tests.
   once; the time is one for all, the kit's 4 s, and what to do stands in the line itself · kit, «Сообщение»; Andrei, 29.12 ·
   read in the code (`PolkaNoticeWait`)
 - `E-pupitr-rest-2` · A footnote folded into an (i) in a panel (the row of what «Отрезки записи» keeps, the headings
-  of «Звук записи», a row of the place's panel) under VoiceOver, a pointer or a second touch · the (i) is no element
+  of «Звук записи») under VoiceOver, a pointer or a second touch · the (i) is no element
   of VoiceOver's: the footnote is read with what it explains (the row's name, the heading's hint); a pointer's hover
   names it; a second touch of the (i) hides the words; each (i) opens by itself, the others stay as they are · kit
   «сноски свёрнуты в (i), текст по касанию и для VoiceOver» · PR 3b.

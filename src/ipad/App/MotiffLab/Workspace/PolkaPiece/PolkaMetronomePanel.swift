@@ -32,7 +32,7 @@ struct PolkaMetronomePanel: View {
                 PolkaClickChoice(title: text["polkaPiece.metronome.what.\(what.rawValue)"], chosen: metronome.pattern.what == what) {
                     metronome.edit { $0.what = what }
                 } picture: {
-                    if let bar = pictures[what] { PolkaClickDots(levels: bar.levels) }
+                    if let bar = pictures[what] { PolkaClickBarPicture(bar: bar) }
                 }
             }
             PolkaPanelHeading(title: text["polkaPiece.metronome.release"])
@@ -301,6 +301,23 @@ struct PolkaClickDots: View {
             Circle().strokeBorder(PolkaColor.controlBorder, lineWidth: PolkaMeasure.controlBorderWidth)
                 .frame(width: PolkaSpace.sm, height: PolkaSpace.sm)
         }
+    }
+}
+
+/// The same bar in a column of its own (IN-27): every beat as wide, the parts of one sharing its room, so the beats of all the rows
+/// stand one under another.
+private struct PolkaClickBarPicture: View {
+    let bar: ClickBar
+
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(Array(bar.levels.enumerated()), id: \.offset) { _, level in
+                PolkaClickDots(levels: [level])
+                    .frame(width: PolkaSpace.md)
+                    .frame(width: PolkaCountMeasure.pictureBeat / CGFloat(bar.parts), alignment: .leading)
+            }
+        }
+        .frame(width: PolkaCountMeasure.pictureBar, alignment: .leading)
     }
 }
 

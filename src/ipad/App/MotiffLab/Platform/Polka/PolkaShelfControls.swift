@@ -9,8 +9,7 @@ import SwiftUI
 /// `pointerHint` gives the pointer other words («+1 перед местом», where the name says «такт») or none ("": «Отсюда»
 /// and «Досюда» are words for VoiceOver alone; kit, «Такты числами»); `hint` says what a press does now. `size` and
 /// `iconSize` are another target's and icon's (the edge's, 48×60; «Отсюда» and «Досюда», an icon of 28 in the shelf's
-/// target, kit «Запись: отрезок, курсор, скорость»). `quiet`, its icon is `text-muted` until it is selected (the
-/// edge's); not `saysSelected`, its look alone tells that it is on (the sound, whose name changes with it).
+/// target, kit «Запись: отрезок, курсор, скорость»). Not `saysSelected`, its look alone tells that it is on (the sound, whose name changes with it).
 struct PolkaShelfIconButton: View {
     let icon: PolkaIconName
     let title: String
@@ -21,20 +20,13 @@ struct PolkaShelfIconButton: View {
     var pointerHint: String?
     var size = CGSize(width: PolkaSize.reach, height: PolkaSize.reach)
     var iconSize = PolkaMeasure.iconShelf
-    var quiet = false
     var saysSelected = true
     var plate = false
     let action: () -> Void
 
     var body: some View {
         let hover = pointerHint ?? title
-        let button = Button(action: action) {
-            if quiet, !selected, unavailable == nil {
-                PolkaIcon(icon, size: iconSize).foregroundStyle(PolkaColor.textMuted)
-            } else {
-                PolkaIcon(icon, size: iconSize)
-            }
-        }
+        let button = Button(action: action) { PolkaIcon(icon, size: iconSize) }
         .buttonStyle(PolkaShelfIconStyle(selected: selected, dimmed: dimmed ? PolkaColor.controlBorder : nil, size: size, plate: plate))
         .polkaUnavailable(unavailable, hint: hint)
         .accessibilityLabel(title)
@@ -152,7 +144,7 @@ struct PolkaShelfArrow: View {
                 if way == .forward { PolkaIcon(.right, size: PolkaMeasure.iconShelfQuiet) }
             }
             // «стр.» is wider than the arrow's target: it stands clear of the place, and what does not fit goes the other way.
-            .padding(way == .back ? .trailing : .leading, caption == nil ? 0 : PolkaSpace.xs)
+            .padding(way == .back ? .trailing : .leading, caption == nil ? 0 : PolkaSpace.sm)
             .frame(width: caption == nil ? nil : width, alignment: way == .back ? .trailing : .leading)
         }
         .buttonStyle(PolkaShelfIconStyle(selected: false, dimmed: why != nil ? PolkaColor.nodata : nil,
