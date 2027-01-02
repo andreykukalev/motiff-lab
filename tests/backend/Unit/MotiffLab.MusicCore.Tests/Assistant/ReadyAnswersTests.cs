@@ -103,13 +103,14 @@ public class ReadyAnswersTests
     }
 
     [Fact]
-    public void A_place_whose_chords_have_no_names_has_no_guess_in_its_answer()
+    public void A_question_with_no_answer_is_not_offered_and_makes_no_guess()
     {
         IReadOnlyList<ReadyAnswer> all = Asked(Score(Bar("C"), Bar("?"), Bar("?"), Bar("F"), Bar("G"), Bar("C")), (1, 3));
 
         Assert.DoesNotContain(all, static ready => ready.Id == "place.harmony");
         ReadyAnswer same = Of(all, "place.sameHarmony");
-        Assert.StartsWith("Ответа нет: без имени 2 из 3", Lead(same), StringComparison.Ordinal);
+        Assert.False(same.Listed);
+        Assert.Equal("Ответа нет: больше половины аккордов этого места осталось без имени.", Lead(same));
         Assert.Empty(same.Answer.Actions);
     }
 

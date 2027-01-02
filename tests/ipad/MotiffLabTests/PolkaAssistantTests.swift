@@ -96,30 +96,12 @@ final class PolkaAssistantTests: XCTestCase {
 
     /// One line at most, and which; the word about Pro in no other place (#1181).
     func testOneLineStandsOverTheField() {
-        func line(_ standing: String? = nil, pro: Bool? = true, listing: Bool = false, begun: Bool = false, choosing: Bool = false,
-                  offers: Bool = true) -> PolkaAssistantFootLine? {
-            .of(standing: standing, hasPro: pro, listing: listing, begun: begun, choosing: choosing, offers: offers)
-        }
-        XCTAssertNil(line(), "the ready questions are in the middle")
-        XCTAssertEqual(line(pro: false), .pro)
-        XCTAssertNil(line(pro: nil), "not known yet")
-        XCTAssertEqual(line("mentor.offline", pro: false), .offline)
-        XCTAssertEqual(line(pro: false, begun: true), .ready)
-        XCTAssertEqual(line(pro: false, begun: true, offers: false), .pro)
-        XCTAssertEqual(line(begun: true, choosing: true), .conversation)
-        XCTAssertEqual(line("mentor.offline", begun: true), .offline)
-        XCTAssertEqual(line("mentor.offline", begun: true, choosing: true), .conversation, "the way back is always there")
-        XCTAssertNil(line("mentor.offline", listing: true, begun: true))
-        XCTAssertNil(line("mentor.pro", pro: false), "the card says it")
-        XCTAssertNil(line("mentor.signIn", pro: false, begun: true))
-    }
-
-    /// What a question came to is never hidden behind the ready questions; one of another conversation leaves them (E-assistant-1).
-    func testAQuestionThatIsOverTakesTheReadyQuestionsAway() {
-        XCTAssertTrue(PolkaAssistantConversation.leavesReady("a", current: "a", standing: nil), "its answer")
-        XCTAssertTrue(PolkaAssistantConversation.leavesReady("a", current: nil, standing: "mentor.noConsent"), "the consent's list")
-        XCTAssertTrue(PolkaAssistantConversation.leavesReady("a", current: "b", standing: "padAssistant.serverError"))
-        XCTAssertFalse(PolkaAssistantConversation.leavesReady("a", current: "b", standing: nil))
+        XCTAssertNil(PolkaAssistantFootLine.of(standing: nil, hasPro: true))
+        XCTAssertNil(PolkaAssistantFootLine.of(standing: nil, hasPro: nil), "not known yet")
+        XCTAssertEqual(PolkaAssistantFootLine.of(standing: nil, hasPro: false), .pro)
+        XCTAssertEqual(PolkaAssistantFootLine.of(standing: "mentor.offline", hasPro: false), .offline)
+        XCTAssertNil(PolkaAssistantFootLine.of(standing: "mentor.pro", hasPro: false), "the card says it")
+        XCTAssertNil(PolkaAssistantFootLine.of(standing: "mentor.signIn", hasPro: false))
     }
 
     // MARK: - The keyboard

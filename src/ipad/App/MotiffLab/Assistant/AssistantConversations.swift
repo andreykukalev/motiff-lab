@@ -88,6 +88,16 @@ final class AssistantConversations: ObservableObject {
         }
     }
 
+    /// «Обсудить»: a new conversation opens that begins with a question the app answered, `exchange`, whose answer is `answer` for the
+    /// next turn. One begun so before with nothing asked in it since opens again instead.
+    func discuss(_ exchange: AssistantExchange, answer: String) {
+        if let begun = chats.first(where: { $0.exchanges.count == 1 && $0.exchanges[0].saysAs(exchange) }) { return open(begun.id) }
+        var first = exchange
+        first.id = UUID().uuidString
+        startNew()
+        join(first, to: asking(), answer: answer)
+    }
+
     /// The question of `exchange`, kept with no answer, leaves its conversation to be asked again.
     func takeBack(_ exchange: AssistantExchange) {
         change { chats in

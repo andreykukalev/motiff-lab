@@ -9,18 +9,12 @@ enum PolkaAssistantMeasure {
     static let fieldLines: Int = 5
     /// canvas B-04, B-24 (29.12): слова в поле вопроса 17
     static let fieldText: CGFloat = 17
-    /// kit-rules, «Ассистент» (29.12): отправка и «Остановить» 36 в зоне 44
-    static let send: CGFloat = 36
     /// canvas B-24, NT-13 (29.12): строка действия под ответом, не ниже 48
     static let row: CGFloat = 48
-    /// canvas B-04, B-24, NT-13 (29.12): скругление вопроса и ответа 16, угол у говорящего 4 (question-bubble-tail)
-    static let corner: CGFloat = 16
     /// canvas B-24, NT-13 (29.12): вопрос справа, не шире 88 % середины: слева не меньше 40
     static let questionLeft: CGFloat = 40
-    /// canvas B-04, NT-16 (29.12): готовый вопрос, не ниже 60
-    static let ready: CGFloat = 60
-    /// behavior.md, часть 9, «Ассистент» (30.12): «Готовые вопросы» со знаком questions 19
-    static let questionsIcon: CGFloat = 19
+    /// canvas B-04, NT-13 (1.01.2027): строка готового вопроса и «Обсудить», не ниже 54
+    static let ready: CGFloat = 54
     /// canvas B-04, B-24 (29.12): между вопросами и ответами 10
     static let gap: CGFloat = 10
     /// canvas B-04, B-24, NT-13 (29.12): поля середины и карточки ответа 14
@@ -51,8 +45,4 @@ enum PolkaAssistantMeasure {
     static let dotThird: CGFloat = 0.25
     /// canvas B-24, B-04: круг значка 28 в начале строки действия
     static let disc: CGFloat = 28
-    /// canvas B-04, B-24: рамка карточки ассистента и его ответа, линия над полем вопроса; цвета нет в tokens.json (instruction 29.12, part 7)
-    static let line = Color(polka: PolkaColorPair(light: PolkaRGBA(0xCFC6B4), dark: PolkaRGBA(0x4A4338)))
-    /// canvas B-04, B-24: «Отправить», пока вопроса нет, значок text-muted; цвета нет в tokens.json (instruction 29.12, part 7)
-    static let sendOff = Color(polka: PolkaColorPair(light: PolkaRGBA(0xD9D3C6), dark: PolkaRGBA(0x3A352C)))
 }

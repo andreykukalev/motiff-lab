@@ -86,8 +86,9 @@ public class HarmonyReturnsTests
     }
 
     [Theory]
-    [InlineData("Am E? C? F G C", 1, 4, "Ответа нет: без имени 2 из 4 аккордов этого места.")]
-    [InlineData("Am E C? F? G? C?", 1, 2, "Ответа нет: без имени 4 из 6 аккордов пьесы.")]
+    [InlineData("Am E? C? F G C", 1, 4, "Ответа нет: половина аккордов этого места осталась без имени.")]
+    [InlineData("Am E? C? F G C", 2, 2, "Ответа нет: ни один аккорд этого места не назван.")]
+    [InlineData("Am E C? F? G? C?", 1, 2, "Ответа нет: больше половины аккордов пьесы осталось без имени.")]
     public void Where_half_the_chords_have_no_name_it_says_why_there_is_no_answer(string bars, int first, int last, string said)
     {
         // Board B-05: neither a move pieced together from the rest nor "nowhere else".
