@@ -52,10 +52,16 @@ Opening checks the archive, the list and that every piece and file is there. Eac
 while it is copied aside; only then is anything put into the library. Three refusals have their own words: another kind of
 file, damaged, made by a later version (with that version's number).
 
-### 6. Receiving (the next pull requests)
+### 6. Receiving
 
-- A new piece gets a new id. It is already in the library when the id is the same, or when it has a file in common
-  (`SamePiece.Keys`) and the notes, if the package has any, are the same: only then do marks find their places.
+- From another musician a piece is already here when the same notes are in it, byte for byte as imported, whatever either
+  musician corrected since: only then do marks find their places. A piece without notes is here when it is of the same file
+  (`SamePiece.Keys`). From one's own iPad the id alone says it.
+- A piece that is here keeps everything of the musician's; the sender's marks come beside as a layer, those on a PDF's
+  pages only when that PDF is in the piece here. A new piece gets a new id, and the sender's marks are a layer of it too.
+- Adding is made ready in a folder aside and put in place by the app at the end, so stopping it, a damaged file or no space
+  leave the library as it was. Taking it back removes the new pieces and, from the others, the layer alone
+  (`package.unmark`): work done since stays.
 - Someone else's marks are never mixed with one's own. They are a layer of the piece with the signature and the date, shown
   and hidden apart, not editable, removed whole (`ReceivedMarks`). They are never sent on to a third musician.
 - This is project file version 29 (docs/project-file.md, "Version 29"), which also takes the optional `given` of a draft's

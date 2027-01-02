@@ -39,6 +39,8 @@ final class LibrarySync: ObservableObject {
     @Published private(set) var syncing = false
     /// How many pieces stay on this iPad because the free account's room online is full (0025 section 8).
     @Published private(set) var overQuota = 0
+    /// The ids of the pieces that stay on this iPad because they are too large to be kept online.
+    @Published private(set) var tooLarge: Set<String> = []
     /// The pieces a pass resolved with a conflict (v1.6 c-17b), until the player hides them (E-sync-4).
     @Published private(set) var conflicts: [SyncConflict] = []
 
@@ -86,6 +88,7 @@ final class LibrarySync: ObservableObject {
                 return await refresh(account, library, syncOn: syncOn)
             }
             overQuota = outcome.overQuota
+            tooLarge = outcome.tooLarge
             // Kept until the player hides them or a later pass resolves others (E-sync-4).
             if !outcome.conflicts.isEmpty { conflicts = outcome.conflicts }
             // The pass may have written the playlists file: it is read again with the pieces, or alone.
@@ -187,6 +190,7 @@ final class LibrarySync: ObservableObject {
         online = []
         kept = .unknown
         overQuota = 0
+        tooLarge = []
         conflicts = []
     }
 

@@ -77,7 +77,7 @@ public sealed partial record Project
             : this;
 
     /// <summary>
-    /// The piece with its PDF linked again from a file the player picked on this device (version 0.3, «Привязать оригинал»):
+    /// The piece with its PDF, or its photos as one, linked again from a file the player picked on this device (version 0.3, «Привязать оригинал»):
     /// the bytes match the PDF's fingerprint, so the same piece gets its PDF back, its pages linked to the bars as
     /// <paramref name="pages"/> says; null when the file is another one.
     /// </summary>
@@ -86,7 +86,7 @@ public sealed partial record Project
     {
         ArgumentNullException.ThrowIfNull(pdf);
         ArgumentNullException.ThrowIfNull(pages);
-        if (Document is not null || FindOriginal(PieceOriginal.DocumentId) is not { Kind: OriginalKind.Pdf } original)
+        if (Document is not null || FindOriginal(PieceOriginal.DocumentId) is not { Kind: OriginalKind.Pdf or OriginalKind.Images } original)
         {
             throw new InvalidOperationException("Only a piece whose PDF is on another device links it again.");
         }

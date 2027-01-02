@@ -1259,6 +1259,9 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   When the copy cannot be kept (the disk full) both stay as they were until the next pass; a copy that waits is never
   written over. Deleting the piece deletes it; signed out or with saving online off it waits on · test 34 of 2026-12-29:
   «правки с обоих на месте» · `CloudSyncWaitingTests`
+- `E-sync-10` · A piece too large to be kept online (413) · it stays on this iPad and is not sent again until it changes here;
+  the copy online before it, if any, stays as it was; which pieces these are is known (`LibrarySync.tooLarge`), the words
+  come with the packages' screens · robustness rule: no repeated request for what cannot succeed · `CloudSyncTests`
 - `E-later-1` · A change tried in a piece a later build saved · refused before anything changes, in the musician's language:
   saved by a newer version, open only to be read, update the app (`LaterBuildsPiece`). Looking, listening, the repeat, the
   tempo and the lines work and go with the opening. A trial that stands in the piece is not heard: the written notes are;

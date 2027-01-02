@@ -105,6 +105,9 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
   one that cannot be read. `ObservationsRecord.swift` (`Observations.json`, docs/observations-file.md: read, add, edit,
   delete, restore; `OwnObservation`), `LabelWordsRecord.swift` (`Labels.json`, docs/labels-file.md: the labels' words, `keep`,
   `edit`, `undo`) and the playlists' record below use it.
+- Packages of pieces (0051, docs/package-file.md, "The calls"). `PackageCore.swift`: `PackageCore.call`, music-core's `package.*` calls, each on a
+  thread of its own with its progress (`PackageProgress`) and stopped by cancelling the task; `PackageAnswers.swift`: what
+  they answer (`PackageContents`, `PackageReady`, `PackageUnmarked`) and why not (`PackageFailure`).
 - The library's playlists file (v1.7 p-4). `PlaylistsRecord.swift`: `PlaylistsRecord.of(folder)`, one per folder,
   `Playlists.json` beside the project files; its one writer (main actor): `move` (the pieces' old `metadata.playlists`,
   each piece once, by `.Playlists-moved.json` beside it: the library's reading, a copy the sync fetched, «Получить

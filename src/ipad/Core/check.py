@@ -10,17 +10,21 @@ from __future__ import annotations
 import ctypes
 import json
 import sys
+import tempfile
 import time
 from pathlib import Path
+
+GOES_ON = ctypes.CFUNCTYPE(ctypes.c_int32, ctypes.c_void_p, ctypes.c_int32, ctypes.c_int64)
 
 
 def main() -> int:
     library = ctypes.CDLL(sys.argv[1])
     piece_path = Path(sys.argv[2] if len(sys.argv) > 2 else Path(__file__).parents[3] / "tests/contracts/elise.musicxml")
-    for name in ("ml_version", "ml_open", "ml_call"):
+    for name in ("ml_version", "ml_open", "ml_call", "ml_package"):
         getattr(library, name).restype = ctypes.c_void_p
     library.ml_open.argtypes = [ctypes.c_char_p, ctypes.c_char_p, ctypes.c_int32, ctypes.c_char_p]
     library.ml_call.argtypes = [ctypes.c_int32, ctypes.c_char_p, ctypes.c_char_p]
+    library.ml_package.argtypes = [ctypes.c_char_p, ctypes.c_char_p, GOES_ON, ctypes.c_void_p]
     library.ml_close.argtypes = [ctypes.c_int32]
     library.ml_close.restype = ctypes.c_int32
     library.ml_free.argtypes = [ctypes.c_void_p]
@@ -87,11 +91,33 @@ def main() -> int:
     started = time.perf_counter()
     saved = call("project.save", '{"now": "2026-11-04T12:00:00Z"}')
     check("project.save", saved.get("format") == "motiff-lab-project" and saved.get("version", 0) >= 12, saved, started)
+    check_package(saved, check, lambda name, request, goes_on: take(library.ml_package(name.encode(), json.dumps(request).encode(), goes_on, None)))
     started = time.perf_counter()
     unknown = call("dance")
     check("error code", unknown.get("error") == "unknownCall", unknown, started)
     check("close", library.ml_close(piece) == 1 and library.ml_close(piece) == 0, {}, time.perf_counter())
     return 1 if failures else 0
+
+
+def check_package(project: dict, check, call) -> None:
+    """A package made of the piece, stopped once and then made whole, looked into and added (decision record 0051)."""
+    with tempfile.TemporaryDirectory() as folder:
+        piece, package, told = Path(folder) / "piece.json", Path(folder) / "package", []
+        piece.write_text(json.dumps(project), encoding="utf-8")
+        make = {"to": str(package), "app": "check", "pieces": [{"file": str(piece)}]}
+        started = time.perf_counter()
+        stopped = call("package.make", make, GOES_ON(lambda _, pieces, copied: 0))
+        check("package, stopped", stopped.get("error") == "stopped", stopped, started)
+        started = time.perf_counter()
+        made = call("package.make", make, GOES_ON(lambda _, pieces, copied: told.append((pieces, copied)) or 1))
+        check("package.make", len(made.get("pieces", [])) == 1 and told == [(1, 0)], made, started)
+        started = time.perf_counter()
+        seen = call("package.look", {"file": str(package)}, GOES_ON())
+        check("package.look", seen == made, seen, started)
+        started = time.perf_counter()
+        added = call("package.add", {"file": str(package), "folder": folder}, GOES_ON())
+        files = [Path(each.get("file", "")) for each in added.get("pieces", [])]
+        check("package.add", len(files) == 1 and files[0].is_file(), added, started)
 
 
 if __name__ == "__main__":

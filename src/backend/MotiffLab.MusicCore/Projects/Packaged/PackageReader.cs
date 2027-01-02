@@ -56,8 +56,15 @@ internal sealed class PackageReader : IDisposable
             throw new PackageException(PackageFailure.Newer, "The piece was saved by a later version of the app.") { App = Manifest.Header.App };
         }
 
-        return Manifest.Header.For == PackageFor.Self ? piece
-            : SharedPiece.Received(piece, Manifest.Pieces[index].Marks, Manifest.Header.CreatedAt);
+        try
+        {
+            return Manifest.Header.For == PackageFor.Self ? piece
+                : SharedPiece.Received(piece, Manifest.Pieces[index].Marks, Manifest.Header.CreatedAt);
+        }
+        catch (ArgumentException reason)
+        {
+            throw PackageException.Damaged("piece", reason);
+        }
     });
 
     /// <summary>
@@ -97,7 +104,7 @@ internal sealed class PackageReader : IDisposable
         {
             return read();
         }
-        catch (Exception reason) when (reason is InvalidDataException or ProjectFileException or EndOfStreamException or ArgumentException)
+        catch (Exception reason) when (reason is InvalidDataException or ProjectFileException or EndOfStreamException)
         {
             throw PackageException.Damaged(what, reason);
         }

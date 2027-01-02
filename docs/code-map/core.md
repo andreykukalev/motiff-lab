@@ -87,9 +87,9 @@ through the facade; the API references it.
   `MergeConflict`s; `MergeRules` says how each part of the file merges, `MergeCheck` is the merge's self-check, c-17a; `LaterAdditions` what an earlier build dropped, kept from this device; a guitar draft's «другая струна» of both copies joined, v1.9 я-2), `PieceDetails`, `PieceOrigin`;
   `Projects.Playlists` (version 1.7): the library's playlists, a file of their own (`PlaylistsFile`, docs/playlists-file.md; its envelope, and how a file is refused, are `Projects/LibraryFile`, shared with the observations' file; `PlaylistsEnvelope`, the public envelope the API checks), `LibraryPlaylists` (the edits, `Moved` from the pieces' `metadata.playlists` into the playlists there, `Joined`: one playlist a name), `PlaylistsMerge` (three-way by playlist id, `Resolve` the copy saved last winning);
   `Projects.Stacks` (0054, docs/stack-file.md): the stack of pieces on all the musician's iPads: `SharedStack` (the last action on each piece, `Settled` its rules), `StackFile`, `StackEnvelope`, `StackMerge` (the later action on each piece; two stacks that never met are united);
-  `Projects.Packaged` (0051, docs/package-file.md): pieces in one file for another musician or one's own iPad: `SharedPiece` (the list of what goes, and the only place to add to it), `PackageWriter` and `PackageReader` over streams the app opens, `PackageManifestFile` (its list), `PackageArchive` (the ZIP's names, sizes, fingerprints), `PackageException` (the three refusals);
+  `Projects.Packaged` (0051, docs/package-file.md): pieces in one file for another musician or one's own iPad: `SharedPiece` (the list of what goes, and the only place to add to it), `PackageWriter` and `PackageReader` over streams the app opens, `PackageManifestFile` (its list), `PackageArchive` (the ZIP's names, sizes, fingerprints), `PackageException` (the three refusals), `SentNotes` (bars taken from a performance as corrections); adding: `PieceArrival` (is the piece here, the piece beside, a new piece with its files), `SenderMarks` (the sender's marks as a layer); the calls `Facade/Packaged`: `PackageCalls` (`package.*`, apart from the facade's registry), `PackageMaking`, `PackageAdding`, `PackageFiles` (the app's files, progress, stopping);
   `ProjectFile` (`Read`, `Write`, `Save`: refuses a file of a later version, `NewerFile` on `Project.Newer`, opened
-  read-only since version 18, the newest one it was taught to read in `Readable`, 29 since build 1.39; the facade's
+  read-only since version 18, the newest one it was taught to read in `Readable`, 29 since build 1.40; the facade's
   `LaterBuildsPiece` refuses what would change such a piece; version 21 since 1.9, with a guitar draft (0038 section 8); version 20 since 1.8, with a recording's frame from the Notes (a Notes' `frameReference`, `frameEntered`; 0037); version 19 since 1.7, with the notes' size a version before 1.28 kept, `Project.LargerNotes`, only read since, its
   rule in `LargerNotes`: 0 to 10 steps of 10 %, clamped on reading) over `Projects.File` (a `*Codec` per part, `UnknownEntities` with `Unknowns`, which also
   keeps the unknown fields of workspace entities, `Legacy`); `ScanOrigin` keeps the PDF pages no engine read (`Unread`,
@@ -169,9 +169,9 @@ through the facade; the API references it.
 
 ## The native build (`src/ipad/Core`)
 
-`Exports.cs`: the C functions `ml_version`, `ml_open`, `ml_call`, `ml_close`, `ml_free` (`include/motifflab_core.h`)
+`Exports.cs`: the C functions `ml_version`, `ml_open`, `ml_call`, `ml_close`, `ml_package`, `ml_free` (`include/motifflab_core.h`)
 over one `MusicCoreFacade` with random ids (`IdSource.Random`); no exception crosses them. `build.sh` packages the xcframework (the `iPad` workflow, on a
-Mac); `check.py` calls a published library. The app's side: `Platform/MusicCore.swift`, `PieceCore.swift`.
+Mac); `check.py` calls a published library. The app's side: `Platform/MusicCore.swift`, `PieceCore.swift`, `PackageCore.swift`.
 
 ## Tests
 

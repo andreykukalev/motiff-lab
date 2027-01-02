@@ -60,7 +60,7 @@ public class ReceivedMarksTests
         Assert.Equal(Worked().Bookmarks, read.Bookmarks);
     }
 
-    /// <summary>A build before 1.39 goes on working at every piece that holds nothing it would lose.</summary>
+    /// <summary>A build before 1.40 goes on working at every piece that holds nothing it would lose.</summary>
     [Fact]
     public void A_piece_is_a_file_of_version_28_until_a_layer_comes_and_once_it_is_gone()
     {
@@ -87,7 +87,7 @@ public class ReceivedMarksTests
         Assert.Equal(29, Node(ProjectFile.Write(read with { Received = [] }))["version"]!.GetValue<int>());
     }
 
-    /// <summary>1.39 is not the last build: what a later one adds inside a layer goes back into its file, and online, as it came.</summary>
+    /// <summary>1.40 is not the last build: what a later one adds inside a layer goes back into its file, and online, as it came.</summary>
     [Fact]
     public void A_later_builds_file_keeps_everything_a_layer_says_while_this_build_shows_it()
     {

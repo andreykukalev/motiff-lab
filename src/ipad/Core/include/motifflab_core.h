@@ -1,7 +1,7 @@
 // music-core as a native library (NativeAOT) for the iPad app (decision record 0019). The functions are the facade of
 // decision record 0020, exported by ../Exports.cs. Every returned string is UTF-8 JSON owned by the caller: free it with
 // ml_free. A failure returns {"error": "...", "message": "..."} (docs/facade-contract.md lists the codes). Call them from
-// one thread at a time.
+// one thread at a time, but for ml_package, which may run beside them on a thread of its own.
 #ifndef MOTIFFLAB_CORE_H
 #define MOTIFFLAB_CORE_H
 
@@ -26,6 +26,11 @@ char *ml_call(int32_t piece, const char *name, const char *request);
 
 // Forgets an open piece; 1 when it was open, 0 when it was not.
 int32_t ml_close(int32_t piece);
+
+// Runs one call on packages of pieces ("package.make", "package.look", "package.add", "package.unmark"): docs/package-file.md,
+// "The calls". Files are named by their paths in `request`. `goes_on`, when not NULL, is called on the same thread after each
+// step with `context`, the pieces done and the bytes copied in all; it returns 0 to stop the call.
+char *ml_package(const char *name, const char *request, int32_t (*goes_on)(void *context, int32_t pieces, int64_t bytes), void *context);
 
 // Frees a string returned by any function above.
 void ml_free(char *text);

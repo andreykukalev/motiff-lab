@@ -2,14 +2,15 @@ using System.Runtime.InteropServices;
 using System.Text;
 
 using MotiffLab.MusicCore.Facade;
+using MotiffLab.MusicCore.Facade.Packaged;
 
 namespace MotiffLab.NativeCore;
 
 /// <summary>
-/// The C functions of the native music-core (include/motifflab_core.h): the facade of decision record 0020 and nothing
-/// else. Every function takes bytes and returns a UTF-8 JSON string the caller frees with ml_free; no exception crosses
-/// the boundary, so a failure comes back as {"error": …, "message": …}. The iPad app calls them from one thread at a
-/// time (0019), as the facade's open pieces are not shared between threads. Every new id is random (0026 S3, #317), so two
+/// The C functions of the native music-core (include/motifflab_core.h): the facade of decision record 0020 and the
+/// calls on packages (0051). Every function takes bytes and returns a UTF-8 JSON string the caller frees with ml_free; no exception crosses
+/// the boundary, so a failure comes back as {"error": …, "message": …}. The iPad app calls the facade from one thread at
+/// a time (0019), as its open pieces are not shared between threads; a package's call may run beside it on another. Every new id is random (0026 S3, #317), so two
 /// devices working offline never make the same one.
 /// </summary>
 public static unsafe class Exports
@@ -29,6 +30,12 @@ public static unsafe class Exports
 
     [UnmanagedCallersOnly(EntryPoint = "ml_close")]
     public static int Close(int piece) => s_facade.Close(piece) ? 1 : 0;
+
+    /// <summary>A call on packages; <paramref name="goesOn"/>, when there is one, is told its progress on the same thread and answers 0 to stop it.</summary>
+    [UnmanagedCallersOnly(EntryPoint = "ml_package")]
+    public static byte* Package(byte* name, byte* request, delegate* unmanaged<void*, int, long, int> goesOn, void* context) =>
+        Guard(() => PackageCalls.Call(Text(name), OptionalText(request), new PackageFiles(
+            File.OpenRead, File.Create, (pieces, bytes) => goesOn is null || goesOn(context, pieces, bytes) != 0)));
 
     [UnmanagedCallersOnly(EntryPoint = "ml_free")]
     public static void Free(byte* text) => NativeMemory.Free(text);

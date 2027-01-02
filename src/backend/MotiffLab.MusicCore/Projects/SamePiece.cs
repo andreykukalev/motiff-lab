@@ -262,7 +262,7 @@ internal static class SamePiece
     }
 
     /// <summary>Where the PDF's pages start in the keeper's notes: the copy's own map when it has the same notes, else spread evenly.</summary>
-    private static PageMap? Pages(Project keeper, Project copy, byte[] pdf)
+    internal static PageMap? Pages(Project keeper, Project copy, byte[] pdf)
     {
         if (!keeper.HasNotes)
         {

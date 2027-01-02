@@ -43,6 +43,8 @@ struct CloudSync {
         var changed = false
         /// How many pieces stay here because the free account's room online is full.
         var overQuota = 0
+        /// The ids of the pieces here too large to be kept online, as they are now.
+        var tooLarge: Set<String> = []
         /// The player cleared everything from another device (`TestReset`): the pass synced nothing, and the library
         /// clears Test's files here before the next one (`TestLibrary.applyReset`).
         var reset: Int64?
@@ -110,6 +112,7 @@ struct CloudSync {
             outcome.playlistsNewerOnline = await PlaylistsSync(online: online, store: playlists, recordsURL: recordsURL, folder: folder, account: account).run()
         }
         outcome.overQuota = records.filter { here[$0.key] != nil && $0.value.overQuota }.count
+        outcome.tooLarge = Set(records.filter { here[$0.key] != nil && $0.value.tooLarge != nil }.keys)
         return outcome
     }
 
@@ -132,6 +135,7 @@ struct CloudSync {
             guard let local, !local.readOnly, online.writable else { return }
             // Not sent again over the quota until it changes here or the account has room: the library says so meanwhile.
             if record.overQuota && hash == record.hash && !roomy { return }
+            if record.tooLarge == local.hash { return }
             // A piece not online yet goes only as a new one: without If-Match the API never writes over a copy it keeps (#321).
             records[id] = await upload(id, local, ifMatch: row == nil ? nil : record.etag, record)
         case "download":
@@ -209,6 +213,8 @@ struct CloudSync {
         case .overQuota:
             noted.overQuota = true
             noted.hash = sent.hash
+        case .tooLarge:
+            noted.tooLarge = sent.hash
         case .changedOnline:
             // Saved on another device since this one saw it, or a first upload of an id the API keeps (#321): the next pass
             // fetches it and merges the two.
