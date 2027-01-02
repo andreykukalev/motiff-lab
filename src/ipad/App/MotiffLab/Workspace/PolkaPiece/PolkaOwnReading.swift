@@ -28,7 +28,7 @@ final class PolkaOwnReading: ObservableObject {
 
         /// It with the chords `state` holds.
         func with(chordsOf state: [String: Any]) -> Step {
-            func put(_ into: [String: Any]) -> [String: Any] { into.merging(["chords": state["chords"] ?? []]) { $1 } }
+            func put(_ into: [String: Any]) -> [String: Any] { into.merging(["chords": state["chords"] ?? [Any]()]) { $1 } }
             return Step(before: put(before), after: put(after))
         }
     }
