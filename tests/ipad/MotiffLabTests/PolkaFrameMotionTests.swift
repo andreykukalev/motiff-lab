@@ -26,6 +26,7 @@ final class PolkaFrameMotionTests: XCTestCase {
     override func setUp() async throws {
         let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
         let window = UIWindow(windowScene: scene)
+        window.overrideUserInterfaceStyle = .dark // whatever the app's theme is now: what these tests leave behind is seen in PolkaPageTests
         window.rootViewController = UIHostingController(rootView: PolkaCarriedContent(
             motion: motion, room: CGSize(width: 300, height: 300), safeTop: 0, ground: .clear, content: Color.clear))
         window.isHidden = false
@@ -34,7 +35,7 @@ final class PolkaFrameMotionTests: XCTestCase {
     }
 
     /// The views go too: XCTest keeps every test to the end of the run, this window in it, and a hidden window's frame with the panels
-    /// away keeps the dark status bar's window on the screen where the app's theme is the dark one.
+    /// away keeps the dark status bar's window on the screen in the dark theme.
     override func tearDown() async throws {
         window?.isHidden = true
         window?.rootViewController = nil
