@@ -67,6 +67,9 @@ final class PolkaFallingWindow: ObservableObject {
             self?.falling.look(at: tick)
             self?.hands.look(at: tick)
         }.store(in: &following)
+        // Other pages, or the iPad turned: the panel is told of the lines there, once they stand.
+        score.renders.tells.merge(with: height.$landscape.removeDuplicates().dropFirst().map { _ in }).sink { [weak self] in self?.linesChanged() }
+            .store(in: &following)
         falling.wire(moved: moved)
         hands.wire()
     }
@@ -131,6 +134,7 @@ final class PolkaFallingWindow: ObservableObject {
 
     private func goAway() {
         opening?.cancel()
+        height.goesAway(came: fits)
         (back, open, fits) = (nil, false, false)
         player.apply(.once(false))
         // The lanes are seen until they are under the screen's foot.
@@ -141,6 +145,13 @@ final class PolkaFallingWindow: ObservableObject {
     }
 
     // MARK: - What it follows
+
+    private func linesChanged() {
+        Task { [weak self] in
+            try? await Task.sleep(for: PolkaFrameMotion.patience)
+            if let self, seen != nil { await height.fitAgain(keeps: true) }
+        }
+    }
 
     private func placeChanged(_ place: Range<Double>?) {
         self.place = place

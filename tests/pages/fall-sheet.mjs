@@ -95,6 +95,53 @@ async function faultsIn(page, shape) {
     await wait(page, 100);
     const told = await page.evaluate(() => window.told);
     if (told.at(-1) !== starts[0]) fault(`scrolled away from the cursor the app is told ${JSON.stringify(told)}, not ${starts[0]}`);
+
+    // Lines cut by a scroll, and two touches of the edge while the height is already that of two: they stand whole again.
+    await open(starts[1]);
+    await page.evaluate(() => { window.scrollBy(0, 60); });
+    await wait(page, 100);
+    await page.evaluate(() => {
+        window.motiff.fallLines({});
+        window.motiff.fallHold({ on: false });
+    });
+    await wait(page, 450);
+    const again = (await seen(page)).lines[0]?.tick;
+    await whole(again, "asked for again at the same height");
+
+    // The cursor's line partly cut is in sight: «Назад к такту…» is not there, and the line of the lanes is its own.
+    await open(starts[1]);
+    await page.evaluate((tick) => {
+        window.motiff.playing({ tick, playing: false });
+        window.told = [];
+        window.scrollBy(0, 40);
+    }, starts[1]);
+    await wait(page, 100);
+    const cut = (await page.evaluate(() => window.told)).at(-1) ?? null;
+    if (cut !== null) fault(`the cursor's line a little cut, the app is told ${cut}`);
+
+    // Engraved anew after a finger led the edge: the lines are measured again.
+    await page.evaluate(() => { window.motiff.fallHold({ on: true }); });
+    await page.evaluate((given) => { window.motiff.show(given); }, { pages, timemap });
+    await page.evaluate(() => {
+        window.motiff.fallHold({ on: false });
+        window.motiff.fallLines({});
+        window.motiff.fallHold({ on: false });
+    });
+    await wait(page, 450);
+    await whole((await seen(page)).lines[0]?.tick, "engraved anew");
+
+    // Closed while the first line of the second page is the upper one, over the blank foot of a first page cut short, and the cursor elsewhere: that page is shown.
+    await page.evaluate((given) => {
+        const short = new DOMParser().parseFromString(given.pages[0], "image/svg+xml");
+        [...short.querySelectorAll("g.system")].slice(2).forEach((system) => system.remove());
+        window.motiff.show({ ...given, pages: [short.documentElement.outerHTML, ...given.pages.slice(1)] });
+    }, { pages, timemap });
+    await open(starts[starts.length / pages.length]);
+    await page.evaluate((tick) => { window.motiff.playing({ tick, playing: false }); }, starts[0]);
+    await page.evaluate(() => window.motiff.pageView({ turning: "pages", size: "width", ahead: false }));
+    await resized(room.height);
+    const first = await page.evaluate(() => window.motiff.inView().first);
+    if (first !== 2) fault(`closed on the second page, page ${first} is shown`);
     return faults;
 }
 

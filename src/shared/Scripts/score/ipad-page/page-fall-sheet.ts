@@ -36,6 +36,7 @@ let carried = false;
 /** The lines were asked for, and the panel comes next. */
 let coming = false;
 let told: number | null = null;
+let cursorAway = false;
 let telling = 0;
 
 /** Whether the sheet is the one over the falling notes. */
@@ -50,16 +51,23 @@ export function fallPage(): number | undefined {
 
 /** «Вид страницы» is told with the sheet over the falling notes, or without it: whether that is another view, for which page-turning.ts lays the pages out after it. */
 export function setFallSheet(next: FallShape | null): boolean {
+    coming = false;
     if (next === shape) {
         return false;
     }
     shape = next;
-    coming = false;
     held = null;
+    carried = false;
     cancelAnimationFrame(telling);
     tell(null);
     document.body.toggleAttribute("data-fall", next !== null);
     return true;
+}
+
+/** Other pages are shown: their lines are measured anew. */
+export function forgetFallLines(): void {
+    lines = null;
+    carried = false;
 }
 
 /** The lines on the screen that come over the panel, and how large the sheet is in what room. `at`: the line with that bar, wherever it is. */
@@ -77,13 +85,24 @@ export function fallLines({ at }: Parameters<PageCommands["fallLines"]>[0]): Fal
     return { line: lines.line, two: lines.two, most: lines.highest * least(), share, stops };
 }
 
-/** A finger holds the panel's edge (`on`): the line on the screen goes to the view's top, and the sheet keeps its size; or it let go. */
+/**
+ * A finger holds the panel's edge (`on`): the line on the screen goes to the view's top, and the sheet keeps its size; or none does, and the
+ * two lines told last stand over the panel as it is. Where the panel did not come after all, its lines are not waited for.
+ */
 export function fallHold({ on }: Parameters<PageCommands["fallHold"]>[0]): FallSheet | null {
+    if (shape === null) {
+        coming = false;
+        return null;
+    }
     if (!on) {
         if (held !== null) {
             held = null;
             layout();
             standUpper();
+        } else if (Math.abs(shareNow() - share) * window.innerWidth > 1) {
+            standAnew();
+        } else {
+            travel(standUpper);
         }
         return null;
     }
@@ -107,13 +126,29 @@ export function sizeFallSheet(): void {
     // Let go, the sheet has the room over the panel's new height; told of another width, the lowest panel may be a few pixels another.
     held = held === null || roomInView() < held - lineSlack() * 2 ? null : Math.max(held, roomInView());
     if (held === null) {
-        share = shape === "wide" && lines !== null ? shareIn(roomInView() / window.innerWidth, fallStops(lines, least())) : 1;
+        share = shareNow();
     }
     const over = overlaps(standingPages());
     pages.forEach((page, index) => {
         page.style.width = `${share * 100}vw`;
         page.style.marginTop = `${-(over[index] ?? 0) * share * 100}vw`;
     });
+}
+
+/** The share the sheet has in this room by its lines. */
+function shareNow(): number {
+    return shape === "wide" && lines !== null ? shareIn(roomInView() / window.innerWidth, fallStops(lines, least())) : 1;
+}
+
+/** The sheet is laid out for its lines in another size, and is seen going to it. */
+function standAnew(): void {
+    const page = fallPage();
+    const from = page === undefined ? null : stoodAt(page, window.scrollX, window.scrollY);
+    layout();
+    standUpper();
+    if (from !== null) {
+        moveFrom(from);
+    }
 }
 
 /** The lines are measured at the width they have now: whether the sheet's size is another by it, and the pages are to be laid out once more. */
@@ -162,12 +197,7 @@ export function followOnFallSheet(tick: number): number | null {
     }
     highest = upper;
     carried = false;
-    const from = stoodAt(geometry.systems[index].page, window.scrollX, window.scrollY);
-    layout();
-    standUpper();
-    if (from !== null) {
-        moveFrom(from);
-    }
+    standAnew();
     return window.scrollY;
 }
 
@@ -179,8 +209,9 @@ export function fallScrolled(): void {
     }
 }
 
-/** The app is told in the next frame what the lanes show: nothing of their own while the cursor's line is whole in view, else the upper line. */
-export function reportFall(): void {
+/** The app is told in the next frame what the lanes show: nothing of their own while the cursor is in sight (`away`: page-playheads.ts has the one rule), else the upper line. */
+export function reportFall(away: boolean): void {
+    cursorAway = away;
     if (shape !== null && held === null) {
         cancelAnimationFrame(telling);
         telling = requestAnimationFrame(tellFall);
@@ -188,14 +219,10 @@ export function reportFall(): void {
 }
 
 function tellFall(): void {
-    const geometry = state.geometry;
-    if (shape === null || held !== null || geometry === null) {
+    if (shape === null || held !== null || state.geometry === null) {
         return;
     }
-    const line = geometry.barAt(cursorPlace()?.bar ?? NaN)?.system;
-    const box = line === undefined ? null : lineBox(geometry, line);
-    const seen = box === null || (box.top >= window.scrollY - lineSlack() * 2 && box.bottom <= window.scrollY + roomInView() + lineSlack() * 2);
-    tell(heard.playing || seen ? null : upper);
+    tell(heard.playing || !cursorAway ? null : upper);
 }
 
 function tell(tick: number | null): void {
@@ -263,9 +290,15 @@ function measured(geometry: ScoreGeometry): FallLines {
     const boxes = geometry.systems.map((_, index) => lineBox(geometry, index));
     return {
         line: (Math.max(...boxes.map((box) => box.bottom - box.top)) + lineSlack()) / width,
+        edge: Math.max(0, ...boxes.slice(1).map((_, index) => pairHeight(geometry, index) - underEdge(geometry, index + 1, boxes[index + 1]))) / width,
         two: pairHeight(geometry, lineWith(geometry, highest)) / width,
         highest: Math.max(...boxes.map((_, index) => pairHeight(geometry, pairFrom(geometry, index)))) / width,
     };
+}
+
+/** How much of line `index` with its `box` is under its upper stave: all but its edge. */
+function underEdge(geometry: ScoreGeometry, index: number, box: { bottom: number }): number {
+    return box.bottom + lineSlack() - Math.min(...geometry.systems[index].bars.map((bar) => geometry.bars[bar].staves[0]?.bottom ?? box.bottom));
 }
 
 /** What is engraved on a page, from its first line to its last, as shares of its width. */

@@ -226,16 +226,17 @@ export function cursorPlace(): { x: number; top: number; bottom: number; page: n
  * comes to report it.
  */
 export function reportPlayheadAway(): void {
-    reportFall();
-    if (!playhead.shown) {
-        reportAway(-1);
-        return;
-    }
+    const away = playhead.shown && outOfSight();
+    reportAway(away ? playhead.bar : -1);
+    reportFall(away);
+}
+
+/** Whether the cursor, as it was last drawn, is out of sight. */
+function outOfSight(): boolean {
     const shownTop = window.scrollY + READING_LINE_PX - 16;
     const shownBottom = window.scrollY + window.innerHeight - PILL_ROOM_PX;
     // «По страницам»: a page beside the view, or under the next page's top half, is out of sight too (decision 22).
-    const away = playhead.bottom < shownTop || playhead.top > shownBottom || besideView([{ x: playhead.x, page: playhead.page, top: playhead.top }]);
-    reportAway(away ? playhead.bar : -1);
+    return playhead.bottom < shownTop || playhead.top > shownBottom || besideView([{ x: playhead.x, page: playhead.page, top: playhead.top }]);
 }
 
 /** Sets a style only when it changes, so an unchanged value does not make the browser lay out or paint again. */

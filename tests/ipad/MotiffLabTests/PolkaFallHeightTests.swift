@@ -78,11 +78,44 @@ final class PolkaFallHeightTests: XCTestCase {
         height.step(-1)
         XCTAssertEqual(height.height(in: wide), 348, "never under the lowest")
         height.step(1)
-        await height.fit()
+        await height.fitAgain()
         XCTAssertEqual(height.height(in: wide), 348)
         height.step(1)
         height.landscape = false
         XCTAssertEqual(height.height(in: tall), 680)
+    }
+
+    /// Lines cut while the height is already theirs: the page stands them there itself. Another engraving keeps the finger's height.
+    func testTheSameHeightStandsTheLinesAgain() async {
+        let (page, height) = await opened(wide)
+        await height.fitAgain()
+        XCTAssertEqual(page.asked, ["fallLines", "fallLines", "fallHold false"])
+        height.step(1)
+        await height.fitAgain(keeps: true)
+        XCTAssertEqual(height.height(in: wide), 348 + PolkaLaneMeasure.heightStep)
+        await height.fitAgain()
+        XCTAssertEqual(page.asked.last, "fallLines", "another height lays the page out by itself")
+    }
+
+    /// The panel closed or the iPad turned under a finger: nothing of it is left for the next opening.
+    func testAFingerDoesNotOutliveThePanel() async {
+        let (page, height) = await opened(wide)
+        height.lead(by: -10)
+        await until { height.held != nil }
+        height.lead(by: -60)
+        height.goesAway(came: true)
+        XCTAssertNil(height.held)
+        XCTAssertFalse(height.led)
+        await height.fit()
+        XCTAssertEqual(height.height(in: wide), 348)
+        height.lead(by: -10)
+        await until { height.held != nil }
+        height.landscape = false
+        XCTAssertNil(height.held)
+        XCTAssertFalse(height.led)
+        height.goesAway(came: false)
+        await until { page.asked.last == "fallHold false" }
+        XCTAssertEqual(page.asked.last, "fallHold false", "what did not come is not waited for")
     }
 
     /// Before the page has told of its lines the panel is at its least height.

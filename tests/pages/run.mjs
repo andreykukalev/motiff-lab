@@ -235,7 +235,7 @@ try {
         { says: "a note in words stands left of its system and brace, over no notes, a place is led from anywhere (B-67, ST-10) · margin-notes.mjs", faults: marginNoteFaults },
         { says: "the picture of the whole piece has the notes' own lines whole in their columns, and leaves out the hidden notes and nothing else (E-whole-1, E-whole-7) · whole-piece.mjs", faults: wholePieceFaults },
         { says: "the sheet over the falling notes is one page across the room, and a last page alone stands in the middle (E-large-15, E-large-27) · window-sheet.mjs", faults: windowSheetFaults },
-        { says: "over the falling notes stand two whole lines of those on the screen, held, led and played as the panel has them (E-fall-20…24) · fall-sheet.mjs", faults: fallSheetFaults },
+        { says: "over the falling notes stand two whole lines of those on the screen, held, led and played as the panel has them (E-fall-20…26) · fall-sheet.mjs", faults: fallSheetFaults },
     ];
     for (const { says, faults } of looks) {
         const found = await faults(browser, opened);

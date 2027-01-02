@@ -44,7 +44,7 @@ struct PolkaFallHandle: View {
             }
     }
 
-    private func fit() { Task { await height.fit() } }
+    private func fit() { Task { await height.fitAgain() } }
 
     private func pressed(_ by: Int) -> KeyPress.Result {
         height.step(by)

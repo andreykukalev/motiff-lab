@@ -21,8 +21,12 @@ final class PolkaFallHeight: ObservableObject {
     /// The height the musician gave it; nil: the two lines' own.
     @Published private var chosen: CGFloat?
     /// The screen lies: the sheet may be narrower than it. Turned, the panel is at two lines again.
-    var landscape = true {
-        didSet { if landscape != oldValue { chosen = nil } }
+    @Published var landscape = true {
+        didSet {
+            guard landscape != oldValue else { return }
+            chosen = nil
+            dropFinger()
+        }
     }
 
     private let page: any ScorePage
@@ -65,11 +69,29 @@ final class PolkaFallHeight: ObservableObject {
         if now != room { room = now }
     }
 
-    /// At the two lines on the screen now, or from the one with `tick`: as the panel opens, and by two touches of its edge.
+    /// The panel opens: at the two lines on the screen now, or from the one with `tick`.
     func fit(at tick: Double? = nil) async {
+        dropFinger()
         let told = try? await page.call(.fallLines, tick.map { ["at": $0] } ?? [:] as [String: Any])
         if let told = PolkaFallSheet(told) { sheet = told }
         chosen = nil
+    }
+
+    /// The panel stands, and the two lines on the screen are asked for again: by two touches of its edge it is at them, whatever height it had; after the
+    /// iPad was turned or the notes engraved anew (`keeps`) as high as the finger left it. Where the height is the same, the page is to stand them there itself.
+    func fitAgain(keeps: Bool = false) async {
+        let was = height(in: room.size)
+        let told = PolkaFallSheet(try? await page.call(.fallLines, [:] as [String: Any]))
+        guard let told, finger == nil else { return }
+        sheet = told
+        if !keeps { chosen = nil }
+        if height(in: room.size) == was { await page.send(.fallHold, ["on": false]) }
+    }
+
+    /// The panel goes: a finger on its edge leads it no more, and the page waits for it no longer if it had not come yet.
+    func goesAway(came: Bool) {
+        letGo()
+        if !came { Task { [page] in await page.send(.fallHold, ["on": false]) } }
     }
 
     /// VoiceOver's step or an arrow key's: higher (1) or lower (-1).
@@ -95,14 +117,18 @@ final class PolkaFallHeight: ObservableObject {
         guard let finger else { return }
         let limits = limits(in: room.size)
         chosen = min(max(finger.at, limits.lowerBound), limits.upperBound)
-        self.finger = nil
-        held = nil
-        pageHeld = false
+        dropFinger()
         // Once the notes have the room over the new height: before it the page would take the room under the finger for its own.
         Task { [weak self, page] in
             try? await Task.sleep(for: PolkaFrameMotion.patience)
             if self?.finger == nil { await page.send(.fallHold, ["on": false]) }
         }
+    }
+
+    private func dropFinger() {
+        finger = nil
+        held = nil
+        pageHeld = false
     }
 
     private func hold() {

@@ -2,9 +2,10 @@
 // them be, a little smaller than the room is wide or as wide as it. Which line is the upper one and how large the sheet is in
 // what room, kept free of the DOM; ipad-page/page-fall-sheet.ts measures the lines and lays the sheet out by it.
 
-/** Heights as shares of the sheet's width, so they hold for any: of the highest line, of the two shown, and of the highest two. */
+/** Heights as shares of the sheet's width, so they hold for any: of the highest line, of one with the edge of the next under it, of the two shown, and of the highest two. */
 export interface FallLines {
     line: number;
+    edge: number;
     two: number;
     highest: number;
 }
@@ -23,11 +24,16 @@ export interface FallLine {
 
 /**
  * How large the sheet is in lower and higher rooms, straight from one stop to the next: one line fills the whole width, two are
- * as large as they fit, and between the two the sheet is the smallest it may be (`least`).
+ * as large as they fit, and between the two the sheet is the smallest it may be (`least`) until only an edge of the second is left.
  */
-export function fallStops({ line, two }: FallLines, least: number): FallStop[] {
+export function fallStops({ line, edge, two }: FallLines, least: number): FallStop[] {
     const small = two * least;
-    return [...(line < small ? [{ room: line, share: 1 }] : []), { room: small, share: least }, { room: two, share: 1 }];
+    const first = edge * least;
+    return [
+        ...(line < Math.min(first, small) ? [{ room: line, share: 1 }] : []),
+        ...(first < small ? [{ room: first, share: least }] : []),
+        { room: small, share: least }, { room: two, share: 1 },
+    ];
 }
 
 /** The sheet's share of the width in a room `room` high, by its stops; past the ends as at them. */
