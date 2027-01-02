@@ -52,6 +52,7 @@ private struct PolkaAssistantTryChoice: View {
         PolkaSpeed.untilDrawn(PolkaSpeed.tap)
         if offers.shown == offer { offers.clear() }
         conversations.decide(proposal: proposal.id, .cancelled)
+        UIAccessibility.post(notification: .announcement, argument: text["polkaDraft.asked.left"])
     }
 
     /// The panel stays: what was offered is a try by now, and the next question may be about it.

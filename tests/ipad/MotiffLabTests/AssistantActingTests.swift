@@ -176,7 +176,7 @@ final class AssistantActingTests: XCTestCase {
         XCTAssertEqual(piece.asked, ["app.speed"])
         XCTAssertEqual(fixture.desk.question.text, "")
         let exchanges = try XCTUnwrap(fixture.conversations.current?.exchanges)
-        XCTAssertEqual(exchanges.map { $0.done?.shown }, ["Звучит на 60 %."], "with it «Спросить ещё раз» is not offered")
+        XCTAssertEqual(exchanges.map { $0.done?.shown }, ["Звучит на 60 %."], "with it the question is not asked again")
         XCTAssertEqual(exchanges.first?.reply?.parts.count, 1)
         XCTAssertEqual(exchanges.first?.note, RelayProblem.closed.note)
         XCTAssertEqual(exchanges.first?.observations?.map(\.text), ["Бас стоит."])
@@ -196,7 +196,7 @@ final class AssistantActingTests: XCTestCase {
         await fixture.desk.send(about: ask)
         let kept = await fixture.store.read("p1").list
         XCTAssertEqual(kept.first?.exchanges.map(\.question), ["Помедленнее"])
-        XCTAssertNil(kept.first?.exchanges.first?.done, "«Спросить ещё раз» stays")
+        XCTAssertNil(kept.first?.exchanges.first?.done, "it may be asked again")
     }
 
     func testNothingIsDoneOnceThePieceHasClosed() async throws {

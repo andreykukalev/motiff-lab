@@ -47,6 +47,7 @@
   "polkaPiece.assistant.send": "Send the question",
   "polkaPiece.assistant.send.busy": "The assistant is still answering the last question",
   "polkaPiece.assistant.tooLong": "The question is longer than 1000 characters.",
+  "polkaPiece.assistant.askAgain": "Ask again",
   "polkaPiece.assistant.begun": "The answer has begun.",
   "polkaPiece.assistant.whole": "The answer is complete.",
   "polkaPiece.assistant.source.notes": "From the notes",

@@ -57,7 +57,8 @@ struct DictationFlow: Equatable {
     static let pauseBeginningAgain: TimeInterval = 1
 
     private(set) var state: State = .ready
-    /// The player pressed the microphone since it became unavailable: its line says why (known before, it waits for a press).
+    /// The player pressed the microphone since it became unavailable: its line says why (known before, it waits for a press),
+    /// until the field is typed in, sent or left.
     private(set) var told = false
     /// The field's text when the dictation began: what is heard goes after it.
     private(set) var before = ""
@@ -155,6 +156,7 @@ struct DictationFlow: Equatable {
             return .stop
         case .halt:
             let was = state
+            told = false
             if was == .listening || was == .starting { state = .ready }
             return was == .listening || was == .starting ? .stop : nil
         }

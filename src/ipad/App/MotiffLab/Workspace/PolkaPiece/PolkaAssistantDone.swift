@@ -15,6 +15,7 @@ struct PolkaAssistantDone: View {
         PolkaAssistantCard {
             VStack(alignment: .leading, spacing: PolkaSpace.md) {
                 PolkaAssistantLine(words: done.shown).accessibilityLabel(done.spoken)
+                    .accessibilityValue(acts.backs[question] == .done ? words(.done) : "")
                 switch acts.backs[question] {
                 case .offered:
                     VStack(spacing: 0) {

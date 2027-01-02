@@ -48,6 +48,7 @@
   "polkaPiece.assistant.send": "Отправить вопрос",
   "polkaPiece.assistant.send.busy": "Ассистент ещё отвечает на прошлый вопрос",
   "polkaPiece.assistant.tooLong": "Вопрос длиннее 1000 знаков.",
+  "polkaPiece.assistant.askAgain": "Спросить ещё раз",
   "polkaPiece.assistant.begun": "Ответ начался.",
   "polkaPiece.assistant.whole": "Ответ готов целиком.",
   "polkaPiece.assistant.source.notes": "Из нот",

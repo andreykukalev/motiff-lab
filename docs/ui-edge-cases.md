@@ -1776,7 +1776,7 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   as it is, with no line, what the app did stays, and with nothing yet the question is back in the field. Self-decided. Build 1.33
   (`AssistantStopTests`).
 - **E-assistant-27** · The next question written while one is on its way, and that one gets no answer · the words in the field stay,
-  and the question is kept in the conversation with why. Self-decided. Build 1.33 (`AssistantStopTests`).
+  and the question is kept in the conversation with why, no line for one stopped; its words can be selected, and VoiceOver asks it again. Self-decided. Build 1.33 (`AssistantStopTests`).
 - **E-assistant-28** · A question got no answer while the panel was closed · the panel opened again shows why, at once, and keeps
   it unless the API's word changes it, a gate too; «Нет сети» goes once there is network. #1462. Build 1.33 (`AssistantStopTests`).
 - **E-assistant-29** · The question's field in every state (nothing asked, on its way, answered, no network, a gate; «Готовые ответы» and the list have none) · its
@@ -1789,7 +1789,7 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   Self-decided. Build 1.33 (`PolkaHeardAloneTests`).
 - **E-assistant-32** · Another place chosen in the notes, or none, with the assistant open · one place attached: the new one takes its
   stead; two and more, or the same place again: nothing changes. The attached place taken off in the notes: «Вся пьеса», unless it was
-  attached from «+». «Вся пьеса» taken from «+» stays until another place is chosen. Brief 4.14.10, the last two self-decided.
+  attached from «+». «Вся пьеса» stays until a place is chosen in the notes, the same one again too. Brief 4.14.10, the last two self-decided.
   #1450. Build 1.33 (`AssistantPlacesTests`, `PolkaAskedPlacesTests`).
 - **E-assistant-33** · «Отметить в нотах» touched and no place chosen, or the one chosen already touched again · the panel waits behind the
   notes and a line says what to do; the assistant's button or another panel ends the waiting and attaches nothing; the same place

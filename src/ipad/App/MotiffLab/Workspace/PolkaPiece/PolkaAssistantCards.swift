@@ -10,6 +10,7 @@ struct PolkaAssistantQuestion: View {
     var body: some View {
         let about = PolkaPieceAssistant.about(exchange, text)
         Text(exchange.question).polkaText(PolkaType.body.medium).foregroundStyle(PolkaColor.ink)
+            .textSelection(.enabled)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: wide ? .infinity : nil, alignment: .leading)
             .padding(.horizontal, PolkaAssistantMeasure.inset)

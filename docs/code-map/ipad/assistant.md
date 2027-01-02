@@ -30,7 +30,7 @@ stands in the way, the conversations, the consent and its card. The panel that d
   under its own conversation only, E-assistant-1; it grows with the answer's parts), `phase`, `standing` (why there is
   no answer now), `hasPro`; `opened`, `accountChanged` and `check` (`/assistant/status`; a gate is said only once a question is sent,
   E-assistant-12), `send`, `agree`, `notNow`, `leave` (the piece closes, E-assistant-13; its panel closed,
-  the answer is written on, E-assistant-15), `stop` («Остановить», E-assistant-26), `askAgain` (no button for it on the canvas: not shown).
+  the answer is written on, E-assistant-15), `stop` («Остановить», E-assistant-26), `askAgain` (VoiceOver's action of a question with no answer; the canvas has no button).
   `AssistantQuestion`: the field's words, up to 1000; sent, they stand in the conversation, and with no answer they are back in the
   field, or in the conversation where other words were written meanwhile (E-assistant-27).
 - `AssistantPlaces.swift` (1.33, #1450; canvas NT-14, NT-15): `AssistantPlaces`, pure: the places attached to the question or the

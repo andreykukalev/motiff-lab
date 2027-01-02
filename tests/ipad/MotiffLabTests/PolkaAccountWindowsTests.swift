@@ -57,7 +57,7 @@ final class PolkaAccountWindowsTests: XCTestCase {
     func testTheSettingsOpenOnThePartAskedFor() {
         let windows = PolkaAccountWindows { _ in FakeSignIn() }
         windows.openSettings(on: .ai)
-        XCTAssertEqual(windows.settings, .ai, "«Открыть настройки» of a question with no key")
+        XCTAssertEqual(windows.settings, .ai, "the part asked for")
         XCTAssertTrue(windows.isOpen)
         windows.closeSettings()
         XCTAssertFalse(windows.isOpen)

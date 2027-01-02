@@ -58,6 +58,10 @@ struct PolkaAssistantConversation: View {
         // The one on its way among the others, so that its answer stays the same view once it is whole.
         ForEach(exchanges + (desk.askedHere.map { [$0] } ?? [])) { exchange in
             PolkaAssistantQuestion(exchange: exchange, text: text)
+                .accessibilityActions {
+                    // For eyes the question's words can be selected and copied: the canvas draws no button. One the app did something for is not done twice.
+                    if exchange.note != nil, exchange.done == nil { Button(text["polkaPiece.assistant.askAgain"]) { desk.askAgain(exchange) } }
+                }
             answer(exchange).id(exchange.id)
         }
         // Once some of it is there, its own card says that it goes on.
@@ -130,7 +134,7 @@ struct PolkaAssistantConversation: View {
                     ForEach((exchange.proposals ?? []).filter { $0.shown != nil }) { proposal in
                         PolkaAssistantTryCard(proposal: proposal, newest: proposal.id == newestOffer, drafts: session.tools.drafts, conversations: conversations, text: text)
                     }
-                    ForEach(exchange.observations ?? []) { PolkaAssistantObservationCard(offer: $0, cards: observationCards, text: text) }
+                    ForEach((exchange.observations ?? []).filter { $0.state != .declined }) { PolkaAssistantObservationCard(offer: $0, cards: observationCards, text: text) }
                 }
             }
         }
