@@ -53,6 +53,9 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
     let plaque: PolkaFramePlaque?
     /// What stands at the content's foot; nil: nothing, and the content has its whole room.
     let foot: PolkaFrameFoot?
+    /// What the tool in hand lays over the notes' foot (PolkaFootPanel, PolkaFootSigns): over the map and, with the panels away, at the sheet's foot,
+    /// where it goes with them; whether it is seen there is its own. Nil: nothing.
+    let hand: AnyView?
     /// The screen's shape as laid out, first and after each turn of the iPad.
     let turned: (_ landscape: Bool) -> Void
     let header: (_ landscape: Bool) -> Header
@@ -76,7 +79,7 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
 
     init(bare: Bool = false, covered: Bool = false, panelOpen: Bool = false, panelBehind: Bool = false,
          leave: (() -> Void)? = nil, hasStrip: Bool = false, away: Bool = false, notes: PolkaCarriedNotes? = nil, fills: Bool = false, clear: EdgeInsets = EdgeInsets(),
-         bringBack: @escaping () -> Void = {}, plaque: PolkaFramePlaque? = nil, foot: PolkaFrameFoot? = nil,
+         bringBack: @escaping () -> Void = {}, plaque: PolkaFramePlaque? = nil, foot: PolkaFrameFoot? = nil, hand: AnyView? = nil,
          turned: @escaping (_ landscape: Bool) -> Void = { _ in },
          @ViewBuilder header: @escaping (_ landscape: Bool) -> Header,
          @ViewBuilder content: @escaping (_ layout: PolkaPiecePanelLayout, _ beside: Bool) -> Content,
@@ -97,6 +100,7 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
         self.bringBack = bringBack
         self.plaque = plaque
         self.foot = foot
+        self.hand = hand
         self.turned = turned
         self.header = header
         self.content = content
@@ -153,6 +157,13 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
                         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { stripHeight = $0 }
                         .padding(.bottom, shelfHeight)
                         .offset(y: stand.sunk)
+                }
+            }
+            .overlay(alignment: .bottom) {
+                if let hand, !stand.alone {
+                    hand.environment(\.polkaPanelsAway, away)
+                        .padding(.bottom, shelfHeight + stripRest)
+                        .offset(y: stand.shown.bars ? 0 : shelfHeight + stripRest)
                 }
             }
             .overlay(alignment: stand.window && !away ? .bottomTrailing : .topTrailing) { if !stand.alone { plaque(stand) } }

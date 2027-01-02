@@ -44,14 +44,12 @@ struct PolkaListButton<Value: Hashable>: View {
         .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md))
         .accessibilityLabel(name)
         .accessibilityValue(chosen.map { $0.spoken ?? $0.title } ?? "")
-        .anchorPreference(key: PolkaListKey.self, value: .bounds) { source in
-            guard open else { return nil }
-            return PolkaListItem(source: source, close: { open = false }, content: AnyView(PolkaList(options: options, selection: selection) { value in
+        .polkaMenu(isPresented: $open) {
+            PolkaList(options: options, selection: selection) { value in
                 open = false
                 choose(value)
-            }))
+            }
         }
-        .preference(key: PolkaListOpenKey.self, value: open)
     }
 
     private var chosen: PolkaListOption<Value>? { options.first { $0.value == selection } }
@@ -92,9 +90,10 @@ struct PolkaList<Value: Hashable>: View {
     }
 }
 
-/// A list open: where its button is, how it closes and what it holds.
+/// A list or a menu open over a popover (`polkaMenu`): where its button is, how wide it is, how it closes and what it holds.
 struct PolkaListItem {
     let source: Anchor<CGRect>
+    let width: CGFloat
     let close: () -> Void
     let content: AnyView
 }
@@ -132,7 +131,7 @@ struct PolkaListLayer: View {
     let room: CGSize
     @State private var height: CGFloat = 0
 
-    private var width: CGFloat { min(PolkaMeasure.listWidth, room.width - 2 * PolkaSpace.sm) }
+    private var width: CGFloat { min(item.width, room.width - 2 * PolkaSpace.sm) }
     private var shown: CGFloat { min(height, room.height - 2 * PolkaSpace.sm - 2 * PolkaSpace.xs) }
 
     var body: some View {
@@ -164,9 +163,19 @@ struct PolkaListLayer: View {
         .frame(width: width - 2 * PolkaSpace.xs, height: shown)
         .padding(PolkaSpace.xs)
         .polkaSurface(.popover)
+        .background { PolkaEscape(close: item.close) }
         .accessibilityElement(children: .contain)
         .accessibilityAddTraits(.isModal)
         .accessibilityAction(.escape, item.close)
         .opacity(height == 0 ? 0 : 1)
+    }
+}
+
+/// A hardware keyboard's Esc, by a button neither seen nor touched.
+struct PolkaEscape: View {
+    let close: () -> Void
+
+    var body: some View {
+        Button("", action: close).keyboardShortcut(.cancelAction).opacity(0).allowsHitTesting(false).accessibilityHidden(true)
     }
 }

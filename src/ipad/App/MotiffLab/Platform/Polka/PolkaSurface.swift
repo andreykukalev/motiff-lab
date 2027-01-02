@@ -4,7 +4,7 @@ import SwiftUI
 /// its surface from here by what it is, and never draws one: another tone for a kind of surface is changed here, for all of
 /// them at once (Andrei, 31 December: one look in every window). `tests/shared/polka-kit.test.mjs` holds the screens to it.
 struct PolkaSurface: Sendable {
-    let tone: Color
+    var tone: Color
     var corner: CGFloat = 0
     var shadow: PolkaShadowToken?
     var edge: Edge?
@@ -26,7 +26,18 @@ struct PolkaSurface: Sendable {
     /// The white capsule at the sheet's foot while the panels are away (`PolkaSheetBeats`; canvas NE-11, BP-09): on no band, so the sheet's own white.
     static let capsule = PolkaSurface(tone: PolkaColor.raised, corner: PolkaRadius.md, shadow: PolkaShadow.popover)
 
+    /// The round sign of the pencil while it is on, and a step over it (`PolkaFootSign`, `PolkaFootStep`; canvas ST-02), each in a circle.
+    static let sign = PolkaSurface(tone: PolkaColor.on, shadow: PolkaShadow.popover)
+    static let step = PolkaSurface(tone: PolkaColor.paper, shadow: PolkaShadow.popover)
+
     var shape: RoundedRectangle { RoundedRectangle(cornerRadius: corner) }
+
+    /// The same surface in another tone: a control's own, under the finger.
+    func toned(_ tone: Color) -> PolkaSurface {
+        var surface = self
+        surface.tone = tone
+        return surface
+    }
 }
 
 extension View {

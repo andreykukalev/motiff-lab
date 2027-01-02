@@ -108,9 +108,9 @@ struct PolkaStackList: View {
     }
 
     private func heading(_ words: String, count: Int = 0) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: PolkaSpace.sm) {
+        HStack(spacing: PolkaSpace.sm) {
             Text(text[words]).polkaText(PolkaType.titlePage.sized(PolkaStackMeasure.title)).foregroundStyle(PolkaColor.ink)
-            if count > 0 { Text(String(count)).polkaText(PolkaType.tempoShare).foregroundStyle(PolkaColor.textMuted) }
+            if count > 0 { PolkaNumberPlate(number: count) }
         }
         .frame(minHeight: PolkaSize.controlCompact)
         .padding(.horizontal, PolkaSpace.xs)
@@ -189,22 +189,22 @@ private struct PolkaStackOffer: View {
     var body: some View {
         if added {
             HStack(spacing: PolkaSpace.sm) {
-                words("polkaStack.added", .stopkaLezhit, PolkaColor.edge).accessibilityElement(children: .combine)
+                words("polkaStack.added", .stopkaLezhit).accessibilityElement(children: .combine)
                 Button(text["polkaStack.undo"], action: undo).buttonStyle(.polka(.normal, place: .panel))
             }
             .modifier(Plate())
         } else {
             Button(action: add) {
-                words("polkaStack.add", .stopkaDobavit, PolkaColor.textMuted).modifier(Plate())
+                words("polkaStack.add", .stopkaDobavit).modifier(Plate())
             }
             .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md))
             .accessibilityIdentifier("ml-stack-add")
         }
     }
 
-    private func words(_ key: String, _ sign: PolkaIconName, _ colour: Color) -> some View {
+    private func words(_ key: String, _ sign: PolkaIconName) -> some View {
         HStack(spacing: PolkaSpace.sm) {
-            PolkaIcon(sign, size: PolkaStackMeasure.icon).foregroundStyle(colour)
+            PolkaIcon(sign, size: PolkaStackMeasure.icon)
             Text(text[key]).polkaText(PolkaType.label).foregroundStyle(PolkaColor.ink)
         }
     }

@@ -49,7 +49,7 @@ struct PolkaRecordingSigns: View {
     }
 
     private var rule: some View {
-        Rectangle().fill(PolkaColor.line).frame(width: PolkaSize.lineWidth, height: PolkaRecordMeasure.signsRule).accessibilityHidden(true)
+        PolkaUpright(height: PolkaRecordMeasure.signsRule)
     }
 
     private func sign(_ title: String, _ icon: PolkaIconName, _ action: @escaping () -> Void) -> some View {

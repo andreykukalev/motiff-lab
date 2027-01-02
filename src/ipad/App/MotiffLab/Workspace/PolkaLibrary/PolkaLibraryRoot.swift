@@ -24,7 +24,7 @@ struct PolkaLibraryRoot: View {
     @StateObject private var library: LibraryModel
     /// What the library shows (its section, its list, the piece opened last), kept while a piece is open.
     @StateObject private var browser: PolkaLibraryBrowser
-    @StateObject private var sync = LibrarySync(copyTitle: LibrarySync.copyTitle(.current))
+    @StateObject private var sync: LibrarySync
     @StateObject private var adding = PolkaLibraryAdding()
     /// The account's window and «Настройки», over whichever screen is on.
     @StateObject private var windows = PolkaAccountWindows()
@@ -51,7 +51,6 @@ struct PolkaLibraryRoot: View {
     /// stand over whichever screen is on, and the piece it was added to opens on the recording.
     @ObservedObject private var intake = PolkaIntake.shared
     @AppStorage(CloudSync.onKey) private var syncOn = true
-    @Environment(\.scenePhase) private var phase
     @State private var launched = false
     @State private var pieceAsking: PieceAsking?
     /// What the library tells over the piece screen: its piece would not be deleted.
@@ -79,6 +78,7 @@ struct PolkaLibraryRoot: View {
         let sound = PolkaLibrarySound()
         mainNotes.reopening.isUnderLibrary = { sound.holds($0) }
         _stack = StateObject(wrappedValue: stack)
+        _sync = StateObject(wrappedValue: LibrarySync(stack: stack, copyTitle: LibrarySync.copyTitle(.current)))
         _facts = StateObject(wrappedValue: facts)
         _another = StateObject(wrappedValue: another)
         _pieceList = State(initialValue: PolkaPieceList(text: another.text) { AnyView(PolkaStackList(stack: stack, facts: facts, another: another, close: $0)) })
@@ -140,9 +140,7 @@ struct PolkaLibraryRoot: View {
         .onChange(of: windows.welcome) { _, welcome in
             if let welcome { pieceTold = (PolkaSessionNotice(text: welcome.words(UIText.of(library.language))), sound.seen) }
         }
-        .onChange(of: [account.player, account.accountId]) { _, _ in Task { await refreshOnline() } }
-        .onChange(of: phase) { _, now in if now == .active { Task { await refreshOnline() } } }
-        .onChange(of: syncOn) { _, on in if on { Task { await refreshOnline() } } }
+        .modifier(PolkaSyncPasses(sync: sync, library: library, stack: stack))
     }
 
     // MARK: - The screens

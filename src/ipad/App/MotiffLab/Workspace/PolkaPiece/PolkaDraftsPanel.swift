@@ -140,9 +140,8 @@ struct PolkaDraftMoreItems: View {
     let delete: () -> Void
 
     var body: some View {
-        PolkaMoreItem(title: text["polkaDraft.rename"], sign: .icon(.text), close: close, action: rename)
-        PolkaRule(colour: PolkaColor.line)
-        PolkaMoreItem(title: text["polkaDraft.delete"], sign: .icon(.trash), danger: true, close: close, action: delete)
+        PolkaMenuItem(title: text["polkaDraft.rename"], sign: .text, close: close, action: rename)
+        PolkaMenuItem(title: text["polkaDraft.delete"], sign: .trash, danger: true, close: close, action: delete)
     }
 }
 

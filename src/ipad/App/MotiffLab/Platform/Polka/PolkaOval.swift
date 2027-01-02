@@ -15,7 +15,7 @@ struct PolkaOvalStyle: PolkaPressable {
         }
     }
 
-    /// The plate round its words in a state, for the style, the list's closed face and the gallery.
+    /// The plate round its words in a state, for the style and the gallery.
     static func look<Label: View>(on: Bool, state: PolkaControlState = PolkaControlState(), @ViewBuilder label: () -> Label) -> some View {
         let ink = on ? PolkaColor.app : PolkaColor.ink
         let shape = RoundedRectangle(cornerRadius: PolkaRadius.md)
@@ -33,33 +33,32 @@ struct PolkaOvalStyle: PolkaPressable {
 }
 
 /// A list closed to a plate, its caption and its value on one line, or its `icon` and the value alone («По названию»);
-/// open, the system's menu of `items`. A value too long for the row ends in «…». VoiceOver reads the caption, then the
-/// value.
-struct PolkaOvalMenu<Items: View>: View {
+/// open, the kit's list of `options` under it (`polkaMenu`). A value too long for the row ends in «…». VoiceOver reads the
+/// caption, then the value.
+struct PolkaOvalMenu<Value: Hashable>: View {
     let caption: String
+    /// The value as the plate says it.
     let value: String
     var icon: PolkaIconName?
     var on = false
-    @ViewBuilder let items: () -> Items
+    let options: [PolkaOption<Value>]
+    @Binding var selection: Value
+    @State private var open = false
 
     var body: some View {
-        Menu(content: items) {
-            PolkaOvalStyle.look(on: on) {
-                PolkaOvalFace(caption: caption, value: value, icon: icon)
-            }
+        Button { open = true } label: {
+            PolkaOvalFace(caption: caption, value: value, icon: icon)
         }
-        .menuIndicator(.hidden)
-        .polkaListTouch(nil)
-        .tint(PolkaColor.ink)
-        // The closed list takes the new value's width at once: animated, the system cuts the words until it ends.
+        .buttonStyle(PolkaOvalStyle(on: on, sides: 0))
+        // The closed list takes the new value's width at once.
         .animation(nil, value: value)
         .accessibilityLabel(caption)
         .accessibilityValue(value)
+        .polkaMenu(isPresented: $open) { PolkaMenuChoices(options: options, selection: $selection, open: $open) }
     }
 }
 
-/// The words of a list closed to a plate, for the system's menu and for a list of the kit's own (`PolkaOvalStyle` with no
-/// `sides`).
+/// The words of a list closed to a plate (`PolkaOvalStyle` with no `sides`).
 struct PolkaOvalFace: View {
     let caption: String
     let value: String

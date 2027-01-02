@@ -26,6 +26,8 @@ struct PieceStack: Codable, Equatable, Sendable {
         let pieces: [Piece]
         /// The pieces some playlist holds; nil while the playlists cannot be read.
         let onPlaylists: Set<String>?
+        /// The stack is on the musician's other iPads too: a piece that is not here may be there.
+        var isShared = false
     }
 
     /// The pieces in the musician's order, each once.
@@ -40,6 +42,9 @@ struct PieceStack: Codable, Equatable, Sendable {
     var ids: [String] { items.map(\.id) }
 
     func holds(_ id: String) -> Bool { items.contains { $0.id == id } }
+
+    /// The pieces that are not on this iPad, unseen here.
+    var away: [Item] { items.filter { $0.file == nil } }
 
     // MARK: - The musician's changes
 
@@ -78,8 +83,8 @@ struct PieceStack: Codable, Equatable, Sendable {
         return next
     }
 
-    /// The stack that is `playlist` now, of its pieces in their order.
-    static func of(_ playlist: String, _ items: [Item]) -> PieceStack {
+    /// The stack that is `playlist` now (nil: no playlist), of these pieces in their order.
+    static func of(_ playlist: String?, _ items: [Item]) -> PieceStack {
         items.reduce(PieceStack()) { $0.putting($1) }.saved(as: playlist)
     }
 
@@ -112,7 +117,9 @@ struct PieceStack: Codable, Equatable, Sendable {
 
     /// The stack after the library read its folder: a piece known by another id before is under its id now; one whose file
     /// has another name has that one; one that came to this iPad has its file; one whose file cannot be read now stays. A
-    /// piece whose file has gone leaves the stack; one never here leaves it with the last playlist that holds it. A folder read empty changes nothing: it may not have been readable for a moment.
+    /// piece whose file has gone leaves the stack; one never here leaves it with the last playlist that holds it. On a stack
+    /// the other iPads share either keeps its place, unseen: it may be there. A folder read empty changes nothing: it may not
+    /// have been readable for a moment.
     func following(_ shelf: Shelf) -> PieceStack {
         guard !shelf.files.isEmpty else { return self }
         let fileOf = Dictionary(shelf.pieces.map { ($0.id, $0.file) }, uniquingKeysWith: { first, _ in first })
@@ -122,7 +129,7 @@ struct PieceStack: Codable, Equatable, Sendable {
             let id = fileOf[item.id] == nil ? idNow[item.id] ?? item.id : item.id
             if let file = item.file, shelf.files.contains(file), idIn[file] == nil || idIn[file] == id { return Item(id: id, file: file) }
             if let file = fileOf[id] { return Item(id: id, file: file) }
-            return item.file == nil && shelf.onPlaylists?.contains(id) ?? true ? Item(id: id) : nil
+            return shelf.isShared || (item.file == nil && shelf.onPlaylists?.contains(id) ?? true) ? Item(id: id) : nil
         }
         guard !kept.isEmpty else { return PieceStack() }
         return kept.reduce(PieceStack()) { $0.putting($1) }.saved(as: playlist)

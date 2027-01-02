@@ -89,6 +89,9 @@ final class PieceStackTests: XCTestCase {
         XCTAssertEqual(away.following(shelf("ac", onPlaylists: nil)), away, "the playlists cannot be read")
         XCTAssertEqual(away.following(shelf("abc", onPlaylists: ["b"])), stack("abc", of: "list_1"))
         XCTAssertEqual(order(away.following(shelf("ac"))), "ac")
+        var shared = shelf("a")
+        shared.isShared = true
+        XCTAssertEqual(away.following(shared).items, [item("a"), PieceStack.Item(id: "b"), PieceStack.Item(id: "c")], "shared with other iPads, each may be there")
     }
 
     func testAPlaylistIsComparedByThePiecesHereAndKeepsTheOthers() {
