@@ -45,19 +45,14 @@ final class PolkaLibraryStackTests: OwnLibraryTestCase {
         XCTAssertTrue(holds(), what)
     }
 
-    func testTheSignPutsAtTheEndAndInTheSectionBackAtItsPlace() {
+    func testTheSignPutsAtTheEndAndTakesOff() {
         for piece in ["B", "A", "C"] { toStack.sign(of: entry(piece)).toggle() }
         XCTAssertEqual(onStack, "BAC")
         XCTAssertTrue(toStack.sign(of: entry("A")).held)
-        var shown = PolkaStackShown(stack: stack.rows)
-        toStack.sign(of: entry("A"), inOrderOf: shown.order).toggle()
-        shown.follow(stack.rows)
-        XCTAssertEqual(onStack, "BC")
-        toStack.sign(of: entry("A"), inOrderOf: shown.order).toggle()
-        XCTAssertEqual(onStack, "BAC")
         toStack.sign(of: entry("B")).toggle()
+        XCTAssertEqual(onStack, "AC")
         toStack.sign(of: entry("B")).toggle()
-        XCTAssertEqual(onStack, "ACB", "in a list at the end")
+        XCTAssertEqual(onStack, "ACB")
         XCTAssertEqual(told, [], "the sign says it all")
         XCTAssertFalse(toStack.sign(of: LibraryEntry(url: folder, title: "", composer: nil, tags: [], modified: .now)).able, "a file that cannot be read")
     }
@@ -141,6 +136,69 @@ final class PolkaLibraryStackTests: OwnLibraryTestCase {
         browser.choose(true)
         for piece in ["A", "C"] { browser.tick(entry(piece)) }
         XCTAssertEqual(browser.chosenInOrder.map(\.title), ["Canon", "Aria"])
+    }
+
+    /// E-title-2: a stack replaced or joined at a playlist, where no list of it is open, has «Очистить» when one opens, under a title
+    /// or in the library; a stack cleared can still be brought back there.
+    func testAListOfTheStackOpenedLaterOffersOnlyTheWayBackOfAClearing() async throws {
+        let checks = PdfChecks(library: library), facts = PolkaLibraryFacts(language: "en")
+        let list = PolkaStackList(stack: stack, facts: facts, another: PolkaAnotherPiece(library: library), close: {})
+        let section = PolkaLibraryStackSection(stack: stack, to: toStack, compact: true, edge: 0, foot: 0, open: nil, act: { _ in }, more: { _ in [] })
+            .environmentObject(facts)
+            .environmentObject(checks)
+            .environmentObject(PdfNotesReadings(library: library, checks: checks))
+        for view in [AnyView(list), AnyView(section)] {
+            stack.put([entry("D")])
+            XCTAssertNotEqual(stack.join(with: concert), .unchanged)
+            XCTAssertNotNil(stack.back)
+            let replaced = try await back(under: view)
+            XCTAssertNil(replaced)
+            stack.clear()
+            let cleared = try await back(under: view)
+            XCTAssertEqual(cleared?.cleared, true)
+        }
+    }
+
+    /// Canvas SP-02: whatever moves between the stack and «Недавние», the popover round the list is as high as all it holds: the search
+    /// does not go under its edge with the last of the other pieces.
+    func testThePopoverOfTheListIsAsHighAsWhatItHolds() async throws {
+        let list = PolkaStackList(stack: stack, facts: PolkaLibraryFacts(language: "en"), another: PolkaAnotherPiece(library: library), close: {})
+        let window = try await shown(AnyView(Color.clear.frame(width: 100, height: 44).polkaPopover(isPresented: .constant(true)) { list }
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top).polkaPopoverHost()))
+        defer { window.isHidden = true }
+        let popover = try XCTUnwrap(Self.scroll(in: window))
+        let changes: [(String, () -> Void)] = [("some", { self.stack.put(["A", "B", "C"].map(self.entry)) }), ("all", { self.stack.put([self.entry("D")]) }),
+                                               ("one off", { self.stack.remove([self.entry("A")]) }), ("none", { self.stack.clear() })]
+        for (what, change) in changes {
+            change()
+            try await Task.sleep(for: .seconds(2 * PolkaMotion.stack))
+            XCTAssertGreaterThan(popover.bounds.height, PolkaStackMeasure.row, what)
+            XCTAssertEqual(popover.contentSize.height, popover.bounds.height, accuracy: 1, what)
+        }
+    }
+
+    /// The step that can be taken back while the view stands on the screen: what it does as it goes is another rule.
+    private func back(under view: AnyView) async throws -> StackStep? {
+        let window = try await shown(view)
+        defer { window.isHidden = true }
+        return stack.back
+    }
+
+    private func shown(_ view: AnyView) async throws -> UIWindow {
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let window = UIWindow(windowScene: scene)
+        window.frame = CGRect(x: 0, y: 0, width: 600, height: 800)
+        let account = Account(options: nil, defaults: try XCTUnwrap(UserDefaults(suiteName: "PolkaLibraryStackTests.account")))
+        let sync = LibrarySync(copyTitle: { _ in "" })
+        window.rootViewController = UIHostingController(rootView: view.environmentObject(account).environmentObject(sync))
+        window.isHidden = false
+        try await Task.sleep(for: .milliseconds(300))
+        return window
+    }
+
+    /// The outermost scroll view.
+    private static func scroll(in view: UIView) -> UIScrollView? {
+        view as? UIScrollView ?? view.subviews.lazy.compactMap { scroll(in: $0) }.first
     }
 
     // MARK: - The words of the choice

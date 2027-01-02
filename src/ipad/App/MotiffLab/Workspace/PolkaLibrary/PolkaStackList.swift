@@ -1,146 +1,182 @@
 import SwiftUI
 
-/// The list under a piece's title (instruction of 30 December, part 11; canvas SP-01, SP-02): «Добавить в стопку» while the open piece
-/// is not there, the search in the whole library, the stack with its foot (PolkaStackFoot), and «Недавние». A touch of a row opens its
-/// piece and closes the list. Where all does not fit, the rows scroll and what is over them stays. It opens on what it had when it was
-/// asked for (`PolkaStackShown`): no row goes from under the finger while it is open.
+/// The list under a piece's title (behavior.md, part 11; canvas SP-01, SP-02, SP-06): «Стопка» with its number, «•••» and «Очистить»
+/// (PolkaStackTools), the stack's rows on a white card, the search in the whole library and «Недавние», every other piece on no ground.
+/// The sign at a row's start puts its piece on the stack or takes it off, and the piece flies there (`PolkaStackFlight`); a touch of a row
+/// opens its piece and closes the list. Where all does not fit the card and «Недавние» scroll, each in its room, and what is between
+/// them stays. While something is typed there is only the field and what it finds.
 struct PolkaStackList: View {
     @ObservedObject var stack: LibraryStack
     /// Observed for where each piece was left.
     @ObservedObject var facts: PolkaLibraryFacts
     let another: PolkaAnotherPiece
     let close: () -> Void
-    /// The open piece, when it was not on the stack as the list opened: what stands first is about it until the list closes.
-    @State private var offered: LibraryEntry?
-    @State private var shown: PolkaStackShown
-    @State private var kept = PolkaStackFoot.Kept()
+    @StateObject private var flight = PolkaStackFlight()
     @State private var search = ""
     @State private var found: [LibraryEntry] = []
     /// What was not written.
     @State private var problem: String?
-    @State private var headHeight: CGFloat = 0
-    @State private var rowsHeight: CGFloat = 0
-    @Environment(\.polkaSightInTurn) private var sight
+    @Environment(\.accessibilityReduceMotion) private var still
     @Environment(\.polkaPopoverWidth) private var width
     @Environment(\.polkaPopoverHeight) private var height
 
     private var text: UIText { another.text }
-
-    init(stack: LibraryStack, facts: PolkaLibraryFacts, another: PolkaAnotherPiece, close: @escaping () -> Void) {
-        self.stack = stack
-        self.facts = facts
-        self.another = another
-        self.close = close
-        let open = another.open
-        _shown = State(initialValue: PolkaStackShown(stack: stack.rows, recent: another.library.recentItems.map(\.entry), open: open?.url))
-        _offered = State(initialValue: open.flatMap { stack.holds($0) ? nil : $0 })
-    }
+    private var searches: Bool { !LibraryShelf.words(search).isEmpty }
 
     var body: some View {
-        VStack(spacing: PolkaSpace.sm) {
-            head.onGeometryChange(for: CGFloat.self) { $0.size.height } action: { headHeight = $0 }
-            ScrollView {
-                rows.onGeometryChange(for: CGFloat.self) { $0.size.height } action: { rowsHeight = $0 }
+        let others = searches ? found : Self.others(another.library.entries, stack: stack.rows, open: another.open?.url)
+        PolkaStackParts(height: height.map { $0 - 2 * PolkaSpace.xs }) {
+            if !searches {
+                VStack(alignment: .leading, spacing: 0) {
+                    heading
+                    if let problem { PolkaProblemLine(line: problem).padding(.bottom, PolkaSpace.sm) }
+                }
+                card
             }
-            .scrollBounceBehavior(.basedOnSize)
-            .frame(height: min(rowsHeight, room))
+            VStack(alignment: .leading, spacing: 0) {
+                field
+                if searches, let problem { PolkaProblemLine(line: problem).padding(.top, PolkaSpace.sm) }
+                if !others.isEmpty || searches { name(of: searches ? "polkaStack.found" : "polkaLibrary.recent") }
+            }
+            .padding(.top, searches ? 0 : PolkaSpace.lg)
+            if searches && found.isEmpty {
+                said("polkaStack.search.none")
+            } else {
+                list(others)
+            }
         }
+        .padding(PolkaSpace.xs)
+        .polkaStackFlight(flight) { row($0, AnyView(EmptyView())) }
         .frame(width: min(PolkaSize.stackPopover - 2 * PolkaSpace.sm, width ?? .infinity))
-        .onAppear(perform: another.forget)
-        .onChange(of: stack.rows) { _, rows in shown.follow(rows) }
+        .animation(still ? nil : PolkaStackFlight.move, value: stack.rows.map(\.url))
+        .modifier(PolkaStackAsked())
+        .onAppear {
+            another.forget()
+            stack.settle()
+        }
+        .onDisappear(perform: stack.settle)
     }
 
-    /// What is left for the rows under what stays.
-    private var room: CGFloat {
-        max((height ?? .infinity) - headHeight - PolkaSpace.sm, PolkaStackMeasure.row)
+    /// Every piece that is not on the stack: the open one first, then the one opened last.
+    static func others(_ entries: [LibraryEntry], stack: [LibraryEntry], open: URL?) -> [LibraryEntry] {
+        let there = Set(stack.map(\.url))
+        let rest = entries.filter { !there.contains($0.url) }.sorted { $0.modified > $1.modified }
+        return rest.filter { $0.url == open } + rest.filter { $0.url != open }
     }
 
-    // MARK: - What stays
+    // MARK: - The stack
 
-    private var head: some View {
-        VStack(spacing: PolkaSpace.sm) {
-            if let offered { PolkaStackOffer(added: stack.holds(offered), text: text, add: { offer(offered) }, undo: { takeBack(offered) }) }
-            PolkaSearchField(search: $search, text: text, prompt: "polkaStack.search", height: PolkaLibraryMeasure.searchHeight) {
-                if let first = found.first { pick(first) }
-            }
-            .onChange(of: search) { _, typed in
-                found = LibrarySearch.find(typed, in: another.library.entries, onStack: stack.holds, locale: Locale(identifier: another.library.language))
-            }
-            if let problem { PolkaProblemLine(line: problem).frame(maxWidth: .infinity, alignment: .leading) }
+    private var heading: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: PolkaSpace.sm) { title; Spacer(minLength: 0); tools }
+            VStack(alignment: .leading, spacing: 0) { title; tools }
+        }
+        .padding(.leading, PolkaSpace.sm)
+        .padding(.top, PolkaSpace.xs)
+        .padding(.bottom, PolkaSpace.md)
+    }
+
+    private var title: some View {
+        HStack(spacing: PolkaSpace.sm) {
+            Text(text["polkaStack.title"]).polkaText(PolkaType.titlePage.sized(PolkaStackMeasure.title)).foregroundStyle(PolkaColor.ink)
+            if !stack.rows.isEmpty { PolkaNumberPlate(number: stack.rows.count) }
+        }
+        .fixedSize()
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+    }
+
+    private var tools: some View {
+        PolkaStackTools(stack: stack, library: another.library, text: text) { words, closing in
+            problem = words
+            // The list may be closing with the menu: then the piece's screen says it.
+            if closing, let words { another.say(words) }
         }
     }
 
-    // MARK: - The rows
-
-    @ViewBuilder private var rows: some View {
-        if LibraryShelf.words(search).isEmpty {
-            VStack(alignment: .leading, spacing: PolkaSpace.sm) {
-                if shown.rows.isEmpty {
-                    told(text["polkaStack.empty"])
-                } else {
-                    ViewThatFits(in: .horizontal) {
-                        HStack(spacing: PolkaSpace.sm) { heading("polkaStack.title", count: stack.rows.count); Spacer(minLength: 0); atSight }
-                        VStack(alignment: .leading, spacing: PolkaSpace.xs) { heading("polkaStack.title", count: stack.rows.count); atSight }
-                    }
-                    PolkaStackRows(stack: stack, shown: $shown, text: text, done: ended) { entry, grip in row(entry, grip) }
-                    PolkaStackFoot(stack: stack, library: another.library, text: text, kept: $kept) { words, closing in
-                        // The list closing with a name that was not taken, the piece's screen says so.
-                        if closing, let words { another.say(words) } else { problem = words }
-                    }
-                }
-                if !shown.recent.isEmpty {
-                    heading("polkaLibrary.recent")
-                    VStack(spacing: 0) { ForEach(shown.recent) { row($0) } }
-                }
-            }
-        } else if found.isEmpty {
-            told(text.format("polkaStack.search.none", search))
+    @ViewBuilder private var card: some View {
+        if stack.rows.isEmpty {
+            said("polkaStack.empty").polkaRaised()
         } else {
-            LazyVStack(spacing: 0) { ForEach(found) { row($0) } }
+            ScrollViewReader { proxy in
+                ScrollView {
+                    PolkaStackRows(stack: stack, text: text, done: ended) { entry, grip in
+                        row(entry, grip)
+                            .overlay(alignment: .top) { if entry != stack.rows.first { PolkaRule() } }
+                            .polkaStackLanding(flight, entry, onStack: true)
+                            .id(entry.url)
+                            .transition(.identity)
+                    }
+                }
+                .scrollBounceBehavior(.basedOnSize)
+                .onChange(of: stack.rows.count) { before, now in if now == before + 1, flight.way?.toStack == true { proxy.scrollTo(stack.rows.last?.url) } }
+            }
+            .polkaRaised()
+            .layoutValue(key: PolkaStackPart.self, value: .stack)
         }
     }
 
-    private func row(_ entry: LibraryEntry, _ grip: AnyView? = nil) -> some View {
+    // MARK: - Every other piece
+
+    private var field: some View {
+        PolkaSearchField(search: $search, text: text, prompt: "polkaStack.search", height: PolkaLibraryMeasure.searchHeight) {
+            if let first = found.first { pick(first) }
+        }
+        .onChange(of: search) { _, typed in
+            found = LibrarySearch.find(typed, in: another.library.entries, onStack: stack.holds, locale: Locale(identifier: another.library.language))
+        }
+    }
+
+    private func name(of list: String) -> some View {
+        Text(text[list]).polkaText(PolkaType.labelSm).foregroundStyle(PolkaColor.textMuted)
+            .padding(.top, PolkaSpace.lg)
+            .padding(.bottom, PolkaSpace.xs)
+            .padding(.leading, PolkaSpace.sm)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    private func list(_ pieces: [LibraryEntry]) -> some View {
+        // Lazy rows do not say how high they all are: only a long list is of them, and its height is counted.
+        let counted = CGFloat(pieces.count) * PolkaStackMeasure.row, long = counted > 2 * PolkaStackMeasure.card
+        return ScrollView {
+            Group {
+                if long {
+                    LazyVStack(spacing: 0) { rows(pieces) }.transition(.identity)
+                } else {
+                    VStack(spacing: 0) { rows(pieces) }.transition(.identity)
+                }
+            }
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(PolkaStackFlight.space)) } action: { flight.others = $0 }
+        }
+        // What is found is read from its first row.
+        .id(search)
+        .scrollBounceBehavior(.basedOnSize)
+        .scrollDismissesKeyboard(.immediately)
+        .frame(idealHeight: long ? counted : nil)
+        .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(PolkaStackFlight.space)) } action: { flight.window = $0 }
+        .layoutValue(key: PolkaStackPart.self, value: .others)
+    }
+
+    private func rows(_ pieces: [LibraryEntry]) -> some View {
+        ForEach(pieces) { entry in
+            row(entry, AnyView(EmptyView()))
+                .polkaStackLanding(flight, entry, onStack: false)
+                .transition(.identity)
+        }
+    }
+
+    private func row(_ entry: LibraryEntry, _ grip: AnyView) -> some View {
         PolkaStackRow(entry: entry, held: stack.holds(entry), open: entry.url == another.open?.url,
                       place: PolkaLibraryFactsWords.place(facts.cards[entry.url], entry: entry, text: text), text: text,
                       toggle: { toggle(entry) }, press: { pick(entry) }) { grip }
             .task(id: entry.url) { if entry.sources.contains(.notes) { await facts.want(entry.url) } }
     }
 
-    private func heading(_ words: String, count: Int = 0) -> some View {
-        HStack(spacing: PolkaSpace.sm) {
-            Text(text[words]).polkaText(PolkaType.titlePage.sized(PolkaStackMeasure.title)).foregroundStyle(PolkaColor.ink)
-            if count > 0 { PolkaNumberPlate(number: count) }
-        }
-        .frame(minHeight: PolkaSize.controlCompact)
-        .padding(.horizontal, PolkaSpace.xs)
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isHeader)
-    }
-
-    /// «Играть с листа»: the stack read at sight in a row, from the open piece or the first; none with nothing on it to read.
-    @ViewBuilder private var atSight: some View {
-        if let sight, sight.start != nil {
-            Button {
-                close()
-                // Said why, as by a touch of its row.
-                sight.begin { [another] in another.open($0) }
-            } label: {
-                HStack(spacing: PolkaSpace.sm) {
-                    PolkaMoreItem.Sign.canvas(.sightReading).drawn(PolkaMeasure.iconMedium)
-                    Text(text["polkaStack.sightReading"])
-                }
-            }
-            .buttonStyle(.polka(.main, place: .panel))
-            .accessibilityIdentifier("ml-stack-sight")
-        }
-    }
-
-    private func told(_ words: String) -> some View {
-        Text(words).polkaText(PolkaType.body).foregroundStyle(PolkaColor.textMuted)
+    private func said(_ words: String) -> some View {
+        Text(text[words]).polkaText(PolkaType.body).foregroundStyle(PolkaColor.textMuted)
             .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(PolkaSpace.md)
+            .padding(PolkaSpace.lg)
+            .frame(maxWidth: .infinity, minHeight: PolkaStackMeasure.row, alignment: .leading)
     }
 
     // MARK: - What a touch does
@@ -151,70 +187,18 @@ struct PolkaStackList: View {
     }
 
     private func toggle(_ entry: LibraryEntry) {
-        if stack.holds(entry) { ended(stack.remove([entry])) } else { put(entry) }
-    }
-
-    @discardableResult
-    private func put(_ entry: LibraryEntry) -> StackEdit {
-        let edit = stack.put([entry], inOrderOf: shown.order)
+        let held = stack.holds(entry)
+        // What is found stays in its row, and its sign says all.
+        if !searches, !still { flight.begin(entry, toStack: !held) }
+        let edit = held ? stack.remove([entry]) : stack.put([entry])
         ended(edit)
-        return edit
-    }
-
-    /// «Добавить в стопку» about the open piece: the button is no longer there, so VoiceOver is told.
-    private func offer(_ entry: LibraryEntry) {
-        guard case .done = put(entry) else { return }
-        UIAccessibility.post(notification: .announcement, argument: text["polkaStack.added"])
-    }
-
-    /// «Отменить» beside «Добавлена в стопку»: its row goes too.
-    private func takeBack(_ entry: LibraryEntry) {
-        let edit = stack.remove([entry])
-        if case .done = edit { shown.drop(entry) }
-        ended(edit)
+        PolkaStackSign.say(edit, held: held, text)
+        guard case .done = edit else { return flight.end() }
+        let others = Self.others(another.library.entries, stack: stack.rows, open: another.open?.url)
+        if held, let at = others.firstIndex(of: entry) { flight.leaves(to: CGFloat(at) / CGFloat(others.count)) }
     }
 
     private func ended(_ edit: StackEdit) {
         problem = edit == .failed ? text["polkaStack.failed"] : nil
-    }
-}
-
-/// «Добавить в стопку» about the open piece and, once touched, in the same place and as high «Добавлена в стопку» with «Отменить».
-private struct PolkaStackOffer: View {
-    let added: Bool
-    let text: UIText
-    let add: () -> Void
-    let undo: () -> Void
-
-    var body: some View {
-        if added {
-            HStack(spacing: PolkaSpace.sm) {
-                words("polkaStack.added", .stopkaLezhit).accessibilityElement(children: .combine)
-                Button(text["polkaStack.undo"], action: undo).buttonStyle(.polka(.normal, place: .panel))
-            }
-            .modifier(Plate())
-        } else {
-            Button(action: add) {
-                words("polkaStack.add", .stopkaDobavit).modifier(Plate())
-            }
-            .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md))
-            .accessibilityIdentifier("ml-stack-add")
-        }
-    }
-
-    private func words(_ key: String, _ sign: PolkaIconName) -> some View {
-        HStack(spacing: PolkaSpace.sm) {
-            PolkaIcon(sign, size: PolkaStackMeasure.icon)
-            Text(text[key]).polkaText(PolkaType.label).foregroundStyle(PolkaColor.ink)
-        }
-    }
-
-    private struct Plate: ViewModifier {
-        func body(content: Content) -> some View {
-            content
-                .padding(.horizontal, PolkaSpace.sm)
-                .frame(maxWidth: .infinity, minHeight: PolkaStackMeasure.add)
-                .background(PolkaColor.track, in: RoundedRectangle(cornerRadius: PolkaRadius.md))
-        }
     }
 }

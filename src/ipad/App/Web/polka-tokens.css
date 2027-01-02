@@ -1044,13 +1044,11 @@
   --polka-measure-record-sound-button-height: 60px;
   --polka-measure-record-sound-again-width: 36px;
   --polka-measure-record-sound-cross: 56px;
-  --polka-measure-stack-row: 60px;
-  --polka-measure-stack-add: 52px;
+  --polka-measure-stack-row: 54px;
   --polka-measure-stack-icon: 26px;
-  --polka-measure-stack-title: 20px;
-  --polka-measure-stack-name: 300px;
+  --polka-measure-stack-title: 27px;
+  --polka-measure-stack-card: 356px;
   --polka-measure-stack-next: 19px;
-  --polka-measure-stack-recent: 4;
   --polka-measure-stack-choice: 76px;
   --polka-measure-record-turns-row: 74px;
   --polka-measure-record-turns-inset: 6px;

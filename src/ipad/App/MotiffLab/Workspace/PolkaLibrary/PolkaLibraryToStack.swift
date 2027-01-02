@@ -8,10 +8,12 @@ struct PolkaLibraryToStack {
     let text: UIText
     let tell: (PolkaLibraryNotice.What) -> Void
 
-    /// The sign of the piece's row; in the stack's own section `shown` are the ids of its rows, one taken off goes back to its place.
-    func sign(of entry: LibraryEntry, inOrderOf shown: [String] = []) -> PolkaStackSign {
+    /// The sign of the piece's row.
+    func sign(of entry: LibraryEntry) -> PolkaStackSign {
         PolkaStackSign(title: entry.title, held: stack.holds(entry), able: entry.project != nil, text: text) {
-            told(stack.holds(entry) ? stack.remove([entry]) : stack.put([entry], inOrderOf: shown))
+            let held = stack.holds(entry), edit = held ? stack.remove([entry]) : stack.put([entry])
+            told(edit)
+            PolkaStackSign.say(edit, held: held, text)
         }
     }
 
