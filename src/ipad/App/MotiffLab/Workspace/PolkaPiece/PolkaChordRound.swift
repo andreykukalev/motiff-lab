@@ -12,6 +12,8 @@ import SwiftUI
 @MainActor
 final class PolkaChordRound: ObservableObject {
     typealias Bar = ChordRoundAnswer.Bar
+    /// «Играть по аккордам», and «Гармония и строение» with the sheet of a chord.
+    enum Watcher { case playNow, harmony }
 
     /// The bars of what sounds with the chord each sounds in the round; none before they are read and with no place.
     @Published private(set) var bars: [Bar] = []
@@ -29,8 +31,8 @@ final class PolkaChordRound: ObservableObject {
     private var semitones = 0
     /// Whether the chords stay off the notes: while the place's notes are hidden a chord's name would be a hint.
     private var marksHidden = false
-    /// Whether the chords are followed with the round off too («Играть по аккордам»), with them over the notes or not; nil: they are not.
-    private var watched: Bool?
+    /// Who follows the chords with the round off too, and whether with them over the notes.
+    private var watched: [Watcher: Bool] = [:]
     /// Whether a try stands in the piece somewhere in what sounds: the chords are of what is written, so there are none there.
     var tried: (Range<Double>) -> Bool = { _ in false }
     private var reading: Task<Void, Never>?
@@ -95,7 +97,9 @@ final class PolkaChordRound: ObservableObject {
 
     nonisolated static func spoken(_ bar: Bar, _ text: UIText) -> String {
         switch bar.state {
-        case .chord: return bar.name.isEmpty ? bar.symbol : bar.name
+        case .chord:
+            let name = bar.name.isEmpty ? bar.symbol : bar.name
+            return bar.own ? text.format("polkaPiece.chords.own.spoken", name) : name
         case .silent: return text["polkaPiece.chords.silent.spoken"]
         case .unnamed: return text["polkaPiece.chords.unnamed.spoken"]
         }
@@ -112,20 +116,20 @@ final class PolkaChordRound: ObservableObject {
         followAgain()
     }
 
-    /// The chords of what sounds are followed with the round off, `marks` whether they stand over the notes; nil ends it. Changes what
-    /// the page shows.
-    func watch(marks: Bool?) {
-        guard marks != watched else { return }
-        watched = marks
+    /// The chords of what sounds are followed by `watcher` with the round off, `marks` whether they stand over the notes; nil ends it.
+    /// Changes what the page shows.
+    func watch(_ watcher: Watcher, marks: Bool?) {
+        guard marks != watched[watcher] else { return }
+        watched[watcher] = marks
         followAgain()
     }
 
     /// Whether the chords are to stand over the notes, which hidden notes keep them off.
-    private var overNotes: Bool { on || watched == true }
+    private var overNotes: Bool { on || watched.values.contains(true) }
 
     /// The bar that sounds and the marks, as the round or the watch began or ended.
     private func followAgain() {
-        now = on || watched != nil ? Self.index(at: player.tick, in: bars) : nil
+        now = on || !watched.isEmpty ? Self.index(at: player.tick, in: bars) : nil
         postMarks()
     }
 
@@ -163,7 +167,7 @@ final class PolkaChordRound: ObservableObject {
     /// The bars of what sounds now. A round that is on goes on with them, or ends where they hold no chord to sound.
     private func take(_ read: [Bar]) {
         bars = read
-        guard on || watched != nil else { return }
+        guard on || !watched.isEmpty else { return }
         if on {
             on = offered && stretch != nil
             player.sound.chords = on ? stretch : nil
@@ -174,7 +178,7 @@ final class PolkaChordRound: ObservableObject {
     /// The sound's cursor moved: the bar that sounds now, published only as it changes (the player reports its
     /// position many times a second).
     private func cursorMoved(to tick: Double) {
-        guard on || watched != nil else { return }
+        guard on || !watched.isEmpty else { return }
         let index = Self.index(at: tick, in: bars)
         guard index != now else { return }
         now = index
@@ -186,7 +190,7 @@ final class PolkaChordRound: ObservableObject {
     nonisolated static func marks(_ bars: [Bar], now: Int?, unnamed: String) -> [[String: Any]] {
         bars.enumerated().compactMap { index, bar -> [String: Any]? in
             switch bar.state {
-            case .chord: return ["tick": bar.onset, "text": bar.symbol, "kind": "chord", "now": index == now]
+            case .chord: return ["tick": bar.onset, "text": bar.symbol, "kind": bar.own ? "own" : "chord", "now": index == now]
             case .unnamed: return ["tick": bar.onset, "text": unnamed, "kind": "unnamed", "now": false]
             case .silent: return nil
             }

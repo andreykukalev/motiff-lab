@@ -12,14 +12,15 @@ final class PolkaToolCardsTests: XCTestCase {
         let store = try XCTUnwrap(UserDefaults(suiteName: "PolkaToolCardsTests"))
         store.removePersistentDomain(forName: "PolkaToolCardsTests")
         let order = PolkaToolOrder(store: store)
-        XCTAssertEqual(order.tools, [.falling, .hide, .takes, .rhythm, .chords, .reading, .draft, .naming], "as on the canvas")
-        order.keep([.reading, .draft, .naming, .falling, .hide, .takes, .rhythm, .chords])
-        XCTAssertEqual(PolkaToolOrder(store: store).tools, [.reading, .draft, .naming, .falling, .hide, .takes, .rhythm, .chords])
+        XCTAssertEqual(order.tools, [.falling, .hide, .takes, .rhythm, .chords, .harmony, .reading, .draft, .naming], "as on the canvas")
+        let own: [PolkaTool] = [.reading, .draft, .naming, .falling, .hide, .takes, .rhythm, .chords, .harmony]
+        order.keep(own)
+        XCTAssertEqual(PolkaToolOrder(store: store).tools, own)
     }
 
     func testAnOrderOfAnotherVersionLosesNoTool() {
-        XCTAssertEqual(PolkaToolOrder.read(["chords", "harmony", "chords", "takes"]), [.falling, .hide, .chords, .reading, .draft, .naming, .takes, .rhythm])
-        XCTAssertEqual(PolkaToolOrder.read(["harmony"]), PolkaTool.allCases)
+        XCTAssertEqual(PolkaToolOrder.read(["chords", "beats", "chords", "takes"]), [.falling, .hide, .chords, .harmony, .reading, .draft, .naming, .takes, .rhythm])
+        XCTAssertEqual(PolkaToolOrder.read(["beats"]), PolkaTool.allCases)
     }
 
     func testAStepMovesACardOnePlaceAndNotPastTheEnds() {
@@ -57,6 +58,7 @@ final class PolkaToolCardsTests: XCTestCase {
         XCTAssertTrue(PolkaToolsCardsFollow.needing(with: nil, about: [.rhythm], rhythmSounds: false).isEmpty)
         XCTAssertEqual(PolkaToolsCardsFollow.needing(with: nil, about: [], rhythmSounds: true), [.rhythm])
         XCTAssertEqual(PolkaToolsCardsFollow.needing(with: .playNow, about: [], rhythmSounds: false), [.chords], "«Сыграть сразу» takes the line too")
+        XCTAssertEqual(PolkaToolsCardsFollow.needing(with: .harmony, about: [.rhythm], rhythmSounds: false), [.harmony])
         XCTAssertEqual(PolkaToolsCardsFollow.needing(with: .tools, about: [.rhythm], rhythmSounds: false), [.rhythm])
         XCTAssertEqual(PolkaToolsCardsFollow.needing(with: .rhythmFacts, about: [.draft], rhythmSounds: false), [.rhythm], "the cards are not seen")
     }

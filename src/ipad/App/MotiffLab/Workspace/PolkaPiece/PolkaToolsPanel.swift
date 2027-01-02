@@ -67,7 +67,7 @@ struct PolkaToolsPanel: View {
     private func look(_ tool: PolkaTool) -> PolkaToolLook {
         if cards.acting.contains(tool) { return .acting }
         if let why = PolkaToolWaits.why(tool, at: place, shownOnly: session.piece.shownOnly, noChord: chords.noChord) { return .waits(text[why]) }
-        if tool == .falling { return .leads }
+        if tool == .falling || tool == .harmony { return .leads }
         if tool == .hide { return .does }
         return cards.opened.contains(tool) && !leads.overPdf ? .open : .folded
     }
@@ -86,7 +86,7 @@ struct PolkaToolsPanel: View {
             let from = PolkaTakes.atCursor(bar: bar, text)
             return PolkaToolDetail(shown: from.shown, spoken: from.spoken)
         }
-        case .hide, .chords, .draft, .naming: return takenLine
+        case .hide, .chords, .harmony, .draft, .naming: return takenLine
         case .rhythm, .reading: return nil
         }
     }
@@ -116,6 +116,9 @@ struct PolkaToolsPanel: View {
         case .hide:
             leads.toNotes()
             Task { if await line.take() { hide() } }
+        case .harmony:
+            leads.toNotes()
+            leads.harmony()
         case .draft where !cards.opened.contains(.draft) && !session.piece.triesChange():
             break
         case .takes, .rhythm, .chords, .reading, .draft, .naming:
@@ -137,7 +140,7 @@ struct PolkaToolsPanel: View {
 
     @ViewBuilder private func contents(_ tool: PolkaTool, _ scroll: ScrollViewProxy) -> some View {
         switch tool {
-        case .falling: EmptyView()
+        case .falling, .harmony: EmptyView()
         case .hide: hidden
         case .takes: PolkaTakesContents(session: session)
         case .rhythm:
@@ -145,7 +148,7 @@ struct PolkaToolsPanel: View {
                 leads.fall(.hands)
                 leave?()
             }, facts: leads.facts)
-        case .chords: PolkaChordsContents(session: session, soundWaits: session.soundWaits)
+        case .chords: PolkaChordsContents(session: session, soundWaits: session.soundWaits, correct: leads.chord)
         case .reading: PolkaReadingContents(session: session, cards: cards, scroll: scroll)
         case .draft:
             let place = selection.selection
@@ -178,6 +181,10 @@ struct PolkaToolsLeads {
     let fall: (PolkaFallingWindow.View) -> Void
     /// Opens «Ритм места» in the panel's place.
     let facts: () -> Void
+    /// Opens «Гармония и строение» in the panel's place.
+    let harmony: () -> Void
+    /// Opens the sheet of a bar's chord in the panel's place.
+    let chord: (Int) -> Void
     /// Asks a place its name in the screen's dialog.
     let name: (PolkaPieceDialog) -> Void
     let close: () -> Void

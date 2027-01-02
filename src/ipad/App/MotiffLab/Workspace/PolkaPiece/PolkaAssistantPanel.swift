@@ -16,6 +16,8 @@ struct PolkaAssistantPanel: View {
     let open: (PolkaAssistantLinks.Way) -> Void
     /// «Указать композитора»: «Сведения о пьесе»; nil with no library behind the screen.
     let details: (() -> Void)?
+    /// Opens the sheet of a bar's chord in the panel's place; nil in a draft, whose chords are not the piece's.
+    let correct: ((Int) -> Void)?
     /// «Переименовать»: the screen asks the conversation's name.
     let rename: (AssistantChat) -> Void
     let close: () -> Void
@@ -31,7 +33,7 @@ struct PolkaAssistantPanel: View {
     private static let top = "top"
 
     init(session: PolkaPieceSession, layout: PolkaPiecePanelLayout, open: @escaping (PolkaAssistantLinks.Way) -> Void, details: (() -> Void)?,
-         rename: @escaping (AssistantChat) -> Void, close: @escaping () -> Void) {
+         correct: ((Int) -> Void)?, rename: @escaping (AssistantChat) -> Void, close: @escaping () -> Void) {
         self.session = session
         selection = session.score.selectionModel
         desk = session.tools.assistant.desk
@@ -41,6 +43,7 @@ struct PolkaAssistantPanel: View {
         self.layout = layout
         self.open = open
         self.details = details
+        self.correct = correct
         self.rename = rename
         self.close = close
     }
@@ -97,7 +100,7 @@ struct PolkaAssistantPanel: View {
 
     @ViewBuilder private func content(_ scroll: ScrollViewProxy) -> some View {
         if tabs.open == .ready {
-            PolkaAssistantReady(session: session, ready: parts.ready, details: details) {
+            PolkaAssistantReady(session: session, ready: parts.ready, details: details, correct: correct) {
                 listing = false
                 Task { await assistant.discuss() }
             } toTop: {

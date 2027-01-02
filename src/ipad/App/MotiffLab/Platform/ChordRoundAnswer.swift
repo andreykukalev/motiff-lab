@@ -29,6 +29,8 @@ struct ChordRoundAnswer: Decodable, Equatable, Sendable {
         let name: String
         /// What the chord does in the key round it, as the app reads it; `none` where that is not clear.
         var function = Function.none
+        /// The musician said the chord, the app did not read it.
+        var own = false
 
         var id: Double { onset }
     }

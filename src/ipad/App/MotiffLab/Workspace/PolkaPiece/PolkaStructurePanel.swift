@@ -140,14 +140,7 @@ private struct PolkaPrintedCard: View {
     /// The key is not stated: the guess to agree with, or another; the musician's own says whose it is, and can be changed.
     @ViewBuilder private func unstated(_ key: StructureAnswer.Key) -> some View {
         if key.state == .own {
-            Button { naming = true } label: {
-                Text(text["polkaPiece.structure.key.own"]).polkaText(PolkaType.basisTag).foregroundStyle(PolkaColor.ink)
-                    .padding(.horizontal, PolkaSize.basisTagPaddingX)
-                    .frame(minHeight: PolkaSize.basisTagHeight)
-                    .overlay { Capsule().strokeBorder(PolkaColor.controlBorder, lineWidth: PolkaSize.basisTagBorder) }
-                    .frame(minHeight: PolkaSize.basisTagHit)
-            }
-            .buttonStyle(PolkaPressStyle(cornerRadius: PolkaSize.basisTagRadius))
+            PolkaOwnChip(title: text["polkaPiece.structure.key.own"]) { naming = true }
             .disabled(key.others.isEmpty)
             .accessibilityHint(key.others.isEmpty ? "" : text["polkaPiece.structure.key.change"])
             .polkaPopover(isPresented: $naming) { keys(key) }
@@ -252,20 +245,8 @@ private struct PolkaNoveltyCard: View {
     }
 
     /// «Как посчитано», folded.
-    @ViewBuilder private var counted: some View {
-        Button { structure.explained.toggle() } label: {
-            HStack(spacing: PolkaSpace.xs) {
-                PolkaIcon(structure.explained ? .down : .right, size: PolkaMeasure.lackingSign).accessibilityHidden(true)
-                Text(text["polkaPiece.structure.counted"]).polkaText(PolkaType.caption)
-            }
-            .foregroundStyle(PolkaColor.textMuted)
-            .frame(minHeight: PolkaSize.touchMin)
-        }
-        .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.sm))
-        .accessibilityValue(text[structure.explained ? "polkaPiece.structure.counted.open" : "polkaPiece.structure.counted.closed"])
-        if structure.explained {
-            Text(text["polkaPiece.structure.counted.words"]).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.text2).fixedSize(horizontal: false, vertical: true)
-        }
+    private var counted: some View {
+        PolkaFoldedWords(title: text["polkaPiece.structure.counted"], words: text["polkaPiece.structure.counted.words"], open: $structure.explained, text: text)
     }
 
     private func section(_ section: StructureCount.Section) -> some View {

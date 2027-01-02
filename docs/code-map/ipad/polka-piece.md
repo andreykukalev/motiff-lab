@@ -203,8 +203,8 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   B-113; its Play is `PolkaRoundPlay.swift`) and `PolkaByChordsPanel.swift` («Играть по аккордам» at the notes, B-112); tests `PolkaPlayNowTests.swift`,
   `PolkaStructure.swift` (1.38, brief 4.7.1, 4.7.8; VP-01…VP-12, VP-17, O-06: `PolkaStructure`, held by `PolkaPieceOffers`, the one owner of «Как устроена»: `answer` and `guess` as music-core gives them,
   read while the whole piece shows, the `tint` of the new bars or the repeats, what of them sounds (`alone`), `looked`, the bar the sheet goes to), `PolkaOwnReading.swift` (`PolkaOwnReading`,
-  the one owner of the musician's own sections and key on the screen and of their Undo; every change is `ownReading.edit`), `PolkaSectionMarking.swift` (`PolkaSectionMarking`: whether the musician marks,
-  the section chosen, the edge in hand, the name written; pure rules of an edge between its neighbours), `PolkaStructurePanel.swift` («В нотах», «Новое и повторы»), `PolkaSectionGuessPanel.swift` («Вариант приложения»),
+  the one owner of the musician's own sections, chords and key on the screen and of their Undo; every change is `ownReading.edit`), `PolkaSectionMarking.swift` (`PolkaSectionMarking`: whether the musician marks,
+  the section chosen, the edge in hand, the name written; pure rules of an edge between its neighbours), `PolkaStructurePanel.swift` («В нотах», «Новое и повторы»; `PolkaFoldedWords.swift` has the folded line under it and the chip of what is the musician's, `PolkaOwnChip`), `PolkaSectionGuessPanel.swift` («Вариант приложения»),
   `PolkaWholeSections.swift` (over the picture: the tint, both rows of brackets, the flags of the changes, the grips and the magnifier `PolkaWholeLens`); tests `PolkaStructureTests.swift`,
   `PolkaPieceLabels.swift` (2.0 PR 8, «Метки приёмов»: `PolkaPieceLabelsModel`, a type of its own that the session
   holds as `labels` and serves through `PolkaLabelsHost` (`show`, `told`, `bars`),
@@ -334,7 +334,13 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   what the page shows over the bars, none while the notes are hidden, `hideMarks`; the round stays on as the place
   changes and ends with the place or where no chord sounds; `spoken`, a bar's chord in words) and
   `PolkaChordsContents.swift` (its card: the switch, now and next, the bars' grid `PolkaChordCell`, where the
-  accompaniment is silent, `silentWords`), the shelf's `PolkaPieceShelfMiddle` («звучат аккорды» or «звучит
+  accompaniment is silent, `silentWords`; the musician's own chord in their hand), `PolkaCorrectChord.swift` (the way from a place's
+  chords to the sheet of one, in that card, in «Гармония и строение» and under the assistant's ready answers), `PolkaHarmony.swift`
+  (brief 4.6.6, 4.7.17, B-03, O-05: `PolkaHarmony`, held by `PolkaPieceOffers`, the one owner of what is said of the chosen place, `read`: its keys, the app's
+  ready answers `PolkaReadyQuestion`, the places with the notes of a chord the musician said; it reads only while shown, and tells the round and «Сыграть сразу»
+  that the musician's reading changed), `PolkaOwnChord.swift` (B-18: `PolkaOwnChord`, the one owner of the bar whose chord is open, its `sheet` and the chord put
+  together, `chosen`; `put` and `clear` go through `PolkaOwnReading`; `PolkaChordParts`, a chord's symbol by its parts), `PolkaReferenceHeard.swift` (a chord or a scale of the
+  reference heard at the place), their panels `PolkaHarmonyPanel.swift` and `PolkaOwnChordPanel.swift` (`PolkaChordKeys`), tests `PolkaHarmonyTests.swift`; the shelf's `PolkaPieceShelfMiddle` («звучат аккорды» or «звучит
   только ритм», else «ноты спрятаны», in `PolkaPlaceBlock.state`, `state(chords:rhythm:hidden:)`),
   `PolkaWorkTrace.swift` (brief 4.3.16, 4.3.17, 7.34, B-106: the trace of the musician's work, from what is already
   kept: `WorkTrace.places` joins the piece's path memory, `path`, and the takes of `TakesStore` into `WorkTracePlace`s,

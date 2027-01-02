@@ -4063,7 +4063,7 @@ the pull request. Format: id · the case · what the app does · source · tests
   `ChordsFacadeTests`
 - `E-chords-3` · A bar with no chord, and a bar whose chord is too unsure to name · the first is silent, «тишина»; the
   second is silent too and says «без имени», over the notes and in the panel, and «Где сопровождение молчит» names both
-  by their numbers · B-49; correcting a chord is a later stage's · `ChordRoundTests`,
+  by their numbers, and «Поправить аккорд в 8.» leads to the sheet of the first with no name · B-49 · `ChordRoundTests`,
   `PolkaChordRoundTests.testWhereTheAccompanimentIsSilentIsSaidInWordsAndNotAtAllWhereEveryBarSounds`
 - `E-chords-4` · One harmony over several bars · one chord struck where it starts and held over them, struck again at
   the place's start, so a lap that begins inside it sounds; each bar still shows its name · music-core's
@@ -4620,6 +4620,22 @@ Format: id · the case · what the app does · source · tests.
   time other Notes work, back exactly as set with its own; the toast counts what lost an end and what waits · nothing
   leaves the file and nothing lies over music it was not said of (brief 4.7.17), as motifs wait with their Notes ·
   `OwnReadingFollowedTests`
+
+### «Гармония и строение» and the sheet of a chord on the iPad (build 1.40; B-03, B-18, O-05)
+
+- `E-harmony-1` · Which chord «Поправить аккорд» means in a place of several bars · a list of its bars with the chord each has, one bar opens at once; a bar with no
+  chord and the pickup are not in it · self-decision (the canvas names no way to choose) · none (layout)
+- `E-harmony-2` · Fewer than half of the place's chords have a name · the card says so on the grey stripe, never a guess, with «Назвать аккорды самому»; as they are
+  named the answer comes by itself · brief rule 13 · `OwnReadingFacadeTests`
+- `E-harmony-3` · A try stands in the place · its chords are not what is written: the line «В этом месте стоит проба» in the cards' stead · as `E-chords` ·
+  none (layout)
+- `E-harmony-4` · Another place chosen, another key shown, a chord set · all is read again; the sheet of a chord stays at its bar · `PolkaHarmonyTests`
+- `E-harmony-5` · Another key shown · the key's card and the sheet name it as shown; the moves of the harmony keep the written names and say so · the
+  ready answers are of the piece as written · none (device check)
+- `E-harmony-6` · A chord the musician set · in their hand over the notes, in «Аккорды по кругу» and on the sheet, never the app's dashed outline; VoiceOver adds «ваш аккорд» ·
+  brief 4.7.17 · `PolkaHarmonyTests`, `PolkaChordRoundTests`, browser `round-chords.mjs`
+- `E-harmony-7` · A scale or a chord heard near the piece's end · it starts earlier, so that it sounds whole · `PolkaHarmonyTests`
+- `E-harmony-8` · A chord of a PDF or recording heard only, where nothing may be changed · `triesChange` says why, as everywhere · none (device check)
 
 ## An open piece saved as it is worked on, of 2.0 «Полка» (the breakage test of 1.25, 23 December)
 

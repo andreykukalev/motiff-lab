@@ -1,16 +1,17 @@
 import Combine
 import Foundation
 
-/// The musician's own sections and key of the open piece (brief 4.6.4, 4.7.8; decision record 0046): their one owner on the screen, with the steps of
+/// The musician's own sections, chords and key of the open piece (brief 4.6.4, 4.7.8; decision record 0046): their one owner on the screen, with the steps of
 /// this opening taken back and done again. music-core keeps them in the piece and makes every change (`ownReading.edit`); the marking
 /// (PolkaSectionMarking) and «Как устроена» (PolkaStructure) ask it here.
 @MainActor
 final class PolkaOwnReading: ObservableObject {
     /// In the piece's order; they never overlap, and between them there may be gaps.
     @Published private(set) var sections: [OwnReadingAnswer.Section] = []
+    @Published private(set) var chords: [OwnReadingAnswer.Chord] = []
     @Published private(set) var canUndo = false
     @Published private(set) var canRedo = false
-    /// Counts the changes made, the key's too.
+    /// Counts the changes made, the key's and the chords' too.
     @Published private(set) var changes = 0
     /// A change music-core refused, in its words.
     var refused: (String) -> Void = { _ in }
@@ -39,7 +40,7 @@ final class PolkaOwnReading: ObservableObject {
         }
     }
 
-    /// One change (`ownReading.edit`'s fields), a step to take back; false where music-core refused it. Changes the sections or the key.
+    /// One change (`ownReading.edit`'s fields), a step to take back; false where music-core refused it. Changes the sections, the chords or the key.
     @discardableResult
     func edit(_ change: [String: Any]) async -> Bool {
         await inTurn { own in
@@ -54,7 +55,7 @@ final class PolkaOwnReading: ObservableObject {
         }
     }
 
-    /// The last change taken back, or the one taken back last done again (`redo`). Changes the sections or the key.
+    /// The last change taken back, or the one taken back last done again (`redo`). Changes the sections, the chords or the key.
     @discardableResult
     func step(redo: Bool) async -> Bool {
         await inTurn { own in
@@ -90,8 +91,9 @@ final class PolkaOwnReading: ObservableObject {
     }
 
     private func take(_ answer: String) {
-        guard let read = FacadeAnswer.decode(OwnReadingAnswer.self, answer, of: "ownReading")?.sections, read != sections else { return }
-        sections = read
+        guard let read = FacadeAnswer.decode(OwnReadingAnswer.self, answer, of: "ownReading") else { return }
+        if read.sections != sections { sections = read.sections }
+        if read.chords != chords { chords = read.chords }
     }
 
     private static func step(_ answer: String) -> Step? {

@@ -144,6 +144,16 @@ final class PolkaPanelLayoutTests: XCTestCase {
         for panel in [PolkaPieceScreen.Panel.place, .phrases, .bookmarks, .contents, .tools, .metronome, .assistant, .structure, .byChords] { XCTAssertNil(panel.stepBack, "\(panel)") }
     }
 
+    /// The sheet of a chord leads back to «Гармония и строение» one step at a time, both among the tools with the place's chords over the notes.
+    func testTheSheetOfAChordLeadsBackToTheHarmony() {
+        XCTAssertEqual(PolkaPieceScreen.Panel.ownChord.stepBack, .harmony)
+        XCTAssertEqual(PolkaPieceScreen.Panel.harmony.stepBack, .tools)
+        for panel in [PolkaPieceScreen.Panel.harmony, .ownChord] {
+            XCTAssertTrue(panel.isAmongTools && panel.isHarmony, "\(panel)")
+        }
+        XCTAssertFalse(PolkaPieceScreen.Panel.ownChord.isAboutPlace, "it is of its bar, not of the chosen place")
+    }
+
     /// «Сыграть сразу» is opened from «Как устроена», goes with the whole piece, and is none of the tools.
     func testPlayAtOnceLeadsBackToHowThePieceIsBuilt() {
         XCTAssertEqual(PolkaPieceScreen.Panel.playNow.stepBack, .structure)

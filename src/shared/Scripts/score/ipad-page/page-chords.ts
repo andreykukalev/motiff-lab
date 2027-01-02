@@ -1,7 +1,7 @@
 // «Аккорды по кругу» over the notes (brief 4.4.15; canvas B-49): while the round sounds, the name of each chord over the
 // bar where it is struck, and «без имени» over a bar whose chord the app does not name. It is the app's layer, never
 // part of the engraving: marks laid over the pages (Web/score.css `.round-chord`), a guess by their dashed outline, the
-// one sounding now filled, placed again whenever the pages are laid out and engraving nothing. Swift's PolkaChordRound
+// musician's own in their hand, the one sounding now filled, placed again whenever the pages are laid out and engraving nothing. Swift's PolkaChordRound
 // owns what is shown and which chord sounds (music-core names the chords, `playback.chords`); this only puts each over
 // its bar, on nothing printed or written there (../lead-label.ts, E-chords-14). Hidden while sight-reading (score.css),
 // as the place's other marks.
@@ -40,7 +40,7 @@ export function chords({ marks }: Parameters<PageCommands["chords"]>[0]): number
 
 /** What the marks say and where: all of a mark that its spot follows. */
 function namesOf(marks: readonly PageRoundChord[]): string {
-    return JSON.stringify(marks.map(({ tick, text }) => [tick, text]));
+    return JSON.stringify(marks.map(({ tick, text, kind }) => [tick, text, kind]));
 }
 
 /** The pages were laid out or the signs on them drawn again (page-phrases.ts `placePhrases`): the marks look for their spots anew. */

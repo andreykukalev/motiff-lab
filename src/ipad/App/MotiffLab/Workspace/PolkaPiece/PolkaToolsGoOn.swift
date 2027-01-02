@@ -60,13 +60,14 @@ struct PolkaToolsCardsFollow: ViewModifier {
     @ObservedObject var cards: PolkaToolCards
     let open: PolkaOpenPanel
 
-    /// The tools that need a place: those of the open cards, what is behind «Ритм места», the chords of
+    /// The tools that need a place: those of the open cards, what is behind «Ритм места» and «Гармония и строение», the chords of
     /// «Сыграть сразу», and the rhythm while it sounds alone, which has nothing without one.
     nonisolated static func needing(with panel: PolkaPieceScreen.Panel?, about: Set<PolkaTool>, rhythmSounds: Bool) -> Set<PolkaTool> {
         let behind: Set<PolkaTool> = switch panel {
         case .tools: about
         case .rhythmFacts: [.rhythm]
         case .playNow, .byChords: [.chords]
+        case .harmony, .ownChord: [.harmony]
         default: []
         }
         return behind.union(rhythmSounds ? [.rhythm] : [])

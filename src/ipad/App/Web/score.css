@@ -399,6 +399,9 @@ body.hide-fingering .head-mark.own { display: none; }
   pointer-events: none;
 }
 .round-chord[data-now] { border-style: solid; background: var(--polka-color-app); color: var(--polka-color-on-ink); }
+/* What the musician said stands in their hand, with no frame (canvas B-18). */
+.round-chord[data-kind="own"] { padding: 0 var(--polka-space-xs); border: 0; color: var(--polka-color-pencil); font: var(--polka-type-hand-mark); font-size: var(--polka-measure-tool-chord-hand); transform: rotate(calc(var(--polka-measure-tool-chord-tilt) * 1deg)); }
+.round-chord[data-kind="own"][data-now] { background: var(--polka-color-on); color: var(--polka-color-ink); }
 .round-chord[data-kind="unnamed"] { border: var(--polka-measure-control-border-width) solid var(--polka-color-line); background: var(--polka-color-track); color: var(--polka-color-text-muted); }
 
 /* Notes from a PDF (kit «PDF: все состояния», «Ноты из PDF»; canvas PD-18). A bar read with doubts (page-doubts.ts): a
