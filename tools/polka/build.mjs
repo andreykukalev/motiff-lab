@@ -510,6 +510,8 @@ export function swiftIconNames(icons, signs) {
         "extension PolkaIconName {",
         "    /// The icon's image in the asset catalogue.",
         `    var assetName: String { "${NAMESPACE}/" + rawValue }`,
+        "    /// It keeps its two colours, never tinted (kit rules, «Знаки стопки»).",
+        `    var coloured: Bool { ${Object.keys(COLOURED_ICONS).map((name) => `self == .${swiftName(name)}`).join(" || ")} }`,
         "}",
         "",
         `/// The ${Object.keys(signs).length} signs the canvas draws that the kit's icons lack (tools/polka/canvas-signs.json, each with its source): an image of`,
