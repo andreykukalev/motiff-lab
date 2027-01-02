@@ -137,7 +137,7 @@
   "assistant.placeAnswers.isHeard": "{what} is heard {more}{pitch}.",
   "assistant.placeAnswers.isHeardNowhereElse": "{what} is heard nowhere else.",
   "assistant.placeAnswers.listenToTheStop": "Listen to the stop {in}",
-  "assistant.placeAnswers.lookingByTheFewThat": "Looking by the rest would be a guess.",
+  "assistant.placeAnswers.lookingByTheFewThat": "Looking by scraps would be a guess.",
   "assistant.placeAnswers.moreStops": "{othersCount} {othersCount, plural, one {more stop} other {more stops}}",
   "assistant.placeAnswers.stops": "{hereCount} {hereCount, plural, one {stop} other {stops}}",
   "assistant.placeAnswers.theFirstHere": "The first {toldCount} here.",

@@ -63,12 +63,15 @@ struct PolkaAssistantPanel: View {
             PolkaPiecePanelHost(layout: layout, title: text["polkaPiece.assistant"], icon: nil, flush: true, row: top, text: text,
                                 close: close, left: assistant.clearShown) {
                 content(scroll).padding(PolkaSpace.md).id(Self.top)
+                    // The last one deleted: the next one begun shows itself, not the list again.
+                    .onChange(of: conversations.chats.isEmpty) { _, none in if none { listing = false } }
                     .onChange(of: lists) { _, now in if now { leavesConversation(scroll) } }
                     .onChange(of: tabs.open) { _, now in if now == .ready { leavesConversation(scroll) } }
             } footer: {
                 if tabs.open == .talk, !lists { foot }
             }
         }
+        .modifier(PolkaAssistantSpoken(desk: desk, conversations: conversations, text: text))
         .task { await desk.opened(relay) }
         .task(id: model.source) { await parts.consent.refresh() }
         .task { await assistant.loadConversations() }
@@ -96,7 +99,7 @@ struct PolkaAssistantPanel: View {
         if tabs.open == .ready {
             PolkaAssistantReady(session: session, ready: parts.ready, details: details) {
                 listing = false
-                assistant.discuss()
+                Task { await assistant.discuss() }
             } toTop: {
                 scroll.scrollTo(Self.top, anchor: .top)
             }

@@ -3,7 +3,7 @@ import SwiftUI
 /// The middle of «Разговор» (canvas B-24, B-15): the open conversation, its questions with their answers, the one on its way with what
 /// is ready of its answer, and what stands between the question in the field and an answer; with nothing asked yet and no
 /// network, that the ready answers need none. A new answer shows from its start (Andrei,
-/// 2026-11-18) and grows below; nothing moves while one is read. VoiceOver is told that it has begun and that it is over.
+/// 2026-11-18) and grows below; nothing moves while one is read.
 struct PolkaAssistantConversation: View {
     let session: PolkaPieceSession
     @ObservedObject var desk: AssistantDesk
@@ -50,7 +50,6 @@ struct PolkaAssistantConversation: View {
             } else if before?.answer == nil, now?.answer != nil, let begun = desk.askedHere {
                 scroll.scrollTo(begun.id, anchor: .top)
             }
-            if before?.exchange.reply == nil, now?.exchange.reply != nil, desk.askedHere != nil { announce(text["polkaPiece.assistant.begun"]) }
         }
     }
 
@@ -112,33 +111,13 @@ struct PolkaAssistantConversation: View {
         }
     }
 
-    /// The question went and is over: its answer is shown from its start, unless it already is, or what stood in its way,
-    /// and VoiceOver says it.
+    /// The question went and is over: its answer is shown from its start, unless it already is, or what stood in its way.
     private func settled(_ asked: AssistantExchange) {
-        if let note = desk.standing {
+        if desk.standing != nil {
             scroll.scrollTo(Self.obstacle, anchor: .bottom)
-            announce(text[note])
-        } else if let exchange = exchanges.first(where: { $0.id == asked.id }), exchange.note != AssistantBrokenOff.stopped {
-            // One that was stopped is told by the button that stopped it.
-            let said = asked.reply == nil ? answered(exchange) : text[exchange.note.map(AssistantBrokenOff.line) ?? "polkaPiece.assistant.whole"]
-            if asked.reply == nil { scroll.scrollTo(exchange.id, anchor: .top) }
-            let toRemember = exchange.observations.map { _ in text["polkaPiece.assistant.remember"] }
-            announce([exchange.done?.spoken, said, toRemember].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " "))
+        } else if asked.reply == nil, let exchange = exchanges.first(where: { $0.id == asked.id }), exchange.note != AssistantBrokenOff.stopped {
+            scroll.scrollTo(exchange.id, anchor: .top)
         }
-    }
-
-    private func announce(_ words: String) {
-        UIAccessibility.post(notification: .announcement, argument: words)
-    }
-
-    /// What VoiceOver is told of an answer that came at once, or of none after what the app did.
-    private func answered(_ exchange: AssistantExchange) -> String? {
-        exchange.reply.map { PolkaAnswerWords(answer: $0, text: text).announced(note: exchange.note) } ?? exchange.note.map { text[Self.unanswered($0)] }
-    }
-
-    /// Why there is no answer after what the app did; closed by the musician, it says only that.
-    private static func unanswered(_ note: String) -> String {
-        note == RelayProblem.closed.note ? AssistantBrokenOff.line(note) : note
     }
 
     /// What the app did for the question, then what the assistant answered, then, once that is over, what the musician asked to
@@ -172,7 +151,7 @@ struct PolkaAssistantConversation: View {
         } else if let earlier = exchange.earlier {
             PolkaAssistantCard { PolkaAssistantLine(words: earlier) }
         } else if let note = exchange.note {
-            unanswered(exchange, exchange.done == nil ? note : Self.unanswered(note))
+            unanswered(exchange, exchange.done == nil ? note : PolkaAssistantSpoken.unanswered(note))
         }
     }
 

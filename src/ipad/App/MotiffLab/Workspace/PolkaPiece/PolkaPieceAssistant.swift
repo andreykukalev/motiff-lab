@@ -84,11 +84,13 @@ struct PolkaPieceAssistant {
         session.show(PolkaSessionNotice(text: session.text["polkaPiece.assistant.add.waits"]))
     }
 
-    /// The ready questions of what the next question is about. An answer about other places closes, and its rings go from the notes.
+    /// The ready questions of what the next question is about. An answer that closes takes its rings from the notes.
     func readReady() async {
-        let open = assistant.ready.answered != nil
+        let open = assistant.ready.answered?.exchange.reply
         await assistant.ready.read(session.piece.id, about: places.map(\.ticks), scope: about)
-        if open, assistant.ready.answered == nil { clearShown() }
+        guard let open, assistant.ready.answered == nil else { return }
+        // Under «Разговор» the rings may be those of an answer there.
+        if assistant.tabs.open == .ready || marks(open.listed, in: session.score.ringed) { clearShown() }
     }
 
     /// The ready question `id` answered in «Готовые ответы», read anew first, for the notes may have changed under the panel; the places
@@ -106,7 +108,9 @@ struct PolkaPieceAssistant {
     }
 
     /// «Обсудить»: a new conversation that begins with the open answer, about the same places; nothing is sent.
-    func discuss() {
+    /// Read anew first, as for an answer: one the notes have left behind closes instead.
+    func discuss() async {
+        await readReady()
         guard let answered = assistant.ready.answered else { return }
         assistant.conversations.discuss(answered.exchange, answer: answered.text)
         assistant.tabs.show(.talk)

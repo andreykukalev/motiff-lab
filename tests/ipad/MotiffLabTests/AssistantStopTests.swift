@@ -145,6 +145,10 @@ final class AssistantStopTests: AssistantTestCase {
 
         await ready.read(piece, about: [], scope: "The whole piece")
         XCTAssertNotNil(ready.answered, "read anew about the same, it stays open")
+        await ready.read(try await aboutThePiece(language: "ru").piece, about: [], scope: "The whole piece")
+        XCTAssertNil(ready.answered, "the same question has another answer now")
+        await ready.read(piece, about: [], scope: "The whole piece")
+        XCTAssertNotNil(ready.answer(question.id))
         await ready.read(piece, about: [0..<1920], scope: "1")
         XCTAssertNil(ready.answered, "the question is about another place now")
     }

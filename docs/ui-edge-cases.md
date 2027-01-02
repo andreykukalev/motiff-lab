@@ -1782,14 +1782,15 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
 - **E-assistant-40** · Which part is open · the ready answers the first time in a piece, then the one open last in it, on this iPad; only the
   musician changes it, never an answer that comes. Build 1.40 (`AssistantStopTests`).
 - **E-assistant-41** · A ready answer is open and the places it is about change, by the notes or by a chip · it closes, its rings go from the
-  notes, and the questions of the new places stand there. The other part opened, or the panel closed and opened again: it stays.
+  notes, and the questions of the new places stand there; so too where the notes or their chords changed and the answer is another now.
+  Rings of an answer in «Разговор» stay. The other part opened, or the panel closed and opened again: the answer stays.
   Self-decided. Build 1.40 (`AssistantStopTests`).
 - **E-assistant-42** · «Обсудить» · a new conversation with the question and its answer, about the same places, nothing sent; pressed again with
   nothing asked there since, the same one opens, no second. The words in the field stay. Self-decided. Build 1.40 (`AssistantStopTests`).
-- **E-assistant-43** · Nothing the app can answer about a place · one line says so; a question without an answer is not offered, «Где ещё
-  в пьесе» under the harmony's answer alone may say why there is none. Self-decided. Build 1.40 (`ReadyAnswersTests`).
+- **E-assistant-43** · Nothing the app can answer about a place · one line says so; a question without an answer is not offered, so
+  «Ответа нет» (B-05) is met only under «Где ещё в пьесе», where the place's chords have names and half the piece's have none. Self-decided. Build 1.40 (`ReadyAnswersTests`).
 - **E-assistant-44** · A piece with no conversation yet · «Новый разговор» and the list are not shown. The last one deleted in the list: the
-  empty conversation stands there. Self-decided. Build 1.40 (none, layout).
+  empty conversation stands there, and the next one begun shows itself, not the list. Self-decided. Build 1.40 (none, layout).
 - **E-assistant-45** · The list of conversations · its button, lit, is the way back; «‹ К разговору» of the texts is not on the canvas (B-132).
   Build 1.40 (none, layout).
 

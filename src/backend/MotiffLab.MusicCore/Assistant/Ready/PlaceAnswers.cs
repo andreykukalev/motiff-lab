@@ -203,7 +203,7 @@ internal sealed class PlaceAnswers
         { Listed = false };
     }
 
-    /// <summary>«Где ещё звучит эта гармония?», with «Ответа нет» where half the chords have no name (B-05), then not among the questions offered but under «Куда здесь идёт гармония?» alone; null where the place has no move.</summary>
+    /// <summary>«Где ещё звучит эта гармония?», with «Ответа нет» where half the chords of the place or the piece have no name (B-05). Such a one is not offered, for only what can be answered is; «Куда здесь идёт гармония?» still leads to it where the place's own chords have names; null where the place has no move.</summary>
     private ReadyAnswer? SameHarmonyAnswer()
     {
         OwnReading own = _reading.Piece.OwnReading;

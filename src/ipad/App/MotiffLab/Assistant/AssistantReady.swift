@@ -34,6 +34,8 @@ final class AssistantReadyQuestions: ObservableObject {
     private var reading = 0
 
     struct Answered: Equatable, Sendable {
+        /// The question's (`AssistantReadyQuestion.id`).
+        let id: String
         let exchange: AssistantExchange
         /// The answer as a conversation's history keeps it.
         let text: String
@@ -44,7 +46,7 @@ final class AssistantReadyQuestions: ObservableObject {
     func question(_ id: String) -> AssistantReadyQuestion? { questions.first { $0.id == id } }
 
     /// Reads them anew about `places` of `piece` (none: the whole piece), off the main thread. Another reading begun meanwhile wins.
-    /// An answer about other places than these closes.
+    /// An answer about other places than these closes, and so does one that is another now, for the notes or their chords have changed.
     func read(_ piece: Int32, about places: [Range<Double>], scope: String) async {
         reading += 1
         let mine = reading
@@ -53,7 +55,7 @@ final class AssistantReadyQuestions: ObservableObject {
         self.scope = scope
         questions = read.value?.questions ?? []
         isRead = true
-        if self.places != places { answered = nil }
+        if let open = answered, self.places != places || question(open.id)?.answer != open.exchange.reply { answered = nil }
         self.places = places
     }
 
@@ -62,7 +64,7 @@ final class AssistantReadyQuestions: ObservableObject {
         guard let question = question(id) else { return nil }
         var exchange = AssistantExchange(id: UUID().uuidString, question: question.question, scope: scope)
         exchange.reply = question.answer
-        answered = Answered(exchange: exchange, text: question.text)
+        answered = Answered(id: id, exchange: exchange, text: question.text)
         return question.answer
     }
 
