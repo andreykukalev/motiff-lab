@@ -792,6 +792,9 @@
   --polka-measure-tempo-mark-height: 32px;
   --polka-measure-tempo-snap: 8px;
   --polka-measure-tempo-stepper-text: 17px;
+  --polka-measure-tempo-card-step: 46px;
+  --polka-measure-tempo-card-number: 74px;
+  --polka-measure-tempo-card-text: 15.5px;
   --polka-measure-tempo-piece-number: 58px;
   --polka-measure-tempo-step-number: 50px;
   --polka-measure-tempo-rounds-number: 26px;
