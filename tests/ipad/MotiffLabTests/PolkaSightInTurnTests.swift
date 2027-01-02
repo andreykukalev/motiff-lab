@@ -186,6 +186,16 @@ final class PolkaSightInTurnTests: OwnLibraryTestCase {
         XCTAssertEqual(sight.next?.title, "B", "tried again the next time")
     }
 
+    func testATurnPassesOverAPieceWithNothingToRead() async throws {
+        try lies("ABC")
+        unread = [stack[1].url]
+        try await begins()
+        XCTAssertEqual(sight.next?.title, "C")
+        sight.go(1)
+        _ = try await comes()
+        XCTAssertEqual(open, "C")
+    }
+
     func testNothingToReadIsPassedOver() throws {
         try lies("ABCD", lost: "ABCD")
         let next = { (title: String, by: Int) in

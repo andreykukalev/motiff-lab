@@ -23,6 +23,12 @@ struct PolkaStackSign: View {
         .accessibilityLabel(words)
         .help(words)
     }
+
+    /// What a touch of it did, for VoiceOver, whose row may be gone; `held` before the touch.
+    static func say(_ edit: StackEdit, held: Bool, _ text: UIText) {
+        guard case .done = edit else { return }
+        UIAccessibility.post(notification: .announcement, argument: text[held ? "polkaStack.removed" : "polkaStack.added"])
+    }
 }
 
 /// A piece in the list under the title (canvas SP-01, SP-02, SP-06): the stack's sign, the title with the composer and where the piece was

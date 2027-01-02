@@ -12,8 +12,6 @@ struct PolkaStackList: View {
     let another: PolkaAnotherPiece
     let close: () -> Void
     @StateObject private var flight = PolkaStackFlight()
-    /// The change of the whole stack that can be taken back.
-    @State private var back: StackStep?
     @State private var search = ""
     @State private var found: [LibraryEntry] = []
     /// What was not written.
@@ -39,6 +37,7 @@ struct PolkaStackList: View {
             }
             VStack(alignment: .leading, spacing: 0) {
                 field
+                if searches, let problem { PolkaProblemLine(line: problem).padding(.top, PolkaSpace.sm) }
                 if !others.isEmpty || searches { name(of: searches ? "polkaStack.found" : "polkaLibrary.recent") }
             }
             .padding(.top, searches ? 0 : PolkaSpace.lg)
@@ -55,6 +54,7 @@ struct PolkaStackList: View {
         .animation(still ? nil : PolkaStackFlight.move, value: stack.rows.map(\.url))
         .modifier(PolkaStackAsked())
         .onAppear(perform: another.forget)
+        .onDisappear(perform: stack.left)
     }
 
     /// Every piece that is not on the stack: the open one first, then the one opened last.
@@ -87,12 +87,11 @@ struct PolkaStackList: View {
     }
 
     private var tools: some View {
-        PolkaStackTools(stack: stack, library: another.library, text: text, back: $back) { words, closing in
+        PolkaStackTools(stack: stack, library: another.library, text: text) { words, closing in
             problem = words
             // The list may be closing with the menu: then the piece's screen says it.
             if closing, let words { another.say(words) }
         }
-        .fixedSize()
     }
 
     @ViewBuilder private var card: some View {
@@ -149,10 +148,14 @@ struct PolkaStackList: View {
                 }
             }
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in grow { measured.others = height } }
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(PolkaStackFlight.space)) } action: { flight.others = $0 }
         }
+        // What is found is read from its first row.
+        .id(search)
         .scrollBounceBehavior(.basedOnSize)
         .scrollDismissesKeyboard(.immediately)
         .frame(height: measured.list(in: height, alone: searches))
+        .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(PolkaStackFlight.space)) } action: { flight.window = $0 }
     }
 
     private func row(_ entry: LibraryEntry, _ grip: AnyView) -> some View {
@@ -187,8 +190,10 @@ struct PolkaStackList: View {
         if !searches, !still { flight.begin(entry, toStack: !held) }
         let edit = held ? stack.remove([entry]) : stack.put([entry])
         ended(edit)
+        PolkaStackSign.say(edit, held: held, text)
         guard case .done = edit else { return flight.end() }
-        UIAccessibility.post(notification: .announcement, argument: text[held ? "polkaStack.removed" : "polkaStack.added"])
+        let others = Self.others(another.library.entries, stack: stack.rows, open: another.open?.url)
+        if held, let at = others.firstIndex(of: entry) { flight.leaves(to: CGFloat(at) / CGFloat(others.count)) }
     }
 
     private func ended(_ edit: StackEdit) {

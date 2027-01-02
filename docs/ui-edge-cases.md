@@ -5326,9 +5326,10 @@ What this part says of writing holds while the pencil is on.
 
 - `E-title-1` · All the stack and the other pieces do not fit · the card scrolls in itself, 356 high at most as on SP-01, the other pieces in the room left, a row of them at the
   least; the heading and the search stay · self-decided · `PolkaStackListTests.testTheCardAndTheOthersShareTheRoom`
-- `E-title-2` · A piece taken off or put on with its sign · its row goes at once and flies to its new place; a second touch is made there. «Очистить» and what the
-  menu did with a playlist have «Вернуть пьесы» or «Отменить» in the place of «Очистить» until the stack changes · part 11, the way back self-decided ·
-  `PolkaStackListTests.testAPieceFliesToItsNewRow`
+- `E-title-2` · A piece taken off or put on with its sign · its row goes at once and flies to its new place, or to the edge of the list it is past; a second touch is
+  made there. «Вернуть пьесы» stands in the place of «Очистить» until the musician changes the stack, also after the list is closed, in the library and when another iPad
+  puts a piece (then beside «Очистить»); «Отменить» of a stack replaced or joined until the list is closed · part 11, the way back self-decided ·
+  `PolkaStackListTests.testAPieceFliesToTheEdgeItsRowIsPast`, `LibraryStackTests.testAStackClearedIsBroughtBackUntilTheMusicianChangesIt`
 - `E-title-3` · The keyboard comes up under the search · the list keeps its place under the title and is lower, its rows scroll and the search stays · kit
   «Список под названием» · none (layout)
 - `E-title-4` · «Недавние» · every piece that is not on the stack: the open one first, then by when each was opened; with «Уменьшение движения» and among what is found
@@ -5337,7 +5338,7 @@ What this part says of writing holds while the pencil is on.
 - `E-title-6` · The piece touched does not open · the one on the screen stays and says why; one whose PDF is not on this iPad shows its own screen, and the
   one before is closed with its changes in its file · as from the library, E-label-15 · none (read in the code, `PolkaAnotherPiece`)
 - `E-title-10` · A piece whose PDF is not on this iPad shows its screen while another sounds under the library · the list is about the one on the screen · `PolkaAnotherPieceTests`
-- `E-title-8` · A change of the stack that could not be written · the rows stay, and a line under the heading says so, or the piece's screen when the list closes with the
+- `E-title-8` · A change of the stack that could not be written · the rows stay, and a line under the heading, or under the search while it is typed in, says so, or the piece's screen when the list closes with the
   menu; so it does of a playlist · self-decided · none (layout)
 - `E-title-9` · The name of the playlist just saved, emptied or left as the list closes · an empty one goes back to the name it had; one written is kept as the writing ends and as the list closes; a name another playlist
   has is not taken, the old one is back and a line says so, on the piece's screen when the list has closed · none (layout)
@@ -5351,7 +5352,7 @@ What this part says of writing holds while the pencil is on.
 - `E-stacklib-5` · A playlist that is the stack already · «Сделать стопкой» is unavailable and a touch says why; with none of its pieces on this
   iPad the button is not there · self-decided · none (layout)
 - `E-stacklib-12` · «Сделать стопкой» and «+ Добавить» at a playlist · the plus alone, white, so that the playlist's name has room beside the search, which is in every view of the library (B-100 and SP-04 draw its word and no search); in a
-  third of the screen and in large words «Сделать стопкой» stands under the name · self-decided · `PolkaLibraryStackTests.testTheRowAndTheButtonKeepTheirRoom`
+  third of the screen and in large words «Сделать стопкой» stands under the name, and so do «•••» and «Очистить» of «Стопка» · self-decided · `PolkaLibraryStackTests.testTheRowAndTheButtonKeepTheirRoom`
 - `E-stacklib-6` · A playlist whose pieces are all on the stack, in another order or among others · «Объединить» is unavailable and says so, «Заменить стопку» is
   there · self-decided · `PolkaLibraryStackTests.testTheChoiceSaysBeforeTheTouchWhatWillBe`
 - `E-stacklib-7` · The stack to be replaced is a playlist already · no second one is made, and the choice names it · as E-stack-3 · the same test

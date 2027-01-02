@@ -65,6 +65,26 @@ final class PolkaStackListTests: XCTestCase {
         XCTAssertFalse(flight.carries(flown))
     }
 
+    /// A row of «Недавние» out of sight is not drawn and calls no piece: it flies to the edge it is past.
+    func testAPieceFliesToTheEdgeItsRowIsPast() {
+        let flight = PolkaStackFlight(), flown = piece("A")
+        flight.stands(flown, onStack: true, at: CGRect(x: 0, y: 100, width: 500, height: 54))
+        flight.window = CGRect(x: 0, y: 400, width: 500, height: 200)
+        flight.others = CGRect(x: 0, y: -600, width: 500, height: 5400)
+        for (share, y) in [(0.9, 546), (0, 400), (0.2, 480)] as [(CGFloat, CGFloat)] {
+            flight.begin(flown, toStack: false)
+            flight.leaves(to: share)
+            XCTAssertEqual(flight.way?.place, CGRect(x: 0, y: y, width: 500, height: 54))
+            flight.end()
+        }
+        flight.begin(flown, toStack: false)
+        flight.leaves(to: 0.2)
+        let row = CGRect(x: 0, y: 490, width: 500, height: 54)
+        flight.stands(flown, onStack: false, at: row)
+        flight.others.origin.y = -700
+        XCTAssertEqual(flight.way?.place, row, "its own row knows better")
+    }
+
     // MARK: - The search
 
     private func found(_ typed: String) -> [String] {

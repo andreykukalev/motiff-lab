@@ -12,8 +12,6 @@ struct PolkaStackPlaylists: View {
     @ObservedObject var stack: LibraryStack
     let library: LibraryModel
     let text: UIText
-    /// The stack was taken from a playlist, or joined with one.
-    let taken: (StackStep) -> Void
     /// What was not done, in words, and whether the menu is going, a name being kept as it goes; nil: the change was made.
     let tell: (_ words: String?, _ closing: Bool) -> Void
     let close: () -> Void
@@ -122,7 +120,6 @@ struct PolkaStackPlaylists: View {
 
     private func done(_ edit: StackEdit, _ news: (StackStep) -> PolkaLibraryStackNews) {
         if case .done(let step) = edit {
-            taken(step)
             let (happened, more) = news(step).words(text)
             UIAccessibility.post(notification: .announcement, argument: [happened, more].compactMap { $0 }.joined(separator: ". "))
         }

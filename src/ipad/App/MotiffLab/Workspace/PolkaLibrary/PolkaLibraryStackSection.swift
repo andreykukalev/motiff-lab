@@ -31,6 +31,7 @@ struct PolkaLibraryStackSection: View {
         .contentMargins(.bottom, foot, for: .scrollContent)
         .accessibilityIdentifier("ml-library-stack")
         .modifier(PolkaStackAsked())
+        .onDisappear(perform: stack.left)
     }
 
     private func row(_ entry: LibraryEntry, _ grip: AnyView) -> some View {
@@ -44,12 +45,10 @@ struct PolkaLibraryStackSection: View {
 struct PolkaLibraryStackTools: View {
     let to: PolkaLibraryToStack
     let library: LibraryModel
-    @State private var back: StackStep?
 
     var body: some View {
-        PolkaStackTools(stack: to.stack, library: library, text: to.text, back: $back) { words, _ in
+        PolkaStackTools(stack: to.stack, library: library, text: to.text) { words, _ in
             if let words { to.tell(.ofStack(.words(words))) }
         }
-        .fixedSize()
     }
 }

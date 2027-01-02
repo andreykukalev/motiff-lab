@@ -82,6 +82,33 @@ final class LibraryStackTests: OwnLibraryTestCase {
         XCTAssertEqual(stack.put([entry("A")]), .unchanged)
     }
 
+    /// E-title-2, E-stack-14: «Вернуть пьесы» stands after the list is closed and when another iPad's piece comes, until the
+    /// musician changes the stack; «Отменить» of a stack replaced goes with the list, as it is a playlist already.
+    func testAStackClearedIsBroughtBackUntilTheMusicianChangesIt() async throws {
+        put("AB")
+        XCTAssertNil(stack.back)
+        stack.clear()
+        stack.left()
+        var copy = try XCTUnwrap(stack.current(in: folder))
+        XCTAssertTrue(stack.keep(SharedStack(pieces: [.init(id: "p_d", at: 9)], removed: copy.stack.removed), StackOnline(met: true), over: copy, in: folder))
+        XCTAssertEqual(shown, "D")
+        XCTAssertEqual(stack.back?.cleared, true)
+        let done = await stack.undo(try XCTUnwrap(stack.back))
+        XCTAssertTrue(done)
+        XCTAssertEqual(Set(shown), ["A", "B", "D"])
+        XCTAssertNil(stack.back)
+
+        stack.clear()
+        put("C")
+        XCTAssertNil(stack.back, "the musician went on")
+        _ = await stack.replace(with: concert)
+        XCTAssertEqual(stack.back?.cleared, false)
+        stack.left()
+        XCTAssertNil(stack.back)
+        copy = try XCTUnwrap(stack.current(in: folder))
+        XCTAssertEqual(copy.stack.pieces.map(\.id), ["p_c", "p_a"])
+    }
+
     func testAnUnsavedStackBecomesAPlaylistBeforeItIsReplaced() async throws {
         put("BDA")
         XCTAssertEqual(stack.offer(concert), .choice(StackChoice(count: 3, kept: nil, name: today, adds: 1, already: 1)))

@@ -11,7 +11,9 @@ struct PolkaLibraryToStack {
     /// The sign of the piece's row.
     func sign(of entry: LibraryEntry) -> PolkaStackSign {
         PolkaStackSign(title: entry.title, held: stack.holds(entry), able: entry.project != nil, text: text) {
-            told(stack.holds(entry) ? stack.remove([entry]) : stack.put([entry]))
+            let held = stack.holds(entry), edit = held ? stack.remove([entry]) : stack.put([entry])
+            told(edit)
+            PolkaStackSign.say(edit, held: held, text)
         }
     }
 

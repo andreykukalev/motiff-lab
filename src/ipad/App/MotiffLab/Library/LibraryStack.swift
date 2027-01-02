@@ -14,6 +14,9 @@ struct StackStep: Equatable, Sendable {
     let before: PieceStack
     let after: PieceStack
     var playlist: OfPlaylist?
+
+    /// It took off every piece of this iPad.
+    var cleared: Bool { !after.items.contains { $0.file != nil } }
 }
 
 /// What a change of the stack came to: made, with the step that takes it back; nothing to change; or not made, because
@@ -68,6 +71,8 @@ final class LibraryStack: ObservableObject {
     /// Its pieces that are here, as the library's lines, in the musician's order.
     @Published private(set) var rows: [LibraryEntry] = []
     @Published private(set) var keeping = StackKeeping.nowhere
+    /// The last change of the whole stack (cleared, replaced, joined), to be taken back until the musician changes it again.
+    @Published private(set) var back: StackStep?
 
     private let library: LibraryModel
     /// The environment's folder now (Main's or Test's): each has a stack of its own.
@@ -126,7 +131,12 @@ final class LibraryStack: ObservableObject {
     /// «Очистить»: all that is seen here. What another iPad put and this one does not have stays.
     @discardableResult
     func clear() -> StackEdit {
-        change(to: PieceStack().joining(unseen))
+        change(to: PieceStack().joining(unseen), isWhole: true)
+    }
+
+    /// The stack is looked at no more: only one cleared is still brought back, for it may be kept nowhere else.
+    func left() {
+        if back?.cleared == false { back = nil }
     }
 
     /// The piece moved before another of the stack, or to the end.
@@ -165,7 +175,7 @@ final class LibraryStack: ObservableObject {
             let late = stack.items.filter { !before.holds($0.id) }
             let now = library.shelfPlaylists.first { $0.id == playlist.id } ?? playlist
             let next = (late + unseen).reduce(PieceStack.of(now.id, items(of: now))) { $0.putting($1) }
-            let edit = change(to: next, playlist: made.map(StackStep.OfPlaylist.made))
+            let edit = change(to: next, playlist: made.map(StackStep.OfPlaylist.made), isWhole: true)
             if edit == .failed, let made { await takeBack(.made(made)) }
             return edit
         }
@@ -174,7 +184,7 @@ final class LibraryStack: ObservableObject {
     /// «Объединить»: the playlist's pieces that are not on the stack go at its end.
     func join(with playlist: ShelfPlaylist) -> StackEdit {
         guard playlist.pieces.contains(where: { here().contains($0) && !stack.holds($0) }) else { return .unchanged }
-        return change(to: stack.joining(items(of: playlist)))
+        return change(to: stack.joining(items(of: playlist)), isWhole: true)
     }
 
     /// «Сохранить плейлистом» and «Сохранить новым»: a new playlist of the stack, named by the day; its name is changed as
@@ -206,8 +216,8 @@ final class LibraryStack: ObservableObject {
     /// stack since stays; a playlist changed since stays as it is. False when it could not be written.
     @discardableResult
     func undo(_ step: StackStep) async -> Bool {
-        let back = followed(stack.undoing(from: step.before, to: step.after), library.entries)
-        guard change(to: back) != .failed else { return false }
+        guard change(to: followed(stack.undoing(from: step.before, to: step.after), library.entries)) != .failed else { return false }
+        back = nil
         guard let playlist = step.playlist else { return true }
         return await takeBack(playlist)
     }
@@ -215,13 +225,15 @@ final class LibraryStack: ObservableObject {
     // MARK: - Kept and shown
 
     /// Written, then shown; answers the step from the stack as it is now, with what was put on it while a playlist was made.
-    private func change(to next: PieceStack, playlist: StackStep.OfPlaylist? = nil) -> StackEdit {
+    private func change(to next: PieceStack, playlist: StackStep.OfPlaylist? = nil, isWhole: Bool = false) -> StackEdit {
         let before = stack
         guard next != stack || playlist != nil else { return .unchanged }
         let noted = sharing.noting(from: stack, to: next, at: clock())
         guard isRead, next == stack || write(next, noted) else { return .failed }
         show(library.entries)
-        return .done(StackStep(before: before, after: next, playlist: playlist))
+        let step = StackStep(before: before, after: next, playlist: playlist)
+        back = isWhole ? step : nil
+        return .done(step)
     }
 
     /// Written together, then held.
@@ -259,7 +271,7 @@ final class LibraryStack: ObservableObject {
         let place = PieceStackFile(folder: folder())
         if place.url != file.url || !isRead || ((stack != PieceStack() || sharing != StackSharing()) && !file.exists) {
             file = place
-            (stack, sharing) = (PieceStack(), StackSharing())
+            (stack, sharing, back) = (PieceStack(), StackSharing(), nil)
             read()
         }
         let next = followed(stack, entries)

@@ -86,7 +86,7 @@ struct PolkaLibraryTop: View {
     }
 
     private func titleAndAdd<Middle: View>(@ViewBuilder middle: () -> Middle) -> some View {
-        let under = making != nil && Self.standsUnder(narrow: narrow, stacked: stacked, typeSize)
+        let under = (making != nil || browser.stackShown) && Self.standsUnder(narrow: narrow, stacked: stacked, typeSize)
         let layout = under ? AnyLayout(VStackLayout(alignment: .leading, spacing: PolkaSpace.sm)) : AnyLayout(HStackLayout(spacing: PolkaSpace.md))
         return layout {
             HStack(spacing: PolkaSpace.md) {
@@ -97,17 +97,18 @@ struct PolkaLibraryTop: View {
                     // Beside «Сделать стопкой» its plus alone and white, for the title to keep its room.
                     PolkaLibraryMainButton(sign: .icon(.plus), words: text["polkaLibrary.starter.add"], spoken: text["polkaLibrary.add"],
                                            worded: making == nil && !narrow && !typeSize.isAccessibilitySize, isMain: making == nil, act: add)
-                } else if let toStack {
-                    PolkaLibraryStackTools(to: toStack, library: library)
+                } else if let toStack, !under {
+                    PolkaLibraryStackTools(to: toStack, library: library).fixedSize()
                 }
             }
+            if browser.stackShown, let toStack, under { PolkaLibraryStackTools(to: toStack, library: library) }
             if let making {
                 PolkaLibraryMakeStack(stack: making.to.stack, to: making.to, playlist: making.playlist, asks: $asksOfStack)
             }
         }
     }
 
-    /// Whether «Сделать стопкой» stands under the title, which has no room beside it: in a third of the screen, or in large words.
+    /// Whether «Сделать стопкой», or «•••» and «Очистить» of the stack, stand under the title, which has no room beside it: in a third of the screen, or in large words.
     static func standsUnder(narrow: Bool, stacked: Bool, _ size: DynamicTypeSize) -> Bool {
         size.isAccessibilitySize || stacked || (narrow && size > .xLarge)
     }

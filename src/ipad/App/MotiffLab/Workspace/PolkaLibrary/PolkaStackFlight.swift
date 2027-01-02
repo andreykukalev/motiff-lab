@@ -17,21 +17,45 @@ final class PolkaStackFlight: ObservableObject {
 
     @Published private(set) var way: Way?
     private var places: [URL: CGRect] = [:]
+    /// «Недавние» whole, as they are scrolled, and the part of them that is seen.
+    var others = CGRect.zero { didSet { aim() } }
+    var window = CGRect.zero { didSet { aim() } }
+    /// How far down «Недавние» the piece goes, until its row there calls it: one out of sight is not drawn.
+    private var share: CGFloat?
 
     /// The piece leaves its row: to the stack, or to «Недавние».
     func begin(_ entry: LibraryEntry, toStack: Bool) {
+        share = nil
         way = places[entry.url].map { Way(entry: entry, toStack: toStack, place: $0) }
     }
 
+    /// The piece goes among the others, as far down them as `share` says; out of sight, to the edge it is past.
+    func leaves(to share: CGFloat) {
+        self.share = share
+        aim()
+    }
+
     func end() {
-        way = nil
+        (way, share) = (nil, nil)
+    }
+
+    private func aim() {
+        guard let share, let way, !way.toStack, !window.isEmpty else { return }
+        let lowest = max(window.maxY - way.place.height, window.minY)
+        goes(to: CGRect(origin: CGPoint(x: way.place.minX, y: min(max(others.minY + share * others.height, window.minY), lowest)), size: way.place.size))
+    }
+
+    private func goes(to place: CGRect) {
+        guard way?.place != place else { return }
+        withAnimation(Self.move) { way?.place = place }
     }
 
     /// Where a row stands now; the one a piece flies to calls it there, and a row on its way out does not.
     func stands(_ entry: LibraryEntry, onStack: Bool, at place: CGRect) {
         places[entry.url] = place
-        guard let way, way.entry.url == entry.url, way.toStack == onStack, way.place != place else { return }
-        withAnimation(Self.move) { self.way?.place = place }
+        guard let way, way.entry.url == entry.url, way.toStack == onStack else { return }
+        share = nil
+        goes(to: place)
     }
 
     func carries(_ entry: LibraryEntry) -> Bool { way?.entry.url == entry.url }
