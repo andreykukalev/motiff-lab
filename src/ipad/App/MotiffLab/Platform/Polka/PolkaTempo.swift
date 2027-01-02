@@ -106,14 +106,23 @@ struct PolkaTempo: View {
     private func steps(caption: String?) -> some View {
         HStack(spacing: 0) {
             if !compact { step(.minus, slower, enabled: canSlow) }
-            if let open {
-                Button(action: open.perform) { number(caption: caption) }
-                    .buttonStyle(PolkaTempoNumberStyle(lit: lit))
-            } else {
-                number(caption: caption)
+            Group {
+                if let open {
+                    Button(action: open.perform) { number(caption: caption) }
+                        .buttonStyle(PolkaTempoNumberStyle(lit: lit))
+                } else {
+                    number(caption: caption)
+                }
             }
+            // Over the number's two edges: they take no width of the kit's 42, 92 and 42.
+            .overlay(alignment: .leading) { side }
+            .overlay(alignment: .trailing) { side }
             if !compact { step(.plus, faster, enabled: canSpeed) }
         }
+    }
+
+    @ViewBuilder private var side: some View {
+        if !compact, look.onShelf { PolkaUpright(height: look.height).allowsHitTesting(false) }
     }
 
     /// The number over its caption; in a wide group the caption on one line, as wide as the room between − and +

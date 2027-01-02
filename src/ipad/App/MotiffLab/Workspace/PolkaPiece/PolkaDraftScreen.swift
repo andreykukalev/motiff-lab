@@ -202,8 +202,8 @@ private struct PolkaDraftBar: View {
     }
 
     private func more(_ closeMenu: @escaping () -> Void) -> some View {
-        VStack(spacing: PolkaSpace.sm) {
-            PolkaMoreItem(title: text["polkaDraft.list.all"], sign: .icon(.list), close: closeMenu) {
+        PolkaMenuItems {
+            PolkaMenuItem(title: text["polkaDraft.list.all"], sign: .list, close: closeMenu) {
                 close()
                 list()
             }
@@ -211,7 +211,7 @@ private struct PolkaDraftBar: View {
                 PolkaDraftMoreItems(text: text, close: closeMenu, rename: { drafts.naming = listed }, delete: { drafts.remove(listed) })
             }
         }
-        .frame(width: PolkaSize.panelWidth)
+        .frame(width: PolkaMeasure.menuWidth - 2 * PolkaSpace.sm)
     }
 }
 

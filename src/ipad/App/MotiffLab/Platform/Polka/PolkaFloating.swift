@@ -143,9 +143,9 @@ struct PolkaPopoverLayer: View {
         .frame(width: content.width, height: min(content.height, fits.height))
         .padding(PolkaSpace.sm)
         .polkaSurface(.popover)
-        // A hardware keyboard's Esc, by a button neither seen nor touched.
+        // With a menu open over it, Esc is the menu's.
         .background {
-            if item.modal { Button("", action: item.close).keyboardShortcut(.cancelAction).opacity(0).allowsHitTesting(false).accessibilityHidden(true) }
+            if item.modal, !listOpen { PolkaEscape(close: item.close) }
         }
         .overlay(alignment: below ? .topLeading : .bottomLeading) {
             PolkaPopoverTip(up: below)

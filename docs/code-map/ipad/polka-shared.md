@@ -117,8 +117,14 @@ screen that had it first; a part every app could use and that knows nothing of a
 - `PolkaMore.swift`: `PolkaMoreButton` («Ещё» at a top bar's end with its popover; `panel.first-frame` marked),
   `PolkaMoreGroups` (the two groups side by side, one under the other in a narrow window), `PolkaMoreRow` and
   `PolkaMoreChoice` (its rows), `PolkaMoreHeading`, `PolkaMoreItem` (a row that closes it and opens what it names, an arrow at its end; `nodata`
-  while it cannot act), `PolkaRowMenu` (the «•••» at the end of a list's row, with what to do with that row). The notes'
+  while it cannot act). The notes'
   «Ещё» itself is `PolkaPieceMore`, a PDF's `PolkaPdfMore`, the recording's is in its screen.
+- `PolkaRowMenu.swift`: `PolkaRowMenu` (the «•••» of a list's row or a menu's heading), `PolkaMenuItems` and `PolkaMenuItem` (a short menu's rows: a sign, words, no arrow,
+  a `line` between), `polkaMenuRow` for another row in it.
+- `PolkaFootPanel.swift`: what a tool in hand lays over the notes' foot, the pencil's or the sections': the panel `PolkaFootPanel` and
+  the place of the pencil's round sign with the steps over it (`PolkaFootSigns`). What stands in them: `Platform/Polka/PolkaFootControls.swift`
+  (`PolkaFootTool`, a button with a sign over its word, `PolkaFootSign`, `PolkaFootStep`). Each stands over the map or, with the panels away, at the
+  sheet's foot; `mirrored` for the left hand. They move nothing. `PolkaPieceFrame.hand` is their slot in the frame.
 - `PolkaMissingLine.swift`: `PolkaMissingLine`, the one look of «what is missing» on every screen (brief 7.1 rule 19;
   kit, «Работа музыканта как опора»; O-08): two to four words in `typography.lacking` after the `nodata` sign and,
   where the screen has one, the action right under them. Never a second look beside it: a new «missing» state uses it.

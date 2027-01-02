@@ -9,7 +9,7 @@ import { join, relative } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { CATALOGUE, CSS, FACES, FONTS, HOLDS, MEASURES, NAMESPACE, SIGNS, SIGN_NAMESPACE, SWIFT_MEASURES, SWIFT_TOKEN_FILES, TOKENS, behaviourType, heldTokens, outputs, readIcons, readJson, readSigns, resolve, swiftName, familyOf } from "../../tools/polka/build.mjs";
+import { CATALOGUE, COLOURED_ICONS, CSS, FACES, FONTS, HOLDS, MEASURES, NAMESPACE, SIGNS, SIGN_NAMESPACE, SWIFT_MEASURES, SWIFT_TOKEN_FILES, TOKENS, behaviourType, heldTokens, outputs, readIcons, readJson, readSigns, resolve, swiftName, familyOf } from "../../tools/polka/build.mjs";
 
 const root = new URL("../../", import.meta.url);
 const read = (path) => readFileSync(new URL(path, root)).toString();
@@ -37,8 +37,14 @@ test("every one of the kit's 126 icons is a vector image set under its namespace
     for (const name of Object.keys(icons)) {
         const set = JSON.parse(read(`${CATALOGUE}/${NAMESPACE}/${name}.imageset/Contents.json`));
         assert.equal(set.properties["preserves-vector-representation"], true, name);
-        assert.equal(set.properties["template-rendering-intent"], "template", name);
         const svg = read(`${CATALOGUE}/${NAMESPACE}/${name}.imageset/${set.images[0].filename}`);
+        // The stack's two signs keep their own colours, the plate the token's and the mark on it another (kit rules, «Знаки стопки»).
+        const own = COLOURED_ICONS[name];
+        assert.equal(set.properties["template-rendering-intent"], own ? "original" : "template", name);
+        if (own) {
+            const colours = new Set([...svg.matchAll(/#[0-9A-F]{6}/g)].map(([colour]) => colour));
+            assert.ok(colours.has(readJson(TOKENS).color[own].$value) && colours.size === 2, name);
+        }
         assert.doesNotMatch(svg, /<metadata|c2pa|currentColor/, name);
     }
 });

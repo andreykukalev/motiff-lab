@@ -146,21 +146,18 @@ func polkaFieldSpoken(_ value: String, source: String?) -> String {
 /// The one value in a field, written, chosen or counted; «Не знаю» looks like any other.
 private var polkaFieldValue: PolkaTextStyle { PolkaType.label.sized(PolkaFormMeasure.value) }
 
-/// A field whose value is chosen from a list: one arrow down, and the system's menu with the chosen one ticked.
+/// A field whose value is chosen from a list: one arrow down, and the kit's list with the chosen one ticked.
 struct PolkaListField<Value: Hashable>: View {
     let label: String
     var source: String?
     let options: [PolkaOption<Value>]
     @Binding var selection: Value
+    @State private var open = false
 
     var body: some View {
         let value = options.first { $0.value == selection }?.title ?? ""
         PolkaLabelledField(label: label, source: source, focused: false, lead: 0) {
-            Menu {
-                Picker(label, selection: $selection) {
-                    ForEach(options) { option in Text(option.title).tag(option.value) }
-                }
-            } label: {
+            Button { open = true } label: {
                 HStack(spacing: PolkaSpace.sm) {
                     Text(value).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 0)
@@ -172,8 +169,8 @@ struct PolkaListField<Value: Hashable>: View {
                 .frame(minHeight: PolkaSize.field)
                 .contentShape(Rectangle())
             }
-            .menuIndicator(.hidden)
-            .tint(PolkaColor.ink)
+            .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md))
+            .polkaMenu(isPresented: $open) { PolkaMenuChoices(options: options, selection: $selection, open: $open) }
             .accessibilityLabel(label)
             .accessibilityValue(polkaFieldSpoken(value, source: source))
         }

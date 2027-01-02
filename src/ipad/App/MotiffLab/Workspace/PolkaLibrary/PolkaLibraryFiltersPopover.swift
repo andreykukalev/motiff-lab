@@ -35,9 +35,7 @@ struct PolkaLibraryFiltersPopover: View {
     }
 
     private func row(_ caption: String, _ values: [String], _ selection: Binding<String?>) -> some View {
-        PolkaMenuRow(name: text[caption],
-                     options: ([nil] + values.map(Optional.some)).map { PolkaOption<String?>(value: $0, title: $0 ?? text["polkaLibrary.any"]) },
-                     selection: selection)
+        PolkaMenuRow(name: text[caption], options: PolkaLibraryFilters.options(values, text), selection: selection)
     }
 
     @ViewBuilder private var buttons: some View {

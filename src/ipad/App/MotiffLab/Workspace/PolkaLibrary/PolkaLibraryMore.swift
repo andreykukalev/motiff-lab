@@ -27,12 +27,11 @@ struct PolkaLibraryMoreItems: View {
     let close: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            ForEach(Array(actions.enumerated()), id: \.offset) { at, action in
-                if at > 0 { PolkaRule() }
-                PolkaMoreItem(title: action.title, close: close, action: action.perform)
+        PolkaMenuItems {
+            ForEach(Array(actions.enumerated()), id: \.offset) { _, action in
+                PolkaMenuItem(title: action.title, close: close, action: action.perform)
             }
         }
-        .fixedSize(horizontal: true, vertical: false)
+        .frame(width: PolkaMeasure.menuWidth - 2 * PolkaSpace.sm)
     }
 }

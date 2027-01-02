@@ -109,41 +109,24 @@ struct PolkaTakeRow: View {
         .buttonStyle(PolkaPressStyle())
         .accessibilityLabel(name)
         .help(name)
-        .polkaPopover(isPresented: $moreOpen) {
-            VStack(alignment: .leading, spacing: 0) {
+        .polkaMenu(isPresented: $moreOpen, width: PolkaMeasure.menuWidth) {
+            PolkaMenuItems {
                 if let compare {
-                    PolkaMoreItem(title: compareTitle ?? text["polkaPiece.takes.compare"], sign: .icon(.swap), close: { moreOpen = false }, action: compare)
+                    PolkaMenuItem(title: compareTitle ?? text["polkaPiece.takes.compare"], sign: .swap, close: { moreOpen = false }, action: compare)
                         .polkaUnavailable(waits)
-                    PolkaRule(colour: PolkaColor.line)
                 }
-                if let click = self.take.click {
-                    clickRow(click)
-                    PolkaRule(colour: PolkaColor.line)
-                }
-                PolkaMoreItem(title: text["polkaPiece.takes.delete"], sign: .icon(.trash), close: { moreOpen = false }, action: remove)
+                if let click = self.take.click { clickRow(click) }
+                PolkaMenuItem(title: text["polkaPiece.takes.delete"], sign: .trash, danger: true, close: { moreOpen = false }, action: remove)
             }
-            .frame(width: PolkaSize.panelWidth - PolkaSpace.xxl * 2)
         }
     }
 
     /// «Слышать щелчок» (brief 4.9.6; B-48; the plan's question 2): a switch, only for a take recorded with the
     /// metronome; the menu stays open, so the switch is seen to turn.
     private func clickRow(_ click: TakeClick) -> some View {
-        let title = text["polkaPiece.takes.click"]
-        return HStack(spacing: PolkaSpace.md) {
-            PolkaIcon(.metro, size: PolkaMeasure.moreIcon).foregroundStyle(PolkaColor.ink)
-                .frame(width: PolkaMeasure.moreIconTile, height: PolkaMeasure.moreIconTile)
-                .background(PolkaColor.track, in: Circle())
-                .accessibilityHidden(true)
-            Text(title).polkaText(PolkaType.label).foregroundStyle(PolkaColor.ink).multilineTextAlignment(.leading)
-                .accessibilityHidden(true)
-            Spacer(minLength: 0)
-            PolkaSwitch(isOn: Binding(get: { click.heard }, set: hearClick), name: title, hint: nil)
-                .fixedSize()
-        }
-        .frame(maxWidth: .infinity, minHeight: PolkaSize.control, alignment: .leading)
-        .padding(.horizontal, PolkaSpace.sm)
-        .accessibilityIdentifier("ml-take-click")
+        PolkaToggle(icon: .metro, title: text["polkaPiece.takes.click"], isOn: Binding(get: { click.heard }, set: hearClick))
+            .polkaMenuRow()
+            .accessibilityIdentifier("ml-take-click")
     }
 }
 

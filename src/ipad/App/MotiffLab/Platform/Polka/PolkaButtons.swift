@@ -1,11 +1,12 @@
 import SwiftUI
 
 /// The kit's buttons on paper (kit rules, «Компоненты и состояния»): the main one (`ink`, `on-ink` text), the normal one
-/// (white in a 1.5 `control-border` frame), the text one (underlined, no frame) and the dangerous one (a normal one in
+/// (white in a 1.5 `control-border` frame), the text one (underlined, no frame), the quiet one (`text-muted`, neither: «Очистить» at a
+/// menu's heading, canvas SP-01) and the dangerous one (a normal one in
 /// `danger`), in the `label` style, 48 high, 44 in a panel, corners `radius.md`. A button names its action whole, a verb
 /// and its object («Получить Pro»); the caller gives the words, and the buttons of one row are one height.
 struct PolkaButtonStyle: PolkaPressable {
-    enum Kind: Sendable { case main, normal, text, danger }
+    enum Kind: Sendable { case main, normal, text, quiet, danger }
     /// Where the button stands: anywhere (48), in a panel (44) or under the fields of a sign-in window, as high as they are (50).
     enum Place: Sendable { case screen, panel, signIn }
 
@@ -45,6 +46,7 @@ struct PolkaButtonStyle: PolkaPressable {
         switch kind {
         case .main: return PolkaColor.onInk
         case .normal, .text: return PolkaColor.ink
+        case .quiet: return PolkaColor.textMuted
         case .danger: return PolkaColor.danger
         }
     }
@@ -52,7 +54,7 @@ struct PolkaButtonStyle: PolkaPressable {
 
 /// The button's ground: the main one `ink` with no frame, `state.primary-pressed` while the finger is on it (kit rules, «Нажатие и
 /// включение»); the others the ground of whatever is pressed (`polkaFace`) in a `control-border` frame, `line` when the button cannot
-/// act; a text one has neither.
+/// act; a text one and a quiet one have neither.
 private struct PolkaButtonGround: ViewModifier {
     let kind: PolkaButtonStyle.Kind
     let state: PolkaControlState
@@ -62,7 +64,7 @@ private struct PolkaButtonGround: ViewModifier {
         if kind == .main, state.enabled {
             content.background(state.pressed ? PolkaColor.statePrimaryPressed : PolkaColor.ink, in: shape)
         } else {
-            content.polkaFace(pressed: state.pressed, quiet: kind == .text, line: state.enabled ? PolkaColor.controlBorder : PolkaColor.line,
+            content.polkaFace(pressed: state.pressed, quiet: kind == .text || kind == .quiet, line: state.enabled ? PolkaColor.controlBorder : PolkaColor.line,
                               lineWidth: PolkaMeasure.controlBorderWidth, in: shape)
         }
     }

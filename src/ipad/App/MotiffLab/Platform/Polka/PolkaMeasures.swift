@@ -207,6 +207,40 @@ enum PolkaMeasure {
     static let listButtonWidth: CGFloat = 210
     /// canvas PS-05, VP-05: поля панели карандаша сверху и снизу 6
     static let footPanelEnds: CGFloat = 6
+    /// canvas ST-13: панель карандаша без полки и карты в 14 от низа листа
+    static let footPanelAlone: CGFloat = 14
+    /// canvas PS-05, ST-13: кнопка панели карандаша, знак над словом, 60 высотой
+    static let footToolHeight: CGFloat = 60
+    /// canvas PS-05, ST-13: кнопка со словом не уже 56
+    static let footToolWidth: CGFloat = 56
+    /// canvas PS-05, ST-13: знак над словом 23
+    static let footToolIcon: CGFloat = 23
+    /// canvas PS-05, ST-13: черта между группами панели 1×40
+    static let footGroupRule: CGFloat = 40
+    /// kit rules, «Знак карандаша»: кольцо 2 edge
+    static let footSignRing: CGFloat = 2
+    /// kit rules, «Знак карандаша»: точка нынешнего цвета 15
+    static let footSignDot: CGFloat = 15
+    /// canvas ST-02: белый ободок точки цвета 2,5
+    static let footSignRim: CGFloat = 2.5
+    /// canvas ST-02: точка цвета в 1 от правого и нижнего края круга
+    static let footSignDotInset: CGFloat = 1
+    /// canvas ST-02: знак карандаша в круге 24
+    static let footSignIcon: CGFloat = 24
+    /// kit rules, «Знак карандаша»: слева 10, у левой руки справа 10; canvas ST-19
+    static let footSignEdge: CGFloat = 10
+    /// kit rules, «Знак карандаша»: снизу 26, когда панели убраны
+    static let footSignFoot: CGFloat = 26
+    /// kit rules, «Знак карандаша»: 132 от низа, 12 над картой при полке 84 и карте 36
+    static let footSignAbove: CGFloat = 12
+    /// canvas SP-02: меню «•••» у стопки 270 шириной
+    static let menuWidth: CGFloat = 270
+    /// canvas SP-02: строка меню «•••» не ниже 54
+    static let menuRow: CGFloat = 54
+    /// canvas SP-02, B-132: поле строки меню «•••» 14
+    static let menuInset: CGFloat = 14
+    /// canvas SP-01, EV-01: число у заголовка в плашке track 28 высотой, не уже 28
+    static let numberPlate: CGFloat = 28
     /// kit rules, «Вся пьеса» (25.12, B-07): горизонтально три столбца
     static let wholePieceColumns: Int = 3
     /// kit rules, «Вся пьеса» (25.12, P-06): вертикально два

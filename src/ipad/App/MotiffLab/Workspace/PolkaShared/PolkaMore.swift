@@ -88,7 +88,7 @@ struct PolkaMoreGroups<Piece: View, Reading: View>: View {
             group(right).frame(width: PolkaSize.panelWidth)
                 .padding(.leading, PolkaSpace.sm + PolkaSize.lineWidth)
                 .overlay(alignment: .leading) {
-                    Rectangle().fill(PolkaColor.line).frame(width: PolkaSize.lineWidth).accessibilityHidden(true)
+                    PolkaUpright()
                 }
         }
     }
@@ -140,31 +140,6 @@ struct PolkaMoreRow: View {
     }
 }
 
-/// «•••» at a list's row (canvas B-132, NT-06): what can be done with what the row is of, one item under another.
-struct PolkaRowMenu<Items: View>: View {
-    /// What the button does, «Переименовать, удалить», and of what, for VoiceOver.
-    let name: String
-    let of: String
-    var iconSize = PolkaMeasure.iconMedium
-    var target = PolkaSize.touchMin
-    @ViewBuilder let items: (_ close: @escaping () -> Void) -> Items
-    @State private var open = false
-
-    var body: some View {
-        Button { open = true } label: {
-            PolkaIcon(.more, size: iconSize).frame(width: target, height: target)
-        }
-        .buttonStyle(PolkaPressStyle())
-        .accessibilityLabel([name, of].joined(separator: ". "))
-        .help(name)
-        .polkaPopover(isPresented: $open) {
-            VStack(alignment: .leading, spacing: 0) { items { open = false } }
-                .frame(minWidth: PolkaMeasure.conversationMenu)
-                .fixedSize(horizontal: true, vertical: false)
-        }
-    }
-}
-
 /// A row of «Ещё» that closes it and opens what it names, its name alone and an arrow at its end (B-102), on the notes' screen and the
 /// recording's; in «Ещё» with its sign in a round `track` tile at its start (B-102; answer 5 of 18.12), a kit icon
 /// or, where the kit has none, the canvas's sign. While it cannot act (`polkaUnavailable` round it) its name, arrow and
@@ -192,13 +167,9 @@ struct PolkaMoreItem: View {
     }
 
     let title: String
-    /// A line under it (canvas B-33).
-    var detail: String?
     /// What VoiceOver says of it where that is more than its name.
     var spoken: String?
     var sign: Sign?
-    /// It takes something away («Удалить разговор», B-132): its words and sign in `danger`.
-    var danger = false
     /// Said in the place of the arrow: why it cannot act («нужны ноты», IN-46; `polkaUnavailable` round it makes it pale), or how
     /// what it is of stands («открыт», «3:02», SP-06).
     var ending: String?
@@ -206,7 +177,7 @@ struct PolkaMoreItem: View {
     let action: () -> Void
     @Environment(\.isEnabled) private var enabled
 
-    private var ink: Color { !enabled ? PolkaColor.nodata : danger ? PolkaColor.danger : PolkaColor.ink }
+    private var ink: Color { enabled ? PolkaColor.ink : PolkaColor.nodata }
 
     var body: some View {
         Button {
@@ -215,11 +186,7 @@ struct PolkaMoreItem: View {
         } label: {
             HStack(spacing: PolkaSpace.md) {
                 if let sign { tile(sign) }
-                VStack(alignment: .leading, spacing: PolkaSpace.xs) {
-                    Text(title).polkaText(PolkaType.label).foregroundStyle(ink)
-                    if let detail { Text(detail).polkaText(PolkaType.caption).foregroundStyle(enabled ? PolkaColor.textMuted : PolkaColor.nodata) }
-                }
-                .multilineTextAlignment(.leading)
+                Text(title).polkaText(PolkaType.label).foregroundStyle(ink).multilineTextAlignment(.leading)
                 Spacer(minLength: 0)
                 if let ending {
                     Text(ending).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted).accessibilityHidden(true)
@@ -232,7 +199,7 @@ struct PolkaMoreItem: View {
             .padding(.horizontal, PolkaSpace.sm)
         }
         .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md))
-        .accessibilityLabel(spoken ?? [title, detail].compactMap { $0 }.joined(separator: ", "))
+        .accessibilityLabel(spoken ?? title)
     }
 
     private func tile(_ sign: Sign) -> some View {

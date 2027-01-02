@@ -2400,6 +2400,8 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
 - `E-list-1` · A list opened in a popover (canvas NE-31) with little room under its button · it moves up over the button, and
   scrolls where the whole screen is lower than it; a touch outside or VoiceOver's escape closes the list alone, and
   VoiceOver reads nothing under it meanwhile · as the system's menus · #1348 · `PolkaLinesChoiceTests`
+- `E-list-2` · A menu («•••» of a row, a list's order, a field's values) opened inside a popover (canvas NE-31, SP-02) · it is the kit's own, laid over the popover like
+  E-list-1, never the system's; a choice closes the menu alone, the popover under it stays; Esc too · the assignment of 1 January · `PolkaLibraryUITests`
 
 ## The recording's loop of 2.0 «Полка» (stage 2, lane sound)
 

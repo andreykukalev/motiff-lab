@@ -4,6 +4,8 @@ import SwiftUI
 /// row at least 48 high. On, off and unavailable, saying why. VoiceOver reads the switch, named by the title, its hint the
 /// reason it cannot act or else the caption.
 struct PolkaToggle: View {
+    /// The sign at its start («Держать PDF на этом iPad», canvas SP-04, B-100).
+    var icon: PolkaIconName?
     let title: String
     var detail: String?
     @Binding var isOn: Bool
@@ -11,6 +13,7 @@ struct PolkaToggle: View {
 
     var body: some View {
         HStack(spacing: PolkaSpace.md) {
+            if let icon { PolkaIcon(icon).foregroundStyle(unavailable == nil ? PolkaColor.text2 : PolkaColor.nodata) }
             PolkaTitleAndDetail(title: title, detail: detail, enabled: unavailable == nil)
                 .accessibilityHidden(true)
             Spacer(minLength: 0)
@@ -68,12 +71,14 @@ struct PolkaTitleAndDetail: View {
     /// The detail is the musician's own words, a label's name, in their hand.
     var byHand = false
     var enabled = true
+    /// It takes something away (PolkaMenuItem): its title in `danger`.
+    var danger = false
     /// The detail as it is shown where a sign in it has a face of its own (a note's).
     var marked: AttributedString?
 
     var body: some View {
         VStack(alignment: .leading, spacing: PolkaSpace.xs) {
-            Text(title).polkaText(PolkaType.label).foregroundStyle(enabled ? PolkaColor.ink : PolkaColor.nodata)
+            Text(title).polkaText(PolkaType.label).foregroundStyle(!enabled ? PolkaColor.nodata : danger ? PolkaColor.danger : PolkaColor.ink)
             if let detail {
                 Text(marked ?? AttributedString(detail)).polkaText(byHand ? PolkaType.handMark.sized(PolkaMeasure.labelChipText) : PolkaType.caption)
                     .foregroundStyle(!enabled ? PolkaColor.nodata : byHand ? PolkaColor.pencil : PolkaColor.textMuted)
@@ -165,19 +170,16 @@ extension View {
 }
 
 /// A row of a panel with a drop-down list (the library's filters): its name, and at its end the value that stands, which a touch
-/// anywhere in the row changes in the system's menu.
+/// anywhere in the row changes in a list under it (`polkaMenu`).
 struct PolkaMenuRow<Value: Hashable>: View {
     let name: String
     let options: [PolkaOption<Value>]
     @Binding var selection: Value
+    @State private var open = false
 
     var body: some View {
         let value = options.first { $0.value == selection }?.title ?? ""
-        Menu {
-            Picker(name, selection: $selection) {
-                ForEach(options) { option in Text(option.title).tag(option.value) }
-            }
-        } label: {
+        Button { open = true } label: {
             HStack(spacing: PolkaSpace.sm) {
                 Text(name).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.text2)
                 Spacer(minLength: 0)
@@ -187,10 +189,9 @@ struct PolkaMenuRow<Value: Hashable>: View {
             .frame(minHeight: PolkaSize.control)
             .contentShape(Rectangle())
         }
-        .menuIndicator(.hidden)
-        .polkaListTouch(nil)
-        .tint(PolkaColor.ink)
+        .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.sm))
         .accessibilityLabel(name)
         .accessibilityValue(value)
+        .polkaMenu(isPresented: $open) { PolkaMenuChoices(options: options, selection: $selection, open: $open) }
     }
 }

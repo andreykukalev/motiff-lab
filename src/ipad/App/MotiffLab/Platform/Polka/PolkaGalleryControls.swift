@@ -15,6 +15,7 @@ struct PolkaGalleryButtons: View {
         Kind(kind: .main, name: "Главная кнопка", words: "Получить Pro"),
         Kind(kind: .normal, name: "Обычная кнопка", words: "Отправить на распознавание"),
         Kind(kind: .text, name: "Текстовая кнопка", words: "Убрать ответ"),
+        Kind(kind: .quiet, name: "Тихая кнопка", words: "Очистить"),
         Kind(kind: .danger, name: "Опасное действие", words: "Удалить пьесу…"),
     ]
 
@@ -133,6 +134,7 @@ struct PolkaGalleryChoices: View {
                 VStack(alignment: .leading, spacing: PolkaSpace.sm) {
                     PolkaToggle(title: "Ускорять по кругу", detail: "Включает повтор места", isOn: $ramp)
                     PolkaToggle(title: "Номера и границы ваших фраз", isOn: $phrases)
+                    PolkaToggle(icon: .pdf, title: "Держать PDF на этом iPad", isOn: $phrases)
                     PolkaToggle(title: "Рисунки, заметки, закраска, закладки", detail: "ваши пометки", isOn: $ramp,
                                 unavailable: "Пометки скрыты, пока открыты другие ноты")
                 }
@@ -143,11 +145,30 @@ struct PolkaGalleryChoices: View {
                     PolkaChoiceRow(title: "Ровные", detail: "одинаковой ширины", chosen: bars == "even") { bars = "even" }
                 }
             }
+            PolkaGallerySample(name: "Знаки стопки: лежит, не лежит, положить нельзя; число у заголовка") {
+                PolkaFlow {
+                    PolkaIcon(.stopkaLezhit, size: PolkaMeasure.iconShelf)
+                    PolkaIcon(.stopkaDobavit, size: PolkaMeasure.iconShelf)
+                    PolkaIcon(.stopkaDobavit, size: PolkaMeasure.iconShelf, flat: true).foregroundStyle(PolkaColor.nodata)
+                    PolkaNumberPlate(number: 2)
+                }
+            }
+            PolkaGallerySample(name: "Карандаш внизу: знак с цветом, ластик, назад, кнопки панели") {
+                PolkaFlow {
+                    PolkaFootSign(icon: .pencil, colour: PolkaColor.pencil, title: "Карандаш", open: false) {}
+                    PolkaFootSign(icon: .eraser, title: "Ластик", open: false) {}
+                    PolkaFootStep(icon: .undo, title: "Отменить") {}
+                    PolkaFootTool(icon: .pencil, title: "Карандаш", chosen: true) {}
+                    PolkaFootTool(icon: .marker, title: "Маркер", chosen: false) {}
+                    PolkaUpright(height: PolkaMeasure.footGroupRule)
+                    PolkaFootTool(icon: .up, title: "Меню") {}
+                }
+            }
             PolkaGallerySample(name: "Плашки над списком: порядок, обычная, включённый фильтр, кнопка") {
                 PolkaFlow(spacing: PolkaSpace.sm) {
-                    PolkaOvalMenu(caption: "Порядок", value: "По названию", icon: .sort) {}
-                    PolkaOvalMenu(caption: "Композитор", value: "все") {}
-                    PolkaOvalMenu(caption: "Композитор", value: "Фредерик Шопен", on: true) {}
+                    PolkaOvalMenu(caption: "Порядок", value: "По названию", icon: .sort, options: [PolkaOption(value: 0, title: "По названию")], selection: .constant(0))
+                    PolkaOvalMenu(caption: "Композитор", value: "все", options: [PolkaOption(value: 0, title: "Все")], selection: .constant(0))
+                    PolkaOvalMenu(caption: "Композитор", value: "Фредерик Шопен", on: true, options: [PolkaOption(value: 0, title: "Фредерик Шопен")], selection: .constant(0))
                     Button("Выбрать") {}.buttonStyle(PolkaOvalStyle())
                 }
             }
