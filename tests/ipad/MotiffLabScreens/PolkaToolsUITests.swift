@@ -53,9 +53,9 @@ final class PolkaToolsUITests: XCTestCase {
     /// and stays where it was let go (#1119).
     private func leadLanes(_ walk: Walk) throws {
         let before = walk.probe()?.int("tick") ?? 0
-        let lanes = try walk.need(walk.element(id: "ml-lanes"), "the lanes")
-        lanes.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2))
-            .press(forDuration: 0.1, thenDragTo: lanes.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45)))
+        // Over the line of the sound: the frame of «ml-lanes» as the system tells it is the row's over the lanes alone.
+        let line = try walk.need(walk.element(id: "ml-lanes-sound"), "the line of the sound").coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0))
+        line.withOffset(CGVector(dx: 0, dy: -200)).press(forDuration: 0.1, thenDragTo: line.withOffset(CGVector(dx: 0, dy: -80)))
         try walk.until("the music further on than \(before), inside the place, paused") { probe in
             let tick = probe.int("tick") ?? 0
             return tick > before && WorkedPiece.second.contains(tick) && !probe.on("playing")

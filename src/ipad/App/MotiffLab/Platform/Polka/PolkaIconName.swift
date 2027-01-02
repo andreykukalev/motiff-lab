@@ -133,6 +133,8 @@ enum PolkaIconName: String, CaseIterable, Sendable {
 extension PolkaIconName {
     /// The icon's image in the asset catalogue.
     var assetName: String { "Polka/" + rawValue }
+    /// It keeps its two colours, never tinted (kit rules, «Знаки стопки»).
+    var coloured: Bool { self == .stopkaDobavit || self == .stopkaLezhit }
 }
 
 /// The 25 signs the canvas draws that the kit's icons lack (tools/polka/canvas-signs.json, each with its source): an image of
