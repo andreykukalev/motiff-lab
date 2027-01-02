@@ -3275,7 +3275,8 @@ Format: id · the case · what the app does · source · tests.
   `PolkaNoticeTests.testASoundsRefusalSaysWhatWillDo`
 - `E-pupitr-rest-4` · «Что делает касание» in a narrow window (Split View, Slide Over: a compact width) · each
   touch's name stands over what it does beside its sign, in place of the name's column 250 wide, which would leave
-  what it does a few letters a line · kit «Многозадачность» (nothing is cut or lost in a narrow window) · PR 3b.
+  what it does a few letters a line; there and at the accessibility sizes of text the words at its foot scroll with the
+  lines, which they would leave no room · kit «Многозадачность» (nothing is cut or lost in a narrow window) · PR 3b.
 - `E-pupitr-rest-5` · The chosen segment in the dark theme, and in a group that cannot act · chosen is the paper's
   fill in an `ink` outline in either theme (in the dark one a light outline on the paper «ночью»), never a dark fill;
   a group that cannot act keeps the outline on its chosen segment and writes every title in `nodata` · kit «выбранный

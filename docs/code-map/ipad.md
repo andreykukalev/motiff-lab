@@ -69,7 +69,7 @@ folders' maps do not repeat: `grep '"ipad-folder","file":"src/ipad/App/MotiffLab
   `PolkaPhrasesUITests.swift` phrases, parts, two phrases side by side, the place's panel, the pencil;
   `PolkaLabelsUITests.swift` a label on several places, its walk and its sign's menu; `PolkaToolsUITests.swift` falling
   notes, rhythm, chords in a loop, reading and fingers, hidden notes; `PolkaPracticeUITests.swift` the speed, the count
-  before the music, the metronome, one's own recordings and the trace of the work; `PolkaOpeningUITests.swift` the piece
+  before the music, the metronome, and one's own recordings; `PolkaOpeningUITests.swift` the piece
   opened as it was left and what «Повтор» offers with no place; `PolkaAcceptanceUITests.swift` Andrei's acceptance
   tests of milestone 04 that no other journey walks, with `Rounds.swift` (a place heard round by round through the
   probe), and of milestone 04a `PolkaPlaceInTheMiddleUITests.swift` (the shelf) and `PolkaPanelsAwayUITests.swift` (the

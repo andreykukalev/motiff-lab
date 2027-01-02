@@ -39,6 +39,9 @@ struct PolkaTouchGuide: View {
     let text: UIText
     let close: () -> Void
     @Environment(\.horizontalSizeClass) private var width
+    @Environment(\.dynamicTypeSize) private var typeSize
+    /// The words under the lines scroll with them where they would take the lines' room: a narrow window, the largest text (E-pupitr-rest-4).
+    private var footScrolls: Bool { width == .compact || typeSize.isAccessibilitySize }
 
     var body: some View {
         PolkaDialog(title: text["polkaPiece.more.touches"], width: PolkaTouchMeasure.guideWidth, close: close) {
@@ -49,15 +52,22 @@ struct PolkaTouchGuide: View {
                     if touch != PolkaTouch.allCases.first { PolkaRule() }
                     line(touch)
                 }
+                if footScrolls {
+                    PolkaRule()
+                    foot
+                }
             }
         } footer: {
-            Text(text["polkaPiece.touches.clearing"]).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, PolkaSpace.xl)
-                .padding(.vertical, PolkaSpace.md)
-                .overlay(alignment: .top) { PolkaRule() }
+            if !footScrolls { foot.padding(.horizontal, PolkaSpace.xl).overlay(alignment: .top) { PolkaRule() } }
         }
+    }
+
+    /// The map, the stylus and how the place is cleared (B-70).
+    private var foot: some View {
+        Text(text["polkaPiece.touches.clearing"]).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.vertical, PolkaSpace.md)
     }
 
     /// A touch's line: its sign, its name in a column and what it does beside it (B-70); in a narrow window (Split
