@@ -306,7 +306,7 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   `PolkaAssistantFoot.swift` (the field, always in the same place, with dictation, «Отправить» or «Остановить»), `PolkaAssistantFootLine.swift` (the one
   line over it, pure `of`: no network or Pro), `PolkaAssistantReady.swift` («Готовые ответы»: the questions, an answer in their place, «Обсудить»), `PolkaAssistantChats.swift` (B-132: the
   list), `PolkaAssistantConversation.swift` (the questions and answers, the one on its way growing in its place, shown
-  from its start), `PolkaAssistantSpoken.swift` (what VoiceOver hears of the question on its way, in both parts), `PolkaAssistantCards.swift` (the question, the waiting, a state with what to do), `PolkaAssistantObservationCard.swift`
+  from its start), `PolkaAssistantSpoken.swift` (what VoiceOver hears of the question on its way, in both parts), `PolkaAssistantCards.swift` (the question, the waiting, what stands between a question and its answer), `PolkaAssistantObservationCard.swift`
   (B-24h, «Записать в мои наблюдения?» under an answer, over `AssistantObservationCards`), `PolkaAssistantAnswer.swift` (the
   answer's parts, their sources and actions), `PolkaAnswerPlaces.swift` (a ready answer's rows and places, «Убрать ответ из нот»), `PolkaAnswerText.swift` (a paragraph with its links, the table, the source
   mark), `PolkaAnswerWords.swift` (pure: what a touch of a link does, how VoiceOver hears a paragraph),

@@ -91,7 +91,7 @@ struct PolkaAssistantPanel: View {
     }
 
     private var top: some View {
-        PolkaAssistantTop(session: session, selection: selection, desk: desk, tabs: tabs, conversations: conversations, listing: $listing) {
+        PolkaAssistantTop(session: session, desk: desk, tabs: tabs, conversations: conversations, listing: $listing) {
             conversations.startNew()
             assistant.begin()
             listing = false
@@ -114,12 +114,12 @@ struct PolkaAssistantPanel: View {
             }
         } else {
             PolkaAssistantConversation(session: session, desk: desk, conversations: conversations, consent: parts.consent,
-                                       observationCards: parts.observationCards, open: open, details: details, check: check, send: send, scroll: scroll)
+                                       observationCards: parts.observationCards, open: open, details: details, scroll: scroll)
         }
     }
 
     private var foot: some View {
-        PolkaAssistantFoot(session: session, selection: selection, desk: desk, conversations: conversations, check: check,
+        PolkaAssistantFoot(session: session, desk: desk, conversations: conversations, check: check,
                            whatPro: { open(.settings(.account)) }, send: send)
     }
 

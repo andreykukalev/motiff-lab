@@ -25,17 +25,9 @@ struct PolkaAssistantReady: View {
                 back
                 PolkaAssistantQuestion(exchange: answered.exchange, wide: true, text: text)
                 PolkaAssistantAnswer(session: session, exchange: answered.exchange, answer: reply, leads: true, writing: nil,
-                                     details: details, ask: ask)
-                if let correct, let title = chordsTitle(answered.id) {
-                    PolkaCorrectChord(chords: session.tools.chords, title: title, text: text, correct: correct)
-                        .padding(.horizontal, PolkaSpace.md)
-                        .polkaRaised()
-                }
+                                     details: details, ask: ask, chord: chord(answered.id))
                 discussRow
-            } else if ready.listed.isEmpty {
-                // Not before they are read: nothing flashes as the panel opens.
-                if ready.isRead { PolkaMissingLine(words: text["polkaPiece.assistant.ready.none"]) }
-            } else {
+            } else if !ready.listed.isEmpty {
                 questions
                 Text(text["polkaPiece.assistant.ready.line"]).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
                     .fixedSize(horizontal: false, vertical: true)
@@ -49,17 +41,19 @@ struct PolkaAssistantReady: View {
         }
     }
 
-    /// Under an answer about the chords of the chosen place the way to correct one, or to name them where too few have a name (brief 4.7.17; canvas B-05); nil
-    /// under the others, and for a place that is not the one chosen in the notes, whose chords the sheet is of.
-    private func chordsTitle(_ id: String) -> String? {
-        let chosen = session.score.selectionModel.selection
-        guard let chosen, PolkaPieceAssistant(session).places.map(\.ticks) == [chosen.onset..<chosen.end] else { return nil }
+    /// Under «Куда здесь идёт гармония?» the way to correct a chord of the chosen place (brief 4.7.17; canvas NT-13), and where too few have a name for
+    /// «Где ещё звучит эта гармония?» to name them (B-05); nil under the others, and for a place that is not the one chosen in the notes, whose chords
+    /// the sheet is of.
+    private func chord(_ id: String) -> PolkaCorrectChord? {
+        guard let correct, let chosen = session.score.selectionModel.selection,
+              PolkaPieceAssistant(session).places.map(\.ticks) == [chosen.onset..<chosen.end] else { return nil }
+        let title: String
         switch PolkaReadyQuestion(rawValue: id) {
-        case .harmony: return text["polkaPiece.harmony.correct"]
-        // Offered by itself only with an answer; with none, only the place's own chords can give one.
-        case .sameHarmony: return text[ready.answered?.exchange.reply?.listed.isEmpty == true ? "polkaPiece.harmony.nameOwn" : "polkaPiece.harmony.correct"]
-        case .returns, nil: return nil
+        case .harmony: title = "polkaPiece.harmony.correct"
+        case .sameHarmony where ready.answered?.exchange.reply?.listed.isEmpty == true: title = "polkaPiece.harmony.nameOwn"
+        case .sameHarmony, .returns, nil: return nil
         }
+        return PolkaCorrectChord(chords: session.tools.chords, title: text[title], ruled: true, text: text, correct: correct)
     }
 
     private var back: some View {
@@ -110,15 +104,15 @@ private struct PolkaAssistantWay: View {
 
     var body: some View {
         HStack(spacing: PolkaSpace.md) {
-            if let icon { PolkaIcon(icon, size: PolkaMeasure.iconMedium).accessibilityHidden(true) }
+            if let icon { PolkaIcon(icon, size: PolkaMeasure.iconLarge).accessibilityHidden(true) }
             VStack(alignment: .leading, spacing: PolkaSpace.xxs) {
                 Text(title).polkaText(PolkaType.label).foregroundStyle(PolkaColor.ink)
-                if let detail { Text(detail).polkaText(PolkaType.small).foregroundStyle(PolkaColor.textMuted) }
+                if let detail { Text(detail).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted) }
             }
             .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
-            PolkaIcon(.right, size: PolkaMeasure.iconSmall).foregroundStyle(PolkaColor.ink).accessibilityHidden(true)
+            PolkaIcon(.right, size: PolkaMeasure.iconMedium).foregroundStyle(PolkaColor.ink).accessibilityHidden(true)
         }
         .padding(.horizontal, PolkaAssistantMeasure.inset)
         .padding(.vertical, PolkaSpace.sm)

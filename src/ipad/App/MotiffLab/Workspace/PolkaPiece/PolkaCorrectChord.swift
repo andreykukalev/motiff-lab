@@ -7,6 +7,8 @@ struct PolkaCorrectChord: View {
     let title: String
     /// The bar its words name; nil where they name none.
     var bar: Int?
+    /// Under other rows of a card: a rule parts it from them.
+    var ruled = false
     let text: UIText
     /// A row of a tool's card, its words alone with the chevron (canvas B-49).
     var plain = false
@@ -25,6 +27,7 @@ struct PolkaCorrectChord: View {
 
     var body: some View {
         if !bars.isEmpty {
+            if ruled { PolkaRule() }
             Group {
                 if plain { PolkaToolLink(title: title, action: open) } else { PolkaAssistantActionButton(title: title, icon: .pencil, chevron: true, action: open) }
             }

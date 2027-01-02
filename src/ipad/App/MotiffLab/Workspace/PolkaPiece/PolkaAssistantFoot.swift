@@ -7,7 +7,6 @@ import SwiftUI
 /// something stands between it and its answer; it goes only by the button or ⌘↩.
 struct PolkaAssistantFoot: View {
     let session: PolkaPieceSession
-    let selection: SelectionModel
     @ObservedObject var desk: AssistantDesk
     @ObservedObject var conversations: AssistantConversations
     @ObservedObject var question: AssistantQuestion
@@ -22,10 +21,9 @@ struct PolkaAssistantFoot: View {
     @Environment(\.isEnabled) private var enabled
     @Environment(\.polkaPanelsAway) private var away
 
-    init(session: PolkaPieceSession, selection: SelectionModel, desk: AssistantDesk, conversations: AssistantConversations,
+    init(session: PolkaPieceSession, desk: AssistantDesk, conversations: AssistantConversations,
          check: @escaping () -> Void, whatPro: @escaping () -> Void, send: @escaping () -> Void) {
         self.session = session
-        self.selection = selection
         self.desk = desk
         self.conversations = conversations
         question = desk.question
@@ -40,11 +38,14 @@ struct PolkaAssistantFoot: View {
     private var writing: Bool { desk.askedHere != nil }
     private var begun: Bool { conversations.current != nil || writing }
 
+    /// The consent's two buttons stand over the field: the question goes after them (canvas B-24d).
+    private var consents: Bool { desk.standing.map(AssistantRecovery.of) == .consent }
+
     private var line: PolkaAssistantFootLine? { .of(standing: desk.standing, hasPro: desk.hasPro) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            PolkaAssistantAbout(session: session, selection: selection, desk: desk)
+            PolkaAssistantAbout(session: session, desk: desk)
             above
             field
         }
@@ -68,15 +69,15 @@ struct PolkaAssistantFoot: View {
         .onChange(of: question.text) { _, now in if now != dictation.flow.text { dictation.halt() } }
     }
 
-    /// What stands over the field, the first of: the consent's two buttons (B-24d), what is wrong with the question, what the
-    /// microphone says, the line. Under the field nothing stands, so nothing moves it.
+    /// What stands over the field, the first of: the consent's two buttons (B-24d), what is wrong with the question, why the
+    /// microphone cannot hear (that it hears, its lit button shows), the line. Under the field nothing stands, so nothing moves it.
     @ViewBuilder private var above: some View {
-        if desk.standing.map(AssistantRecovery.of) == .consent {
+        if consents {
             AssistantConsentButtons(text: text, agree: { Task { await desk.agree() } }, notNow: desk.notNow)
                 .padding(.vertical, PolkaSpace.sm)
         } else if question.tooLong {
             PolkaProblemLine(line: text["polkaPiece.assistant.tooLong"]).padding(.vertical, PolkaSpace.sm)
-        } else if PolkaDictationLine.speaks(dictation.flow) {
+        } else if !dictation.flow.listening, PolkaDictationLine.speaks(dictation.flow) {
             PolkaDictationLine(dictation: dictation, text: text).padding(.vertical, PolkaSpace.sm)
         } else if let line {
             PolkaAssistantFootLineView(line: line, text: text, checking: line == .offline && desk.checking) { press(line) }
@@ -127,7 +128,7 @@ struct PolkaAssistantFoot: View {
         .buttonStyle(PolkaAssistantSendStyle())
         .keyboardShortcut(.return, modifiers: .command)
         // Unseen, behind the notes or with the panels away, the keys send nothing; and one question goes at a time.
-        .disabled(!question.mayGo || away || desk.asked != nil)
+        .disabled(!question.mayGo || away || desk.asked != nil || consents)
         .accessibilityLabel(name)
         .accessibilityHint(desk.asked == nil ? "" : text["polkaPiece.assistant.send.busy"])
         .help(name)

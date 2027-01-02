@@ -126,8 +126,7 @@ final class PolkaAssistantUITests: XCTestCase {
             try walk.need(back, "«Вернуть как было»", timeout: 10)
             walk.shot("assistant-done-1")
             try walk.press(back, "«Вернуть как было»")
-            try walk.need(walk.said("Всё как было"), "everything put back", timeout: 10)
-            try walk.until("no place, as before") { $0.span("sel") == nil }
+            try walk.until("no place, as before", timeout: 10) { $0.span("sel") == nil }
             walk.shot("assistant-done-2-put-back")
 
             try ask(server.question("remember"), piece)

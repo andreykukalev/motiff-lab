@@ -13,7 +13,7 @@ final class AssistantStatesTests: XCTestCase {
         XCTAssertEqual(AssistantRecovery.of("mentor.pro"), .pro)
         XCTAssertEqual(AssistantRecovery.of("mentor.noConsent"), .consent)
         for looked in ["mentor.offline", "mentor.unreachable", "mentor.notConfigured"] {
-            XCTAssertEqual(AssistantRecovery.of(looked), .checkAgain, looked)
+            XCTAssertEqual(AssistantRecovery.of(looked), .nothing, looked)
         }
         for retried in ["padAssistant.serverError", "mentor.reason.timeout", "mentor.reason.other"] {
             XCTAssertEqual(AssistantRecovery.of(retried), .retry, retried)
@@ -32,22 +32,12 @@ final class AssistantStatesTests: XCTestCase {
         let problems: [RelayProblem] = [.notSignedIn, .offline, .unreachable, .notAllowed, .pro, .consent, .tooLarge, .dailyCap, .refused, .server, .closed, .noKey]
         let reasons = ["declined", "cutOff", "empty", "toolLimit", "timeout", "modelError", "keyRefused", "modelNotAllowed", "noCredit", "rateLimit", nil].map { AssistantReply.note(unanswered: $0) }
         let notes = problems.map(\.note) + reasons + Self.aboutPlace + ["mentor.notConfigured", "mentor.outdated"]
-        let lines = notes.flatMap { [AssistantStanding.line($0, question: true), AssistantStanding.line($0, question: false)] }.compactMap { $0 }
-        let keys = notes + notes.map(AssistantBrokenOff.line) + lines + [AssistantPhase.sending, .answering, .lookingUp].compactMap(\.key)
+        let keys = notes + notes.map(AssistantBrokenOff.line) + [AssistantPhase.sending, .answering, .lookingUp].compactMap(\.key)
         XCTAssertNil(AssistantPhase.idle.key)
         for language in ["en", "ru"] {
             let text = UIText(language: language)
             for key in keys { XCTAssertNotEqual(text[key], key, "\(key) in \(language)") }
         }
-    }
-
-    /// Under the words of a state: whether the question went, once; the model's own reasons say it themselves.
-    func testAStateSaysWhetherTheQuestionWent() {
-        XCTAssertEqual(AssistantStanding.line("mentor.dailyCap", question: true), "padAssistant.consent.waits")
-        XCTAssertEqual(AssistantStanding.line("padAssistant.serverError", question: true), "padAssistant.kept")
-        XCTAssertNil(AssistantStanding.line("mentor.reason.timeout", question: true))
-        XCTAssertNil(AssistantStanding.line("mentor.dailyCap", question: false), "no question is written")
-        XCTAssertNil(AssistantStanding.line("mentor.signIn", question: true), "the question is seen in the field")
     }
 
     func testAQuestionTooLargeSaysOfWhat() {

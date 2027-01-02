@@ -16,7 +16,9 @@ struct PolkaAssistantAnswer: View {
     /// «Указать композитора»; nil where the screen has no way to it.
     let details: (() -> Void)?
     /// Asks another of the app's own questions («Где ещё в пьесе»); nil in a conversation, which those answers stay out of.
-    let ask: ((String) -> Void)?
+    var ask: ((String) -> Void)?
+    /// The last of its actions: a chord of the place corrected or named (canvas NT-13, B-05).
+    var chord: PolkaCorrectChord?
     /// From a window back to the notes, where what was touched shows.
     @Environment(\.polkaPanelLeave) private var leave
 
@@ -39,8 +41,13 @@ struct PolkaAssistantAnswer: View {
                     }
                     if !answer.sources.isEmpty { sources }
                     ForEach(Array(answer.parts.enumerated()), id: \.offset) { index, part in self.part(part, index) }
-                    if let actions = answer.actions { actionRows(actions, under: "") }
-                    if !answer.listed.isEmpty { PolkaAnswerUnmark(session: session, places: answer.listed) }
+                    if answer.actions != nil || !answer.listed.isEmpty || chord != nil {
+                        VStack(spacing: 0) {
+                            if let actions = answer.actions { actionRows(actions, under: "") }
+                            if !answer.listed.isEmpty { PolkaAnswerUnmark(session: session, places: answer.listed) }
+                            chord
+                        }
+                    }
                 }
                 if let writing { PolkaAssistantWaiting(words: writing) }
             }
@@ -70,7 +77,7 @@ struct PolkaAssistantAnswer: View {
             }
             if part.undetermined != nil { undetermined }
             blocks(part.blocks)
-            actionRows(part.actions, under: "\(index).")
+            if !part.actions.isEmpty { VStack(spacing: 0) { actionRows(part.actions, under: "\(index).") } }
         }
         .padding(.top, PolkaSpace.xs)
     }
@@ -129,7 +136,7 @@ struct PolkaAnswerActionRow: View {
             if let kept = compared.first(where: { $0.draft == draft }) { row(label, spoken: label) { hear(bars, against: kept) } }
         case let .playAll(label, places):
             row(label, spoken: label) { PolkaPieceAssistant(session).hear(id, places) }
-            if places.count == 2 { sideBySide(places) }
+            if places.count > 1 { sideBySide(Array(places.prefix(2))) }
         case let .ask(label, question):
             if let ask {
                 VStack(spacing: 0) {
@@ -140,11 +147,11 @@ struct PolkaAnswerActionRow: View {
         }
     }
 
-    /// Two places an answer is about can be seen one under the other (canvas B-21).
+    /// The first two places an answer is about can be seen one under the other (canvas B-07b, B-21).
     private func sideBySide(_ places: [AssistantAnswer.Place]) -> some View {
         VStack(spacing: 0) {
             PolkaRule()
-            PolkaAssistantActionButton(title: session.text["polkaPiece.compare.show.none"], icon: .swap, chevron: true) {
+            PolkaAssistantActionButton(title: session.text["polkaPiece.assistant.beside"], icon: .swap, chevron: true) {
                 PolkaPieceAssistant(session).showBeside(places)
                 leave?()
             }
@@ -189,7 +196,7 @@ struct PolkaAssistantActionButton: View {
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
-                if chevron { PolkaIcon(.right, size: PolkaMeasure.iconSmall).foregroundStyle(PolkaColor.textMuted).accessibilityHidden(true) }
+                if chevron { PolkaIcon(.right, size: PolkaMeasure.iconSmall).foregroundStyle(enabled ? PolkaColor.ink : PolkaColor.nodata).accessibilityHidden(true) }
             }
             .padding(.vertical, PolkaSpace.sm)
             .frame(minHeight: PolkaAssistantMeasure.row)
