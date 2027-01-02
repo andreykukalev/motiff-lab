@@ -125,7 +125,7 @@
   "polkaSettings.problem.codeMissing": "Введите код из письма.",
   "polkaSettings.problem.wrongPassword": "Почта или пароль не подходят.",
   "polkaSettings.problem.passwordRule": "Этот пароль не принят. Проверьте условие под полем и не берите слишком простой пароль.",
-  "polkaSettings.problem.wrongCode": "Код не подходит или устарел. Проверьте письмо или отправьте код ещё раз.",
+  "polkaSettings.problem.wrongCode": "Код не подошёл. Проверьте цифры или отправьте новый.",
   "polkaSettings.problem.noAccount": "Учётной записи с этой почтой нет. Проверьте почту или создайте учётную запись.",
   "polkaSettings.problem.accountExists": "Учётная запись с этой почтой уже есть.",
   "polkaSettings.problem.badMail": "Почта написана с ошибкой. Проверьте её.",

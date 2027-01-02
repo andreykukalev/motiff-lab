@@ -391,7 +391,7 @@ final class PolkaPanelsAwayUITests: XCTestCase {
             try walk.press(walk.button("Что делает касание"), "«Что делает касание»")
             let first = try walk.settled(walk.said("Касание пустой бумаги"), "the touch of the paper in the list").frame
             XCTAssertLessThan(first.midY, try walk.settled(walk.said("Касание ноты"), "the touch of a note").frame.midY, "it is the first line")
-            try walk.need(walk.said("Ещё одно касание возвращает их"), "what it does")
+            try walk.need(walk.said("Ещё одно касание возвращает всё как было"), "what it does")
             walk.shot("away-more-2-touches")
             try walk.press(walk.button("Закрыть"), "«Закрыть»")
         }

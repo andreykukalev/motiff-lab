@@ -1,10 +1,9 @@
 import UIKit
 import XCTest
 
-/// A place practised at the instrument (canvas B-44, B-48, B-65, B-106, O-03), each by a musician's task on «К Элизе»
+/// A place practised at the instrument (canvas B-44, B-48, B-65, O-03), each by a musician's task on «К Элизе»
 /// worked at (WorkedPiece): slower than the piece and faster lap by lap, with two bars counted before the music, under the
-/// metronome that then goes silent for some bars, and one's own recordings of a phrase with the trace they leave in the
-/// notes. The recordings are the walk's own (`-ml-screens-takes`): the simulator has no one to play into its microphone.
+/// metronome that then goes silent for some bars, and one's own recordings of a phrase. The recordings are the walk's own (`-ml-screens-takes`): the simulator has no one to play into its microphone.
 @MainActor
 final class PolkaPracticeUITests: XCTestCase {
     func testAPhraseSlowerThenFaster() throws { try speed(.light) }
@@ -15,9 +14,6 @@ final class PolkaPracticeUITests: XCTestCase {
 
     func testListeningToOneself() throws { try takes(.light) }
     func testListeningToOneselfDark() throws { try takes(.dark) }
-
-    func testWhereOneWorked() throws { try trace(.light) }
-    func testWhereOneWorkedDark() throws { try trace(.dark) }
 
     /// Half the tempo, two bars counted before the phrase, and the repeat that speeds up. The count's picture is taken at
     /// once after Play, at a tempo where the count lasts 5 s; what is asserted is only the sound that follows it.
@@ -106,23 +102,6 @@ final class PolkaPracticeUITests: XCTestCase {
             walk.outside()
             try walk.see("the recording's menu closed") { !walk.button("Сравнить со звуком нот").exists }
             try piece.closePanel()
-        }
-    }
-
-    /// The trace of the work asked for in «Ещё»: its lines under the notes, the card of a phrase worked at, and that
-    /// phrase chosen from it.
-    private func trace(_ look: ScreensLook) throws {
-        try WorkedPiece.journey("trace", look, of: self, ["-ml-screens-takes"]) { piece in
-            let walk = piece.walk
-            try walk.press(walk.button("Ещё: о пьесе, источники нот, настройки"), "«Ещё»")
-            try walk.press(walk.button("Где вы работали"), "«Где вы работали»", timeout: 10)
-            try walk.need(walk.said("След работы"), "the trace's strip")
-            walk.shot("trace-1-lines", settle: 1)
-            try WorkedPiece.spot(of: 7, at: 0.5, walk).tap()
-            try walk.need(walk.element(id: "ml-trace-card"), "the card of the phrase worked at")
-            walk.shot("trace-2-card")
-            try walk.press(walk.element(id: "ml-trace-choose"), "«Выбрать это место»")
-            try piece.chosen(WorkedPiece.second)
         }
     }
 }

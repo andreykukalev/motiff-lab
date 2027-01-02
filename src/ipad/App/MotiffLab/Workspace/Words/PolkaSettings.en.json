@@ -125,7 +125,7 @@
   "polkaSettings.problem.codeMissing": "Enter the code from the email.",
   "polkaSettings.problem.wrongPassword": "The email or the password is not right.",
   "polkaSettings.problem.passwordRule": "This password was not accepted. Check the rule under the field and avoid a password that is too common.",
-  "polkaSettings.problem.wrongCode": "The code is wrong or too old. Check the email or send the code again.",
+  "polkaSettings.problem.wrongCode": "The code did not match. Check the digits or send a new one.",
   "polkaSettings.problem.noAccount": "There is no account with this email. Check the email or create an account.",
   "polkaSettings.problem.accountExists": "There is already an account with this email.",
   "polkaSettings.problem.badMail": "The email is not written correctly. Check it.",

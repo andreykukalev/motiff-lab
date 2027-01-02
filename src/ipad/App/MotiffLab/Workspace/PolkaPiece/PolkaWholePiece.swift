@@ -73,6 +73,8 @@ struct PolkaWholePiece: View {
         .background { paper }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("ml-whole-piece")
+        // What was worked at since the piece opened (a take, a try) is read as the whole piece opens.
+        .task { await trace.read() }
     }
 
     private func sheet(_ marks: PolkaWholeMarks) -> some View {

@@ -3281,7 +3281,8 @@ Format: id · the case · what the app does · source · tests.
   `PolkaNoticeTests.testASoundsRefusalSaysWhatWillDo`
 - `E-pupitr-rest-4` · «Что делает касание» in a narrow window (Split View, Slide Over: a compact width) · each
   touch's name stands over what it does beside its sign, in place of the name's column 250 wide, which would leave
-  what it does a few letters a line · kit «Многозадачность» (nothing is cut or lost in a narrow window) · PR 3b.
+  what it does a few letters a line; there and at the accessibility sizes of text the words at its foot scroll with the
+  lines, which they would leave no room · kit «Многозадачность» (nothing is cut or lost in a narrow window) · PR 3b.
 - `E-pupitr-rest-5` · The chosen segment in the dark theme, and in a group that cannot act · chosen is the paper's
   fill in an `ink` outline in either theme (in the dark one a light outline on the paper «ночью»), never a dark fill;
   a group that cannot act keeps the outline on its chosen segment and writes every title in `nodata` · kit «выбранный
@@ -3590,7 +3591,7 @@ Canvas NT-01, B-75, PD-09, PD-16, PS-09, SP-06, ZV-05, B-124; brief of 29.12, pa
 - `E-toprow-10` · A recording added to a piece that is only a PDF · it can be: the recording becomes the piece's second source, and
   stays one once notes are read from the PDF · #1438, step 4 · `PolkaIntakeTests.testAPieceWithNotesOrAPdfTakesARecording`,
   `VectorPagesFacadeTests.The_notes_read_from_a_pdf_leave_the_recording_added_before_them`
-- `E-toprow-11` · «Материалы пьесы» in «Ещё» of a piece with one source · there since 1.32: the panel also names, adds and removes · #1435 · none
+- `E-toprow-11` · «Материалы» in «Ещё» of a piece with one source · there since 1.32: the panel also names, adds and removes · #1435 · none
 - `E-toprow-12` · The places of the eye (the notes have it since 1.31) and the pencil where a screen has neither · kept empty, so nothing beside them moves · #1438, step 2 · none (layout)
 - `E-toprow-13` · A recording sent to a piece whose PDF is not on this iPad · it is not added, and the dialog says that the PDF does not open and
   where to see it; no screen of that piece comes up · `PolkaIntakeTests.testAPieceWhosePdfIsElsewhereSaysSoAndLeavesNoScreen`
@@ -3764,8 +3765,8 @@ Canvas B-23; brief of 29.12, parts 1 and 9.
   `PolkaOpeningUITests.testTheBeginningComesBack` (the page itself says that it draws the frames)
 - `E-beginning-6` · A notice told, the strip open, the place's popover or the fingers' row there · the observation waits
   under them; the panels away take it and its marks along and bring them back · BP-02, self-decided · none (layout)
-- `E-beginning-7` · «Наблюдение при первом открытии» turned off in «Ещё» · none in any piece from then on, and the one on
-  the screen goes with its marks · canvas B-01 · `PolkaPieceObservationTests`
+- `E-beginning-7` · The observation at a first opening turned off in an earlier build · none in any piece; «Ещё» has no switch for
+  it since 1.41, as the canvas draws none (Andrei, 2027-01-02: strictly by the mockup) · `PolkaPieceObservationTests`
 - `E-place-name-1` · A place that is no own phrase starts with the pickup · its block says «0.3–4», never «0–4» ·
   Andrei's answer 5 and section 3 of 22.12 · `PolkaPiecePhrasesTests`
 - `E-place-name-2` · An own name is longer than 11 characters · two lines in `hand-place-long`, and past two lines
@@ -4123,7 +4124,8 @@ the pull request. Format: id · the case · what the app does · source · tests
 - `E-chords-10` · VoiceOver · a bar in the notes reads its chord in words, «такт 2, ля минор», «аккорда нет», «аккорд без
   имени, не звучит»; a cell of the panel the same, with «звучит сейчас»; the place's block adds «звучат аккорды» · B-49 ·
   `PolkaChordRoundTests.testAPanelsBarSaysItsChordSilenceOrNoNameAndVoiceOverHearsItInWords`
-- `E-trace-1` · A piece the musician has not worked at · «Ещё» has no row «Где вы работали» · rule 13 · none (layout)
+- `E-trace-1` · The way to the trace of the work · none on any screen since 1.41: B-102 draws no row for it (Andrei, 2027-01-02:
+  strictly by the mockup); what was worked at is still kept · none (layout)
 - `E-trace-2` · What counts as work at a stretch · the place's own notes heard from its start to its end with no pause
   or jump («прослушали целиком», the path memory's «listen», kept once a place a visit; not while the chords sound in
   their place), the notes hidden and shown after a try («пробовали сами», «tryFirst»), a take kept on this iPad
@@ -4132,7 +4134,7 @@ the pull request. Format: id · the case · what the app does · source · tests
 - `E-trace-3` · How often and how well · never said: no count, no state of a place, no praise, and no next step
   advised; the card's last line is only when, «последний раз вчера» · rule 19, brief 4.3.17 ·
   `PolkaWorkTraceTests.testAStretchSaysWhatWasDoneAndWhenLastWithNoCount`, `PathFacadeTests.No_next_door_is_advised`
-- `E-trace-4` · The trace in the notes · only while asked for in «Ещё»: a dotted line under each system of a stretch,
+- `E-trace-4` · The trace in the notes · only while asked for: a dotted line under each system of a stretch,
   stretches that meet on a system as one line, and the message «След работы» with «Убрать» on the piece's line (E-notice-2); it goes
   with «Убрать», with «Выбрать это место», and when a recording's screen covers the notes · brief 7.34 point 4 ·
   `page-chords.test.mjs`
