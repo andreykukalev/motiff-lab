@@ -182,9 +182,9 @@ final class PolkaAssistantUITests: XCTestCase {
     }
 
     private func ask(_ question: String, _ piece: WorkedPiece) throws {
-        let field = piece.walk.element(id: "ml-assistant-field")
-        try piece.walk.press(field, "the question's field")
-        field.typeText(question)
+        try piece.walk.press(piece.walk.element(id: "ml-assistant-field"), "the question's field")
+        // Into what has the keyboard: the field's id is on the view round it too, which never has.
+        piece.walk.app.typeText(question)
     }
 
     private func send(_ piece: WorkedPiece) throws {
