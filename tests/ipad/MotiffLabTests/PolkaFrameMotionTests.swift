@@ -33,7 +33,13 @@ final class PolkaFrameMotionTests: XCTestCase {
         go(Self.closed)
     }
 
-    override func tearDown() async throws { window?.isHidden = true }
+    /// The views go too: XCTest keeps every test to the end of the run, this window in it, and a hidden window's frame with the panels
+    /// away keeps the dark status bar's window on the screen where the app's theme is the dark one.
+    override func tearDown() async throws {
+        window?.isHidden = true
+        window?.rootViewController = nil
+        window = nil
+    }
 
     private func go(_ shape: PolkaFrameMotion.Shape, still: Bool = false) {
         motion.go(to: shape, still: still, notes: notes) { from in
