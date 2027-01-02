@@ -120,7 +120,7 @@ public class PathFormatTests
     public void A_later_builds_file_keeps_its_places_read_only_and_writes_them_back()
     {
         JsonObject file = File();
-        file["version"] = ProjectFile.Version + 1;
+        file["version"] = ProjectFile.Newest + 1;
 
         Project later = Read(file);
 

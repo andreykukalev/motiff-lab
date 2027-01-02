@@ -74,6 +74,9 @@ public sealed partial record Project(
     /// </summary>
     public IReadOnlyList<PlaceLabel> Labels { get; init; } = [];
 
+    /// <summary>What other musicians marked on the piece and sent (project file 29, decision record 0051), in the order it came; apart from everything the musician marked.</summary>
+    public IReadOnlyList<ReceivedMarks> Received { get; init; } = [];
+
     /// <summary>
     /// The phrasing a file before version 25 held, as JSON, kept for a way back (decision record 0043): its "phrases" as
     /// they were (the boundaries set and taken away at each level, the anchors) and the anchor each idea and resume point

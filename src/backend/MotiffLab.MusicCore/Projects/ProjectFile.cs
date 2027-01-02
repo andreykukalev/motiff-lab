@@ -125,6 +125,14 @@ public static class ProjectFile
     public const int Version = 28;
 
     /// <summary>
+    /// The newest version this build reads whole and writes: 29 (decision record 0051) only for a piece that holds what it adds,
+    /// someone else's marks as a layer of their own ("workspace"."received") or what the app named a draft by ("given" of a
+    /// draft). Any other piece stays a file of <see cref="Version"/>, which the builds before go on changing; they open one of
+    /// 29 read-only ("minReader" stays 28), without that layer, and write it back as it came.
+    /// </summary>
+    public const int Newest = 29;
+
+    /// <summary>
     /// The oldest build version that reads a file this build writes (0026 S6, "minReader"): the first with the tolerant reader
     /// that opens a later version read-only. A later build writes a larger one when its file changes what an older reader
     /// would show or save; a build below a file's "minReader" refuses it. 25 since the musician's own phrases took the place
@@ -133,11 +141,11 @@ public static class ProjectFile
     public const int MinReader = 28;
 
     /// <summary>
-    /// The newest version whose shape this build reads, always read-only above <see cref="Version"/>: one build learns to
+    /// The newest version whose shape this build reads, always read-only above <see cref="Newest"/>: one build learns to
     /// read a shape before the next begins to write it, as 1.31 did version 28. A later version still is read when its
     /// "minReader" is this or lower.
     /// </summary>
-    public const int Readable = 28;
+    public const int Readable = Newest;
 
     /// <summary>The first version whose phrases may leave music between them ("spans").</summary>
     internal const int PhrasesWithGaps = 28;
@@ -183,8 +191,8 @@ public static class ProjectFile
     internal static IReadOnlySet<string> RootFields { get; } = new HashSet<string>(StringComparer.Ordinal) { "format", "version", "minReader", "id", "formerIds", "fileName", "createdAt", "lastOpened", OriginalsList, NotesList, WorkspacePath };
 
     /// <summary>
-    /// The project as a file of <see cref="Version"/> in the layers of decision record 0030: its originals, its Notes and
-    /// its workspace, each with the fields this build did not know when it read them (0026 S6). The same project always
+    /// The project as a file of <see cref="Version"/>, or of <see cref="Newest"/> (<see cref="FileVersion.Of"/>), in the layers
+    /// of decision record 0030: its originals, its Notes and its workspace, each with the fields this build did not know when it read them (0026 S6). The same project always
     /// gives the same bytes. A project read from a later version keeps its "version" and "minReader", the larger of its
     /// own and this build's (S6), so it reads back read-only; such a file is only written to be read again here, never to
     /// be kept (<see cref="Save"/>).
@@ -193,7 +201,7 @@ public static class ProjectFile
     {
         ArgumentNullException.ThrowIfNull(project);
         project = project.AsFiled();
-        (int version, int minReader) = project.Newer is { } newer ? (Math.Max(newer.Version, Version), Math.Max(newer.MinReader, MinReader)) : (Version, MinReader);
+        (int version, int minReader) = FileVersion.Written(project);
 
         using var buffer = new MemoryStream();
         using (var json = new Utf8JsonWriter(buffer, new JsonWriterOptions { Indented = true }))
@@ -260,7 +268,7 @@ public static class ProjectFile
             project = unknowns.KeptIn(project).WithProvenanceKept().Described(Math.Min(version, Version));
             // Version 27 (0047) names a bar as it is printed; an earlier one counted a bar longer than its signature as several.
             project = version < 27 ? BarsBefore27.Migrated(project) : project;
-            return version > Version ? project with { Newer = new NewerFile(version, minReader!.Value) } : project;
+            return version > Newest ? project with { Newer = new NewerFile(version, minReader!.Value) } : project;
         }
     }
 
@@ -271,8 +279,8 @@ public static class ProjectFile
     private static int? MinReaderOf(JsonElement root, int version)
     {
         int? minReader = root.TryGetProperty("minReader", out _) ? Integer(root, "minReader") : null;
-        int newest = version > Version ? Readable : Version;
-        if (minReader > newest || (version > Version && minReader is null))
+        int newest = version > Newest ? Readable : Newest;
+        if (minReader > newest || (version > Newest && minReader is null))
         {
             throw new ProjectFileException(static w => w.Say("projects.projectFile.thisProjectWasSavedByA"));
         }
@@ -304,8 +312,8 @@ public static class ProjectFile
             fields[path] = kept;
         }
 
-        (project, List<PieceOriginal> described) = ReadOriginalsLayer(project, Property(root, OriginalsList, JsonValueKind.Array), unknowns, fields, later: version > Version);
-        project = ReadNotesLayer(project, Property(root, NotesList, JsonValueKind.Array), working, unknowns, fields, later: version > Version);
+        (project, List<PieceOriginal> described) = ReadOriginalsLayer(project, Property(root, OriginalsList, JsonValueKind.Array), unknowns, fields, later: version > Newest);
+        project = ReadNotesLayer(project, Property(root, NotesList, JsonValueKind.Array), working, unknowns, fields, later: version > Newest);
         // The descriptions the piece's own data shows are worked out again, as for every earlier file, so they follow it.
         IReadOnlyList<PieceOriginal> derived = PieceOriginals.Derived(project);
         return project with

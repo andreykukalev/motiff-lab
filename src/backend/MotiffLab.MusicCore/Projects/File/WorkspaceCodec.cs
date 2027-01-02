@@ -38,7 +38,7 @@ internal static class WorkspaceCodec
     internal static readonly HashSet<string> s_workspaceFields = new(StringComparer.Ordinal)
     {
         "working", "metadata", "partOf", "editsOff", "tempo", "largerNotes", "motifs", "variations", "observations", "phrases", "marks", "bookmarks",
-        "resumePoints", "assembly", "drafts", "settings", "hiddenViews", PathList, LabelsList, OwnReadingCodec.Field, TriesList,
+        "resumePoints", "assembly", "drafts", "settings", "hiddenViews", PathList, LabelsList, OwnReadingCodec.Field, TriesList, ReceivedCodec.ReceivedList,
     };
 
     internal const string WorkspacePath = "workspace";
@@ -96,6 +96,7 @@ internal static class WorkspaceCodec
         WriteLabels(json, project);
         WriteOwnReading(json, project);
         WriteTries(json, project);
+        ReceivedCodec.WriteReceived(json, project);
         WriteUnknownFields(json, project.UnknownFieldsAt(WorkspacePath));
         json.WriteEndObject();
     }
@@ -300,9 +301,9 @@ internal static class WorkspaceCodec
         }.WithPartOfIn(work).WithEditsOffIn(work).WithPlayerTempoIn(work).WithLargerNotesIn(work, version, unknowns).WithPhrasesIn(work, version, unknowns).WithPlacesIn(work, version, unknowns);
     }
 
-    /// <summary>With what the musician said of places: the labels of приёмы, their chords, keys and sections, and the trials left at them.</summary>
+    /// <summary>With what the musician said of places: the labels of приёмы, their chords, keys and sections, and the trials left at them; and what other musicians marked.</summary>
     private static Project WithPlacesIn(this Project project, JsonElement work, int version, Unknowns unknowns) =>
-        project.WithLabelsIn(work, version).WithOwnReadingIn(work, version, unknowns).WithTriesIn(work, version);
+        project.WithLabelsIn(work, version).WithOwnReadingIn(work, version, unknowns).WithTriesIn(work, version).WithReceivedIn(work, version, unknowns);
 
     private static Observation ReadObservation(JsonElement observation, int version)
     {
@@ -455,7 +456,7 @@ internal static class WorkspaceCodec
         }
 
         int? whole = step.ValueKind == JsonValueKind.Number && step.TryGetInt32(out int value) ? value : null;
-        if (version > ProjectFile.Version)
+        if (version > ProjectFile.Newest)
         {
             unknowns.Fields[ProjectFile.LargerNotesPath] = [new UnknownField("largerNotes", step.GetRawText())];
             return project with { LargerNotes = LargerNotes.Clamped(whole ?? 0) };

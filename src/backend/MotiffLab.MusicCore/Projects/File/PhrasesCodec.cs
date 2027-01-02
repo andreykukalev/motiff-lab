@@ -31,7 +31,12 @@ internal static class PhrasesCodec
             return;
         }
 
-        OwnPhrases phrases = project.Phrases;
+        Write(json, project.Phrases, project.PhrasesBefore25);
+    }
+
+    /// <param name="before25">The phrasing of an earlier file kept for a way back, as JSON.</param>
+    internal static void Write(Utf8JsonWriter json, OwnPhrases phrases, string? before25 = null)
+    {
         json.WriteStartObject("phrases");
         json.WriteStartArray("spans");
         foreach (TickSpan span in phrases.Spans)
@@ -55,10 +60,10 @@ internal static class PhrasesCodec
             json.WriteNumber("remembered", remembered.Value);
         }
 
-        if (project.PhrasesBefore25 is { } before)
+        if (before25 is not null)
         {
             json.WritePropertyName("before25");
-            using var copy = JsonDocument.Parse(before);
+            using var copy = JsonDocument.Parse(before25);
             copy.RootElement.WriteTo(json);
         }
 
@@ -92,21 +97,8 @@ internal static class PhrasesCodec
         }
 
         JsonElement phrases = Property(work, "phrases", JsonValueKind.Object);
-        Tick? remembered = phrases.TryGetProperty("remembered", out _) ? At(Long(phrases, "remembered"), 0) : null;
-        TickSpan[] spans = version >= ProjectFile.PhrasesWithGaps
-            ? [.. Elements(Property(phrases, "spans", JsonValueKind.Array), What).Select(static span => SpanCodec.ReadSpan(Expected(span, What), What))]
-            : [.. OwnPhrases.InRow(Ticks(phrases, "ends"))];
-        OwnPhrases own;
-        try
-        {
-            own = OwnPhrases.Of(spans, Ticks(phrases, "cuts"), Names(phrases, "names"), Names(phrases, "partNames"), remembered, ToEnd(phrases));
-        }
-        catch (ArgumentException)
-        {
-            throw Damaged(What);
-        }
-
-        if (version > ProjectFile.Version)
+        OwnPhrases own = Read(phrases, version);
+        if (version > ProjectFile.Newest)
         {
             unknowns.Fields[ProjectFile.PhrasesPath] = [new UnknownField(What, phrases.GetRawText())];
         }
@@ -116,6 +108,23 @@ internal static class PhrasesCodec
             Phrases = own,
             PhrasesBefore25 = phrases.TryGetProperty("before25", out JsonElement before) ? Expected(before, What).GetRawText() : null,
         };
+    }
+
+    /// <summary>The phrases of an object <see cref="Write"/> wrote, or a file of version 25 or later did.</summary>
+    internal static OwnPhrases Read(JsonElement phrases, int version = ProjectFile.Version)
+    {
+        Tick? remembered = phrases.TryGetProperty("remembered", out _) ? At(Long(phrases, "remembered"), 0) : null;
+        TickSpan[] spans = version >= ProjectFile.PhrasesWithGaps
+            ? [.. Elements(Property(phrases, "spans", JsonValueKind.Array), What).Select(static span => SpanCodec.ReadSpan(Expected(span, What), What))]
+            : [.. OwnPhrases.InRow(Ticks(phrases, "ends"))];
+        try
+        {
+            return OwnPhrases.Of(spans, Ticks(phrases, "cuts"), Names(phrases, "names"), Names(phrases, "partNames"), remembered, ToEnd(phrases));
+        }
+        catch (ArgumentException)
+        {
+            throw Damaged(What);
+        }
     }
 
     /// <summary>"toEnd" where the file has it, true or false; false without it.</summary>

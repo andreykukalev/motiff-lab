@@ -37,4 +37,8 @@ internal sealed record PackagedFile(string Sha256, long Bytes, OriginalKind Kind
 internal sealed record PackagedPiece(string Title, string? Composer, bool HasNotes, bool Marks, IReadOnlyList<string> Files);
 
 /// <summary>What a package holds (docs/package-file.md): who made it and for whom, its pieces in order and its files.</summary>
-internal sealed record PackageManifest(PackageHeader Header, IReadOnlyList<PackagedPiece> Pieces, IReadOnlyList<PackagedFile> Files);
+internal sealed record PackageManifest(PackageHeader Header, IReadOnlyList<PackagedPiece> Pieces, IReadOnlyList<PackagedFile> Files)
+{
+    /// <summary>The newest version among the project files of its pieces: an app that does not read it refuses the package.</summary>
+    public int PieceVersion { get; init; } = ProjectFile.Version;
+}

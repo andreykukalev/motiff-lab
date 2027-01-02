@@ -188,7 +188,7 @@ public class RecordingWorkFormatTests
     public void A_later_builds_file_keeps_both_fields_as_they_came_and_shows_what_this_build_can_read()
     {
         JsonObject file = File();
-        file["version"] = ProjectFile.Version + 1;
+        file["version"] = ProjectFile.Newest + 1;
         JsonObject first = Entry(file, PieceOriginal.RecordingId);
         first["segments"]!.AsArray().Add(JsonNode.Parse("""{"id": "sg_loop", "startMs": 5000, "endMs": 4000, "loop": "back", "createdAt": "2027-01-10T10:00:00+00:00"}"""));
         first["segments"]![0]!["colour"] = "amber";

@@ -258,13 +258,18 @@ internal static class MarksCodec
 
     private static readonly HashSet<string> s_bookmarkFields = new(StringComparer.Ordinal) { "id", "title", "category", "onset", "duration", "fromPhrase", "createdAt" };
 
-    internal static void WriteBookmarks(Utf8JsonWriter json, Project project)
+    internal static void WriteBookmarks(Utf8JsonWriter json, Project project) =>
+        WriteBookmarks(json, project.Categories, project.Bookmarks, project.Unknown, project.UnknownFieldsAt);
+
+    /// <param name="unknown">The entities of the file this build cannot read.</param>
+    /// <param name="fields">The unknown fields kept at a path (<see cref="FieldsPath"/>).</param>
+    internal static void WriteBookmarks(Utf8JsonWriter json, IReadOnlyList<BookmarkCategory> known, IReadOnlyList<Bookmark> bookmarks, IReadOnlyList<UnknownEntity> unknown, Func<string, IReadOnlyList<UnknownField>> fields)
     {
         json.WriteStartObject("bookmarks");
         // A built-in category read with an ink this build does not know is written back as the file held it while its
         // stand-in is as read (#364); renamed, the stand-in takes its place.
-        List<BookmarkCategory> categories = [.. project.Categories.Where(category => !project.Unknown.Any(entity => entity.List == "bookmarks.categories" && entity.Id == category.Id && category.IsBuiltIn && StandIn(entity) == category))];
-        List<UnknownEntity> unknownCategories = KeptUnknown(project.Unknown, "bookmarks.categories", categories.Select(static category => category.Id), null, out HashSet<string> replacedCategories);
+        List<BookmarkCategory> categories = [.. known.Where(category => !unknown.Any(entity => entity.List == "bookmarks.categories" && entity.Id == category.Id && category.IsBuiltIn && StandIn(entity) == category))];
+        List<UnknownEntity> unknownCategories = KeptUnknown(unknown, "bookmarks.categories", categories.Select(static category => category.Id), null, out HashSet<string> replacedCategories);
         WriteList(json, "categories", categories, unknownCategories, category =>
         {
             json.WriteStartObject();
@@ -275,11 +280,11 @@ internal static class MarksCodec
             }
 
             json.WriteString("ink", category.Ink.ToString());
-            WriteUnknownFields(json, project.UnknownFieldsAt(FieldsPath("bookmarks.categories", category.Id)));
+            WriteUnknownFields(json, fields(FieldsPath("bookmarks.categories", category.Id)));
             json.WriteEndObject();
         });
 
-        WriteList(json, "items", project.Bookmarks, KeptUnknown(project.Unknown, "bookmarks.items", project.Bookmarks.Select(static bookmark => (bookmark.Id, bookmark.CategoryId)), replacedCategories), bookmark =>
+        WriteList(json, "items", bookmarks, KeptUnknown(unknown, "bookmarks.items", bookmarks.Select(static bookmark => (bookmark.Id, bookmark.CategoryId)), replacedCategories), bookmark =>
         {
             json.WriteStartObject();
             json.WriteString("id", bookmark.Id);
@@ -288,7 +293,7 @@ internal static class MarksCodec
             WriteSpan(json, bookmark.Span);
             json.WriteBoolean("fromPhrase", bookmark.FromPhrase);
             json.WriteString("createdAt", bookmark.CreatedAt.ToString("O", CultureInfo.InvariantCulture));
-            WriteUnknownFields(json, project.UnknownFieldsAt(FieldsPath("bookmarks.items", bookmark.Id)));
+            WriteUnknownFields(json, fields(FieldsPath("bookmarks.items", bookmark.Id)));
             json.WriteEndObject();
         });
 

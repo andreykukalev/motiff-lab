@@ -82,7 +82,7 @@ public class LargerNotesFormatTests
     [InlineData("\"big\"", 0)]
     public void A_later_versions_step_is_read_into_range_and_written_back_as_its_file_held_it(string value, int read)
     {
-        JsonObject file = JsonNode.Parse(GoldenFiles.Kept("v29-future.motiff.json"))!.AsObject();
+        JsonObject file = JsonNode.Parse(GoldenFiles.Kept("v30-future.motiff.json"))!.AsObject();
         file["workspace"]!["largerNotes"] = JsonNode.Parse(value);
 
         Project project = Read(file);

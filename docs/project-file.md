@@ -1,4 +1,4 @@
-# The project file (`.motiff.json`), version 27
+# The project file (`.motiff.json`), versions 28 and 29
 
 **Status (2026-11-16):** the web app is archived ([0032](architecture/adr/0032-ipad-first-web-archived.md)); the file stays the contract between the iPad app, the API and the web when it returns. While the web is frozen, a new version ships with the iPad alone, and the frozen web refuses files newer than it knows.
 
@@ -26,6 +26,8 @@
 
 **Version 28 (2026-12-30, [0048](architecture/adr/0048-phrases-with-gaps-and-trials.md), the plan agreed on 2026-12-29; read since build 1.31, written since build 1.32):** keeps version 27 as it is, with three changes in the workspace: the musician's phrases say where each starts and ends, so music may lie between them (`phrases.spans` in the place of `ends`); a resume point keeps the exact tempo (`tempoShare` in the place of `tempoPercent`); and a draft's trial may stand in its place in the piece (`tries`). `minReader` is 28: a build before 1.31 refuses the file as one of a later version. Build 1.31 writes version 27 and opens a file of version 28 read-only ("Version 28"). The iPad keeps a copy of each piece's file before it first writes it as version 28 ("The copies of earlier files").
 
+**Version 29 (2027-01-01, [0051](architecture/adr/0051-packages.md) section 6, the names of drafts in every language):** keeps version 28 as it is and adds two things, each left out while there is none: `workspace.received`, what other musicians marked on the piece, and `given` of a draft, what the app named it by ("Version 29"). Only a piece that holds one of them is a file of version 29; any other stays one of version 28, and a piece whose last layer is taken away is one again. `minReader` stays 28: a build of 1.32 to 1.38 keeps both whole and never saves the file ("Older builds").
+
 The project file is what a player keeps of a piece. Since version 16 ([0030](architecture/adr/0030-originals-notes-piece.md), version 0.6) it is laid out in three layers: the piece's **originals** (files as they are, never changed), the **notes** made from them (each with its provenance, corrections and Check flags) and the **workspace** (which notes are the working notes, and everything the player made on them). It is written and read by `MotiffLab.MusicCore.Projects.ProjectFile`, by hand, so the same project gives the same bytes. The web app saves it in IndexedDB and, when the player turns saving online on, sends it to the API ([0014](architecture/adr/0014-hosted-scan-server.md)); the iPad app reads and writes the same file through the facade. A file of any earlier version opens and is converted on reading; the rules are at the end ("Opening an older file").
 
 Ticks are integers at 480 per quarter ([0002](architecture/adr/0002-canonical-time.md)). A span is `onset` and `duration` in ticks. Times are ISO 8601 with offset. Enum values in the file are the C# names (`Carmine`, `PianoRoll`) unless a section says lower case; the facade answers them in lower camel case.
@@ -51,7 +53,7 @@ Each layer is an object or array of objects; a reader that meets a field it does
 
 ### Files of a later version (`minReader`)
 
-A file of version 18 or later carries `minReader`, a whole number from 1. A file whose `minReader` is above this build's version (even one of version 18), or of a later version without `minReader`, is refused; for a file of a later version the bound is the newest version this build was taught to read (`ProjectFile.Readable`, 28 since build 1.31, which today's builds also write). It is refused with "This project was saved by a newer version of Motiff Lab" before any other field is read (#315, criterion 4). A file of version 18 or later without `minReader`, or with one that is not a whole number of 1 or more, is damaged. A file of a later version whose `minReader` this build meets is read as this layout (one of version 28 as "Version 28" says), every unknown field, setting and operation kept, and opens **read-only** (`Project.Newer`, `Project.IsReadOnly`): it is shown and played, and written again as it came, its `version` and `minReader` the larger of its own and this build's, but never saved (`ProjectFile.Save` refuses it, and so does every facade call that answers the file, with the error `readOnly`); since build 1.31 every call that would change the musician's work in it answers `readOnly` too, before anything changes (`Facade/LaterBuildsPiece`). The iPad says so in one line under the bar of every view of the piece. #315 criterion 3 (a later version alone opens read-only) conflicts with criterion 4; this build follows 4.
+A file of version 18 or later carries `minReader`, a whole number from 1. A file whose `minReader` is above this build's version (even one of version 18), or of a later version without `minReader`, is refused; for a file of a later version the bound is the newest version this build was taught to read (`ProjectFile.Readable`, 28 since build 1.31 and 29 since 1.39, which today's builds also write). It is refused with "This project was saved by a newer version of Motiff Lab" before any other field is read (#315, criterion 4). A file of version 18 or later without `minReader`, or with one that is not a whole number of 1 or more, is damaged. A file of a later version whose `minReader` this build meets is read as this layout (one of version 28 as "Version 28" says), every unknown field, setting and operation kept, and opens **read-only** (`Project.Newer`, `Project.IsReadOnly`): it is shown and played, and written again as it came, its `version` and `minReader` the larger of its own and this build's, but never saved (`ProjectFile.Save` refuses it, and so does every facade call that answers the file, with the error `readOnly`); since build 1.31 every call that would change the musician's work in it answers `readOnly` too, before anything changes (`Facade/LaterBuildsPiece`). The iPad says so in one line under the bar of every view of the piece. #315 criterion 3 (a later version alone opens read-only) conflicts with criterion 4; this build follows 4.
 
 ### Ids (`id`, `formerIds`)
 
@@ -237,6 +239,7 @@ The working notes and everything the player made on them, in their ticks.
   "assembly": { … },                // absent while the piece has no assembly
   "drafts": [ … ],                  // the piece's drafts (version 17); absent while it has none
   "tries": [ … ],                   // the drafts' trials that stand in the piece (version 28), see "Version 28"; absent while there are none
+  "received": [ … ],                // what other musicians marked (version 29), see "Version 29"; absent while there is nothing
   "settings": { … },
   "hiddenViews": ["src_pdf_2", "perf_1"],  // optional: the views hidden from the switch, only while the player hid one
   "path": [ { "onset": 960, "duration": 3840, "doors": ["listen", "howToPlay"], "last": "howToPlay", "at": "…" } ]   // optional (version 22): the places worked at
@@ -314,6 +317,7 @@ The online copy is the file without the bytes of originals (0026 C3, as amended)
 - **Labels** (version 25, 0044) merge label by label, by place and name (`PlaceLabels.Merged`), never a conflict: a label one copy has comes in, unless `base` had it and the other side took it off; on both, the spelling of the copy kept and the earlier `at` hold. Without `base` it is a union. `MergeCheck` holds a label as kept when the one kept on its place has an `at` no later.
 - **The musician's reading** (version 26, 0046) merges entity by entity (`OwnReadingMerge`): a chord and a section by its place, a key by `from`. One changed on one side only since `base` takes that side; one on a single side comes in, unless `base` had it and the other side took it away. Changed differently on both, or a chord or a section of the other copy that would lie over one kept, the copy saved last keeps its own and the merge records a conflict (`{"in": "workspace.ownReading.sections", "id": "<onset>|<duration>"}`; a key's id is its `from`), so the previous copy is kept beside. The same chord set on both is one, with no conflict. What waits merges value by value, as a set. A copy whose working notes are others has its reading placed in the working notes of the copy saved last first (`FollowedWork`).
 - **The musician's phrases and the trials** (version 28, 0048) merge by the tick each starts at (`LaidMerge`): one changed on one side only since `base` takes that side; one on a single side comes in, unless `base` had it and the other side took it away. Changed differently on both, or one of the copy that lost that would lie over one kept, the copy saved last keeps its own and the merge records a conflict (`{"in": "workspace.phrases.spans", "id": "<onset>"}`, `"in": "workspace.tries"`), so the previous copy is kept beside. A phrase is compared and kept whole, with its name, its parts and their names: called or cut anew on one side, it is changed, so a removal on the other side does not take it away, and what is said of a phrase that did not stay is not put on the one kept over it. A name, a part or its name changed on one side while the phrase is on both merges by its own tick, as the workspace's entities above.
+- **What other musicians marked** (`received`, version 29, 0051) merges layer by layer, by `id`, each as a whole: one that came on one iPad comes in, one taken away since `base` goes. The Notes a layer came for since `base` stay, or come back, when the other copy deleted them, and the marks on the pages of a PDF added on both follow it to the id the united originals know it by.
 - **A recording's segments and sound** (version 24, 0042) are the player's data, merged in the recording's entry of both copies (matched by fingerprint, else by id): `segments` entry by entry, by `id`, as the workspace's entities above (a conflict is `{"in": "originals.segments", "id": "sg_…"}`); `sound` setting by setting, an absent `sound` standing for no setting changed, so a reset on one device and another setting changed on the other both hold (a conflict is `{"in": "originals.sound.speedPercent", "id": "src_rec"}`, the recording's id). The same recording added on two devices under two ids keeps both devices' work under the id the united originals know it by. A pull of a copy changed only online keeps the online copy's. A recording removed on one device is removed on both, and its tombstone keeps the work as that device had it. A recording both copies had removed and one added again comes back on both with the work its tombstone kept, and what that device changed or removed of it since holds against `base` (`SourcesMerge.WithTombstones`: the copy that still has the tombstone takes its work onto the revived recording before the merge compares the two).
 - **A copy saved by a later build** (version 1.6, the plan's decision 14) is fetched and kept here read-only, with all it carries, and never sent: `project.online` refuses it, and `project.join` leaves it out. It is never merged with this device's copy, as a merged file no build sends would be written over by the next download: the online copy is kept here as a pull keeps it (read-only when it is the later build's, "readOnly": true); "merged" and "upload" are false. This device's own copy, when it holds what the later one lacks or no longer holds what the `base` of both did, **waits** ("waits": true, since build 1.31, [0048](architecture/adr/0048-phrases-with-gaps-and-trials.md)): the iPad keeps it with the `base` of both outside the library (`WaitingCopies`, one pair of files for each project in `sync-waiting/` beside its records), and on the first pass after the update, when the file here is one that build saves, merges the two by the rules above, the later copy as the online one. Until 1.31 it was kept beside as a second piece. A later build's copy here that meets an earlier one online still goes beside, read-only, never sent; one that meets a later build's online gives way to it, and waits unless it is the `base` of both (it is not this device's work, so where a copy waits already it goes). A different piece online under the same old id is kept beside when either is a later build's.
 - **Removing a piece** on a device deletes its online copy (`project.sync` "deletedHere" → "deleteOnline", sent with the ETag last seen, `If-Match`), unless it changed online since (then it is fetched again). The first upload of a piece only creates it online (no `If-Match`): when the API has that id already it answers 412, a conflict to resolve, never a success (#321).
@@ -561,7 +565,7 @@ The piece's drafts (version 17, [0034](architecture/adr/0034-drafts.md)): the pl
 
 ```jsonc
 "drafts": [
-  { "id": "d_1", "name": "Предложение 1", "createdAt": "…",
+  { "id": "d_1", "name": "Предложение 1", "createdAt": "…",   // after "name", "given" when the app named it (version 29)
     "places": [                                   // in order; the draft's bars are numbered from 1 through them
       { "id": "pl_1", "base": "v_1",              // the variant that gives the place its bars, meter, key and tempo
         "variants": [ { … }, { … } ],             // at least one; the base among them
@@ -725,6 +729,30 @@ Build 1.32 also lets the musician delete the notes of a piece and keep its PDF (
 - **Build 1.31** opens such a file read-only as it does any of version 28, shows the removed notes among the other notes, and writes nothing.
 - A piece whose other notes were read from its PDF no longer sends their page maps with the copy that has no PDF; a copy sent with them was refused by the other iPad as damaged.
 
+## Version 29
+
+Everything not named here is as in version 28. `Golden/v29-received.motiff.json` has two layers.
+
+```jsonc
+"workspace": {
+  "received": [                              // in the order they came; left out while there are none
+    { "id": "rm_…",
+      "signature": "Ирина Смирнова",         // as the sender wrote it, checked by nobody; left out when they did not sign
+      "at": "…",                             // when the package was made
+      "notes": "n_1",                        // the Notes of this piece the marks stand on; left out for a piece that had none
+      "marks": { … }, "phrases": { … }, "bookmarks": { … },   // as the workspace's own, in those Notes' ticks and ids
+      "pages": [ { "original": "src_pdf", "marks": { … } } ] } ],   // the marks on a PDF's pages, as an original's own
+  "drafts": [
+    { "id": "d_1", "name": "В до миноре",
+      "given": { "kind": "moved", "semitones": 3, "key": { "fifths": -3, "mode": "minor" } }, … } ]
+}
+```
+
+- **A layer** is never mixed with what the musician marked, never changed here and removed whole. Whether it is shown is the iPad's choice, not the file's. While other Notes are the working ones it waits with its own, as the musician's pencil does; those Notes deleted, its marks on the pages stay. A page put into the notes moves it as it moves the musician's own marks.
+- **An unknown value** anywhere in a layer keeps the whole layer as an unknown entity. In a file of a later version `received` is kept whole as the file held it, as `phrases` is, and written back so. An `id` twice, an original twice in `pages` or a part missing is damage.
+- **`given`** says what the app named the draft by, so that the name can be shown in any language: `numbered` with `number` («Черновик 2»); `moved` with `semitones` and the `key`, left out where the piece states none; `guitar` with `level`, and `semitones` and `key` when it was moved. `name` is always written, in the language of that moment. A draft the musician renames loses `given`. One that is missing, or that this build cannot read whole, a field it does not know included, is no damage: the name is shown as written, and what the file held is written back.
+- **From version 28 to 29** nothing is converted, and no name of an earlier draft is guessed at.
+
 ## Opening an older file
 
 Every version since 1 opens (`ProjectFile.Read`) and is converted to the current version in memory, deterministically: the same file always gives the same project, and writing it gives the same bytes.
@@ -845,6 +873,8 @@ A file goes to the folder of the first step it is before, byte for byte and unde
 - `phrases.before25` inside the file ("From version 24 (and earlier) to 25") keeps only the old phrasing; the copy is the whole file.
 
 ### Older builds
+
+Builds 1.32 to 1.38 open a version 29 file read-only, as `minReader` 28 lets them: they show and play the piece and its drafts by their written names, do not show what other musicians marked, and never save or send the file, so nothing of it is lost (checked on 2027-01-01 with 1.38's music-core, the tag `v1.38`, on `Golden/v29-received.motiff.json` and a file with `given`: each written back holds the same as the file read). Every piece with neither stays a file of version 28, which they go on changing. What was changed there before such a file came waits for the update ("Sync").
 
 Builds up to 1.30 refuse a version 28 file as one of a later version (`minReader` 28, 0048), as builds of 1.x do a version 25 one, below: the file here and the copy online stay as they are. Build 1.31 opens it read-only.
 

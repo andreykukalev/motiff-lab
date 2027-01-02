@@ -347,7 +347,7 @@ public class LabelsFacadeTests
         string elise = FileWith("p_elise", (2880, 5760, "перелёт левой", 14));
         string later = Encoding.UTF8.GetString(ProjectFile.Write(ProjectFile.Read(Encoding.UTF8.GetBytes(FileWith("p_minuet", (0, 2880, "перелёт левой", 19)))) with
         {
-            Newer = new NewerFile(ProjectFile.Version + 1, ProjectFile.MinReader),
+            Newer = new NewerFile(ProjectFile.Newest + 1, ProjectFile.MinReader),
         }));
 
         JsonElement damaged = Library("library.labels.edit", $$"""{"files": {{Files(("a", elise), ("b", "{\"format\": \"motiff\""))}}, "delete": "перелёт левой"}""");
