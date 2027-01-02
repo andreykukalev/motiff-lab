@@ -592,7 +592,7 @@ final class RecognitionQueue: ObservableObject {
         case .offline: "offline"
         case .needsPro: "needsPro"
         case .unreachable, .notAScanServer: "unreachable"
-        case .tooLarge, .tooManyPages, .server, .engineMissing, .unreadableAnswer, .unreadablePdf, .noneRead, .notJoined, .noJobs, .marksNotRead, .fileMissing, .onPage, .slow, .stopped: nil
+        case .monthUsed, .tooLarge, .tooManyPages, .server, .engineMissing, .unreadableAnswer, .unreadablePdf, .noneRead, .notJoined, .noJobs, .marksNotRead, .fileMissing, .onPage, .slow, .stopped: nil
         }
     }
 }

@@ -4,7 +4,7 @@ import UIKit
 /// `-ml-screens-pdf <pages>` (the UI tests' walk and speed tests, Debug builds only): a PDF of that many printed pages of
 /// staves and notes, «Этюд из файла.pdf», is added to the library as a file picked for «PDF» is (`LibraryModel.open`),
 /// which opens it on its screen. Drawn here, so the repository holds no one's sheet music. The picker of «Файлы» itself
-/// is the system's and stays for the hand. `-ml-screens-pdf-file <path>` adds the PDF at that path so, one whose notes can
+/// is the system's and stays for the hand. `-ml-screens-pdf-scan <pages>` adds the same pages as pictures, a scan. `-ml-screens-pdf-file <path>` adds the PDF at that path so, one whose notes can
 /// be read. `-ml-screens-pdf-notes <pages>`: the library, after `ScreensHook.start` has cleared it, gets «Пьеса с PDF», the
 /// example piece's notes with such a PDF kept beside them (`SourcesController.addPages`), its pages shared evenly over the
 /// bars.
@@ -20,13 +20,14 @@ enum PdfSeed {
         guard !used else { return }
         used = true
         if let path = value(of: "-ml-screens-pdf-file", arguments) { return await library.open(.success(URL(fileURLWithPath: path))) }
-        guard let count = asked("-ml-screens-pdf", arguments) else { return }
+        let scan = asked("-ml-screens-pdf-scan", arguments)
+        guard let count = scan ?? asked("-ml-screens-pdf", arguments) else { return }
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent("pdf-seed-\(UUID().uuidString)")
         let file = folder.appendingPathComponent("\(title).pdf")
         defer { try? FileManager.default.removeItem(at: folder) }
         let written = await Task.detached(priority: .userInitiated) { () -> Bool in
             guard (try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)) != nil else { return false }
-            return (try? pages(count).write(to: file)) != nil
+            return (try? (scan == nil ? pages(count) : scanned(count)).write(to: file)) != nil
         }.value
         if written { await library.open(.success(file)) }
     }
@@ -78,6 +79,21 @@ enum PdfSeed {
                 context.beginPage()
                 for staff in 0..<10 { draw(staff: staff, of: page, in: context.cgContext) }
                 NSString(string: String(page)).draw(at: CGPoint(x: sheet.midX, y: 810), withAttributes: [.font: UIFont.systemFont(ofSize: 12)])
+            }
+        }
+    }
+
+    /// The same pages, each a picture with no line or letter of its own.
+    private static func scanned(_ count: Int) -> Data {
+        UIGraphicsPDFRenderer(bounds: sheet).pdfData { context in
+            for page in 1...count {
+                let picture = UIGraphicsImageRenderer(size: sheet.size).image { image in
+                    UIColor.white.setFill()
+                    image.fill(sheet)
+                    for staff in 0..<10 { draw(staff: staff, of: page, in: image.cgContext) }
+                }
+                context.beginPage()
+                picture.draw(in: sheet)
             }
         }
     }

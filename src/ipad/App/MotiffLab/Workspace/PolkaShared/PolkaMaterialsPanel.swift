@@ -9,11 +9,15 @@ struct PolkaMaterialsPanel: View {
     let layout: PolkaPiecePanelLayout
     let close: () -> Void
     @Environment(\.polkaMaterialsKeeper) private var keeper
+    @Environment(\.polkaSendsScan) private var sendScan
 
     var body: some View {
         let text = materials.text
         PolkaPiecePanelHost(layout: layout, title: text["polkaPiece.more.materials"], icon: .layers, text: text, close: close) {
             VStack(spacing: PolkaSpace.sm) {
+                if let sendScan, let why = materials.sources.lazy.compactMap({ materials.readings.trouble($0, text) }).first {
+                    PolkaScanTrouble(why: why, text: text, again: sendScan)
+                }
                 ForEach(PolkaMaterialCard.all(materials.layers)) { PolkaMaterialCardView(materials: materials, card: $0, keeper: keeper) }
                 if let keeper, !materials.layers.removedNotes.isEmpty { PolkaRemovedNotes(materials: materials, keeper: keeper) }
             }

@@ -85,7 +85,7 @@ a piece with notes ([polka-piece](polka-piece.md), `PolkaPieceMaterials`). On th
 - «Распознать» (ZV-38, B-119, B-153, B-154; #1156): `PolkaRecordingRecognition.swift`, `PolkaRecordingRecognition`, the screen's: what the musician knows
   (`entry`, `key`), `look` (what music-core offers; the scan server is woken, `Transcriber.wake`, 0050), `send` (only the segment), the result (`shown`, its bars worked out by `PieceCore.recordingBars` each time) with the bar that goes round
   (`choose`), `correct`, `openAsNotes`, `sendWhole`; it covers the wave and closes with `readings.closesStretch`. The views: `PolkaRecordingRecognise.swift`
-  (the two ways, the panel), `PolkaRecordingWholeDialog.swift`, `PolkaRecordingReadBars.swift` (the row, the cards), `PolkaRecordingRecognitionWindows.swift`.
+  (the two ways, the panel), `PolkaRecordingWholeDialog.swift`, `Workspace/PolkaServerBlocked.swift` (what sending needs first and the way to it, a PDF's too), `PolkaRecordingReadBars.swift` (the row, the cards), `PolkaRecordingRecognitionWindows.swift`.
   `PolkaStretchReadings.swift` (`.shared`): a segment sent, its result kept with the chords of the reading before and shown by the screen that is on or told.
   The sending is `RecordingReading`'s ([polka-shared](polka-shared.md)), a result's keeping `RecordingReads`' ([platform](platform.md)).
 - `PolkaRecordingShelf.swift`: the bar: Play, «Цикл», the arrows, `PolkaRecordingRegion` (the segment with its flag and cross) in the middle of the screen,

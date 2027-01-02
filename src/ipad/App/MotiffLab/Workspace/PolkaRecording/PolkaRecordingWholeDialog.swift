@@ -31,7 +31,7 @@ struct PolkaRecordingWholeDialog: View {
                     recording
                 }
                 PolkaRecordingCaution(words: text["polkaRecording.read.caution.whole"])
-                PolkaRecordingBlocked(text: text)
+                PolkaServerBlocked(words: RecordingChooser.blocker(account, text)?.words, text: text)
             }
             .foregroundStyle(PolkaColor.ink)
         } footer: {

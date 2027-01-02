@@ -334,5 +334,6 @@
   "polkaLibrary.source": "Edition and licence",
   "polkaLibrary.source.edition": "{0}, after {1}. Typeset by {2}.",
   "polkaLibrary.source.licence": "Licence: {0}",
-  "polkaLibrary.source.page": "Edition page"
+  "polkaLibrary.source.page": "Edition page",
+  "polkaLibrary.reading.sent": "Being recognised · {0}%"
 }

@@ -110,7 +110,7 @@ struct PolkaRecordingRecognisePanel: View {
         PolkaListField(label: text["polkaRecording.read.key"], options: [PolkaOption(value: nil, title: text["polkaRecording.read.unknown"])]
             + (recognition.offer?.keys ?? []).map { PolkaOption(value: $0, title: $0.name) }, selection: $recognition.key)
         if let problem = recognition.problem { PolkaProblemLine(line: problem) }
-        PolkaRecordingBlocked(text: text)
+        PolkaServerBlocked(words: RecordingChooser.blocker(account, text)?.words, text: text)
     }
 
     private var foot: some View {
@@ -154,20 +154,5 @@ struct PolkaRecordingMetreField: View {
     var body: some View {
         PolkaListField(label: text["polkaRecording.read.metre"], options: [PolkaOption(value: nil, title: text["polkaRecording.read.unknown"])]
             + (recognition.offer?.signatures ?? []).map { PolkaOption(value: $0.signature, title: $0.signature) }, selection: $recognition.entry.signature)
-    }
-}
-
-/// What stands in the way of the scan server here, and signing in where that is it; nothing where nothing does.
-struct PolkaRecordingBlocked: View {
-    let text: UIText
-    @EnvironmentObject private var account: Account
-    @EnvironmentObject private var windows: PolkaAccountWindows
-
-    var body: some View {
-        if let blocked = RecordingChooser.blocker(account, text) {
-            PolkaMissingLine(words: blocked.words, action: account.options != nil && account.player == nil
-                ? PolkaAction(title: text["polkaRecording.read.signIn"]) { windows.signIn(account) } : nil)
-                .accessibilityIdentifier("ml-recognise-blocked")
-        }
     }
 }

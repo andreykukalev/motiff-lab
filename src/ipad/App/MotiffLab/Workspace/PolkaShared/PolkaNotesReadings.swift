@@ -43,6 +43,14 @@ final class PolkaNotesReadings: ObservableObject {
     /// The PDF's notes are read, and the piece opens again with them.
     var pdfIsRead: Bool { pdf?.stage == .ready }
 
+    /// The pages of `source` are with the scan server.
+    func isSent(_ source: PolkaPieceSource) -> Bool { source.kind != .recording && pdf?.isSent == true }
+
+    /// Why the pages of `source` sent last came to nothing; nil where they did not.
+    func trouble(_ source: PolkaPieceSource, _ text: UIText) -> String? {
+        source.kind == .recording || source.kind == .notes ? nil : pdf?.trouble(text)
+    }
+
     /// What a recording being read is asked for now.
     func words(_ text: UIText) -> String { recordings.step.words(text) }
 
