@@ -16,6 +16,9 @@ final class PolkaToolsUITests: XCTestCase {
     func testChordsGoingRound() throws { try chords(.light) }
     func testChordsGoingRoundDark() throws { try chords(.dark) }
 
+    func testTheHarmonyOfAPlaceAndAnOwnChord() throws { try harmony(.light) }
+    func testTheHarmonyOfAPlaceAndAnOwnChordDark() throws { try harmony(.dark) }
+
     func testHelpWithReadingAndFingers() throws { try reading(.light) }
     func testHelpWithReadingAndFingersDark() throws { try reading(.dark) }
 
@@ -93,6 +96,35 @@ final class PolkaToolsUITests: XCTestCase {
             walk.shot("chords-2-playing")
             try piece.pause()
             try piece.turn("Аккорды места", on: false)
+        }
+    }
+
+    /// What the place's harmony is, and a chord of one of its bars said otherwise (canvas TL-01, B-03, B-18, O-05).
+    private func harmony(_ look: ScreensLook) throws {
+        try WorkedPiece.journey("harmony", look, of: self) { piece in
+            let walk = piece.walk
+            try piece.next(WorkedPiece.second)
+            try piece.tools()
+            walk.shot("harmony-1-tools", settle: 1)
+            // The tools are open: their button would close them.
+            try piece.pressInPanel("Гармония и строение")
+            try walk.need(walk.element(id: "ml-harmony"), "«Гармония и строение»")
+            let correct = walk.element(id: "ml-correct-chord")
+            try walk.need(correct, "the way to a chord", timeout: 15)
+            walk.shot("harmony-2-place", settle: 1)
+            try WorkedPiece.show(correct, walk)
+            try walk.press(correct, "«Поправить аккорд»")
+            let sheet = walk.element(id: "ml-own-chord")
+            if !sheet.waitForExistence(timeout: 2) {
+                walk.shot("harmony-3-bars")
+                // The list stands over the panel, whose chords are buttons by the same words.
+                let bars = walk.app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "такт ")).allElementsBoundByIndex
+                try walk.press(XCTUnwrap(bars.last { $0.isHittable }, "the bars of the place"), "a bar of the place")
+            }
+            try walk.need(sheet, "the sheet of its chord")
+            walk.shot("harmony-4-chord", settle: 1)
+            try walk.press(walk.element(id: "ml-own-chord-put"), "the chord set")
+            walk.shot("harmony-5-set", settle: 2)
         }
     }
 
