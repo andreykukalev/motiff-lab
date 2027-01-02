@@ -44,7 +44,7 @@ struct PolkaPencilTools<Settings: View>: View {
     private var row: some View {
         HStack(spacing: 0) {
             hands
-            PolkaPencilGap()
+            if adjusts { PolkaPencilGap() } else { Spacer(minLength: 0) }
             set
             ends
         }
@@ -67,13 +67,13 @@ struct PolkaPencilTools<Settings: View>: View {
 
     /// The settings and the line after them; the eraser and the phrases' tool have none.
     @ViewBuilder private var set: some View {
-        switch chosen {
-        case .boundary, .draw(.eraser): EmptyView()
-        default:
+        if adjusts {
             settings
             PolkaPencilGap()
         }
     }
+
+    private var adjusts: Bool { chosen != .boundary && chosen != .draw(.eraser) }
 
     @ViewBuilder private var ends: some View {
         PolkaCapsuleSteps(undo: steps.undo, redo: steps.redo, text: text)
@@ -93,7 +93,7 @@ struct PolkaPencilTools<Settings: View>: View {
                 PolkaFootTool(icon: .section, title: text["polkaPiece.pencil.section"], action: section).accessibilityIdentifier("ml-pencil-section")
             }
             if tool == .draw(.fill), let note {
-                PolkaFootTool(icon: .note, title: text["polkaPiece.note"], action: note).polkaUnavailable(refused).accessibilityIdentifier("ml-pencil-note")
+                PolkaFootTool(icon: .text, title: text["polkaPiece.note"], action: note).polkaUnavailable(refused).accessibilityIdentifier("ml-pencil-note")
             }
         }
     }

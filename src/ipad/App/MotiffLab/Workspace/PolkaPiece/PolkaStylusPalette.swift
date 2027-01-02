@@ -114,7 +114,7 @@ private extension StylusPalette.Item {
     var icon: PolkaIconName {
         switch self {
         case .place: .place
-        case .note: .note
+        case .note: .text
         default: hand?.icon ?? .undo
         }
     }
