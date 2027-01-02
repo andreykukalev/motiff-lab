@@ -29,7 +29,7 @@ struct PolkaLanes: View {
             .accessibilityHidden(keyboard)
             .overlay(alignment: .bottom) {
                 PolkaLaneSoundElement(player: player, falling: window.falling, text: text, move: moveSound)
-                    .padding(.bottom, keyboard ? PolkaLaneMeasure.keysLeast : 0)
+                    .padding(.bottom, PolkaLaneMeasure.keysLeast)
             }
             .overlay(alignment: .bottom) {
                 if keyboard { PolkaLaneKeysElement(roll: roll, text: text) } else { PolkaRhythmBarsElement(roll: roll, text: text) }
@@ -296,6 +296,7 @@ private struct PolkaRhythmBarsElement: View {
             .accessibilityLabel(text["polkaPiece.zoom.bars"])
             .accessibilityValue("\(amount.number) \(amount.word)")
             .accessibilityAdjustableAction { roll.step($0 == .increment ? .timeOut : .timeIn) }
+            .accessibilityIdentifier("ml-rhythm-bars")
     }
 }
 

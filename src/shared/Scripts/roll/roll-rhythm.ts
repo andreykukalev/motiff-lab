@@ -75,6 +75,7 @@ export class RollRhythm implements LaneTarget {
     show(data: HandsRhythm | null, words: RhythmWords = this.words): void {
         if (data === null) {
             this.input.cancel();
+            this.past.forget();
             this.told = "";
         }
         this.data = data;

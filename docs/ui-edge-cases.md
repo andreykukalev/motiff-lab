@@ -3937,7 +3937,7 @@ Brief 4.3.15, 4.4.9 to 4.4.14, 4.6.9, 7.1 rules 13 to 19; kit rules (revision 54
 - `E-large-18` · A panel at the side and «Падающие ноты» · never together: the one opened closes the other, in one motion, and seen in the one frame where
   both are still open is the one opened last · behavior.md, part 9; the frame self-decided · `PolkaFallingWindowTests.testThePanelOpenedLastIsTheOneSeen`,
   `PolkaFrameMotionTests.testWhatStandsAtTheFootComesAsThePanelGoes`
-- `E-large-19` · How much of the two hands' rhythm is in view · five bars at each opening, in any meter; two fingers change it by whole bars, and VoiceOver by a
+- `E-large-19` · How much of the two hands' rhythm is in view · five bars at each opening, in any meter, or as many as fit at two touch targets a bar; two fingers change it by whole bars, and VoiceOver by a
   swipe; no buttons, beats' numbers, bridges or words of an incomplete bar · IN-10, IN-50, which win over behavior.md, part 9 (Andrei, 2027-01-02:
   strictly by the mockups) · `rhythm-zoom.test.mjs`, `roll-rhythm.test.mjs`
 - `E-large-20` · The panel closed and opened again · the falling notes, two bars and five octaves, whatever it was left in; «Ритм двух рук» is a tap

@@ -10,11 +10,16 @@ export interface PastCourse extends Course {
 }
 
 /** A step this far from a whole time round, in shares of it, is no new one: the sound was led or sent elsewhere. */
-const NEAR_ROUND = 0.25;
+const NEAR_ROUND = 0.1;
 
 export class RhythmPast {
     /** The stretch followed, whence the sound came into it, how many times round it has gone, and the tick asked for last. */
     private known: { start: number; end: number; from: number; laps: number; tick: number } | null = null;
+
+    /** The strip is taken away: shown again, it begins anew. */
+    forget(): void {
+        this.known = null;
+    }
 
     /** `course` with its past as the sound stands at `tick`; remembers both for the next frame. */
     follow(course: Course, tick: number): PastCourse {

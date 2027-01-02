@@ -67,7 +67,7 @@ export interface RollMeasures {
     soundLineHeld: number;
     headWidth: number;
     headHeight: number;
-    /** The rhythm's (`lane-rhythm-*`): a stroke's height and corners, the bridge's width. */
+    /** The rhythm's (`lane-rhythm-*`): a stroke's height and corners. */
     rhythmRow: number;
     rhythmStroke: number;
     /** The notes changed by hand (`lane-edit-*`): the rim's line, and the line, the dashes and the strength of a lane as written. */

@@ -1,6 +1,5 @@
-// The rhythm of two hands as one running strip (canvas IN-10; Scripts/roll/roll-rhythm.ts, rhythm-layout.ts): where its bars,
-// strokes and beats are for the moment at the line, how its beats and an incomplete bar are named, and what a finger does on
-// it. Run in Node on the compiled output over the fake page's recording canvas:
+// The rhythm of two hands as one running strip (canvas IN-10; Scripts/roll/roll-rhythm.ts, rhythm-layout.ts): where its bars and
+// strokes are for the moment at the line, what has sounded before it, and what a finger does on it. Run in Node on the compiled output over the fake page's recording canvas:
 //   dotnet build src/shared && node --test tests/shared
 
 import assert from "node:assert/strict";
@@ -29,6 +28,23 @@ test("time goes to the left past the line, and after the place its start comes a
     assert.deepEqual(scene.right.map(({ start, left, right }) => [start, left, right]),
         [[0, 48, 96], [1920, 240, 336], [5760, 624, 816], [7680, 816, 864]], "a stroke held past the place is cut at its end");
     assert.deepEqual(rhythmScene(DATA, { span: PLACE, once: true, from: 0, laps: 0 }, view).bars.length, 4, "once it does not come again");
+});
+
+test("taken away and shown again at the place's start, the strip has nothing left of the line", () => {
+    const { strip, sound, canvas } = opened();
+    const drawn = (tick) => {
+        sound.hear({ tick, playing: false, at: 0 });
+        canvas.log.length = 0;
+        strip.wake();
+        page.frame();
+        return canvas.log.filter((each) => /^fillText "\d/.test(each)).map((each) => each.split(" ")[1]);
+    };
+    strip.show(DATA);
+    drawn(7600);
+    assert.equal(drawn(0)[0], '"3"', "the end of the time before");
+    strip.show(null);
+    strip.show(DATA);
+    assert.equal(drawn(0)[0], '"1"');
 });
 
 /** The bars up to the line, by their place and number, as the sound of `place` stands at one tick after another. */
