@@ -8,7 +8,7 @@ struct PolkaDraftShelf: View {
     @ObservedObject private var sound: PolkaDraftSound
     let text: UIText
     @Binding var panel: PolkaDraftScreen.Panel?
-    /// Back to the rows, while the notes of the row chosen are changed by hand (B-31): the row stays then, without the arrows and the list, and «Сравнить» is pale.
+    /// Back to the rows, while the notes of the row chosen are changed by hand (B-31): the row stays then without the arrows, and what needs the other rows gives the sheet back first.
     let endByHand: (() -> Void)?
     @State private var tempoOpen = false
     @State private var listOpen = false
@@ -44,27 +44,32 @@ struct PolkaDraftShelf: View {
                     }
                 } else {
                     PolkaShelfMiddle {
-                        if endByHand == nil { arrow(.back, "polkaDraft.previous", draft.neighbour(-1)) }
+                        if arrows { arrow(.back, "polkaDraft.previous", draft.neighbour(-1)) }
                     } place: {
                         row
                     } forward: {
-                        if endByHand == nil { arrow(.forward, "polkaDraft.next", draft.neighbour(1)) }
+                        if arrows { arrow(.forward, "polkaDraft.next", draft.neighbour(1)) }
                     }
                 }
             }
             .polkaPopover(isPresented: $listOpen, arrowEdge: .bottom) { PolkaDraftRowsList(draft: draft, text: text) { listOpen = false } }
         } back: {
-            PolkaDraftComparePlate(draft: draft, text: text, byHand: endByHand != nil)
+            PolkaDraftComparePlate(draft: draft, text: text, endByHand: endByHand)
         } speed: {
             PolkaPieceTempo(text: text, tempo: sound.player.tempo, session: nil, unavailable: waits, open: $tempoOpen)
         } edge: {
+            let asks = panel == .assistant
             if let endByHand {
                 edge(.keyboard, "polkaDraft.notes", selected: true, action: endByHand).accessibilityIdentifier("ml-draft-notes")
             } else {
-                let open = panel?.changesTry == true, asks = panel == .assistant
+                let open = panel?.changesTry == true
                 edge(.swap, "polkaDraft.change", selected: open, unavailable: unchangeable) { press(.change, open: open) }.accessibilityIdentifier("ml-draft-change")
-                edge(.ask, "polkaPiece.assistant", selected: asks) { press(.assistant, open: asks) }.accessibilityIdentifier("ml-draft-assistant")
             }
+            edge(.ask, "polkaPiece.assistant", selected: asks) {
+                endByHand?()
+                press(.assistant, open: asks)
+            }
+            .accessibilityIdentifier("ml-draft-assistant")
         }
     }
 
@@ -79,6 +84,9 @@ struct PolkaDraftShelf: View {
         return row.heard ? text["polkaDraft.change.heard"] : row.offered ? text["polkaDraft.change.offered"] : nil
     }
 
+    /// The arrows to the rows beside the one that sounds: not while its notes are changed (B-31), nor beside what is only offered (B-50, DR-14).
+    private var arrows: Bool { endByHand == nil && draft.row?.offered != true }
+
     private var playTitle: String {
         guard let row = draft.row else { return text["polkaPiece.listenPlace"] }
         if draft.choice.comparing { return text[sound.playing ? "polkaDraft.compare.pause" : "polkaDraft.compare.play"] }
@@ -87,6 +95,7 @@ struct PolkaDraftShelf: View {
 
     private func toggleList() {
         PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame)
+        endByHand?()
         listOpen.toggle()
     }
 
@@ -109,7 +118,7 @@ struct PolkaDraftShelf: View {
     @ViewBuilder private var row: some View {
         if let row = draft.row {
             PolkaPlaceBlock(place: Self.place(of: row, bars: draft.bars, text), spoken: text.format("polkaDraft.sounds", row.title),
-                            panel: endByHand != nil ? nil : PolkaAction(title: text["polkaDraft.rows"], perform: toggleList), panelOpen: listOpen)
+                            panel: PolkaAction(title: text["polkaDraft.rows"], perform: toggleList), panelOpen: listOpen)
         } else {
             PolkaPlaceBlock(place: .unknown, spoken: "")
         }

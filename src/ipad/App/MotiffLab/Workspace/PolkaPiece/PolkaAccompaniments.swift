@@ -12,7 +12,7 @@ struct PolkaAccompanimentTiles: View {
 
     var body: some View {
         if let patterns = offers.patterns {
-            PolkaMoreHeading(words: text["polkaDraft.styles"])
+            PolkaTryHeading(words: text["polkaDraft.styles"])
             if let reason = patterns.reason {
                 PolkaMissingLine(words: reason).padding(.horizontal, PolkaSpace.sm)
             } else {

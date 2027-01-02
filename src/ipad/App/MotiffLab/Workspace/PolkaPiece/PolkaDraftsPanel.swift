@@ -6,7 +6,8 @@ import SwiftUI
 struct PolkaDraftsPanel: View {
     @ObservedObject var drafts: PolkaDrafts
     @ObservedObject var standing: PolkaStandingTries
-    @ObservedObject var selection: SelectionModel
+    /// The name of the place chosen; nil with none.
+    let place: String?
     let text: UIText
     let layout: PolkaPiecePanelLayout
     /// The bars a stretch of the piece is.
@@ -43,23 +44,37 @@ struct PolkaDraftsPanel: View {
         .polkaDraftCard()
     }
 
-    /// Nothing yet: what a draft is, and the way to the first (B-35).
-    @ViewBuilder private var none: some View {
-        VStack(alignment: .leading, spacing: PolkaSpace.sm) {
-            Text(text["polkaDraft.none"]).polkaText(PolkaType.label).foregroundStyle(PolkaColor.ink)
-            Text(text["polkaDraft.none.line"]).polkaText(PolkaType.small).foregroundStyle(PolkaColor.textMuted)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .padding(PolkaSpace.lg)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .polkaDraftCard()
-        .accessibilityElement(children: .combine)
-        if selection.selection != nil {
-            Button(action: take) {
-                Label { Text(text["polkaDraft.take"]) } icon: { PolkaIcon(.draft, size: PolkaMeasure.iconMedium) }.frame(maxWidth: .infinity)
+    /// Nothing yet: in one card what a draft is, and the way to the first (B-35).
+    private var none: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: PolkaSpace.sm) {
+                Text(text["polkaDraft.none"]).polkaText(PolkaType.overline)
+                Text(text["polkaDraft.none.line"]).polkaText(PolkaType.body).fixedSize(horizontal: false, vertical: true)
             }
-            .buttonStyle(.polka(.main, place: .panel))
+            .padding(.horizontal, PolkaSpace.lg)
+            .padding(.vertical, PolkaSpace.md)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityElement(children: .combine)
+            if let place {
+                PolkaRule()
+                Button(action: take) {
+                    HStack(spacing: PolkaSpace.md) {
+                        PolkaIcon(.draft, size: PolkaMeasure.moreIcon)
+                            .frame(width: PolkaMeasure.moreIconTile, height: PolkaMeasure.moreIconTile)
+                            .background(PolkaColor.track, in: Circle())
+                        Text(text.format("polkaDraft.take.named", place)).polkaText(PolkaType.label).multilineTextAlignment(.leading)
+                        Spacer(minLength: 0)
+                        PolkaIcon(.right, size: PolkaMeasure.iconSmall)
+                    }
+                    .padding(.horizontal, PolkaSpace.md)
+                    .frame(minHeight: PolkaSize.control)
+                }
+                .buttonStyle(PolkaPressStyle(cornerRadius: 0))
+                .accessibilityIdentifier("ml-drafts-take")
+            }
         }
+        .foregroundStyle(PolkaColor.ink)
+        .polkaDraftCard()
     }
 }
 

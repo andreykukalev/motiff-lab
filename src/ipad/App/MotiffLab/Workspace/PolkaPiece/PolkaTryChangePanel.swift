@@ -38,10 +38,10 @@ struct PolkaTryChangePanel: View {
         panel = wanted
     }
 
-    /// «меняется Проба 1 1–8».
+    /// «меняется Проба 1 1–8», in the rhythm's without the bars.
     private var place: PolkaPanelPlace? {
         draft.row.map { row in
-            PolkaPanelPlace(name: row.title, handwritten: row.own, bars: draft.bars?.text ?? "", before: text[row.changeable ? "polkaDraft.changes" : "polkaDraft.changes.new"],
+            PolkaPanelPlace(name: row.title, handwritten: row.own, bars: inRhythm ? "" : draft.bars?.text ?? "", before: text[row.changeable ? "polkaDraft.changes" : "polkaDraft.changes.new"],
                             barsSpoken: draft.bars?.words(text))
         }
     }
@@ -162,28 +162,20 @@ private struct PolkaTryChanges: View {
 
 /// B-46: the rhythm changed by one touch, what the change did to the notes under the one chosen, and «Только ритм».
 private struct PolkaTryRhythms: View {
+    private static let written = "asWritten"
     let tries: PolkaDraftTries
     let offers: DraftTryOffersAnswer.Offers
     let text: UIText
 
     var body: some View {
         PolkaPanelHeading(title: text["polkaDraft.rhythm.heading"])
-        PolkaTryCard(items: offers.rhythms, id: \.change) { rhythm in
-            let meters = rhythm.change == "otherMeter" && rhythm.chosen
-            VStack(alignment: .leading, spacing: 0) {
-                PolkaTryChoice(title: text["polkaDraft.rhythm.\(rhythm.change)"], chosen: rhythm.chosen, reason: rhythm.reason, at: at(rhythm),
-                               told: rhythm.chosen ? offers.explanation : nil) {
-                    tries.rhythm(rhythm.change, meter: rhythm.change == "otherMeter" ? offers.meter ?? offers.meters.first : nil)
-                }
-                .accessibilityIdentifier("ml-try-\(rhythm.change)")
-                if meters, offers.meters.count > 1 {
-                    PolkaPresets(name: text["polkaDraft.rhythm.otherMeter"], options: offers.meters.map { PolkaOption(value: $0, title: $0.map(String.init).joined(separator: "/")) },
-                                 selection: Binding { offers.meter ?? [] } set: { tries.rhythm("otherMeter", meter: $0) })
-                        .padding(.leading, PolkaChoiceRow.wordsInset)
-                        .padding([.trailing, .bottom], PolkaSpace.md)
-                }
+        // As written is no row of its own: the one chosen touched again is that.
+        PolkaTryCard(items: offers.rhythms.filter { $0.change != Self.written }, id: \.change) { rhythm in
+            PolkaTryChoice(title: text["polkaDraft.rhythm.\(rhythm.change)"], chosen: rhythm.chosen, reason: rhythm.reason, at: at(rhythm),
+                           told: rhythm.chosen ? offers.explanation : nil, again: { tries.rhythm(Self.written, meter: nil) }) {
+                tries.rhythm(rhythm.change, meter: rhythm.change == "otherMeter" ? offers.meter ?? offers.meters.first : nil)
             }
-            .background(meters ? PolkaColor.appBg : Color.clear)
+            .accessibilityIdentifier("ml-try-\(rhythm.change)")
         }
         // One row, the same one on and off.
         PolkaTryCard(items: [0], id: \.self) { _ in
@@ -249,10 +241,12 @@ struct PolkaTryChoice: View {
     let reason: String?
     var at: String?
     var told: String?
+    /// What a touch of the one chosen does; nothing where nil.
+    var again: (() -> Void)?
     let action: () -> Void
 
     var body: some View {
-        Button { if !chosen { action() } } label: {
+        Button { if chosen { again?() } else { action() } } label: {
             HStack(spacing: PolkaSpace.md) {
                 PolkaChoiceMark(chosen: chosen, enabled: off == nil, colour: PolkaColor.app)
                 PolkaTitleAndDetail(title: title, detail: off ?? told, enabled: off == nil)

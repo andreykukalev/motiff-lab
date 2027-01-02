@@ -1,20 +1,22 @@
 import SwiftUI
 
 /// «Сравнить» on the draft's shelf (canvas B-11, DR-04, DR-06; instruction of 29.12, part 3): the button turns the comparison with what is written on
-/// and off, «^» opens the choice of the try and of how the two take turns. Pale while the one try is as written, and while its notes are changed `byHand`, where the
-/// sheet shows that row alone.
+/// and off, «^» opens the choice of the try and of how the two take turns. Pale while the one try is as written. Pressed while its notes are changed by hand it gives the sheet back first (`endByHand`).
 struct PolkaDraftComparePlate: View {
     @ObservedObject var draft: PolkaDraft
     let text: UIText
-    let byHand: Bool
+    let endByHand: (() -> Void)?
     @State private var open = false
 
     var body: some View {
         let nothing = PolkaDraftChoice.tries(of: draft.rows).isEmpty
-        let reason = byHand ? "polkaDraft.compare.byHand" : nothing ? "polkaDraft.compare.none" : nil
-        PolkaShelfPlate(icon: .compare, title: text["polkaDraft.compare"], on: draft.choice.comparing, unavailable: reason.map { text[$0] },
-                        press: draft.toggleComparison, more: PolkaAction(title: text["polkaDraft.compare.choose"]) {
+        PolkaShelfPlate(icon: .compare, title: text["polkaDraft.compare"], on: draft.choice.comparing, unavailable: nothing ? text["polkaDraft.compare.none"] : nil,
+                        press: {
+                            endByHand?()
+                            draft.toggleComparison()
+                        }, more: PolkaAction(title: text["polkaDraft.compare.choose"]) {
                             PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame)
+                            endByHand?()
                             open.toggle()
                         }, moreOpen: open, id: "ml-draft-compare")
             .polkaPopover(isPresented: $open, arrowEdge: .bottom) { PolkaDraftCompareChoice(draft: draft, text: text) }
@@ -42,7 +44,7 @@ private struct PolkaDraftCompareChoice: View {
             PolkaTryCard(items: PolkaDraftChoice.tries(of: draft.rows), id: \.variant) { row in
                 PolkaDraftCompareRow(row: row, chosen: row.variant == chosen?.variant) { draft.compare(with: row.variant) }
             }
-            PolkaPanelHeading(title: text["polkaDraft.compare.how"]).padding(.top, PolkaSpace.sm)
+            PolkaTryHeading(words: text["polkaDraft.compare.how"]).padding(.top, PolkaSpace.sm)
             HStack(spacing: PolkaSpace.md) {
                 ForEach(PolkaDraftChoice.Turns.allCases, id: \.self) { turns in
                     PolkaDraftTurnsTile(turns: turns, chosen: draft.choice.turns(in: draft.rows) == turns,

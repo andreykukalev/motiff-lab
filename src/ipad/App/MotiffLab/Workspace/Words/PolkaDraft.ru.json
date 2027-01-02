@@ -1,5 +1,6 @@
 {
   "polkaDraft.take": "Взять в черновик",
+  "polkaDraft.take.named": "Взять «{0}» в черновик",
   "polkaDraft.what": "Что взять",
   "polkaDraft.part.all": "Обе руки",
   "polkaDraft.part.right": "Правая",
@@ -48,7 +49,6 @@
   "polkaDraft.compare": "Сравнивать с написанным",
   "polkaDraft.compare.choose": "Что и как сравнивать",
   "polkaDraft.compare.none": "Сравнивать пока не с чем: проба одна и как написано",
-  "polkaDraft.compare.byHand": "Сначала закройте правку нот",
   "polkaDraft.compare.with": "с чем сравнить",
   "polkaDraft.compare.how": "Как чередовать",
   "polkaDraft.compare.whole": "целиком",
@@ -123,14 +123,10 @@
   "polkaDraft.notes.legend.left": "левая",
   "polkaDraft.notes.legend.changed": "изменено вами",
   "polkaDraft.notes.legend.before": "было написано",
-  "polkaDraft.notes.note": "Нота {0}: изменить",
-  "polkaDraft.notes.pitch": "Высота",
   "polkaDraft.notes.pitch.less": "Ниже на полутон",
   "polkaDraft.notes.pitch.more": "Выше на полутон",
-  "polkaDraft.notes.time": "Начало",
   "polkaDraft.notes.time.less": "Раньше на шаг сетки",
   "polkaDraft.notes.time.more": "Позже на шаг сетки",
-  "polkaDraft.notes.length": "Длина",
   "polkaDraft.notes.length.less": "Короче на шаг сетки",
   "polkaDraft.notes.length.more": "Длиннее на шаг сетки",
   "polkaDraft.notes.putBack": "Вернуть как было написано",
@@ -223,9 +219,8 @@
   "polkaDraft.beside.later": "Позже",
   "polkaDraft.take.recording": "Запись этой пьесы",
   "polkaDraft.take.beside": "Место из записи рядом",
-  "polkaDraft.take.which": "Какая запись",
   "polkaDraft.take.sound": "Звук",
   "polkaDraft.take.sound.line": "сверять на слух",
   "polkaDraft.take.notes": "Ноты с записи",
-  "polkaDraft.take.notes.line": "те, что приложение в ней распознало"
+  "polkaDraft.take.notes.line": "приложение распознает"
 }

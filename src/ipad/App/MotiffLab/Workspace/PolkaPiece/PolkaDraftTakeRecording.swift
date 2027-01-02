@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// «Запись этой пьесы» of «Взять в черновик» (canvas B-28; brief 4.10.8): whether the place of the piece's recording lies beside the draft, as its sound
-/// or as the notes heard in it, and which recording where there are several. Nothing without one on this iPad.
+/// or as the notes heard in it. Nothing without one on this iPad.
 struct PolkaDraftTakeRecording: View {
     /// What of it lies beside.
     struct Choice: Equatable {
@@ -24,9 +24,6 @@ struct PolkaDraftTakeRecording: View {
                 case .on:
                     PolkaToggle(title: text["polkaDraft.take.beside"], isOn: $choice.on)
                         .padding(.horizontal, PolkaSpace.md).padding(.vertical, PolkaSpace.xs)
-                case .which:
-                    PolkaMenuRow(name: text["polkaDraft.take.which"], options: recordings.map { PolkaOption(value: $0.id, title: $0.shown) }, selection: $choice.original)
-                        .padding(.horizontal, PolkaSpace.md)
                 case .sound: view(.sound)
                 case .notes: view(.notes)
                 }
@@ -34,12 +31,9 @@ struct PolkaDraftTakeRecording: View {
         }
     }
 
-    private enum Row { case on, which, sound, notes }
+    private enum Row { case on, sound, notes }
 
-    private var rows: [Row] {
-        guard choice.on else { return [.on] }
-        return recordings.count > 1 ? [.on, .which, .sound, .notes] : [.on, .sound, .notes]
-    }
+    private var rows: [Row] { choice.on ? [.on, .sound, .notes] : [.on] }
 
     private func view(_ show: DraftEvent.Beside) -> some View {
         let (chosen, pro) = (choice.show == show, show == .notes)

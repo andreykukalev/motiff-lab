@@ -1,5 +1,6 @@
 {
   "polkaDraft.take": "Take into a draft",
+  "polkaDraft.take.named": "Take “{0}” into a draft",
   "polkaDraft.what": "What to take",
   "polkaDraft.part.all": "Both hands",
   "polkaDraft.part.right": "Right",
@@ -46,7 +47,6 @@
   "polkaDraft.compare": "Compare with what is written",
   "polkaDraft.compare.choose": "What to compare and how",
   "polkaDraft.compare.none": "Nothing to compare yet: the one try is as written",
-  "polkaDraft.compare.byHand": "Close the notes being changed first",
   "polkaDraft.compare.with": "compare with",
   "polkaDraft.compare.how": "How to take turns",
   "polkaDraft.compare.whole": "whole",
@@ -121,14 +121,10 @@
   "polkaDraft.notes.legend.left": "left",
   "polkaDraft.notes.legend.changed": "changed by you",
   "polkaDraft.notes.legend.before": "as written",
-  "polkaDraft.notes.note": "Note {0}: change",
-  "polkaDraft.notes.pitch": "Pitch",
   "polkaDraft.notes.pitch.less": "A semitone lower",
   "polkaDraft.notes.pitch.more": "A semitone higher",
-  "polkaDraft.notes.time": "Start",
   "polkaDraft.notes.time.less": "A grid step earlier",
   "polkaDraft.notes.time.more": "A grid step later",
-  "polkaDraft.notes.length": "Length",
   "polkaDraft.notes.length.less": "A grid step shorter",
   "polkaDraft.notes.length.more": "A grid step longer",
   "polkaDraft.notes.putBack": "Back to what was written",
@@ -221,9 +217,8 @@
   "polkaDraft.beside.later": "Later",
   "polkaDraft.take.recording": "The recording of this piece",
   "polkaDraft.take.beside": "Its passage beside the draft",
-  "polkaDraft.take.which": "Which recording",
   "polkaDraft.take.sound": "Sound",
   "polkaDraft.take.sound.line": "to check by ear",
   "polkaDraft.take.notes": "Notes from the recording",
-  "polkaDraft.take.notes.line": "those the app has recognised in it"
+  "polkaDraft.take.notes.line": "the app recognises them"
 }

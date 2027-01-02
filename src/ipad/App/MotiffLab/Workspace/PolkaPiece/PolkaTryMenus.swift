@@ -13,25 +13,32 @@ struct PolkaNewTryLabel: View {
     }
 }
 
-/// A button that opens a list or a panel («Новая проба», the note chosen in B-31): a normal one, on `on` with no frame while that is `open` (kit rules, «Шесть правил вида», 3 and 4:
+/// A button that opens a list or a panel («Новая проба»): a normal one, on `on` with no frame while that is `open` (kit rules, «Шесть правил вида», 3 and 4:
 /// the one black button is the panel's).
 struct PolkaOpeningStyle: PolkaPressable {
     let open: Bool
-    /// The room at the words' two sides.
-    var sides = PolkaSpace.lg
 
     func face(_ label: Configuration.Label, _ state: PolkaControlState) -> some View {
         if open {
             label
                 .polkaText(PolkaType.label)
                 .foregroundStyle(PolkaColor.ink)
-                .padding(.horizontal, sides)
+                .padding(.horizontal, PolkaSpace.lg)
                 .frame(minWidth: PolkaSize.touchMin, minHeight: PolkaSize.controlCompact)
                 .polkaFace(on: true, pressed: state.pressed, in: RoundedRectangle(cornerRadius: PolkaRadius.md))
                 .polkaFocusRing(state.focused, cornerRadius: PolkaRadius.md)
         } else {
-            PolkaButtonStyle.look(.normal, place: .panel, sides: sides, state: state) { label }
+            PolkaButtonStyle.look(.normal, place: .panel, state: state) { label }
         }
+    }
+}
+
+/// A heading inside the windows over the sheet: small and quiet, in ordinary letters (canvas B-32, DR-04).
+struct PolkaTryHeading: View {
+    let words: String
+
+    var body: some View {
+        Text(words).polkaText(PolkaType.labelSm.bolder).foregroundStyle(PolkaColor.textMuted).accessibilityAddTraits(.isHeader)
     }
 }
 
@@ -48,7 +55,7 @@ struct PolkaNewTryList: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: PolkaSpace.sm) {
-            PolkaMoreHeading(words: text["polkaDraft.new.copy"])
+            PolkaTryHeading(words: text["polkaDraft.new.copy"])
             PolkaTryCard(items: draft.rows.filter(\.kept), id: \.variant) { row in
                 Button {
                     close()

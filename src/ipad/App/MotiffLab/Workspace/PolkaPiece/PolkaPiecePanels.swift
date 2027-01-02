@@ -81,7 +81,7 @@ struct PolkaPiecePanels: View {
         case .byChords:
             PolkaByChordsPanel(session: session, layout: layout, close: { panel = nil })
         case .drafts:
-            PolkaDraftsPanel(drafts: session.tools.drafts, standing: session.tools.drafts.standing, selection: selection, text: text, layout: layout,
+            PolkaDraftsPanel(drafts: session.tools.drafts, standing: session.tools.drafts.standing, place: selection.selection.map { session.toolPlace($0).name }, text: text, layout: layout,
                              bars: { session.player.barBeats.address(of: $0) }, take: {
                                  cards.show(.draft)
                                  panel = .tools
