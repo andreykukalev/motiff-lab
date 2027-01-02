@@ -138,6 +138,41 @@ final class PolkaLibraryStackTests: OwnLibraryTestCase {
         XCTAssertEqual(browser.chosenInOrder.map(\.title), ["Canon", "Aria"])
     }
 
+    /// E-title-2: a stack replaced or joined at a playlist, where no list of it is open, has «Очистить» when one opens, under a title
+    /// or in the library; a stack cleared can still be brought back there.
+    func testAListOfTheStackOpenedLaterOffersOnlyTheWayBackOfAClearing() async throws {
+        let checks = PdfChecks(library: library), facts = PolkaLibraryFacts(language: "en")
+        let list = PolkaStackList(stack: stack, facts: facts, another: PolkaAnotherPiece(library: library), close: {})
+        let section = PolkaLibraryStackSection(stack: stack, to: toStack, compact: true, edge: 0, foot: 0, open: nil, act: { _ in }, more: { _ in [] })
+            .environmentObject(facts)
+            .environmentObject(checks)
+            .environmentObject(PdfNotesReadings(library: library, checks: checks))
+        for view in [AnyView(list), AnyView(section)] {
+            stack.put([entry("D")])
+            XCTAssertNotEqual(stack.join(with: concert), .unchanged)
+            XCTAssertNotNil(stack.back)
+            let replaced = try await back(under: view)
+            XCTAssertNil(replaced)
+            stack.clear()
+            let cleared = try await back(under: view)
+            XCTAssertEqual(cleared?.cleared, true)
+        }
+    }
+
+    /// The step that can be taken back while the view stands on the screen: what it does as it goes is another rule.
+    private func back(under view: AnyView) async throws -> StackStep? {
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let window = UIWindow(windowScene: scene)
+        window.frame = CGRect(x: 0, y: 0, width: 600, height: 800)
+        let account = Account(options: nil, defaults: try XCTUnwrap(UserDefaults(suiteName: "PolkaLibraryStackTests.account")))
+        let sync = LibrarySync(copyTitle: { _ in "" })
+        window.rootViewController = UIHostingController(rootView: view.environmentObject(account).environmentObject(sync))
+        window.isHidden = false
+        defer { window.isHidden = true }
+        try await Task.sleep(for: .milliseconds(300))
+        return stack.back
+    }
+
     // MARK: - The words of the choice
 
     func testTheChoiceSaysBeforeTheTouchWhatWillBe() {

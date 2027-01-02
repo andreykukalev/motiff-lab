@@ -5329,7 +5329,8 @@ What this part says of writing holds while the pencil is on.
 - `E-title-2` · A piece taken off or put on with its sign · its row goes at once and flies to its new place, or to the edge of the list it is past; a second touch is
   made there. «Вернуть пьесы» stands in the place of «Очистить» until the musician changes the stack, also after the list is closed, in the library and when another iPad
   puts a piece (then beside «Очистить»); «Отменить» of a stack replaced or joined until the list or the section is closed or opened anew · part 11, the way back self-decided ·
-  `PolkaStackListTests.testAPieceFliesToTheEdgeItsRowIsPast`, `LibraryStackTests.testAStackClearedIsBroughtBackUntilTheMusicianChangesIt`
+  `PolkaStackListTests.testAPieceFliesToTheEdgeItsRowIsPast`, `LibraryStackTests.testAStackClearedIsBroughtBackUntilTheMusicianChangesIt`,
+  `PolkaLibraryStackTests.testAListOfTheStackOpenedLaterOffersOnlyTheWayBackOfAClearing`
 - `E-title-3` · The keyboard comes up under the search · the list keeps its place under the title and is lower, its rows scroll and the search stays · kit
   «Список под названием» · none (layout)
 - `E-title-4` · «Недавние» · every piece that is not on the stack: the open one first, then by when each was opened; with «Уменьшение движения» and among what is found
