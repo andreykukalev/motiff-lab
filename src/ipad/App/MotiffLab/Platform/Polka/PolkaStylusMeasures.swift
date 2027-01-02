@@ -13,20 +13,6 @@ enum PolkaStylusMeasure {
     static let palm: TimeInterval = 0.5
     /// behavior.md, 4.11.9; canvas ST-01: лист стоит, пока стилус на экране и ещё 2 с, потом догоняет курсор
     static let pageWaits: TimeInterval = 2
-    /// kit rules, «Стилус без панелей»: «назад» на поле, круг 32, цель 44
-    static let back: CGFloat = 32
-    /// kit rules, «Стилус без панелей»: значок «назад» 18
-    static let backIcon: CGFloat = 18
-    /// kit rules, «Стилус без панелей»: центр «назад» в 18 от края экрана
-    static let backEdge: CGFloat = 18
-    /// kit rules, «Стилус без панелей»: «назад» на 0,6 высоты экрана
-    static let backHeight: CGFloat = 0.6
-    /// kit rules, «Стилус без панелей»: «вперёд» на 48 выше «назад», знак ластика на 48 ниже
-    static let backStep: CGFloat = 48
-    /// behavior.md, 4.11.9: «назад» уходит через 10 с после последнего штриха
-    static let backStays: TimeInterval = 10
-    /// kit rules, «Стилус без панелей»: рамка знака ластика 2 edge
-    static let eraserBorder: CGFloat = 2
     /// tokens.json, color.fill.yellow: маркер на странице прозрачен, как жёлтая закраска, одним слоем (#479, п. 9)
     static let markerLayer: CGFloat = 0.42
     /// canvas ST-16, B-73: кружок ластика залит белым на 0,75, рамка 1.5 control-border; размер в tokens.json, behavior.eraser-size
@@ -95,28 +81,22 @@ enum PolkaStylusMeasure {
     static let pillShadowBlur: CGFloat = 24
     /// canvas ST-10, ST-17: тень плашки, 10 %; такой тени нет в tokens.json
     static let pillShadow = Color(polka: PolkaRGBA(0x141008, alpha: 0.1))
-    /// canvas ST-17: подсказка в 46 от края листа, рядом с «назад»
-    static let hintEdge: CGFloat = 46
+    /// canvas ST-17: подсказка слева 72, знак карандаша слева 10: в 62 от его края
+    static let hintEdge: CGFloat = 62
+    /// canvas PS-05, B-71…B-74: цвет или толщина в панели карандаша 38×60
+    static let swatchWidth: CGFloat = 38
+    /// canvas PS-05: кружок цвета в панели карандаша 28
+    static let swatchDot: CGFloat = 28
+    /// canvas PS-05: толщина тонко, точка 5
+    static let swatchThin: CGFloat = 5
+    /// canvas PS-05: толщина средне, точка 10
+    static let swatchMiddle: CGFloat = 10
+    /// canvas PS-05: толщина толсто, точка 15
+    static let swatchThick: CGFloat = 15
     /// canvas ST-17: поля подсказки 9 и 13
     static let hintSide: CGFloat = 13
     /// canvas ST-17: поля подсказки 9 и 13
     static let hintRise: CGFloat = 9
     /// canvas ST-17: тень 0 6 18
     static let hintShadowDrop: CGFloat = 6
-    /// canvas B-71…B-74: ряд цветов карандаша на месте карты, 64 высотой
-    static let rowHeight: CGFloat = 64
-    /// canvas B-71…B-74: между группами ряда 18
-    static let rowGap: CGFloat = 18
-    /// canvas B-71, B-72: «Карандаш» и «Маркер» в ряду 132×48
-    static let rowToolWidth: CGFloat = 132
-    /// canvas B-71: от значка до слова 9
-    static let rowToolGap: CGFloat = 9
-    /// canvas B-71: черта между группами 1×36
-    static let rowDivider: CGFloat = 36
-    /// canvas B-71…B-74: кружок цвета в ряду 30
-    static let rowDot: CGFloat = 30
-    /// canvas B-71: выбранный цвет кольцом 2,5 ink
-    static let rowRing: CGFloat = 2.5
-    /// canvas B-74: слова о закраске не шире 330
-    static let rowWords: CGFloat = 330
 }

@@ -164,13 +164,11 @@
   "polkaPiece.fingers.markPhrase": "Set a boundary",
   "polkaPiece.fingers.markPhrase.hint": "Open the pencil with the phrase boundary",
   "polkaPiece.fingers.unfingered": "A chord wider than five keys: no numbers",
-  "polkaPiece.fingers.row.hint": "Touch a note, then a number. A number written with the pen stays a drawing.",
   "polkaPiece.fingers.row.pickFirst": "Touch a note first",
   "polkaPiece.fingers.note": "Note",
   "polkaPiece.fingers.note.none": "none picked",
   "polkaPiece.fingers.note.hint": "Swipe up or down to go to the next or the previous note, then choose a finger",
   "polkaPiece.fingers.row.digit": "Finger {0}",
   "polkaPiece.fingers.row.remove": "Remove the number",
-  "polkaPiece.fingers.row.nothingToRemove": "This note has no number",
-  "polkaPiece.fingers.row.showOwn": "Show mine"
+  "polkaPiece.fingers.row.nothingToRemove": "This note has no number"
 }

@@ -1,16 +1,14 @@
 import SwiftUI
 
-/// What stands over a sheet for the stylus, the notes or a PDF's pages: its buttons on the margin, its words and the palette at its tip.
+/// What stands over a sheet for the stylus, the notes or a PDF's pages: its words and the palette at its tip.
 struct PolkaStylusOver<Pen: PenHolder, Stylus: SheetStylus>: View {
     let text: UIText
     let stylus: Stylus
     let pen: Pen
-    let panels: PolkaPanelsAway
 
     var body: some View {
         ZStack {
-            PolkaStylusMargin(text: text, stylus: stylus, margin: stylus.margin, pen: pen, panels: panels)
-            PolkaStylusWords(text: text, pen: pen, hint: stylus.hint, margin: stylus.margin)
+            PolkaStylusWords(text: text, pen: pen)
             PolkaStylusPalette(text: text, palette: stylus.palette, pen: pen, side: stylus.side, hand: stylus.hand)
         }
     }
@@ -41,6 +39,5 @@ extension PolkaPencil {
             session.show(PolkaStylusTells.lost(session.text))
         }
         score.stylus.tells.said = { [text = session.text] kind, move in PolkaStylusTells.say(kind, move, text) }
-        score.stylus.tells.steppedOn = { [told = session.told] in told.close(offering: .putDrawingsBack) }
     }
 }

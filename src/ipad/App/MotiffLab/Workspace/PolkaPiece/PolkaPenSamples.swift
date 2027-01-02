@@ -1,12 +1,14 @@
 import SwiftUI
 
 /// A colour, the taking of a colour off, or a thickness as a button shows it, in the palette at the stylus' tip and in the pencil's row
-/// (PolkaPenRow): a dot of the colour as it looks on the page, which is white in both themes; none is an empty circle; a thickness
+/// (PolkaPenSettings): a dot of the colour as it looks on the page, which is white in both themes; none is an empty circle; a thickness
 /// is a dot of its own size in the `tint`.
 struct PolkaPenSample: View {
     let choice: StylusPalette.Choice
     let size: CGFloat
     let tint: Color
+    /// The dot of each thickness, thin to thick.
+    var dots = [PolkaStylusMeasure.paletteThin, PolkaStylusMeasure.paletteMiddle, PolkaStylusMeasure.paletteThick]
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
@@ -15,12 +17,12 @@ struct PolkaPenSample: View {
         case .marker(let ink): dot(InkPaint.marker(ink.rawValue), rim: true)
         case .fill(let ink): dot(ink.paint, rim: true)
         case .noFill: dot(nil, rim: true)
-        case .width(let width): Circle().fill(tint).frame(width: Self.dots[width], height: Self.dots[width])
+        case .width(let width): Circle().fill(tint).frame(width: dots[width], height: dots[width])
         }
     }
 
-    /// The dot of each thickness, thin to thick.
-    private static let dots = [PolkaStylusMeasure.paletteThin, PolkaStylusMeasure.paletteMiddle, PolkaStylusMeasure.paletteThick]
+    /// The thicknesses in the panel.
+    static let inPanel = [PolkaStylusMeasure.swatchThin, PolkaStylusMeasure.swatchMiddle, PolkaStylusMeasure.swatchThick]
 
     private func dot(_ colour: PolkaRGBA?, rim: Bool) -> some View {
         Circle().fill(colour.map(Color.init(polka:)) ?? Color.clear)

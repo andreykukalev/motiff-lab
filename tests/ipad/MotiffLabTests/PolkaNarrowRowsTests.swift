@@ -68,12 +68,33 @@ final class PolkaNarrowRowsTests: XCTestCase {
     func testThePencilsToolsFitAThirdOfTheScreen() {
         let room = third - PolkaSize.penBarInset - 3 * PolkaSpace.sm
         for text in [ru, UIText.of("en")] {
-            for tools in [PolkaPencilCapsule.onNotes(writing: .pencil), PolkaPencilCapsule.onPages] {
-                let step = PolkaCapsuleSteps.Step(can: false) {}
-                let pencil = PolkaPencilCapsule(text: text, tools: tools, chosen: tools[0], choose: { _ in }, note: {}, undo: step, redo: step, done: {})
-                XCTAssertLessThanOrEqual(OfferedSize.of(pencil.capsule(named: false, tight: true, led: true), width: room).width, room)
-                XCTAssertGreaterThan(room, 3 * PolkaSize.touchMin + PolkaSpace.xl, "some of the tools is in view")
+            for tools in [PolkaPencilTool.onNotes, PolkaPencilTool.onPages] {
+                let pencil = pencilTools(text, tools, chosen: .draw(.pencil))
+                XCTAssertLessThanOrEqual(OfferedSize.of(pencil.led, width: room).width, room)
             }
+        }
+    }
+
+    /// Every tool with its settings stands in one row on the 11-inch iPad on its side, and with «Меню» too (canvas PS-05, ST-13).
+    func testThePencilsPanelIsOneRowOnItsSide() {
+        let room = PolkaPencilPanelRoom.elevenOnItsSide
+        for chosen in PolkaPencilTool.onNotes {
+            let one = OfferedSize.of(pencilTools(ru, PolkaPencilTool.onNotes, chosen: chosen), width: room).height
+            XCTAssertLessThan(one, 2 * PolkaMeasure.footToolHeight, "\(chosen)")
+        }
+        XCTAssertLessThan(OfferedSize.of(pencilTools(ru, PolkaPencilTool.onNotes, chosen: .draw(.pencil), menu: {}), width: room).height, 2 * PolkaMeasure.footToolHeight)
+    }
+
+    private enum PolkaPencilPanelRoom {
+        /// 1194 less the sign's place, the panel's end and its own ends.
+        static let elevenOnItsSide = 1_194 - PolkaSize.penBarInset - 3 * PolkaSpace.sm
+    }
+
+    private func pencilTools(_ text: UIText, _ tools: [PolkaPencilTool], chosen: PolkaPencilTool, menu: (() -> Void)? = nil) -> PolkaPencilTools<AnyView> {
+        let step = PolkaCapsuleSteps.Step(can: false) {}, pen = PenModel()
+        if case .draw(let hand) = chosen { pen.pen.take(hand) }
+        return PolkaPencilTools(text: text, tools: tools, chosen: chosen, choose: { _ in }, section: {}, note: {}, steps: PolkaPencilSteps(undo: step, redo: step), menu: menu) {
+            AnyView(HStack(spacing: 0) { PolkaPenSettings(text: text, pen: pen) })
         }
     }
 

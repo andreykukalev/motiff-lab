@@ -31,7 +31,6 @@ final class ScoreStylusTests: XCTestCase {
                 anchored = ["id": "s\(commands.count)", "tool": "pen", "colour": "graphite", "size": 0.16, "bar": 0, "u": 0.1, "v": 1.0,
                             "points": [2.0, 0.0, 0.5], "pressure": 0.5]
                 return anchored
-            case .pagesInk: return ["marks": anchored.map { [$0] } ?? []]
             default: return nil
             }
         }
@@ -231,23 +230,6 @@ final class ScoreStylusTests: XCTestCase {
         pen.draw(with: .eraser)
         score.cover = .pdf
         await comes({ pen.drawing == nil }, "the notes covered: the capsule's tool waits for nothing")
-    }
-
-    /// B-73: every drawing of the pages goes as one step, which «назад» puts back; pages with none make no step.
-    func testAllTheDrawingsOfAPageGoAsOneStep() async throws {
-        let score = try await notes(), pen = score.penModel
-        await comes { pen.penOn }
-        var erased = await pen.erase(1...1, in: score.piece?.id ?? 0)
-        XCTAssertFalse(erased || pen.canUndo)
-        score.stylus.wrote([InkSample(CGPoint(x: 10, y: 10)), InkSample(CGPoint(x: 60, y: 10))])
-        erased = await pen.erase(1...1, in: score.piece?.id ?? 0)
-        XCTAssertTrue(erased)
-        var left = await score.inkIds()
-        XCTAssertEqual(left, [])
-        score.stylus.back()
-        await pen.keepLast()
-        left = await score.inkIds()
-        XCTAssertEqual(left.count, 1)
     }
 
     func testAnEraserOverHiddenDrawingsOnlyShowsThem() async throws {

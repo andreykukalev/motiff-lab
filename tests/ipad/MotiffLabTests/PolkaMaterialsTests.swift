@@ -294,8 +294,8 @@ final class PolkaMaterialsTests: OwnLibraryTestCase {
         await second.leave()
 
         let back = try nowOpen(), third = await pages(of: back)
-        let strokes = await third.writes.strokes(on: 1...1)
-        XCTAssertEqual(strokes.map(\.id), ["s1", "s2"])
+        await third.writes.keepLast()
+        XCTAssertEqual(third.pdf.strokes.map(\.id), ["s1", "s2"])
         XCTAssertEqual(third.writes.steps.last?.added, ["s2"])
         third.writes.steps.takeBack()
         XCTAssertEqual(third.writes.steps.last?.added, ["s1"])

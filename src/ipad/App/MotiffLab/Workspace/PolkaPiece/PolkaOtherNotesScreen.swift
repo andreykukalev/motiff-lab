@@ -76,7 +76,7 @@ struct PolkaOtherNotesScreen: View {
         } shelf: {
             PolkaPieceShelf(session: session, placePanel: .constant(false), labelling: .constant(false), panel: $open, name: { _ in })
         } over: {
-            if away { PolkaAwayFoot(text: session.text, counting: session.tools.counting) { PolkaPieceTells(session: session, openNotes: {}) } }
+            if away { PolkaAwayFoot(text: session.text, pencil: session.score.stylus.panel, counting: session.tools.counting) { PolkaPieceTells(session: session, openNotes: {}) } }
         }
         .environment(\.polkaOpensMaterials) { open.shown = .materials }
         .modifier(PolkaPanelsFollow(session: session, away: away, place: .constant(false), answer: false, open: [open.shown != nil]))

@@ -24,7 +24,7 @@ final class PdfStylus: SheetStylus {
     var goes: (Int) -> Void = { _ in }
     let leading = false
 
-    private let pdf: PdfController
+    let pdf: PdfController
     /// Whose pages they are: not written on where it is opened only to read (0026), and its steps are kept by its own id, which the
     /// pages themselves know only without notes.
     private let piece: OpenPiece
@@ -81,8 +81,6 @@ final class PdfStylus: SheetStylus {
             palette.close()
         }
         guard writes.penOn != opens else { return }
-        // «Вернуть» told of the other view of the piece is no longer of what is seen.
-        tells.steppedOn()
         // What was chosen on the notes meanwhile.
         if opens { writes.pen = PenMemory.saved() }
         writes.penOn = opens

@@ -87,7 +87,7 @@ struct PolkaPieceNotes: View {
             .accessibilityHidden(true)
             .overlay { PolkaSheetPicture(rest: score.rest) }
             .overlay { if spoken { elements } }
-            .overlay { if spoken { PolkaStylusOver(text: text, stylus: score.stylus, pen: score.penModel, panels: session.tools.panels) } }
+            .overlay { if spoken { PolkaStylusOver(text: text, stylus: score.stylus, pen: score.penModel) } }
             .onReceive(session.$playing.dropFirst()) { if $0 { score.stylus.soundStarts() } }
             .onAppear { spokenBars.follow(Self.speaks) }
             .onReceive(NotificationCenter.default.publisher(for: UIAccessibility.voiceOverStatusDidChangeNotification)) { _ in

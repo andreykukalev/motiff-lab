@@ -10,6 +10,8 @@ import Foundation
 final class PencilPanel: ObservableObject {
     /// Meant while the pencil is on alone (`shows`).
     @Published private(set) var open = false
+    /// How high it stands over its place, as its view lays it out (PolkaPencilHand): what is told stands over it.
+    @Published var height: CGFloat = 0
     /// A tool of the pencil has the sheet.
     private var isOn: @MainActor () -> Bool = { false }
     /// Turns the pencil on with the tool last in hand, or off.

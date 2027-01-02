@@ -342,9 +342,8 @@ final class PolkaPanelsAwayUITests: XCTestCase {
         }
     }
 
-    /// Test 8, steps 7–9: the pencil has the sheet to itself: a touch of the notes sets a boundary, one of the margin
-    /// nothing, «Отменить» takes the boundary back, and the panels stay until «Готово».
-    func testThePencilKeepsThePanels() throws {
+    /// The pencil's layers (behavior.md, 4.11.9): a touch of the margin leaves the notes and the sign, which brings its panel alone, and «Меню» the rest.
+    func testThePaperLeavesTheNotesAndThePencilsSign() throws {
         try WorkedPiece.untouched("away-pencil", of: self) { walk in
             let controls = PieceControls(walk: walk), paper = SheetPaper(walk: walk)
             let boundaries = walk.app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "Граница фразы после"))
@@ -354,10 +353,15 @@ final class PolkaPanelsAwayUITests: XCTestCase {
             try paper.stay(away: false, after: "a boundary set")
             XCTAssertEqual(boundaries.count, 1, "the one boundary")
             paper.left().tap()
-            try paper.stay(away: false, after: "the margin touched with the pencil")
-            XCTAssertEqual(boundaries.count, 1, "nothing set by it")
+            try paper.gone("the margin touched with the pencil")
+            XCTAssertTrue(boundaries.count == 1 && !walk.element(id: "ml-pencil-capsule").exists, "nothing set by it, and the panel gone with them")
+            try walk.press(walk.element(id: "ml-pencil-sign"), "the pencil's sign")
+            try walk.need(walk.element(id: "ml-pencil-capsule"), "its panel")
+            walk.shot("away-pencil-2-panel")
             try walk.press(walk.element(id: "ml-pencil-capsule").buttons["Отменить"], "«Отменить» of the pencil")
             try walk.see("the boundary taken back") { boundaries.count == 0 }
+            try walk.press(walk.element(id: "ml-pencil-menu"), "«Меню» of the pencil")
+            try paper.there("«Меню»")
             try controls.putPencilAway()
             try paper.hide()
             try paper.show()

@@ -31,8 +31,6 @@ protocol SheetStylus: StepsKeeper, PieceWorkKeeping {
 struct StylusTells {
     /// A step was taken back or done again, for who cannot see it.
     var said: (InkStep.Kind, InkHistory.Move) -> Void = { _, _ in }
-    /// The pen made a step, or took one back or did it again: what offers to take back the step before is over.
-    var steppedOn: () -> Void = {}
     /// A line the musician wrote could not be kept, and is gone.
     var lost: () -> Void = {}
 }
@@ -91,7 +89,6 @@ extension SheetStylus {
 
     /// The pen made a step, or took one back or did it again: the stylus' very first stroke brings the hint.
     func stepped(_ kind: InkStep.Kind, _ move: InkHistory.Move) {
-        tells.steppedOn()
         panel.used()
         if move != .made {
             tells.said(kind, move)

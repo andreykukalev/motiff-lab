@@ -189,7 +189,8 @@ struct PolkaPieceScreen: View {
                                leave: leavePanel, hasStrip: beside.hasStrip, away: away,
                                notes: comparing ? nil : PolkaCarriedScore(score: session.score, cursor: session.tools.window.takeCursor),
                                bringBack: session.tools.panels.bringBack, plaque: plaque,
-                               foot: foot ? PolkaFrameFoot.falling(falling, session) : nil, turned: turned) { wide in
+                               foot: foot ? PolkaFrameFoot.falling(falling, session) : nil,
+                               hand: comparing || falling != nil ? nil : AnyView(PolkaPieceHand(session: session, choose: turnPencil)), turned: turned) { wide in
             topBar(wide: wide)
         } content: { layout, panelBeside in
             PolkaPieceNotes(session: session, spoken: !covered && !comparing, allLabelPlaces: links?.list)
@@ -222,11 +223,11 @@ struct PolkaPieceScreen: View {
                     pageView.show()
                 }
         } panel: { layout in panels(layout) } strip: {
-            PolkaPieceFoot(session: session, links: links, popover: panel == .place, labelling: labelling, pencil: turnPencil, ask: ask)
+            PolkaPieceFoot(session: session, links: links, popover: panel == .place, labelling: labelling)
         } shelf: {
             shelf()
         } over: {
-            if away { PolkaAwayFoot(text: text, counting: session.tools.counting) { PolkaPieceTells(session: session, openNotes: {}) } }
+            if away { PolkaAwayFoot(text: text, pencil: session.score.stylus.panel, counting: session.tools.counting) { PolkaPieceTells(session: session, openNotes: {}) } }
         }
         .task {
             session.tools.acts.beside = beside

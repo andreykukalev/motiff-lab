@@ -209,22 +209,4 @@ final class PdfPen: ObservableObject, PenHolder {
         }
         return InkStep(added: pieces.map(\.id), removed: removed.map(\.fields), strokes: pieces.map(\.fields))
     }
-
-    // MARK: - A whole page
-
-    /// The strokes of the pencil and the marker on the `pages`, those still being kept too.
-    func strokes(on pages: ClosedRange<Int>) async -> [DocumentStroke] {
-        await inkQueue.settled()
-        return pdf.strokes.filter { pages.contains($0.page) }
-    }
-
-    /// Every stroke of the pencil and the marker on the `pages` goes, as one step after those asked for so far; whether any did.
-    func erase(_ pages: ClosedRange<Int>) async -> Bool {
-        await inkQueue.answer { [weak self] in
-            guard let self else { return false }
-            let step = await self.replace(self.pdf.strokes.filter { pages.contains($0.page) }, with: [])
-            self.steps.record(step)
-            return !step.isEmpty
-        }
-    }
 }

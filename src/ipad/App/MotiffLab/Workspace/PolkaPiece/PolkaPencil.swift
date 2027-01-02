@@ -4,6 +4,11 @@ import Foundation
 /// and what a finger draws with, which is the stylus's tool too.
 enum PolkaPencilTool: Hashable {
     case boundary, fingers, draw(PenState.Hand)
+
+    /// Those on the notes.
+    static let onNotes: [Self] = [.boundary, .draw(.pencil), .draw(.marker), .draw(.fill), .fingers, .draw(.eraser)]
+    /// Those on a PDF's pages, which have no bars.
+    static let onPages: [Self] = [.draw(.pencil), .draw(.marker), .draw(.eraser)]
 }
 
 /// The pencil of the piece screen: which of its tools has the notes. One at a time: the boundary tool takes every
@@ -54,6 +59,14 @@ struct PolkaPencil {
         guard let ticks = noteTicks else { return }
         PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame)
         score.startNote(over: ticks)
+    }
+
+    /// «Раздел» of the panel: the sections are marked over the whole piece, where the pencil is put away.
+    func section() {
+        guard session.piece.triesChange(), let beside = session.tools.acts.beside else { return }
+        session.tools.panels.bringBack()
+        beside.showWhole(in: session)
+        session.offers.structure.marking.begin()
     }
 
     private var noteTicks: Range<Double>? {

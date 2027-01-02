@@ -5,6 +5,8 @@ import SwiftUI
 /// BP-08), over it the first time's words (PolkaPaperHint), and under it the beats of a count or of the metronome (PolkaSheetBeats). A touch beside them is the paper's.
 struct PolkaAwayFoot<Told: View>: View {
     let text: UIText
+    /// Observed for the pencil's panel, which stands alone at the foot: all this stands over it then.
+    @ObservedObject var pencil: PencilPanel
     let counting: PolkaCounting
     @ViewBuilder let told: () -> Told
 
@@ -21,8 +23,8 @@ struct PolkaAwayFoot<Told: View>: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.horizontal, PolkaSpace.xl)
-        .padding(.bottom, Self.foot)
+        .padding(.bottom, pencil.shows ? pencil.height + PolkaSpace.sm : Self.foot)
         // The kit's distance is from the screen's edge, not from the system's bar there.
-        .ignoresSafeArea(.container, edges: .bottom)
+        .ignoresSafeArea(.container, edges: pencil.shows ? [] : .bottom)
     }
 }

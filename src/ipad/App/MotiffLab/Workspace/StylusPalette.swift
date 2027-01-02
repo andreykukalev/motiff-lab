@@ -260,7 +260,7 @@ final class StylusPalette: NSObject, ObservableObject {
     }
 }
 
-/// The colours and the thicknesses of what is in hand, as the palette and the pencil's row under a finger (PolkaPenRow) offer them.
+/// The colours and the thicknesses of what is in hand, as the palette and the pencil's panel (PolkaPenSettings) offer them.
 extension PenState {
     static let widths = PenSizes.pen.indices.map(StylusPalette.Choice.width)
 

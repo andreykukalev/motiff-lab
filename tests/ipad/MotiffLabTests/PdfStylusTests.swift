@@ -174,35 +174,6 @@ final class PdfStylusTests: XCTestCase {
         XCTAssertEqual(pdf.strokes.count, 2)
     }
 
-    /// B-73 on a PDF: the page in view alone loses its drawings, and «Вернуть» brings them back.
-    func testAllTheDrawingsOfThePageGoAndComeBack() async throws {
-        let session = try await session(), pdf = session.pdf
-        try await write(session)
-        try await write(session, down: 0.6)
-        let other = try XCTUnwrap(DocumentStroke(id: "other", tool: "pen", colour: "graphite", size: 0.16, page: 3,
-                                                box: CGRect(x: 0, y: 0, width: 595, height: 842), points: [(CGPoint(x: 10, y: 10), 0.5), (CGPoint(x: 90, y: 10), 0.5)]))
-        await pdf.change(.documentInkAdd, ["strokes": [other.fields]])
-        var asked: ClosedRange<Int>?
-        session.askErase { asked = $0 }
-        await until { asked != nil }
-        XCTAssertEqual(asked, 1...1)
-        session.erase(1...1)
-        await until { session.told.notice != nil }
-        XCTAssertEqual(pdf.strokes.map(\.id), ["other"])
-        XCTAssertEqual(session.told.notice?.offer, .putDrawingsBack)
-        session.stylus.back()
-        await session.stylus.writes.keepLast()
-        XCTAssertEqual(pdf.strokes.count, 3)
-        XCTAssertNil(session.told.notice, "nothing more to put back")
-    }
-
-    func testAPageWithNoDrawingsSaysSoInsteadOfAsking() async throws {
-        let session = try await session()
-        session.askErase { _ in XCTFail("nothing to ask") }
-        await until { session.told.notice != nil }
-        XCTAssertNil(session.told.notice?.offer)
-    }
-
     /// A step on a page out of view turns there first.
     func testAStepOutOfViewShowsItsPageFirst() async throws {
         let session = try await session()
@@ -228,8 +199,8 @@ final class PdfStylusTests: XCTestCase {
         let stroke = try XCTUnwrap(DocumentStroke(id: "s1", tool: "pen", colour: "carmine", size: 0.16, page: 2,
                                                  box: CGRect(x: 0, y: 0, width: 595, height: 842), points: [(CGPoint(x: 10, y: 10), 0.5), (CGPoint(x: 90, y: 10), 0.5)]))
         await pdf.change(.documentInkAdd, ["strokes": [stroke.fields]])
-        let onPage = await pen.strokes(on: 2...2)
-        XCTAssertEqual(onPage.map(\.id), ["s1"])
+        await pen.keepLast()
+        XCTAssertEqual(pdf.strokes.map(\.id), ["s1"])
         XCTAssertEqual((facadeObject(PieceCore(piece: piece.id).send(.marks))?["ink"] as? [Any])?.count, 0, "the notes show none of it")
     }
 }
