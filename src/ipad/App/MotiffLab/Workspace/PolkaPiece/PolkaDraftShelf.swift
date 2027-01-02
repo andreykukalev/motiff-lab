@@ -8,7 +8,7 @@ struct PolkaDraftShelf: View {
     @ObservedObject private var sound: PolkaDraftSound
     let text: UIText
     @Binding var panel: PolkaDraftScreen.Panel?
-    /// Back to the rows, while the notes of the row chosen are changed by hand (B-31): the row stays then, without the arrows and the list.
+    /// Back to the rows, while the notes of the row chosen are changed by hand (B-31): the row stays then, without the arrows and the list, and «Сравнить» is pale.
     let endByHand: (() -> Void)?
     @State private var tempoOpen = false
     @State private var listOpen = false
@@ -54,7 +54,7 @@ struct PolkaDraftShelf: View {
             }
             .polkaPopover(isPresented: $listOpen, arrowEdge: .bottom) { PolkaDraftRowsList(draft: draft, text: text) { listOpen = false } }
         } back: {
-            if endByHand == nil { PolkaDraftComparePlate(draft: draft, text: text) }
+            PolkaDraftComparePlate(draft: draft, text: text, byHand: endByHand != nil)
         } speed: {
             PolkaPieceTempo(text: text, tempo: sound.player.tempo, session: nil, unavailable: waits, open: $tempoOpen)
         } edge: {

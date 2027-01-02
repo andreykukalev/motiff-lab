@@ -611,6 +611,10 @@
   --polka-measure-settings-height: 766px;
   --polka-measure-settings-card-least: 290px;
   --polka-measure-settings-sections: 290px;
+  --polka-measure-appearance-picture: 84px;
+  --polka-measure-appearance-page-width: 0.6;
+  --polka-measure-appearance-page-height: 56px;
+  --polka-measure-about-icon: 64px;
   --polka-measure-profile-photo: 52px;
   --polka-measure-form-inset: 14px;
   --polka-measure-form-caption-gap: 7px;

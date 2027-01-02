@@ -29,4 +29,26 @@ final class PolkaPlaceSeenTests: XCTestCase {
         XCTAssertNil(seen.frame(among: bars(top: 260), in: room), "not in view there: it goes nowhere")
         XCTAssertNil(seen.frame(among: Array(bars().prefix(6)), in: room), "a bar is missing")
     }
+
+    func testAPlaceInOneLongLineGoesBackWithTheBarsTheNotesHaveOnOneLine() throws {
+        let row = (0..<8).map { PolkaPieceBarFrame(tick: Double($0) * 100, line: 0, frame: CGRect(x: CGFloat($0) * 40, y: 0, width: 40, height: 50)) }
+        let seen = try XCTUnwrap(PolkaPlaceSeen.first(of: 200..<800, among: row, in: room))
+        let cut = try XCTUnwrap(seen.onOneLine(of: bars(), among: row))
+        XCTAssertEqual(cut, PolkaPlaceSeen(bars: [200, 300], frame: CGRect(x: 80, y: 0, width: 80, height: 50)))
+        XCTAssertEqual(cut.frame(among: bars(), in: room), CGRect(x: 200, y: 0, width: 200, height: 50))
+        XCTAssertNil(seen.onOneLine(of: Array(bars().suffix(2)), among: row), "the notes do not have its first bar")
+    }
+
+    /// A draft counts from its own beginning, its page from the web view's corner.
+    func testABarOfADraftIsSeenAtItsPlaceInThePieceAndTheWindow() throws {
+        let corner = CGPoint(x: 10, y: 64)
+        let row = bars().prefix(2).map { $0.seen(at: corner, from: 400) }
+        XCTAssertEqual(row.map(\.tick), [400, 500])
+        XCTAssertEqual(row[1].frame, CGRect(x: 110, y: 64, width: 100, height: 50))
+        XCTAssertEqual(bars()[1].seen(scale: 2, at: corner).frame, CGRect(x: 210, y: 64, width: 200, height: 100))
+        let place = try XCTUnwrap(PolkaPlaceSeen.first(of: 400..<600, among: bars(), in: room))
+        XCTAssertEqual(place.frame(among: row, in: room), CGRect(x: 10, y: 64, width: 200, height: 50))
+        let inside = bars().prefix(2).map { $0.seen(at: corner, from: 450) }
+        XCTAssertNil(place.frame(among: inside, in: room), "a draft that begins inside a bar")
+    }
 }

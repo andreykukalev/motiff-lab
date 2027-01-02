@@ -47,7 +47,14 @@ struct PolkaMoreHeading: View {
     }
 }
 
-/// The groups of «Ещё» (B-102, PD-06): side by side, each its own width with the kit's gap on both sides of the rule between
+extension View {
+    /// The room round a row of «Ещё» that holds a choice or a switch: 56 high with the 48 of its control (B-102).
+    func polkaMoreCell() -> some View {
+        padding(.horizontal, PolkaSpace.sm).padding(.vertical, PolkaSpace.xs)
+    }
+}
+
+/// The groups of «Ещё» (B-102, PD-06), flat on its own ground, their rows one on another with a rule over each: side by side, each its own width with the kit's gap on both sides of the rule between
 /// them, in a narrow window one under the other; `foot`, the account and «Настройки», under both: each under its column
 /// (AC-01), in a narrow window the account above «Настройки».
 struct PolkaMoreGroups<Piece: View, Reading: View>: View {
@@ -94,7 +101,7 @@ struct PolkaMoreGroups<Piece: View, Reading: View>: View {
     }
 
     private func group<Rows: View>(@ViewBuilder _ rows: () -> Rows) -> some View {
-        VStack(alignment: .leading, spacing: PolkaSpace.sm, content: rows)
+        VStack(alignment: .leading, spacing: 0, content: rows)
     }
 }
 
@@ -112,13 +119,14 @@ struct PolkaMoreChoice<Choice: View>: View {
                 title
                 choice
             }
-            .padding(.horizontal, PolkaSpace.sm)
+            .polkaMoreCell()
         } else {
             GridRow {
                 title.padding(.leading, PolkaSpace.sm)
                 choice
                     .gridColumnAlignment(.trailing)
                     .padding(.trailing, PolkaSpace.sm)
+                    .padding(.vertical, PolkaSpace.xs)
             }
         }
     }
@@ -133,7 +141,7 @@ struct PolkaMoreRow: View {
     let action: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: PolkaSpace.sm) {
+        VStack(alignment: .leading, spacing: 0) {
             PolkaRule()
             PolkaMoreItem(title: title, spoken: spoken, sign: sign, close: close, action: action)
         }

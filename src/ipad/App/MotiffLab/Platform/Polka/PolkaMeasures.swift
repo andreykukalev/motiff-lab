@@ -183,6 +183,14 @@ enum PolkaMeasure {
     static let settingsCardLeast: CGFloat = 290
     /// canvas B-97, B-156: столбец разделов настроек 290
     static let settingsSections: CGFloat = 290
+    /// canvas B-133: образец оформления 84 высотой
+    static let appearancePicture: CGFloat = 84
+    /// canvas B-133: страница в образце 60 % ширины
+    static let appearancePageWidth: CGFloat = 0.6
+    /// canvas B-133: страница в образце 56 высотой
+    static let appearancePageHeight: CGFloat = 56
+    /// canvas B-138: значок приложения 64
+    static let aboutIcon: CGFloat = 64
     /// canvas B-97: круг фото или инициалов 52
     static let profilePhoto: CGFloat = 52
     /// kit rules, «Работа музыканта как опора», и описание typography.lacking (22.12): знак nodata 16 слева от строки «не хватает»

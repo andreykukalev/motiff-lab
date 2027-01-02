@@ -3,7 +3,7 @@ import XCTest
 
 /// «Настройки» (canvas B-97, B-98, B-156, B-160, B-161): the account signed in to a pretended API (PretendedServer) with its
 /// plan, the saving online, the name and the deleting asked and not done; «ИИ» before the assistant's consent, with it
-/// given and withdrawn; and the account with nobody signed in.
+/// given and withdrawn; and the account with nobody signed in, with «Оформление», «Чтение нот» and «О приложении» (B-133, B-96, B-138).
 @MainActor
 final class PolkaSettingsUITests: XCTestCase {
     func testTheAccountAndTheAssistantsConsent() throws { try signedIn(.light) }
@@ -46,7 +46,22 @@ final class PolkaSettingsUITests: XCTestCase {
         try settings("settings-signed-out", look, []) { piece in
             try piece.walk.need(piece.walk.said("Вы не вошли"), "nobody signed in")
             piece.walk.shot("settings-signed-out")
+            try page("Оформление", "ml-settings-appearance", piece)
+            try page("Чтение нот", "ml-settings-reading", piece)
+            try page("О приложении", "ml-settings-about", piece)
+            try piece.walk.press(piece.walk.element(id: "ml-settings-about-piano"), "«Звук фортепиано»")
+            try piece.walk.need(piece.walk.said("Salamander"), "whose the piano's sound is")
+            piece.walk.shot("settings-about-open")
         }
+    }
+
+    /// A page of «Настройки» opened by its section and photographed.
+    private func page(_ section: String, _ id: String, _ piece: WorkedPiece) throws {
+        let walk = piece.walk
+        if !piece.look.wide { try walk.press(walk.element(id: "ml-settings-sections-open"), "«Разделы» of «Настройки»") }
+        try walk.press(walk.button(section), "«\(section)»")
+        try walk.need(walk.element(id: id), "the page «\(section)»", timeout: 10)
+        walk.shot(String(id.dropFirst("ml-".count)))
     }
 
     /// «Настройки» opened from the library, on «Учётная запись и тариф».

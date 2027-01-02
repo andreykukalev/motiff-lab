@@ -120,7 +120,7 @@ struct PolkaTryNotesBar: View {
             .frame(minWidth: PolkaLaneMeasure.editStepWidth, minHeight: PolkaSize.controlCompact)
             .fixedSize(horizontal: true, vertical: false)
         }
-        .buttonStyle(PolkaFaceStyle())
+        .buttonStyle(PolkaFaceStyle(on: stepsOpen))
         .accessibilityLabel(text["polkaDraft.notes.step"])
         .accessibilityValue(name(of: notes.step))
         .accessibilityIdentifier("ml-try-notes-step")

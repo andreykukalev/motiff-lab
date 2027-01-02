@@ -67,12 +67,21 @@ final class DraftPageContractTests: XCTestCase {
                            now: RollPosition(tick: 960, playing: true, at: 125))
         await page.listen(RollPosition(tick: 1500, playing: true, at: 125))
         await page.bare(true)
+        _ = await page.bars()
 
-        XCTAssertEqual(record.calls.map(\.script), DraftCommand.allCases.map { "return draft.\($0.rawValue)(argument)" }, "each function once")
+        XCTAssertEqual(record.calls.map(\.script), DraftCommand.allCases.map { "return draft.\($0.rawValue)(\($0 == .bars ? "" : "argument"))" }, "each function once")
         for (command, call) in zip(DraftCommand.allCases, record.calls) {
-            XCTAssertEqual([call.argument] as NSArray, [arguments[command.rawValue]] as NSArray, "the argument of \(command)")
+            XCTAssertEqual([call.argument ?? NSNull()] as NSArray, [try XCTUnwrap(arguments[command.rawValue])] as NSArray, "the argument of \(command)")
         }
         XCTAssertEqual(record.reported, [])
+    }
+
+    func testTheBarsAnsweredAreReadWithTheirPlace() async throws {
+        let answers = try XCTUnwrap(Self.contract()["answers"] as? [String: Any])
+        let bars = await DraftPage { _, _ in answers["bars"] }.bars()
+        XCTAssertEqual(bars.compactMap(PolkaPieceBarFrame.init), [PolkaPieceBarFrame(tick: 0, line: 0, frame: CGRect(x: 60, y: 120, width: 150, height: 120))])
+        let none = await DraftPage { _, _ in nil }.bars()
+        XCTAssertTrue(none.isEmpty, "a page that shows nothing")
     }
 
     func testEveryExampleMessageDecodesAndAnotherIsReported() throws {
