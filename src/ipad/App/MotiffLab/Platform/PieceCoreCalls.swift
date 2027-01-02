@@ -175,6 +175,7 @@ extension PieceCore {
         case playlistsRekey = "playlists.rekey"
         case playlistsMigrate = "playlists.migrate"
         case playlistsResolve = "playlists.resolve"
+        case stackResolve = "stack.resolve"
         case observations = "observations"
         case observationsAdd = "observations.add"
         case observationsEdit = "observations.edit"

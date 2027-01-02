@@ -27,8 +27,6 @@ struct PolkaPieceScreen: View {
     /// What the assistant's panel is given from outside the piece; nil: a consent of the piece's own and no way to the
     /// account.
     let assistant: PolkaAssistantLinks?
-    /// Whether the piece asks where to begin as it opens: not one of the stack, which is there to go on with.
-    let asks: Bool
     /// What the piece shows first in place of its notes; `landed` then says that it is shown.
     let landing: PolkaPieceLanding?
     let landed: () -> Void
@@ -62,7 +60,7 @@ struct PolkaPieceScreen: View {
     @Environment(\.colorScheme) private var colorScheme
 
     init(piece: OpenPiece, panel: String? = nil, details: PolkaPieceDetails? = nil, links: PolkaLabelLinks? = nil,
-         assistant: PolkaAssistantLinks? = nil, asks: Bool = true, landing: PolkaPieceLanding? = nil, landed: @escaping () -> Void = {},
+         assistant: PolkaAssistantLinks? = nil, landing: PolkaPieceLanding? = nil, landed: @escaping () -> Void = {},
          saved: @escaping @MainActor (URL) -> Void, back: @escaping () -> Void) {
         let piece = landing?.landing(piece) ?? piece
         _session = StateObject(wrappedValue: PolkaPieceSession(piece: piece, catalogue: links?.catalogue, consent: assistant?.consent))
@@ -74,7 +72,6 @@ struct PolkaPieceScreen: View {
         self.details = details
         self.links = links
         self.assistant = assistant
-        self.asks = asks
         self.landing = landing
         self.landed = landed
         self.saved = saved
@@ -197,7 +194,7 @@ struct PolkaPieceScreen: View {
                 .accessibilityHidden(sight || comparing)
                 .modifier(PolkaNotesRoom(isWhole: framePanel == nil && !covered && !sight && falling == nil, landscape: landscape ?? true))
                 .modifier(PolkaSightPages(session: session, on: sight))
-                .overlay { overNotes(sight: sight, covered: covered, cursorSign: !away && falling == nil) }
+                .overlay { overNotes(sight: sight, covered: covered) }
                 .overlay {
                     if !sight, !covered, !comparing { PolkaScrollStrip(watch: session.sheet.scrolling) }
                 }
@@ -233,7 +230,7 @@ struct PolkaPieceScreen: View {
             session.tools.acts.beside = beside
             pdf.wire(session, materials)
             others.wire(session, materials)
-            await session.appeared(at: links?.arrival?.walk, asks: asks)
+            await session.appeared(at: links?.arrival?.walk)
         }
         .onDisappear {
             session.disappeared(keeping: { [pages = pdf.session] in await pages?.stylus.leave() }, saved: saved)
@@ -296,13 +293,13 @@ struct PolkaPieceScreen: View {
 
     /// What stands over the notes: sight-reading's cover, what stands in their place, else the halves' names and the menu of
     /// a labelled place's sign.
-    @ViewBuilder private func overNotes(sight: Bool, covered: Bool, cursorSign: Bool) -> some View {
+    @ViewBuilder private func overNotes(sight: Bool, covered: Bool) -> some View {
         if sight {
             PolkaNotesSightReading(session: session).polkaOnPage()
         } else if let instead, !covered {
             instead
         } else if !covered {
-            PolkaPieceOverNotes(session: session, cursorSign: cursorSign).polkaOnPage()
+            PolkaPieceOverNotes(session: session).polkaOnPage()
             PolkaPieceLabelMenu(session: session, all: { links?.list($0) }, another: { label(true) })
         }
     }

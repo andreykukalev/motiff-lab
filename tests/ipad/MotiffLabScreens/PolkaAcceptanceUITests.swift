@@ -3,7 +3,7 @@ import XCTest
 
 /// Andrei's acceptance tests of milestone 04 (the issue is named at each), as far as the simulator can walk them and no
 /// other journey does, on a Für Elise just opened: his steps by touch, what must happen by the probe and the screen. The
-/// rest of them: the piece opened as it was left, «С начала пьесы» and the repeat with no place in PolkaOpeningUITests
+/// rest of them: the piece opened as it was left and the repeat with no place in PolkaOpeningUITests
 /// (#1116, #1173), another piece and back in ScreensUITests (#1172), the falling notes in PolkaToolsUITests (#1119).
 /// Pictures are those journeys' too. What only the ear, the Pencil or a real iPad tells stays Andrei's.
 @MainActor
@@ -29,16 +29,13 @@ final class PolkaAcceptanceUITests: XCTestCase {
                 probe.screen == "score" && probe.ready && probe.span("sel") == Self.bars5to8 && probe.on("loop")
                     && !probe.on("playing") && abs((probe.int("tick") ?? 0) - stopped) <= 1
             }
-            try walk.need(walk.element(id: "ml-begin-go-on"), "the shelf asks where to begin", timeout: 10)
             XCTAssertEqual(walk.tempo().value as? String, "50 %", "the speed it was left at")
-            XCTAssertTrue(walk.button("С начала пьесы").exists, "or to begin from the start")
 
             let play = try walk.need(walk.button("Слушать место"), "Play of the place", timeout: 20)
             try walk.see("the sound ready", timeout: 30) { play.isEnabled }
             try walk.press(play, "Play, the one touch")
             let first = try walk.until("the music again", timeout: 10) { $0.on("playing") }
             XCTAssertGreaterThanOrEqual(first.int("tick") ?? 0, stopped - 1, "from the red line, not from the place's start")
-            try walk.see("the question gone as the music starts") { !walk.button("С начала пьесы").exists }
         }
     }
 

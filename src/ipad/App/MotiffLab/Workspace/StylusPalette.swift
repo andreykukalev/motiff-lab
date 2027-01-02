@@ -133,7 +133,7 @@ final class StylusPalette: NSObject, ObservableObject {
         case .chosen, .bar, .cleared, .picked:
             close()
             unchoose()
-        case .place, .blank, .wayBack, .edgeTouched, .zoomSelection, .phraseMark, .partMark, .placeMark, .labelMark, .noteMarker, .checkFlag, .unreadPage, .differBar, .sign, .finger:
+        case .place, .blank, .edgeTouched, .zoomSelection, .phraseMark, .partMark, .placeMark, .labelMark, .noteMarker, .checkFlag, .unreadPage, .differBar, .sign, .finger:
             close()
         default:
             return false

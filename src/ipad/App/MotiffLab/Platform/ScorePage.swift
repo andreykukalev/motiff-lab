@@ -14,7 +14,7 @@ enum PageCommand: String, CaseIterable {
     case menuClosed, pen, beats, inset, highlight, bookmarks, clearLeft, outline, excerptPicture, showPage, showTick
     case firstTickOn, placeAt, lineAt, standAt, reveal, showStep, notes, checks, performance, phraseMarks, labelMarks, moveLabel, lead, layers, playing, returnToPlayhead
     case mode, playheads, writing, pressSign, onPaper, barAt, markForgotten, pageView, leave, arrive, arriveLines, turn, showEnd, concert, notesOnly, guitar, fingering, inkHidden, closed, count, differs
-    case noteNames, signs, signFrame, placeOffer, wayBack, showStretch, byHand, wholeLine, onlyWholeLines
+    case noteNames, signs, signFrame, placeOffer, showStretch, byHand, wholeLine, onlyWholeLines
     case chords, trace, asked, tries, wholePicture, strokeShown, touched
 }
 
@@ -95,7 +95,7 @@ enum PageEvent {
         case pages, laid, sheet, menu, chosen, cleared, picked, zoomSelection, bar
         case noteMarker, handles, playheadAway, checkFlag, unreadPage, differBar, performanceBar, phraseMark, partMark, placeMark, labelMark, labelSpots, labelMoved
         case phraseBoundary, phraseMoved
-        case place, heads, drag, blank, wayBack, standingTry, eyeOpened, edgeTouched
+        case place, heads, drag, blank, standingTry, eyeOpened, edgeTouched
         case coloured, tabNote, chordName, finger, sign, markMoved, markAway, ahead
     }
 
@@ -151,8 +151,6 @@ enum PageEvent {
     case heads([HeadGrip])
     case drag(PlayheadGesture)
     case blank
-    /// A corner of the place left touched, on the paper while the panels are away (page-way-back.ts).
-    case wayBack
     /// The plate of a try that stands in the piece touched, by where the try starts; `back`, its button that puts back what is written (page-tries.ts).
     case standingTry(at: Double, back: Bool)
     /// A gesture that chooses a place opened the eye of the top bar (page-notes-only.ts).
@@ -210,7 +208,6 @@ enum PageEvent {
         switch kind {
         case .laid: .laid
         case .blank: .blank
-        case .wayBack: .wayBack
         case .eyeOpened: .eyeOpened
         case .edgeTouched: .edgeTouched
         case .markAway: .markAway

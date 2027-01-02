@@ -3087,7 +3087,7 @@ Format: id · the case · what the app does · source · tests.
   ask for the same bar again, a second step and notice) ·
   `PolkaPieceUITests.addBar`, `PolkaPieceJoinTests.testTheAddedBarIsToldWithTheWayToTakeItBack`
 - `E-addbar-4` · An edge or a handle moved, or another place chosen, while «Убрать такт N» is up · the notice goes: its way back is the last step's Undo, which would now take back that other change;
-  an edge moved is told with its own, «Место теперь 1–9 · Вернуть 1–8», with the panels there too (BP-08, 24 December) ·
+  an edge moved then has the shelf's way back, and with the panels away its own notice (E-back-4) ·
   review of #1051 · `PolkaPieceCursorTests.testTheAddedBarsWayBackGoesOnceThePlaceIsAnother`
 - `E-addbar-5` · «+1 после места» on a place that ends inside the piece's last bar, «19.3–23.1» · it goes to the piece's
   end, «Добавлен 23.»; there is no bar after it, and the rest of that bar is not in the place yet · Andrei, 23.12: «+1»
@@ -3130,8 +3130,7 @@ Format: id · the case · what the app does · source · tests.
   the app's words are its own (the bar's number, «затакт») · kit rules, «Курсор звука, место и что звучит» (words only
   while it is led) · `playheads.test.mjs` «the black playhead is a line across the staves…»
 - `E-pagecursor-2` · The cursor out of sight while it stands: the page scrolled by a finger or the strip, a page turned
-  · «Вернуться к курсору · такт N» shows as it does while playing, without the line on why the page does not follow,
-  which only playing has; the page tells it as it scrolls, as no position comes while it stands · kit rules (the
+  · the shelf's way back leads to its bar as it does while playing (E-piecemap-4); the page tells it as it scrolls, as no position comes while it stands · kit rules (the
   button «когда курсор за экраном»), C-07; brief 6.8.4 item 9 · page scenario `score-sel-playhead-on-edge` steps 31–36
 - `E-pagecursor-3` · A press beside or under the ring of a place's end · the ring hangs under the end's foot, its
   centre half the brackets' width and half the ring below it (score.css `.sel-edge::after`), and takes a press within
@@ -3427,8 +3426,10 @@ PS-09; issues #1414, #1441. Format: id · the case · what the app does · sourc
   taken as if it were 48 wide · kit · `PolkaMapTests`
 - `E-piecemap-3` · The sheet led by the map, by the strip at its edge or by an arrow while the notes play · the sound goes on and the sheet stays until the
   next Play or the way back to the cursor; it is no turn to follow the music from. A finger that slips and scrolls nothing does not stop the following · kit · `tests/pages/by-hand.mjs`
-- `E-piecemap-4` · The cursor out of sight · its sign at the edge it lies past, with its bar; one touch and the sheet is back and follows again. None with the
-  panels away, nor over a PDF, which has no cursor · NT-09 · `tests/pages/by-hand.mjs`, `PolkaMapTests`
+- `E-piecemap-4` · The cursor out of sight · the shelf's way back says its bar, «Назад к такту 21», with nothing at the sheet's edge; one touch and the sheet is
+  back and follows again. Over the falling notes and with the eye closed too, as the shelf stays; with the panels away it is an action of the sheet for
+  VoiceOver alone. None over a PDF, which has no cursor · NT-09; behaviour, «Уйти и вернуться» · `tests/pages/by-hand.mjs`,
+  `PolkaWayBackTests.testTheButtonLeadsToTheCursorOutOfSightAndToThePlaceBeforeIt`
 - `E-piecemap-5` · «По страницам», the frame between two pages · the page with the frame's middle, and the frame stands over it once lifted; two pages side by
   side, the pair nearest; at the ends of the map the first and the last page, however short · assumption · `sheet-stretch.test.mjs`, `PolkaPdfLineTests.testTheFrameTurnsThePages`
 - `E-piecemap-6` · The frame where the sheet shows parts of two lines, or two pages side by side · the frame moves evenly with the sheet, the gaps between the lines
@@ -3467,34 +3468,25 @@ Format: id · the case · what the app does · source · tests.
   another own phrase left takes its turn · kit, acceptance test 11 · `PolkaWayBackTests.testThroughAnyPlacesItLeadsToTheOwnPhraseTheyBeganAt`
 - `E-back-3` · A place taken off with its cross, then another chosen · back to the one taken off while there is none; then to the phrase the chain
   began at · assumption · `PolkaWayBackTests.testAPlaceTakenOffComesBackAndAnotherPlaceLeadsToThePhraseAgain`
-- `E-back-4` · An edge led off a phrase, «+1 после места» · the same place changed, none is left; left later, the way leads to it as it was then,
-  its edges moved · assumption · `PolkaPieceCursorTests.testAnEdgeMovedIsNoNewPlace`
+- `E-back-4` · An edge led off the place · no notice while the panels are there: the way back leads to the place as it was before the gesture, its own phrase
+  first, as through any places (E-back-2); VoiceOver is told the new bars; with the panels away the notice has the way back (BP-08), and its «Вернуть» leaves the button leading where it led before the edge. «+1 после места» tells its own and leaves no place ·
+  behaviour, «Новое место сообщения не вызывает»; Andrei, 31.12 · `PolkaPieceCursorTests.testAnEdgeMovedLeavesThePlaceBeforeForTheWayBack`, `testAnEdgeTakenBackKeepsTheWayToThePlaceBefore`
 - `E-back-5` · A ramp ran as the place was left · the speed of that moment comes back, the ramp does not begin anew · assumption · none
-- `E-back-6` · «С начала пьесы» with no place chosen · the button names the cursor's beat, «17.2», and brings the cursor alone; no frame on the
-  line · assumption · `PolkaPieceAsLeftTests.testFromTheStartWithNoPlaceTheWayBackLeadsToTheCursor`
+- `E-back-6` · Another place left and the cursor out of sight, both · the button leads to the place, and the notes go with it · behaviour, «Оба случая сразу» ·
+  `PolkaWayBackTests.testTheButtonLeadsToTheCursorOutOfSightAndToThePlaceBeforeIt`
 - `E-back-7` · The place left is no longer in the notes · the place stays as it is · nothing is put in its stead · none (device check)
 - `E-back-8` · The palm's touch chose a place just before the stylus wrote · the way back it left goes with it · E-stylus rules ·
   `PolkaWayBackTests.testThePalmsPlaceLeavesNoWay`
-- `E-back-9` · The place's notes are hidden · their hints stand in the button's place; the way is kept and comes back with the notes · B-09 ·
-  none (device check)
+- `E-back-9` · The place's notes are hidden · their hints stand in the button's place while it leads nowhere; while it leads to a place or to the cursor, they are in the card of
+  «Спрятать ноты» · B-09 · `PolkaHiddenNotesTests`
 - `E-back-10` · The map divided by pages, or grown under the finger · the frame of the place left stands on its line there too, as the place does; of a
   very short place the frame is as wide as it is high · kit; NE-06 draws it on the resting map; assumption · `PolkaWayBackTests.testTheMapShowsThePlaceLeft`
-- `E-back-11` · The panels are away · the place left has two pencil corners on the paper, at the foot of its start and of its end, where its own
-  brackets would stand; none for the cursor alone; a touch goes back, the panels stay away, and the corners then stand at the place this left ·
-  NE-08 · `PolkaWayBackTests.testACornerTouchedGoesBackWithThePanelsAway`, `page-way-back.test.mjs`
-- `E-back-12` · A corner's 44 by 44 over the notes, the empty paper or the edge of the place beside it · the corner's; the edge is led from its
-  other half. A phrase's number, a label's words and a margin note's sign come before it · kit, zone 44; assumption · `tests/pages/paper.mjs`
-- `E-back-13` · The place left goes over several systems, or a part of it is out of sight · one corner on its first system, one on its last;
-  what is not on the screen is not brought · kit, «если оно на экране» · `page-way-back.test.mjs`
-- `E-back-14` · The stylus on a corner, or the palm beside it · the stylus writes, the palm goes nowhere, and where it went just before the
-  stylus came is put back: the place, all that stood with it and the way; no page turns under the stroke · ST-01, behavior 4.11.9 ·
-  `PolkaWayBackTests.testACornerUnderThePalmLeavesEverythingAsItStood`; the stylus none (device check)
-- `E-back-15` · VoiceOver with the panels away · «Вернуться к прежнему месту» among the sheet's actions, after «Показать панели» · as the other
-  gestures of the sheet · `PolkaPanelsAwayTests.testTheSheetsActionsBeginWithTheWayBackWhileThePanelsAreAway`
+- `E-back-15` · VoiceOver with the panels away · «Вернуться назад» among the sheet's actions, after «Показать панели»: nothing leads back on the paper itself ·
+  behaviour, «Других возвратов нет» · `PolkaPanelsAwayTests.testTheSheetsActionsBeginWithTheWayBackWhileThePanelsAreAway`
 - `E-back-16` · The way back's button is 88 wide, bars longer than its two lines hold · the words are drawn smaller, then end in «…»; VoiceOver
   hears them whole · kit, 1 January («Кнопка возврата», 88×60; replaces the 49×64 of 29.12) · none (layout)
-- `E-back-17` · «Повтор» touched with no place · nothing is chosen and no notice comes: the dashed frame in the shelf's middle stands out for a moment, a
-  question where to begin giving way to it, and VoiceOver hears «Место не выбрано» with what a touch of the frame takes. A line offered has its edges
+- `E-back-17` · «Повтор» touched with no place · nothing is chosen and no notice comes: the dashed frame in the shelf's middle stands out for a
+  moment, and VoiceOver hears «Место не выбрано» with what a touch of the frame takes. A line offered has its edges
   dashed in the notes all the while it is offered, not with the panels away or in sight-reading; one longer than 32 bars offers its first 32 ·
   behaviour 4.4.3, PS-07 · `PolkaPieceAsLeftTests`, `PolkaPlaceAtCursorTests`
 - `E-back-18` · The assistant chose a place and «Вернуть как было» takes it back · the way back leads where it led before the request · the button lives
@@ -3631,22 +3623,16 @@ Canvas B-23; brief of 29.12, parts 1 and 9.
   notes stay under the eyes · NT-10…NT-12 · `tests/pages/sign-rows.mjs`
 - `E-sign-rows-5` · What is printed over the staff leaves a number no room in its bar (a slur over it all) · the number stands over it; before, it
   lay on it · kit «Знак своей фразы» · `phrase-signs.test.mjs`
-- `E-phrase-open-1` · «С начала» in the shelf's middle of a piece opened as it was left (NT-01) · no place, the cursor and the notes at
-  the piece's start, no sound, the speed and the hand as they were; the shelf's way back leads to the place, or to
-  the cursor where none was chosen (E-back-6); no notice tells the place cleared, and the question does not come back · issues #1439, #1418 · `PolkaPieceAsLeftTests`
-- `E-phrase-open-3` · The piece opened as it was left, and the cursor moved or the place changed by the musician · the two
-  buttons give way to the usual middle, as after the first sound and any tap on the notes, on the cursor's own beat too, and the choice of the very place it was left at (its number, its label's sign); a piece opened from a label is not asked; scrolling, the
-  tempo, the hands and the repeat leave them · issue #1439 · `PolkaWhereToBeginTests`
+- `E-phrase-open-1` · A piece opens as it was left · the shelf's middle has its place at once, or the dashed frame, and asks nothing; the piece's start is a touch of the
+  map's start · NT-01; kit, «Открытие» · `PolkaPieceAsLeftTests`
 - `E-phrase-open-4` · The place left is no longer in the notes (a new version of the piece with fewer bars) · the piece opens
   with no place, the cursor within the piece, and the notice «Прежнего места больше нет» · nothing is put in its place ·
   `PolkaPieceAsLeftTests.testAPlaceTheNotesNoLongerHoldIsSaidToBeGone`
-- `E-phrase-open-5` · A piece left with a cursor and no place · «17.2, продолжить» beside «С начала»; VoiceOver «Продолжить: такт 17,
-  доля 2» · NT-01 draws only a phrase · `PolkaPieceAsLeftTests.testAPieceLeftWithACursorAloneAsksToo`
 - `E-phrase-open-6` · The piece left, or the app put away, before it is back where it was left, or with no sound to tell the
   cursor · the point kept before stays, and with no sound its cursor and hand; a place chosen with no sound is kept with the cursor
   at its start, where a new place puts it · where the musician stopped is never lost
   to a piece that did not open whole · `PolkaPieceAsLeftTests`
-- `E-phrase-open-2` · A piece opens at its start with no place (never played, or left so) · the shelf asks nothing;
+- `E-phrase-open-2` · A piece opens at its start with no place (never played, or left so) · the dashed frame;
   on the map divided by phrases the piece after the last boundary is the plain line, with no
   words (Andrei, 22.12: the unmarked rest), every tenth bar numbered as it grows · brief 4.3.18, NT-08 · `PolkaMapTests`
 - `E-phrase-end-1` · The pencil's tool is tapped in the piece's last bar past its last note · the boundary lands at
@@ -3917,8 +3903,7 @@ Brief 4.3.15, 4.4.9 to 4.4.14, 4.6.9, 7.1 rules 13 to 19; kit rules (revision 54
   alone; in a third the views' words take a second line before the × gives way · IN-50, IN-51 · `PolkaNarrowRowsTests.testTheLanesViewsAndTheirCloseFitAThirdOfTheScreen`
 - `E-large-24` · The panel is open and the PDF is shown · it closes, so its button is not lit over the pages; pressed there it brings
   the lanes back in their view, and their × leads to the PDF · walk of 1.29 · `PolkaPdfBesideTests.testTheFallingNotesComeBackFromOverThePdf`
-- `E-large-25` · The cursor is off the sheet over the falling notes · no sign «21.» there: the lanes show the cursor's moment, and the sheet follows
-  it again with the next Play · NT-09 is of the notes' screen; Andrei's build 1.30 · none (device check)
+- `E-large-25` · The cursor is off the sheet over the falling notes · the shelf's way back leads to it (E-piecemap-4) · behaviour, «Падающие ноты» · none (device check)
 - `E-large-26` · «Закладки» while the panel is open · the top bar stays whole; its list opens at the side and closes the panel (E-large-18); under 500 wide the
   button is not there (E-bookmark-9) · instruction of 1.01, part 12 · none (layout)
 - `E-large-27` · «Лентой» in landscape with an odd number of pages · the last one, with none beside it, in the middle · Andrei's build 1.30 ·
@@ -4125,6 +4110,8 @@ the pull request. Format: id · the case · what the app does · source · tests
 
 Brief of 29.12 and `design/polka/behavior.ru.md`; canvas NT-10 to NT-12, IN-32, IN-46.
 
+- `E-eye-0` · What the eye leaves · what the musician's hand put there: the handwriting, «Закраска», their finger digits; all else is the app's and goes · behaviour,
+  «Только ноты» · `page-notes-only.test.mjs`, `tests/pages/bar-fill.mjs`
 - `E-eye-1` · What opens the eye by itself · a place chosen, a boundary set or its tool taken, the trace, an answer's or an observation's places
   shown, a gesture that begins one of these; a touch that only puts the cursor, the sound, the repeat, the panels put away or
   brought back leave it closed · the note's «opens by itself» read narrowly: the cursor is not a mark on the notes ·
@@ -4562,7 +4549,7 @@ Format: id · the case · what the app does · source · tests.
   закладку») · the action's words are never cut: the notice's words wrap, and where they would have less than about one
   long word's width the action goes under them · kit «Многозадачность» (nothing is cut or lost in a narrow window) ·
   `PolkaNarrowRowsTests.testANoticeInItsOwnWidthCutsNothing`, `testANoticeInANarrowWindowGrowsInHeight`
-- `E-notice-2` · What the notes' screen tells: for the kit's 4 s («Место теперь 1–9 · Вернуть 1–8»), or for as long as it lasts (the
+- `E-notice-2` · What the notes' screen tells: for the kit's 4 s («Фраза 2 убрана из закладок · Вернуть»), or for as long as it lasts (the
   zoom's «Обычный размер», a label's walk, the sound's loading, «След работы») · one line of words with the action underlined, in the
   height of the line of the whole piece (32) and on it, so no note is under it; in the middle, or right of «Стр. | Фразы» where it
   would lie on that; no frame, no shadow, no (i): what only explains the words is VoiceOver's. What is told clears the map beside it for
@@ -5297,12 +5284,24 @@ What this part says of writing holds while the pencil is on.
   as that playlist holds it · the playlist stays as it is now, never the one copy deleted · self-decided ·
   `LibraryStackTests.testAPlaylistChangedSinceStays`, `testAStepTakenBackLateDeletesNoOnlyCopy`
 - `E-stack-7` · A second playlist of the stack on one day · «Стопка 30 декабря (2)» · self-decided · `LibraryStackTests`
-- `E-stack-8` · A piece of the stack is deleted, or its file has another name · deleted, it leaves the stack; renamed, or
+- `E-stack-8` · A piece of the stack is deleted, or its file has another name · deleted, it leaves the stack (on one shared with other iPads it is unseen here and stays on theirs, E-stack-13); renamed, or
   its file cannot be read for now, it stays, and can be taken off and moved (one
   renamed in Files leaves it if the playlists change before its new file is read) · brief 4.1.22, the rest self-decided · `PieceStackTests`, `LibraryStackTests`
 - `E-stack-9` · The stack's file is damaged · it is put aside and the stack is empty; one that cannot be read for now is left as it is,
   and nothing is put on the stack until it can be · self-decided · `LibraryStackTests.testAFileThatIsNoStackIsPutAsideAndOneThatCannotBeReadIsLeft`
 - `E-stack-10` · Main and Test · each has a stack of its own; clearing Test's library clears its stack · as the library's · `TestLibraryTests`
+- `E-stack-11` · Two iPads change the stack without a network · every change counts; for one piece the last action, for the order the
+  later one, the other's new pieces at the end · behavior.md part 11, 0054 · `StackMergeTests`, `StackSyncTests`
+- `E-stack-12` · Two stacks meet for the first time · united without repeats and without a question; no playlist's · behavior.md part 11;
+  a piece taken off one of them before stays if it is on the other · `StackMergeTests`, `StackSyncTests`
+- `E-stack-13` · A piece of the stack is on another iPad only, or was deleted from this one's library · not shown here, and it stays
+  there at its place; «Убрать все» and «Заменить стопку» here leave it · behavior.md part 11, the rest self-decided · `StackSyncTests`
+- `E-stack-14` · The stack changes on another iPad while a piece is open, or while «Отменить» is offered · the piece stays open; the
+  step takes back what it did and leaves the other's change · behavior.md part 11, the step self-decided · `PieceStackTests`
+- `E-stack-15` · The stack is erased online with the account's data · it stays on this iPad and goes online again only once it
+  changes here · as the playlists · `StackSyncTests`
+- `E-stack-16` · An iPad's clock is wrong · times go by the server's clock, and an action is always later than what the iPad has seen ·
+  self-decided · `StackSharingTests`, `StackMergeTests`, `StackSyncTests`
 
 ### The list under the piece's title (canvas SP-01, SP-02)
 
@@ -5380,7 +5379,7 @@ What this part says of writing holds while the pencil is on.
 - `E-aside-4` · A piece of the stack not opened yet · opened ahead with a picture of its first sheet, in the stack's order from the one on the screen, at
   most eight and 64 MB of files, while nothing sounds; one not ready by then opens as before. No picture of a PDF or a recording, and none where
   the notes' room has another size by then · part 11; the numbers self-decided · `HeldPiecesTests`, `SheetPictureTests`
-- `E-aside-5` · A piece of the stack opens for the first time · it is not asked where to begin: it stands where it was left · part 11, «без вопросов»
+- `E-aside-5` · A piece of the stack opens for the first time · nothing is asked: it stands where it was left · part 11, «без вопросов»
 - `E-aside-6` · The file of a piece out of sight changes (the sync brought another version, notes were read from its PDF, a label renamed in every
   piece) · it is closed with nothing written over that file and opens anew; its steps to undo are gone, nothing else is · self-decided ·
   `HeldPiecesTests.testAPieceWhoseFileIsAnothersByNowOpensAnew`, `PieceFileKeeperTests.testAFileWrittenByAnotherIsNoLongerThePieces`

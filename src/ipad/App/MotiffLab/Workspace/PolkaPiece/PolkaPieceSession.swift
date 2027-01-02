@@ -130,7 +130,6 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
         tools.drafts.wire(self)
         offers.line.sounding = { [weak self] in self?.sounding($0) ?? $0 }
         wayBack.leadBar = { [weak self] in self?.leadBar == true }
-        wayBack.corners.follow(wayBack, panels: tools.panels)
         following.formUnion(PolkaAwayTold.following(told, tools: tools, player: player, text: text))
         tools.takes.tell = { [told, text] in told.show(PolkaTakes.removed($0, text)) }
         tools.wire(to: piece, cursorMoved: { [weak self] in self?.syncPlayheads() }, stopNotes: { [weak self] in self?.stopSound() },
@@ -138,7 +137,7 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
                    // The pencil's lens has the notes to itself: it goes as the window opens.
                    opened: { [weak self] in self.map { PolkaPencil($0).putAway() } },
                    stepPlace: { [weak self] by in self?.phrases.arrows.go(after: by > 0) },
-                   goBack: { [weak self] in self.map { PolkaPalm($0).goesBack() } }, eyeOpened: { [weak self] in self?.sheet.eye.open() })
+                   eyeOpened: { [weak self] in self?.sheet.eye.open() })
         sheet.eye.wire(score: score, tools: tools)
         // The neighbouring own phrase arrives with its notes hidden while the notes are (brief 4.9.5).
         phrases.arrows.choosing = { [weak self] on in
@@ -158,7 +157,6 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
         if !sheet.eye.on { tools.trace.touched(at: beat.lowerBound) }
         let stood = player.tick
         wayBack.cursor.tapped(from: stood, beat: beat, at: .now)
-        offers.asLeft.answer()
         player.apply(.place(beat.lowerBound))
         score.stylus.hand.did { [weak self] in self?.player.apply(.place(stood)) }
     }
@@ -215,8 +213,8 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
     }
 
     /// The place changed: the model takes what sounds now (`sounding`), with how the musician changed the place, for where
-    /// the one cursor goes (17.12). An edge moved is told with its way back, but «+1 после места», which tells its own (`tellAdded`); a
-    /// new place is said to VoiceOver alone, since the shelf shows it and the way back (kit behaviour, «Сообщения»). A notice whose way
+    /// the one cursor goes (17.12). A new place is said to VoiceOver alone, since the shelf shows it and the way back
+    /// (kit behaviour, «Сообщения»); an edge moved leaves the place before for that way back (`edgeMoved`). A notice whose way
     /// back takes back another place than this one goes (`Notice.made`).
     private func playRangeChanged(_ range: FocusModel.PlayRange?) {
         if let made = notice?.made, range?.range != made { told.close() }
@@ -226,6 +224,7 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
         if let back { leadBar = back.leadBar }
         let change = (back?.cursor ?? wayBack.cursor.takeReturning()).map(PlaybackModel.PlaceChange.back)
             ?? Self.placeChange(score.selectionModel.changed)
+        if change == .edge, !addingBar { edgeMoved() }
         let before = player.tick
         let after = player.apply(.select(sounding(range?.range), change))
         wayBack.cursor.placed(from: before, to: after.tick)
@@ -235,12 +234,18 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
             if change == .new { wayBack.chose(place.onset..<place.end) }
             say(placeWords.chosen(address(of: place)))
         }
-        if change == .edge, !addingBar, let place = chosen, notice?.made != place.onset..<place.end,
-           let moved = placeWords.moved(score.selectionModel.steps.done.last, to: place, beats: player.barBeats) {
-            show(moved)
-        }
         if change != .kept { wayBack.cursor.forgetTap() }
         labels.menuFollows(pagesMoved: false)
+    }
+
+    /// The musician led an edge of the place, before the player follows («+1 после места» tells its own, `tellAdded`): the way back leads to
+    /// the place as it was, and where the panels and the shelf with it are away the notice has that way (BP-08); else VoiceOver alone is told.
+    private func edgeMoved() {
+        guard let step = score.selectionModel.steps.done.last, let place = score.selectionModel.selection,
+              let moved = placeWords.moved(step, to: place, beats: player.barBeats) else { return }
+        wayBack.left(by: step)
+        if !tools.panels.away { return say(moved.spoken ?? moved.text) }
+        if notice?.made != place.onset..<place.end { show(moved) }
     }
 
     /// How a step of the place's history moves the one cursor (17.12, kit «Курсор звука, место и что звучит», brief 6.8.4
@@ -292,15 +297,11 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
     }
 
     /// The musician takes the place off or puts another in its stead, before the player follows: the way back has it
-    /// (PolkaWayBack), and VoiceOver is told of a place taken off. «С начала пьесы» leaves it by itself (`leavesForStart`).
+    /// (PolkaWayBack), and VoiceOver is told of a place taken off.
     private func placeLeft() {
-        guard !offers.asLeft.clearing, let step = score.selectionModel.steps.done.last else { return }
+        guard let step = score.selectionModel.steps.done.last else { return }
         wayBack.left(by: step)
         if step.after == nil, let before = score.selectionModel.selection { say(placeWords.cleared(address(of: before))) }
-    }
-
-    func leavesForStart(cursor: Double) {
-        wayBack.leftForStart(cursor: cursor)
     }
 
     /// What VoiceOver alone is told, since the screen shows it where it changed.
@@ -313,6 +314,7 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
     func bringPlaceBack(cursor: Double? = nil) {
         wayBack.cursor.bringBack(to: score.selectionModel.steps.canUndo ? cursor : nil)
         told.close()
+        wayBack.undoesLastStep()
         score.undoSelection()
     }
 

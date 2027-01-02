@@ -56,7 +56,7 @@ struct PolkaOtherNotesScreen: View {
                                     make: others.mayBecomeMain ? { await others.becomeMain(by: $0) } : nil)
                     .polkaAway(away)
                 PolkaPieceNotes(session: session, spoken: true)
-                    .overlay { PolkaPieceOverNotes(session: session, cursorSign: !away && falling == nil).polkaOnPage() }
+                    .overlay { PolkaPieceOverNotes(session: session).polkaOnPage() }
                     .overlay { PolkaScrollStrip(watch: session.sheet.scrolling) }
             }
             .onChange(of: layout.side == nil, initial: true) { _, window in open.isWindow = window }

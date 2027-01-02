@@ -171,7 +171,7 @@ struct PolkaToolsPanel: View {
         .buttonStyle(PolkaPressStyle(cornerRadius: 0))
         .accessibilityIdentifier("ml-tools-show")
         if hiding.handsOffered { PolkaHiddenHands(hiding: hiding, text: text).polkaToolRow() }
-        if !PolkaPieceShelfBack.offersHints(hidden: hiding.hidden, leadsBack: wayBack.leads != nil) {
+        if !PolkaPieceShelfBack.offersHints(hidden: hiding.hidden, leadsBack: wayBack.stands) {
             PolkaHiddenHints(hiding: hiding, rhythm: session.tools.rhythm, text: text, soundWaits: session.soundWaits).polkaToolRow()
         }
     }

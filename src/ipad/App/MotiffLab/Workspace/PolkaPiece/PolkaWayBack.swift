@@ -1,15 +1,15 @@
 import Foundation
 
 /// The way back to the place the musician left (kit behaviour, «Уйти и вернуться»; canvas NE-05…NE-09; issue #1418): the one owner of
-/// where the shelf's button and the empty frame on the map's line of the piece lead. A new place, however it was chosen, leaves the one before
+/// where the shelf's button and the empty frame on the map's line of the piece lead. A new place, however it was chosen, and an edge moved leave the one before
 /// here with the cursor, the repeat, the hand, the speed and «+1 перед местом» as they stood; through a chain of places it stays the own
-/// phrase the chain began at (`Way`). It has no time limit, is not kept in the piece's file and ends with the screen. The session
+/// phrase the chain began at (`Way`). With no place to go back to the button leads to the cursor while it is out of sight (`cursorAway`; NT-09). It has no time limit, is not kept in the piece's file and ends with the screen. The session
 /// tells it what changed the place, and hands the player what comes back.
 @MainActor
 final class PolkaWayBack: ObservableObject {
     /// How the piece stood when its place was left.
     struct Stood: Equatable {
-        /// nil where «С начала пьесы» left the cursor alone.
+        /// nil where none was chosen.
         var place: SelectionSpan?
         var cursor: Double
         var repeats: Bool
@@ -23,7 +23,7 @@ final class PolkaWayBack: ObservableObject {
     struct Way: Equatable {
         /// The one a new place left.
         var kept: Stood?
-        /// The one taken off, by its cross or by «С начала пьесы», until there is a place again.
+        /// The one taken off, by its cross, until there is a place again.
         var cleared: Stood?
 
         /// Where the way leads from `place`; nil where there is nothing to go back to.
@@ -57,8 +57,8 @@ final class PolkaWayBack: ObservableObject {
     }
 
     @Published private(set) var way = Way()
-    /// The place left on the paper while the panels are away.
-    let corners: PolkaWayBackCorners
+    /// The bar the cursor is in while it is out of sight, as the page tells it (`ScoreController.playheadAway`); nil while it shows.
+    @Published private(set) var cursorAway: Double?
     /// Where the cursor stood before a double tap's first tap moved it.
     var cursor = PolkaCursorReturn()
     /// Whether «+1 перед местом» is on; set once, by the session, which owns it.
@@ -67,16 +67,21 @@ final class PolkaWayBack: ObservableObject {
     private var going: (to: Stood, from: SelectionSpan?)?
     /// What a gesture left as it began: every change it makes of the place is one leaving.
     private var gesture: (name: String, stood: Stood, way: Way)?
+    /// The musician's last step: the place it led to, and the ways as they were before it.
+    private var lastStep: (to: Range<Double>?, way: Way)?
     private let score: ScoreController
     private let player: Player
 
     init(score: ScoreController, player: Player) {
         self.score = score
         self.player = player
-        corners = PolkaWayBackCorners(score: score)
+        score.$playheadAway.removeDuplicates().assign(to: &$cursorAway)
     }
 
-    /// Where the button leads now.
+    /// Whether the button has somewhere to lead.
+    var stands: Bool { leads != nil || cursorAway != nil }
+
+    /// The place the button leads to now; nil for none, and then it leads to the cursor out of sight.
     var leads: Stood? { way.leads(from: chosen?.ticks, taken: score.selectionModel.taken) }
 
     private var chosen: SelectionSpan? { SelectionSpan(score.selectionModel.chosen) }
@@ -91,13 +96,15 @@ final class PolkaWayBack: ObservableObject {
             if let gesture, gesture.name == name { began = (gesture.stood, gesture.way) }
             gesture = (name, began.stood, began.way)
         }
+        lastStep = (after, began.way)
         leave(began.stood, for: after, from: began.way)
     }
 
-    /// The place is about to be taken off, or the cursor alone moved to the piece's start, from where it stood at `cursor`
-    /// («С начала пьесы»). Changes `way`.
-    func leftForStart(cursor: Double) {
-        leave(stood(at: chosen, cursor: cursor), for: nil, from: way)
+    /// The musician's last step is about to be undone («Вернуть» of an edge moved): the ways are again as they were before it. Changes `way`.
+    func undoesLastStep() {
+        guard let lastStep, lastStep.to == chosen?.ticks else { return }
+        self.lastStep = nil
+        takeBack(to: lastStep.way)
     }
 
     /// A place chosen where there was none. Changes `way`.
@@ -124,18 +131,13 @@ final class PolkaWayBack: ObservableObject {
 
     // MARK: - Going back
 
-    /// The button, and a corner on the paper: the place left comes back with all that stood with it, and the notes go to it; the sound
-    /// goes on if it played. The way then leads to the place this left. Changes the place, or the cursor alone.
+    /// The button: the place left comes back with all that stood with it, and the notes go to it; the sound goes on if it played. The
+    /// way then leads to the place this left. With no place left the notes go to the cursor and follow the sound again (B-66). Changes the
+    /// place, or what shows.
     func go() {
-        guard going == nil, let to = leads else { return }
+        guard going == nil else { return }
         PolkaSpeed.untilDrawn(PolkaSpeed.tap)
-        guard let place = to.place else {
-            way.cleared = nil
-            player.apply(.place(to.cursor))
-            bring(to)
-            Task { await show(to.cursor) }
-            return
-        }
+        guard let to = leads, let place = to.place else { return score.returnToPlayhead() }
         going = (to, chosen)
         Task {
             await score.restore(place)
@@ -144,27 +146,6 @@ final class PolkaWayBack: ObservableObject {
             await show(place.ticks.contains(to.cursor) ? to.cursor : place.onset)
         }
     }
-
-    /// Everything as it stood at `before`, with its `way`, once what a touch of the palm's chose has landed; a place taken off is taken off
-    /// again. The notes stay where they are, under the stylus. Changes the place, the player and `way`.
-    func putBack(_ before: (stood: Stood, way: Way)) async {
-        await MusicCore.run {}
-        await score.showSelection()
-        if let place = before.stood.place {
-            going = (before.stood, chosen)
-            await score.restore(place)
-            going = nil
-        } else {
-            score.clearSelection(step: false)
-            score.focusModel.updatePlayRange()
-            player.apply(.place(before.stood.cursor))
-            bring(before.stood)
-        }
-        takeBack(to: before.way)
-    }
-
-    /// How everything stands now, for `putBack`.
-    var stands: (stood: Stood, way: Way) { (stood(at: chosen, cursor: player.tick), way) }
 
     /// Brings the notes to `tick`, but not under the stylus, which writes on the bars it came down at.
     private func show(_ tick: Double) async {
