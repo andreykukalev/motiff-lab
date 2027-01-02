@@ -115,14 +115,14 @@ final class PolkaNotesOnlyTests: XCTestCase {
         let there = await session.offers.line.take()
         XCTAssertTrue(there)
         XCTAssertEqual(chosen(session), phrases[0].span)
-        XCTAssertEqual(session.wayBack.leads?.place?.ticks, phrases[2].span, "the way leads to what they took off")
+        XCTAssertEqual(session.wayBack.leads, phrases[2].span, "the way leads to what they took off")
         let left = try XCTUnwrap(session.leavingNow())
         XCTAssertNil(left.passage, "the piece is not left at the line")
         XCTAssertFalse(left.loop)
         session.phrases.choose(phrases[1])
         await until { self.chosen(session) == phrases[1].span }
         XCTAssertNil(session.score.selectionModel.steps.done.last?.before, "Undo goes back to no place")
-        XCTAssertEqual(session.wayBack.leads?.place?.ticks, phrases[2].span)
+        XCTAssertEqual(session.wayBack.leads, phrases[2].span)
         XCTAssertEqual(session.leavingNow()?.passage, phrases[1].span)
     }
 
@@ -132,7 +132,7 @@ final class PolkaNotesOnlyTests: XCTestCase {
         session.phrases.choose(phrases[0])
         await until { self.chosen(session) == phrases[0].span }
         session.score.clearSelection()
-        XCTAssertEqual(session.wayBack.leads?.place?.ticks, phrases[0].span)
+        XCTAssertEqual(session.wayBack.leads, phrases[0].span)
         let there = await session.offers.line.take()
         XCTAssertTrue(there)
         XCTAssertEqual(chosen(session), phrases[0].span)

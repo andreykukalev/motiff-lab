@@ -43,23 +43,28 @@ final class PolkaPageTests: XCTestCase {
         XCTAssertEqual(try ground(of: frame(away: true, fills: true)), Ground.night)
     }
 
-    /// E-sight-5: read at sight, the notes end above the words of the page in view, higher for a larger text; else they have
-    /// the whole room.
-    func testTheNotesEndAboveTheNumberOfThePageAtSight() throws {
+    /// E-sight-5, E-sight-7: read at sight, the notes begin under the exit slider and end above the words of the page in view,
+    /// higher for a larger text; else they have the whole room.
+    func testTheNotesStandBetweenTheSliderAndTheNumberOfThePageAtSight() throws {
         let session = PolkaPieceSession(piece: OpenPiece(id: 9_000_781, title: "None", pages: [], timemap: ""))
         session.score.handle(.pages(first: 1, last: 1, count: 4))
+        var top: CGFloat = 0
         func height(atSight on: Bool, _ size: DynamicTypeSize = .large) throws -> CGFloat {
             var notes: CGFloat = 0
             _ = try ground(of: PolkaColor.page
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { notes = $0 }
+                .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named("room")).minY } action: { top = $0 }
                 .modifier(PolkaSightPages(session: session, on: on))
+                .coordinateSpace(.named("room"))
                 .dynamicTypeSize(size))
             return notes
         }
         let room = try height(atSight: false)
-        let words = try room - height(atSight: true)
+        XCTAssertEqual(top, 0)
+        let words = try room - height(atSight: true) - PolkaExitSlider.room
+        XCTAssertEqual(top, PolkaExitSlider.room)
         XCTAssertGreaterThan(words, PolkaSpace.sm + 10, "a line of words and the space under it")
-        XCTAssertGreaterThan(try room - height(atSight: true, .accessibility3), words)
+        XCTAssertGreaterThan(try room - height(atSight: true, .accessibility3) - PolkaExitSlider.room, words)
     }
 
     /// Under the lanes, which follow the theme, the shelf's empty place does too; over their notes it is the page.

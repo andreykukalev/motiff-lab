@@ -57,13 +57,13 @@ final class PolkaAssistantActsTests: PolkaActsTestCase {
         session.phrases.choose(first)
         await until { self.chosen(session) == first.span && session.player.selection == first.span }
         session.phrases.choose(second)
-        await until { self.chosen(session) == second.span && session.wayBack.leads?.place?.ticks == first.span }
+        await until { self.chosen(session) == second.span && session.wayBack.leads == first.span }
         try await ask(session, "app.choose", #"{"place": \#(phrase(3))}"#)
-        XCTAssertEqual(session.wayBack.leads?.place?.ticks, second.span)
+        XCTAssertEqual(session.wayBack.leads, second.span)
         _ = session.tools.acts.told(for: "q1")
         await session.tools.acts.takeBack("q1")
         XCTAssertEqual(chosen(session), second.span)
-        XCTAssertEqual(session.wayBack.leads?.place?.ticks, first.span)
+        XCTAssertEqual(session.wayBack.leads, first.span)
     }
 
     /// The musician's own change of the same thing since: nothing of the request goes back, and it says so.

@@ -124,12 +124,10 @@ const SPOKEN_BARS = new Map([
     ["drafts.anchorLabel", "the aria-label of the page's mark of an anchor"],
     ["performance.markerLabel", "the aria-label of the page's marker of a version"],
 ]);
-/** Words the shelf writes on the screen, the one place the kit gives the word to («Порядок на полке, 1194», «Кнопка возврата»; canvas NT-02, NE-27). */
+/** Words the shelf writes on the screen, the one place the kit gives the word to («Порядок на полке, 1194»; canvas NT-02). */
 const ON_THE_SHELF = new Map([
     ["polkaPiece.place.bars", "the place in the middle of the shelf, «Такты 4–8»"],
     ["polkaPiece.place.bar", "the place in the middle of the shelf, «Такт 22»"],
-    ["polkaPiece.wayBack.bars", "the way back, «Назад к тактам 4–8»"],
-    ["polkaPiece.wayBack.bar", "the way back, «Назад к такту 25»"],
 ]);
 /** Texts of the interface before 2.0 that no screen of «Полка» shows yet: each is rewritten with the screen that shows it. */
 const NOT_ON_A_SCREEN_YET = new Map([

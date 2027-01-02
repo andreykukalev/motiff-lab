@@ -52,7 +52,7 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
     var following: Set<AnyCancellable> = []
     /// Whether `wire` ran.
     var wired: Bool { !following.isEmpty }
-    /// The way back to the place left (PolkaWayBack), and where the cursor stood before a tap on the notes.
+    /// The place left (PolkaWayBack), and where the cursor stood before a tap on the notes.
     let wayBack: PolkaWayBack
     private var turning: OSSignpostIntervalState?
 
@@ -71,7 +71,7 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
         offers = PolkaPieceOffers(piece: piece, score: score, player: player, atCursor: phrases.atCursor, text: text)
         labels = PolkaPieceLabelsModel(piece: piece, score: score, player: player, text: text, catalogue: catalogue)
         tools = PolkaPieceTools(piece: piece, score: score, player: player, text: text, consent: consent ?? AssistantConsent())
-        wayBack = PolkaWayBack(score: score, player: player)
+        wayBack = PolkaWayBack(score: score)
         phrases.host = self
         labels.host = self
         score.rest.opens(with: FirstSheets.shared.take(piece), project: piece.own?.id)
@@ -129,7 +129,6 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
         offers.wire(host: self, tools: tools, told: told)
         tools.drafts.wire(self)
         offers.line.sounding = { [weak self] in self?.sounding($0) ?? $0 }
-        wayBack.leadBar = { [weak self] in self?.leadBar == true }
         following.formUnion(PolkaAwayTold.following(told, tools: tools, player: player, text: text))
         tools.takes.tell = { [told, text] in told.show(PolkaTakes.removed($0, text)) }
         tools.wire(to: piece, cursorMoved: { [weak self] in self?.syncPlayheads() }, stopNotes: { [weak self] in self?.stopSound() },
@@ -213,33 +212,30 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
     }
 
     /// The place changed: the model takes what sounds now (`sounding`), with how the musician changed the place, for where
-    /// the one cursor goes (17.12). A new place is said to VoiceOver alone, since the shelf shows it and the way back
-    /// (kit behaviour, «Сообщения»); an edge moved leaves the place before for that way back (`edgeMoved`). A notice whose way
+    /// the one cursor goes (17.12). A new place is said to VoiceOver alone, since the shelf shows it
+    /// (kit behaviour, «Сообщения»); an edge moved leaves the place before for the map (`edgeMoved`). A notice whose way
     /// back takes back another place than this one goes (`Notice.made`).
     private func playRangeChanged(_ range: FocusModel.PlayRange?) {
         if let made = notice?.made, range?.range != made { told.close() }
         offers.asLeft.ends()
         let chosen = score.selectionModel.selection
-        let back = wayBack.arrives(at: chosen)
-        if let back { leadBar = back.leadBar }
-        let change = (back?.cursor ?? wayBack.cursor.takeReturning()).map(PlaybackModel.PlaceChange.back)
+        let change = wayBack.cursor.takeReturning().map(PlaybackModel.PlaceChange.back)
             ?? Self.placeChange(score.selectionModel.changed)
         if change == .edge, !addingBar { edgeMoved() }
         let before = player.tick
         let after = player.apply(.select(sounding(range?.range), change))
         wayBack.cursor.placed(from: before, to: after.tick)
         syncPlayheads()
-        if let back { wayBack.bring(back) }
-        if let place = chosen, change == .new || back != nil {
-            if change == .new { wayBack.chose(place.onset..<place.end) }
+        if let place = chosen, change == .new {
+            wayBack.chose(place.onset..<place.end)
             say(placeWords.chosen(address(of: place)))
         }
         if change != .kept { wayBack.cursor.forgetTap() }
         labels.menuFollows(pagesMoved: false)
     }
 
-    /// The musician led an edge of the place, before the player follows («+1 после места» tells its own, `tellAdded`): the way back leads to
-    /// the place as it was, and where the panels and the shelf with it are away the notice has that way (BP-08); else VoiceOver alone is told.
+    /// The musician led an edge of the place, before the player follows («+1 после места» tells its own, `tellAdded`): the place as it was is
+    /// the one left, and where the panels and the shelf with it are away the notice has that way (BP-08); else VoiceOver alone is told.
     private func edgeMoved() {
         guard let step = score.selectionModel.steps.done.last, let place = score.selectionModel.selection,
               let moved = placeWords.moved(step, to: place, beats: player.barBeats) else { return }
@@ -296,7 +292,7 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
         Task { await score.select(edges.lowerBound, edges.upperBound) }
     }
 
-    /// The musician takes the place off or puts another in its stead, before the player follows: the way back has it
+    /// The musician takes the place off or puts another in its stead, before the player follows: it is the one left
     /// (PolkaWayBack), and VoiceOver is told of a place taken off.
     private func placeLeft() {
         guard let step = score.selectionModel.steps.done.last else { return }

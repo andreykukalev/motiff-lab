@@ -3,7 +3,8 @@
 // by its line (#495 UX-08): the line taken, its places and its letting go go to Swift (`drag`), and where the line is
 // (`heads`), so a finger there is never the pen's. Before the modes a cobalt line stands at the sounding moment with a wash
 // over its bar (testing item 4). While the cursor is out of sight, playing or not (C-07, brief 6.8.4 item 9), the bar it
-// is in goes to Swift (`playheadAway`, -1 when it is back), for «Назад к такту…» (`returnToPlayhead`).
+// is in goes to Swift (`playheadAway`, -1 when it is back), which has had no way back to it since 2 January; `returnToPlayhead` is the
+// page scenarios' (tests/contracts/page-scenarios).
 import { ScorePlayheadMarks, overlayMark } from "../playheads.js";
 import { ScoreGrab, ScorePress } from "../playhead-grab.js";
 import type { Playhead } from "../score-geometry.js";
@@ -70,7 +71,7 @@ export const grabs = new ScoreGrab({
     // took the line there), which its press never reached; elsewhere its click's (page-taps.ts).
     tapped: (handle, event) => {
         if (handle === "black") {
-            places.tapped(event);
+            places.tapped(event, shortPress.pressedAt);
             // Held long, it is no short tap by itself: said, so that the app's word of the same touch makes no second one of it (page-touch.ts).
             shortPress.forgive();
         }

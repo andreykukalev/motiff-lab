@@ -8,6 +8,7 @@ import { test } from "node:test";
 import {
     EDGE_REACH,
     DOUBLE_TAP_MS,
+    DOUBLE_TAP_REACH,
     doubleTap,
     drawnRange,
     edgeHandles,
@@ -167,12 +168,14 @@ test("how the selection changed: a new one over one there was is a replace, the 
     assert.equal(placeChange("tapInside", true), "none");
 });
 
-test("a double tap is a second tap soon and near", () => {
-    const first = { time: 1000, x: 100, y: 100 };
+test("a double tap is a second tap soon and near, however long either is pressed", () => {
+    const first = { pressed: 900, lifted: 1000, x: 100, y: 100 };
+    const second = (pressed, x = 100, y = 100) => ({ pressed, lifted: pressed + 200, x, y });
     assert.equal(doubleTap(null, first), false);
-    assert.equal(doubleTap(first, { time: 1000 + DOUBLE_TAP_MS, x: 110, y: 110 }), true);
-    assert.equal(doubleTap(first, { time: 1001 + DOUBLE_TAP_MS, x: 100, y: 100 }), false);
-    assert.equal(doubleTap(first, { time: 1100, x: 140, y: 100 }), false);
+    assert.equal(doubleTap(first, second(1000 + DOUBLE_TAP_MS, 110, 110)), true, "the pause counts, not the second press");
+    assert.equal(doubleTap(first, second(1001 + DOUBLE_TAP_MS)), false);
+    assert.equal(doubleTap(first, second(1100, 100 + DOUBLE_TAP_REACH)), true);
+    assert.equal(doubleTap(first, second(1100, 101 + DOUBLE_TAP_REACH)), false);
 });
 
 const beats = [0, 480, 960, 1440, 1920, 2400, 2880];

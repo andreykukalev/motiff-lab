@@ -17,9 +17,12 @@ export type Place = "edge-start" | "edge-end" | "inside" | "outside" | "margin";
 /** How far from an edge a press still takes it, across, in pixels (points on the iPad); an edge wins over inside. */
 export const EDGE_REACH = 20;
 
-/** How soon a second tap makes a double tap, in milliseconds, and how near the first it lands, in pixels. */
-export const DOUBLE_TAP_MS = 320;
-export const DOUBLE_TAP_REACH = 24;
+/**
+ * How soon after a tap lifted a second press makes a double tap, in milliseconds, and how near the first it lands, in pixels:
+ * enough for an unhurried hand at a music stand (build 1.40: 320 from lift to lift and 24 apart left many double taps two taps).
+ */
+export const DOUBLE_TAP_MS = 350;
+export const DOUBLE_TAP_REACH = 45;
 
 /** A box of the selection on screen (a run of its band, one per system), in the press's pixels. */
 export interface PlaceBox {
@@ -225,16 +228,17 @@ export function placeChange(end: PlaceEnd, had: boolean): SelectionChange {
     }
 }
 
-/** A tap: when and where it was. */
+/** A tap: when it was pressed and lifted, and where. */
 export interface Tap {
-    time: number;
+    pressed: number;
+    lifted: number;
     x: number;
     y: number;
 }
 
-/** Whether `now` makes a double tap with the tap before it. */
+/** Whether `now` makes a double tap with the tap before it; the pause between them counts, not how long either was pressed. */
 export function doubleTap(last: Tap | null, now: Tap): boolean {
-    return last !== null && now.time - last.time <= DOUBLE_TAP_MS && Math.hypot(now.x - last.x, now.y - last.y) <= DOUBLE_TAP_REACH;
+    return last !== null && now.pressed - last.lifted <= DOUBLE_TAP_MS && Math.hypot(now.x - last.x, now.y - last.y) <= DOUBLE_TAP_REACH;
 }
 
 /**

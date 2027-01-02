@@ -24,11 +24,9 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   sheet led by the map (`sheet`, `PolkaPieceSheet`), `turn(toPage:)` for the shelf's arrows, and the player's state the shelf shows (`ready`, `repeating`, `hands`, `handsApart`;
   the shelf does not observe the player's position reports).
 - `PolkaPlaceEdge.swift`: `PolkaPlaceEdge.moved`, where an edge of the place goes by whole bars (`moveEdge`).
-- `PolkaWayBack.swift` (#1418): `PolkaWayBack` (`session.wayBack`), the one owner of the place left and all that stood with it (`Stood`: place, cursor,
-  repeat, hand, speed, «+1 перед местом»): `Way`, the pure rule of where the way leads through a chain of places (`leave`, `leads`); told by the
-  session (`left(by:)`, an edge moved too, `chose`, `takeBack` for the palm and the assistant's «Вернуть как было»); `go` (the button; with no place left, to the cursor out of sight, `cursorAway`), then `arrives` and `bring` as the place is back.
-  Ends with the screen, never in the file. Its readers: `PolkaPieceShelfBack.swift` (the button and its words; the kit's
-  `PolkaShelfBackButton`), the empty frame on the map (`PolkaMapPicture`'s `left`) and the sheet's action for VoiceOver. Tests `PolkaWayBackTests.swift`.
+- `PolkaWayBack.swift` (#1418): `PolkaWayBack` (`session.wayBack`), the one owner of the place left: `Way`, the pure rule of which it is through a chain of places (`leave`, `leads`); told by the
+  session (`left(by:)`, an edge moved too, `chose`, `takeBack` for the palm and the assistant's «Вернуть как было»).
+  Ends with the screen, never in the file. Its reader: the empty frame on the map (`PolkaMapPicture`'s `left`); the shelf has no button back (E-back-1). Tests `PolkaWayBackTests.swift`.
 - `PolkaCursorReturn.swift`: `PolkaCursorReturn`, a value `wayBack.cursor` holds: the cursor handed to the next change of the place
   (`bringBack(to:)`, `takeReturning`) and the last tap on the notes (`tapped`, `forgetTap`), which a double
   tap's new place goes back before (`before`, the pure rule `cursorBefore`, `doubleTapAnswer`); whether a touch of the
@@ -154,17 +152,17 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   pages in view in words, `pagesInView`, for the map's and the notes' VoiceOver value; sight-reading's counter is
   `sightReadingPages`, D-01's «страница N из M», both from `pagesWords(page:)`), `PolkaSightReading.swift` (B-27, PD-14: `PolkaNotesSightReading` and `PolkaPdfSightReading` over the one cover that turns
   by a tap or a swipe; the kit's exit slider at the top's middle, slid to its end, leaves, D-01…D-03; VoiceOver's
-  escape too; `PolkaSightPages`, the page's words under the notes, which end above them, E-sight-5), `PolkaSightArrival.swift` (1.35, SP-05: the stack read at sight in a row: `PolkaPagesAtSight`, what the
+  escape too; `PolkaSightPages`, the notes between the slider's room and the page's words, E-sight-5, E-sight-7), `PolkaSightArrival.swift` (1.35, SP-05: the stack read at sight in a row: `PolkaPagesAtSight`, what the
   notes' and the PDF's sessions give; `PolkaSightArrival`, a piece that comes in its turn under clean paper until it stands at its first or last page; `PolkaSightUncovers`, what lay over its pages gone;
   `PolkaSightFoot`, the words at the foot with «дальше»), `PolkaPlaceWords.swift` (what the screen writes and VoiceOver says of a place by its bars, `session.placeWords`: `chosen` and `cleared` for VoiceOver alone, and the notices of an edge moved and a bar added, each with both; pure), `PolkaPieceShelf.swift` (kit «Полка „Место в центре“», PS-01…PS-08, P-01:
   the light shelf in the kit's `PolkaShelfRows`: the sound, «Повтор» and the hands; the metronome, `PolkaShelfMetronome.swift` (its `PolkaShelfPlate` is «Сравнить» on the draft's shelf too), on and off by
-  one touch, its settings by «^»; the place between its arrows; the way back (`PolkaPieceShelfBack`); the speed; the side; `leadBar`, the bar
+  one touch, its settings by «^»; the place between its arrows; the hints (`PolkaPieceShelfHint`); the speed; the side; `leadBar`, the bar
   «+1 перед местом» sounds from), `PolkaPieceShelfMiddle.swift` (`PolkaPieceShelfMiddle`, the only view here that follows the cursor: the
   place, named by the own phrase or part it is over its bars («Часть 3б», «Фраза 2» / «5–8»), a named one by its name, any other
   place by its bars over «такты» (`PlaceName`, `Workspace/PhrasePlace.swift`, the one rule, through
   `PolkaPiecePhrases.words(of:titled:)`), or by the name its bookmark has, with the flag of its bookmark (`PolkaPieceBookmarks.flip`), «^» to the place's panel, a popover over it in landscape, not modal; with no
   place what `PolkaPlaceAtCursor` found, dashed; the arrows by `PolkaPhraseArrows`; «+1 · с 21.» in place of the bars while «+1 перед местом» sounds a bar; `PolkaPieceLabelPicker` over
-  the place; `PolkaPieceShelfBack`, what stands right of the second arrow: the way back, else «Подсказка» while the notes are hidden, `offersHints`), `PolkaPieceHands.swift` (issue #1200: left, both, right in one plate, one
+  the place; `PolkaPieceShelfHint`, what stands right of the second arrow: «Подсказка» while the notes are hidden), `PolkaPieceHands.swift` (issue #1200: left, both, right in one plate, one
   touch each, `sounding`: both where the notes do not tell the hands apart),
   `PolkaPlacePanel.swift` (PS-04: the place's panel, rows of 64: «+1 перед местом» as a switch with its footnote in an (i)
   or why it cannot act in its second line, «+1 после места» with what the place becomes and the button «До 5.»;
@@ -238,7 +236,7 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   `tryFirst`), `hideAgain`, `toggleDiffers`; it ends with any other change of the place, sight-reading and a covered
   screen, `end`, said by the top bar's `plate` for the kit's notice time and to VoiceOver; only the shelf's arrow
   takes it along, `carries`, set by `PolkaPhraseArrows.choosing`), `PolkaHiddenHints.swift` (`PolkaHiddenHints`,
-  opened by «Подсказка» of `PolkaPieceShelfBack` in `PolkaHintsCard`, else in the card of «Спрятать ноты», the rhythm in sound over the
+  opened by «Подсказка» of `PolkaPieceShelfHint` in `PolkaHintsCard`, the rhythm in sound over the
   hints; `PolkaHiddenHands`, which hand is hidden, in that card; what VoiceOver says of the hiding on a bar, «Ноты спрятаны» and «сыграл иначе», `PolkaHidingBar`),
   `PolkaPieceShelfTools.swift` (`PolkaPieceShelfTools`, the shelf's side: the quiet icons «Падающие ноты», «Инструменты» and
   «Спросить», there while the notes are hidden too), `PolkaReadingContents.swift` («Помощь в чтении», IN-28 to IN-31: «Названия | Пальцы | Знаки», the part being
@@ -367,7 +365,7 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   (the notes on their way to another room, [polka-shared](polka-shared.md) `PolkaFrameMotion`).
 - The accessibility ids the walk and the speed tests find: `ml-notes` (the notes), `ml-shelf`, `ml-place` (the place chosen) or `ml-place-offer` (the phrase or line at the cursor),
   `ml-place-panel`, `ml-tools` (the shelf's «Инструменты»), `ml-tools-panel` with `ml-tools-place`, a card's header `ml-tools-<tool>` (`falling`, `hide`, `takes`, `rhythm`, `chords`, `reading`), its grip `ml-tools-grip-<tool>`, and `ml-tools-show`, `ml-hand-left`, `ml-hand-both`, `ml-hand-right` (the shelf's hands), `ml-metronome` with `ml-metronome-settings` («^»), `ml-falling`, `ml-more-materials`, `ml-more-settings`, `ml-hidden-hands`, `ml-hints`, `ml-hidden-hints-list`, `ml-hidden-hint-<hint>`,
-  `ml-notes-plate`, `ml-metronome-panel`, `ml-takes-panel`, `ml-takes-record`, `ml-takes-both`, `ml-take`, `ml-takes-problem`, `ml-map` (the map; its value begins with the stretch in view and ends with the pages), `ml-leaf-pages` and `ml-leaf-phrases` («Стр. | Фразы»), `ml-way-back`, `ml-label-walk`, `ml-panel`, `ml-panel-back` («‹» with where it leads), the sources' rows `ml-source-row-pdf`,
+  `ml-notes-plate`, `ml-metronome-panel`, `ml-takes-panel`, `ml-takes-record`, `ml-takes-both`, `ml-take`, `ml-takes-problem`, `ml-map` (the map; its value begins with the stretch in view and ends with the pages), `ml-leaf-pages` and `ml-leaf-phrases` («Стр. | Фразы»), `ml-label-walk`, `ml-panel`, `ml-panel-back` («‹» with where it leads), the sources' rows `ml-source-row-pdf`,
   `-recording` and `-notes` (in «Ещё» here; in the list `ml-sources` opens from the top bar).
 - The words: `polkaPiece.*` in `Workspace/Words/PolkaPiece.{en,ru}.json`, the assistant's, the pencil's, the tools' and the takes' in
   `PolkaAssistant`, `PolkaPencil`, `PolkaTools` and `PolkaTakes` beside it (which key goes where: `SCREENS` in

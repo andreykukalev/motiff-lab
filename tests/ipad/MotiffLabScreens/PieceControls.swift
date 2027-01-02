@@ -145,14 +145,6 @@ struct PieceControls {
         try walk.press(frame, "the dashed frame")
     }
 
-    /// The way back to the place left, on the shelf beside the arrow (canvas NE-06), one size whatever it says.
-    func goBack() throws {
-        let back = try walk.settled(walk.button(beginning: "Вернуться: "), "the way back").frame
-        XCTAssertTrue(walk.element(id: "ml-shelf").frame.contains(back), "on the shelf")
-        XCTAssertEqual(back.width, 88, accuracy: 1)
-        try walk.press(walk.button(beginning: "Вернуться: "), "the way back")
-    }
-
     /// Sight-reading's exit slider (kit «Игра с листа: выход сдвигом», D-01…D-03), touched by place from its handle at
     /// rest, as a finger would: a tap and a drag halfway spring back and the pages stay (E-sight-1); a drag past its end
     /// leaves.

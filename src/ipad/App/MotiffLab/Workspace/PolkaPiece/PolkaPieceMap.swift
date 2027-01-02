@@ -37,7 +37,7 @@ struct PolkaPieceMap: View {
         what.sections = what.hand ? Self.sections(units) : Self.sections(pages: leafing.starts, end: session.pieceEnd)
         what.inset = what.hand ? PolkaMapMeasure.phraseInset : PolkaMapMeasure.pageInset
         what.place = selection.selection.map { $0.onset..<$0.end }
-        what.left = wayBack.leads?.place?.ticks
+        what.left = wayBack.leads
         what.tries = standing.tries.map(\.ticks)
         what.flags = bookmarks.shelf?.bookmarks.map(\.onset) ?? []
         what.bars = Self.bars(session.player.barBeats.bars, phrases: what.hand ? units : [])

@@ -31,14 +31,13 @@ struct PolkaStackSign: View {
     }
 }
 
-/// A piece in the list under the title (canvas SP-01, SP-02, SP-06): the stack's sign, the title with the composer and where the piece was
-/// left in one line under it, which open it, and at the end what the list gives (its grip). The open one has «Открыта», and on the stack stands on `on-soft`.
-/// A long title is cut, the sign and the grip never.
+/// A piece in the list under the title (canvas SP-01, SP-02, SP-06): the stack's sign, the title with the composer,
+/// the playlists and the tags in one line under it (`LibraryEntry.belongs`), which open it, and at the end what the list gives (its grip). The open one has «Открыта», and on the stack stands on `on-soft`.
+/// A long line is cut, the sign and the grip never.
 struct PolkaStackRow<End: View>: View {
     let entry: LibraryEntry
     let held: Bool
     let open: Bool
-    let place: PolkaLibraryFactsWords.Place
     let text: UIText
     let toggle: () -> Void
     let press: () -> Void
@@ -54,7 +53,7 @@ struct PolkaStackRow<End: View>: View {
                     .frame(maxWidth: .infinity, minHeight: PolkaStackMeasure.row, maxHeight: .infinity, alignment: .leading)
             }
             .buttonStyle(PolkaPressStyle())
-            .accessibilityLabel([entry.title, entry.composer ?? "", PolkaLibraryFactsWords.spoken(place, text: text)].filter { !$0.isEmpty }.joined(separator: ", "))
+            .accessibilityLabel(([entry.title] + entry.belongs).joined(separator: ", "))
             .accessibilityValue(open ? text["polkaLibrary.open"] : "")
             end
         }
@@ -69,18 +68,16 @@ struct PolkaStackRow<End: View>: View {
                 Text(entry.title).polkaText(PolkaType.cardTitle).foregroundStyle(PolkaColor.ink)
                 if open { PolkaLibraryOpenPill(words: text["polkaLibrary.open"]).layoutPriority(1) }
             }
-            if let under { under.polkaText(PolkaType.cardKey).foregroundStyle(PolkaColor.textMuted) }
+            if !entry.belongs.isEmpty {
+                Text(entry.belongs.joined(separator: PolkaLibraryFactsWords.separator)).polkaText(PolkaType.cardKey).foregroundStyle(PolkaColor.textMuted)
+            }
         }
         .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
         .multilineTextAlignment(.leading)
     }
+}
 
-    /// «Фредерик Шопен · т. 26–29».
-    private var under: Text? {
-        var shown = Text(PolkaLibraryFactsWords.placeWords(place, text: text))
-        // The musician's own name of a place in their hand.
-        if case .own(_, _?, _) = place { shown = PolkaLibraryFactsWords.placeText(place, text: text) }
-        guard let composer = entry.composer else { return place == .nowhere ? nil : shown }
-        return place == .nowhere ? Text(composer) : Text(composer) + Text(PolkaLibraryFactsWords.separator) + shown
-    }
+extension LibraryEntry {
+    /// What tells one piece from another where it is picked: «Фредерик Шопен · Концерт в мае · вальс»; only what it has.
+    var belongs: [String] { ([composer].compactMap(\.self) + playlists + tags).filter { !$0.isEmpty } }
 }

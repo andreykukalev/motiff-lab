@@ -112,6 +112,17 @@ final class EnvironmentTests: XCTestCase {
         XCTAssertEqual(ServerEnvironment.test.syncRecords(in: support).lastPathComponent, "sync-test.json")
     }
 
+    /// E-polka-library-29: a folder asked for by `/var/…`, as an iPad gives the app's own, lists its pieces by that address and not by
+    /// `/private/var/…`, so the piece open is found among the library's and has its strip there.
+    func testAPieceIsListedByTheAddressItsFolderIsAskedBy() throws {
+        let folder = URL(fileURLWithPath: "/var/tmp/EnvironmentTests-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let file = folder.appendingPathComponent("Prelude" + ProjectFiles.suffix)
+        try Data("{}".utf8).write(to: file)
+        XCTAssertEqual(ProjectFiles.list(in: folder).map(\.url), [file])
+    }
+
     func testSwitchingChangesTheServersAndKeepsTheSignIn() async throws {
         let account = Account(setup: setup(starting: .test), defaults: defaults)
         XCTAssertEqual(account.environment, .test)

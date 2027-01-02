@@ -1,7 +1,6 @@
 import SwiftUI
 
-/// The hints of the hidden place, opened by «Подсказка» on the shelf (canvas B-09), or in the card of «Спрятать ноты» where the way back has its place
-/// (PolkaPieceShelfBack; brief 4.9.3): «Берите по одной, в любом
+/// The hints of the hidden place, opened by «Подсказка» on the shelf (PolkaPieceShelfHint; canvas B-09; brief 4.9.3): «Берите по одной, в любом
 /// порядке» over the rows, first the place's rhythm in sound, which is no hint to take but «Ритм без высоты» on and off
 /// (brief 4.4.12), then music-core's hints from the lightest; a row taken has the tick and «взята», and under it what
 /// the hint says in words (the key, the chords, the first notes' names, with the app's doubt). One taken on a visit

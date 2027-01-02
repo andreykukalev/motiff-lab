@@ -67,7 +67,8 @@ struct PolkaWholePiece: View {
                 // It has no strip: what the screen has to say stands over its foot, as over the lanes'.
                 if !away { PolkaPieceLine(session: session, under: .whole, labelling: false).padding(.bottom, PolkaSpace.sm).polkaCatches() }
             }
-            PolkaWholeFoot(session: session, panel: $panel).polkaAway(away)
+            // With the panels away the sheet has its room too.
+            if !away { PolkaWholeFoot(session: session, panel: $panel).transition(.opacity.animation(still ? nil : PolkaMotion.panelMove)) }
         }
         .background { paper }
         .accessibilityElement(children: .contain)

@@ -66,17 +66,14 @@ final class PolkaLabelWalkTests: XCTestCase {
         XCTAssertEqual(after, own.span, "and the piece is left at it")
     }
 
-    func testTheWayBackLeadsToThePlaceBeforeTheWalk() async throws {
+    func testThePlaceBeforeTheWalkIsTheOneLeft() async throws {
         let (session, units) = try await opened()
         let before = PhrasePlace(unit: units[0])
         session.phrases.choose(before)
         try await eventually("the musician's own place") { session.phrases.place == before }
 
         await session.labels.arrive(at: walk(to: units[1]))
-        XCTAssertEqual(session.wayBack.leads?.place?.ticks, before.span, "the label's place is a new place as any other")
-        session.wayBack.go()
-        try await eventually("the place before the walk is back") { session.phrases.place == before }
-        XCTAssertNil(session.labels.heldWalk)
+        XCTAssertEqual(session.wayBack.leads, before.span, "the label's place is a new place as any other")
     }
 
     func testALabelledPlacesElementOpensItsSignsMenuAndChoosesThePlace() async throws {

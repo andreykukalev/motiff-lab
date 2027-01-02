@@ -12,6 +12,8 @@ import { type Place, type PlaceGesture, type PlaceRule, onEdgeHandle, placeAt } 
 export interface PlaceDrag {
     pointerId: number;
     pointerType: string;
+    /** When the press began, on the clock of its events. */
+    pressed: number;
     /** Where the press began, in content pixels and in the window, and where the pointer is now in the window. */
     x: number;
     y: number;

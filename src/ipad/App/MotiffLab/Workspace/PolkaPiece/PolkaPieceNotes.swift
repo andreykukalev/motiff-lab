@@ -100,8 +100,7 @@ struct PolkaPieceNotes: View {
     private var elements: some View {
         let handles = score.ink.handles()
         return ZStack(alignment: .topLeading) {
-            PolkaSheetElement(session: session, pages: score.pages.count > 0 ? session.pagesInView : "", panels: session.tools.panels,
-                              wayBack: session.wayBack)
+            PolkaSheetElement(session: session, pages: score.pages.count > 0 ? session.pagesInView : "", panels: session.tools.panels)
             ForEach(bars) { bar in spoken(bar) }
             if signs.tool {
                 ForEach(spokenBoundaries) { boundary in spoken(boundary) }

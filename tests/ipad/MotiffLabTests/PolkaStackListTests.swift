@@ -30,6 +30,14 @@ final class PolkaStackListTests: XCTestCase {
         XCTAssertEqual(others(stack: "J", open: "C"), "CIHGFEDBA", "one taken off is back")
     }
 
+    /// Andrei, 2 January 2027: under the title stand the composer, the playlists and the tags, and not where the piece was left.
+    func testARowSaysTheComposerThePlaylistsAndTheTags() {
+        let full = LibraryEntry(url: piece("A").url, title: "A", composer: "Фредерик Шопен", tags: ["вальс", "медленно"], playlists: ["Концерт"], modified: Date())
+        XCTAssertEqual(full.belongs, ["Фредерик Шопен", "Концерт", "вальс", "медленно"])
+        XCTAssertEqual(piece("A", tags: ["вальс"]).belongs, ["вальс"])
+        XCTAssertEqual(piece("A", "").belongs, [], "nothing is said of what it has not")
+    }
+
     /// Canvas SP-01, SP-06: the card is no higher than it needs nor than the canvas has it, and a row of the others stays in view.
     func testTheCardAndTheOthersShareTheRoom() {
         var room = PolkaStackRoom(fixed: 160, rows: 270, others: 2000)
@@ -43,7 +51,19 @@ final class PolkaStackListTests: XCTestCase {
         XCTAssertEqual(room.card(in: 92), PolkaStackMeasure.row, "never nothing")
         room.others = 108
         XCTAssertEqual(room.list(in: 992), 108)
-        XCTAssertEqual(PolkaStackRoom(fixed: 100, others: 2000).list(in: 392), 292, "what is found has the whole room")
+        XCTAssertEqual(PolkaStackRoom(fixed: 100, others: 2000).list(in: 392), 292, "an empty stack leaves them the whole room")
+    }
+
+    /// Andrei, 2 January 2027: the stack stays in view while something is typed, and what is found has half of the room under it.
+    func testTheStackStaysOverWhatASearchFound() {
+        var room = PolkaStackRoom(fixed: 200, rows: 270, others: 2000, searches: true)
+        XCTAssertEqual(room.card(in: 400), 100, "over the keyboard")
+        XCTAssertEqual(room.list(in: 400), 100)
+        XCTAssertEqual(room.card(in: 900), 270)
+        XCTAssertEqual(room.list(in: 900), 430)
+        room.others = PolkaStackMeasure.row
+        XCTAssertEqual(room.card(in: 400), 200 - PolkaStackMeasure.row, "one piece found takes its own row alone")
+        XCTAssertEqual(room.card(in: nil), 270)
     }
 
     /// Canvas SP-02: the piece flies from its row to the one it has now, and a row on its way out does not call it back.

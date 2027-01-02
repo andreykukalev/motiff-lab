@@ -192,7 +192,7 @@ struct PolkaPieceScreen: View {
         } content: { layout, panelBeside in
             PolkaPieceNotes(session: session, spoken: !covered && !comparing, allLabelPlaces: links?.list)
                 .accessibilityHidden(sight || comparing)
-                .modifier(PolkaNotesRoom(isWhole: framePanel == nil && !covered && !sight && falling == nil, landscape: landscape ?? true))
+                .modifier(PolkaNotesRoom(isWhole: framePanel == nil && !covered && !sight && !away && falling == nil, landscape: landscape ?? true))
                 .modifier(PolkaSightPages(session: session, on: sight))
                 .overlay { overNotes(sight: sight, covered: covered) }
                 .overlay {

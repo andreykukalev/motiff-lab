@@ -82,8 +82,9 @@ struct PolkaNotesSightReading: View {
     }
 }
 
-/// The page in view said on the paper under the notes while they are read at sight (`on`; canvas D-01, E-sight-5): the
-/// notes end above the words, at any text size, so the words never lie on them.
+/// The notes while they are read at sight (`on`; canvas D-01), between the exit slider, which has paper of its own over them
+/// (E-sight-7), and the page in view, said on the paper under them: they end above its words, at any text size (E-sight-5).
+/// So neither lies on them.
 struct PolkaSightPages: ViewModifier {
     let session: PolkaPieceSession
     let on: Bool
@@ -97,7 +98,7 @@ struct PolkaSightPages: ViewModifier {
 
     func body(content: Content) -> some View {
         VStack(spacing: 0) {
-            content
+            content.padding(.top, on ? PolkaExitSlider.room : 0)
             if on {
                 PolkaSightFoot(text: session.text, pages: Text(session.sightReadingPages), atEnd: score.pages.atEnd)
                     .polkaText(PolkaType.caption)
@@ -121,7 +122,7 @@ struct PolkaPdfSightReading: View {
 
     /// What the pages leave to the slider, under the safe area, and to numbers `number` high.
     static func clear(number: CGFloat) -> EdgeInsets {
-        EdgeInsets(top: PolkaSize.exitSliderTop + PolkaSize.exitSlider.height, leading: 0, bottom: number + PolkaSpace.sm, trailing: 0)
+        EdgeInsets(top: PolkaExitSlider.room, leading: 0, bottom: number + PolkaSpace.sm, trailing: 0)
     }
 
     var body: some View {

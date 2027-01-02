@@ -15,7 +15,6 @@ struct PolkaToolsPanel: View {
     @ObservedObject var atCursor: PolkaPlaceAtCursor
     @ObservedObject var line: PolkaToolsLine
     /// Whether the hints have their place on the shelf.
-    @ObservedObject var wayBack: PolkaWayBack
     @ObservedObject var cards: PolkaToolCards
     let layout: PolkaPiecePanelLayout
     let leads: PolkaToolsLeads
@@ -30,7 +29,6 @@ struct PolkaToolsPanel: View {
         chords = session.tools.chords
         atCursor = session.phrases.atCursor
         line = session.offers.line
-        wayBack = session.wayBack
         self.cards = cards
         self.layout = layout
         self.leads = leads
@@ -162,13 +160,10 @@ struct PolkaToolsPanel: View {
         }
     }
 
-    /// The way back from hidden notes, which hand is hidden, where the notes hold the hands apart, and the hints where they have no place on the shelf.
+    /// The way back from hidden notes, and which hand is hidden, where the notes hold the hands apart.
     @ViewBuilder private var hidden: some View {
         PolkaToolAction(title: text["polkaPiece.hidden.show"], icon: .eye, action: hiding.show).accessibilityIdentifier("ml-tools-show")
         if hiding.handsOffered { PolkaHiddenHands(hiding: hiding, text: text).polkaToolRow() }
-        if !PolkaPieceShelfBack.offersHints(hidden: hiding.hidden, leadsBack: wayBack.stands) {
-            PolkaHiddenHints(hiding: hiding, rhythm: session.tools.rhythm, text: text, soundWaits: session.soundWaits).polkaToolRow()
-        }
     }
 }
 

@@ -2,23 +2,20 @@ import SwiftUI
 
 /// The sheet of notes for VoiceOver and Switch Control: «Ноты», its value the pages in view (`pages`; said here and by the
 /// map), whose actions do what the gestures do. «Показать панели» is the first of
-/// them while the panels are away, «Спрятать панели» the last while they are not (brief 4.2.16). Away with the shelf, its
-/// way back is an action here.
+/// them while the panels are away, «Спрятать панели» the last while they are not (brief 4.2.16).
 struct PolkaSheetElement: View {
     let session: PolkaPieceSession
     let pages: String
     @ObservedObject var panels: PolkaPanelsAway
-    @ObservedObject var wayBack: PolkaWayBack
 
     /// What an action of the sheet does.
     enum Action {
-        case showPanels, goBack, nextPage, previousPage, chooseBar, hidePanels
+        case showPanels, nextPage, previousPage, chooseBar, hidePanels
 
         /// Its name's key in the words.
         var name: String {
             switch self {
             case .showPanels: "polkaPiece.panels.show"
-            case .goBack: "polkaPiece.wayBack.action"
             case .nextPage: "pageView.next"
             case .previousPage: "pageView.previous"
             case .chooseBar: "polkaPiece.notes.chooseBar"
@@ -27,10 +24,10 @@ struct PolkaSheetElement: View {
         }
     }
 
-    /// The sheet's actions in their order, by whether the panels are away and the way back leads somewhere (`back`).
-    nonisolated static func actions(away: Bool, back: Bool) -> [Action] {
+    /// The sheet's actions in their order, by whether the panels are away.
+    nonisolated static func actions(away: Bool) -> [Action] {
         let always: [Action] = [.nextPage, .previousPage, .chooseBar]
-        return away ? (back ? [.showPanels, .goBack] : [.showPanels]) + always : always + [.hidePanels]
+        return away ? [.showPanels] + always : always + [.hidePanels]
     }
 
     var body: some View {
@@ -44,7 +41,7 @@ struct PolkaSheetElement: View {
             .accessibilityHint(text["polkaPiece.notes.hint"])
             .accessibilityIdentifier("ml-notes")
             .accessibilityActions {
-                ForEach(Self.actions(away: panels.away, back: wayBack.stands), id: \.self) { action in
+                ForEach(Self.actions(away: panels.away), id: \.self) { action in
                     Button(text[action.name]) { act(action) }
                 }
             }
@@ -53,7 +50,6 @@ struct PolkaSheetElement: View {
     private func act(_ action: Action) {
         switch action {
         case .showPanels: panels.bringBack()
-        case .goBack: wayBack.go()
         case .nextPage: session.turn(1)
         case .previousPage: session.turn(-1)
         case .chooseBar: session.chooseSoundBar()
