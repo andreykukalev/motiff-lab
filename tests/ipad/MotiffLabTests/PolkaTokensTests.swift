@@ -74,6 +74,29 @@ final class PolkaTokensTests: XCTestCase {
         }
     }
 
+    /// In the dark theme every sign was black on the dark ground once (1 January): its text's colour must reach it, and the stack's two keep their own.
+    @MainActor
+    func testAnIconTakesTheColourOfItsText() throws {
+        for icon in PolkaIconName.allCases {
+            XCTAssertEqual(try isWhite(PolkaIcon(icon).foregroundStyle(.white)), !icon.coloured, icon.rawValue)
+        }
+        XCTAssertTrue(try isWhite(PolkaIcon(.stopkaLezhit, flat: true).foregroundStyle(.white)), "one that cannot act")
+    }
+
+    /// Whether something is drawn and all of it is white, however thin.
+    @MainActor
+    private func isWhite(_ view: some View) throws -> Bool {
+        let renderer = ImageRenderer(content: view)
+        renderer.scale = 2
+        let image = try XCTUnwrap(renderer.cgImage)
+        var bytes = [UInt8](repeating: 0, count: image.width * image.height * 4)
+        let context = try XCTUnwrap(CGContext(data: &bytes, width: image.width, height: image.height, bitsPerComponent: 8, bytesPerRow: image.width * 4,
+                                              space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+        context.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
+        let drawn = stride(from: 0, to: bytes.count, by: 4).filter { bytes[$0 + 3] > 0 }
+        return !drawn.isEmpty && drawn.allSatisfy { at in bytes[at..<(at + 3)].allSatisfy { Int($0) >= Int(bytes[at + 3]) - 8 } }
+    }
+
     func testTheMusiciansThemeChoiceMapsToSwiftUI() {
         XCTAssertNil(PolkaAppearance.system.colorScheme, "as the device")
         XCTAssertEqual(PolkaAppearance.light.colorScheme, .light)

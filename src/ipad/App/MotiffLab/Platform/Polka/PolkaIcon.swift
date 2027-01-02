@@ -17,8 +17,8 @@ struct PolkaIcon: View {
 
     var body: some View {
         Image(name.assetName)
-            // The catalogue says which is a template (tools/polka/build.mjs, COLOURED_ICONS).
-            .renderingMode(flat ? .template : nil)
+            // Said for each: with nil SwiftUI draws every icon black, whatever the catalogue says.
+            .renderingMode(name.coloured && !flat ? .original : .template)
             .resizable()
             .frame(width: size, height: size)
             .accessibilityHidden(true)
