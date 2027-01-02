@@ -13,6 +13,8 @@ struct PolkaTempoLook {
     var height = PolkaSize.control
     /// On the shelf: − and + of the shelf's size.
     var onShelf = false
+    /// Inside a white card: on a `track` with no line, − and + white under the finger.
+    var inCard = false
 
     /// In a panel (canvas B-65, B-102).
     static let panel = PolkaTempoLook(number: PolkaType.tempo.sized(PolkaTempoMeasure.number))
@@ -23,6 +25,12 @@ struct PolkaTempoLook {
     static let shelfCount = PolkaTempoLook(number: PolkaType.speedValue.sized(PolkaShelfMeasure.speedNumber),
                                            caption: PolkaType.tempoShare.sized(PolkaShelfMeasure.countCaption),
                                            width: PolkaShelfMeasure.countWidth, height: PolkaSize.reach, onShelf: true)
+
+    /// At the end of a row of a white card (canvas B-30).
+    static let card = PolkaTempoLook(number: PolkaType.tempo.sized(PolkaTempoMeasure.cardText), width: PolkaTempoMeasure.cardNumber, inCard: true)
+
+    /// − and +.
+    fileprivate var step: CGFloat { onShelf ? PolkaSize.shelfTempoStep : inCard ? PolkaTempoMeasure.cardStep : PolkaSize.touchMin }
 
     /// A stepper of the tempo's window (IN-22, IN-23), its number `width` wide.
     static func window(_ width: CGFloat) -> PolkaTempoLook {
@@ -86,7 +94,8 @@ struct PolkaTempo: View {
         }
         .foregroundStyle(PolkaColor.ink)
         .frame(minHeight: look.height, maxHeight: wide ? .infinity : nil)
-        .polkaFace(in: shape)
+        .polkaFace(quiet: look.inCard, in: shape)
+        .background(look.inCard ? PolkaColor.track : Color.clear, in: shape)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(name)
         .accessibilityValue(spoken ?? value)
@@ -145,16 +154,17 @@ struct PolkaTempo: View {
                 .foregroundStyle(PolkaColor.textMuted)
             }
         }
-        .frame(minWidth: look.width.map { $0 * grown })
+        // In a card's row the room is the row's: in the largest text + would stand past its edge.
+        .frame(minWidth: look.width.map { look.inCard ? $0 : $0 * grown })
         .padding(.horizontal, wide || look.width != nil ? 0 : PolkaSpace.sm)
         .frame(maxWidth: wide ? .infinity : nil, minHeight: look.height)
     }
 
     @ViewBuilder
     private func step(_ icon: PolkaIconName, _ action: PolkaAction, enabled: Bool) -> some View {
-        let pressed = PolkaPressStyle(cornerRadius: PolkaRadius.md)
+        let pressed = PolkaPressStyle(cornerRadius: PolkaRadius.md, fill: look.inCard ? PolkaColor.raised : nil)
         let face = PolkaIcon(icon, size: look.onShelf ? PolkaMeasure.iconShelf : PolkaMeasure.iconMedium)
-            .frame(width: look.onShelf ? PolkaSize.shelfTempoStep : PolkaSize.touchMin, height: look.height)
+            .frame(width: look.step, height: look.height)
         Group {
             if accelerates {
                 PolkaHeldStep(look: pressed, step: action.perform) { face }
