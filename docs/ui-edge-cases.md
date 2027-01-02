@@ -3920,8 +3920,9 @@ Brief 4.3.15, 4.4.9 to 4.4.14, 4.6.9, 7.1 rules 13 to 19; kit rules (revision 54
   shows and however the pages turn (behavior.md, 4.2.3) · `PolkaFallingWindowTests.testThePedalGoesFromPlaceToPlaceInTheWindow`
 - `E-large-13` · The two hands' strip led by a finger · the music goes with it, as with the lanes: to the left forward, to the right back, never
   before the place's start; let go it stays. The line of the sound stands still · behavior.md, part 9 · `roll-rhythm.test.mjs`
-- `E-large-28` · The place begins again in the two hands' rhythm · what has sounded goes on to the left past the line, with no cut and no jump; standing at the place's
-  start, its end is seen left of the line, as the repeat has it. Once, or on the way into the place, nothing is before its start · Andrei, 2027-01-02, on 1.40 ·
+- `E-large-29` · The place begins again in the two hands' rhythm · what has sounded goes on to the left past the line, with no cut and no jump; standing at the place's
+  start, its end is seen left of the line, as the repeat has it. Once, nothing is before its start. Played into from before it, the bars before
+  it still give way to the place as the line reaches it · Andrei, 2027-01-02, on 1.40 ·
   `roll-rhythm.test.mjs`
 - `E-large-14` · The panel with no place chosen · it opens at once; the notes fall from the cursor to the piece's
   end, once, and nothing repeats; the two hands' rhythm is of 32 bars round the cursor, read again before the strip comes to
