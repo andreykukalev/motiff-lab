@@ -4790,10 +4790,13 @@ Format: id · the case · what the app does · source · tests.
 - `E-paper-33` · The panels put away, by a touch of the paper or as the stylus writes · the notes have all the screen between the system's bars: they go
   up into the top bar's place, the first line stays the first, and the next lines come where the piece's line and the shelf were, only whole ones
   (E-paper-26); back the same way. Across the width they keep their size; a whole page, two pages and «Лентой» across are as large as the room lets them be.
-  Two places side by side and the whole piece stay where they are · Andrei, build 1.40: the white foot was of no use; canvas BP-02, BP-03, BP-11, PS-13; TL-04; that the others
-  stay: self-decided · `PolkaFrameMotionTests.testWithThePanelsAwayTheNotesReachTheFoot`, `testTheNotesGetTheBarsRoomAsTheyGo`, device check
+  Another sheet: E-paper-35 · Andrei, build 1.40: the white foot was of no use; canvas BP-02, BP-03, BP-11, PS-13; TL-04 · `PolkaFrameMotionTests.testWithThePanelsAwayTheNotesReachTheFoot`, `testTheNotesGetTheBarsRoomAsTheyGo`, device check
 - `E-paper-34` · The count before the music, or the metronome's dots, with the panels away · they stand in the capsule at the foot, and the notes keep the
-  top bar's place: nothing moves as the music starts · BP-09 · `PolkaFrameMotionTests.testWithTheBarAwayTheNotesHaveItsPlaceAndThePlaqueItsOwn`
+  top bar's place: nothing moves as the music starts. The notes go on under the capsule, as the sheet draws them, and a message there is a white band from side
+  to side, 44 high, of which only the words take a touch · BP-08, BP-09, BP-15 · `PolkaFrameMotionTests.testWithTheBarAwayTheNotesHaveItsPlaceAndThePlaqueItsOwn`,
+  `PolkaNoticeTests.testOverTheNotesAMessageIsABandFromSideToSide`
+- `E-paper-35` · The panels put away over the whole piece, a draft or two places side by side · the sheet stays where it was and goes on to the foot, where the shelf
+  was · Andrei, build 1.40: the white foot was of no use; BP-04, BP-07, BP-13 draw it at its place · `PolkaFrameMotionTests.testWithThePanelsAwayTheNotesReachTheFoot`
 - `E-paper-32` · The first frame of the notes in another room, and what stands beside the page in view · the notes are laid out
   before that frame, never a staff in one size and its marks in another; the neighbouring page, out of sight at rest, stays
   out of sight on the way · #1387 (a staff flashed as a panel opened) · `ScorePageNewRoomTests`, `tests/pages/panel-beside.mjs`
@@ -4961,7 +4964,7 @@ Brief 4.7.12, 4.7.13; canvas B-07, B-16, P-06, BP-13, C-07.
   noteheads is the bar's · #1127, brief 4.7.13 · `PolkaWholePieceTests.testATouchFindsItsBarAndTheMarginNone`,
   `testTheWayBackStopsTheSound`
 - `E-whole-6` · A touch of the margin, between two lines too · the panels go or come back as round the notes; what the
-  marks mean goes with them and its room stays, so nothing moves; the sheet has the room of the line at the foot and of the shelf; 44 pt at each side are margin, over a bar's end too, as is the paper between two columns;
+  marks mean goes with them and its room stays, so nothing moves; the sheet has the room of the line at the foot and of the shelf (E-paper-35); 44 pt at each side are margin, over a bar's end too, as is the paper between two columns;
   VoiceOver and Switch Control have the same as the sheet's action · BP-13, kit `size.paper-margin` ·
   `PolkaWholePieceTests.testThePapersLeastMarginGoesOnIntoThePicture`, `testTheSheetsActionDoesWhatTheMarginDoes`
 - `E-whole-7` · «Спрятать ноты» on for the place · the same notes are hidden here, with all that belongs to them, and the

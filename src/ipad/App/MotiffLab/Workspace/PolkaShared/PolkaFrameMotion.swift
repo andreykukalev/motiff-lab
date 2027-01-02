@@ -43,7 +43,7 @@ final class PolkaFrameMotion: ObservableObject {
     struct Room: Equatable {
         var beside = false
         var filled = false
-        /// A page of notes with the panels away: it has the room of the top bar, the piece's line and the shelf too.
+        /// Notes with the panels away: they have the room of the piece's line and the shelf too, a page of them the top bar's as well.
         var tall = false
         /// What the plaque of a take takes of the content's top (PolkaFramePlaque).
         var lowered: CGFloat = 0

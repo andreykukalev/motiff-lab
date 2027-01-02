@@ -15,7 +15,8 @@ import SwiftUI
 /// content keeps its shape. Under another screen of the piece (`covered`: the notes under a recording) it builds the
 /// content alone, where it stands. While the panels are away (`away`, PolkaPanelsAway) the top bar, the strip
 /// and the shelf are out of sight, and a page of notes (`notes`) has their places too, from the top bar's to the foot (`Room.tall`; BP-02, BP-11);
-/// whatever else is the content stays where it was, and a touch of the clean paper there brings them back. An open panel is kept as it is, unseen, and the content has its room too: the size it has with no
+/// another sheet of notes (`grows`: the whole piece, a draft, two places side by side; BP-04, BP-07, BP-13) stays where it was and has what was under it; whatever else
+/// is the content stays as it was. A touch of the clean paper in a place no content has brings them back. An open panel is kept as it is, unseen, and the content has its room too: the size it has with no
 /// panel open (BP-02; Andrei, 24 December). The page being white in both themes, the whole screen is white then, as it is
 /// in sight-reading, and what is still seen there lies on the page (`onPage`; BP-10); beside a content that is no page at
 /// that end, the lanes or two places side by side, it follows the theme as they do (`PolkaThemedEnds`).
@@ -42,6 +43,8 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
     let away: Bool
     /// The page of notes the content is; nil: something else, which goes to its new width without its lines followed.
     let notes: PolkaCarriedNotes?
+    /// No page of notes, but a sheet whose own paper goes on to the foot while the panels are away.
+    let grows: Bool
     /// While the panels are away the content takes the whole screen, under the system's bars too, and every touch is its
     /// own: a PDF's pages.
     let fills: Bool
@@ -78,7 +81,7 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
     @Environment(\.accessibilityReduceMotion) private var still
 
     init(bare: Bool = false, covered: Bool = false, panelOpen: Bool = false, panelBehind: Bool = false,
-         leave: (() -> Void)? = nil, hasStrip: Bool = false, away: Bool = false, notes: PolkaCarriedNotes? = nil, fills: Bool = false, clear: EdgeInsets = EdgeInsets(),
+         leave: (() -> Void)? = nil, hasStrip: Bool = false, away: Bool = false, notes: PolkaCarriedNotes? = nil, grows: Bool = false, fills: Bool = false, clear: EdgeInsets = EdgeInsets(),
          bringBack: @escaping () -> Void = {}, plaque: PolkaFramePlaque? = nil, foot: PolkaFrameFoot? = nil, hand: AnyView? = nil,
          turned: @escaping (_ landscape: Bool) -> Void = { _ in },
          @ViewBuilder header: @escaping (_ landscape: Bool) -> Header,
@@ -95,6 +98,7 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
         self.hasStrip = hasStrip
         self.away = away
         self.notes = notes
+        self.grows = grows
         self.fills = fills
         self.clear = clear
         self.bringBack = bringBack
@@ -139,7 +143,7 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
                     PolkaCarriedContent(motion: motion, room: stand.layout.room, safeTop: stand.safe.top, ground: notes == nil || fills ? .clear : PolkaColor.page,
                                         content: content(stand.layout, stand.laid.beside).padding(insets(stand.laid, stand)).polkaHeld(held?.notes)
                                             .accessibilityHidden(stand.window && !covered && !away))
-                        .modifier(PolkaContentEdge(clips: !fills, past: stand.shown.room.tall ? barsRoom : 0))
+                        .modifier(PolkaContentEdge(clips: !fills, past: stand.shown.room.tall ? tallBy : 0))
                         .offset(y: -stand.raised)
                 }
                 // Here in the tree, so VoiceOver reads the panel after the notes and before the strip and the shelf (the kit's order).
@@ -148,7 +152,7 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
                 if !stand.alone { bottom(stand) }
             }
             .overlay(alignment: .bottom) {
-                if !stand.alone { paper.frame(height: shelfHeight + stripRest) }
+                if !stand.alone, !grows { paper.frame(height: shelfHeight + stripRest) }
             }
             // Told that it is away too: a notice on its line is the clean paper's then (PolkaPieceLine).
             .overlay(alignment: .bottom) {
@@ -211,6 +215,10 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
     private var stripRest: CGFloat { hasStrip ? PolkaSize.stripRest : 0 }
     /// What the top bar, the piece's line and the shelf take of the screen.
     private var barsRoom: CGFloat { PolkaSize.topbar + stripRest + shelfHeight }
+    /// How far a page of notes goes up with the panels away: into the top bar's place. Another sheet stays.
+    private var rise: CGFloat { notes == nil ? 0 : PolkaSize.topbar }
+    /// What the content's room is higher by then.
+    private var tallBy: CGFloat { rise + stripRest + shelfHeight }
     private var alone: Bool { bare || covered }
     /// What stands at the foot under the finger; put away or covered, it is let go.
     private var held: PolkaFrameFoot.Held? { away || alone ? nil : foot?.held }
@@ -224,14 +232,14 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
         let window = layout.covers(panel: seen)
         let footHeight = foot?.takes(of: layout.room, held: held) ?? 0
         // Covered, it is not laid out again for panels that go and come over what covers it.
-        let room = PolkaFrameMotion.Room(beside: seen && (covered || !away) && !window, filled: filled, tall: notes != nil && !fills && !alone && away,
+        let room = PolkaFrameMotion.Room(beside: seen && (covered || !away) && !window, filled: filled, tall: (notes != nil || grows) && !fills && !alone && away,
                                          lowered: plaque != nil && !alone && (away || !window) ? PolkaFramePlaque.room : 0,
                                          foot: covered || !away ? footHeight : 0, held: held != nil)
         let wanted = PolkaFrameMotion.Shape(room: room, panel: seen && !away, foot: foot != nil && !alone && !away, bars: !away || alone)
         var shown = motion.seen ?? wanted
         if held == nil, let left = motion.footHeld { shown.room.foot = left }
         return Stand(layout: layout, safe: safe, alone: alone, window: window, wanted: wanted, shown: shown, laid: motion.laid ?? room,
-                     raised: shown.room.tall ? PolkaSize.topbar : 0, sunk: shown.bars ? 0 : shelfHeight + (hasStrip ? max(stripHeight, PolkaSize.strip) : 0) + safe.bottom,
+                     raised: shown.room.tall ? rise : 0, sunk: shown.bars ? 0 : shelfHeight + (hasStrip ? max(stripHeight, PolkaSize.strip) : 0) + safe.bottom,
                      foot: safe.top + size.height + safe.bottom)
     }
 
@@ -245,7 +253,7 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
         if was.height != now.height, was.held == nil, was.shape.foot, now.shape.foot { motion.footStands(now.shape.room.foot) }
         motion.go(to: now.shape, still: still || covered || was.width != now.width || was.alone != now.alone || now.held != nil, notes: notes) { from in
             var left = insets(stand.laid, stand)
-            left.bottom = max(left.bottom, was.held ?? 0)
+            if let held = was.held { left.bottom = max(left.bottom, held) }
             let room = stand.layout.room, from = was.held == nil ? from : nil
             let place = CGRect(x: left.leading, y: left.top, width: room.width - left.leading - left.trailing, height: room.height - left.top - left.bottom)
             return motion.picture(of: notes, at: place, safeTop: stand.safe.top, from: from)
@@ -263,7 +271,7 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
         guard laid.filled else {
             var left = laid.beside ? stand.layout.notesInset : EdgeInsets()
             left.top += laid.lowered
-            left.bottom += laid.foot - (laid.tall ? barsRoom : 0)
+            left.bottom += laid.foot - (laid.tall ? tallBy : 0)
             return left
         }
         let safe = stand.safe, top = max(clear.top, laid.lowered)

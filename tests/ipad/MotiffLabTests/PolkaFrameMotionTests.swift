@@ -221,21 +221,21 @@ final class PolkaFrameMotionTests: XCTestCase {
     }
 
     /// E-paper-33: with the panels away the notes have all the screen between the system's bars, the shelf's place too; back, what the bars leave.
-    /// Two places side by side, which are no page of notes, stay where they are.
+    /// Another sheet of notes (`grows`; E-paper-35) stays under the top bar's place and has the shelf's; what is no sheet stays as it was.
     func testWithThePanelsAwayTheNotesReachTheFoot() async throws {
         let window = try XCTUnwrap(window)
         var room = CGRect.zero
-        func shown(away: Bool, notes: PolkaCarriedNotes?) -> some View {
-            PolkaPieceFrame(hasStrip: true, away: away, notes: notes) { _ in Color.clear.frame(height: PolkaSize.topbar) } content: { _, _ in
+        func shown(away: Bool, notes: PolkaCarriedNotes?, grows: Bool) -> some View {
+            PolkaPieceFrame(hasStrip: true, away: away, notes: notes, grows: grows) { _ in Color.clear.frame(height: PolkaSize.topbar) } content: { _, _ in
                 Color.clear.onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { room = $0 }
             } panel: { _ in EmptyView() } strip: { EmptyView() } shelf: { Color.clear.frame(height: PolkaSize.shelf) } over: { EmptyView() }
         }
-        let host = UIHostingController(rootView: shown(away: false, notes: notes))
+        let host = UIHostingController(rootView: shown(away: false, notes: notes, grows: false))
         window.rootViewController = host
-        for (away, notes) in [(true, notes), (false, notes), (true, nil)] as [(Bool, Notes?)] {
-            host.rootView = shown(away: away, notes: notes)
-            let tall = away && notes != nil
-            let top = { window.safeAreaInsets.top + (tall ? 0 : PolkaSize.topbar) }
+        for (away, notes, grows) in [(true, notes, false), (false, notes, false), (true, nil, true), (false, nil, true), (true, nil, false)] as [(Bool, Notes?, Bool)] {
+            host.rootView = shown(away: away, notes: notes, grows: grows)
+            let tall = away && (notes != nil || grows)
+            let top = { window.safeAreaInsets.top + (tall && notes != nil ? 0 : PolkaSize.topbar) }
             let foot = { window.bounds.height - window.safeAreaInsets.bottom - (tall ? 0 : PolkaSize.stripRest + PolkaSize.shelf) }
             await until { abs(room.minY - top()) <= 1 && abs(room.maxY - foot()) <= 1 }
             XCTAssertEqual(room.minY, top(), accuracy: 1)

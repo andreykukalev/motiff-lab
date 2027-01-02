@@ -71,7 +71,7 @@ struct PolkaDraftScreen: View {
     }
 
     private func screen(away: Bool) -> some View {
-        PolkaPieceFrame(panelOpen: panel != nil, leave: { panel = nil }, away: away, bringBack: draft.panels.bringBack) { _ in
+        PolkaPieceFrame(panelOpen: panel != nil, leave: { panel = nil }, away: away, grows: true, bringBack: draft.panels.bringBack) { _ in
             Group {
                 if let byHand {
                     PolkaTryNotesBar(notes: byHand, draft: draft, piece: piece, text: text, back: endByHand)
@@ -85,7 +85,7 @@ struct PolkaDraftScreen: View {
                 sheet.frame(maxHeight: byHand == nil ? .infinity : PolkaLaneMeasure.editSheet)
                 if let byHand { PolkaTryNotesLanes(notes: byHand, panels: draft.panels, text: text) }
             }
-            .overlay(alignment: .bottom) { PolkaDraftTells(drafts: drafts, told: drafts.told, session: session, text: text) }
+            .overlay(alignment: .bottom) { PolkaDraftTells(drafts: drafts, told: drafts.told, session: session, text: text).environment(\.polkaMessageOverNotes, away) }
         } panel: { layout in
             switch panel {
             case .metronome:
@@ -215,16 +215,18 @@ private struct PolkaDraftBar: View {
     }
 }
 
-/// What the sheet tells, on a line over its shelf: that the draft was made, with «Отменить»; that a try sounds in the piece, with «Открыть в нотах»; and what else has a way back here.
+/// What the sheet tells, on a line over its shelf, or with the panels away on a band of the page at its foot: that the draft was made, with «Отменить»; that a try sounds in the piece, with «Открыть в нотах»; and what else has a way back here.
 private struct PolkaDraftTells: View {
     let drafts: PolkaDrafts
     @ObservedObject var told: PolkaTold
     let session: PolkaPieceSession
     let text: UIText
+    @Environment(\.polkaMessageOverNotes) private var overNotes
 
     var body: some View {
         if let shown = told.notice {
-            PolkaOnLine { PolkaPieceTold(notice: shown, text: text, bringBack: drafts.undoMade, offer: shown.offer.flatMap(wayBack)) }
+            let words = PolkaPieceTold(notice: shown, text: text, bringBack: drafts.undoMade, offer: shown.offer.flatMap(wayBack))
+            if overNotes { words } else { PolkaOnLine { words } }
         }
     }
 

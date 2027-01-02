@@ -184,7 +184,7 @@ struct PolkaPieceScreen: View {
         let foot = PolkaFootOrPanel.seesFoot(falling != nil, panel: framePanel != nil, stood: footStood)
         return PolkaPieceFrame(bare: sight, covered: covered, panelOpen: framePanel != nil && !foot, panelBehind: open.behind,
                                leave: leavePanel, hasStrip: beside.hasStrip, away: away,
-                               notes: comparing ? nil : PolkaCarriedScore(score: session.score),
+                               notes: comparing ? nil : PolkaCarriedScore(score: session.score), grows: comparing,
                                bringBack: session.tools.panels.bringBack, plaque: plaque,
                                foot: foot ? PolkaFrameFoot.falling(falling, session) : nil,
                                hand: comparing || falling != nil ? nil : AnyView(PolkaPieceHand(session: session, choose: turnPencil)), turned: turned) { wide in
