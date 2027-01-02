@@ -51,6 +51,5 @@ struct PolkaLibraryStackTools: View {
         PolkaStackTools(stack: to.stack, library: library, text: to.text) { words, _ in
             if let words { to.tell(.ofStack(.words(words))) }
         }
-        .foregroundStyle(PolkaColor.ink)
     }
 }

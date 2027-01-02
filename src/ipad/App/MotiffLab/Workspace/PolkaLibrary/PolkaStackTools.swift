@@ -2,7 +2,7 @@ import SwiftUI
 
 /// What is done with the whole stack, at the end of its heading under a piece's title and in the library (canvas SP-02, SP-03): «•••» with
 /// what it has to do with the playlists (PolkaStackPlaylists), and «Очистить». A stack cleared, or taken from a playlist, has its way back
-/// in the place of «Очистить» (`LibraryStack.back`). «•••» has the colour its heading gives it.
+/// in the place of «Очистить» (`LibraryStack.back`).
 struct PolkaStackTools: View {
     @ObservedObject var stack: LibraryStack
     let library: LibraryModel
@@ -12,7 +12,7 @@ struct PolkaStackTools: View {
 
     var body: some View {
         HStack(spacing: PolkaSpace.xs) {
-            PolkaRowMenu(name: text["polkaLibrary.playlists"], of: text["polkaStack.title"]) { close in
+            PolkaRowMenu(name: text["polkaLibrary.playlists"], of: text["polkaStack.title"], iconSize: PolkaMeasure.iconLarge) { close in
                 PolkaStackPlaylists(stack: stack, library: library, text: text, tell: tell, close: close)
             }
             if let back = stack.back {

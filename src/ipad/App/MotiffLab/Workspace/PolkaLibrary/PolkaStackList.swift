@@ -92,7 +92,6 @@ struct PolkaStackList: View {
             // The list may be closing with the menu: then the piece's screen says it.
             if closing, let words { another.say(words) }
         }
-        .foregroundStyle(PolkaColor.textMuted)
     }
 
     @ViewBuilder private var card: some View {
