@@ -20,7 +20,7 @@ struct PolkaRowGrip: View {
 
     var body: some View {
         sign
-            .foregroundStyle(onAmber ? PolkaColor.ink : icon == nil ? PolkaColor.textMuted : PolkaColor.controlBorder)
+            .foregroundStyle(onAmber ? PolkaColor.ink : PolkaColor.textMuted)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .focusable()
             .focused($focused)
