@@ -26,7 +26,7 @@
     },
     "zoom": "timeOut",
     "rhythm": {
-      "hands": { "bars": [{ "number": 1, "onset": 0, "end": 720 }], "beats": [0, 240, 480], "right": [{ "onset": 0, "end": 240 }], "left": [{ "onset": 0, "end": 720 }], "together": [0] },
+      "hands": { "bars": [{ "number": 1, "onset": 0, "end": 720 }], "beats": [{ "at": 0, "number": 1 }, { "at": 240, "number": 2 }, { "at": 480, "number": 3 }], "right": [{ "onset": 0, "end": 240 }], "left": [{ "onset": 0, "end": 720 }], "together": [0] },
       "words": { "strip": "The rhythm of bar 1 in two lines", "right": "right", "left": "left" }
     }
   },

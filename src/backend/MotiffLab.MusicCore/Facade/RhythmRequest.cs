@@ -63,7 +63,7 @@ internal static class RhythmRequest
     }
 
     /// <summary>
-    /// {"bars": [{"number", "onset", "end"}], "beats": [ticks], "right": [{"onset", "end"}], "left": the same,
+    /// {"bars": [{"number", "onset", "end"}], "beats": [{"at", "number" (in its bar)}], "right": [{"onset", "end"}], "left": the same,
     /// "together": [ticks where both hands strike], "inferred": whether a hand of the notes was inferred}.
     /// Of <paramref name="asked"/>, the notes that start in it, where it is given: with no place chosen the rhythm goes on from the
     /// red line to the piece's end.
@@ -96,7 +96,10 @@ internal static class RhythmRequest
             json.WriteStartArray("beats");
             foreach (CountedBeat beat in BeatCount.Beats(meter, span).Where(beat => beat.Start >= beat.Bar.Span.Onset.Value))
             {
-                json.WriteNumberValue(beat.Start);
+                json.WriteStartObject();
+                json.WriteNumber("at", beat.Start);
+                json.WriteNumber("number", beat.Number);
+                json.WriteEndObject();
             }
 
             json.WriteEndArray();

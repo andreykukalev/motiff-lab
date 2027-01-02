@@ -16,10 +16,16 @@ export interface RhythmBar extends RhythmSpan {
     number: number;
 }
 
+/** A beat: its tick and its number in its bar, a pickup's numbered as the end of its full bar. */
+export interface RhythmBeat {
+    at: number;
+    number: number;
+}
+
 /** music-core's `rhythm.hands` answer, as the page is handed it. */
 export interface HandsRhythm {
     bars: RhythmBar[];
-    beats: number[];
+    beats: RhythmBeat[];
     right: RhythmSpan[];
     left: RhythmSpan[];
     together: number[];
@@ -90,14 +96,11 @@ function addLap(scene: RhythmScene, data: HandsRhythm, { from, end, lap }: { fro
     const x = (tick: number): number => view.line + (tick + lap - view.tick) * view.scale;
     const inside = (tick: number): boolean => tick >= from && tick < end;
     const seen = (left: number, right = left): boolean => right > 0 && left < view.width;
-    // A bar the place begins inside has no line there, but its beats have their numbers.
-    for (const bar of data.bars.filter(({ onset, end: over }) => over > from && onset < end && seen(x(onset), x(over)))) {
-        if (inside(bar.onset)) {
-            scene.bars.push({ x: x(bar.onset), number: bar.number, lacking: lackingMeter(data, bar) });
-        }
-        for (const { at, number } of beatsOf(data, bar).filter((beat) => inside(beat.at) && seen(x(beat.at)))) {
-            scene.beats.push({ x: x(at), number, together: data.together.includes(at) });
-        }
+    for (const bar of data.bars.filter(({ onset, end: over }) => inside(onset) && seen(x(onset), x(over)))) {
+        scene.bars.push({ x: x(bar.onset), number: bar.number, lacking: lackingMeter(data, bar) });
+    }
+    for (const { at, number } of data.beats.filter((beat) => inside(beat.at) && seen(x(beat.at)))) {
+        scene.beats.push({ x: x(at), number, together: data.together.includes(at) });
     }
     for (const hand of ["right", "left"] as const) {
         for (const stroke of data[hand].filter(({ onset }) => inside(onset))) {
@@ -111,30 +114,14 @@ function addLap(scene: RhythmScene, data: HandsRhythm, { from, end, lap }: { fro
     scene.together.push(...data.together.filter((tick) => inside(tick) && seen(x(tick))).map(x));
 }
 
-/** A beat of a bar: its tick and its number. */
-export interface NumberedBeat {
-    at: number;
-    number: number;
-}
-
-/** A bar's beats with their numbers: of a place that begins inside the bar its later ones, and a pickup's are the last ones of the full bar that comes after it. */
-export function beatsOf(data: HandsRhythm, bar: RhythmBar): NumberedBeat[] {
-    const inside = (of: RhythmBar): number[] => data.beats.filter((beat) => beat >= of.onset && beat < of.end);
-    const beats = inside(bar);
-    const next = data.bars[data.bars.indexOf(bar) + 1];
-    const before = bar.number === 0 && next !== undefined ? Math.max(0, inside(next).length - beats.length) : 0;
-    const unheard = Math.round((beats[0] - bar.onset) / ((beats[1] ?? bar.end) - beats[0]));
-    return beats.map((at, index) => ({ at, number: before + unheard + index + 1 }));
-}
-
 /** What an incomplete bar holds, «2/8»: a bar shorter than the most are here; undefined for a whole one. */
 export function lackingMeter(data: HandsRhythm, bar: RhythmBar): string | undefined {
     const lengths = data.bars.map((each) => each.end - each.onset);
     const count = (length: number): number => lengths.filter((each) => each === length).length;
     const usual = lengths.reduce((most, length) => (count(length) > count(most) ? length : most), lengths[0]);
     const length = bar.end - bar.onset;
-    const [first, second] = data.beats.filter((beat) => beat >= bar.onset && beat < bar.end);
-    const beat = (second ?? bar.end) - first;
+    const [first, second] = data.beats.filter(({ at }) => at >= bar.onset && at < bar.end);
+    const beat = (second?.at ?? bar.end) - first?.at;
     const whole = TICKS_PER_WHOLE / beat;
     return length < usual && Number.isInteger(length / beat) && Number.isInteger(whole) ? `${length / beat}/${whole}` : undefined;
 }

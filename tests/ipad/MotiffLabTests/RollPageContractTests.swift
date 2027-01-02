@@ -66,7 +66,7 @@ final class RollPageContractTests: XCTestCase {
         await page.edit(edit, names: ["C", "C♯"])
         await page.zoom(.timeOut)
         let hands = RhythmHandsAnswer(
-            bars: [.init(number: 1, onset: 0, end: 720)], beats: [0, 240, 480], right: [RhythmSpan(onset: 0, end: 240)],
+            bars: [.init(number: 1, onset: 0, end: 720)], beats: [.init(at: 0, number: 1), .init(at: 240, number: 2), .init(at: 480, number: 3)], right: [RhythmSpan(onset: 0, end: 240)],
             left: [RhythmSpan(onset: 0, end: 720)], together: [0], inferred: false
         )
         await page.rhythm(hands, words: RollRhythmWords(strip: "The rhythm of bar 1 in two lines", right: "right", left: "left"))

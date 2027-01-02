@@ -9,13 +9,13 @@ import { fakePage } from "./roll-fake-dom.mjs";
 
 const page = fakePage({ width: 1000, height: 200 });
 const { RollRhythm } = await import("../../src/shared/wwwroot/js/roll/roll-rhythm.js");
-const { beatsOf, lackingMeter, rhythmScene } = await import("../../src/shared/wwwroot/js/roll/rhythm-layout.js");
+const { lackingMeter, rhythmScene } = await import("../../src/shared/wwwroot/js/roll/rhythm-layout.js");
 const { SoundLine } = await import("../../src/shared/wwwroot/js/roll/sound-line.js");
 const { RollModel } = await import("../../src/shared/wwwroot/js/roll/roll-model.js");
 
 const bars = [1, 2, 3, 4].map((number) => ({ number, onset: (number - 1) * 1920, end: number * 1920 }));
 const DATA = {
-    bars, beats: Array.from({ length: 16 }, (_, index) => index * 480),
+    bars, beats: Array.from({ length: 16 }, (_, index) => ({ at: index * 480, number: index % 4 + 1 })),
     right: [{ onset: 0, end: 480 }, { onset: 1920, end: 2880 }, { onset: 5760, end: 9000 }], left: [{ onset: 0, end: 960 }], together: [0],
 };
 const PLACE = { start: 0, end: 7680 };
@@ -30,18 +30,14 @@ test("time goes to the left past the line, and after the place its start comes a
     assert.deepEqual(rhythmScene(DATA, { span: PLACE, once: true, from: 0 }, view).bars.length, 4, "once it does not come again");
 });
 
-test("the beats have their numbers in the bar, a pickup's its last ones, and an incomplete bar says what it holds", () => {
-    const eighths = (from, count) => Array.from({ length: count }, (_, index) => from + index * 240);
+test("an incomplete bar says what it holds", () => {
     const pickup = { number: 0, onset: 0, end: 240 }, first = { number: 1, onset: 240, end: 960 }, second = { number: 2, onset: 960, end: 1680 }, last = { number: 8, onset: 1680, end: 2160 };
-    const data = { bars: [pickup, first, second, last], beats: eighths(0, 9), right: [], left: [], together: [] };
-    assert.deepEqual(beatsOf(data, pickup), [{ at: 0, number: 3 }]);
-    assert.deepEqual(beatsOf(data, first).map(({ number }) => number), [1, 2, 3]);
+    const data = { bars: [pickup, first, second, last], beats: Array.from({ length: 9 }, (_, index) => ({ at: index * 240, number: (index + 2) % 3 + 1 })), right: [], left: [], together: [] };
     assert.deepEqual(data.bars.map((bar) => lackingMeter(data, bar)), ["1/8", undefined, undefined, "2/8"]);
 });
 
 test("a place that begins inside a bar has the numbers of that bar's beats, and no line of it", () => {
-    const data = { bars: [{ number: 1, onset: 0, end: 1920 }, { number: 2, onset: 1920, end: 3840 }], beats: [960, 1440, 1920, 2400, 2880, 3360], right: [], left: [], together: [] };
-    const scene = rhythmScene(data, { span: { start: 960, end: 3840 }, once: true, from: 960 }, { tick: 960, line: 240, scale: 0.1, width: 1000 });
+    const scene = rhythmScene({ ...DATA, beats: DATA.beats.slice(2) }, { span: { start: 960, end: 3840 }, once: true, from: 960 }, { tick: 960, line: 240, scale: 0.1, width: 1000 });
     assert.deepEqual(scene.bars.map(({ number }) => number), [2]);
     assert.deepEqual(scene.beats.map(({ number }) => number), [3, 4, 1, 2, 3, 4]);
 });
