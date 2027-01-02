@@ -54,9 +54,9 @@ struct PolkaSegments<Value: Hashable>: View {
     }
 }
 
-/// Segments side by side, each as wide as its words with the kit's room beside them and the room left shared equally;
-/// short of room, each gives up the same share of its own, and a title gives up its side room before its words
-/// (`PolkaSegments`). As wide as it is offered, as `PolkaSegments` always was. Equal widths left «Две рядом» touching its
+/// Segments side by side, all of one width (canvas B-04, B-24) where each holds its words with the kit's room beside them; else each as wide as those
+/// and the room left shared equally; short of room, each gives up the same share of its own, and a title gives up its side room before its words
+/// (`PolkaSegments`). As wide as it is offered, as `PolkaSegments` always was. Equal widths in a narrow row left «Две рядом» touching its
 /// sides beside «Целиком» (S11 of the 1.22 screen check).
 struct PolkaSegmentsRow: Layout {
     let spacing: CGFloat
@@ -80,13 +80,15 @@ struct PolkaSegmentsRow: Layout {
         }
     }
 
-    /// Each segment's width in `room` (its whole width, spaces between included): its own and an equal share of what is
+    /// Each segment's width in `room` (its whole width, spaces between included): an equal share where none is wider, its own and an equal share of what is
     /// left, or its own less the same share of it when they do not fit.
     static func widths(_ own: [CGFloat], spacing: CGFloat, room: CGFloat) -> [CGFloat] {
         guard !own.isEmpty else { return own }
         let free = room - spacing * CGFloat(own.count - 1)
         let wanted = own.reduce(0, +)
         guard wanted > 0 else { return own.map { _ in max(free, 0) / CGFloat(own.count) } }
+        let share = free / CGFloat(own.count)
+        if own.allSatisfy({ $0 <= share }) { return own.map { _ in share } }
         if free >= wanted { return own.map { $0 + (free - wanted) / CGFloat(own.count) } }
         return own.map { $0 * max(free, 0) / wanted }
     }

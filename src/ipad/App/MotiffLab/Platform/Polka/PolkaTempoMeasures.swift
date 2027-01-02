@@ -17,6 +17,12 @@ enum PolkaTempoMeasure {
     static let snap: CGFloat = 8
     /// canvas IN-22, IN-23: число в степпере окна темпа 17/700
     static let stepperText: CGFloat = 17
+    /// canvas B-30: − и + степпера внутри белой карточки 46×48
+    static let cardStep: CGFloat = 46
+    /// canvas B-30: число степпера внутри белой карточки от 74
+    static let cardNumber: CGFloat = 74
+    /// canvas B-30: число степпера внутри белой карточки 15,5/700
+    static let cardText: CGFloat = 15.5
     /// canvas IN-22: число «Темпа пьесы» 58 между − и +
     static let pieceNumber: CGFloat = 58
     /// canvas IN-23: «0.05×» 50 между − и +

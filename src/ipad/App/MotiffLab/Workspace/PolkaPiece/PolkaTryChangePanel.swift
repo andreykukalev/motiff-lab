@@ -156,7 +156,7 @@ private struct PolkaTryChanges: View {
     private func stepper(_ name: String, _ moved: DraftTryOffersAnswer.Moved, value: String, move: @escaping (Bool) -> Void) -> some View {
         let name = text[name]
         return PolkaTempo(value: value, caption: nil, name: name, slower: PolkaAction(title: text.format("polkaDraft.adds.lower", name)) { move(false) },
-                          faster: PolkaAction(title: text.format("polkaDraft.adds.higher", name)) { move(true) }, canSlow: moved.down, canSpeed: moved.up)
+                          faster: PolkaAction(title: text.format("polkaDraft.adds.higher", name)) { move(true) }, canSlow: moved.down, canSpeed: moved.up, look: .card)
     }
 }
 
