@@ -112,6 +112,8 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
   gave, else done again; none while the file cannot be read), `put` (a folder import's folders, a split's collection;
   false when the file could not take them); the sync's `PlaylistsFileStore` (`current`, `replace`, never over a file
   that cannot be read) and `PlaylistsCopy` (moved here from `Account/PlaylistsSync`); `ShelfPlaylist`, `PlaylistsEdit`.
+  `SharedStack.swift` (0054): the stack as it goes between the iPads, as `stack.resolve` takes and answers it, and the sync's
+  `SharedStackStore`.
   `PieceCore.answer` (`PieceCoreCalls.swift`): a piece-0 call with JSON fields, nil on an error (was `CloudSync.core`).
 - Language and errors (v2.0 stage 0, `docs/v20-kept-layer.md`). `AppLanguage.swift`: the interface's language, the one
   owner of the choice (`motiff.language`; `chosen(in:preferred:)`, `current`, `all`); `UIText` reads its words in it.

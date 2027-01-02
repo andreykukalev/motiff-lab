@@ -5303,12 +5303,24 @@ What this part says of writing holds while the pencil is on.
   as that playlist holds it · the playlist stays as it is now, never the one copy deleted · self-decided ·
   `LibraryStackTests.testAPlaylistChangedSinceStays`, `testAStepTakenBackLateDeletesNoOnlyCopy`
 - `E-stack-7` · A second playlist of the stack on one day · «Стопка 30 декабря (2)» · self-decided · `LibraryStackTests`
-- `E-stack-8` · A piece of the stack is deleted, or its file has another name · deleted, it leaves the stack; renamed, or
+- `E-stack-8` · A piece of the stack is deleted, or its file has another name · deleted, it leaves the stack (on one shared with other iPads it is unseen here and stays on theirs, E-stack-13); renamed, or
   its file cannot be read for now, it stays, and can be taken off and moved (one
   renamed in Files leaves it if the playlists change before its new file is read) · brief 4.1.22, the rest self-decided · `PieceStackTests`, `LibraryStackTests`
 - `E-stack-9` · The stack's file is damaged · it is put aside and the stack is empty; one that cannot be read for now is left as it is,
   and nothing is put on the stack until it can be · self-decided · `LibraryStackTests.testAFileThatIsNoStackIsPutAsideAndOneThatCannotBeReadIsLeft`
 - `E-stack-10` · Main and Test · each has a stack of its own; clearing Test's library clears its stack · as the library's · `TestLibraryTests`
+- `E-stack-11` · Two iPads change the stack without a network · every change counts; for one piece the last action, for the order the
+  later one, the other's new pieces at the end · behavior.md part 11, 0054 · `StackMergeTests`, `StackSyncTests`
+- `E-stack-12` · Two stacks meet for the first time · united without repeats and without a question; no playlist's · behavior.md part 11;
+  a piece taken off one of them before stays if it is on the other · `StackMergeTests`, `StackSyncTests`
+- `E-stack-13` · A piece of the stack is on another iPad only, or was deleted from this one's library · not shown here, and it stays
+  there at its place; «Убрать все» and «Заменить стопку» here leave it · behavior.md part 11, the rest self-decided · `StackSyncTests`
+- `E-stack-14` · The stack changes on another iPad while a piece is open, or while «Отменить» is offered · the piece stays open; the
+  step takes back what it did and leaves the other's change · behavior.md part 11, the step self-decided · `PieceStackTests`
+- `E-stack-15` · The stack is erased online with the account's data · it stays on this iPad and goes online again only once it
+  changes here · as the playlists · `StackSyncTests`
+- `E-stack-16` · An iPad's clock is wrong · times go by the server's clock, and an action is always later than what the iPad has seen ·
+  self-decided · `StackSharingTests`, `StackMergeTests`, `StackSyncTests`
 
 ### The list under the piece's title (canvas SP-01, SP-02)
 

@@ -56,7 +56,7 @@ final class PolkaAccountTests: XCTestCase {
 
     /// A line that would name nothing is not there (kit: «строки с нулём не показываются»).
     func testWhatGoesNamesOnlyWhatThereIs() {
-        let always = "имя, фото и онлайн-копия плейлистов"
+        let always = "имя, фото, онлайн-копии плейлистов и стопки пьес"
         XCTAssertEqual(russian.erased(others: 211, missing: 3, edited: 0), ["онлайн-копии остальных 211 пьес", always])
         XCTAssertEqual(russian.erased(others: 5, missing: 0, edited: 0), ["онлайн-копии 5 пьес", always])
         XCTAssertEqual(russian.erased(others: 0, missing: 3, edited: 0), [always])
