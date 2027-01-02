@@ -31,8 +31,8 @@ struct PolkaPdfMore: View {
     }
 
     @ViewBuilder private var reading: some View {
-        PolkaMoreHeading(words: text["polkaPiece.more.reading"])
-        Grid(alignment: .leading, horizontalSpacing: PolkaSpace.md, verticalSpacing: PolkaSpace.sm) {
+        PolkaMoreHeading(words: text["polkaPiece.more.reading"]).padding(.bottom, PolkaSpace.sm)
+        Grid(alignment: .leading, horizontalSpacing: PolkaSpace.md, verticalSpacing: 0) {
             // One page at a time in a narrow window, and in a PDF that has no more: nothing to choose.
             if !room.narrow, session.pdf.pageCount > 1 {
                 PolkaRule()
@@ -54,7 +54,7 @@ struct PolkaPdfMore: View {
                 PolkaRule()
                 PolkaToggle(title: text["polkaPiece.more.ahead"], detail: text["polkaPdf.more.ahead.when"],
                             isOn: Binding(get: { view.settings.ahead }, set: { view.choose(ahead: $0) }))
-                    .padding(.horizontal, PolkaSpace.sm)
+                    .polkaMoreCell()
             }
             PolkaRule()
             PolkaMoreChoice(name: text["polkaPiece.more.pageSize.name"], under: typeSize.isAccessibilitySize) {

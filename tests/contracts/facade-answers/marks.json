@@ -3356,6 +3356,42 @@
       "scope": "piece"
      },
      {
+      "id": "layers.phrases",
+      "section": "marksAndLayers",
+      "kind": "switch",
+      "choices": [
+       "on",
+       "off"
+      ],
+      "default": "on",
+      "presets": null,
+      "scope": "device"
+     },
+     {
+      "id": "layers.places",
+      "section": "marksAndLayers",
+      "kind": "switch",
+      "choices": [
+       "on",
+       "off"
+      ],
+      "default": "on",
+      "presets": null,
+      "scope": "device"
+     },
+     {
+      "id": "layers.fingering",
+      "section": "marksAndLayers",
+      "kind": "switch",
+      "choices": [
+       "on",
+       "off"
+      ],
+      "default": "on",
+      "presets": null,
+      "scope": "device"
+     },
+     {
       "id": "layers.check",
       "section": "marksAndLayers",
       "kind": "switch",

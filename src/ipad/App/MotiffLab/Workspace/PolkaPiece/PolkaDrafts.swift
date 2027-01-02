@@ -176,8 +176,14 @@ final class PolkaDrafts: ObservableObject {
         PolkaSpeed.untilDrawn(PolkaSpeed.tap)
         let opened = PolkaDraft(draft, piece: sources.piece, text: text)
         opened.sound.player.tempo.share = session.player.tempo.share
-        let run = PolkaViewCrossing.shared.begin(in: session.score.webView.window)
-        opened.sheet.stands = { PolkaViewCrossing.shared.arrive(run) }
+        let notes = PolkaNotesStand(session.score)
+        let run = PolkaViewCrossing.shared.begin(in: session.score.webView.window, patience: PolkaViewCrossing.pagesPatience) { await notes.chosen() }
+        opened.sheet.stands = { [weak opened] in
+            PolkaViewCrossing.shared.arrive(run) { place in
+                guard let opened else { return nil }
+                return await PolkaDraftStand(opened).frame(of: place)
+            }
+        }
         opened.sheet.pressed = { [weak self, weak opened] event in
             switch event {
             case .play(let variant): opened?.play(variant)
@@ -212,7 +218,8 @@ final class PolkaDrafts: ObservableObject {
     func close(at place: DraftLanesAnswer.Span? = nil) {
         guard let closed = open, let session else { return }
         let score = session.score
-        let run = PolkaViewCrossing.shared.begin(in: score.webView.window)
+        let sheet = PolkaDraftStand(closed)
+        let run = PolkaViewCrossing.shared.begin(in: score.webView.window) { await sheet.place(goingTo: score) }
         closed.close()
         tries.end()
         offers.end()
@@ -221,13 +228,14 @@ final class PolkaDrafts: ObservableObject {
         session.coverNotes(nil)
         session.player.tempo.share = closed.sound.player.tempo.share
         Metronome.shared.attach(session.player)
-        guard let place else { return PolkaViewCrossing.shared.arrive(run) }
         Task {
-            await PolkaCarriedScore(score: score).still {
-                await score.select(Double(place.onset), Double(place.end), replaces: true)
-                await score.reveal(Double(place.onset))
+            if let place {
+                await PolkaCarriedScore(score: score).still {
+                    await score.select(Double(place.onset), Double(place.end), replaces: true)
+                    await score.reveal(Double(place.onset))
+                }
             }
-            PolkaViewCrossing.shared.arrive(run)
+            PolkaViewCrossing.shared.arrive(run) { await PolkaNotesStand.frame(of: $0, in: score) }
         }
     }
 

@@ -282,7 +282,7 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   `lead` and `letGo`, or a step; what the frame draws of it, `height(in:)` and `held`; test `PolkaFallHeightTests`) with `PolkaFallHandle.swift` (the line a finger leads, IN-05),
   `PolkaViewCrossing.swift` (behavior.md, part 10; `PolkaViewCrossing.shared`: one view of the piece gives way to another, the PDF, «Вся пьеса», the
   falling notes: `begin` lays a picture of the window over it, `arrive`, once the new view stands, fades it and takes the chosen place to its new one)
-  with `PolkaPlaceSeen.swift` (the place's line in view, found in the notes, `PolkaNotesStand`, and in the whole piece; test `PolkaPlaceSeenTests`),
+  with `PolkaPlaceSeen.swift` (the place's line in view, found in the notes, `PolkaNotesStand`, in a draft's sheet, `PolkaDraftStand`, and in the whole piece; test `PolkaPlaceSeenTests`),
   `PolkaHandsRhythm.swift` (which stretch the two hands' rhythm is of, the place as it sounds or 32 bars round the cursor, read again before the strip comes to their end, and its reading,
   `rhythm.hands`, for `RollRhythmStrip`),
   `PolkaLanesModel.swift` (brief 4.4.9: the owner of the falling notes' page, `RollController` ([roll](roll.md)), made

@@ -24,8 +24,8 @@ struct PolkaSourceNow: View {
 
     var body: some View {
         let text = materials.text
-        VStack(alignment: .leading, spacing: PolkaSpace.sm) {
-            PolkaMoreHeading(words: text["polkaPiece.source.now"])
+        VStack(alignment: .leading, spacing: 0) {
+            PolkaMoreHeading(words: text["polkaPiece.source.now"]).padding(.bottom, PolkaSpace.sm)
             ForEach(materials.nowRows) { row in
                 PolkaRule()
                 switch row {
@@ -66,7 +66,7 @@ struct PolkaSourceNow: View {
             if let why {
                 Text(why).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.horizontal, PolkaSpace.sm)
+                    .padding([.horizontal, .bottom], PolkaSpace.sm)
                     .accessibilityHidden(true)
             }
         }

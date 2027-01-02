@@ -84,6 +84,16 @@ export interface Clock {
     at(now: number): number;
 }
 
+/** A bar of the first row as it is seen in the window, in pixels: the tick it begins at in the row, its line of notes and its edges. */
+export interface BarSeen {
+    tick: number;
+    line: number;
+    left: number;
+    top: number;
+    right: number;
+    bottom: number;
+}
+
 interface Row {
     row: SheetRow;
     strip: Strip;
@@ -190,6 +200,18 @@ export class DraftSheet {
     /** The panels round the sheet are away, and with them what is pressed on it. */
     bare(away: boolean): void {
         this.root.classList.toggle("bare", away);
+    }
+
+    /** The bars of the first row, what is written or the one try as written: the eye finds the piece's place there as the sheet comes and goes. */
+    bars(): BarSeen[] {
+        const first = this.rows[0];
+        if (first === undefined) return [];
+        const { row, strip } = first;
+        const { left, top } = strip.picture.getBoundingClientRect();
+        return strip.bars.map((bar, index) => {
+            const line = strip.lines[bar.line]!;
+            return { tick: row.bars[index]!.onset, line: bar.line, left: left + bar.left, top: top + line.y, right: left + bar.right, bottom: top + line.y + line.height };
+        });
     }
 
     /** Play was pressed: the sheet goes after the sound at once, wherever it was moved to. */

@@ -237,7 +237,7 @@ final class ScoreStylusTests: XCTestCase {
 
     func testAnEraserOverHiddenDrawingsOnlyShowsThem() async throws {
         let score = try await notes()
-        score.marksModel.showLayers(["ink"], false)
+        await hideInSettings("ink", of: score)
         score.stylus.rubbed([CGPoint(x: 10, y: 10)], reach: 6, lifted: false)
         XCTAssertFalse(score.marksModel.hiddenLayers.contains("ink"))
         score.stylus.rubbed([CGPoint(x: 60, y: 10)], reach: 6, lifted: true)
@@ -276,7 +276,7 @@ final class ScoreStylusTests: XCTestCase {
 
     func testTheFirstStrokeShowsTheDrawingsHiddenInTheNotes() async throws {
         let score = try await notes()
-        score.marksModel.showLayers(["ink"], false)
+        await hideInSettings("ink", of: score)
         XCTAssertTrue(score.marksModel.hiddenLayers.contains("ink"))
         score.stylus.wrote([InkSample(CGPoint(x: 10, y: 10)), InkSample(CGPoint(x: 60, y: 10))])
         await comes { !score.marksModel.hiddenLayers.contains("ink") }

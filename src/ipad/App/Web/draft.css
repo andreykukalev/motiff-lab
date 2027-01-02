@@ -32,7 +32,7 @@ button:focus-visible { outline: var(--polka-measure-focus-ring) solid var(--polk
 .between { flex: 1; }
 /* The size of what is only offered. */
 .offer .size { flex: none; font: var(--polka-type-label); font-variant-numeric: tabular-nums; }
-.offer .size.apart { padding: var(--polka-space-sm); border: var(--polka-measure-draft-frame) dashed var(--polka-color-nodata); border-radius: var(--polka-radius-md); color: var(--polka-color-text-muted); }
+.offer .size.apart { padding: var(--polka-space-sm); border: var(--polka-measure-draft-frame) dashed var(--polka-color-control-border); border-radius: var(--polka-radius-md); color: var(--polka-color-text-muted); }
 /* A try's card (canvas B-38, B-39): its size and «поставить» in one frame; dashed and pale where it does not stand in the piece; filled where it does, with the way back. */
 .card { flex: none; box-sizing: border-box; display: flex; height: var(--polka-measure-draft-card); border: var(--polka-measure-draft-frame) solid var(--polka-color-ink); border-radius: var(--polka-radius-md); background: var(--polka-color-page); font: var(--polka-type-label); font-variant-numeric: tabular-nums; }
 .card > * { position: relative; display: flex; align-items: center; }
@@ -41,8 +41,8 @@ button:focus-visible { outline: var(--polka-measure-focus-ring) solid var(--polk
 .put::before, .back::before { content: ""; box-sizing: border-box; flex: none; background: currentColor; -webkit-mask: var(--polka-icon-insert) center / var(--polka-measure-draft-card-icon) no-repeat; mask: var(--polka-icon-insert) center / var(--polka-measure-draft-card-icon) no-repeat; }
 .put::before { order: 1; width: var(--polka-measure-draft-card-cell); height: 100%; }
 .put .size { align-self: stretch; display: flex; align-items: center; border-right: var(--polka-measure-draft-frame) solid var(--polka-color-line); }
-.card.apart { border: var(--polka-measure-draft-frame) dashed var(--polka-color-nodata); background: var(--polka-color-track); color: var(--polka-color-text-muted); }
-.card.apart .size { border-right: var(--polka-measure-draft-frame) dashed var(--polka-color-nodata); }
+.card.apart { border: var(--polka-measure-draft-frame) dashed var(--polka-color-control-border); background: var(--polka-color-track); color: var(--polka-color-text-muted); }
+.card.apart .size { border-right: var(--polka-measure-draft-frame) dashed var(--polka-color-control-border); }
 .card.apart .size::before { content: "≠"; margin-right: var(--polka-space-sm); font-size: var(--polka-measure-draft-card-not); font-weight: 700; }
 .apart .put::before { background: var(--polka-color-nodata); }
 .card.stands { border-color: var(--polka-color-trial); background: var(--polka-color-trial); color: var(--polka-color-page); }
@@ -79,12 +79,14 @@ button.chord > .sign::after { content: ""; flex: none; width: var(--polka-measur
 .beside .name { height: auto; }
 /* Nothing to play yet: the name stays where the others are. */
 .beside .play[hidden] { display: block; visibility: hidden; }
-.views { flex: none; display: flex; border-radius: var(--polka-radius-md); background: linear-gradient(var(--polka-color-track), var(--polka-color-track)) center / 100% var(--polka-measure-draft-view) no-repeat; }
-.view { position: relative; display: flex; align-items: center; justify-content: center; gap: var(--polka-space-sm); min-width: var(--polka-size-touch-min); height: var(--polka-size-touch-min); padding: 0 var(--polka-space-md); }
+/* A switch of the kit: the one chosen on a white raised plate in a track, lower than its touch. */
+.views { position: relative; isolation: isolate; flex: none; display: flex; }
+.views::before { content: ""; position: absolute; z-index: -1; inset: calc((var(--polka-size-touch-min) - var(--polka-measure-draft-view)) / 2) 0; border-radius: var(--polka-radius-md); background: var(--polka-color-track); }
+.view { position: relative; isolation: isolate; display: flex; align-items: center; justify-content: center; gap: var(--polka-space-sm); min-width: var(--polka-size-touch-min); height: var(--polka-size-touch-min); padding: 0 var(--polka-space-md); }
 .view::before { content: ""; width: var(--polka-measure-draft-view-icon); height: var(--polka-measure-draft-view-icon); background: currentColor; -webkit-mask: var(--polka-icon-wave) center / contain no-repeat; mask: var(--polka-icon-wave) center / contain no-repeat; }
 .view.noted::before { -webkit-mask-image: var(--polka-icon-note); mask-image: var(--polka-icon-note); }
-.view[aria-pressed="true"]::after { content: ""; position: absolute; inset: calc((var(--polka-size-touch-min) - var(--polka-measure-draft-view)) / 2) 0; border: var(--polka-measure-selected-border) solid var(--polka-color-ink); border-radius: var(--polka-radius-md); }
-.pro { padding: var(--polka-space-xs) var(--polka-space-sm); border: var(--polka-measure-draft-frame) solid var(--polka-color-brass-text); border-radius: var(--polka-radius-sm); color: var(--polka-color-brass-text); font: var(--polka-type-shelf-label); }
+.view[aria-pressed="true"]::after { content: ""; position: absolute; z-index: -1; inset: calc((var(--polka-size-touch-min) - var(--polka-measure-draft-view)) / 2 + var(--polka-measure-form-track-inset)) var(--polka-measure-form-track-inset); border-radius: var(--polka-radius-sm); background: var(--polka-color-raised); box-shadow: var(--polka-shadow-raised); }
+.pro { padding: var(--polka-space-xs) var(--polka-space-sm); border: var(--polka-measure-draft-frame) solid var(--polka-color-brass-text); border-radius: var(--polka-radius-xs); color: var(--polka-color-brass-text); font: var(--polka-type-shelf-label); }
 .wave { position: relative; height: var(--polka-measure-draft-wave); margin: 0 var(--polka-space-xl) 0 var(--polka-measure-draft-notes); }
 .wave > svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .wave path { fill: none; stroke: var(--polka-measure-draft-wave-colour); stroke-width: var(--polka-measure-draft-wave-stroke); stroke-linecap: round; vector-effect: non-scaling-stroke; }

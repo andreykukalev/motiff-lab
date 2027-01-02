@@ -118,6 +118,26 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
 - `E-settings-ai-5` · Whose model answers, and the key (no board draws them) · the models are rows of one white sheet, as «Названия
   нот» (B-135); the key's field stands on the window itself, not in a second frame · device check
 
+## Settings: «Оформление», «Чтение нот» and «О приложении»
+
+- `E-settings-look-1` · The app opens dark while the iPad is light, before music-core has read the settings · in the appearance kept, with no
+  light screen first · issue #1294 · `SettingsTests.testTheAppearanceChosenIsThereFromTheStart`
+- `E-settings-look-2` · The dark theme «slate» of an app before 2.0 · dark · `DeviceSettings.appearance`
+- `E-settings-look-3` · The three pictures in a narrow window or in large text, where a name has no room · one under another, no name cut · device check
+- `E-settings-reading-1` · A switch of «Чтение нот» turned over an open piece · its notes follow at once, where they stood; no note is engraved again ·
+  kit: «всё применяется сразу» (behavior.md, 4.15) · `MarksModelTests.testWhatTheDeviceHidesIsHiddenOnThePageOfAnOpenPiece`
+- `E-settings-reading-2` · The musician writes, shades or takes a note while «Рисунки, заметки…» is off · the switch turns on, so what it
+  hides shows again in every piece; a finger digit turns its own switch on; what an older app kept for the piece alone is not read, for it would leave the switch
+  without effect · `MarksModel.showWritten` · `MarksModelTests.testWhatIsWrittenTurnsItsSwitchOn`, `testThePiecesOldChoiceOfWhatASwitchShowsIsNotRead`
+- `E-settings-reading-3` · Only some of the marks of one switch hidden (an app before 2.0 hid them one by one) · the switch is off, and turned on shows them all ·
+  `PolkaReadingPage.Shown`
+- `E-settings-reading-4` · Rows of B-96 the app has nothing for (the lines and bars of every piece, doubtful places, other versions, marked facts) · not
+  shown: no switch without an effect (SET-01) · `PolkaReadingPage`
+- `E-settings-about-1` · A row of «На чём построено» touched · opens in place under itself, several at once; the licence and the project's page open in
+  the browser, and the settings stay open behind it · `PolkaCreditsRow`
+- `E-settings-about-2` · The app carries more than the board names (the guitar, the network that hears a recording) · rows of their own, since
+  their licence asks for the name · `SettingsTests.testEveryCreditHasItsLicenceAndPage`
+
 ## Score and selection
 
 - `E-score-1` · Bars taken from another version or restored (performance.take, .takeAll, .restore) or a version with
@@ -5324,6 +5344,19 @@ What this part says of writing holds while the pencil is on.
 - `E-draft-ask-3` · The conversation is read in the piece or over another draft · the card says in which draft it can be put · self-decided · none
 - `E-draft-ask-4` · An answer in a draft names bars · they are the piece's numbers, as over the sheet, though the assistant reads the place from its first bar; a touch takes the sound there, or closes the draft for a bar it does not have · self-decided · `PolkaDraftOffersTests.testAnAnswerInADraftNamesTheBarsOverTheNotes`
 - `E-draft-ask-5` · Something is asked of the app in the draft («повтори», «отметь») · the assistant cannot do it there: it only proposes tries · brief 4.14.7 · none
+
+## The draft in the one look (build 1.40, kit of 1 January 2027, instruction part 12)
+
+- `E-draft-look-1` · «Новая проба» while its list or «Сопровождение» is open, the note chosen and the step of B-31 with their lists · on `on`, not black as B-32 and B-50 draw it: the one black button is the panel's «Положить пробой» ·
+  kit rules, «Шесть правил вида», 3 and 4 · device check
+- `E-draft-look-2` · «Сравнить» while a try's notes are changed by hand · it stays in its place, pale, and says to close the notes first: the sheet shows that one row · B-31, the
+  reason self-decided · device check
+- `E-draft-look-3` · The draft opens or closes with a place chosen · its first line in view goes to the sheet's first row, and back as much of it as the notes have on one line; one not whole there, a place
+  that begins inside a bar, or none only fades (`E-motion-8`) · behavior.ru.md, part 10 · `draft-page-contract.test.mjs`, `PolkaPlaceSeenTests`
+- `E-draft-look-4` · The words of «Что взять» are longer than four in a row have room for · two to a row, then one; nothing is cut or made smaller, and so the legend over the lanes goes on in a second line ·
+  instruction of 1 January · device check
+- `E-draft-look-5` · «Звук» in «Взять в черновик» · without the stretch B-28 draws beside it: where the place is in the recording is known once the draft is made, and is set on its sheet ·
+  self-decided · none
 
 ## The stack of pieces (build 1.35, brief 4.1.22; what is kept, without the screens)
 

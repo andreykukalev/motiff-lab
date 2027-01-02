@@ -70,16 +70,16 @@ too). The note editor's calls send the selection's first bar, else none, and mus
 (0 for a pickup; `EditsLayerState.correctionsRequest`), never a guessed bar 1. `NoteCorrections` and
 `EditsLayerState` hold only what music-core answered (`tests/contracts/facade-answers/corrections*.json`, decoded by `FacadeAnswerFixturesTests`). The rest: not recorded yet.
 
-`MarksModel`: `draw` keeps and draws what a mark call answered (a refusal goes to the problem line); `showLayers`,
-`clearOverrides` change the piece's own settings at once and keep them through music-core (`settings.override`; only
-`layers.*` are read as the piece's), `showPhraseMarks` the device's choice of the phrases' marks.
+`MarksModel`: `draw` keeps and draws what a mark call answered (a refusal goes to the problem line); `showWritten` turns
+the switch of what the musician writes on, on the device (`written`: no piece's own choice of these is read; other
+`layers.*` a piece kept are); `follow` takes what the device's settings show («Чтение нот» of «Настройки») over an open piece.
 
 ## The state it owns
 
 `CheckModel`: the Check shelf (with the marks «что не так» music-core keeps), the drawer open, the scan's review and crops, the variant chosen, the bar listed to correct,
-`EditsLayerState`, the note editor (`NoteEditorState`, Platform). `MarksModel`: the marks (`MarksShelf`, `markCount`), the layers hidden, the piece's own settings, whether the phrases' marks are hidden (`phraseMarksHidden`, kept on the device,
-`motiff.phraseMarks.hidden`; the old `motiff.phrases.hidden` is not read) and the player's fingering
-(`fingeringHidden`, `motiff.fingering.hidden`, v1.10; hidden with all the marks too, `fingeringShown`), the bookmarks as drawn and the one gone to. The rest: not recorded yet.
+`EditsLayerState`, the note editor (`NoteEditorState`, Platform). `MarksModel`: the marks (`MarksShelf`, `markCount`), the layers hidden, the piece's own settings;
+the phrases' signs, the places' names and the player's fingering are hidden by the device's settings `layers.phrases`, `layers.places` and
+`layers.fingering`, the bookmarks as drawn and the one gone to. The rest: not recorded yet.
 
 `NoteDesk`: the note open (`draft`) and the one that went last.
 

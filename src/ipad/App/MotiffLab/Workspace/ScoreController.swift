@@ -209,6 +209,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, FingerScore, 
         checkModel.score = self
         sourcesModel.score = self
         marksModel.score = self
+        marksModel.follow(.shared)
         phraseSigns.score = self
         labelSigns.score = self
         fingering.score = self

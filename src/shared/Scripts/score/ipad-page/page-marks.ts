@@ -12,11 +12,12 @@ import { selection } from "./page-selection.js";
 import { placeMarginNotes } from "./page-margin-notes.js";
 import { placePerformance, placeTaken } from "./page-versions.js";
 import { standsFor } from "./page-guitar.js";
-import { placePhrases } from "./page-phrases.js";
+import { hidePlaces, placePhrases } from "./page-phrases.js";
 
 /**
  * The layers of marks that can be hidden: the pencil, notes and highlights, the analysis (rings), Check and the
- * phrases' marks (v1.2), and the player's fingering (v1.10).
+ * phrases' marks (v1.2), and the player's fingering (v1.10), each by its class on the page (score.css); the places' flags and names
+ * are not drawn while theirs is hidden (`hidePlaces`).
  */
 const LAYERS = ["ink", "notes", "analysis", "check", "phrases", "fingering"];
 
@@ -99,14 +100,14 @@ export function placeNotes(): void {
  */
 export function layers({ hidden }: Parameters<PageCommands["layers"]>[0]): string[] {
     const names = hidden ?? [];
-    const isHidden = (layer: string): boolean => document.body.classList.contains(`hide-${layer}`);
-    const [phrasesHidden, digitsHidden] = [isHidden("phrases"), isHidden("fingering")];
+    const places = hidePlaces(names.includes("places"));
+    const moved = places || ["phrases", "fingering"].some((layer) => names.includes(layer) !== document.body.classList.contains(`hide-${layer}`));
     for (const layer of LAYERS) {
         document.body.classList.toggle(`hide-${layer}`, names.includes(layer));
     }
     // Hidden signs and digits have no size to be placed by, and the rest stands clear of those that show.
-    if (names.includes("phrases") !== phrasesHidden || names.includes("fingering") !== digitsHidden) {
+    if (moved) {
         placePhrases();
     }
-    return LAYERS.filter((layer) => names.includes(layer));
+    return [...LAYERS, "places"].filter((layer) => names.includes(layer));
 }
