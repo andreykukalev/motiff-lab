@@ -1,6 +1,6 @@
 // The two hands' rhythm as one running strip (behavior.md, part 9; canvas IN-10, IN-50): time goes from right to left, and
 // what sounds now stands at a line that never moves. Where each bar, beat and stroke of the stretch is for the moment at the
-// line, the next time round after it included, the beats' numbers and an incomplete bar's words. Pure, over music-core's
+// line, the time round before it and the next ones included, the beats' numbers and an incomplete bar's words. Pure, over music-core's
 // answer (`rhythm.hands`), so it is tested without a canvas; roll-rhythm.ts draws it.
 
 import type { Course } from "./fall-scene.js";
@@ -77,7 +77,7 @@ export interface RhythmScene {
     together: number[];
 }
 
-/** What is seen of the rhythm with the sound at `view.tick`: the stretch once, or lap after lap as far as the strip reaches. */
+/** What is seen of the rhythm with the sound at `view.tick`: the stretch once, or lap after lap as far as the strip reaches either way, so that nothing of it goes as the place begins again. */
 export function rhythmScene(data: HandsRhythm, course: Course, view: RhythmView): RhythmScene {
     const scene: RhythmScene = { bars: [], beats: [], right: [], left: [], together: [] };
     const { span, once } = course;
@@ -86,7 +86,9 @@ export function rhythmScene(data: HandsRhythm, course: Course, view: RhythmView)
         return scene;
     }
     const last = view.tick + (view.width - view.line) / view.scale;
-    for (let lap = 0; (lap === 0 ? course.from : span.start + lap) < last; lap += once ? Infinity : length) {
+    // On the way into the place there is no lap before it.
+    const before = once || course.from < span.start ? 0 : Math.min(0, Math.floor((view.tick - view.line / view.scale - span.start) / length));
+    for (let lap = before * length; (lap === 0 ? course.from : span.start + lap) < last; lap += once ? Infinity : length) {
         addLap(scene, data, { from: lap === 0 ? course.from : span.start, end: span.end, lap }, view);
     }
     return scene;

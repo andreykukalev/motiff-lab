@@ -23,11 +23,20 @@ const PLACE = { start: 0, end: 7680 };
 test("time goes to the left past the line, and after the place its start comes again", () => {
     const view = { tick: 1920, line: 240, scale: 0.1, width: 1000 };
     const scene = rhythmScene(DATA, { span: PLACE, once: false, from: 0 }, view);
-    assert.deepEqual(scene.bars.map(({ x, number }) => [x, number]), [[48, 1], [240, 2], [432, 3], [624, 4], [816, 1]]);
+    assert.deepEqual(scene.bars.map(({ x, number }) => [x, number]), [[-144, 4], [48, 1], [240, 2], [432, 3], [624, 4], [816, 1]]);
     assert.deepEqual(scene.right.map(({ start, left, right }) => [start, left, right]),
-        [[0, 48, 96], [1920, 240, 336], [5760, 624, 816], [7680, 816, 864]], "a stroke held past the place is cut at its end");
+        [[-1920, -144, 48], [0, 48, 96], [1920, 240, 336], [5760, 624, 816], [7680, 816, 864]], "a stroke held past the place is cut at its end");
     assert.deepEqual(scene.together, [48, 816]);
     assert.deepEqual(rhythmScene(DATA, { span: PLACE, once: true, from: 0 }, view).bars.length, 4, "once it does not come again");
+});
+
+test("as the place begins again, what has sounded goes on past the line and is not cut off there", () => {
+    const at = (tick, once = false, from = 0) => rhythmScene(DATA, { span: PLACE, once, from }, { tick, line: 240, scale: 0.1, width: 1000 });
+    const shown = (scene) => [scene.bars, scene.beats, scene.right, scene.left].map((signs) => signs.map((sign) => Math.round(sign.x ?? sign.left)));
+    assert.deepEqual(shown(at(0)), shown(at(7680)), "the end of one time round and the start of the next are one picture");
+    assert.deepEqual(at(0).right.slice(0, 2).map(({ onset, start, left, right }) => [onset, start, left, right]), [[5760, -1920, 48, 240], [0, 0, 240, 288]]);
+    assert.deepEqual(at(0, true).bars[0], { x: 240, number: 1, lacking: undefined }, "once nothing is before it");
+    assert.deepEqual(at(-960, false, -1920).bars[0].number, 1, "and nothing on the way into it");
 });
 
 test("an incomplete bar says what it holds", () => {
