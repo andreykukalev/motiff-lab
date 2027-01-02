@@ -107,28 +107,34 @@ struct OnlineProjects {
         case playlists, stack
     }
 
-    /// Such a file as it came, its ETag, when it was saved (Last-Modified) and when the server answered (Date).
+    /// Such a file as it came, its ETag and when it was saved (Last-Modified).
     struct LibraryCopy: Sendable {
         let file: String
         let etag: String?
         let saved: Date?
+    }
+
+    /// What the API answered of such a file: the one saved online, nil while there is none, and when it answered (Date).
+    struct LibraryAnswer: Sendable {
+        let copy: LibraryCopy?
         let answered: Date?
     }
 
-    /// The library's file saved online; `notFound` while there is none.
-    func fetch(_ kind: LibraryFileOnline) async -> Result<LibraryCopy, OnlineFailure> {
-        switch await send(kind.rawValue, { _ in }) {
+    /// The library's file saved online as it is now: never an answer the system kept, whose file and time are old.
+    func fetch(_ kind: LibraryFileOnline) async -> Result<LibraryAnswer, OnlineFailure> {
+        switch await send(kind.rawValue, { $0.cachePolicy = .reloadIgnoringLocalCacheData }) {
         case .success(let got):
             guard let file = String(data: got.data, encoding: .utf8) else { return .failure(.problem) }
-            let header = { got.response.value(forHTTPHeaderField: $0) }
-            return .success(LibraryCopy(file: file, etag: header("ETag"), saved: Self.httpDate(header("Last-Modified")), answered: Self.httpDate(header("Date"))))
+            let copy = LibraryCopy(file: file, etag: got.response.value(forHTTPHeaderField: "ETag"), saved: Self.httpDate("Last-Modified", of: got.response))
+            return .success(LibraryAnswer(copy: copy, answered: Self.httpDate("Date", of: got.response)))
+        case .failure(.missing(let response)): return .success(LibraryAnswer(copy: nil, answered: Self.httpDate("Date", of: response)))
         case .failure(let refused): return .failure(Self.failure(refused))
         }
     }
 
-    /// An HTTP date (RFC 9110, 5.6.7: "Sat, 28 Nov 2026 11:00:00 GMT"); nil for anything else.
-    private static func httpDate(_ value: String?) -> Date? {
-        guard let value else { return nil }
+    /// The HTTP date in a header (RFC 9110, 5.6.7: "Sat, 28 Nov 2026 11:00:00 GMT"); nil for anything else.
+    private static func httpDate(_ header: String, of response: HTTPURLResponse) -> Date? {
+        guard let value = response.value(forHTTPHeaderField: header) else { return nil }
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.timeZone = TimeZone(identifier: "GMT")
@@ -154,7 +160,7 @@ struct OnlineProjects {
             if let ifMatch { request.setValue(ifMatch, forHTTPHeaderField: "If-Match") }
         }
         switch answer {
-        case .success, .failure(.failed(.notFound)): return .gone
+        case .success, .failure(.missing): return .gone
         case .failure(.changedOnline): return .changedOnline
         case .failure: return .failed
         }
@@ -191,7 +197,7 @@ struct OnlineProjects {
         case .success(let done): return .saved(etag: done.response.value(forHTTPHeaderField: "ETag"))
         case .failure(.changedOnline): return .changedOnline
         case .failure(.overQuota): return .overQuota
-        case .failure(.failed(let failure)): return .failed(failure)
+        case .failure(let refused): return .failed(Self.failure(refused))
         }
     }
 
@@ -235,13 +241,16 @@ struct OnlineProjects {
     }
 
     private static func failure(_ refused: Refused) -> OnlineFailure {
-        if case .failed(let failure) = refused { return failure }
-        return .problem
+        switch refused {
+        case .failed(let failure): return failure
+        case .missing: return .notFound
+        case .changedOnline, .overQuota: return .problem
+        }
     }
 
-    /// Why the API refused a request: an OnlineFailure, or what a save meets (412, the quota).
+    /// Why the API refused a request: an OnlineFailure, nothing there (404, as it answered), or what a save meets (412, the quota).
     private enum Refused: Error {
-        case failed(OnlineFailure), changedOnline, overQuota
+        case failed(OnlineFailure), missing(HTTPURLResponse), changedOnline, overQuota
     }
 
     private func send(_ path: String, _ shape: (inout URLRequest) -> Void) async -> Result<(data: Data, response: HTTPURLResponse), Refused> {
@@ -254,7 +263,7 @@ struct OnlineProjects {
             switch response.statusCode {
             case 200..<300: return .success((data, response))
             case 401: return .failure(.failed(.signedOut))
-            case 404: return .failure(.failed(.notFound))
+            case 404: return .failure(.missing(response))
             case 412: return .failure(.changedOnline)
             case 403 where Self.code(data) == "quota": return .failure(.overQuota)
             default: return .failure(.failed(.problem))

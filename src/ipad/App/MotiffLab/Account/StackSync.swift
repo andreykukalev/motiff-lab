@@ -25,26 +25,18 @@ struct StackSync {
 
     /// One step: what the server said of a stack sent; nil when nothing was to be sent or could be done.
     private func step() async -> OnlineProjects.Sent? {
-        let fetched: OnlineProjects.LibraryCopy?
-        switch await online.fetch(.stack) {
-        case .success(let got): fetched = got
-        case .failure(.notFound): fetched = nil
-        case .failure: return nil
-        }
-        guard let here = await store.current(in: folder) else { return nil }
+        guard case .success(let read) = await online.fetch(.stack), let here = await store.current(in: folder) else { return nil }
+        let fetched = read.copy
         // Erased online, or another account's: the stack stays here and goes online only once it changes here.
         if fetched == nil, let known = here.online, known.agreed > 0, here.stack.latest <= known.agreed { return nil }
         let met = here.online.map { $0.met && $0.account == account } ?? false
-        let ahead = drift(fetched?.answered) ?? here.online?.clock ?? 0
-        guard let answer = await resolve(here, fetched?.file, known: met, now: clock() + ahead) else { return nil }
-        var known = StackOnline(account: account, met: met || fetched != nil, agreed: answer.file == nil ? answer.stack.latest : 0, clock: ahead)
+        // Without the server's time nothing is merged or sent: a time of a clock set ahead would outdo every later action.
+        guard let ahead = drift(read.answered) ?? here.online?.clock,
+              let answer = await resolve(here, fetched?.file, known: met, now: clock() + ahead) else { return nil }
+        let known = StackOnline(account: account, met: met || fetched != nil, agreed: answer.file == nil ? answer.stack.latest : 0, clock: ahead)
         guard await store.keep(answer.stack, known, over: here, in: folder), let file = answer.file else { return nil }
         let sent = await online.upload(.stack, file: file, ifMatch: fetched?.etag)
-        if case .saved = sent {
-            let kept = StackCopy(stack: answer.stack, online: known, formerIds: here.formerIds)
-            (known.met, known.agreed) = (true, answer.stack.latest)
-            _ = await store.keep(answer.stack, known, over: kept, in: folder)
-        }
+        if case .saved = sent { await store.saved(answer.stack, as: account, in: folder) }
         return sent
     }
 

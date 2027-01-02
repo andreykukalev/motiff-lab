@@ -42,6 +42,14 @@ struct StackSharing: Codable, Equatable, Sendable {
         return next
     }
 
+    /// These times with `stack` known to be online.
+    func knowing(saved stack: SharedStack) -> StackSharing {
+        var next = self
+        next.online?.met = true
+        next.online?.agreed = max(online?.agreed ?? 0, stack.latest)
+        return next
+    }
+
     /// `stack` with the times noted of it, as the sync sends it.
     func shared(_ stack: PieceStack) -> SharedStack {
         let off = removed.filter { !stack.holds($0.key) }.map { SharedStack.Action(id: $0.key, at: $0.value) }

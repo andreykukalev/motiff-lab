@@ -54,8 +54,7 @@ struct PlaylistsSync {
     func run() async -> Bool {
         let fetched: Fetched?
         switch await online.fetch(.playlists) {
-        case .success(let got): fetched = got
-        case .failure(.notFound): fetched = nil
+        case .success(let got): fetched = got.copy
         case .failure: return false
         }
         var record = PlaylistsSyncRecord.load(for: recordsURL).told(to: account, listed: fetched != nil)

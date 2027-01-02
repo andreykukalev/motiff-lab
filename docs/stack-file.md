@@ -74,7 +74,9 @@ has no "sharing": the stack meets the one online as the first time.
 - **A piece that is not on this iPad,** of a stack that has met the one online, keeps its place unseen: one never here, one
   deleted here, one whose file is gone. «Убрать все» and «Заменить стопку» leave it: the musician did not see it.
 - **A sync of the stack** (`Account/StackSync`) reads the file online, merges, keeps the answer here only while the stack is
-  still the one it read, then sends. Refused (412), it begins again, three times at most. It runs at the end of every sync
+  still the one it read, then sends. Refused (412), it begins again, three times at most. The read never comes from the
+  system's cache; its `Date`, of a 404 too, is the server's time, and without one nothing is merged or sent for the first
+  time. Once sent, that the two have met is noted also when the stack changed here meanwhile. It runs at the end of every sync
   pass and two seconds after the musician's last change of the stack, while signed in with saving online on.
 - **Gone online** (erased from another iPad), or another account's: the stack stays here and is sent once it changes here.
 - **The open piece** and the steps of «Отменить» are not touched.

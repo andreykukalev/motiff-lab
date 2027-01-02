@@ -39,6 +39,23 @@ final class StackSyncTests: XCTestCase {
         var shown: String { stack.rows.map(\.title).joined() }
     }
 
+    /// The stack as the sync writes it; `meanwhile` is what the musician does while a save is on its way.
+    private final class Store: SharedStackStore {
+        let stack: LibraryStack
+        let meanwhile: () -> Void
+
+        init(_ stack: LibraryStack, _ meanwhile: @escaping () -> Void) { (self.stack, self.meanwhile) = (stack, meanwhile) }
+
+        func current(in folder: URL) -> StackCopy? { stack.current(in: folder) }
+        func keep(_ shared: SharedStack, _ online: StackOnline, over copy: StackCopy, in folder: URL) -> Bool {
+            stack.keep(shared, online, over: copy, in: folder)
+        }
+        func saved(_ shared: SharedStack, as account: String?, in folder: URL) {
+            meanwhile()
+            stack.saved(shared, as: account, in: folder)
+        }
+    }
+
     private var root: URL!
     private var account: Account!
     private var one: IPad!
@@ -73,13 +90,14 @@ final class StackSyncTests: XCTestCase {
 
     private func url() throws -> String { try XCTUnwrap(account.request(path: "stack", token: "t")?.url?.absoluteString) }
 
-    /// The server as it is now; a save is answered `put`.
-    private func serve(put: Int = 204) throws {
+    /// The server as it is now; a save is answered `put`, and `dated` is false for answers that do not say when they came.
+    private func serve(put: Int = 204, dated: Bool = true) throws {
         let date = DateFormatter()
         date.locale = Locale(identifier: "en_US_POSIX")
         date.timeZone = TimeZone(identifier: "GMT")
         date.dateFormat = "EEE, dd MMM yyyy HH:mm:ss 'GMT'"
-        let answered = ["Date": date.string(from: Date(timeIntervalSince1970: TimeInterval(now / 1000))), "ETag": "\"\(saves)\""]
+        var answered = ["ETag": "\"\(saves)\""]
+        if dated { answered["Date"] = date.string(from: Date(timeIntervalSince1970: TimeInterval(now / 1000))) }
         StubAPI.reset([
             try url(): StubAPI.Answer(status: online == nil ? 404 : 200, body: Data((online ?? "").utf8), headers: answered),
             "PUT " + (try url()): StubAPI.Answer(status: put, body: Data(), headers: ["ETag": "\"\(saves + 1)\""]),
@@ -87,12 +105,13 @@ final class StackSyncTests: XCTestCase {
     }
 
     /// One sync of the iPad's stack, and what it sent kept online.
-    private func sync(_ ipad: IPad, as player: String = "player", put: Int = 204) async throws {
-        try serve(put: put)
+    private func sync(_ ipad: IPad, as player: String = "player", put: Int = 204, dated: Bool = true, meanwhile: @escaping () -> Void = {}) async throws {
+        try serve(put: put, dated: dated)
         let account = account!
         let api = OnlineProjects(session: StubAPI.session(), request: { path in await account.request(path: path, token: "t") })
         let time = now + ipad.clock.off
-        await StackSync(online: api, store: ipad.stack, folder: ipad.folder, account: player, clock: { time }).run()
+        await StackSync(online: api, store: Store(ipad.stack, meanwhile), folder: ipad.folder, account: player, clock: { time }).run()
+        XCTAssertTrue(StubAPI.requests.filter { $0.httpMethod != "PUT" }.allSatisfy { $0.cachePolicy == .reloadIgnoringLocalCacheData }, "the file as it is now")
         guard put == 204, let sent = Array(zip(StubAPI.requests, StubAPI.bodies)).last(where: { $0.0.httpMethod == "PUT" }) else { return }
         XCTAssertEqual(sent.0.value(forHTTPHeaderField: "If-Match"), online == nil ? nil : "\"\(saves)\"", "only over the copy it read")
         online = String(decoding: sent.1, as: UTF8.self)
@@ -182,6 +201,34 @@ final class StackSyncTests: XCTestCase {
         two.remove("A")
         two.put("C")
         try await settle("BC")
+    }
+
+    /// The first save goes by the server's clock too, though nothing was online before it.
+    func testAFirstSaveByAClockAheadLetsItsPiecesBeTakenOff() async throws {
+        one.clock.off = 31_536_000_000
+        one.put("AB")
+        for ipad in [one!, two!] { try await sync(ipad) }
+        two.remove("A")
+        try await settle("B")
+    }
+
+    func testAFirstStackIsNotSentWhileTheServersTimeIsUnknown() async throws {
+        one.put("AB")
+        try await sync(one, dated: false)
+        XCTAssertNil(online)
+        XCTAssertTrue(one.stack.isUnsent)
+        try await settle("AB")
+    }
+
+    func testAChangeMadeWhileTheFirstSaveIsOnItsWayStands() async throws {
+        one.put("ABC")
+        try await sync(one, meanwhile: { [one] in
+            one!.remove("B")
+            one!.stack.move(one!.entry("C"), before: one!.entry("A"))
+        })
+        XCTAssertEqual(one.shown, "CA")
+        XCTAssertTrue(one.stack.isUnsent, "what was sent had B")
+        try await settle("CA")
     }
 
     /// The other iPad saved between the read and the save (412): the change stays here and goes with the next sync.

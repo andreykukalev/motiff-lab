@@ -374,6 +374,11 @@ extension LibraryStack: SharedStackStore {
         return true
     }
 
+    func saved(_ shared: SharedStack, as account: String?, in folder: URL) {
+        guard current(in: folder) != nil, let online = sharing.online, online.account == account else { return }
+        _ = write(stack, sharing.knowing(saved: shared))
+    }
+
     /// The musician changed the stack and the copy online does not say so yet.
     var isUnsent: Bool {
         sharing.shared(stack).latest > sharing.online?.agreed ?? 0

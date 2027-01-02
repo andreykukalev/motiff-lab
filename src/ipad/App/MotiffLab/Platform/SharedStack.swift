@@ -62,4 +62,7 @@ protocol SharedStackStore: AnyObject, Sendable {
     /// Keeps `stack` and what is known online in place of `copy`, only while that is still the one here: a change the
     /// musician made while the sync ran is never written over. False when nothing was written.
     func keep(_ stack: SharedStack, _ online: StackOnline, over copy: StackCopy, in folder: URL) -> Bool
+
+    /// `stack` is online for `account` now. Notes that alone, also when the musician has changed the stack here since.
+    func saved(_ stack: SharedStack, as account: String?, in folder: URL)
 }
