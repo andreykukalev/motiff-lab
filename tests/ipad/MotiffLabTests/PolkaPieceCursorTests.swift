@@ -142,8 +142,8 @@ final class PolkaPieceCursorTests: XCTestCase {
         session.score.focusModel.updatePlayRange()
         XCTAssertNotNil(session.notice, "the place the bar made, as Play takes it after the notice: the notice stays")
         choose(ScoreSelection(onset: 1_440, end: 2_880, firstBar: 4, lastBar: 6), in: session)
-        XCTAssertNotEqual(session.notice?.backTitle, session.text.format("polkaPiece.removeBar", "6."), "an edge moved after it: it is no longer offered")
-        XCTAssertEqual(session.notice?.made, 1_440..<2_880, "the edge's own way back is")
+        XCTAssertNil(session.notice, "an edge moved after it: it is no longer offered")
+        XCTAssertEqual(session.wayBack.leads?.place, SelectionSpan(added), "the edge's own way back is the shelf's")
     }
 
     /// «Такт до места» (brief 4.4.3, E-leadbar-2, E-leadbar-4) as the player takes it: on, the player sounds from the start
