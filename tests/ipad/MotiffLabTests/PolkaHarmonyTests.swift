@@ -48,6 +48,55 @@ final class PolkaHarmonyTests: XCTestCase {
         XCTAssertEqual(PolkaReferenceHeard.pass(notes, at: 100, within: 300).bars.lowerBound, 0)
     }
 
+    /// «Поправить аккорд в 8.» opens 8. at once; «Поправить аккорд» of several bars lets the musician choose.
+    func testTheWayToAChordOpensTheBarItNames() {
+        func bar(_ number: Int, _ state: ChordRoundAnswer.Bar.State) -> ChordRoundAnswer.Bar {
+            ChordRoundAnswer.Bar(bar: number, onset: Double(number), end: Double(number + 1), state: state, symbol: "", name: "")
+        }
+        let bars = [bar(0, .unnamed), bar(7, .chord), bar(8, .unnamed)]
+        XCTAssertEqual(PolkaCorrectChord.unnamed(bars), 8, "a pickup has no number to open by")
+        XCTAssertEqual(PolkaCorrectChord.opens(bars, named: 8), 8)
+        XCTAssertNil(PolkaCorrectChord.opens(bars, named: nil))
+        XCTAssertEqual(PolkaCorrectChord.opens([bars[1]], named: nil), 7)
+    }
+
+    /// «Отменить» of the sections' marking takes back what was marked and never a chord, also one set since.
+    func testTheMarkingsUndoLeavesTheChords() async throws {
+        let kit = try await OpenedKitSession.open()
+        defer { kit.close() }
+        let own = kit.session.offers.structure.own, place = kit.units[0].onset..<kit.units[0].end
+        func chord(_ step: Int) -> [String: Any] {
+            ["chord": ["places": [HarmonyCalls.fields(place)], "step": step, "alter": 0, "type": "minor"], "now": "2027-01-02T09:00:00Z"]
+        }
+        let first = await own.editChord(chord(5))
+        XCTAssertTrue(first)
+        XCTAssertFalse(own.canUndo, "a chord is no step of the marking")
+        await own.edit(["sectionFrom": kit.units[1].onset])
+        let second = await own.editChord(chord(4))
+        XCTAssertTrue(second)
+        let undone = await own.step(redo: false)
+        XCTAssertTrue(undone)
+        XCTAssertEqual(own.sections, [])
+        XCTAssertEqual(own.chords.map(\.symbol), ["Gm"])
+        let redone = await own.step(redo: true)
+        XCTAssertTrue(redone)
+        XCTAssertEqual(own.sections.count, 1)
+        XCTAssertEqual(own.chords.map(\.symbol), ["Gm"])
+    }
+
+    /// The app's reading asked back where no chord was set: the sheet goes on as it opened, never empty.
+    func testTheAppsReadingAskedBackWhereItStandsLeavesTheSheetWhole() async throws {
+        let kit = try await OpenedKitSession.open()
+        defer { kit.close() }
+        let chord = kit.session.offers.harmony.chord
+        chord.open(bar: 1)
+        await until { chord.chosen != nil }
+        let chosen = chord.chosen
+        chord.clear()
+        await until(1) { chord.chosen != chosen }
+        XCTAssertEqual(chord.chosen, chosen)
+    }
+
     func testAChordSaidStandsInThePieceAndGoesAtTheMusiciansWord() async throws {
         let kit = try await OpenedKitSession.open()
         defer { kit.close() }

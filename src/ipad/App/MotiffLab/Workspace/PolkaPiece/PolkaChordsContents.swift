@@ -63,15 +63,16 @@ struct PolkaChordsContents: View {
                 }
                 .padding(.vertical, PolkaSpace.xs)
                 .polkaToolRow()
-                PolkaCorrectChord(chords: chords, title: fix, text: text, correct: correct).polkaToolRow()
+                fix.polkaToolRow()
             }
         }
     }
 
-    /// «Поправить аккорд в 8.» names the bar whose chord has no name, for the way to give it one.
-    private var fix: String {
-        guard let bar = chords.bars.first(where: { $0.state == .unnamed && $0.bar > 0 })?.bar else { return text["polkaPiece.harmony.correct"] }
-        return text.format("polkaPiece.harmony.correctIn", BarSpan(bar, bar).text)
+    /// «Поправить аккорд в 8.» leads to the bar whose chord has no name, to give it one.
+    private var fix: some View {
+        let bar = PolkaCorrectChord.unnamed(chords.bars)
+        let title = bar.map { text.format("polkaPiece.harmony.correctIn", BarSpan($0, $0).text) } ?? text["polkaPiece.harmony.correct"]
+        return PolkaCorrectChord(chords: chords, title: title, bar: bar, text: text, correct: correct)
     }
 
     /// Four in a row, two where a large text needs the room.

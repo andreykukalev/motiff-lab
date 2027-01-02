@@ -42,7 +42,7 @@ struct PolkaPiecePanels: View {
             EmptyView()
         case .tools:
             PolkaToolsPanel(session: session, cards: cards, layout: layout, leads: PolkaToolsLeads(
-                overPdf: overPdf, toNotes: { if overPdf { materials.showNotes() } }, fall: fall,
+                overPdf: overPdf, toNotes: toNotes, fall: fall,
                 facts: { panel = .rhythmFacts }, harmony: { panel = .harmony }, chord: correctChord, name: ask, close: { panel = nil }))
         case .metronome:
             PolkaPiecePanelHost(layout: layout, title: text["polkaPiece.metronome"], icon: .metro, row: PolkaMetronomeWith(text: text),
@@ -102,9 +102,14 @@ struct PolkaPiecePanels: View {
         }
     }
 
-    /// Opens the sheet of a bar's chord in the panel's place.
+    /// Opens the sheet of a bar's chord in the panel's place, at the notes, where the chord is to stand.
     private func correctChord(_ bar: Int) {
+        toNotes()
         session.offers.harmony.chord.open(bar: bar)
         panel = .ownChord
+    }
+
+    private func toNotes() {
+        if overPdf { materials.showNotes() }
     }
 }

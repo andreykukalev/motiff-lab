@@ -13,11 +13,18 @@ struct PlayNowAnswer: Decodable, Equatable, Sendable {
         var ticks: Range<Double> { onset..<max(end, onset) }
     }
 
-    /// A chord the place is built on, as the app reads it.
+    /// A chord the place is built on, as the app reads it or the musician said it.
     struct Chord: Decodable, Equatable, Sendable {
         let symbol: String
         /// In words, as VoiceOver reads it; "" for a kind the words do not name.
         let name: String
+        /// The musician said it in a bar of the place.
+        let own: Bool
+
+        func spoken(_ text: UIText) -> String {
+            let said = name.isEmpty ? symbol : name
+            return own ? text.format("polkaPiece.chords.own.spoken", said) : said
+        }
     }
 
     struct Bass: Decodable, Equatable, Sendable {

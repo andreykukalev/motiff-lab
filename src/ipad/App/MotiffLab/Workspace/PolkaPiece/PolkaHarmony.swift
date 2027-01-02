@@ -11,6 +11,8 @@ final class PolkaHarmony: ObservableObject {
     struct Read: Equatable {
         let ticks: Range<Double>
         let keys: [PlaceKeyAnswer.Key]
+        /// The others the piece's own key may be changed for; none while the musician named none.
+        let otherKeys: [StructureAnswer.NamedKey]
         /// «Куда идёт гармония», «Где ещё этот ход» and «Где это ещё звучит»; nil where the app has no answer.
         let goes: AssistantAnswer?
         let again: AssistantAnswer?
@@ -84,15 +86,18 @@ final class PolkaHarmony: ObservableObject {
         let calls = HarmonyCalls(core: core)
         await own.read()
         let keys = await calls.keys(of: ticks, semitones: semitones)?.keys ?? []
+        let named = keys.contains { $0.state == .own } ? await StructureCalls(core: core).structure(semitones: semitones)?.printed.key : nil
         let ready: PieceCore.Answer<AssistantReadyAnswer> = await core.readyQuestions(about: [ticks])
         var same: [SameNotes] = []
         for said in own.chords where said.ticks.overlaps(ticks) && !Task.isCancelled {
-            guard let sheet = await calls.chord(at: said.ticks, semitones: semitones), let chord = sheet.own, !sheet.same.isEmpty else { continue }
+            guard let sheet = await calls.chord(at: said.ticks, semitones: semitones), let chord = sheet.own, !sheet.same.isEmpty,
+                  // The same notes with the same chord twice in the place have the same others.
+                  !same.contains(where: { $0.own.chord == chord.chord && $0.sheet.notes == sheet.notes }) else { continue }
             same.append(SameNotes(onset: said.onset, own: chord, sheet: sheet))
         }
         guard !Task.isCancelled else { return }
         func answer(_ id: PolkaReadyQuestion) -> AssistantAnswer? { ready.value?.questions.first { $0.id == id.rawValue }?.answer }
-        read = Read(ticks: ticks, keys: keys, goes: answer(.harmony), again: answer(.sameHarmony), returns: answer(.returns), same: same)
+        read = Read(ticks: ticks, keys: keys, otherKeys: named?.others ?? [], goes: answer(.harmony), again: answer(.sameHarmony), returns: answer(.returns), same: same)
     }
 }
 

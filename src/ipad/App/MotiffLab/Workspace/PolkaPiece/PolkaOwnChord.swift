@@ -19,6 +19,8 @@ final class PolkaOwnChord: ObservableObject {
     private let player: Player
     private let own: PolkaOwnReading
     private var reading: Task<Void, Never>?
+    /// The sheet being read opens anew, also where another reading takes the place of the one that was to open it.
+    private var opensAnew = false
     private var following: Set<AnyCancellable> = []
 
     init(piece: OpenPiece, player: Player, own: PolkaOwnReading) {
@@ -54,11 +56,13 @@ final class PolkaOwnChord: ObservableObject {
     private func read(anew: Bool) {
         guard let bar else { return }
         reading?.cancel()
+        opensAnew = opensAnew || anew
         reading = Task { [weak self, calls = HarmonyCalls(core: PieceCore(piece: piece.id)), semitones = player.sound.semitones] in
             let answer = await calls.chord(at: bar.ticks, semitones: semitones)
             guard let self, !Task.isCancelled, let answer else { return }
             sheet = answer
-            if anew || chosen == nil { chosen = answer.first }
+            if opensAnew || chosen == nil { chosen = answer.first }
+            opensAnew = false
         }
     }
 
@@ -77,14 +81,17 @@ final class PolkaOwnChord: ObservableObject {
     /// «Вернуть прочтение приложения». Changes the musician's own reading.
     func clear() {
         guard let bar else { return }
-        // The sheet opens anew with what the app reads.
-        chosen = nil
-        change(["clearChord": HarmonyCalls.fields(bar.ticks)])
+        change(["clearChord": HarmonyCalls.fields(bar.ticks)]) { [weak self] in
+            // The sheet opens anew with what the app reads.
+            self?.read(anew: true)
+        }
     }
 
-    private func change(_ fields: [String: Any]) {
+    private func change(_ fields: [String: Any], then: @escaping () -> Void = {}) {
         guard piece.triesChange() else { return }
-        Task { [own] in await own.edit(fields) }
+        Task { [own] in
+            if await own.editChord(fields) { then() }
+        }
     }
 }
 

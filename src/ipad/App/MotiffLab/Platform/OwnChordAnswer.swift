@@ -51,6 +51,8 @@ struct OwnChordAnswer: Decodable, Equatable, Sendable {
     let notes: [Note]
     /// What sounds, by MIDI numbers, from the lowest up.
     let sounding: [Int]
+    /// The chord the app names there; nil when it names none.
+    let app: String?
     /// What the app says of the chord: the one it reads, or why it gave it no name.
     let why: String
     /// The chord the sheet opens with.

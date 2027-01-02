@@ -24,18 +24,22 @@ struct PolkaFoldedWords: View {
     }
 }
 
-/// What the musician said and the app counts with («Ваша тональность», «ваш аккорд, 13.»): a touch changes it.
+/// What the musician said and the app counts with, by the pencil's sign («Ваша тональность», «ваш аккорд, 13.»): a touch changes it.
 struct PolkaOwnChip: View {
     let title: String
     let change: () -> Void
 
     var body: some View {
         Button(action: change) {
-            Text(title).polkaText(PolkaType.basisTag).foregroundStyle(PolkaColor.ink)
-                .padding(.horizontal, PolkaSize.basisTagPaddingX)
-                .frame(minHeight: PolkaSize.basisTagHeight)
-                .overlay { Capsule().strokeBorder(PolkaColor.controlBorder, lineWidth: PolkaSize.basisTagBorder) }
-                .frame(minHeight: PolkaSize.basisTagHit)
+            HStack(spacing: PolkaSize.basisTagGap) {
+                PolkaIcon(.pencil, size: PolkaSize.basisTagIcon).accessibilityHidden(true)
+                Text(title).polkaText(PolkaType.basisTag)
+            }
+            .foregroundStyle(PolkaColor.ink)
+            .padding(.horizontal, PolkaSize.basisTagPaddingX)
+            .frame(minHeight: PolkaSize.basisTagHeight)
+            .overlay { Capsule().strokeBorder(PolkaColor.controlBorder, lineWidth: PolkaSize.basisTagBorder) }
+            .frame(minHeight: PolkaSize.basisTagHit)
         }
         .buttonStyle(PolkaPressStyle(cornerRadius: PolkaSize.basisTagRadius))
     }

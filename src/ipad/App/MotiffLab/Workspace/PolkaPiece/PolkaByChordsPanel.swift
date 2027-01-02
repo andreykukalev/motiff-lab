@@ -66,7 +66,7 @@ struct PolkaByChordsPanel: View {
     private func chord(_ bar: ChordRoundAnswer.Bar, _ type: PolkaTextStyle, colour: Color, before: String, said: Bool = false) -> some View {
         let does = Self.does(bar.function).map { text[$0] }
         return HStack(alignment: .firstTextBaseline, spacing: PolkaSpace.sm) {
-            Text(PolkaChordCell.words(bar, text)).polkaText(type).foregroundStyle(colour)
+            Text(PolkaChordCell.words(bar, text)).polkaText(bar.own ? PolkaType.handMark : type).foregroundStyle(bar.own ? PolkaColor.pencil : colour)
             if let does { Text(does).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted) }
             if said { Text(text[before]).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted) }
         }

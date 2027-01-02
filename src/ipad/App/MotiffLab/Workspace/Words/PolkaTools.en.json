@@ -192,7 +192,6 @@
   "polkaPiece.harmony.samePlaces.one": "In {0} more place.",
   "polkaPiece.harmony.samePlaces.many": "In {0} more places.",
   "polkaPiece.harmony.put.spoken": "Set {0}, {1}",
-  "polkaPiece.harmony.stands.spoken": "{0} stands, {1}",
   "polkaPiece.ownChord.title": "Chord in {0}",
   "polkaPiece.ownChord.title.spoken": "Chord, {0}",
   "polkaPiece.ownChord.sounds": "What sounds in {0}",

@@ -33,12 +33,18 @@ struct PolkaHarmonyPanel: View {
             if let tried = standing.over(chosen.onset..<chosen.end) {
                 PolkaTryStandsLine(standing: standing, one: tried, text: text)
             } else if let read = harmony.read {
-                if !read.keys.isEmpty { PolkaKeyCard(session: session, keys: read.keys, sound: session.tools.answersSound) }
+                if !read.keys.isEmpty { PolkaKeyCard(session: session, keys: read.keys, others: read.otherKeys, sound: session.tools.answersSound) }
                 PolkaHarmonyGoesCard(session: session, read: read, chords: session.tools.chords, correct: correct)
                 ForEach(read.same) { PolkaSameNotesCard(same: $0, text: text) { harmony.chord.put($0, at: $1) } }
                 if let returns = read.returns {
                     PolkaStripeCard(ground: .assumed) { PolkaPlaceAnswer(session: session, title: text["polkaPiece.harmony.returns"], id: "harmonyReturns", answer: returns) }
                 }
+            } else {
+                HStack(spacing: PolkaMeasure.lackingGap) {
+                    PolkaIcon(.clock, size: PolkaMeasure.lackingSign).accessibilityHidden(true)
+                    Text(text["polkaPiece.structure.counting"]).polkaText(PolkaType.lacking)
+                }
+                .foregroundStyle(PolkaColor.textMuted)
             }
         } else {
             PolkaNoPlaceLine(session: session)
@@ -51,7 +57,10 @@ private struct PolkaKeyCard: View {
     /// Observed for the sound that may not be ready yet.
     @ObservedObject var session: PolkaPieceSession
     let keys: [PlaceKeyAnswer.Key]
+    let others: [StructureAnswer.NamedKey]
     @ObservedObject var sound: PolkaHeardAlone<String>
+    /// The key whose chip has the others open.
+    @State private var naming: Double?
 
     private var text: UIText { session.text }
     /// The notes or the musician name it; else it is the app's guess.
@@ -67,6 +76,7 @@ private struct PolkaKeyCard: View {
                             Text(key.address).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted).accessibilityLabel(key.addressSpoken)
                         }
                         Text(key.text).polkaText(PolkaType.lead).foregroundStyle(PolkaColor.ink).fixedSize(horizontal: false, vertical: true)
+                        if key.state == .own { theirs(key) }
                     }
                     .padding(.horizontal, PolkaSpace.lg)
                     .padding(.vertical, PolkaSpace.sm)
@@ -74,6 +84,19 @@ private struct PolkaKeyCard: View {
                 }
             }
         }
+    }
+
+    /// «Ваша тональность»: a touch changes it.
+    private func theirs(_ key: PlaceKeyAnswer.Key) -> some View {
+        PolkaOwnChip(title: text["polkaPiece.structure.key.own"]) { naming = key.onset }
+            .disabled(others.isEmpty)
+            .accessibilityHint(others.isEmpty ? "" : text["polkaPiece.structure.key.change"])
+            .polkaPopover(isPresented: Binding { naming == key.onset } set: { if !$0 { naming = nil } }) {
+                PolkaKeyChoice(keys: others) { other in
+                    naming = nil
+                    session.offers.structure.name(other)
+                }
+            }
     }
 
     private func scale(_ key: PlaceKeyAnswer.Key) -> some View {
@@ -214,24 +237,16 @@ private struct PolkaSameNotesCard: View {
     }
 
     private func row(_ other: OwnChordAnswer.Same) -> some View {
-        let symbol = same.own.symbol, stands = other.own == symbol
+        let symbol = same.own.symbol
         return VStack(spacing: 0) {
             PolkaRule()
             HStack(spacing: PolkaSpace.md) {
                 Text(other.address).polkaText(PolkaType.label).foregroundStyle(PolkaColor.ink).accessibilityLabel(other.addressSpoken)
                 Spacer(minLength: 0)
-                if !stands {
-                    Text(other.own ?? other.app ?? text["polkaPiece.chords.unnamed"]).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
-                }
-                Button { put(same.own.chord, other.ticks) } label: {
-                    HStack(spacing: PolkaSpace.sm) {
-                        if stands { PolkaIcon(.check, size: PolkaMeasure.iconSmall) }
-                        Text(text.format(stands ? "polkaPiece.ownChord.stands" : "polkaDraft.chord.put", symbol)).fixedSize()
-                    }
-                }
-                .buttonStyle(.polka(.normal, place: .panel))
-                .disabled(stands)
-                .accessibilityLabel(text.format(stands ? "polkaPiece.harmony.stands.spoken" : "polkaPiece.harmony.put.spoken", symbol, other.addressSpoken))
+                Text(other.own ?? other.app ?? text["polkaPiece.chords.unnamed"]).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
+                Button { put(same.own.chord, other.ticks) } label: { Text(text.format("polkaDraft.chord.put", symbol)).fixedSize() }
+                    .buttonStyle(.polka(.normal, place: .panel))
+                    .accessibilityLabel(text.format("polkaPiece.harmony.put.spoken", symbol, other.addressSpoken))
             }
             .padding(.horizontal, PolkaSpace.lg)
             .padding(.vertical, PolkaSpace.xs)

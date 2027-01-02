@@ -41,7 +41,7 @@ struct PolkaOwnChordPanel: View {
             }
             .polkaUnavailable(session.soundWaits)
         }
-        PolkaStripeCard(ground: .missing) {
+        PolkaStripeCard(ground: sheet.app == nil ? .missing : .assumed) {
             Text(sheet.why).polkaText(PolkaType.body).foregroundStyle(PolkaColor.ink).fixedSize(horizontal: false, vertical: true).padding(PolkaSpace.md)
         }
     }

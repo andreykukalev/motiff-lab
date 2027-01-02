@@ -137,51 +137,31 @@ private struct PolkaPrintedCard: View {
         .accessibilityAction { look(tick) }
     }
 
+    private func choice(_ key: StructureAnswer.Key) -> some View {
+        PolkaKeyChoice(keys: key.others) { other in
+            naming = false
+            name(other)
+        }
+    }
+
     /// The key is not stated: the guess to agree with, or another; the musician's own says whose it is, and can be changed.
     @ViewBuilder private func unstated(_ key: StructureAnswer.Key) -> some View {
         if key.state == .own {
             PolkaOwnChip(title: text["polkaPiece.structure.key.own"]) { naming = true }
             .disabled(key.others.isEmpty)
             .accessibilityHint(key.others.isEmpty ? "" : text["polkaPiece.structure.key.change"])
-            .polkaPopover(isPresented: $naming) { keys(key) }
+            .polkaPopover(isPresented: $naming) { choice(key) }
         } else {
             PolkaMissingLine(words: text["polkaPiece.structure.key.none"])
             if !key.others.isEmpty {
                 PolkaFlow(spacing: PolkaSpace.sm, lineSpacing: PolkaSpace.sm) {
                     Button(key.name) { name(key.named) }.buttonStyle(.polka(.normal, place: .panel)).accessibilityIdentifier("ml-key-guessed")
                     Button(text["polkaPiece.structure.key.other"]) { naming = true }.buttonStyle(.polka(.normal, place: .panel))
-                        .polkaPopover(isPresented: $naming) { keys(key) }
+                        .polkaPopover(isPresented: $naming) { choice(key) }
                         .accessibilityIdentifier("ml-key-other")
                 }
             }
         }
-    }
-
-    /// The keys to choose from, the major ones beside the minor.
-    private func keys(_ key: StructureAnswer.Key) -> some View {
-        let columns = Dictionary(grouping: key.others, by: \.mode).sorted { $0.key < $1.key }
-        return ScrollView {
-            HStack(alignment: .top, spacing: PolkaSpace.sm) {
-                ForEach(columns, id: \.key) { _, keys in
-                    VStack(alignment: .leading, spacing: 0) {
-                        ForEach(keys, id: \.self) { other in
-                            Button {
-                                naming = false
-                                name(other)
-                            } label: {
-                                Text(other.name).polkaText(PolkaType.body).padding(.horizontal, PolkaSpace.md)
-                                    .frame(maxWidth: .infinity, minHeight: PolkaSize.touchMin, alignment: .leading)
-                                    .contentShape(Rectangle())
-                            }
-                            .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.sm))
-                        }
-                    }
-                }
-            }
-            .fixedSize()
-            .padding(PolkaSpace.sm)
-        }
-        .scrollBounceBehavior(.basedOnSize)
     }
 }
 
