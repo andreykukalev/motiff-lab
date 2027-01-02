@@ -30,8 +30,7 @@ final class PolkaNotesScreenUITests: XCTestCase {
             try walk.press(walk.element(id: "ml-pencil"), "the pencil")
             try walk.need(walk.element(id: "ml-pencil-capsule"), "its tools")
             walk.shot("notes-10-pencil")
-            try away(walk, "notes-11-pencil-away")
-            try controls.putPencilAway()
+            try pencilAway(walk, controls)
             try opened(walk, "ml-falling", "ml-lanes", "notes-12-falling", settle: 2)
             try sightReading(walk, controls)
             try longTitle(walk)
@@ -44,6 +43,18 @@ final class PolkaNotesScreenUITests: XCTestCase {
         try paper.hide()
         walk.shot(name)
         try paper.show()
+    }
+
+    /// The panels away with the pencil on, whose sign is the way back to them.
+    private func pencilAway(_ walk: Walk, _ controls: PieceControls) throws {
+        let paper = SheetPaper(walk: walk)
+        try paper.hide()
+        walk.shot("notes-11-pencil-away")
+        try walk.press(walk.element(id: "ml-pencil-sign"), "the pencil's sign")
+        try walk.need(walk.element(id: "ml-pencil-capsule"), "its panel")
+        try walk.press(walk.element(id: "ml-pencil-menu"), "«Меню» of the pencil")
+        try paper.there("«Меню»")
+        try controls.putPencilAway()
     }
 
     /// What a button of the shelf opens, pictured and closed by the same button.

@@ -166,6 +166,7 @@ struct PolkaPlaceBlock: View {
             // Bars are never cut: in a large text they go on two lines.
             Text(bars).polkaText(Self.barsStyle).foregroundStyle(PolkaColor.ink)
                 .lineLimit(2)
+                .minimumScaleFactor(PolkaBar.leastScale)
                 .multilineTextAlignment(.center)
             switch under {
             case .name(let name):

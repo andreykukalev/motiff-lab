@@ -80,13 +80,13 @@ struct PolkaGalleryShelf: View {
                     PolkaPlayButton(playing: false, title: "Слушать", unavailable: "Звук загружается") {}
                 }
             }
-            PolkaGallerySample(name: "Кнопки полки значком: звук, повтор, включённая, тихая с края, нажатая, недоступная, фокус") {
+            PolkaGallerySample(name: "Кнопки полки значком: звук, повтор, включённая, с края, нажатая, недоступная, фокус") {
                 PolkaFlow {
                     PolkaShelfIconButton(icon: .play, title: "Слушать пьесу") {}
                     PolkaShelfIconButton(icon: .loop, title: "Повтор, играть место по кругу", selected: repeating) { repeating.toggle() }
                     PolkaShelfIconButton(icon: .metro, title: "Метроном", selected: true) {}
                     PolkaShelfIconButton(icon: .tools, title: "Инструменты", size: CGSize(width: PolkaSize.shelfIcon, height: PolkaSize.reach),
-                                         iconSize: PolkaMeasure.iconShelfQuiet, quiet: true) {}
+                                         iconSize: PolkaMeasure.iconShelfQuiet) {}
                     PolkaShelfIconStyle.look(selected: false, state: PolkaControlState(pressed: true)) {
                         PolkaIcon(.bookmark, size: PolkaMeasure.iconShelf)
                     }

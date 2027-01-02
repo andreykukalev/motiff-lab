@@ -3325,7 +3325,7 @@ Format: id · the case · what the app does · source · tests.
   offered between the arrows, so the numbers beside it are its neighbours (PS-01), else from the cursor; with a place from
   the place's start; it goes by the phrases' parts only while a part is the place · Andrei's answer 2 of 21.12, PS-01 ·
   `PolkaPlaceAtCursorTests.testTheArrowsCountFromThePhraseOfferedAndFromThePlace`
-- `E-pupitr-5` · «+1 перед местом» is on · the place itself says it in place of its bars, «+1 · с 21.», VoiceOver «Включён
+- `E-pupitr-5` · «+1 перед местом» is on · the place itself says it under its bars, or under its name, «+1 · с 21.», VoiceOver «Включён
   «+1 перед местом», звучит с такта 21»; nothing on the shelf moves; not with a place at the piece's start, nor with no
   place; while «звучат аккорды» or «звучит только ритм» stands there, that stays, and «+1» is in the place's panel and heard by
   VoiceOver · NE-27…NE-29 of 26.12, issue #1413 · `PolkaShelfTests.testTheLeadBarIsInThePlaceOnlyWhileItSoundsABar`
@@ -4609,7 +4609,7 @@ Format: id · the case · what the app does · source · tests.
   grows with them, the kit's `sm` over and under them · as the cards' rows ·
   `testARowOfThePlacesPanelGrowsWithItsWords`, `testATakesRowGrowsWithItsWords`
 - `E-row-2` · «звучит только ритм» over the name in the place's block, 172 wide · the plate takes the chevron's column too
-  and stands on one line; in a large text it takes two and grows to the first accessibility size only, as the shelf's
+  and stands on one line in the hand's face, as the canvas draws it (B-41), shrinking where a narrow window leaves it less; in a large text it grows to the first accessibility size only, as the shelf's
   brass button, and the shelf grows with it · CLAUDE.md (Dynamic Type) · `testThePlateOverThePlacesNameHasTheRoomForItsWords`
 - `E-row-3` · The system's switch wider than it tells its layout (iPadOS leaves out its alignment insets) · the frame goes
   round the switch as it draws itself, in any version · kit «переключатели с рамкой `control-border`» ·

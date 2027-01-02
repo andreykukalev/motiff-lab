@@ -21,7 +21,7 @@ struct PolkaMetronomePanel: View {
             PolkaClickCard(options: ClickWhen.allCases) { when in
                 PolkaClickChoice(title: text["polkaPiece.metronome.when.\(when.rawValue)"], chosen: choices.when == when) {
                     choices.when = when
-                } picture: {
+                } picture: { _ in
                     PolkaClickWhenPicture(when: when)
                 }
             }
@@ -31,8 +31,10 @@ struct PolkaMetronomePanel: View {
             PolkaClickCard(options: ClickPattern.What.allCases) { what in
                 PolkaClickChoice(title: text["polkaPiece.metronome.what.\(what.rawValue)"], chosen: metronome.pattern.what == what) {
                     metronome.edit { $0.what = what }
-                } picture: {
-                    if let bar = pictures[what] { PolkaClickBarPicture(bar: bar) }
+                } picture: { narrow in
+                    if let bar = pictures[what] {
+                        if narrow { PolkaClickDots(levels: bar.levels) } else { PolkaClickBarPicture(bar: bar) }
+                    }
                 }
             }
             PolkaPanelHeading(title: text["polkaPiece.metronome.release"])
@@ -219,19 +221,21 @@ private struct PolkaClickCard<Option: Hashable, Row: View>: View {
 }
 
 /// One of «Когда щёлкает» or «Что щёлкает»: the kit's choice row (its circle, words and look, PolkaChoices) with a picture at its end,
-/// where there is room for it beside the name (a large text, a narrow panel: the name alone). The picture is not VoiceOver's: the
-/// name says it.
-private struct PolkaClickChoice<Picture: View>: View {
+/// where there is room for it beside the name, a narrower one where there is less («Только между долями»; B-44), none in a large text or a
+/// narrow panel. The picture is not VoiceOver's: the name says it.
+struct PolkaClickChoice<Picture: View>: View {
     let title: String
     let chosen: Bool
     let action: () -> Void
-    @ViewBuilder let picture: Picture
+    /// The picture, or its narrower form.
+    @ViewBuilder let picture: (_ narrow: Bool) -> Picture
 
     var body: some View {
         Button(action: action) {
             ViewThatFits(in: .horizontal) {
-                row(pictured: true)
-                row(pictured: false)
+                pictured(narrow: false)
+                pictured(narrow: true)
+                row { PolkaTitleAndDetail(title: title, detail: nil).fixedSize(horizontal: false, vertical: true) }
             }
             .padding(.horizontal, PolkaSpace.md)
             .padding(.vertical, PolkaSpace.sm)
@@ -241,13 +245,20 @@ private struct PolkaClickChoice<Picture: View>: View {
         .accessibilityLabel(title)
     }
 
-    private func row(pictured: Bool) -> some View {
+    /// The name on one line and the picture at the row's end.
+    func pictured(narrow: Bool) -> some View {
+        row {
+            PolkaTitleAndDetail(title: title, detail: nil).fixedSize().frame(maxWidth: .infinity, alignment: .leading)
+            picture(narrow)
+        }
+    }
+
+    private func row(@ViewBuilder _ words: () -> some View) -> some View {
         HStack(spacing: PolkaSpace.md) {
             PolkaChoiceMark(chosen: chosen)
-            PolkaTitleAndDetail(title: title, detail: nil).fixedSize(horizontal: pictured, vertical: !pictured)
-            Spacer(minLength: 0)
-            if pictured { picture }
+            words()
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
@@ -306,7 +317,7 @@ struct PolkaClickDots: View {
 
 /// The same bar in a column of its own (IN-27): every beat as wide, the parts of one sharing its room, so the beats of all the rows
 /// stand one under another.
-private struct PolkaClickBarPicture: View {
+struct PolkaClickBarPicture: View {
     let bar: ClickBar
 
     var body: some View {

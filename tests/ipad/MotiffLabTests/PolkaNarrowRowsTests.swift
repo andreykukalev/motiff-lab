@@ -142,6 +142,28 @@ final class PolkaNarrowRowsTests: XCTestCase {
         XCTAssertEqual("Инструменты".polkaInTwo, "Инструменты")
     }
 
+    /// «Что щёлкает» in the metronome's panel (B-44): every name keeps a picture of its bar beside it, the short ones the one whose beats
+    /// stand in a column with the other rows'.
+    func testEveryClickPatternHasItsPictureBesideItsName() {
+        let room = PolkaSize.panelWidth - 2 * PolkaSpace.xl - 2 * PolkaSpace.md
+        // A bar of three beats in four, the most places a picture has.
+        var bar = ClickBar()
+        bar.parts = 4
+        bar.levels = [3, 1, 1, 1, 2, 1, 1, 1, 2, 1, 1, 1]
+        var betweens = ClickBar()
+        betweens.parts = 2
+        betweens.levels = [0, 2, 0, 2, 0, 2]
+        for text in [ru, UIText.of("en")] {
+            for what in ClickPattern.What.allCases {
+                let drawn = what == .between ? betweens : bar
+                let choice = PolkaClickChoice(title: text["polkaPiece.metronome.what.\(what.rawValue)"], chosen: false) {} picture: { narrow in
+                    if narrow { PolkaClickDots(levels: drawn.levels) } else { PolkaClickBarPicture(bar: drawn) }
+                }
+                XCTAssertLessThanOrEqual(OfferedSize.of(choice.pictured(narrow: what == .between), width: nil).width, room + 1, choice.title)
+            }
+        }
+    }
+
     func testARowOfThePlacesPanelGrowsWithItsWords() {
         let row = PolkaPlacePanelRow(sign: .icon(.metro), title: ru["polkaPiece.metronome.silence"], detail: ru["polkaPiece.metronome.silence.note"]) {
             Color.clear.frame(width: PolkaSize.reach, height: PolkaSpace.xl)
