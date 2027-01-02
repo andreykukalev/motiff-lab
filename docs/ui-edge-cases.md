@@ -5282,6 +5282,19 @@ What this part says of writing holds while the pencil is on.
 - `E-draft-ask-4` · An answer in a draft names bars · they are the piece's numbers, as over the sheet, though the assistant reads the place from its first bar; a touch takes the sound there, or closes the draft for a bar it does not have · self-decided · `PolkaDraftOffersTests.testAnAnswerInADraftNamesTheBarsOverTheNotes`
 - `E-draft-ask-5` · Something is asked of the app in the draft («повтори», «отметь») · the assistant cannot do it there: it only proposes tries · brief 4.14.7 · none
 
+## The draft in the one look (build 1.40, kit of 1 January 2027, instruction part 12)
+
+- `E-draft-look-1` · «Новая проба» while its list or «Сопровождение» is open · on `on`, not black as B-32 and B-50 draw it: the one black button is the panel's «Положить пробой» ·
+  kit rules, «Шесть правил вида», 3 and 4 · device check
+- `E-draft-look-2` · «Сравнить» while a try's notes are changed by hand · it stays in its place, pale, and says to close the notes first: the sheet shows that one row · B-31, the
+  reason self-decided · device check
+- `E-draft-look-3` · The draft opens or closes with a place chosen · its first line in view goes to the sheet's first row and back; one that is not whole there on one line, a place that begins
+  inside a bar, or none only fades (`E-motion-8`) · behavior.ru.md, part 10 · `draft-page-contract.test.mjs`, `PolkaPlaceSeenTests`
+- `E-draft-look-4` · The words of «Что взять» are longer than four in a row have room for · two to a row; nothing is cut or made smaller, and so the legend over the lanes goes on in a second line ·
+  instruction of 1 January · device check
+- `E-draft-look-5` · «Звук» in «Взять в черновик» · without the stretch B-28 draws beside it: where the place is in the recording is known once the draft is made, and is set on its sheet ·
+  self-decided · none
+
 ## The stack of pieces (build 1.35, brief 4.1.22; what is kept, without the screens)
 
 - `E-stack-1` · The app ends in the middle of a replacement of a stack saved nowhere · its playlist is made first, then the stack is

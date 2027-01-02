@@ -13,6 +13,26 @@ struct PolkaNewTryLabel: View {
     }
 }
 
+/// The button of `PolkaNewTryLabel`: a normal one, on `on` with no frame while its list or «Сопровождение» is `open` (kit rules, «Шесть правил вида», 3 and 4:
+/// the one black button is the panel's).
+struct PolkaNewTryStyle: PolkaPressable {
+    let open: Bool
+
+    func face(_ label: Configuration.Label, _ state: PolkaControlState) -> some View {
+        if open {
+            label
+                .polkaText(PolkaType.label)
+                .foregroundStyle(PolkaColor.ink)
+                .padding(.horizontal, PolkaSpace.lg)
+                .frame(minWidth: PolkaSize.touchMin, minHeight: PolkaSize.controlCompact)
+                .polkaFace(on: true, pressed: state.pressed, in: RoundedRectangle(cornerRadius: PolkaRadius.md))
+                .polkaFocusRing(state.focused, cornerRadius: PolkaRadius.md)
+        } else {
+            PolkaButtonStyle.look(.normal, place: .panel, state: state) { label }
+        }
+    }
+}
+
 /// What «Новая проба» opens (canvas B-32): the sheet's rows, each to be copied into a new try, and the accompaniments of the place.
 struct PolkaNewTryList: View {
     let tries: PolkaDraftTries

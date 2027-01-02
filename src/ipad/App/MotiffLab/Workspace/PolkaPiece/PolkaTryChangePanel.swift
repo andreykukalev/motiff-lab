@@ -190,7 +190,10 @@ private struct PolkaTryRhythms: View {
             let only = offers.rhythmOnly
             Button(action: tries.rhythmOnly) {
                 HStack(spacing: PolkaSpace.md) {
-                    PolkaIcon(.rhythm).foregroundStyle(only.on ? PolkaColor.app : PolkaColor.ink)
+                    PolkaIcon(.rhythm)
+                        .foregroundStyle(only.reason != nil ? PolkaColor.nodata : only.on ? PolkaColor.app : PolkaColor.ink)
+                        .frame(width: PolkaToolMeasure.draftTile, height: PolkaToolMeasure.draftTile)
+                        .background(PolkaColor.track, in: RoundedRectangle(cornerRadius: PolkaRadius.md))
                     PolkaTitleAndDetail(title: text["polkaDraft.rhythm.only"], detail: only.reason ?? text[only.on ? "polkaDraft.rhythm.only.off" : "polkaDraft.rhythm.only.line"],
                                         enabled: only.reason == nil)
                     Spacer(minLength: 0)

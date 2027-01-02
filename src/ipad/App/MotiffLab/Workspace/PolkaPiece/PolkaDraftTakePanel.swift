@@ -36,8 +36,8 @@ struct PolkaDraftTakePanel: View {
             VStack(alignment: .leading, spacing: PolkaSpace.md) {
                 PolkaPanelHeading(title: text["polkaDraft.what"])
                 tiles
-                PolkaDraftTakeRecording(recordings: recordings, choice: $beside, text: text)
                 name
+                PolkaDraftTakeRecording(recordings: recordings, choice: $beside, text: text)
                 if let why = nothing ?? drafts.refused { PolkaMissingLine(words: why) }
             }
         } footer: {
@@ -56,23 +56,29 @@ struct PolkaDraftTakePanel: View {
         .onChange(of: span) { written = nil }
     }
 
+    /// In one row, two to a row where their words need more: none is cut.
     private var tiles: some View {
-        HStack(spacing: PolkaToolMeasure.chordGap) {
-            ForEach(parts ?? Self.every, id: \.self) { one in
-                Button { part = one } label: {
-                    VStack(spacing: PolkaSpace.xs) {
-                        PolkaDraftPartSign(part: one)
-                        Text(text["polkaDraft.part." + one]).polkaText(PolkaType.labelSm).lineLimit(1).minimumScaleFactor(PolkaBar.leastScale)
-                    }
-                    .padding(.horizontal, PolkaSpace.xs)
-                    .frame(maxWidth: .infinity, minHeight: PolkaToolMeasure.takePart)
-                }
-                .buttonStyle(PolkaFaceStyle(on: part == one))
-                .polkaSelected(part == one)
-            }
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: PolkaToolMeasure.chordGap) { buttons }
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: PolkaToolMeasure.chordGap), count: 2), spacing: PolkaToolMeasure.chordGap) { buttons }
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(text["polkaDraft.what"])
+    }
+
+    private var buttons: some View {
+        ForEach(parts ?? Self.every, id: \.self) { one in
+            Button { part = one } label: {
+                VStack(spacing: PolkaSpace.xs) {
+                    PolkaDraftPartSign(part: one)
+                    Text(text["polkaDraft.part." + one]).polkaText(PolkaType.labelSm).fixedSize()
+                }
+                .padding(.horizontal, PolkaSpace.xs)
+                .frame(maxWidth: .infinity, minHeight: PolkaToolMeasure.takePart)
+            }
+            .buttonStyle(PolkaFaceStyle(on: part == one))
+            .polkaSelected(part == one)
+        }
     }
 
     private var name: some View {

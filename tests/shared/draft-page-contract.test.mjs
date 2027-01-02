@@ -55,6 +55,11 @@ test("the rows chosen and the turns told have exactly the fields the sheet names
     for (const turn of passage.turns) assert.deepEqual(sorted(Object.keys(turn)), sorted(fieldsOf(read("src/shared/Scripts/score/draft-rows.ts"), "Turn")));
 });
 
+test("a bar answered has exactly the fields the sheet names, and nothing else is answered", () => {
+    assert.deepEqual(Object.keys(contract.answers), ["bars"]);
+    for (const bar of contract.answers.bars) assert.deepEqual(sorted(Object.keys(bar)), sorted(fieldsOf(sheet, "BarSeen")));
+});
+
 test("the messages are exactly what a press on the sheet is", () => {
     const press = /export type SheetPress = ([^;]+(?:; [^;]+)*);\n/.exec(sheet)[1];
     const kinds = [...press.matchAll(/\{ (\w+): (\w+) \}/g)].map(([, kind, type]) => [kind, { string: "string", true: "boolean" }[type] ?? "object"]);

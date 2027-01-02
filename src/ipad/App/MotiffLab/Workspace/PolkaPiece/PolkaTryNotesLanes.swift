@@ -49,7 +49,7 @@ struct PolkaTryNotesLanes: View {
                 tools
             }
             VStack(alignment: .leading, spacing: PolkaSpace.sm) {
-                PolkaTryNotesLegend(text: text).minimumScaleFactor(PolkaBar.leastScale)
+                PolkaTryNotesLegend(text: text, inLines: true)
                 PolkaTryNoteButton(notes: notes, text: text)
                 zoom
             }
@@ -70,9 +70,12 @@ struct PolkaTryNotesLanes: View {
 /// «правая», «левая», «изменено вами», «было написано», each with how it looks on the lanes.
 private struct PolkaTryNotesLegend: View {
     let text: UIText
+    /// In as many lines as its words need; else in one, as wide as they are.
+    var inLines = false
 
     var body: some View {
-        HStack(spacing: PolkaLaneMeasure.handsGap) {
+        let row = inLines ? AnyLayout(PolkaFlow(spacing: PolkaLaneMeasure.handsGap, lineSpacing: PolkaSpace.xs)) : AnyLayout(HStackLayout(spacing: PolkaLaneMeasure.handsGap))
+        row {
             item("right") { swatch.fill(PolkaColor.ink) }
             item("left") { swatch.fill(PolkaLaneMeasure.left) }
             item("changed") {

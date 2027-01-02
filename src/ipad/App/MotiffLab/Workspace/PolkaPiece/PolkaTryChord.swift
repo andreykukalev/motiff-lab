@@ -56,14 +56,14 @@ private struct PolkaChordChoice: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: PolkaSpace.sm) {
-            Text(text.format("polkaDraft.chord.title", BarSpan(bar, bar).text)).polkaText(PolkaType.titleItem)
+            Text(text.format("polkaDraft.chord.title", BarSpan(bar, bar).text)).polkaText(PolkaType.overline).foregroundStyle(PolkaColor.textMuted)
                 .accessibilityLabel(text.format("polkaDraft.chord.title", BarSpan(bar, bar).words(text))).accessibilityAddTraits(.isHeader)
-            PolkaMenuRow(name: text["polkaDraft.chord.root"], options: Self.roots.enumerated().map { PolkaOption(value: $0, title: $1) }, selection: $step)
-            PolkaRule()
-            PolkaMenuRow(name: text["polkaDraft.chord.sign"], options: Self.signs.map { PolkaOption(value: $0.alter, title: $0.sign.isEmpty ? text["polkaDraft.chord.sign.none"] : $0.sign) },
-                         selection: $alter)
-            PolkaRule()
-            PolkaMenuRow(name: text["polkaDraft.chord.kind"], options: qualities.map { PolkaOption(value: $0.quality, title: $0.title) }, selection: $quality)
+            PolkaFieldColumns {
+                PolkaListField(label: text["polkaDraft.chord.root"], options: Self.roots.enumerated().map { PolkaOption(value: $0, title: $1) }, selection: $step)
+                PolkaListField(label: text["polkaDraft.chord.sign"], options: Self.signs.map { PolkaOption(value: $0.alter, title: $0.sign.isEmpty ? text["polkaDraft.chord.sign.none"] : $0.sign) },
+                               selection: $alter)
+            }
+            PolkaListField(label: text["polkaDraft.chord.kind"], options: qualities.map { PolkaOption(value: $0.quality, title: $0.title) }, selection: $quality)
             Text(text["polkaDraft.chord.line"]).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted).fixedSize(horizontal: false, vertical: true)
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: PolkaSpace.sm) { buttons }

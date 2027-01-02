@@ -19,12 +19,16 @@ struct PolkaPieceBarFrame: Equatable {
     @MainActor
     static func drawn(in score: ScoreController) async -> [PolkaPieceBarFrame] {
         guard let frames = try? await score.scorePage.call(.frames) as? [[String: Any]] else { return [] }
-        return frames.compactMap { frame in
-            func number(_ key: String) -> CGFloat? { (frame[key] as? NSNumber).map { CGFloat($0.doubleValue) } }
-            guard let tick = (frame["tick"] as? NSNumber)?.doubleValue, let left = number("left"), let right = number("right"),
-                  let top = number("top"), let bottom = number("bottom") else { return nil }
-            let area = CGRect(x: left, y: top, width: right - left, height: bottom - top)
-            return PolkaPieceBarFrame(tick: tick, line: (frame["line"] as? NSNumber)?.intValue, frame: area)
-        }
+        return frames.compactMap(PolkaPieceBarFrame.init)
+    }
+}
+
+extension PolkaPieceBarFrame {
+    /// A bar as a page answers it, in that page's pixels; nil for anything else.
+    init?(_ answer: [String: Any]) {
+        func number(_ key: String) -> CGFloat? { (answer[key] as? NSNumber).map { CGFloat($0.doubleValue) } }
+        guard let tick = (answer["tick"] as? NSNumber)?.doubleValue, let left = number("left"), let right = number("right"),
+              let top = number("top"), let bottom = number("bottom") else { return nil }
+        self.init(tick: tick, line: (answer["line"] as? NSNumber)?.intValue, frame: CGRect(x: left, y: top, width: right - left, height: bottom - top))
     }
 }

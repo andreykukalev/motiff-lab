@@ -7,7 +7,7 @@ import WebKit
 
 /// The functions of `window.draft`; the only place that names them.
 enum DraftCommand: String, CaseIterable {
-    case show, choose, position, passage, listen, bare
+    case show, choose, position, passage, listen, bare, bars
 }
 
 /// What the sheet shows: the engraved notes and the rows over them, and the words the page writes (`draft-sheet.ts`, Sheet).
@@ -159,9 +159,10 @@ final class DraftPage {
         }
     }
 
-    private func call(_ command: DraftCommand, _ argument: Any) async throws {
+    @discardableResult
+    private func call(_ command: DraftCommand, _ argument: Any? = nil) async throws -> Any? {
         let (script, arguments) = pageScript("draft", command.rawValue, argument)
-        _ = try await run(script, arguments)
+        return try await run(script, arguments)
     }
 
     func show(_ sheet: DraftSheetShown) async throws {
@@ -199,6 +200,11 @@ final class DraftPage {
     /// Whether the panels round the sheet are away.
     func bare(_ away: Bool) async {
         try? await call(.bare, away)
+    }
+
+    /// The bars of the first row as they are seen in the web view, by the ticks of the draft (`draft-sheet.ts`, BarSeen); none before it shows rows.
+    func bars() async -> [[String: Any]] {
+        (try? await call(.bars)) as? [[String: Any]] ?? []
     }
 }
 

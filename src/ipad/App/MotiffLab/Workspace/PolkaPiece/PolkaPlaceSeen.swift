@@ -69,6 +69,39 @@ struct PolkaNotesStand {
     }
 }
 
+/// The draft's sheet as it stands on the screen at the moment this is made, for where its place is seen in the window: the page tells its
+/// bars later, and the sheet may have left the screen by then.
+@MainActor
+struct PolkaDraftStand {
+    private let draft: PolkaDraft
+    private let room: CGRect
+
+    init(_ draft: PolkaDraft) {
+        let sheet = draft.sheet.view.webView
+        self.draft = draft
+        room = sheet.convert(sheet.bounds, to: nil)
+    }
+
+    /// The draft's place on the first line of the sheet's first row, by the piece's ticks; nil where the piece no longer has it.
+    func place() async -> PolkaPlaceSeen? {
+        guard let place = draft.from?.inPiece else { return nil }
+        return await PolkaPlaceSeen.first(of: Double(place.onset)..<Double(place.end), among: bars(from: place.onset), in: room)
+    }
+
+    /// Where the sheet has the `place` seen in the notes.
+    func frame(of place: PolkaPlaceSeen) async -> CGRect? {
+        guard let mine = draft.from?.inPiece else { return nil }
+        return await place.frame(among: bars(from: mine.onset), in: room)
+    }
+
+    /// The bars of the first row, which begins at the piece's `onset`, in the window.
+    private func bars(from onset: Int) async -> [PolkaPieceBarFrame] {
+        await draft.sheet.bars().map { bar in
+            PolkaPieceBarFrame(tick: bar.tick + Double(onset), line: bar.line, frame: bar.frame.offsetBy(dx: room.minX, dy: room.minY))
+        }
+    }
+}
+
 extension PolkaWholePicture {
     /// The bars as they are seen in the window; none while the picture is not on the screen.
     private var barsSeen: [PolkaPieceBarFrame] {

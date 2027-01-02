@@ -75,6 +75,11 @@ final class PolkaDraftSheet {
         if shows { Task { await page.bare(away) } }
     }
 
+    /// The bars of the first row as the web view shows them now, each at its tick of the draft; none before it shows rows.
+    func bars() async -> [PolkaPieceBarFrame] {
+        shows ? await page.bars().compactMap(PolkaPieceBarFrame.init) : []
+    }
+
     private func pageDidLoad() {
         ready = true
         Task { await tell() }
