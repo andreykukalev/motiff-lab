@@ -47,7 +47,7 @@ struct StackChoice: Equatable, Sendable {
     let already: Int
 }
 
-/// Whether the stack is saved, for its foot (SP-02): nowhere, as a playlist, or it differs from the one it was.
+/// Whether the stack is saved, for its «•••» (SP-02): nowhere, as a playlist, or it differs from the one it was.
 enum StackKeeping: Equatable, Sendable {
     case nowhere
     case saved(ShelfPlaylist)
@@ -110,13 +110,12 @@ final class LibraryStack: ObservableObject {
 
     // MARK: - The pieces
 
-    /// The pieces put on the stack, at the end, in the order given. A list that still shows the pieces taken off gives
-    /// their ids as it shows them (`shown`): one put again goes back to its place there.
+    /// The pieces put on the stack, at the end, in the order given.
     @discardableResult
-    func put(_ pieces: [LibraryEntry], inOrderOf shown: [String] = []) -> StackEdit {
+    func put(_ pieces: [LibraryEntry]) -> StackEdit {
         let items = pieces.compactMap { piece in piece.project.map { PieceStack.Item(id: $0, file: piece.url.lastPathComponent) } }
         guard !items.isEmpty else { return pieces.contains(where: holds) ? .unchanged : .failed }
-        return change(to: items.reduce(stack) { $0.putting($1, inOrderOf: shown) })
+        return change(to: items.reduce(stack) { $0.putting($1) })
     }
 
     @discardableResult
@@ -124,7 +123,7 @@ final class LibraryStack: ObservableObject {
         change(to: stack.removing(Set(pieces.compactMap(id))))
     }
 
-    /// «Убрать все»: all that is seen here. What another iPad put and this one does not have stays.
+    /// «Очистить»: all that is seen here. What another iPad put and this one does not have stays.
     @discardableResult
     func clear() -> StackEdit {
         change(to: PieceStack().joining(unseen))

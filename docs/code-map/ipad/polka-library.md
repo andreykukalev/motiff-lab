@@ -17,14 +17,15 @@ L2-01…L2-10, IN-42…IN-45, B-26, B-58–B-61, B-99, B-139, B-143), built of t
   and its deleting (`deleteOpen`: the piece discarded first, `PieceFileKeeper.discard`, so no save writes its file back;
   its screen leaves once the file has gone, or says that it would not go); under `-ml-screens` it runs
   `ScreensHook.start()` first (the walk's reset and copies, [`../ipad.md`](../ipad.md)).
-- The list under a piece's title (1.35, part 11; SP-01, SP-02), over the stack's data (`LibraryStack`, [library](library.md)): `PolkaStackList.swift`: `PolkaStackList`, what the root puts under
-  `polkaPieceList`: «Добавить в стопку» and the search (`LibrarySearch`) stay, the rows scroll under them; `PolkaStackShown.swift`, pure: the rows as they stand while it is open (a piece taken off keeps its row) and
-  «Недавние»; `PolkaStackRow.swift`: `PolkaStackSign`, the sign that puts a piece on the stack or takes it off, for every list of pieces, and the row; `PolkaStackRows.swift`: the rows with their grips; `PolkaStackFoot.swift`: saved or not, the
-  name after saving, «Убрать все». `PolkaAnotherPiece.swift`: the one way to open another piece from a piece's screen (a row here, a place of a label) and what is told when it does not open. Tests: `PolkaStackListTests`.
-- The stack in the library (1.35, part 11; SP-03, SP-04, B-100): `PolkaLibraryStackSection.swift`, the section «Стопка» of the same rows and foot as the list above, its rows
-  `PolkaLibraryRow`s with a sign and a grip (`sign`, `end`); `PolkaLibraryToStack.swift`: `PolkaLibraryToStack`, what the library does to the stack and tells of it (`PolkaLibraryStackNews`): the sign of any
-  row, the pieces ticked, a playlist; `PolkaLibraryMakeStack.swift`: «Сделать стопкой» beside «+ Добавить» and the choice under the heading (`PolkaLibraryStackChoice`). `PolkaLibraryTelling.swift`: the
-  screen's notice, its time and its way back (labels, the stack). Tests: `PolkaLibraryStackTests`.
+- The list under a piece's title (part 11; SP-01, SP-02, SP-06), over the stack's data (`LibraryStack`, [library](library.md)): `PolkaStackList.swift`: `PolkaStackList`, what the root puts under
+  `polkaPieceList`: the heading, the stack's rows on a card, the search (`LibrarySearch`) and every other piece (`others`), and `PolkaStackRoom`, how they share the height. `PolkaStackRow.swift`: `PolkaStackSign`, the
+  sign that puts a piece on the stack or takes it off, for every list of pieces, and the row; `PolkaStackRows.swift`: the rows with their grips; `PolkaStackFlight.swift`: the piece on its way between the two lists
+  (`polkaStackLanding` of a row, `polkaStackFlight` of the list). `PolkaStackTools.swift`: «•••» and «Очистить» with its way back, here and in the library; `PolkaStackPlaylists.swift`: what «•••» holds, saving and
+  taking from a playlist. `PolkaAnotherPiece.swift`: the one way to open another piece from a piece's screen (a row here, a place of a label) and what is told when it does not open. Tests: `PolkaStackListTests`; walk: `MotiffLabScreens/PolkaStackUITests`, this list and the section below.
+- The stack in the library (part 11; SP-03, SP-04, B-100): `PolkaLibraryStackSection.swift`, the section «Стопка», its rows `PolkaLibraryRow`s with a sign and a grip (`sign`, `end`), and `PolkaLibraryStackTools`,
+  the same «•••» and «Очистить» in the library's heading; `PolkaLibraryToStack.swift`: `PolkaLibraryToStack`, what the library does to the stack and tells of it (`PolkaLibraryStackNews`): the sign of any
+  row, the pieces ticked, a playlist; `PolkaLibraryMakeStack.swift`: «Сделать стопкой» beside «+ Добавить» and the choice under the heading (`PolkaLibraryStackChoice`). `PolkaStackAsked` (`PolkaSyncPasses.swift`): the stack
+  online is asked for as either opens. `PolkaLibraryTelling.swift`: the screen's notice, its time and its way back (labels, the stack). Tests: `PolkaLibraryStackTests`.
 - `PolkaHeardNotes.swift` (#1156): `PolkaHeardNotes`, the keeper's: the notes heard in a recording, or in a stretch of it, kept in the open piece; its first notes open it again.
 - `PolkaMaterialsKeeper.swift` (#1435): `PolkaMaterialsKeeper`, the root's, what changes the materials of the open piece (names, the list of sources, a recording or notes removed and brought
   back, a PDF added), one owner of its question (`asking`), its notice (`told`) and the last thing removed; a change that gives the piece its main notes or takes them away opens it again
@@ -82,7 +83,7 @@ L2-01…L2-10, IN-42…IN-45, B-26, B-58–B-61, B-99, B-139, B-143), built of t
   (`LibraryModel.closeInUse`).
 - `PolkaOpenPieces.swift` (1.35, brief part 11): `PolkaOpenPieces`, the root's, tells the library (`HeldPieces`, [library](library.md)), the
   stack, the sound and `PiecesAhead` ([workspace-screen](workspace-screen.md)) of one another: `leave` (out to the library), a piece fallen
-  silent there (and it makes `sight`, `PolkaSightInTurn` of [polka-shared](polka-shared.md), with which pieces have pages to read; begun by «Играть с листа» in `PolkaStackList` and, in the section «Стопка», in `PolkaLibraryTop`), one closed because its file is another by now or it left the stack 10 s ago, memory given back. `PolkaOpenScreens`: the
+  silent there (and it makes `sight`, `PolkaSightInTurn` of [polka-shared](polka-shared.md), with which pieces have pages to read), one closed because its file is another by now or it left the stack 10 s ago, memory given back. `PolkaOpenScreens`: the
   screens of all the pieces open, each the same view whether shown or aside.
 - `PolkaLibraryEmpty.swift` (nothing found, none yet), `PolkaLibraryStarters.swift` (the pieces the app carries as rows:
   «Классика», the first launch, under a small library; the first launch's ways).

@@ -45,19 +45,14 @@ final class PolkaLibraryStackTests: OwnLibraryTestCase {
         XCTAssertTrue(holds(), what)
     }
 
-    func testTheSignPutsAtTheEndAndInTheSectionBackAtItsPlace() {
+    func testTheSignPutsAtTheEndAndTakesOff() {
         for piece in ["B", "A", "C"] { toStack.sign(of: entry(piece)).toggle() }
         XCTAssertEqual(onStack, "BAC")
         XCTAssertTrue(toStack.sign(of: entry("A")).held)
-        var shown = PolkaStackShown(stack: stack.rows)
-        toStack.sign(of: entry("A"), inOrderOf: shown.order).toggle()
-        shown.follow(stack.rows)
-        XCTAssertEqual(onStack, "BC")
-        toStack.sign(of: entry("A"), inOrderOf: shown.order).toggle()
-        XCTAssertEqual(onStack, "BAC")
         toStack.sign(of: entry("B")).toggle()
+        XCTAssertEqual(onStack, "AC")
         toStack.sign(of: entry("B")).toggle()
-        XCTAssertEqual(onStack, "ACB", "in a list at the end")
+        XCTAssertEqual(onStack, "ACB")
         XCTAssertEqual(told, [], "the sign says it all")
         XCTAssertFalse(toStack.sign(of: LibraryEntry(url: folder, title: "", composer: nil, tags: [], modified: .now)).able, "a file that cannot be read")
     }

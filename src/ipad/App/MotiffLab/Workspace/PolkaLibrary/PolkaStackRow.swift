@@ -25,8 +25,9 @@ struct PolkaStackSign: View {
     }
 }
 
-/// A piece in the list under the title (canvas SP-01, SP-02): the stack's sign, the title with its composer under it and where the
-/// piece was left, which open it, and at the end what the list gives (its grip). The open one stands on `on-soft` with «Открыта».
+/// A piece in the list under the title (canvas SP-01, SP-02, SP-06): the stack's sign, the title with the composer and where the piece was
+/// left in one line under it, which open it, and at the end what the list gives (its grip). The open one has «Открыта», and on the stack stands on `on-soft`.
+/// A long title is cut, the sign and the grip never.
 struct PolkaStackRow<End: View>: View {
     let entry: LibraryEntry
     let held: Bool
@@ -39,39 +40,41 @@ struct PolkaStackRow<End: View>: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        HStack(spacing: 0) {
-            PolkaStackSign(title: entry.title, held: held, text: text, toggle: toggle)
+        HStack(spacing: PolkaSpace.sm) {
+            PolkaStackSign(title: entry.title, held: held, able: entry.project != nil, text: text, toggle: toggle)
             Button(action: press) {
-                HStack(spacing: PolkaSpace.sm) {
-                    words
-                    Spacer(minLength: 0)
-                    PolkaLibraryPlace(place: place, text: text).layoutPriority(1)
-                }
-                .padding(.vertical, PolkaSpace.xs)
-                .padding(.trailing, PolkaSpace.sm)
-                .frame(maxWidth: .infinity, minHeight: PolkaStackMeasure.row, maxHeight: .infinity)
+                words
+                    .padding(.vertical, PolkaSpace.xs)
+                    .frame(maxWidth: .infinity, minHeight: PolkaStackMeasure.row, maxHeight: .infinity, alignment: .leading)
             }
             .buttonStyle(PolkaPressStyle())
             .accessibilityLabel([entry.title, entry.composer ?? "", PolkaLibraryFactsWords.spoken(place, text: text)].filter { !$0.isEmpty }.joined(separator: ", "))
             .accessibilityValue(open ? text["polkaLibrary.open"] : "")
             end
         }
+        .padding(.leading, PolkaSpace.xs)
         .fixedSize(horizontal: false, vertical: true)
-        .background(open ? PolkaColor.onSoft : Color.clear)
-        .overlay(alignment: .bottom) { Rectangle().fill(PolkaColor.line).frame(height: PolkaSize.lineWidth) }
+        .background(open && held ? PolkaColor.onSoft : Color.clear)
     }
 
     private var words: some View {
         VStack(alignment: .leading, spacing: PolkaSpace.xxs) {
             HStack(spacing: PolkaSpace.sm) {
                 Text(entry.title).polkaText(PolkaType.cardTitle).foregroundStyle(PolkaColor.ink)
-                if open { PolkaLibraryOpenPill(words: text["polkaLibrary.open"]) }
+                if open { PolkaLibraryOpenPill(words: text["polkaLibrary.open"]).layoutPriority(1) }
             }
-            if let composer = entry.composer {
-                Text(composer).polkaText(PolkaType.cardKey).foregroundStyle(PolkaColor.textMuted)
-            }
+            if let under { under.polkaText(PolkaType.cardKey).foregroundStyle(PolkaColor.textMuted) }
         }
         .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
         .multilineTextAlignment(.leading)
+    }
+
+    /// «Фредерик Шопен · т. 26–29».
+    private var under: Text? {
+        var shown = Text(PolkaLibraryFactsWords.placeWords(place, text: text))
+        // The musician's own name of a place in their hand.
+        if case .own(_, _?, _) = place { shown = PolkaLibraryFactsWords.placeText(place, text: text) }
+        guard let composer = entry.composer else { return place == .nowhere ? nil : shown }
+        return place == .nowhere ? Text(composer) : Text(composer) + Text(PolkaLibraryFactsWords.separator) + shown
     }
 }

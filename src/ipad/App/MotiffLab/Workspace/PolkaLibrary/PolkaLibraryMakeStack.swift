@@ -41,7 +41,7 @@ struct PolkaLibraryStackChoice: View {
                 card("polkaStack.replace", Self.replaced(choice, to.text)) { to.replace(with: playlist, keepingAs: choice.name) }
                 card("polkaStack.join", Self.joined(choice, to.text)) { to.join(with: playlist) }
                     .polkaUnavailable(choice.adds == 0 ? Self.joined(choice, to.text) : nil)
-                Button(to.text["polkaStack.notNow"], action: close).buttonStyle(.polka(.text)).fixedSize()
+                Button(to.text["polkaStack.notNow"], action: close).buttonStyle(.polka(.quiet)).fixedSize()
             }
             // The two are as high as the one with more words.
             .fixedSize(horizontal: false, vertical: true)
@@ -87,7 +87,7 @@ struct PolkaLibraryStackChoice: View {
                 .frame(maxWidth: .infinity, minHeight: PolkaStackMeasure.choice, maxHeight: .infinity, alignment: .leading)
             }
             .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md))
-            .polkaFace(quiet: !isEnabled, in: shape)
+            .polkaFace(quiet: !isEnabled, line: PolkaColor.controlBorder, lineWidth: PolkaMeasure.controlBorderWidth, in: shape)
         }
     }
 }

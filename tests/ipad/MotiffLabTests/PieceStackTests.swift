@@ -28,13 +28,13 @@ final class PieceStackTests: XCTestCase {
         }
     }
 
-    /// SP-02: the row of a piece taken off stays in the open list, and a second touch corrects the mistake.
-    func testAPiecePutAgainFromTheOpenListGoesBackToItsPlace() {
+    /// A piece put back by an order that has it, the stack's before it was taken off or a playlist's, goes to its place there.
+    func testAPiecePutBackByAnOrderGoesToItsPlace() {
         let shown = ["a", "b", "c", "d"]
         for (left, back, all) in [("acd", "b", "abcd"), ("bcd", "a", "abcd"), ("abc", "d", "abcd"), ("ad", "c", "acd"), ("d", "b", "bd"), ("ca", "b", "cab")] {
             XCTAssertEqual(order(stack(left).putting(item(back), inOrderOf: shown)), all)
         }
-        XCTAssertEqual(order(stack("ab").putting(item("x"), inOrderOf: shown)), "abx", "one the list did not show goes at the end")
+        XCTAssertEqual(order(stack("ab").putting(item("x"), inOrderOf: shown)), "abx", "one the order has not goes at the end")
     }
 
     func testAStepTakenBackIsExactlyWhatWasThere() {
@@ -46,7 +46,7 @@ final class PieceStackTests: XCTestCase {
 
     func testAStepTakenBackLaterKeepsWhatWasPutMeanwhile() {
         let before = stack("abc", of: "list_1")
-        XCTAssertEqual(stack("x").undoing(from: before, to: PieceStack()), stack("abcx", of: "list_1"), "«Убрать все»")
+        XCTAssertEqual(stack("x").undoing(from: before, to: PieceStack()), stack("abcx", of: "list_1"), "«Очистить»")
         XCTAssertEqual(order(stack("acx").undoing(from: before, to: stack("ac"))), "abcx", "a piece taken off")
         XCTAssertEqual(stack("deax", of: "list_2").undoing(from: before, to: stack("dea", of: "list_2")), stack("abcx", of: "list_1"), "«Заменить стопку»")
         XCTAssertEqual(stack("cbx", of: "list_2").undoing(from: before, to: stack("cb", of: "list_2")), stack("abcx", of: "list_1"), "in the order it had")

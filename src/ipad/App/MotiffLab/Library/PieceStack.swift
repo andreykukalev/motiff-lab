@@ -48,8 +48,8 @@ struct PieceStack: Codable, Equatable, Sendable {
 
     // MARK: - The musician's changes
 
-    /// The piece put on the stack: at the end, or for one of `shown` (a list that still shows the pieces taken off it)
-    /// back at its place there. One already on the stack stays where it is.
+    /// The piece put on the stack: at the end, or for one of `shown` (an order that has it: the stack before a piece was
+    /// taken off, a playlist) at its place there. One already on the stack stays where it is.
     func putting(_ item: Item, inOrderOf shown: [String] = []) -> PieceStack {
         guard !holds(item.id) else { return self }
         var next = self

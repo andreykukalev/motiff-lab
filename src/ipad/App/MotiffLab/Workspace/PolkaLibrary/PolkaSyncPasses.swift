@@ -30,3 +30,17 @@ struct PolkaSyncPasses: ViewModifier {
         Task { await sync.refresh(account, library, syncOn: syncOn) }
     }
 }
+
+/// The stack asked for as a list of it shows: what the musician did on another iPad comes while it is open, and its rows move to their places.
+struct PolkaStackAsked: ViewModifier {
+    @EnvironmentObject private var sync: LibrarySync
+    @EnvironmentObject private var account: Account
+    @AppStorage(CloudSync.onKey) private var syncOn = true
+
+    func body(content: Content) -> some View {
+        content.onAppear {
+            // A task of its own: a list closed does not cut it short.
+            Task { await sync.syncStack(account, syncOn: syncOn) }
+        }
+    }
+}
