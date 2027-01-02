@@ -98,9 +98,6 @@ final class ScoreController: NSObject, ObservableObject, PenScore, FingerScore, 
     /// «Тональность»: the key the piece's notes show and sound in (ScoreKey.swift, v1.10).
     let keyModel = KeyViewModel()
 
-    /// While the piece plays and the playhead is out of sight, the tick the bar it is in starts at; nil while it shows (testing item 4).
-    @Published private(set) var playheadAway: Double?
-
     struct PagesInView: Equatable {
         var first = 0
         var last = 0
@@ -368,11 +365,9 @@ final class ScoreController: NSObject, ObservableObject, PenScore, FingerScore, 
             ProbeCounts.shared.mark("p\(first)-\(last)")
         case .noteMarker, .checkFlag, .unreadPage, .differBar, .performanceBar, .techniqueNumber, .seamDiamond, .anchorMark, .phraseMark, .partMark, .placeMark, .labelMark, .labelSpots, .labelMoved, .phraseBoundary, .phraseMoved, .finger, .sign:
             markEvent(event)
-        case .playheadAway(let away):
-            playheadAway = away < 0 ? nil : away
         case let .place(start, end):
             placeTapped?(start..<max(end, start + 1))
-        case .heads, .laid, .sheet:
+        case .heads, .laid, .sheet, .fall:
             drawnPlaces.took(event)
         case .drag(let gesture):
             playheadGestured?(gesture)

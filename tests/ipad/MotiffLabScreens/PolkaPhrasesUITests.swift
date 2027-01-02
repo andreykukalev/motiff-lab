@@ -60,7 +60,6 @@ final class PolkaPhrasesUITests: XCTestCase {
             try walk.need(divide, "«Разделить здесь» at the cursor")
             walk.shot("phrases-6-divide")
             try walk.press(divide, "«Разделить здесь»")
-            try walk.need(walk.said("Граница поставлена"), "the notice of the phrase divided")
             try walk.need(walk.said("Граница части после"), "the boundary between its two parts")
             walk.shot("phrases-7-divided", settle: 0)
             try controls.putPencilAway()
@@ -175,7 +174,6 @@ final class PolkaPhrasesUITests: XCTestCase {
             try walk.press(walk.element(id: "ml-place"), "the place's block again")
             try walk.see("the place's panel gone") { !walk.element(id: "ml-place-panel").exists }
             try walk.press(walk.button("Снять место"), "«Снять место»")
-            try walk.need(walk.button(beginning: "Вернуться: "), "the way back to the place cleared")
             walk.shot("place-3-cleared", settle: 0)
             try walk.until("no place") { $0.span("sel") == nil }
             // Clearing the place leaves the musician's own marks (#1172).

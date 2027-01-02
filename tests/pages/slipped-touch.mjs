@@ -34,11 +34,12 @@ async function finger(page, cdp, { x, y }, { by = 0, held = 0, says = true }) {
     await page.evaluate(() => new Promise((done) => setTimeout(() => requestAnimationFrame(done), 0)));
 }
 
-/** What the finger told the app of the sheet, in order. */
+/** What the finger told the app of the sheet, in order; a touch may come `after` a pause and land `aside` of the point. */
 async function told(page, cdp, at, ...touches) {
     await page.evaluate(() => (window.told.length = 0));
-    for (const touch of touches) {
-        await finger(page, cdp, at, touch);
+    for (const { after = 0, aside = 0, ...touch } of touches) {
+        await page.waitForTimeout(after);
+        await finger(page, cdp, { x: at.x + aside, y: at.y }, touch);
     }
     const heard = await page.evaluate(() => window.told);
     return heard.flatMap(Object.keys).filter((kind) => ANSWERS.includes(kind)).join(", ") || "nothing";
@@ -79,6 +80,20 @@ export async function slippedTouchFaults(browser, open) {
     await wants("a note touched with a slip of 20", "place", note, { by: 20 });
     await wants("a note scrolled from by 20, which the app takes for no touch,", "nothing", note, { by: 20, says: false });
     await wants("a note touched twice, the second with a slip,", "place, chosen", note, {}, { by: 20 });
+    // The cursor comes under the finger with the first touch, as the app puts it there.
+    await page.evaluate(() => {
+        const tell = window.webkit.messageHandlers.score.postMessage;
+        window.webkit.messageHandlers.score.postMessage = (message) => {
+            tell(message);
+            if (message.place) {
+                setTimeout(() => window.motiff.playing({ tick: message.place.start, playing: false, follow: false, auto: true }), 15);
+            }
+        };
+    });
+    await wants("a note touched twice without haste", "place, chosen", note, { held: 80 }, { after: 230, held: 120 });
+    await wants("a note touched twice, the second with a slip, without haste", "place, chosen", note, { held: 80 }, { after: 180, held: 80, by: 20 });
+    await wants("a note touched twice, the second 40 aside", "place, chosen", note, {}, { after: 100, aside: 40 });
+    await wants("a note touched twice with a long pause", "place, place", note, {}, { after: 500 });
     await wants("a bar held, which chooses it,", "chosen", note, { held: 600 });
     await wants("the paper touched", "blank", paper, {});
     await wants("the paper touched with a slip of 20", "blank", paper, { by: 20 });

@@ -59,6 +59,11 @@ final class PolkaToolsLine: ObservableObject {
         return chosen != nil
     }
 
+    /// What a tool does in its place, once there is one: the line with the cursor where the musician chose none.
+    func inPlace(_ act: @escaping @MainActor () async -> Void) {
+        Task { if await take() { await act() } }
+    }
+
     private func choose(_ ticks: Range<Double>) async {
         left = false
         await score.select(request: ScoreController.spanRequest(ticks.lowerBound, ticks.upperBound), step: false, byTool: true)

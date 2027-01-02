@@ -250,7 +250,7 @@ final class TakesStoreTests: XCTestCase {
         XCTAssertEqual(PolkaTakes.name(take, russian), "Дубль 3")
         XCTAssertEqual(PolkaTakes.told(take, stretch: nil, now: now, calendar: calendar, russian), "сегодня, 0:19")
         take.click = TakeClick(bpm: 72, beats: 3, pattern: "", offset: 0)
-        XCTAssertEqual(PolkaTakes.told(take, stretch: "5–6", now: now, calendar: calendar, russian), "сегодня, 0:19 · с метрономом · 5–6")
+        XCTAssertEqual(PolkaTakes.told(take, stretch: "5–6", now: now, calendar: calendar, russian), "сегодня, 0:19 · 5–6")
         XCTAssertEqual(PolkaTakes.day(try date("2026-12-21T21:15:00Z"), now: now, calendar: calendar, russian), "вчера")
         XCTAssertEqual(PolkaTakes.day(try date("2026-12-19T21:15:00Z"), now: now, calendar: calendar, russian), "19 дек.")
     }

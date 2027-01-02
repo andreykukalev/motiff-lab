@@ -1,7 +1,6 @@
 // The rhythm of two hands (behavior.md, part 9; canvas IN-10, IN-50; kit rules, «Падающие ноты»): what stands in the falling
 // notes' place on the tab «Ритм двух рук». One pair of lines, the right hand's ink over the left one's brass, runs from right
-// to left past the line of the sound, which stands still; the beats' numbers are between the two and a bridge where the hands
-// strike together. It is the written notes shown another way, no analysis: every stroke, beat and meeting comes from
+// to left past the line of the sound, which stands still. It is the written notes shown another way, no analysis: every stroke comes from
 // music-core (`rhythm.hands`), and this only draws them. The moment at the line is the falling notes' own (sound-line.ts),
 // so the two never differ, and a finger leads it here as there. What stands where is rhythm-layout.ts, how much is in view
 // rhythm-zoom.ts. Frames are drawn only while something moves (docs/performance.md).
@@ -12,6 +11,7 @@ import { FallInput, type Hears, type LaneTarget, listen, type Pointer } from "./
 import type { ZoomReport, ZoomStep } from "./fall-zoom.js";
 import type { HandsRhythm, PlacedStroke, RhythmScene } from "./rhythm-layout.js";
 import { lineAt, rhythmScene } from "./rhythm-layout.js";
+import { RhythmPast } from "./rhythm-past.js";
 import { RhythmZoom } from "./rhythm-zoom.js";
 import { measures, palette, prepare, readPalette } from "./roll-palette.js";
 import type { SoundLine } from "./sound-line.js";
@@ -47,6 +47,7 @@ export class RollRhythm implements LaneTarget {
     private words: RhythmWords = { strip: "", right: "", left: "" };
     private layout: StripLayout | null = null;
     private readonly zoom = new RhythmZoom();
+    private readonly past = new RhythmPast();
     private readonly rescale = new ScaleGlide();
     private readonly input = new FallInput(this);
     private readonly press = new ShortPress(tapSlop);
@@ -74,6 +75,7 @@ export class RollRhythm implements LaneTarget {
     show(data: HandsRhythm | null, words: RhythmWords = this.words): void {
         if (data === null) {
             this.input.cancel();
+            this.past.forget();
             this.told = "";
         }
         this.data = data;
@@ -109,7 +111,10 @@ export class RollRhythm implements LaneTarget {
             width, height, line, right: height * RIGHT_AT, left: height * LEFT_AT,
             stroke: Math.min(measures.rhythmRow, height * STROKE_MOST),
         };
-        const barTicks = Math.max(1, ...data.bars.map((bar) => bar.end - bar.onset));
+        // The bars that led into a place are no part of what its scale counts.
+        const { span } = this.sound.stretch;
+        const counted = data.bars.filter((bar) => span === null || (bar.end > span.start && bar.onset < span.end));
+        const barTicks = Math.max(1, ...(counted.length > 0 ? counted : data.bars).map((bar) => bar.end - bar.onset));
         this.zoom.fit({ barTicks, width: width - line, touch: measures.touch });
         this.draw();
         const report = this.zoom.report();
@@ -211,7 +216,7 @@ export class RollRhythm implements LaneTarget {
         const { data, layout } = this;
         const tick = this.sound.tick();
         const course = this.sound.course(tick);
-        return data && layout && course && rhythmScene(data, course, { tick, line: layout.line, scale: this.scale, width: layout.width });
+        return data && layout && course && rhythmScene(data, this.past.follow(course, tick), { tick, line: layout.line, scale: this.scale, width: layout.width });
     }
 
     private draw(): void {
@@ -227,7 +232,7 @@ export class RollRhythm implements LaneTarget {
             drawStrokes(context, layout, scene);
         }
         drawNames(context, layout, this.words);
-        drawLine(context, layout, this.sound.held);
+        drawLine(context, layout, this.sound);
         if (this.sound.moves || this.rescale.runs()) {
             this.wake();
         }
@@ -253,14 +258,11 @@ const STROKE_MOST = 0.3;
 /** From one stroke to the next, half of it on each side, and the narrowest one. */
 const STROKE_APART = 3;
 const STROKE_LEAST = 2;
-/** A bridge reaches so far into both hands' strokes. */
-const BRIDGE_INTO = 16;
-const BRIDGE_RADIUS = 3;
 /** A bar's line: its width, from the top and from the foot; the line of the sound goes this much farther. */
 const BAR_LINE = { width: 1.5, top: 30, foot: 10 };
 const SOUND_PAST = 2;
-/** A number's baseline over the bars, and from its line; the words of an incomplete bar after it; a beat's from its own line, past a bridge on the first. */
-const NUMBER = { top: 22, aside: 8, after: 6, beat: 6, pastBridge: 14 };
+/** A number's baseline over the bars, and from its line. */
+const NUMBER = { top: 22, aside: 8 };
 
 /** The stroke at a point, or the nearest no farther than the lanes' reach from it. */
 function strokeNear(scene: RhythmScene, layout: StripLayout, x: number, y: number): PlacedStroke | undefined {
@@ -271,31 +273,20 @@ function strokeNear(scene: RhythmScene, layout: StripLayout, x: number, y: numbe
     return near.filter(({ away }) => away <= measures.laneReach).sort((a, b) => a.away - b.away)[0]?.stroke;
 }
 
-/** The bars with their numbers over the lines, and the beats' numbers between the two hands. */
+/** The bars with their numbers over the lines. */
 function drawGrid(context: CanvasRenderingContext2D, layout: StripLayout, scene: RhythmScene): void {
     context.textAlign = "left";
     context.textBaseline = "alphabetic";
-    for (const { x, number, lacking } of scene.bars) {
+    context.font = palette.numberFont;
+    for (const { x, number } of scene.bars) {
         context.fillStyle = palette.line;
         context.fillRect(x - BAR_LINE.width / 2, BAR_LINE.top, BAR_LINE.width, layout.height - BAR_LINE.foot - BAR_LINE.top);
         context.fillStyle = palette.muted;
-        context.font = palette.numberFont;
-        const past = x + NUMBER.aside + context.measureText(String(number)).width + NUMBER.after;
         context.fillText(String(number), x + NUMBER.aside, NUMBER.top);
-        if (lacking !== undefined) {
-            context.font = palette.beatFont;
-            context.fillText(lacking, past, NUMBER.top);
-        }
-    }
-    context.textBaseline = "middle";
-    context.font = palette.beatFont;
-    context.fillStyle = palette.muted;
-    for (const { x, number, together } of scene.beats) {
-        context.fillText(String(number), x + (together ? NUMBER.pastBridge : NUMBER.beat), (layout.right + layout.left) / 2);
     }
 }
 
-/** Each hand's strokes in its colour, and a bridge where both strike together. */
+/** Each hand's strokes in its colour. */
 function drawStrokes(context: CanvasRenderingContext2D, layout: StripLayout, scene: RhythmScene): void {
     const box = (left: number, top: number, width: number, height: number, radius: number): void => {
         context.beginPath();
@@ -308,12 +299,6 @@ function drawStrokes(context: CanvasRenderingContext2D, layout: StripLayout, sce
             const width = Math.max(right - left - STROKE_APART, STROKE_LEAST);
             box(left + STROKE_APART / 2, layout[hand] - layout.stroke / 2, width, layout.stroke, Math.min(measures.rhythmStroke, width / 2));
         }
-    }
-    context.fillStyle = palette.ink;
-    const from = layout.right + layout.stroke / 2 - BRIDGE_INTO;
-    const to = layout.left - layout.stroke / 2 + BRIDGE_INTO;
-    for (const x of scene.together) {
-        box(x + STROKE_APART / 2, from, measures.rhythmBridge, to - from, BRIDGE_RADIUS);
     }
 }
 
@@ -336,10 +321,10 @@ function drawNames(context: CanvasRenderingContext2D, layout: StripLayout, words
     context.fillText(words.left, edge, layout.left);
 }
 
-/** The line of the sound, thicker while the musician leads it. */
-function drawLine(context: CanvasRenderingContext2D, { line, height }: StripLayout, held: boolean): void {
+/** The line of the sound, thicker while the musician leads it, and no cursor while that is out of sight (`away`). */
+function drawLine(context: CanvasRenderingContext2D, { line, height }: StripLayout, { held, away }: SoundLine): void {
     const thick = held ? measures.soundLineHeld : measures.soundLine;
     const top = BAR_LINE.top - SOUND_PAST;
-    context.fillStyle = palette.playhead;
+    context.fillStyle = away ? palette.barLine : palette.playhead;
     context.fillRect(line - thick / 2, top, thick, height - BAR_LINE.foot + SOUND_PAST - top);
 }

@@ -36,7 +36,7 @@ struct PolkaStackRows<Row: View>: View {
         PolkaRowGrip(icon: .drag, label: text.format("polkaPiece.tools.move", entry.title), up: text["polkaStack.up"], down: text["polkaStack.down"],
                   canRise: entry != stack.rows.first, canSink: entry != stack.rows.last,
                   step: { step(entry, by: $0) }, drag: { dragged(entry, $0, $1) })
-            .frame(width: PolkaSize.toolGrip)
+            .frame(width: PolkaSize.touchMin)
     }
 
     private func dragged(_ entry: LibraryEntry, _ phase: PolkaGripTouch.Phase, _ finger: CGFloat) {

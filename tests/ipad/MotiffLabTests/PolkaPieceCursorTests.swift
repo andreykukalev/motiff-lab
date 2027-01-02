@@ -82,7 +82,7 @@ final class PolkaPieceCursorTests: XCTestCase {
         choose(second, in: session, replaces: true)
         XCTAssertEqual(session.player.selection, 4_800..<5_280)
         XCTAssertNil(session.notice)
-        XCTAssertEqual(session.wayBack.leads?.place, SelectionSpan(first))
+        XCTAssertEqual(session.wayBack.leads, SelectionSpan(first)?.ticks)
     }
 
     /// Behaviour, «Сообщения»: no notice while the shelf shows the place and the way back to it as it was; with the panels away the
@@ -94,7 +94,7 @@ final class PolkaPieceCursorTests: XCTestCase {
         choose(ScoreSelection(onset: 1_920, end: 2_880, firstBar: 5, lastBar: 6), in: session)
         XCTAssertEqual(session.player.selection, 1_920..<2_880)
         XCTAssertNil(session.notice)
-        XCTAssertEqual(session.wayBack.leads?.place, SelectionSpan(first))
+        XCTAssertEqual(session.wayBack.leads, SelectionSpan(first)?.ticks)
 
         session.tools.panels.hide()
         choose(ScoreSelection(onset: 1_920, end: 3_360, firstBar: 5, lastBar: 7), in: session)
@@ -109,9 +109,9 @@ final class PolkaPieceCursorTests: XCTestCase {
         choose(second, in: session, replaces: true)
         session.tools.panels.hide()
         choose(ScoreSelection(onset: 4_800, end: 5_760, firstBar: 11, lastBar: 12), in: session)
-        XCTAssertEqual(session.wayBack.leads?.place, SelectionSpan(second))
+        XCTAssertEqual(session.wayBack.leads, SelectionSpan(second)?.ticks)
         session.bringPlaceBack()
-        XCTAssertEqual(session.wayBack.leads?.place, SelectionSpan(first))
+        XCTAssertEqual(session.wayBack.leads, SelectionSpan(first)?.ticks)
     }
 
     /// A double tap's first tap moves the cursor (the page's); the new place its second tap chooses brings the cursor
@@ -136,7 +136,7 @@ final class PolkaPieceCursorTests: XCTestCase {
         choose(nil, in: session)
         XCTAssertNil(session.player.selection)
         XCTAssertNil(session.notice)
-        XCTAssertEqual(session.wayBack.leads?.place, SelectionSpan(first))
+        XCTAssertEqual(session.wayBack.leads, SelectionSpan(first)?.ticks)
     }
 
     /// E-addbar-4: «Убрать N.» takes back the bar it added and nothing else. The place it made told late, as the
@@ -155,7 +155,7 @@ final class PolkaPieceCursorTests: XCTestCase {
         XCTAssertNotNil(session.notice, "the place the bar made, as Play takes it after the notice: the notice stays")
         choose(ScoreSelection(onset: 1_440, end: 2_880, firstBar: 4, lastBar: 6), in: session)
         XCTAssertNil(session.notice, "an edge moved after it: it is no longer offered")
-        XCTAssertEqual(session.wayBack.leads?.place, SelectionSpan(added), "the edge's own way back is the shelf's")
+        XCTAssertEqual(session.wayBack.leads, SelectionSpan(added)?.ticks, "the place before the edge is the one left")
     }
 
     /// «Такт до места» (brief 4.4.3, E-leadbar-2, E-leadbar-4) as the player takes it: on, the player sounds from the start
@@ -239,7 +239,6 @@ final class PolkaPieceCursorTests: XCTestCase {
         await until { session.player.selection == second.span && abs(session.player.tick - second.span.lowerBound) < 1 }
         XCTAssertEqual(session.player.selection, second.span)
         XCTAssertEqual(session.player.tick, second.span.lowerBound, accuracy: 1)
-        XCTAssertEqual(session.wayBack.leads?.place?.ticks, first.span)
-        XCTAssertEqual(session.wayBack.leads?.cursor ?? -1, inside, accuracy: 1, "the cursor where it stood")
+        XCTAssertEqual(session.wayBack.leads, first.span)
     }
 }

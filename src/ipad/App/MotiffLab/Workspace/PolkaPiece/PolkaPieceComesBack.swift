@@ -31,7 +31,7 @@ struct PolkaPieceComesBack: ViewModifier {
     }
 }
 
-/// Tells the size of the notes' room while they have it whole, with no panel beside them, for the first sheets drawn ahead (FirstSheets).
+/// Tells the size of the notes' room while they have it whole, with no panel beside them and the bars round them, for the first sheets drawn ahead (FirstSheets).
 struct PolkaNotesRoom: ViewModifier {
     let isWhole: Bool
     let landscape: Bool

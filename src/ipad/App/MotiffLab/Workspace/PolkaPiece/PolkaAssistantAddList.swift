@@ -14,18 +14,19 @@ struct PolkaAssistantAddList: View {
         let places = PolkaAskedPlaces(session)
         VStack(alignment: .leading, spacing: 0) {
             row(title: text["polkaPiece.assistant.aboutPiece"], detail: text["polkaPiece.assistant.add.whole"], id: "ml-assistant-add-whole") {
-                PolkaIcon(.note, size: PolkaMeasure.iconMedium)
+                PolkaIcon(.note, size: PolkaMeasure.iconLarge)
             } action: {
                 desk.place { $0.whole() }
             }
+            PolkaRule()
             row(title: text["polkaPiece.assistant.add.mark"], id: "ml-assistant-add-mark") {
-                PolkaIcon(.hand, size: PolkaMeasure.iconMedium)
+                PolkaIcon(.hand, size: PolkaMeasure.iconLarge)
             } action: {
                 PolkaPieceAssistant(session).mark()
             }
-            group(text["polkaPiece.phrases"], places.freePhrases) { PolkaIcon(.phrases, size: PolkaMeasure.iconMedium) }
+            group(text["polkaPiece.phrases"], places.freePhrases) { PolkaIcon(.phrases, size: PolkaMeasure.iconLarge) }
             group(text["polkaPiece.bookmarks"], places.freeBookmarks) {
-                PolkaSign(.bookmarkOn, size: CGSize(width: PolkaMeasure.iconMedium, height: PolkaMeasure.iconMedium))
+                PolkaSign(.bookmarkOn, size: CGSize(width: PolkaMeasure.iconLarge, height: PolkaMeasure.iconLarge))
             }
         }
         .frame(width: min(PolkaAssistantMeasure.addWidth, room ?? .infinity))
@@ -35,11 +36,14 @@ struct PolkaAssistantAddList: View {
 
     @ViewBuilder private func group<Sign: View>(_ title: String, _ places: [PolkaAttachedPlace], @ViewBuilder sign: @escaping () -> Sign) -> some View {
         if !places.isEmpty {
+            PolkaRule()
             Text(title).polkaText(PolkaType.label.sized(PolkaAssistantMeasure.addHeading)).foregroundStyle(PolkaColor.textMuted)
                 .padding(.horizontal, PolkaSpace.md)
                 .padding(.top, PolkaSpace.md)
+                .padding(.bottom, PolkaSpace.sm)
                 .accessibilityAddTraits(.isHeader)
             ForEach(places) { place in
+                PolkaRule()
                 row(title: place.shown.name, handwritten: place.shown.handwritten, detail: place.shown.bars, spoken: place.shown.said,
                     id: "ml-assistant-add-place", sign: sign) {
                     desk.place { $0.add(place.ticks) }
@@ -56,10 +60,10 @@ struct PolkaAssistantAddList: View {
         } label: {
             HStack(spacing: PolkaSpace.md) {
                 sign()
-                Text(title).polkaText(handwritten ? PolkaType.handPlace : PolkaType.label).lineLimit(handwritten ? 1 : nil)
+                Text(title).polkaText(handwritten ? PolkaType.handPlace : PolkaType.answerLead).lineLimit(handwritten ? 1 : nil)
                     .minimumScaleFactor(PolkaBar.leastScale).multilineTextAlignment(.leading)
                 Spacer(minLength: 0)
-                if !detail.isEmpty { Text(detail).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted).lineLimit(1).fixedSize() }
+                if !detail.isEmpty { Text(detail).polkaText(PolkaType.body).foregroundStyle(PolkaColor.textMuted).lineLimit(1).fixedSize() }
             }
             .foregroundStyle(PolkaColor.ink)
             .padding(.horizontal, PolkaSpace.md)

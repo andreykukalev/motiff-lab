@@ -13,7 +13,7 @@ enum PageCommand: String, CaseIterable {
     case show, layout, anchor, rub, rubEnd, input, draw, frames, inView, select, menuSize, menuMoved
     case menuClosed, pen, beats, inset, highlight, bookmarks, clearLeft, outline, excerptPicture, showPage, showTick
     case firstTickOn, placeAt, lineAt, standAt, reveal, showStep, notes, checks, performance, phraseMarks, labelMarks, moveLabel, lead, layers, playing, returnToPlayhead
-    case mode, playheads, writing, pressSign, onPaper, barAt, markForgotten, pageView, leave, arrive, arriveLines, turn, showEnd, concert, notesOnly, guitar, fingering, inkHidden, closed, count, differs
+    case mode, playheads, writing, pressSign, onPaper, barAt, markForgotten, pageView, fallLines, fallHold, leave, arrive, arriveLines, turn, showEnd, concert, notesOnly, guitar, fingering, inkHidden, closed, count, differs
     case noteNames, signs, signFrame, placeOffer, showStretch, byHand, wholeLine, onlyWholeLines
     case chords, trace, asked, tries, wholePicture, strokeShown, touched
 }
@@ -92,7 +92,7 @@ func pagePicture(_ answer: Any?, scale: CGFloat = 1) -> UIImage? {
 enum PageEvent {
     /// The keys of the page's messages; the contract's list.
     enum Kind: String, CaseIterable {
-        case pages, laid, sheet, menu, chosen, cleared, picked, zoomSelection, bar
+        case pages, laid, sheet, fall, menu, chosen, cleared, picked, zoomSelection, bar
         case noteMarker, handles, playheadAway, checkFlag, unreadPage, differBar, performanceBar, phraseMark, partMark, placeMark, labelMark, labelSpots, labelMoved
         case phraseBoundary, phraseMoved
         case place, heads, drag, blank, standingTry, eyeOpened, edgeTouched
@@ -105,6 +105,8 @@ enum PageEvent {
     case laid
     /// What of the piece shows is another stretch now, by a scroll, a turn or a zoom.
     case sheet(SheetInView.Shown)
+    /// Over the falling notes: where the line scrolled to begins while the cursor is out of sight; nil while it is not.
+    case fall(Double?)
     case menu(CGPoint?)
     /// A span the selection rule chose: by bars, by beats (`beats`) or by places on the notes (`places`).
     case chosen([String: Any], start: Double, end: Double)
@@ -235,6 +237,8 @@ enum PageEvent {
             return (value as? [[String: Any]]).map { .handles(points($0)) }
         case .ahead:
             return .ahead(rect(fields))
+        case .fall:
+            return fields.map { .fall(number($0["tick"])) }
         case .sheet:
             guard let stretch = ticks(fields?["start"], fields?["end"]), let lines = ticks(fields?["from"], fields?["to"]) else { return nil }
             return .sheet(SheetInView.Shown(stretch: stretch, lines: lines))

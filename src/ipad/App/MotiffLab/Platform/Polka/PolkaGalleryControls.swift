@@ -65,9 +65,9 @@ struct PolkaGalleryShelf: View {
                     PolkaShelfArrow(way: .forward, title: "Следующая фраза", leads: ("3", "Фраза 3, такты 9–15")) {}
                     PolkaShelfArrow(way: .back, title: "Предыдущая фраза", why: "Своих фраз нет") {}
                     PolkaShelfArrow(way: .forward, title: "Следующий отрезок") {}
-                    tempo(caption: "(0.7×)", compact: false)
+                    tempo(caption: "0,7×", compact: false)
                     tempo(caption: "до 144", compact: false)
-                    tempo(caption: "(0.7×)", compact: true)
+                    tempo(caption: "0,7×", compact: true)
                 }
             }
             PolkaGallerySample(name: "Круглая кнопка звука в диалоге: стоит, играет, нажатая, недоступная") {
@@ -80,13 +80,13 @@ struct PolkaGalleryShelf: View {
                     PolkaPlayButton(playing: false, title: "Слушать", unavailable: "Звук загружается") {}
                 }
             }
-            PolkaGallerySample(name: "Кнопки полки значком: звук, повтор, включённая, тихая с края, нажатая, недоступная, фокус") {
+            PolkaGallerySample(name: "Кнопки полки значком: звук, повтор, включённая, с края, нажатая, недоступная, фокус") {
                 PolkaFlow {
                     PolkaShelfIconButton(icon: .play, title: "Слушать пьесу") {}
                     PolkaShelfIconButton(icon: .loop, title: "Повтор, играть место по кругу", selected: repeating) { repeating.toggle() }
                     PolkaShelfIconButton(icon: .metro, title: "Метроном", selected: true) {}
                     PolkaShelfIconButton(icon: .tools, title: "Инструменты", size: CGSize(width: PolkaSize.shelfIcon, height: PolkaSize.reach),
-                                         iconSize: PolkaMeasure.iconShelfQuiet, quiet: true) {}
+                                         iconSize: PolkaMeasure.iconShelfQuiet) {}
                     PolkaShelfIconStyle.look(selected: false, state: PolkaControlState(pressed: true)) {
                         PolkaIcon(.bookmark, size: PolkaMeasure.iconShelf)
                     }
@@ -108,7 +108,7 @@ struct PolkaGalleryShelf: View {
     }
 
     private func tempo(caption: String, compact: Bool) -> some View {
-        PolkaTempo(value: "♪ = 101", caption: caption, captionIcon: .stopwatch, name: "Темп", slower: polkaGalleryAction("Медленнее"),
+        PolkaTempo(value: "♪ = 101", caption: caption, name: "Темп", slower: polkaGalleryAction("Медленнее"),
                    faster: polkaGalleryAction("Быстрее"), look: .shelf, compact: compact)
     }
 }

@@ -105,6 +105,42 @@ final class PolkaNotesOnlyTests: XCTestCase {
         XCTAssertEqual(chosen(session), phrases[2].span, "the cursor takes no place the musician chose")
     }
 
+    /// «Ритм без высоты» and «Аккорды по кругу» are switched in no place as their boards draw them (B-41, TL-03): the switch takes the line first.
+    func testAToolOfAPlaceTakesTheLineFirst() async throws {
+        let (session, phrases) = try await opened()
+        let tools = session.tools, line = session.offers.line
+        line.inPlace { tools.rhythm.soundAlone(true) }
+        await until { tools.rhythm.alone }
+        XCTAssertTrue(tools.rhythm.alone)
+        XCTAssertEqual(chosen(session), phrases[0].span)
+        tools.rhythm.soundAlone(false)
+        session.score.clearSelection()
+        line.inPlace { tools.chords.begin() }
+        await until { tools.chords.on }
+        XCTAssertTrue(tools.chords.on, "once the bars it took are read")
+        XCTAssertEqual(line.taken, phrases[0].span)
+    }
+
+    /// «Выбрано: такты 10–15», «Выбрано: такт 16» (EV-01, TL-03), and by the name the musician gave, «Выбрано: Тема 1–8» (O-03, B-45).
+    func testTheToolsSayWhatIsChosenInWords() async throws {
+        let (session, phrases) = try await opened()
+        let russian = UIText.of("ru"), beats = session.player.barBeats
+        XCTAssertEqual(BarSpan(bars: 10...15).written(russian, one: "polkaPiece.tools.chosen.bar", many: "polkaPiece.tools.chosen.bars"), "такты 10–15")
+        XCTAssertEqual(BarSpan(bars: 16...16).written(russian, one: "polkaPiece.tools.chosen.bar", many: "polkaPiece.tools.chosen.bars"), "такт 16")
+        let bar = try XCTUnwrap(beats.span(bars: 6...6))
+        await session.score.select(request: ScoreController.spanRequest(bar.lowerBound, bar.upperBound))
+        let some = session.chosenPlace(try XCTUnwrap(session.score.selectionModel.chosen))
+        XCTAssertEqual([some.name, some.bars], [session.text.format("polkaPiece.tools.chosen.bar", "6"), ""])
+        session.phrases.name(phrases[0], "Тема")
+        await until { session.score.selectionModel.phrases?.state.names.isEmpty == false }
+        session.phrases.choose(phrases[0])
+        await until { self.chosen(session) == phrases[0].span }
+        let named = session.chosenPlace(try XCTUnwrap(session.score.selectionModel.chosen))
+        XCTAssertEqual(named.name, "Тема")
+        XCTAssertTrue(named.handwritten)
+        XCTAssertFalse(named.bars.isEmpty)
+    }
+
     /// The review of #1471: the line is selected as a place is, and is none of the musician's.
     func testTheToolsLineIsNoPlaceTheMusicianLeft() async throws {
         let (session, phrases) = try await opened()
@@ -115,14 +151,14 @@ final class PolkaNotesOnlyTests: XCTestCase {
         let there = await session.offers.line.take()
         XCTAssertTrue(there)
         XCTAssertEqual(chosen(session), phrases[0].span)
-        XCTAssertEqual(session.wayBack.leads?.place?.ticks, phrases[2].span, "the way leads to what they took off")
+        XCTAssertEqual(session.wayBack.leads, phrases[2].span, "the way leads to what they took off")
         let left = try XCTUnwrap(session.leavingNow())
         XCTAssertNil(left.passage, "the piece is not left at the line")
         XCTAssertFalse(left.loop)
         session.phrases.choose(phrases[1])
         await until { self.chosen(session) == phrases[1].span }
         XCTAssertNil(session.score.selectionModel.steps.done.last?.before, "Undo goes back to no place")
-        XCTAssertEqual(session.wayBack.leads?.place?.ticks, phrases[2].span)
+        XCTAssertEqual(session.wayBack.leads, phrases[2].span)
         XCTAssertEqual(session.leavingNow()?.passage, phrases[1].span)
     }
 
@@ -132,7 +168,7 @@ final class PolkaNotesOnlyTests: XCTestCase {
         session.phrases.choose(phrases[0])
         await until { self.chosen(session) == phrases[0].span }
         session.score.clearSelection()
-        XCTAssertEqual(session.wayBack.leads?.place?.ticks, phrases[0].span)
+        XCTAssertEqual(session.wayBack.leads, phrases[0].span)
         let there = await session.offers.line.take()
         XCTAssertTrue(there)
         XCTAssertEqual(chosen(session), phrases[0].span)

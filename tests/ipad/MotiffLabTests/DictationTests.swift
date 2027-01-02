@@ -78,6 +78,8 @@ final class DictationTests: XCTestCase {
         XCTAssertEqual(flow.apply(.refused(.notOnDevice)), .stop)
         XCTAssertEqual(flow.state, .unavailable(.notOnDevice))
         XCTAssertTrue(flow.told)
+        XCTAssertNil(flow.apply(.halt))
+        XCTAssertFalse(flow.told, "the question sent, its line gives way to why that got no answer")
         XCTAssertFalse(flow.listening)
     }
 

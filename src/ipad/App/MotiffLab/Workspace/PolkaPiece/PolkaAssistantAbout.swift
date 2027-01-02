@@ -4,9 +4,7 @@ import SwiftUI
 /// over the ready questions and over the field.
 struct PolkaAssistantAbout: View {
     let session: PolkaPieceSession
-    @ObservedObject var selection: SelectionModel
     @ObservedObject var desk: AssistantDesk
-    @State private var taking = false
     @State private var adding = false
     /// How high the places are where they scroll.
     @State private var height = PolkaSize.contextChipHeight
@@ -93,22 +91,12 @@ struct PolkaAssistantAbout: View {
         }
     }
 
-    /// «Вся пьеса»: a touch offers the place chosen in the notes, if there is one.
     private var whole: some View {
-        let name = words(PolkaPanelPlace(name: text["polkaPiece.assistant.aboutPiece"], handwritten: false, bars: "", swatch: false))
+        words(PolkaPanelPlace(name: text["polkaPiece.assistant.aboutPiece"], handwritten: false, bars: "", swatch: false))
             .padding(.trailing, PolkaSpace.md)
-        return Group {
-            if let chosen = selection.selection.map({ $0.onset..<$0.end }) {
-                Button { taking = true } label: { name }
-                    .buttonStyle(PolkaPressStyle(cornerRadius: PolkaSize.contextChipRadius))
-                    .accessibilityHint(text["polkaPiece.assistant.about.take"])
-                    .accessibilityIdentifier("ml-assistant-about")
-                    .polkaPopover(isPresented: $taking) { offer(PolkaAskedPlaces(session).place(chosen)) }
-            } else {
-                name.accessibilityElement(children: .combine).accessibilityIdentifier("ml-assistant-about")
-            }
-        }
-        .background(PolkaColor.on, in: RoundedRectangle(cornerRadius: PolkaSize.contextChipRadius))
+            .background(PolkaColor.on, in: RoundedRectangle(cornerRadius: PolkaSize.contextChipRadius))
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("ml-assistant-about")
     }
 
     private func words(_ place: PolkaPanelPlace) -> some View {
@@ -123,16 +111,6 @@ struct PolkaAssistantAbout: View {
         .foregroundStyle(PolkaColor.ink)
         .padding(.leading, PolkaSpace.md)
         .frame(minHeight: PolkaSize.contextChipHeight)
-    }
-
-    private func offer(_ place: PolkaAttachedPlace) -> some View {
-        PolkaChoiceRow(title: text["polkaPiece.assistant.about.take"],
-                       detail: [place.shown.name, place.shown.bars].filter { !$0.isEmpty }.joined(separator: " "), chosen: false) {
-            taking = false
-            desk.place { $0.add(place.ticks) }
-        }
-        .accessibilityLabel([text["polkaPiece.assistant.about.take"], place.shown.said].joined(separator: ": "))
-        .frame(width: PolkaMeasure.conversationMenu)
     }
 
     private func show(_ place: PolkaAttachedPlace) {

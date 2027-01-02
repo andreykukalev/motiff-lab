@@ -50,8 +50,8 @@ final class AssistantPlacesTests: XCTestCase {
         places.chosen(third)
         XCTAssertEqual(places.attached, [third])
         places.whole()
-        places.add(third)
-        XCTAssertEqual(places.attached, [third], "the way back to it")
+        places.marked(third)
+        XCTAssertEqual(places.attached, [third], "touched again in the notes, the way back to it")
     }
 
     func testAPlaceIsAttachedOnce() {

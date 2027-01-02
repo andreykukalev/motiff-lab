@@ -39,10 +39,12 @@ protocol PolkaCarriedNotes: Sendable {
 /// there at once. PolkaPieceFrame says what is wanted (`go`) and draws what this tells.
 @MainActor
 final class PolkaFrameMotion: ObservableObject {
-    /// The content's place: beside a panel, or, a PDF with the panels away, the whole screen.
+    /// The content's place: beside a panel, or, with the panels away, a PDF's whole screen and the notes' `tall` one.
     struct Room: Equatable {
         var beside = false
         var filled = false
+        /// Notes with the panels away: they have the room of the piece's line and the shelf too, a page of them the top bar's as well.
+        var tall = false
         /// What the plaque of a take takes of the content's top (PolkaFramePlaque).
         var lowered: CGFloat = 0
         /// What stands at the content's foot takes of it (PolkaFrameFoot).
@@ -60,8 +62,6 @@ final class PolkaFrameMotion: ObservableObject {
         var foot = false
         /// The top bar, the piece's line and the shelf are in theirs.
         var bars: Bool
-        /// The notes stand in the top bar's place, at the size they have.
-        var raised = false
     }
 
     /// The notes as they were, over the notes as they are.

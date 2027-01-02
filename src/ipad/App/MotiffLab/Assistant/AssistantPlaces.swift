@@ -32,9 +32,10 @@ struct AssistantPlaces: Equatable, Sendable {
         }
     }
 
-    /// The musician chose `place` in the notes, the one chosen already too: it is what «Отметить в нотах» waits for.
+    /// The musician chose `place` in the notes, the one chosen already too: it is what «Отметить в нотах» waits for, and the way back
+    /// from the whole piece.
     mutating func marked(_ place: Range<Double>) {
-        guard marking else { return }
+        guard marking || attached.isEmpty else { return }
         selected = place
         add(place)
     }

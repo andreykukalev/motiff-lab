@@ -204,7 +204,7 @@ final class AssistantModelChoiceTests: AssistantTestCase {
     }
 
     func testEveryWordIsSaidInBothLanguages() {
-        let keys = ["model", "key", "key.line", "key.save", "key.kept", "key.end", "key.delete", "key.notAKey", "key.notKept", "key.notDeleted", "key.settings"]
+        let keys = ["model", "key", "key.line", "key.save", "key.kept", "key.end", "key.delete", "key.notAKey", "key.notKept", "key.notDeleted"]
             + AssistantModelSource.allCases.flatMap { ["model.\($0.rawValue)", "model.\($0.rawValue).line"] }
         for language in ["en", "ru"] {
             let text = UIText(language: language)

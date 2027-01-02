@@ -35,8 +35,8 @@ final class PolkaTempoTests: XCTestCase {
 
     /// On the shelf «− ♪ = 101 +» is as wide whatever the number is, so nothing beside it moves, and as high as its targets.
     func testTheShelfsTempoIsOfOneSizeWhateverItReads() {
-        for (value, caption) in [("♪ = 101", "(0.7×)"), ("♩. = 60", "до 60"), ("♩ ≈ 180", "(1.25×)"), ("0.72×", nil)] as [(String, String?)] {
-            let shelf = PolkaTempo(value: value, caption: caption, marked: PolkaTempoMark.line(value, PolkaTempoLook.shelf.number), captionIcon: .stopwatch,
+        for (value, caption) in [("♪ = 101", "0,7×"), ("♩. = 60", "до 60"), ("♩ ≈ 180", "1,25×"), ("0.72×", nil)] as [(String, String?)] {
+            let shelf = PolkaTempo(value: value, caption: caption, marked: PolkaTempoMark.line(value, PolkaTempoLook.shelf.number),
                                    name: "", slower: PolkaAction(title: "") {}, faster: PolkaAction(title: "") {}, look: .shelf)
             let size = OfferedSize.of(shelf, width: nil, at: .large)
             XCTAssertEqual(size.width, PolkaSize.shelfTempo + 2 * PolkaSize.shelfTempoStep, accuracy: 1, value)

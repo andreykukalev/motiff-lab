@@ -20,7 +20,7 @@ enum ProjectFiles {
         EnvironmentSetup.current().projectsFolder
     }
 
-    /// The projects in the folder, the most recently changed first.
+    /// The projects in the folder, the most recently changed first, each by its address in `folder` as given: an iPad lists `/var/…` as `/private/var/…`.
     static func list(in folder: URL = folder) -> [Entry] {
         let urls = (try? FileManager.default.contentsOfDirectory(
             at: folder, includingPropertiesForKeys: [.contentModificationDateKey], options: [.skipsHiddenFiles]
@@ -28,7 +28,7 @@ enum ProjectFiles {
         return urls
             .filter { $0.lastPathComponent.lowercased().hasSuffix(suffix) }
             .map { url in
-                Entry(url: url, modified: (try? url.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast)
+                Entry(url: folder.appendingPathComponent(url.lastPathComponent), modified: (try? url.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast)
             }
             .sorted { $0.modified > $1.modified }
     }

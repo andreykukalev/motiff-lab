@@ -142,7 +142,7 @@ final class PolkaLibraryStackTests: OwnLibraryTestCase {
     /// or in the library; a stack cleared can still be brought back there.
     func testAListOfTheStackOpenedLaterOffersOnlyTheWayBackOfAClearing() async throws {
         let checks = PdfChecks(library: library), facts = PolkaLibraryFacts(language: "en")
-        let list = PolkaStackList(stack: stack, facts: facts, another: PolkaAnotherPiece(library: library), close: {})
+        let list = PolkaStackList(stack: stack, another: PolkaAnotherPiece(library: library), close: {})
         let section = PolkaLibraryStackSection(stack: stack, to: toStack, compact: true, edge: 0, foot: 0, open: nil, act: { _ in }, more: { _ in [] })
             .environmentObject(facts)
             .environmentObject(checks)
@@ -162,7 +162,7 @@ final class PolkaLibraryStackTests: OwnLibraryTestCase {
     /// Canvas SP-02: whatever moves between the stack and «Недавние», the popover round the list is as high as all it holds: the search
     /// does not go under its edge with the last of the other pieces.
     func testThePopoverOfTheListIsAsHighAsWhatItHolds() async throws {
-        let list = PolkaStackList(stack: stack, facts: PolkaLibraryFacts(language: "en"), another: PolkaAnotherPiece(library: library), close: {})
+        let list = PolkaStackList(stack: stack, another: PolkaAnotherPiece(library: library), close: {})
         let window = try await shown(AnyView(Color.clear.frame(width: 100, height: 44).polkaPopover(isPresented: .constant(true)) { list }
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top).polkaPopoverHost()))
         defer { window.isHidden = true }

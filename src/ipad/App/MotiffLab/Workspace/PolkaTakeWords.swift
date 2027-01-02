@@ -9,10 +9,10 @@ extension PolkaTakes {
         PolkaSessionNotice(text: text.format("polkaPiece.takes.removed", String(take.number ?? 1)), offer: .putTakeBack)
     }
 
-    /// The line under a take's name: the day, how long it is, that the metronome clicked, and the stretch where it is not the chosen place's.
+    /// The line under a take's name: the day, how long it is, and the stretch where it is not the chosen place's.
     nonisolated static func told(_ take: Take, stretch: String?, now: Date = Date(), calendar: Calendar = .current, _ text: UIText) -> String {
         let length = text.format("polkaPiece.takes.when", day(take.recorded, now: now, calendar: calendar, text), SourceLayers.duration(take.milliseconds))
-        return [take.click == nil ? length : text.format("polkaPiece.takes.withMetronome", length), stretch].compactMap { $0 }.joined(separator: " · ")
+        return [length, stretch].compactMap { $0 }.joined(separator: " · ")
     }
 
     /// What a take that is not the chosen place's own is captioned with (O-03; kit rules 108): the own

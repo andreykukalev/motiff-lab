@@ -22,8 +22,8 @@ struct PolkaTakeRows: View {
     }
 }
 
-/// A take's row (canvas TL-02, O-03): Play in a ring of 44, «Дубль 3» over the day and how long it is (and «с метрономом» for a take
-/// recorded with it, B-48), its wave, and «Ещё». A take that is not the chosen place's says its own stretch after its
+/// A take's row (canvas TL-02, O-03): Play in a ring of 44, «Дубль 3» over the day and how long it is, its wave, and «Ещё»; under a take
+/// recorded with the metronome «Слышать щелчок метронома» (B-48). A take that is not the chosen place's says its own stretch after its
 /// length («сегодня, 0:06 · 5–6»). More lines make the row higher.
 struct PolkaTakeRow: View {
     /// What a row says of its take.
@@ -90,6 +90,7 @@ struct PolkaTakeRow: View {
             .padding(.trailing, PolkaSpace.xs)
             .padding(.vertical, PolkaSpace.sm)
             .frame(minHeight: PolkaTakeMeasure.row)
+            if let click = take.click { clickRow(click) }
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("ml-take")
@@ -99,7 +100,7 @@ struct PolkaTakeRow: View {
     private static let look = PolkaRecordingRow.Look(height: PolkaTakeMeasure.waveHeight, barStep: PolkaMeasure.waveBarStep,
                                                      barWidth: PolkaMeasure.waveBarWidth)
 
-    /// «Ещё о дубле»: compare with the notes' sound, «Слышать щелчок» for a take recorded with the metronome, delete.
+    /// «Ещё о дубле»: compare with the notes' sound, delete.
     private func more(_ take: String) -> some View {
         let name = text.format("polkaPiece.takes.more", take)
         return Button { moreOpen = true } label: {
@@ -115,18 +116,29 @@ struct PolkaTakeRow: View {
                     PolkaMenuItem(title: compareTitle ?? text["polkaPiece.takes.compare"], sign: .swap, close: { moreOpen = false }, action: compare)
                         .polkaUnavailable(waits)
                 }
-                if let click = self.take.click { clickRow(click) }
                 PolkaMenuItem(title: text["polkaPiece.takes.delete"], sign: .trash, danger: true, close: { moreOpen = false }, action: remove)
             }
         }
     }
 
-    /// «Слышать щелчок» (brief 4.9.6; B-48; the plan's question 2): a switch, only for a take recorded with the
-    /// metronome; the menu stays open, so the switch is seen to turn.
+    /// «Слышать щелчок метронома» (brief 4.9.6; canvas B-48): a tick box under its take.
     private func clickRow(_ click: TakeClick) -> some View {
-        PolkaToggle(icon: .metro, title: text["polkaPiece.takes.click"], isOn: Binding(get: { click.heard }, set: hearClick))
-            .polkaMenuRow()
+        VStack(spacing: 0) {
+            PolkaRule(colour: PolkaColor.line)
+            Button { hearClick(!click.heard) } label: {
+                HStack(spacing: PolkaSpace.md) {
+                    PolkaLibraryTick(on: click.heard)
+                    PolkaTitleAndDetail(title: text["polkaPiece.takes.click"], detail: text["polkaPiece.takes.click.detail"])
+                    Spacer(minLength: 0)
+                }
+                .padding(.leading, PolkaSpace.xl)
+                .padding(.trailing, PolkaToolMeasure.lead)
+                .frame(maxWidth: .infinity, minHeight: PolkaToolMeasure.choice, alignment: .leading)
+            }
+            .buttonStyle(PolkaPressStyle(cornerRadius: 0))
+            .polkaSelected(click.heard)
             .accessibilityIdentifier("ml-take-click")
+        }
     }
 }
 

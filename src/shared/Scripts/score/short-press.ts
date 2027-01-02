@@ -76,6 +76,11 @@ export class ShortPress {
         return this.short;
     }
 
+    /** When the last press came down, on the clock of its events; undefined before any. */
+    get pressedAt(): number | undefined {
+        return this.from?.timeStamp;
+    }
+
     /** Whether a pointer is on the surface now. */
     get holding(): boolean {
         return this.held.size > 0;

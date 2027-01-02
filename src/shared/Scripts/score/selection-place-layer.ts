@@ -142,10 +142,10 @@ export class PlaceLayer {
 
     /**
      * A press another layer took and let go where it was taken (the black playhead's line, a strip a fingertip wide, v1.11
-     * E-shelf-5), or that slipped (page-touch.ts): this layer's tap at its point, as if the press had come here; its click is swallowed as a tap's is.
+     * E-shelf-5), or that slipped (page-touch.ts): this layer's tap at its point, as if the press had come here at `pressed`; its click is swallowed as a tap's is.
      */
-    tapped(event: PlacePress): void {
-        this.onDown(event);
+    tapped(event: PlacePress, pressed = event.timeStamp): void {
+        this.press(event, false, pressed);
         this.onUp(event);
     }
 
@@ -226,7 +226,7 @@ export class PlaceLayer {
 
     private readonly onDown = (event: PlacePress): void => this.press(event, false);
 
-    private press(event: PlacePress, anew: boolean): void {
+    private press(event: PlacePress, anew: boolean, pressed = event.timeStamp): void {
         // A click that comes after this press is this press's own, never the last gesture's.
         this.swallowNextClick = false;
         if (this.drag !== null && staleGesture(this.drag, event)) {
@@ -245,7 +245,7 @@ export class PlaceLayer {
         const selection = this.selection();
         const place = pressedPlace(this.root, this.host, geometry, anew ? null : selection, at, rule);
         const drag: PlaceDrag = {
-            pointerId: event.pointerId, pointerType: event.pointerType, x: at.x, y: at.y, pressY: event.clientY, clientX: event.clientX, clientY: event.clientY,
+            pointerId: event.pointerId, pointerType: event.pointerType, pressed, x: at.x, y: at.y, pressY: event.clientY, clientX: event.clientX, clientY: event.clientY,
             gesture: placePress(place, rule), slop: rule === "touch" ? tapSlop() : HOLD_SLOP, id: nextGestureId(), selection, pressTick: tickAt(geometry, at.x, at.y), bar: geometry.barNear(at.x, at.y), anew, preview: null, timer: 0,
         };
         if (rule === "longPress" || rule === "touch") {
@@ -413,7 +413,7 @@ export class PlaceLayer {
                 }
                 return;
             case "tapInside": {
-                if (this.twice(at, time)) {
+                if (this.twice(drag, at, time)) {
                     this.host.zoom();
                 }
                 return;
@@ -425,7 +425,7 @@ export class PlaceLayer {
                 // The kit «Полка»'s double tap on a bar selects that bar (kit rules, «Зоны касания и жесты»); the first tap
                 // stays the page's (the sound position), the second's click is swallowed so it does not move it again. Off the
                 // notes each tap is the page's: the empty paper waits for no second one.
-                if (drag.gesture.place !== "margin" && this.twice(at, time)) {
+                if (drag.gesture.place !== "margin" && this.twice(drag, at, time)) {
                     this.swallowNextClick = true;
                     this.barTapped(at, placeChange("tap", drag.selection !== null), drag.id);
                 }
@@ -445,8 +445,8 @@ export class PlaceLayer {
     }
 
     /** Whether a tap at `at` makes a double tap with the one before it; the tap is kept for the next, or forgotten once paired. */
-    private twice(at: { x: number; y: number }, time: number): boolean {
-        const now = { time, x: at.x, y: at.y };
+    private twice(drag: PlaceDrag, at: { x: number; y: number }, lifted: number): boolean {
+        const now = { pressed: drag.pressed, lifted, x: at.x, y: at.y };
         const paired = doubleTap(this.lastTap, now);
         this.lastTap = paired ? null : now;
         return paired;

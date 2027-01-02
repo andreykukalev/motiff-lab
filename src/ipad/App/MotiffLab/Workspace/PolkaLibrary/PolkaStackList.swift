@@ -4,16 +4,16 @@ import SwiftUI
 /// (PolkaStackTools), the stack's rows on a white card, the search in the whole library and «Недавние», every other piece on no ground.
 /// The sign at a row's start puts its piece on the stack or takes it off, and the piece flies there (`PolkaStackFlight`); a touch of a row
 /// opens its piece and closes the list. Where all does not fit the card and «Недавние» scroll, each in its room, and what is between
-/// them stays. While something is typed there is only the field and what it finds.
+/// them stays. While something is typed what it finds is under the field in the place of «Недавние», and the stack stays over it.
 struct PolkaStackList: View {
     @ObservedObject var stack: LibraryStack
-    /// Observed for where each piece was left.
-    @ObservedObject var facts: PolkaLibraryFacts
     let another: PolkaAnotherPiece
     let close: () -> Void
     @StateObject private var flight = PolkaStackFlight()
     @State private var search = ""
     @State private var found: [LibraryEntry] = []
+    /// The piece put on the stack last, whose row the card scrolls to.
+    @State private var arrived: URL?
     /// What was not written.
     @State private var problem: String?
     @Environment(\.accessibilityReduceMotion) private var still
@@ -25,20 +25,17 @@ struct PolkaStackList: View {
 
     var body: some View {
         let others = searches ? found : Self.others(another.library.entries, stack: stack.rows, open: another.open?.url)
-        PolkaStackParts(height: height.map { $0 - 2 * PolkaSpace.xs }) {
-            if !searches {
-                VStack(alignment: .leading, spacing: 0) {
-                    heading
-                    if let problem { PolkaProblemLine(line: problem).padding(.bottom, PolkaSpace.sm) }
-                }
-                card
+        PolkaStackParts(height: height.map { $0 - 2 * PolkaSpace.xs }, searches: searches) {
+            VStack(alignment: .leading, spacing: 0) {
+                heading
+                if let problem { PolkaProblemLine(line: problem).padding(.bottom, PolkaSpace.sm) }
             }
+            card
             VStack(alignment: .leading, spacing: 0) {
                 field
-                if searches, let problem { PolkaProblemLine(line: problem).padding(.top, PolkaSpace.sm) }
                 if !others.isEmpty || searches { name(of: searches ? "polkaStack.found" : "polkaLibrary.recent") }
             }
-            .padding(.top, searches ? 0 : PolkaSpace.lg)
+            .padding(.top, PolkaSpace.lg)
             if searches && found.isEmpty {
                 said("polkaStack.search.none")
             } else {
@@ -46,7 +43,7 @@ struct PolkaStackList: View {
             }
         }
         .padding(PolkaSpace.xs)
-        .polkaStackFlight(flight) { row($0, AnyView(EmptyView())) }
+        .polkaStackFlight(flight) { row($0) }
         .frame(width: min(PolkaSize.stackPopover - 2 * PolkaSpace.sm, width ?? .infinity))
         .animation(still ? nil : PolkaStackFlight.move, value: stack.rows.map(\.url))
         .modifier(PolkaStackAsked())
@@ -101,7 +98,7 @@ struct PolkaStackList: View {
             ScrollViewReader { proxy in
                 ScrollView {
                     PolkaStackRows(stack: stack, text: text, done: ended) { entry, grip in
-                        row(entry, grip)
+                        row(entry, card: true, grip)
                             .overlay(alignment: .top) { if entry != stack.rows.first { PolkaRule() } }
                             .polkaStackLanding(flight, entry, onStack: true)
                             .id(entry.url)
@@ -109,7 +106,7 @@ struct PolkaStackList: View {
                     }
                 }
                 .scrollBounceBehavior(.basedOnSize)
-                .onChange(of: stack.rows.count) { before, now in if now == before + 1, flight.way?.toStack == true { proxy.scrollTo(stack.rows.last?.url) } }
+                .onChange(of: arrived) { if let arrived { proxy.scrollTo(arrived) } }
             }
             .polkaRaised()
             .layoutValue(key: PolkaStackPart.self, value: .stack)
@@ -119,7 +116,7 @@ struct PolkaStackList: View {
     // MARK: - Every other piece
 
     private var field: some View {
-        PolkaSearchField(search: $search, text: text, prompt: "polkaStack.search", height: PolkaLibraryMeasure.searchHeight) {
+        PolkaSearchField(search: $search, text: text, prompt: "polkaStack.search") {
             if let first = found.first { pick(first) }
         }
         .onChange(of: search) { _, typed in
@@ -159,17 +156,21 @@ struct PolkaStackList: View {
 
     private func rows(_ pieces: [LibraryEntry]) -> some View {
         ForEach(pieces) { entry in
-            row(entry, AnyView(EmptyView()))
-                .polkaStackLanding(flight, entry, onStack: false)
-                .transition(.identity)
+            Group {
+                // What is found stays in its row, and its sign says all: no piece flies from there.
+                if searches {
+                    row(entry)
+                } else {
+                    row(entry).polkaStackLanding(flight, entry, onStack: false)
+                }
+            }
+            .transition(.identity)
         }
     }
 
-    private func row(_ entry: LibraryEntry, _ grip: AnyView) -> some View {
-        PolkaStackRow(entry: entry, held: stack.holds(entry), open: entry.url == another.open?.url,
-                      place: PolkaLibraryFactsWords.place(facts.cards[entry.url], entry: entry, text: text), text: text,
-                      toggle: { toggle(entry) }, press: { pick(entry) }) { grip }
-            .task(id: entry.url) { if entry.sources.contains(.notes) { await facts.want(entry.url) } }
+    private func row(_ entry: LibraryEntry, card: Bool = false, _ grip: AnyView = AnyView(EmptyView())) -> some View {
+        PolkaStackRow(entry: entry, held: stack.holds(entry), open: entry.url == another.open?.url, card: card,
+                      text: text, toggle: { toggle(entry) }, press: { pick(entry) }) { grip }
     }
 
     private func said(_ words: String) -> some View {
@@ -188,12 +189,12 @@ struct PolkaStackList: View {
 
     private func toggle(_ entry: LibraryEntry) {
         let held = stack.holds(entry)
-        // What is found stays in its row, and its sign says all.
         if !searches, !still { flight.begin(entry, toStack: !held) }
         let edit = held ? stack.remove([entry]) : stack.put([entry])
         ended(edit)
         PolkaStackSign.say(edit, held: held, text)
         guard case .done = edit else { return flight.end() }
+        arrived = held ? nil : entry.url
         let others = Self.others(another.library.entries, stack: stack.rows, open: another.open?.url)
         if held, let at = others.firstIndex(of: entry) { flight.leaves(to: CGFloat(at) / CGFloat(others.count)) }
     }

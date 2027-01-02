@@ -81,7 +81,7 @@ struct PolkaLibraryRoot: View {
         _sync = StateObject(wrappedValue: LibrarySync(stack: stack, copyTitle: LibrarySync.copyTitle(.current)))
         _facts = StateObject(wrappedValue: facts)
         _another = StateObject(wrappedValue: another)
-        _pieceList = State(initialValue: PolkaPieceList(text: another.text) { AnyView(PolkaStackList(stack: stack, facts: facts, another: another, close: $0)) })
+        _pieceList = State(initialValue: PolkaPieceList(text: another.text) { AnyView(PolkaStackList(stack: stack, another: another, close: $0)) })
         _sound = StateObject(wrappedValue: sound)
         _open = StateObject(wrappedValue: PolkaOpenPieces(library: library, stack: stack, sound: sound))
     }

@@ -17,6 +17,8 @@ export class SoundLine {
     private readonly drag: PlayheadDrag;
     /** The tick at the line as it was taken, and what came then. */
     private taken: { at: number; course: Course } | null = null;
+    /** Where the lines of the notes on the screen begin, while the cursor is on none of them (`look`). */
+    private looked: number | null = null;
     private glide: { from: number; to: number; since: number; course: Course | null } | null = null;
 
     /** `led` is told where the musician leads the sound; `model`, the notes it goes through. */
@@ -34,6 +36,11 @@ export class SoundLine {
         return this.drag.handle !== null;
     }
 
+    /** Whether the lanes show what stands on the screen, not the cursor's moment: their line is not the cursor then. */
+    get away(): boolean {
+        return this.looked !== null && !this.playing;
+    }
+
     /** Whether the next frame shows another moment: there is a stretch, and the sound goes, is led or is on its way. */
     get moves(): boolean {
         return this.stretch.span !== null && (this.held || this.glide !== null || this.clock.playing);
@@ -48,6 +55,11 @@ export class SoundLine {
         this.clock.keepTo(span, once);
     }
 
+    /** The musician scrolled the cursor out of sight: the lanes stand at `tick` till the sound goes on or is led from there; null: at the cursor again (behavior.md, 4.4.9). */
+    look(tick: number | null): void {
+        this.looked = tick;
+    }
+
     hear(word: Heard): void {
         this.clock.hear(word, performance.now());
         if (word.playing) {
@@ -59,7 +71,7 @@ export class SoundLine {
     /** Whether other keys are to be shown where the sound stands now (`FallStretch.widens`). */
     widens(): boolean {
         const now = performance.now();
-        return this.stretch.widens(this.clock.at(now), now);
+        return this.stretch.widens(this.standing(now), now);
     }
 
     /** The tick at the line now: led by the musician, on its way to a place tapped, or the sound's. */
@@ -72,7 +84,11 @@ export class SoundLine {
             }
             this.glide = null;
         }
-        return this.drag.heard(this.clock.at(now));
+        return this.standing(now);
+    }
+
+    private standing(now: number): number {
+        return this.away && this.looked !== null ? this.looked : this.drag.heard(this.clock.at(now));
     }
 
     /** What comes with `tick` at the line: on the way to a place tapped what came as it began, whose next laps are past the place's end (E-fall-2). */
@@ -92,6 +108,7 @@ export class SoundLine {
     lead(pointer: number, ticks: number): void {
         if (this.taken !== null) {
             const { at, course } = this.taken;
+            this.looked = null;
             this.drag.move(pointer, Math.round(Math.min(Math.max(at + ticks, course.from), course.span.end - 1)));
         }
     }
@@ -104,6 +121,7 @@ export class SoundLine {
     /** On to `to`, past the stretch's end in its next lap: seen on its way while the sound stands. */
     glideTo(to: number): void {
         const from = this.tick();
+        this.looked = null;
         this.glide = this.clock.playing || stillness() ? null : { from, to, since: performance.now(), course: this.course(from) };
     }
 }

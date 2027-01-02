@@ -98,7 +98,6 @@ final class PolkaAcceptanceUITests: XCTestCase {
             try PieceControls(walk: walk).takePencil()
             XCTAssertTrue(walk.button("Граница фразы").isSelected, "the pencil's first tool, the phrases' boundary, is on")
             try WorkedPiece.spot(of: 4, at: 0.98, walk).tap()
-            try walk.need(walk.said("Граница поставлена"), "«Граница поставлена»")
             try walk.need(walk.said("Граница фразы после такта 4"), "the line after bar 4")
             try WorkedPiece.spot(of: 8, at: 0.98, walk).tap()
             try walk.need(walk.said("Граница фразы после такта 8"), "the line after bar 8")

@@ -170,17 +170,19 @@ struct PolkaLibraryRow: View {
     }
 }
 
-/// «Открыта» or «Звучит» on `on`: after the title of the piece opened last, and first in its strip.
+/// «Открыта» or «Звучит» on `on`: after the title of the piece opened last, and first in its strip; `small`, in the list under a
+/// piece's title (canvas SP-01, EV-01).
 struct PolkaLibraryOpenPill: View {
     let words: String
+    var small = false
 
     var body: some View {
         Text(words)
-            .polkaText(PolkaType.shelfLabel).lineLimit(1).fixedSize()
-            .foregroundStyle(PolkaColor.ink)
+            .polkaText(small ? PolkaType.shelfLabel.sized(PolkaType.small.size) : PolkaType.shelfLabel).lineLimit(1).fixedSize()
+            .foregroundStyle(small ? PolkaColor.brassText : PolkaColor.ink)
             .padding(.horizontal, PolkaSpace.sm)
             .padding(.vertical, PolkaSpace.xs)
-            .background(PolkaColor.on, in: RoundedRectangle(cornerRadius: PolkaLibraryMeasure.pillRadius))
+            .background(PolkaColor.on, in: RoundedRectangle(cornerRadius: small ? PolkaRadius.xs : PolkaLibraryMeasure.pillRadius))
     }
 }
 

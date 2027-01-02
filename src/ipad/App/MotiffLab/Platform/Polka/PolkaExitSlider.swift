@@ -19,6 +19,9 @@ struct PolkaExitSlider: View {
     @GestureState(resetTransaction: Transaction(animation: .easeOut(duration: PolkaMotion.popover)))
     private var slid: Double?
 
+    /// What the pages leave free for it at the top: its way from there and its height.
+    static let room = PolkaSize.exitSliderTop + PolkaSize.exitSlider.height
+
     /// The sign at the track's end, where the handle goes.
     static let endSign = PolkaIconName.right
 

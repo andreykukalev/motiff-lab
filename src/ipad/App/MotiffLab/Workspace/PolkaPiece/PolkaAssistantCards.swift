@@ -10,6 +10,7 @@ struct PolkaAssistantQuestion: View {
     var body: some View {
         let about = PolkaPieceAssistant.about(exchange, text)
         Text(exchange.question).polkaText(PolkaType.body.medium).foregroundStyle(PolkaColor.ink)
+            .textSelection(.enabled)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: wide ? .infinity : nil, alignment: .leading)
             .padding(.horizontal, PolkaAssistantMeasure.inset)
@@ -48,7 +49,7 @@ struct PolkaAssistantLine: View {
     }
 }
 
-/// An answer on its way (canvas B-24l): where the question is, in words, and the three dots of what is being written.
+/// An answer on its way (canvas B-24l): three dots; where the question is, `words` tell VoiceOver alone.
 struct PolkaAssistantWaiting: View {
     let words: String
 
@@ -57,9 +58,9 @@ struct PolkaAssistantWaiting: View {
             ForEach(Self.dots, id: \.self) { shade in
                 Circle().fill(PolkaColor.edge.opacity(shade)).frame(width: PolkaAssistantMeasure.dot, height: PolkaAssistantMeasure.dot)
             }
-            PolkaAssistantLine(words: words, style: PolkaType.caption, colour: PolkaColor.textMuted)
         }
-        .accessibilityElement(children: .combine)
+        .accessibilityElement()
+        .accessibilityLabel(words)
         .accessibilityAddTraits(.updatesFrequently)
     }
 
@@ -67,38 +68,19 @@ struct PolkaAssistantWaiting: View {
     private static let dots = [1, PolkaAssistantMeasure.dotSecond, PolkaAssistantMeasure.dotThird]
 }
 
-/// «Спросить ещё раз» under a question with no answer or a broken one. While another question is written in the field or on its
-/// way it asks nothing, and a touch says why.
-struct PolkaAssistantAskAgain: View {
-    let session: PolkaPieceSession
-    @ObservedObject var desk: AssistantDesk
-    @ObservedObject var question: AssistantQuestion
-    let exchange: AssistantExchange
-
-    var body: some View {
-        Button(session.text["polkaPiece.assistant.askAgain"]) { desk.askAgain(exchange) }
-            .buttonStyle(.polka(.normal, place: .panel))
-            .polkaUnavailable(telling: why.map { why in PolkaAction(title: why) { session.show(PolkaSessionNotice(text: why)) } })
-    }
-
-    private var why: String? {
-        if desk.asked != nil { return session.text["polkaPiece.assistant.send.busy"] }
-        return question.words.isEmpty ? nil : session.text["polkaPiece.assistant.askAgain.written"]
-    }
-}
-
-/// What stands between the question and its answer (brief 4.14.6; canvas B-24k, B-24d): why, that the question waits in the
-/// field, and what can be done; that there is no network is the line over the field
-/// (PolkaAssistantFootLine). Nothing here sends it but «Отправить ещё раз», which is the musician's own.
+/// What stands between the question and its answer (brief 4.14.6; canvas B-24k, B-24d): why, with the way to sign in or the consent.
+/// The question waits in the field, whose own button sends it again. No network and no Pro are the line over the field
+/// (PolkaAssistantFootLine), not a card (`of`).
 struct PolkaAssistantObstacle: View {
     let note: String
-    @ObservedObject var desk: AssistantDesk
-    @ObservedObject var question: AssistantQuestion
     @ObservedObject var consent: AssistantConsent
     let text: UIText
-    let open: (PolkaAssistantLinks.Way) -> Void
-    let check: () -> Void
-    let send: () -> Void
+    let signIn: () -> Void
+
+    /// What the card says of how the assistant stands; nil where the line over the field does.
+    static func of(standing: String?) -> String? {
+        standing == RelayProblem.offline.note || standing == RelayProblem.pro.note ? nil : standing
+    }
 
     var body: some View {
         let recovery = AssistantRecovery.of(note)
@@ -107,44 +89,12 @@ struct PolkaAssistantObstacle: View {
         } else {
             PolkaAssistantCard {
                 VStack(alignment: .leading, spacing: PolkaSpace.md) {
-                    why
-                    way(recovery)
+                    PolkaAssistantLine(words: text[note], style: PolkaType.answerLead)
+                    if recovery == .signIn {
+                        Button(action: signIn) { Text(text["polkaSettings.account.signIn"]).frame(maxWidth: .infinity) }.buttonStyle(.polka(.main))
+                    }
                 }
             }
         }
-    }
-
-    private var why: some View {
-        VStack(alignment: .leading, spacing: PolkaSpace.sm) {
-            PolkaAssistantLine(words: text[note], style: PolkaType.answerLead)
-            if let line = AssistantStanding.line(note, question: !question.words.isEmpty) {
-                PolkaAssistantLine(words: text[line], style: PolkaType.caption, colour: PolkaColor.textMuted)
-            }
-        }
-    }
-
-    @ViewBuilder private func way(_ recovery: AssistantRecovery) -> some View {
-        switch recovery {
-        case .signIn:
-            button("polkaSettings.account.signIn", .user, .main) { open(.signIn) }
-        case .pro:
-            button("polkaPiece.assistant.whatPro", .info, .normal) { open(.settings(.account)) }
-        case .key:
-            button("padAssistant.key.settings", .gear, .normal) { open(.settings(.ai)) }
-        case .checkAgain:
-            button("polkaPiece.assistant.checkAgain", .loop, .normal, action: check).disabled(desk.checking)
-        case .retry:
-            button("polkaPiece.assistant.sendAgain", .loop, .normal) { question.mayGo ? send() : check() }.disabled(desk.checking)
-        case .consent, .nothing:
-            EmptyView()
-        }
-    }
-
-    private func button(_ title: String, _ icon: PolkaIconName, _ kind: PolkaButtonStyle.Kind, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Label { Text(text[title]) } icon: { PolkaIcon(icon, size: PolkaMeasure.iconMedium) }
-                .frame(maxWidth: .infinity)
-        }
-        .buttonStyle(.polka(kind))
     }
 }

@@ -39,14 +39,14 @@ struct PolkaShelfRows<Left: View, Click: View, Middle: View, Back: View, Speed: 
 
 /// Where the shelf's groups stand (PolkaShelfRows gives them in the order of `Group`). It works by the screen's width and by
 /// how wide the text size makes the place and the speed, never by what is chosen or sounds, so nothing moves
-/// with it: what a state has not leaves its place empty, the way back's too:
+/// with it: what a state has not leaves its place empty, the hints' too:
 /// - one row of `size.shelf` from `size.shelf-one-row` on, 1172 (every 11-inch iPad in landscape): the middle exactly in the middle of the
-///   screen, the way back right after it, then the speed (NT-02, NE-27);
+///   screen, the hints («Подсказка», `back`) right after it, then the speed (NT-02, NE-27);
 /// - two rows, `size.shelf-portrait` (portrait, a mini and a 10.2-inch iPad in landscape, half the screen): over the middle, the
-///   way back and the edge; under them what sounds with the metronome, and the speed at the other side (P-01, NE-32, NE-33). Where the
-///   way back does not fit at the middle's right the middle gives way to the left (a mini upright), and in half the screen the way back
-///   stands at the middle's left;
-/// - narrower, a third of the screen: the middle; what sounds with the metronome; the way back, the speed and the edge. The speed takes
+///   hints and the edge; under them what sounds with the metronome, and the speed at the other side (P-01, NE-32, NE-33). Where the
+///   hints do not fit at the middle's right the middle gives way to the left (a mini upright), and in half the screen the hints
+///   stand at the middle's left;
+/// - narrower, a third of the screen: the middle; what sounds with the metronome; the hints, the speed and the edge. The speed takes
 ///   its lesser form, the number alone, only here and only where it does not fit.
 /// Nothing goes into «Ещё».
 struct PolkaShelfLayout: Layout {
@@ -59,7 +59,7 @@ struct PolkaShelfLayout: Layout {
     struct Sizes {
         var middle: (CGFloat?) -> CGSize
         var speed: (CGFloat?) -> CGSize
-        /// The way back, and in its place on a draft's sheet «Сравнить» with its «^».
+        /// What stands after the last arrow: «Подсказка», and on a draft's sheet «Сравнить» with its «^».
         var back = target(PolkaSize.backButton)
         /// Three buttons, of which a PDF alone has the middle one; two on a draft's sheet.
         var edge = target(PolkaSize.shelfIcon + 2 * PolkaSize.shelfIcon)
@@ -90,7 +90,7 @@ struct PolkaShelfLayout: Layout {
     /// out: upright the metronome, its tempo and the pages are one row (PS-16), and in a third of the screen the metronome, its tempo
     /// and «Инструменты» are one row under the pages (PD-10).
     var alone = false
-    /// A draft's sheet (B-11, DR-04): «Сравнить», which is always there, stands where the way back does, and at the edge are two
+    /// A draft's sheet (B-11, DR-04): «Сравнить», which is always there, stands where the hints do, and at the edge are two
     /// buttons, so the speed stands nearer the middle than over the notes.
     var draft = false
 
@@ -182,7 +182,7 @@ struct PolkaShelfLayout: Layout {
     private static let narrow = (left: left(gap), metronome: target(PolkaSize.metronomeGroupHalf))
     private static let narrowWidth = narrow.left.width + gap + narrow.metronome.width
 
-    /// How wide two rows are, the way back at either side of the middle.
+    /// How wide two rows are, the hints at either side of the middle.
     private static func twoRows(middle: CGSize, sizes: Sizes, speed: CGSize) -> CGFloat {
         max(2 * gap + sizes.back.width + middle.width + gap + sizes.edge.width + PolkaShelfMeasure.edgeMargin, narrowWidth + gap + speed.width + 2 * gap)
     }
@@ -192,7 +192,7 @@ struct PolkaShelfLayout: Layout {
         let side = width - PolkaShelfMeasure.edgeMargin - edge.width
         let centred = (width - middle.width) / 2
         // The canvas's `xxl` from the sides (P-01) where that leaves a target's room between what sounds and the speed, else the least (NE-09);
-        // there, in half the screen, the way back is at the middle's left.
+        // there, in half the screen, the hints are at the middle's left.
         let roomy = width - sounding - speed.width >= 2 * PolkaSpace.xxl + PolkaSize.reach
         // In the middle of the screen, or as near it as what stands beside it leaves it.
         let place = roomy ? min(centred, side - back.width - PolkaSpace.sm - middle.width) : max(min(centred, side - gap - middle.width), 2 * gap + back.width)

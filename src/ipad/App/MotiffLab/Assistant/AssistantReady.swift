@@ -25,8 +25,6 @@ final class AssistantReadyQuestions: ObservableObject {
     /// What the questions are about, in the words an exchange keeps (`AssistantExchange.scope`).
     @Published private(set) var scope = ""
     @Published private var questions: [AssistantReadyQuestion] = []
-    /// Whether they have been read, so that none is known to be none.
-    @Published private(set) var isRead = false
     /// The question answered last and still open; nil while the questions are to be chosen from.
     @Published private(set) var answered: Answered?
     private var places: [Range<Double>]?
@@ -54,7 +52,6 @@ final class AssistantReadyQuestions: ObservableObject {
         guard mine == reading else { return }
         self.scope = scope
         questions = read.value?.questions ?? []
-        isRead = true
         if let open = answered, self.places != places || question(open.id)?.answer != open.exchange.reply { answered = nil }
         self.places = places
     }

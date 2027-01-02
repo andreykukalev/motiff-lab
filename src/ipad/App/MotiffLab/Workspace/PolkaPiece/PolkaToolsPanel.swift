@@ -2,7 +2,7 @@ import SwiftUI
 
 /// «Инструменты» (canvas TL-01, IN-29, IN-32; brief 7.1 rule 18), opened by its icon on the shelf's right: a card for each tool that is
 /// built, in the musician's order (PolkaToolList), whose settings unfold in it. «Падающие ноты» opens its window; «Спрятать ноты» hides the place's notes at once (brief 4.9.1), and its card is then the way
-/// back, with the hand that is hidden. Under the header is
+/// back and nothing more (TL-01, frame 4). Under the header is
 /// what is chosen; with nothing chosen a card says which bars it takes, the line with the cursor (PolkaToolsLine) or the piece from it on. A
 /// card is pale only where there are no notes to take, or over notes that are not the main ones, and says so. Over
 /// the piece's PDF nothing is unfolded but what acts, and a card touched brings the notes back.
@@ -14,8 +14,6 @@ struct PolkaToolsPanel: View {
     @ObservedObject var chords: PolkaChordRound
     @ObservedObject var atCursor: PolkaPlaceAtCursor
     @ObservedObject var line: PolkaToolsLine
-    /// Whether the hints have their place on the shelf.
-    @ObservedObject var wayBack: PolkaWayBack
     @ObservedObject var cards: PolkaToolCards
     let layout: PolkaPiecePanelLayout
     let leads: PolkaToolsLeads
@@ -30,7 +28,6 @@ struct PolkaToolsPanel: View {
         chords = session.tools.chords
         atCursor = session.phrases.atCursor
         line = session.offers.line
-        wayBack = session.wayBack
         self.cards = cards
         self.layout = layout
         self.leads = leads
@@ -41,7 +38,7 @@ struct PolkaToolsPanel: View {
     var body: some View {
         ScrollViewReader { scroll in
             PolkaPiecePanelHost(layout: layout, title: text["polkaPiece.tools"], icon: .tools, flush: true,
-                                row: PolkaToolsPlaceRow(place: selection.chosen.map(session.panelPlace), text: text), text: text, close: leads.close) {
+                                row: PolkaToolsPlaceRow(place: selection.chosen.map(session.chosenPlace), text: text), text: text, close: leads.close) {
                 PolkaToolList(cards: cards, text: text, scroll: scroll) { tool in
                     let look = look(tool)
                     return PolkaToolFace(look: look, detail: detail(tool, look)) { press(tool) }
@@ -83,11 +80,11 @@ struct PolkaToolsPanel: View {
         switch tool {
         case .falling: return session.tools.window.place == nil ? fromBar : takenLine
         case .takes: return bar.map { bar in
-            let from = PolkaTakes.atCursor(bar: bar, text)
-            return PolkaToolDetail(shown: from.shown, spoken: from.spoken)
+            let from = PolkaTakes.from(bar: bar, text)
+            return PolkaToolDetail(shown: text.format("polkaPiece.takes.untilStopped", from.shown), spoken: text.format("polkaPiece.takes.untilStopped", from.spoken))
         }
-        case .hide, .chords, .harmony, .draft, .naming: return takenLine
-        case .rhythm, .reading: return nil
+        case .hide, .chords: return takenLine
+        case .rhythm, .harmony, .reading, .draft, .naming: return nil
         }
     }
 
@@ -115,7 +112,7 @@ struct PolkaToolsPanel: View {
             leave?()
         case .hide:
             leads.toNotes()
-            Task { if await line.take() { hide() } }
+            line.inPlace { hide() }
         case .harmony:
             leads.toNotes()
             leads.harmony()
@@ -141,7 +138,7 @@ struct PolkaToolsPanel: View {
     @ViewBuilder private func contents(_ tool: PolkaTool, _ scroll: ScrollViewProxy) -> some View {
         switch tool {
         case .falling, .harmony: EmptyView()
-        case .hide: hidden
+        case .hide: PolkaToolAction(title: text["polkaPiece.hidden.show"], icon: .eye, action: hiding.show).accessibilityIdentifier("ml-tools-show")
         case .takes: PolkaTakesContents(session: session)
         case .rhythm:
             PolkaRhythmContents(session: session, soundWaits: session.soundWaits, hands: {
@@ -159,15 +156,6 @@ struct PolkaToolsPanel: View {
                 leads.close()
             }
         case .naming: PolkaNamingContents(session: session, name: leads.name)
-        }
-    }
-
-    /// The way back from hidden notes, which hand is hidden, where the notes hold the hands apart, and the hints where they have no place on the shelf.
-    @ViewBuilder private var hidden: some View {
-        PolkaToolAction(title: text["polkaPiece.hidden.show"], icon: .eye, action: hiding.show).accessibilityIdentifier("ml-tools-show")
-        if hiding.handsOffered { PolkaHiddenHands(hiding: hiding, text: text).polkaToolRow() }
-        if !PolkaPieceShelfBack.offersHints(hidden: hiding.hidden, leadsBack: wayBack.stands) {
-            PolkaHiddenHints(hiding: hiding, rhythm: session.tools.rhythm, text: text, soundWaits: session.soundWaits).polkaToolRow()
         }
     }
 }
@@ -255,10 +243,19 @@ extension PolkaPanelPlace {
 }
 
 extension PolkaPieceSession {
-    /// The chosen place as a panel's row names it (canvas O-03, B-06, T-01): the musician's own phrase or part in their
-    /// hand, «Фраза 2», «Часть 2б», with its bars; any other place by its bars alone, said to VoiceOver in words.
+    /// The chosen place as a panel's row names it (canvas O-03, B-06, B-45): the name the musician gave it, or their own phrase or part
+    /// by its number, in their hand with its bars, «Тема 1–8», «Фраза 2 4.3–8»; any other place by its bars alone, said to VoiceOver in words.
     func panelPlace(_ chosen: ScoreSelection) -> PolkaPanelPlace {
-        PolkaPanelPlace(phrases.words(of: chosen, titled: false), spokenBars: address(of: chosen).words(text))
+        PolkaPanelPlace(phrases.words(of: chosen, titled: true), spokenBars: address(of: chosen).words(text))
+    }
+
+    /// The same after «Выбрано:», where a place with no name says what its numbers are: «такты 10–15», «такт 16» (EV-01, TL-03).
+    func chosenPlace(_ chosen: ScoreSelection) -> PolkaPanelPlace {
+        let place = panelPlace(chosen)
+        guard !place.handwritten else { return place }
+        let address = address(of: chosen)
+        return PolkaPanelPlace(name: address.written(text, one: "polkaPiece.tools.chosen.bar", many: "polkaPiece.tools.chosen.bars"), handwritten: false, bars: "",
+                               spoken: address.words(text))
     }
 
     /// The same in a tool's panel, where a line taken by itself says so (PolkaToolsLine).

@@ -5,7 +5,6 @@ import SwiftUI
 /// with the list of the piece's conversations, once it has one.
 struct PolkaAssistantTop: View {
     let session: PolkaPieceSession
-    let selection: SelectionModel
     let desk: AssistantDesk
     @ObservedObject var tabs: AssistantTabs
     @ObservedObject var conversations: AssistantConversations
@@ -23,7 +22,7 @@ struct PolkaAssistantTop: View {
                           selection: Binding(get: { @MainActor in tabs.open }, set: { @MainActor in tabs.show($0) }))
                 .accessibilityIdentifier("ml-assistant-tabs")
             if tabs.open == .ready {
-                PolkaAssistantAbout(session: session, selection: selection, desk: desk)
+                PolkaAssistantAbout(session: session, desk: desk)
             } else if !conversations.chats.isEmpty {
                 talks
             }

@@ -89,7 +89,6 @@ final class PolkaPieceUITests: XCTestCase {
         // The arrows are always on the shelf (Andrei's answer 2 of 21.12): with no own phrases they turn the pages (E-leaf-1).
         try walk.need(walk.button(beginning: "Вперёд"), "the arrow to the next page")
         walk.shot(name)
-        // Before another place is chosen: a place left has the shelf's one way back, and the cursor out of sight has none.
         try map(walk, name)
         try oneCursor(walk)
         // The place's panel, from its block: a popover over the shelf's middle.
@@ -119,9 +118,8 @@ final class PolkaPieceUITests: XCTestCase {
 
     /// The one cursor (17.12, kit «Курсор звука, место и что звучит», C-03; brief 6.8.4 item 6), checked in the app's state
     /// (the probe's `sel`, `tick`, `loop`, `playing`), not the picture: with «Повтор» on and the place playing round, a
-    /// double tap on another bar (the fifth, where it now stands: the way back may have brought the sheet a little further than it opened)
-    /// makes it the place and takes the cursor to its start, playing on; the shelf's way back brings the place before back and the
-    /// cursor into it, still playing; then the sound pauses.
+    /// double tap on another bar (the fifth, where it now stands)
+    /// makes it the place and takes the cursor to its start, playing on; then the sound pauses.
     private func oneCursor(_ walk: Walk) throws {
         let chosen = try walk.until("the place chosen") { $0.span("sel") != nil }
         guard let place = chosen.span("sel") else { return }
@@ -135,10 +133,6 @@ final class PolkaPieceUITests: XCTestCase {
         try walk.until("another bar the place, the cursor at its start, playing on", timeout: 6) { probe in
             guard let now = probe.span("sel"), now != place else { return false }
             return probe.on("playing") && cursor(in: now, probe)
-        }
-        try PieceControls(walk: walk).goBack()
-        try walk.until("the place before, the cursor back in it, playing on", timeout: 6) { probe in
-            probe.span("sel") == place && probe.on("playing") && cursor(in: place, probe)
         }
         try walk.press(walk.button("Пауза"), "Pause")
         try walk.until("the sound paused") { !$0.on("playing") }
@@ -196,8 +190,7 @@ final class PolkaPieceUITests: XCTestCase {
 
     /// The piece's map over the shelf (kit rules, «Правило состояния»: «Прокрутка и полоса пьесы курсор и место не трогают»): low and
     /// with no page buttons, always; a touch inside the frame of what shows moves nothing, and one near the map's end leads the notes
-    /// there, as its value («На экране такты …») says; the place and the cursor stay where they were, and the cursor now out of sight has
-    /// the shelf's way back to its bar.
+    /// there, as its value («На экране такты …») says; the place and the cursor stay where they were.
     private func map(_ walk: Walk, _ name: String) throws {
         let before = try walk.until("the place chosen, the sound silent") { $0.span("sel") != nil && !$0.on("playing") }
         let map = try walk.need(walk.map, "the piece's map"), rest = map.frame
@@ -211,15 +204,12 @@ final class PolkaPieceUITests: XCTestCase {
         XCTAssertEqual(map.value as? String, shown, "a touch of what shows moves nothing")
         map.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
         try walk.see("the notes led towards the piece's end") { map.value as? String != shown }
-        try walk.need(walk.button(beginning: "Вернуться: такт"), "the shelf's way back, the cursor out of sight (NT-09)")
-        let far = map.value as? String
         walk.shot(name + "-map")
         try walk.until("the place and the cursor where they were") { probe in
             probe.span("sel") == before.span("sel") && probe.int("tick") == before.int("tick")
         }
-        try PieceControls(walk: walk).goBack()
-        try walk.see("the cursor in sight again: nothing to return to") { !walk.button(beginning: "Вернуться: такт").exists }
-        try walk.see("the sheet led back") { map.value as? String != far }
+        map.coordinate(withNormalizedOffset: CGVector(dx: 0.03, dy: 0.5)).tap()
+        try walk.see("the sheet led back") { map.value as? String == shown }
         XCTAssertEqual(map.frame, rest, "the map as low as it was")
     }
 

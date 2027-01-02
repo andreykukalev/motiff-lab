@@ -310,7 +310,8 @@ final class PolkaPanelsAwayUITests: XCTestCase {
         }
     }
 
-    /// Test 6 of 1.26: a touch of the clean paper where a panel was, in either orientation, brings the panels back.
+    /// Test 6 of 1.26: a touch of the paper where a panel was, in either orientation, brings the panels back: over the notes, and at the foot beside
+    /// them, where the notes stand now (E-paper-33).
     func testTheCleanPaperBringsThePanelsBack() throws {
         try WorkedPiece.untouched("away-clean", of: self) { walk in
             let paper = SheetPaper(walk: walk)
@@ -318,7 +319,7 @@ final class PolkaPanelsAwayUITests: XCTestCase {
                 try turn(walk, landscape: landscape)
                 let map = try walk.settled(walk.map, "the piece's map").frame
                 let library = walk.button("Библиотека").frame, screen = walk.app.windows.firstMatch.frame
-                for place in [CGPoint(x: screen.midX, y: library.midY), CGPoint(x: map.midX, y: map.midY), CGPoint(x: screen.midX, y: screen.maxY - 40)] {
+                for place in [CGPoint(x: screen.midX, y: library.midY), CGPoint(x: SheetPaper.margin, y: map.midY), CGPoint(x: SheetPaper.margin, y: screen.maxY - 40)] {
                     try paper.hide()
                     try paper.show(paper.point(place.x, place.y))
                 }
@@ -390,7 +391,7 @@ final class PolkaPanelsAwayUITests: XCTestCase {
             try walk.press(walk.button("Что делает касание"), "«Что делает касание»")
             let first = try walk.settled(walk.said("Касание пустой бумаги"), "the touch of the paper in the list").frame
             XCTAssertLessThan(first.midY, try walk.settled(walk.said("Касание ноты"), "the touch of a note").frame.midY, "it is the first line")
-            try walk.need(walk.said("Ещё одно касание возвращает их"), "what it does")
+            try walk.need(walk.said("Ещё одно касание возвращает всё как было"), "what it does")
             walk.shot("away-more-2-touches")
             try walk.press(walk.button("Закрыть"), "«Закрыть»")
         }

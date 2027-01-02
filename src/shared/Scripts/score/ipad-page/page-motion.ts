@@ -6,6 +6,7 @@
 import { token } from "../../layout/tokens.js";
 import type { PageCommands, PageMove } from "../page-contract.js";
 import { inkCopy, pageCopy } from "./page-ahead.js";
+import { fallPage } from "./page-fall-sheet.js";
 import { keptPage } from "./page-kept-line.js";
 import { inView } from "./page-layout.js";
 import { zoomed } from "./page-turning.js";
@@ -37,10 +38,10 @@ function boxOf(page: number): DOMRect | undefined {
     return document.querySelector(`#pages > .page[data-page="${page}"]`)?.getBoundingClientRect();
 }
 
-/** The app is about to give the notes another room and to move them there: notes where the page with the line worked on, else the first in view, stands. */
+/** The app is about to give the notes another room and to move them there: notes where the page of the line over the falling notes, else the one worked on, else the first in view, stands. */
 export function leave(): void {
     stopMoving();
-    const page = keptPage() ?? inView().first;
+    const page = fallPage() ?? keptPage() ?? inView().first;
     const box = zoomed() ? undefined : boxOf(page);
     left = { ...roomNow(), from: box === undefined ? null : { page, left: box.left, top: box.top, height: box.height } };
 }

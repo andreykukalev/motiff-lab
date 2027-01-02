@@ -1,7 +1,7 @@
 import SwiftUI
 
-// Places in one of the app's own answers (canvas NT-13, B-07b): what is taken from the notes is blue and can be touched, to be
-// heard or to be seen in the notes.
+// Places in one of the app's own answers, to be touched: bars to be heard, blue (canvas NT-13), and places to be seen in the notes, in
+// `ink` (B-07b).
 
 /// Bars with what is in them, a row each («2–4  Am → E → Am»): a touch lets hear them, once, the chosen place left as it is;
 /// another while they sound stops them.
@@ -20,7 +20,7 @@ struct PolkaAnswerRows: View {
             let name = "\(id).\(index)", sounding = sound.sounding == name
             let bars = row.bars.address?.words(session.text) ?? ""
             Button { PolkaPieceAssistant(session).hear(name, row.bars, against: nil) } label: { face(row, sounding) }
-                .buttonStyle(PolkaAnswerPlaceStyle(filled: true, radius: PolkaRadius.md))
+                .buttonStyle(PolkaAnswerPlaceStyle(filled: true))
                 .polkaUnavailable(session.soundWaits)
                 .accessibilityLabel(session.text.format("polkaPiece.assistant.listen", "\(bars): \(row.text.replacingOccurrences(of: " → ", with: ", "))"))
                 .accessibilityValue(sounding ? session.text["polkaPiece.assistant.sounds"] : "")
@@ -66,7 +66,7 @@ struct PolkaAnswerPlaces: View {
                     Text(place.text).polkaText(PolkaType.label).lineLimit(1).minimumScaleFactor(PolkaBar.leastScale)
                         .frame(maxWidth: .infinity, minHeight: PolkaSize.touchMin)
                 }
-                .buttonStyle(PolkaAnswerPlaceStyle(filled: false, radius: PolkaRadius.sm))
+                .buttonStyle(PolkaAnswerPlaceStyle(filled: false))
                 .accessibilityLabel(session.text.format("polkaPiece.assistant.goTo", place.words(session.text)))
             }
         }
@@ -97,17 +97,16 @@ struct PolkaAnswerUnmark: View {
     }
 }
 
-/// What a finger touches in the app's own answer: in its colour (`app`), on its tint or in a frame.
+/// What a finger touches in the app's own answer: `filled`, in its colour (`app`) on its tint; else `ink` in a frame.
 private struct PolkaAnswerPlaceStyle: PolkaPressable {
     let filled: Bool
-    let radius: CGFloat
 
     func face(_ label: Configuration.Label, _ state: PolkaControlState) -> some View {
-        let shape = RoundedRectangle(cornerRadius: radius)
+        let shape = RoundedRectangle(cornerRadius: PolkaRadius.md)
         return label
-            .foregroundStyle(state.enabled ? PolkaColor.app : PolkaColor.nodata)
+            .foregroundStyle(!state.enabled ? PolkaColor.nodata : filled ? PolkaColor.app : PolkaColor.ink)
             .background { if filled, !state.pressed { shape.fill(PolkaColor.appBg) } }
             .polkaFace(pressed: state.pressed, quiet: filled, in: shape)
-            .polkaFocusRing(state.focused, cornerRadius: radius)
+            .polkaFocusRing(state.focused, cornerRadius: PolkaRadius.md)
     }
 }

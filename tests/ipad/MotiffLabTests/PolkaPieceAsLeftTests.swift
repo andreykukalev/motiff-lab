@@ -176,9 +176,8 @@ final class PolkaPieceAsLeftTests: XCTestCase {
         XCTAssertEqual(session.offers.asLeft.left, cursor)
     }
 
-    /// The place taken off in the window, which stays with the whole piece, and back: the place comes back with the cursor where it
-    /// stood and its repeat, off.
-    func testBroughtBackInTheWindowTheCursorStandsWhereItStood() async throws {
+    /// The place taken off in the window, which stays with the whole piece, is the one left.
+    func testAPlaceTakenOffInTheWindowIsTheOneLeft() async throws {
         let kit = try await opened()
         let (session, second) = (kit.session, PhrasePlace(unit: kit.units[1]))
         let cursor = second.span.lowerBound + 720
@@ -186,15 +185,7 @@ final class PolkaPieceAsLeftTests: XCTestCase {
         session.score.clearSelection()
         await until { session.player.selection == nil && session.wayBack.leads != nil }
         XCTAssertTrue(session.tools.window.open)
-        XCTAssertEqual(session.wayBack.leads?.repeats, false)
-        session.wayBack.go()
-        await until { session.player.selection == second.span && !session.player.cycle }
-        await until { abs(session.player.tick - cursor) < 1 }
-        // What the repeat may do to the cursor comes with the engine's next reports.
-        try await Task.sleep(for: .milliseconds(200))
-        XCTAssertEqual(session.player.selection, second.span)
-        XCTAssertEqual(session.player.tick, cursor, accuracy: 1, "not at the place's start")
-        XCTAssertFalse(session.player.cycle)
+        XCTAssertEqual(session.wayBack.leads, second.span)
     }
 
     /// Left again before it is back where it was left, the piece keeps that point (E-phrase-open-6).

@@ -111,8 +111,6 @@ enum PolkaMeasure {
     static let phraseBoundaryRing: CGFloat = 24
     /// canvas B-17: кольцо ручки границы белое, рамка pencil 3
     static let phraseBoundaryRingBorder: CGFloat = 3
-    /// kit rules, «Части фразы» (20.12, F-09…F-13): «Разделить здесь», будущая граница пунктиром (F-11); толщина как край места, 2
-    static let phraseSplitLine: CGFloat = 2
     /// canvas PS-07: края строки, где курсор, скобками пунктиром в нотах, левая скобка на 12 левее начала системы
     static let placeOfferLeft: CGFloat = 12
     /// canvas PS-07: края строки, где курсор, скобками пунктиром в нотах, скобка от 24 над верхней линией до низа системы
@@ -129,6 +127,8 @@ enum PolkaMeasure {
     static let videoDialogWidth: CGFloat = 900
     /// canvas B-152: круглая кнопка звука 48 в диалоге «Звук из видео»; на полке круга нет (kit rules, «Полка „Место в центре“», 23.12)
     static let playCircle: CGFloat = 48
+    /// kit rules, «Панель места (PS-04, F-15…F-17, NE-18)»: окно 440 по центру над полкой
+    static let placePanel: CGFloat = 440
     /// kit rules, «Компоненты и состояния», «Место на полке»: слева закладка 48, справа крестик 48
     static let placeSide: CGFloat = 48
     /// kit rules, «Лист на пюпитре»: справа тихие «Инструменты» и «Спросить» (значки 24 цвета text-muted)
@@ -201,8 +201,6 @@ enum PolkaMeasure {
     static let sourceIcon: CGFloat = 15
     /// canvas B-132: строка разговора, не ниже 60
     static let conversationRow: CGFloat = 60
-    /// canvas B-132: меню разговора 230 шириной
-    static let conversationMenu: CGFloat = 230
     /// canvas B-24b: первый столбец сравнения 66
     static let answerTableNames: CGFloat = 66
     /// canvas NE-31: раскрытый список «Тактов в строке» 318 шириной

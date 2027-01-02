@@ -19,15 +19,18 @@ final class DrawnPlaces: ObservableObject {
     @Published private(set) var grips: [HeadGrip] = []
     /// How many times the page has laid its bars out (`laid`): a place read from its `frames` before is an old one.
     @Published private(set) var layouts = 0
+    /// Over the falling notes, where the line the musician scrolled to begins, in ticks, while the cursor is out of sight (`fall`).
+    @Published private(set) var scrolledTo: Double?
     /// What of the piece the page shows (`sheet`), in ticks.
     let sheet = SheetInView()
 
-    /// Keeps what `event` reports of them. Changes `grips`, `layouts` or `sheet`.
+    /// Keeps what `event` reports of them. Changes `grips`, `layouts`, `scrolledTo` or `sheet`.
     func took(_ event: PageEvent) {
         switch event {
         case .heads(let spots): grips = spots
         case .laid: layouts += 1
         case .sheet(let shown): sheet.shows(shown)
+        case .fall(let tick): scrolledTo = tick
         default: break
         }
     }

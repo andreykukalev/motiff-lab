@@ -9,6 +9,7 @@ import { drawHeads, placePlayhead, playheadAt, reportPlace } from "./page-playhe
 import { linesMove } from "./page-lines-motion.js";
 import { turningPages } from "./page-turning.js";
 import { holdTurningWhileWriting } from "./page-row-rest.js";
+import { fallStands, followOnFallSheet } from "./page-fall-sheet.js";
 import { followPlaying, followTurnsAgain, handHolds, turnedByHand } from "./page-following.js";
 import { isClosed } from "./page-closed-state.js";
 import { placeSeen } from "../page-turn.js";
@@ -133,10 +134,13 @@ function drawPlayer(): void {
 
 /**
  * The page follows the music at `tick`, scrolling or turning it: «По страницам» turns to the playhead where it is drawn,
- * across the row (spec §4.1); «Лентой» scrolls to the notes sounding, as before, or to `first` of them where none is lit
+ * across the row (spec §4.1); over the falling notes the line played is the upper one; «Лентой» scrolls to the notes sounding, as before, or to `first` of them where none is lit
  * (all closed). The top scrolled to, or null.
  */
 function followMusic(tick: number, first: Element | null): number | null {
+    if (fallStands()) {
+        return followOnFallSheet(tick);
+    }
     if (!turningPages()) {
         return keepInView(document.querySelector("#pages .playing") ?? first);
     }

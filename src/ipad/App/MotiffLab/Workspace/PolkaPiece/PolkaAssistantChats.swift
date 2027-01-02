@@ -1,8 +1,8 @@
 import SwiftUI
 
 /// The piece's conversations with the assistant (brief 4.14.5; canvas B-132), in the open one's place: every one by its
-/// name or first question, when it went on last and how many questions it has, the open one on `on`; a
-/// touch opens it, «⋯» renames or deletes it. They are found only from their piece, which the (i) says.
+/// name or first question, when it went on last and how many questions it has; a touch
+/// opens it, «⋯» renames or deletes it.
 struct PolkaAssistantChats: View {
     @ObservedObject var conversations: AssistantConversations
     /// The conversation whose question is on its way, which cannot be deleted before it is over.
@@ -12,13 +12,11 @@ struct PolkaAssistantChats: View {
     let delete: (AssistantChat) -> Void
     /// A conversation was opened, `another` than the one before: it shows in the list's place.
     let done: (_ another: Bool) -> Void
-    @PolkaLeftOpen("kept") private var keptShown
 
     var body: some View {
         VStack(alignment: .leading, spacing: PolkaSpace.md) {
             if let unread = conversations.unread { PolkaMissingLine(words: text[unread]) }
             list
-            kept
         }
     }
 
@@ -35,17 +33,6 @@ struct PolkaAssistantChats: View {
             }
         }
         .polkaRaised()
-    }
-
-    /// Where they are kept, behind its (i).
-    private var kept: some View {
-        let words = text["polkaPiece.assistant.chats.kept"]
-        return VStack(alignment: .leading, spacing: 0) {
-            PolkaInfoButton(detail: words, shown: $keptShown)
-            if keptShown { PolkaInfoText(detail: words) }
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(words)
     }
 }
 
@@ -64,7 +51,7 @@ struct PolkaAssistantChatRow: View {
             Button(action: show) {
                 VStack(alignment: .leading, spacing: PolkaSpace.xs) {
                     Text(chat.title).polkaText(PolkaType.label).foregroundStyle(PolkaColor.ink).lineLimit(1)
-                    Text(Self.line(chat, text)).polkaText(PolkaType.small).foregroundStyle(PolkaColor.textMuted)
+                    Text(Self.line(chat, text)).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
                 }
                 .frame(maxWidth: .infinity, minHeight: PolkaMeasure.conversationRow, alignment: .leading)
                 .padding(.leading, PolkaSpace.lg)
@@ -75,7 +62,6 @@ struct PolkaAssistantChatRow: View {
             moreButton
         }
         .padding(.trailing, PolkaSpace.sm)
-        .background(open ? PolkaColor.on : Color.clear)
         .accessibilityIdentifier("ml-assistant-chat")
     }
 

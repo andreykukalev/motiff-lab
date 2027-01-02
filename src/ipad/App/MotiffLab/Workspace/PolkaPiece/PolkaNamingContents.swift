@@ -22,19 +22,19 @@ struct PolkaNamingContents: View {
     private var refused: String? { session.score.penRefusal.map { text[$0] } }
 
     var body: some View {
-        let chosen = selection.selection, waits = PolkaNoPlaceLine.waits(chosen, text)
+        let chosen = selection.selection
         let named = chosen.map { !session.phrases.nameGiven(to: $0).isEmpty } ?? false
         VStack(alignment: .leading, spacing: 0) {
-            if chosen == nil { PolkaNoPlaceLine(session: session).polkaToolRow() }
             PolkaToolAction(title: text[named ? "polkaPiece.name.change" : "polkaPiece.name"], icon: .pencil) {
-                if let chosen { name(session.phrases.bookmarks.asking(chosen)) }
+                session.offers.line.inPlace { if let chosen = selection.selection { name(session.phrases.bookmarks.asking(chosen)) } }
             }
-            .polkaUnavailable(waits)
             .accessibilityIdentifier("ml-naming-name")
             PolkaToolAction(title: text["polkaPiece.note"], icon: .note) {
-                if let chosen, session.piece.triesChange() { session.score.startNote(over: chosen.onset..<chosen.end) }
+                session.offers.line.inPlace {
+                    if let chosen = selection.selection, session.piece.triesChange() { session.score.startNote(over: chosen.onset..<chosen.end) }
+                }
             }
-            .polkaUnavailable(waits ?? refused)
+            .polkaUnavailable(refused)
             .accessibilityIdentifier("ml-naming-note")
             if let refused {
                 Text(refused).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted).fixedSize(horizontal: false, vertical: true)

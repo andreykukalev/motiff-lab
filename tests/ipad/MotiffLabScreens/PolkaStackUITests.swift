@@ -61,7 +61,7 @@ final class PolkaStackUITests: XCTestCase {
         try walk.press(search, "the search")
         search.typeText("fur")
         try walk.need(walk.element("Найдено"), "what is found")
-        XCTAssertFalse(walk.button(beginning: "Убрать из стопки: Прелюдия").exists, "only what is found")
+        try walk.need(walk.button(beginning: "Убрать из стопки: Прелюдия"), "the stack over what is found")
         walk.shot("stack-search")
         try walk.press(row(walk, "Für Elise"), "the open piece's row, which closes the list")
     }

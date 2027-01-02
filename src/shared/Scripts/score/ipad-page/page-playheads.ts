@@ -3,7 +3,8 @@
 // by its line (#495 UX-08): the line taken, its places and its letting go go to Swift (`drag`), and where the line is
 // (`heads`), so a finger there is never the pen's. Before the modes a cobalt line stands at the sounding moment with a wash
 // over its bar (testing item 4). While the cursor is out of sight, playing or not (C-07, brief 6.8.4 item 9), the bar it
-// is in goes to Swift (`playheadAway`, -1 when it is back), for «Назад к такту…» (`returnToPlayhead`).
+// is in goes to Swift (`playheadAway`, -1 when it is back), which has had no way back to it since 2 January; `returnToPlayhead` is the
+// page scenarios' (tests/contracts/page-scenarios).
 import { ScorePlayheadMarks, overlayMark } from "../playheads.js";
 import { ScoreGrab, ScorePress } from "../playhead-grab.js";
 import type { Playhead } from "../score-geometry.js";
@@ -15,6 +16,7 @@ import { places, placesOn } from "./page-selection.js";
 import { shortPress } from "./page-sheet.js";
 import { followAgain, heard } from "./page-sounding.js";
 import { besideView, showPlace } from "./page-turning.js";
+import { reportFall } from "./page-fall-sheet.js";
 import { followTurnsAgain } from "./page-following.js";
 import { drawLeadBar } from "./page-lead-bar.js";
 import { cursorRests } from "./page-phrase-divide.js";
@@ -70,7 +72,7 @@ export const grabs = new ScoreGrab({
     // took the line there), which its press never reached; elsewhere its click's (page-taps.ts).
     tapped: (handle, event) => {
         if (handle === "black") {
-            places.tapped(event);
+            places.tapped(event, shortPress.pressedAt);
             // Held long, it is no short tap by itself: said, so that the app's word of the same touch makes no second one of it (page-touch.ts).
             shortPress.forgive();
         }
@@ -225,15 +227,17 @@ export function cursorPlace(): { x: number; top: number; bottom: number; page: n
  * comes to report it.
  */
 export function reportPlayheadAway(): void {
-    if (!playhead.shown) {
-        reportAway(-1);
-        return;
-    }
+    const away = playhead.shown && outOfSight();
+    reportAway(away ? playhead.bar : -1);
+    reportFall(away);
+}
+
+/** Whether the cursor, as it was last drawn, is out of sight. */
+function outOfSight(): boolean {
     const shownTop = window.scrollY + READING_LINE_PX - 16;
     const shownBottom = window.scrollY + window.innerHeight - PILL_ROOM_PX;
     // «По страницам»: a page beside the view, or under the next page's top half, is out of sight too (decision 22).
-    const away = playhead.bottom < shownTop || playhead.top > shownBottom || besideView([{ x: playhead.x, page: playhead.page, top: playhead.top }]);
-    reportAway(away ? playhead.bar : -1);
+    return playhead.bottom < shownTop || playhead.top > shownBottom || besideView([{ x: playhead.x, page: playhead.page, top: playhead.top }]);
 }
 
 /** Sets a style only when it changes, so an unchanged value does not make the browser lay out or paint again. */

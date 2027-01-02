@@ -27,7 +27,7 @@ struct PolkaPdfShelf: View {
         } edge: {
             // The middle one of the notes' three, in its place; those of «Падающие ноты» and the assistant are empty.
             PolkaShelfIconButton(icon: .tools, title: session.text["polkaPiece.tools"], selected: toolsOpen,
-                                 size: CGSize(width: PolkaSize.shelfIcon, height: PolkaSize.reach), iconSize: PolkaMeasure.iconShelfQuiet, quiet: true, action: tools)
+                                 size: CGSize(width: PolkaSize.shelfIcon, height: PolkaSize.reach), iconSize: PolkaMeasure.iconShelfQuiet, action: tools)
                 .accessibilityIdentifier("ml-tools")
         }
     }

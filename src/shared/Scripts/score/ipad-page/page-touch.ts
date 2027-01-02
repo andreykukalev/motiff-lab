@@ -59,7 +59,7 @@ function tap(): void {
         shortPress.forgive();
     }
     making = true;
-    places.tapped({ pointerId: 0, pointerType: "touch", isPrimary: true, button: 0, timeStamp: performance.now(), target, ...point });
+    places.tapped({ pointerId: 0, pointerType: "touch", isPrimary: true, button: 0, timeStamp: performance.now(), target, ...point }, shortPress.pressedAt);
     target.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, ...point }));
     making = false;
 }

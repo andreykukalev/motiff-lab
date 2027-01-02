@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// The card of «Запомни это» under an answer (canvas B-24h): the musician's words in a field they can correct, «Записать»
-/// and «Не надо». Written or left, one line says so, and «Вернуть как было» brings the card back.
+/// and «Не надо». Written, it stands as what the app did by words
+/// (B-24e): a line, and «Вернуть как было», which brings the card back. Left with «Не надо», it is not shown.
 struct PolkaAssistantObservationCard: View {
     let offer: AssistantObservationOffer
     @ObservedObject var cards: AssistantObservationCards
@@ -9,33 +10,33 @@ struct PolkaAssistantObservationCard: View {
 
     var body: some View {
         PolkaAssistantCard {
-            if offer.state == .offered {
-                PolkaAssistantObservationForm(offer: offer, cards: cards, text: text)
-            } else {
-                VStack(alignment: .leading, spacing: PolkaSpace.md) {
-                    PolkaAssistantLine(words: text[said])
-                    if let failure = cards.failures[offer.id] { PolkaProblemLine(line: text[failure.problem.words]).id(failure.id) }
-                    VStack(spacing: 0) {
-                        PolkaRule()
-                        PolkaAssistantActionButton(title: text["polkaPiece.assistant.back"], icon: .undo) {
-                            Task { await cards.takeBack(offer.id) }
-                        }
-                        .disabled(cards.busy.contains(offer.id))
-                        .accessibilityIdentifier("ml-assistant-remember-back")
-                    }
-                }
-            }
+            if isWritten { written } else { PolkaAssistantObservationForm(offer: offer, cards: cards, text: text) }
         }
         .onChange(of: offer.state) { _, _ in UIAccessibility.post(notification: .announcement, argument: text[said]) }
     }
 
+    private var written: some View {
+        VStack(alignment: .leading, spacing: PolkaSpace.md) {
+            PolkaAssistantLine(words: text[said])
+            if let failure = cards.failures[offer.id] { PolkaProblemLine(line: text[failure.problem.words]).id(failure.id) }
+            VStack(spacing: 0) {
+                PolkaRule()
+                PolkaAssistantActionButton(title: text["polkaPiece.assistant.back"], icon: .loop) {
+                    Task { await cards.takeBack(offer.id) }
+                }
+                .disabled(cards.busy.contains(offer.id))
+                .accessibilityIdentifier("ml-assistant-remember-back")
+            }
+        }
+    }
+
+    private var isWritten: Bool {
+        if case .written = offer.state { true } else { false }
+    }
+
     /// How the card stands, in the words it shows first.
     private var said: String {
-        switch offer.state {
-        case .offered: "polkaPiece.assistant.remember"
-        case .written: "polkaPiece.assistant.remember.written"
-        case .declined: "polkaPiece.assistant.remember.declined"
-        }
+        isWritten ? "polkaPiece.assistant.remember.written" : "polkaPiece.assistant.remember"
     }
 }
 
@@ -74,7 +75,10 @@ private struct PolkaAssistantObservationForm: View {
             field
             PolkaAssistantLine(words: text["polkaPiece.assistant.remember.line"], style: PolkaType.caption, colour: PolkaColor.textMuted)
             if let failure = cards.failures[offer.id] { PolkaProblemLine(line: text[failure.problem.words]).id(failure.id) }
-            PolkaDecisionButtons(refuse: action("polkaPiece.assistant.remember.no") { cards.decline(words, on: offer.id) },
+            PolkaDecisionButtons(refuse: action("polkaPiece.assistant.remember.no") {
+                                     cards.decline(words, on: offer.id)
+                                     UIAccessibility.post(notification: .announcement, argument: text["polkaPiece.assistant.remember.declined"])
+                                 },
                                  accept: action("polkaLibrary.observations.write") { Task { await cards.write(words, on: offer.id) } },
                                  acceptSpoken: text["polkaLibrary.observations.write.spoken"], waits: !OwnObservation.writes(words),
                                  id: "ml-assistant-remember")

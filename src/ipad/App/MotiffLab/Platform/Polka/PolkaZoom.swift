@@ -46,12 +46,9 @@ struct PolkaZoomCount: View {
     }
 
     private var number: some View {
-        HStack(spacing: PolkaSpace.xs) {
-            HStack(alignment: .firstTextBaseline, spacing: PolkaSpace.xs) {
-                Text(amount.number).polkaText(PolkaType.tempo.sized(PolkaLaneMeasure.countNumber)).monospacedDigit()
-                Text(amount.word).polkaText(PolkaType.tempoShare)
-            }
-            if opens != nil { PolkaIcon(.down, size: PolkaLaneMeasure.countArrow).foregroundStyle(PolkaColor.textMuted) }
+        HStack(alignment: .firstTextBaseline, spacing: PolkaSpace.xs) {
+            Text(amount.number).polkaText(PolkaType.tempo.sized(PolkaLaneMeasure.countNumber)).monospacedDigit()
+            Text(amount.word).polkaText(PolkaType.tempoShare)
         }
         .foregroundStyle(PolkaColor.ink)
         .fixedSize()

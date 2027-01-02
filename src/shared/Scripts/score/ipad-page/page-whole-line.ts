@@ -6,6 +6,7 @@ import type { ScoreGeometry } from "../score-geometry.js";
 import type { FootLine } from "../cut-line.js";
 import { restingTop, type Span } from "../page-turn.js";
 import { token } from "../../layout/tokens.js";
+import { fallTopFor } from "./page-fall-sheet.js";
 import { headMarkBoxes } from "./page-head-marks.js";
 import { READING_LINE_PX, state } from "./page-state.js";
 
@@ -49,7 +50,7 @@ export function lineAround(place: Span, page?: number): Span {
     return geometry === null || system < 0 ? place : lineBox(geometry, system);
 }
 
-/** Where the view's top goes for `place` in a `room` this high: its staves at `reading`, its system whole (page-turn.ts `restingTop`). */
+/** Where the view's top goes for `place` in a `room` this high: its staves at `reading`, its system whole (page-turn.ts `restingTop`); over the falling notes its line at the view's top. */
 export function topFor(place: Span, room: number, page?: number, reading = READING_LINE_PX): number {
-    return Math.max(0, restingTop(place, lineAround(place, page), { room, reading }));
+    return fallTopFor(place) ?? Math.max(0, restingTop(place, lineAround(place, page), { room, reading }));
 }

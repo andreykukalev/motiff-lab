@@ -2,7 +2,7 @@ import Combine
 import SwiftUI
 
 /// Whether the app may say one thing by itself about a piece opened for the first time (brief 4.7.11; canvas B-01): one
-/// switch for every piece in «Ещё», on until the musician turns it off; kept on this iPad.
+/// switch for every piece, on until turned off; kept on this iPad. No screen shows it: the canvas draws none (E-beginning-7).
 @MainActor
 final class PolkaObservationSwitch: ObservableObject {
     static let shared = PolkaObservationSwitch()
@@ -38,7 +38,7 @@ final class PolkaPieceObservation: ObservableObject {
         self.score = score
         self.text = text
         self.allowed = allowed
-        // Turned off in «Ещё», the one on the screen goes too.
+        // Turned off, the one on the screen goes too.
         following = allowed.$on.filter { !$0 }.sink { [weak self] _ in self?.close() }
     }
 

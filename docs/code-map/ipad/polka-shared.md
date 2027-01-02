@@ -36,12 +36,12 @@ screen that had it first; a part every app could use and that knows nothing of a
   the content's foot over the strip, «Падающие ноты»: its height is taken from the content's room (`Room.foot`), its surface, coming and going are the frame's; a panel and it are never there together (`PolkaFootOrPanel`: the one opened last is seen, the other closes). With `held` (`PolkaFrameFoot.Held`) a finger has its edge: the notes are laid out once over its `lowest` and carried by `notes`, it is drawn `height` high, and let go the frame goes on from there; another `height` without a finger goes in the frame's motion. `covered`, it builds the
   content alone, where it stands. Beside it `PolkaPieceTold` (a session's notice with its way back, by the name it gives, `back`, as «Убрать такт N», else «Вернуть», or with another action the session offers, `offer`), which the notes' screen lays on the strip's line
   (`PolkaPieceLine`) and the recording's on its own (`PolkaRecordingTells`). While the panels are `away` every slot but the content stays
-  laid out, unseen and untouched (`polkaAway`; what is told stands at the clean paper's foot then,
-  `PolkaAwayFoot`), clean paper over it; the bars are carried over the screen's edges, a page of notes (`notes`) goes up into the top bar's place at its size, any other content stays; an open panel is kept as it is and the notes have its
+  laid out, unseen and untouched (`polkaAway`; what is told stands at the notes' foot then, on a band of the page (`polkaMessageOverNotes`),
+  `PolkaAwayFoot`), clean paper over it; the bars are carried over the screen's edges, a page of notes (`notes`) goes up into the top bar's place and has the shelf's too (`Room.tall`), with no clean paper over it, another sheet of notes (`grows`: the whole piece, a draft, two places side by side) stays and has the shelf's, any other content stays as it is; an open panel is kept as it is and the notes have its
   room (BP-02); a content
   that is all paper (`fills`, a PDF's) takes the whole screen meanwhile, under the system's bars too (PS-14), but what `clear` leaves free at its ends (sight-reading's slider and numbers). A `plaque` (`PolkaFramePlaque`, its place and room; a take's is `PolkaTakePlaque`, [polka-piece](polka-piece.md)) stands under the top bar beside the panel, and the content's room is lower by its height while it does (`Room.lowered`), in the same motion. The frame measures the shelf's height as the shelf lays itself out (one row, or more where it folds).
 - `PolkaFrameMotion.swift` (behavior.md, part 10; TL-04; #1500): the one motion of the frame's parts, `PolkaMotion.panelMove`. The frame says what is wanted (`go(to:)`, a
-  `Shape`: the content's `Room`, the panel, the bars, the notes `raised` into the top bar's place); the motion lays the content out in the new room at once under a picture of it (`Carried`), waits up to 150 ms for the page to
+  `Shape`: the content's `Room`, the panel, the bars); the motion lays the content out in the new room at once under a picture of it (`Carried`), waits up to 150 ms for the page to
   tell how it came (`PolkaPageMove`), then moves all by one animation (`seen`, `way`); asked back half-way it goes back and lays out as before only at the end. `still`
   (reduced motion, another width, covered): at once. `PolkaCarriedContent` draws the picture and the live content on their way (`PolkaOnItsWay`).
   A new content that is a page gets the motion by a `PolkaCarriedNotes` of its own (`leave`, `arrive`); another change of the same page (the reflow,
@@ -119,7 +119,7 @@ screen that had it first; a part every app could use and that knows nothing of a
   `PolkaMoreChoice` (its rows), `PolkaMoreHeading`, `PolkaMoreItem` (a row that closes it and opens what it names, an arrow at its end; `nodata`
   while it cannot act). The notes'
   «Ещё» itself is `PolkaPieceMore`, a PDF's `PolkaPdfMore`, the recording's is in its screen.
-- `PolkaRowMenu.swift`: `PolkaRowMenu` (the «•••» of a list's row or a menu's heading), `PolkaMenuItems` and `PolkaMenuItem` (a short menu's rows: a sign, words, no arrow,
+- `PolkaRowMenu.swift`: `PolkaRowMenu` (the «•••» of a list's row, or `quiet` at a menu's heading; on `on` while open), `PolkaMenuItems` and `PolkaMenuItem` (a short menu's rows: a sign, words, no arrow,
   a `line` between), `polkaMenuRow` for another row in it.
 - `PolkaFootPanel.swift`: what a tool in hand lays over the notes' foot, the pencil's or the sections': the panel `PolkaFootPanel` and
   the place of the pencil's round sign with the steps over it (`PolkaFootSigns`). What stands in them: `Platform/Polka/PolkaFootControls.swift`

@@ -11,7 +11,7 @@ final class PolkaFrameMotionTests: XCTestCase {
     private typealias Shape = PolkaFrameMotion.Shape
     private static let closed = Shape(room: .init(), panel: false, bars: true)
     private static let open = Shape(room: .init(beside: true), panel: true, bars: true)
-    private static let away = Shape(room: .init(), panel: false, bars: false, raised: true)
+    private static let away = Shape(room: .init(tall: true), panel: false, bars: false)
     private static let falling = Shape(room: .init(foot: 200), panel: false, foot: true, bars: true)
     private static let whole = Shape(room: .init(filled: true), panel: false, bars: false)
 
@@ -166,14 +166,16 @@ final class PolkaFrameMotionTests: XCTestCase {
         XCTAssertEqual(motion.laid, Self.whole.room)
     }
 
-    /// The bars alone go: the notes keep their size, so no picture is taken and nothing is laid out.
-    func testTheBarsGoWithoutThePanel() async {
-        go(Self.away)
-        XCTAssertEqual(motion.seen, Self.away)
-        go(Self.closed)
-        XCTAssertEqual(motion.seen, Self.closed)
-        XCTAssertEqual(pictures, [])
-        XCTAssertEqual(notes.left, 0)
+    /// The bars alone go: the notes have their room too, laid out in it once under their picture, and back the same way.
+    func testTheNotesGetTheBarsRoomAsTheyGo() async {
+        for (shape, before) in [(Self.away, Self.closed), (Self.closed, Self.away)] {
+            go(shape)
+            XCTAssertEqual(motion.laid, shape.room)
+            XCTAssertEqual(pictures.last, before.room)
+            await until { self.motion.carried == nil }
+            XCTAssertEqual(motion.seen, shape)
+        }
+        XCTAssertEqual(notes.left, 2)
     }
 
     /// A panel closed by its cross does not come back with the bars.
@@ -215,6 +217,29 @@ final class PolkaFrameMotionTests: XCTestCase {
             await until { abs(top - under()) <= 1 && (!plaque || abs(stood - high() - PolkaFramePlaque.gap) <= 1) }
             XCTAssertEqual(top, under(), accuracy: 1)
             if plaque { XCTAssertEqual(stood, high() + PolkaFramePlaque.gap, accuracy: 1) }
+        }
+    }
+
+    /// E-paper-33: with the panels away the notes have all the screen between the system's bars, the shelf's place too; back, what the bars leave.
+    /// Another sheet of notes (`grows`; E-paper-35) stays under the top bar's place and has the shelf's; what is no sheet stays as it was.
+    func testWithThePanelsAwayTheNotesReachTheFoot() async throws {
+        let window = try XCTUnwrap(window)
+        var room = CGRect.zero
+        func shown(away: Bool, notes: PolkaCarriedNotes?, grows: Bool) -> some View {
+            PolkaPieceFrame(hasStrip: true, away: away, notes: notes, grows: grows) { _ in Color.clear.frame(height: PolkaSize.topbar) } content: { _, _ in
+                Color.clear.onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { room = $0 }
+            } panel: { _ in EmptyView() } strip: { EmptyView() } shelf: { Color.clear.frame(height: PolkaSize.shelf) } over: { EmptyView() }
+        }
+        let host = UIHostingController(rootView: shown(away: false, notes: notes, grows: false))
+        window.rootViewController = host
+        for (away, notes, grows) in [(true, notes, false), (false, notes, false), (true, nil, true), (false, nil, true), (true, nil, false)] as [(Bool, Notes?, Bool)] {
+            host.rootView = shown(away: away, notes: notes, grows: grows)
+            let tall = away && (notes != nil || grows)
+            let top = { window.safeAreaInsets.top + (tall && notes != nil ? 0 : PolkaSize.topbar) }
+            let foot = { window.bounds.height - window.safeAreaInsets.bottom - (tall ? 0 : PolkaSize.stripRest + PolkaSize.shelf) }
+            await until { abs(room.minY - top()) <= 1 && abs(room.maxY - foot()) <= 1 }
+            XCTAssertEqual(room.minY, top(), accuracy: 1)
+            XCTAssertEqual(room.maxY, foot(), accuracy: 1)
         }
     }
 

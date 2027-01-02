@@ -8,7 +8,7 @@ import SwiftUI
 /// the typed one as a new tag; the playlists it is on, ticked, and «Новый плейлист». «Сохранить сведения» (answer 3 of
 /// 18.12) writes them through the kept paths (`PieceDetailsFile.save`, the title kept only when it is not the file's
 /// own; `LibraryModel.keepPlaylists`) and the library is read again. A piece the app carries says its edition and licence, from the app's own list of them
-/// (`StarterPiece.source`). At the foot, across the dialog, «Удалить пьесу…» with the bin, in `danger`, which asks first (`delete`: it cannot be undone).
+/// (`StarterPiece.source`). Last in it, as wide as the fields, «Удалить пьесу…» with the bin, in `danger`, which asks first (`delete`: it cannot be undone).
 struct PolkaLibraryDetails: View {
     let entry: LibraryEntry
     @ObservedObject var library: LibraryModel
@@ -99,16 +99,15 @@ struct PolkaLibraryDetails: View {
                 playlistsList
                 if let source = starter?.source { PolkaLibraryEdition(source: source, text: text) }
                 if let problem { PolkaProblemLine(line: problem) }
+                Button(action: delete) {
+                    Label { Text(text["polkaLibrary.delete.ask"]) } icon: { PolkaIcon(.trash, size: PolkaMeasure.iconMedium) }
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.polka(.danger))
+                .accessibilityHint(text["polkaLibrary.delete.hint"])
             }
         } footer: {
-            Button(action: delete) {
-                Label { Text(text["polkaLibrary.delete.ask"]) } icon: { PolkaIcon(.trash, size: PolkaMeasure.iconMedium) }
-                    .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.polka(.danger))
-            .accessibilityHint(text["polkaLibrary.delete.hint"])
-            .padding(PolkaSpace.xl)
-            .overlay(alignment: .top) { PolkaRule(colour: PolkaColor.line) }
+            EmptyView()
         }
         .task { await readFile() }
         .task { lines = await LinesAnswer.read(entry.url, open: open) }

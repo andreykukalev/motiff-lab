@@ -92,12 +92,12 @@ extension SheetStylus {
         uses()
     }
 
-    /// The pen made a step, or took one back or did it again: the stylus' very first stroke brings the hint.
+    /// The pen made a step, or took one back or did it again: the stylus' first stroke kept with the pencil's panel closed brings the hint.
     func stepped(_ kind: InkStep.Kind, _ move: InkHistory.Move) {
         panel.used()
         if move != .made {
             tells.said(kind, move)
-        } else if kind == .stroke, hint.byStylus {
+        } else if kind == .stroke, hint.byStylus, !panel.shows {
             hint.wrote()
         }
     }

@@ -1,16 +1,14 @@
 import SwiftUI
 
-/// «Ещё» at the top bar's end (canvas B-102; kit rules, «Семь правок», 23.12), in its groups. «Эта пьеса»: «Материалы
-/// пьесы» (PolkaMaterialsRow); «Оглавление» (PolkaContentsPanel), «Фразы» and «Вся пьеса»; «Черновики» (PolkaDraftsPanel); «Записи себя» (the card of «Записать себя»,
+/// «Ещё» at the top bar's end (canvas B-102; kit rules, «Семь правок», 23.12), in its groups. «Эта пьеса»: «Материалы»
+/// (PolkaMaterialsRow); «Оглавление» (PolkaContentsPanel), «Фразы» and «Вся пьеса»; «Черновики» (PolkaDraftsPanel); «Записи себя» (the card of «Записать себя»,
 /// O-03) and «Сведения о пьесе». «Как читать»: the pages turned one at a time or the piece as one scroll, under that
 /// choice «Размер» (Andrei, 2026-12-17: a page whole or across the width, in landscape two side by side too, kept for
 /// each shape of the screen; the canvas does not draw the row) and «Полстраницы вперёд» (brief 4.2.4: off until turned
 /// on here; shown only where a half page comes, answer 7 of 1.20), «Тактов в строке» and how even the bars are (PolkaLinesChoice), «Спрятать
-/// панели» (brief 4.2.16, without its touch of the paper), «Игра с листа», once the musician has worked somewhere in the
-/// piece «Где вы работали» (brief 4.3.16: the trace of the work shows in the notes only on request; PolkaWorkTrace), «Убрать след работы» while it shows, the switch of the one observation at
-/// a first opening (PolkaObservationSwitch; brief 4.7.11), and «Что делает касание»
-/// (brief 4.2.15); the canvas draws neither, so they stand last. A row whose screen is a later stage's is not shown:
-/// what shows in the notes, another key. The account and «Настройки» stand
+/// панели» (brief 4.2.16, without its touch of the paper), «Игра с листа» and «Что делает касание» (brief 4.2.15), the last. A row
+/// whose screen is a later stage's is not shown: what shows in the notes, another key. The canvas draws no row for the trace of the
+/// work (PolkaWorkTrace) nor for the one observation (PolkaObservationSwitch), so there is none. The account and «Настройки» stand
 /// under both groups (PolkaMoreFoot, AC-01), and open over the piece. Every choice is its owner's: PageViewModel, the piece's lines; this only shows and asks them. As B-102 draws it: the two
 /// groups side by side, in a narrow window one under the other; a hair rule over every row, the names in one column and
 /// the choices in the other, and at a row that opens something its sign in a round tile and an arrow (answer 5 of 18.12):
@@ -34,8 +32,6 @@ struct PolkaPieceMore: View {
     let touches: (() -> Void)?
     let close: () -> Void
     @ObservedObject private var pageViews = PageViewModel.shared
-    @ObservedObject private var observations = PolkaObservationSwitch.shared
-    @ObservedObject private var trace: PolkaWorkTrace
 
     init(session: PolkaPieceSession, landscape: Bool, details: (() -> Void)? = nil,
          openSettings: (() -> Void)?, contents: (() -> Void)? = nil, phrases: (() -> Void)? = nil, whole: (() -> Void)? = nil,
@@ -50,7 +46,6 @@ struct PolkaPieceMore: View {
         self.takes = takes
         self.touches = touches
         self.close = close
-        trace = session.tools.trace
     }
 
     private var text: UIText { session.text }
@@ -61,9 +56,8 @@ struct PolkaPieceMore: View {
         } reading: {
             reading
         }
-        // What was worked at since the piece opened (a take, a try), and the lines of its notes, are read as «Ещё» opens.
+        // The lines of its notes are read as «Ещё» opens.
         .task { if let piece = session.score.piece { await session.score.lines.read(piece) } }
-        .task { await trace.read() }
     }
 
     /// «Как читать» (B-102): how the notes lie on the screen, and the two ways of seeing them.
@@ -99,16 +93,11 @@ struct PolkaPieceMore: View {
         if !session.piece.shownOnly { ofMainNotes }
     }
 
-    /// What of «Как читать» is of the piece's main notes and of the work in them.
+    /// What of «Как читать» is of the piece's main notes.
     @ViewBuilder private var ofMainNotes: some View {
         item(text["polkaPiece.sightReading"], sign: .canvas(.sightReading)) {
             session.startSightReading()
         }
-        if !trace.places.isEmpty {
-            item(text[trace.shown ? "polkaPiece.trace.hide.row" : "polkaPiece.trace.show"], sign: .icon(.place)) { trace.show(!trace.shown) }
-        }
-        PolkaRule()
-        PolkaToggle(title: text["polkaPiece.more.observation"], isOn: $observations.on).polkaMoreCell()
         if let touches { item(text["polkaPiece.more.touches"], sign: .icon(.finger), action: touches) }
     }
 
@@ -141,7 +130,7 @@ struct PolkaPieceMorePiece: View {
 
     var body: some View {
         PolkaMoreHeading(words: text["polkaPiece.more.piece"]).padding(.bottom, PolkaSpace.sm)
-        PolkaMaterialsRow(text: text, close: close)
+        PolkaMaterialsRow(text: text, name: "polkaPiece.more.materials.row", close: close)
         if let contents {
             PolkaMoreRow(title: text["polkaPiece.contents"], sign: .icon(.list), close: close, action: contents).accessibilityIdentifier("ml-more-contents")
         }

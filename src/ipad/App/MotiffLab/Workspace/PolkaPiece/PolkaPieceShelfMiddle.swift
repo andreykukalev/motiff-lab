@@ -6,7 +6,7 @@ import SwiftUI
 /// its panel; none chosen, the own phrase or the line at the cursor stands there dashed and a touch takes it
 /// (PolkaPlaceAtCursor), also while the piece sounds, the offer following the sound; «Повтор» makes it stand out (PolkaNoPlaceOffer). As the piece opens, the
 /// middle is what it was left with at once, and asks nothing (NT-01). The count before the music stands over the place (PolkaCountOverPlace). While «Аккорды по кругу» or «Ритм без
-/// высоты» is on, «звучат аккорды» or «звучит только ритм» is under the bars, which VoiceOver hears after the place; with
+/// высоты» is on, «звучат аккорды» or «звучит только ритм» is under its name, or its bars where it has none, which VoiceOver hears after the place; with
 /// both on the chords sound (`PlayerSound.request`), so it says them; with neither, «ноты спрятаны» while they are (B-09), then «стоит проба» where one stands in the piece (B-39); else, while «+1 перед местом» sounds a bar (`leadBar`), «+1 · с 21.» stands
 /// in the name's place (NE-27…NE-29). It alone observes what follows the cursor, so a
 /// phrase passed draws the middle again and not the rest of the shelf. The place's panel (PolkaPlacePanel) opens over it, a
@@ -131,8 +131,9 @@ struct PolkaPieceShelfMiddle: View {
             let state = key.map { text[$0] }
             let spoken = text.format("polkaPiece.newPlace", heard(chosen))
             let lead = leadBar.map { session.placeWords.leadBar($0) }
-            PolkaPlaceBlock(place: .place(bars: barsShown(session.address(of: chosen)),
-                                          under: Self.under(state, tried: key == Self.tried, lead: lead?.shown, name: words.own ? words.name : nil)),
+            let name = words.own ? words.name : nil
+            let under = Self.under(state, tried: key == Self.tried, lead: lead?.shown, name: name)
+            PolkaPlaceBlock(place: .place(bars: Self.over(under, name: name) ?? barsShown(session.address(of: chosen)), under: under),
                             spoken: [spoken, lead?.spoken, state].compactMap { $0 }.joined(separator: ", "),
                             clear: PolkaAction(title: text["polkaPiece.clear"]) { session.score.clearSelection() },
                             flag: flag(chosen, name: words.name),
@@ -158,7 +159,12 @@ struct PolkaPieceShelfMiddle: View {
 
     nonisolated private static let tried = "polkaTry.shelf"
 
-    /// What stands under the place's bars: what a tool does with it, before the bar played before it, before its own name, which alone is in the musician's hand.
+    /// The place's own name where something else than it is under it, the bars giving it their place (B-41, B-49); nil for the bars.
+    nonisolated static func over(_ under: PolkaPlaceBlock.Under?, name: String?) -> String? {
+        if case .name = under { nil } else { name }
+    }
+
+    /// What stands under the place's bars: what a tool does with it, before the bar played before it, before its own name.
     nonisolated static func under(_ state: String?, tried: Bool, lead: String?, name: String?) -> PolkaPlaceBlock.Under? {
         if let state { return tried ? .tried(state) : .said(state) }
         if let lead { return .said(lead) }
@@ -185,7 +191,7 @@ struct PolkaPieceShelfMiddle: View {
             spoken = phrase.spoken(in: beats, text)
         case .line(let ticks):
             let address = beats.address(of: ticks)
-            (under, bars) = (.said(text["polkaPiece.line"]), address.map(barsShown) ?? "")
+            (under, bars) = (.name(text["polkaPiece.line"]), address.map(barsShown) ?? "")
             spoken = text.format("polkaPiece.line.spoken", address?.words(text) ?? "")
         }
         return PolkaPlaceBlock(place: .offered(bars: bars, under: under),

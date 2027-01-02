@@ -119,7 +119,6 @@ struct PolkaPdfTakesContents: View {
         PolkaTakesCard(takes: takes, tempo: nil, waits: takes.piece == nil ? text["polkaPiece.takes.shownOnly"] : nil,
                        title: text["polkaPiece.takes"], detail: text["polkaPdf.tools.untilStopped"], spoken: text["polkaPiece.takes"], text: text) {
             if !takes.takes.isEmpty {
-                PolkaTakesHeading(title: text["polkaPiece.takes.all"])
                 PolkaTakeRows(takes: takes, listed: takes.takes, stretch: { PolkaTakes.stretch(of: $0, phrases: nil, beats: BarBeats(), text) },
                               compares: false, text: text)
             }

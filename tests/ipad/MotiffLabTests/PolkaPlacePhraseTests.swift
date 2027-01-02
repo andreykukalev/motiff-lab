@@ -75,6 +75,37 @@ final class PolkaPlacePhraseTests: XCTestCase {
         XCTAssertNotEqual(session.told.notice?.offer, .undoPhrases, "nothing was set, so nothing is told")
     }
 
+    /// With the pencil's tool on, whose «Отменить» is in its panel, nothing stands over the shelf (B-17); put away, it is told there.
+    func testWithThePencilABoundaryIsToldToVoiceOverAlone() async {
+        let before = units(), at = before[1][0] + 1440
+        session.phrases.setPencil(true)
+        session.phrases.editBoundary(.set(at))
+        await until { self.units().count == before.count + 1 }
+        session.phrases.stepEdit(redo: false)
+        await until { self.units() == before }
+        XCTAssertEqual(units(), before)
+        XCTAssertNil(session.told.notice)
+        session.phrases.setPencil(false)
+        session.phrases.editBoundary(.set(at))
+        await until { self.session.told.notice != nil }
+        XCTAssertEqual(session.told.notice?.offer, .undoPhrases)
+    }
+
+    /// The place's panel answers over the shelf with the pencil's tool on too (F-11, F-16): only the boundaries are silent there, and
+    /// one set after it takes its «Вернуть» off, which would take back the boundary.
+    func testWithThePencilAPhraseTakenAwayFromThePanelIsTold() async throws {
+        session.phrases.setPencil(true)
+        let middle = try XCTUnwrap(session.score.selectionModel.phrases?.units[1])
+        session.phrases.remove(middle)
+        await until { self.session.told.notice != nil }
+        XCTAssertEqual(session.told.notice?.offer, .putPhraseBack)
+        let before = units()
+        session.phrases.editBoundary(.set(before[0][0] + 1440))
+        await until { self.units().count == before.count + 1 && self.session.told.notice == nil }
+        XCTAssertEqual(units().count, before.count + 1)
+        XCTAssertNil(session.told.notice)
+    }
+
     /// The panel says why no phrase is made, and that a name can be given.
     func testAPlaceThatCannotBeAPhraseSaysWhy() {
         XCTAssertNil(PolkaPlacePhrase.free(number: 1, before: false).refusal(russian))

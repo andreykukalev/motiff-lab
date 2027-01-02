@@ -16,7 +16,7 @@ struct PolkaSearchField: View {
     var body: some View {
         HStack(spacing: PolkaSpace.sm) {
             PolkaIcon(.search, size: PolkaMeasure.iconSmall).foregroundStyle(PolkaColor.textMuted)
-            TextField(text[prompt], text: $search)
+            TextField(text[prompt], text: $search, prompt: Text(text[prompt]).foregroundStyle(PolkaColor.textMuted))
                 .polkaText(PolkaType.body)
                 .foregroundStyle(PolkaColor.ink)
                 .focused($focused)

@@ -18,11 +18,11 @@ enum AssistantPhase: Equatable, Sendable {
 }
 
 /// What the musician can do about a question with no answer (brief 4.14.6), by the note that says why: pass a gate (sign
-/// in, Pro, the consent), put a key of their own right in «Настройки», look again whether the network is back, send it
-/// again after a server's error or a model that gave none, or only read why (the account not on the list, the day's
+/// in, Pro, the consent), put a key of their own right in «Настройки», send it again from the field after a server's error
+/// or a model that gave none, or only read why (no network, the account not on the list, the day's
 /// questions used, a passage too long, a question the model declined, an app too old).
 enum AssistantRecovery: Equatable, Sendable {
-    case signIn, pro, consent, key, checkAgain, retry, nothing
+    case signIn, pro, consent, key, retry, nothing
 
     static func of(_ note: String) -> AssistantRecovery {
         switch note {
@@ -30,7 +30,6 @@ enum AssistantRecovery: Equatable, Sendable {
         case "mentor.pro": .pro
         case "mentor.noConsent": .consent
         case "mentor.noKey", "mentor.reason.keyRefused", "mentor.reason.modelNotAllowed": .key
-        case "mentor.offline", "mentor.unreachable", "mentor.notConfigured": .checkAgain
         case "padAssistant.serverError": .retry
         case "mentor.reason.declined": .nothing
         case let note where note.hasPrefix("mentor.reason."): .retry
@@ -64,14 +63,6 @@ enum AssistantStanding {
     static func note(status: AssistantStatus?, problem: RelayProblem?) -> String? {
         guard let status else { return (problem ?? .unreachable).note }
         return status.note
-    }
-
-    /// What stands under the words of `note`, as a UI text key: that the question waits here, not sent or sent for
-    /// nothing; nil where the words of the note say it themselves (the model's reasons, signing in) and where none is written
-    /// (`question` false).
-    static func line(_ note: String, question: Bool) -> String? {
-        guard question, note != RelayProblem.notSignedIn.note, !note.hasPrefix("mentor.reason.") else { return nil }
-        return [RelayProblem.unreachable, .server, .refused].map(\.note).contains(note) ? "padAssistant.kept" : "padAssistant.consent.waits"
     }
 }
 

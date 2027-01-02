@@ -103,13 +103,15 @@ struct PenState: Equatable {
         }
     }
 
-    /// The thickness of the tool in hand; the eraser and the fill have none.
-    var width: Int? {
-        guard filling == nil else { return nil }
-        return switch active {
+    /// The thickness of the tool in hand.
+    var width: Int? { width(of: inHand) }
+
+    /// The thickness of a tool; the eraser and the fill have none.
+    func width(of hand: Hand) -> Int? {
+        switch hand {
         case .pencil: pencil.width
         case .marker: marker.width
-        case .eraser: nil
+        case .eraser, .fill: nil
         }
     }
 
@@ -146,13 +148,16 @@ struct PenState: Equatable {
         choose(previous)
     }
 
-    /// A thickness for the tool in hand. It never changes the tool; the eraser and the fill have none, so there it does nothing.
-    mutating func setWidth(_ width: Int) {
-        guard filling == nil, PenSizes.pen.indices.contains(width) else { return }
-        switch active {
+    /// A thickness for the tool in hand.
+    mutating func setWidth(_ width: Int) { setWidth(width, of: inHand) }
+
+    /// A thickness for a tool. It never changes the tool in hand; the eraser and the fill have none, so there it does nothing.
+    mutating func setWidth(_ width: Int, of hand: Hand) {
+        guard PenSizes.pen.indices.contains(width) else { return }
+        switch hand {
         case .pencil: pencil.width = width
         case .marker: marker.width = width
-        case .eraser: break
+        case .eraser, .fill: break
         }
     }
 

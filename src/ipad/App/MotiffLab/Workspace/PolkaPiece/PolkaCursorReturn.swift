@@ -13,7 +13,7 @@ struct PolkaCursorReturn {
     }
 
     /// How long after a tap a new place holding its beat still counts as the double tap it began: the page pairs taps
-    /// 320 ms apart (selection-places.ts, DOUBLE_TAP_MS), and its answer comes back through music-core.
+    /// with a pause of 350 ms at most (selection-places.ts, DOUBLE_TAP_MS), and its answer comes back through music-core.
     static let doubleTapAnswer: Duration = .seconds(1)
 
     /// «Вернуть» after a new place: the cursor it puts back with the place before, as the next change of the place

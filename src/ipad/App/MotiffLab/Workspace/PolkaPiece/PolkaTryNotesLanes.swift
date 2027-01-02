@@ -64,7 +64,7 @@ struct PolkaTryNotesLanes: View {
         }
     }
 
-    private var zoom: some View { PolkaLanesZoom(shown: .falling, roll: roll, text: text).polkaAway(panels.away) }
+    private var zoom: some View { PolkaLanesZoom(roll: roll, text: text).polkaAway(panels.away) }
 }
 
 /// «правая», «левая», «изменено вами», «было написано», each with how it looks on the lanes.

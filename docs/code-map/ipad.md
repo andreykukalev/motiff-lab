@@ -69,12 +69,14 @@ folders' maps do not repeat: `grep '"ipad-folder","file":"src/ipad/App/MotiffLab
   `PolkaPhrasesUITests.swift` phrases, parts, two phrases side by side, the place's panel, the pencil;
   `PolkaLabelsUITests.swift` a label on several places, its walk and its sign's menu; `PolkaToolsUITests.swift` falling
   notes, rhythm, chords in a loop, reading and fingers, hidden notes; `PolkaPracticeUITests.swift` the speed, the count
-  before the music, the metronome, one's own recordings and the trace of the work; `PolkaOpeningUITests.swift` the piece
+  before the music, the metronome, and one's own recordings; `PolkaOpeningUITests.swift` the piece
   opened as it was left and what «Повтор» offers with no place; `PolkaAcceptanceUITests.swift` Andrei's acceptance
   tests of milestone 04 that no other journey walks, with `Rounds.swift` (a place heard round by round through the
   probe), and of milestone 04a `PolkaPlaceInTheMiddleUITests.swift` (the shelf) and `PolkaPanelsAwayUITests.swift` (the
   panels put away, with `SheetPaper.swift`: where the empty paper is; the probe's `panels` says whether they are there);
   `PolkaPdfUITests.swift` a PDF without notes (#1132): its pages, the metronome, the panels put away, the page kept;
+  `PolkaNotesScreenUITests.swift` the notes' screen with each of its panels in both orientations and both themes, pictures only, to set
+  beside the canvas before a build;
   `PolkaBarsInLineUITests.swift` «Тактов в строке» in both orientations and a number that does not fit;
   `PolkaOtherSizesUITests.swift` the notes' screen on the smaller iPads, in a third of the screen, with the largest text
   and in English, pictures only, the app laid out in a part of its window (`-ml-screens-window`);

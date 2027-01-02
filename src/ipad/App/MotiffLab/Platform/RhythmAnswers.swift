@@ -91,7 +91,4 @@ struct RhythmPlaceAnswer: Decodable, Sendable, Equatable {
     let patterns: [Pattern]
     let syncopations: [Syncopation]
     let inferred: Bool
-
-    /// Whether there is anything to say of the place's rhythm (rule 19: nothing is said of nothing).
-    var isEmpty: Bool { patterns.isEmpty && syncopations.isEmpty }
 }

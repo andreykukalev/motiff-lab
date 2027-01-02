@@ -203,7 +203,7 @@ struct PolkaPopoverTip: Shape {
 /// «Убрать 9.») underlined, with no frame, no shadow and no (i): what matters is in the words, what only explains them is in
 /// `spoken`, VoiceOver's words, which also say bars that the line writes in numerals (kit, «Такты числами»), as `actionSpoken`
 /// does. It is as high as the piece's line and has paper only under itself; where it stands is the screen's: on that line
-/// (PolkaOnLine), on the clean paper's foot (PolkaAwayFoot), on a band at the library's (`polkaMessageBand`). The screen shows it
+/// (PolkaOnLine), on the notes' foot with the panels away (PolkaAwayFoot), on a band at the library's (`polkaMessageBand`). The screen shows it
 /// for the kit's 4 s (`shownFor`), or as long as what it tells of lasts. The action's words are never cut (E-notice-1): where one
 /// line is too narrow the words wrap, and where they would have less than `wordsLeast` the action goes under them. With
 /// `dismiss` it is the app's own remark, which stays until its × (canvas B-01).
@@ -271,14 +271,37 @@ struct PolkaNotice: View {
     }
 }
 
-/// The paper under a message's words, and no more: as high as the piece's line at least, whose upper rule stays seen.
+/// The paper under a message's words, and no more: as high as the piece's line at least, whose upper rule stays seen. Over the notes' own foot
+/// (`polkaMessageOverNotes`) it is a band of the page from side to side, so no line of notes looks out beside the words, and only the words take a touch (canvas BP-08, BP-15).
 struct PolkaMessagePaper: ViewModifier {
+    @Environment(\.polkaMessageOverNotes) private var overNotes
+
     func body(content: Content) -> some View {
-        content
-            .padding(.horizontal, PolkaSpace.sm)
-            .frame(minHeight: PolkaSize.stripRest)
-            .background { PolkaColor.paper.padding(.top, PolkaSize.lineWidth) }
-            .polkaCatches()
+        if overNotes {
+            content
+                .padding(.horizontal, PolkaSpace.xl)
+                .polkaCatches()
+                .frame(maxWidth: .infinity, minHeight: PolkaSize.messageLine)
+                .background { PolkaColor.page.allowsHitTesting(false) }
+        } else {
+            content
+                .padding(.horizontal, PolkaSpace.sm)
+                .frame(minHeight: PolkaSize.stripRest)
+                .background { PolkaColor.paper.padding(.top, PolkaSize.lineWidth) }
+                .polkaCatches()
+        }
+    }
+}
+
+private struct PolkaMessageOverNotesKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
+extension EnvironmentValues {
+    /// A message here lies over the notes, which go on to the screen's foot (PolkaAwayFoot).
+    var polkaMessageOverNotes: Bool {
+        get { self[PolkaMessageOverNotesKey.self] }
+        set { self[PolkaMessageOverNotesKey.self] = newValue }
     }
 }
 

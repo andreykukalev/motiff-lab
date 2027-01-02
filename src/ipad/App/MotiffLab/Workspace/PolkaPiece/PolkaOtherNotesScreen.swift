@@ -21,6 +21,8 @@ struct PolkaOtherNotesScreen: View {
     @State private var beside = false
     /// «Падающие ноты» were open before the last change (PolkaFootOrPanel).
     @State private var footStood = false
+    /// How high the line over these notes is.
+    @State private var lineHeight: CGFloat = 0
     @Environment(\.colorScheme) private var colorScheme
 
     private var session: PolkaPieceSession { shown.session }
@@ -42,7 +44,7 @@ struct PolkaOtherNotesScreen: View {
     private func screen(away: Bool, falling: PolkaFallingWindow.View?) -> some View {
         let foot = PolkaFootOrPanel.seesFoot(falling != nil, panel: open.kept != nil, stood: footStood)
         return PolkaPieceFrame(panelOpen: open.kept != nil && !foot, panelBehind: open.behind, leave: { open.leave() }, hasStrip: true, away: away,
-                        notes: PolkaCarriedScore(score: session.score, cursor: session.tools.window.takeCursor),
+                        notes: PolkaCarriedScore(score: session.score),
                         bringBack: session.tools.panels.bringBack,
                         foot: foot ? PolkaFrameFoot.falling(falling, session) : nil,
                         turned: { now in
@@ -55,11 +57,13 @@ struct PolkaOtherNotesScreen: View {
                 PolkaOtherNotesLine(notes: shown.notes, check: session.score.checkModel, text: session.text,
                                     make: others.mayBecomeMain ? { await others.becomeMain(by: $0) } : nil)
                     .polkaAway(away)
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { lineHeight = $0 }
                 PolkaPieceNotes(session: session, spoken: true)
                     .overlay { PolkaPieceOverNotes(session: session).polkaOnPage() }
                     .overlay { PolkaScrollStrip(watch: session.sheet.scrolling) }
             }
             .onChange(of: layout.side == nil, initial: true) { _, window in open.isWindow = window }
+            .modifier(PolkaFallRoom(height: session.tools.window.height, room: layout.room, above: lineHeight))
             .onChange(of: panelBeside, initial: true) { _, now in
                 beside = now
                 fitPages()

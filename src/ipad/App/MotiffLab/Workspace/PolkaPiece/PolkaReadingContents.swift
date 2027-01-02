@@ -97,14 +97,13 @@ struct PolkaSignsHelp: View {
         let place = selection.selection
         Group {
             if place == nil {
-                PolkaNoPlaceLine(session: session)
+                PolkaNoPlaceLine(session: session).polkaToolRow()
             } else if let signs = reading.signs {
-                if signs.isEmpty { PolkaMissingLine(words: text["polkaPiece.signs.none"]) } else { rows(signs) }
+                if signs.isEmpty { PolkaMissingLine(words: text["polkaPiece.signs.none"]).polkaToolRow() } else { rows(signs) }
             } else {
                 Color.clear.frame(height: PolkaSize.lineWidth)
             }
         }
-        .polkaToolRow()
         .onChange(of: reading.touches) { if let touched = reading.chosenSign { scroll.scrollTo(touched, anchor: .center) } }
         .task(id: place.map { [$0.onset, $0.end] }) { await session.score.reading.readSigns() }
     }
@@ -112,7 +111,7 @@ struct PolkaSignsHelp: View {
     private func rows(_ signs: [Understanding.Sign]) -> some View {
         VStack(spacing: 0) {
             ForEach(Array(signs.enumerated()), id: \.offset) { index, sign in
-                if index > 0 { PolkaRule(colour: PolkaColor.line) }
+                PolkaRule(colour: PolkaColor.line)
                 PolkaSignRow(sign: sign, picture: reading.pictures.indices.contains(index) ? reading.pictures[index] : nil,
                              chosen: reading.chosenSign == index, hint: text["polkaPiece.signs.row.hint"]) {
                     session.score.reading.chooseSign(index)
@@ -147,7 +146,8 @@ struct PolkaSignRow: View {
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
             }
-            .padding(.horizontal, PolkaSpace.sm)
+            .padding(.leading, PolkaSpace.sm)
+            .padding(.trailing, PolkaSpace.md)
             .padding(.vertical, PolkaSpace.xs)
         }
         .buttonStyle(PolkaSignRowStyle(chosen: chosen))
@@ -163,7 +163,7 @@ struct PolkaSignRow: View {
     }
 }
 
-/// The row's looks: pressed, a fill; chosen, the sign's own frame in the notes (canvas IN-31, `app`).
+/// The row's looks, from edge to edge of the card: pressed, a fill; chosen, the sign's own frame in the notes (canvas IN-31, `app`).
 struct PolkaSignRowStyle: PolkaPressable {
     let chosen: Bool
 

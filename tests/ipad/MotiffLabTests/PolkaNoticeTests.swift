@@ -21,6 +21,13 @@ final class PolkaNoticeTests: XCTestCase {
         }
     }
 
+    /// BP-08, BP-15: over the notes' own foot a message is a band from side to side.
+    func testOverTheNotesAMessageIsABandFromSideToSide() {
+        let size = OfferedSize.of(PolkaNotice(text: "Место теперь 1–9").environment(\.polkaMessageOverNotes, true), width: PolkaSize.screenPortrait.width)
+        XCTAssertEqual(size.width, PolkaSize.screenPortrait.width, accuracy: 0.5)
+        XCTAssertEqual(size.height, PolkaSize.messageLine, accuracy: 0.5)
+    }
+
     /// What the (i) held before 29.12: what to do is in the line; bars in numerals are said to VoiceOver in words.
     func testTheLineSaysWhatToDo() {
         XCTAssertEqual(PolkaSessionNotice(text: "Файл не прочитался", detail: "Попробуйте ещё раз.").words, "Файл не прочитался. Попробуйте ещё раз.")
