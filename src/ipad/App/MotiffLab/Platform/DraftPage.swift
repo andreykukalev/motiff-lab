@@ -7,7 +7,7 @@ import WebKit
 
 /// The functions of `window.draft`; the only place that names them.
 enum DraftCommand: String, CaseIterable {
-    case show, choose, position, passage, listen, bare
+    case show, choose, position, passage, listen, bare, bars
 }
 
 /// What the sheet shows: the engraved notes and the rows over them, and the words the page writes (`draft-sheet.ts`, Sheet).
@@ -159,9 +159,10 @@ final class DraftPage {
         }
     }
 
-    private func call(_ command: DraftCommand, _ argument: Any) async throws {
+    @discardableResult
+    private func call(_ command: DraftCommand, _ argument: Any? = nil) async throws -> Any? {
         let (script, arguments) = pageScript("draft", command.rawValue, argument)
-        _ = try await run(script, arguments)
+        return try await run(script, arguments)
     }
 
     func show(_ sheet: DraftSheetShown) async throws {
@@ -170,17 +171,17 @@ final class DraftPage {
 
     /// The row chosen and the one it is compared with, nil for none.
     func choose(_ variant: String, beside: String?) async {
-        try? await call(.choose, ["variant": variant, "beside": beside ?? NSNull()] as [String: Any])
+        _ = try? await call(.choose, ["variant": variant, "beside": beside ?? NSNull()] as [String: Any])
     }
 
     func position(_ place: RollPosition) async {
-        try? await call(.position, Self.told(place))
+        _ = try? await call(.position, Self.told(place))
     }
 
     /// Where the sound of the recording beside is, its ticks milliseconds. Told as often as `listening` while it plays: between two words the
     /// page's clock goes on by itself.
     func listen(_ place: RollPosition) async {
-        try? await call(.listen, Self.told(place))
+        _ = try? await call(.listen, Self.told(place))
     }
 
     static let listening = Duration.milliseconds(50)
@@ -193,12 +194,17 @@ final class DraftPage {
     /// what sounded before; nil while it is the same.
     func passage(end: Int, once: Bool, turns: [DraftTurn], now: RollPosition?) async {
         let told = turns.map { ["variant": $0.variant, "onset": $0.onset, "end": $0.end, "at": $0.at] as [String: Any] }
-        try? await call(.passage, ["end": end, "once": once, "turns": told, "now": now.map(Self.told) ?? NSNull()] as [String: Any])
+        _ = try? await call(.passage, ["end": end, "once": once, "turns": told, "now": now.map(Self.told) ?? NSNull()] as [String: Any])
     }
 
     /// Whether the panels round the sheet are away.
     func bare(_ away: Bool) async {
-        try? await call(.bare, away)
+        _ = try? await call(.bare, away)
+    }
+
+    /// The bars of the first row as they are seen in the web view, by the ticks of the draft (`draft-sheet.ts`, BarSeen); none before it shows rows.
+    func bars() async -> [[String: Any]] {
+        (try? await call(.bars)) as? [[String: Any]] ?? []
     }
 }
 

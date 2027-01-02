@@ -122,7 +122,7 @@ final class ScoreFingering {
     }
 
     private func showOwn() {
-        if let marks = score?.marksModel, !marks.fingeringShown { marks.showFingering(true) }
+        if let marks = score?.marksModel, !marks.fingeringShown { DeviceSettings.shared.set("layers.fingering", "on") }
     }
 
     /// A notehead or its digit tapped while the page takes them (`PageEvent.finger`): the note waits for its digit, ringed. On a piece

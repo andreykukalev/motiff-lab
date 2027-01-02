@@ -1,15 +1,18 @@
 import SwiftUI
 
 /// «Сравнить» on the draft's shelf (canvas B-11, DR-04, DR-06; instruction of 29.12, part 3): the button turns the comparison with what is written on
-/// and off, «^» opens the choice of the try and of how the two take turns. Pale while the one try is as written.
+/// and off, «^» opens the choice of the try and of how the two take turns. Pale while the one try is as written, and while its notes are changed `byHand`, where the
+/// sheet shows that row alone.
 struct PolkaDraftComparePlate: View {
     @ObservedObject var draft: PolkaDraft
     let text: UIText
+    let byHand: Bool
     @State private var open = false
 
     var body: some View {
         let nothing = PolkaDraftChoice.tries(of: draft.rows).isEmpty
-        PolkaShelfPlate(icon: .compare, title: text["polkaDraft.compare"], on: draft.choice.comparing, unavailable: nothing ? text["polkaDraft.compare.none"] : nil,
+        let reason = byHand ? "polkaDraft.compare.byHand" : nothing ? "polkaDraft.compare.none" : nil
+        PolkaShelfPlate(icon: .compare, title: text["polkaDraft.compare"], on: draft.choice.comparing, unavailable: reason.map { text[$0] },
                         press: draft.toggleComparison, more: PolkaAction(title: text["polkaDraft.compare.choose"]) {
                             PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame)
                             open.toggle()

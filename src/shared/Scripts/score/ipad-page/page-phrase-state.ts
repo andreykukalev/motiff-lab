@@ -25,7 +25,14 @@ export const shown: {
     flags: ReadonlySet<number>;
     /** The places the musician named that are no own phrase, by where they start. */
     names: readonly PagePlaceName[];
-} = { phrases: [], tool: false, bars: [], pieceEnd: null, boundaryLabel: "", divideLabel: "", selected: null, flags: new Set(), names: [] };
+    /** The layer «имена мест» is off: no flag and no name is drawn. */
+    placesHidden: boolean;
+} = { phrases: [], tool: false, bars: [], pieceEnd: null, boundaryLabel: "", divideLabel: "", selected: null, flags: new Set(), names: [], placesHidden: false };
+
+/** The flags and the names as drawn: none while their layer is off, so that no sign that shows keeps clear of one that does not. */
+export function shownPlaces(): Pick<typeof shown, "flags" | "names"> {
+    return shown.placesHidden ? { flags: new Set(), names: [] } : shown;
+}
 
 /**
  * Whether the pencil's boundary tool is on: the place layer and the cursor take no press then (page-selection.ts).

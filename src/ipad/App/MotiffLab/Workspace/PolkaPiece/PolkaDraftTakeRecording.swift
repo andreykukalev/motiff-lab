@@ -42,8 +42,22 @@ struct PolkaDraftTakeRecording: View {
     }
 
     private func view(_ show: DraftEvent.Beside) -> some View {
-        PolkaTryChoice(title: text["polkaDraft.take.\(show.rawValue)"], chosen: choice.show == show, reason: nil,
-                       at: show == .notes ? text["polkaDraft.beside.pro"] : nil, told: text["polkaDraft.take.\(show.rawValue).line"]) { choice.show = show }
-            .accessibilityIdentifier("ml-draft-take-\(show.rawValue)")
+        let (chosen, pro) = (choice.show == show, show == .notes)
+        let (title, line) = (text["polkaDraft.take.\(show.rawValue)"], text["polkaDraft.take.\(show.rawValue).line"])
+        return Button { choice.show = show } label: {
+            HStack(spacing: PolkaSpace.md) {
+                PolkaChoiceMark(chosen: chosen)
+                PolkaIcon(pro ? .note : .wave, size: PolkaMeasure.iconMedium)
+                PolkaTitleAndDetail(title: title, detail: line)
+                Spacer(minLength: 0)
+                if pro { PolkaProMark() }
+            }
+            .padding(.horizontal, PolkaSpace.md)
+            .padding(.vertical, PolkaSpace.sm)
+        }
+        .buttonStyle(PolkaChoiceRowStyle(chosen: chosen, framed: false))
+        .accessibilityLabel([title, pro ? text["polkaDraft.beside.pro"] : nil, line].compactMap { $0 }.joined(separator: ", "))
+        .polkaSelected(chosen)
+        .accessibilityIdentifier("ml-draft-take-\(show.rawValue)")
     }
 }

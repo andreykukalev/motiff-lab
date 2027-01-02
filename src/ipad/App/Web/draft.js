@@ -55,5 +55,10 @@ function bare(away) {
     sheet.bare(away);
 }
 
-window.draft = { show, choose, position, passage, listen, bare };
+/** Where the bars of the first row are seen now (draft-sheet.ts, `BarSeen`). */
+function bars() {
+    return sheet.bars();
+}
+
+window.draft = { show, choose, position, passage, listen, bare, bars };
 post("ready");

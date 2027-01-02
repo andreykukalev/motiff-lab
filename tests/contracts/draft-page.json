@@ -1,6 +1,6 @@
 {
-  "note": "The draft's sheet (Web/draft.js over Scripts/score/draft-sheet.ts) as the iPad app sees it: the functions of window.draft, the app's DraftCommand; the kinds of the messages the page posts, the app's DraftEvent.Kind (its first message, the string \"ready\", is no event); an example of each function's argument, with exactly the fields of draft-sheet.ts's Sheet and SheetRow, draft-card.ts's TryCard, draft-beside.ts's BesideRow and draft-chords.ts's ChordSign, and of each message. No function answers anything. Checked by tests/shared/draft-page-contract.test.mjs and tests/ipad/MotiffLabTests/DraftPageContractTests.swift.",
-  "commands": ["show", "choose", "position", "passage", "listen", "bare"],
+  "note": "The draft's sheet (Web/draft.js over Scripts/score/draft-sheet.ts) as the iPad app sees it: the functions of window.draft, the app's DraftCommand; the kinds of the messages the page posts, the app's DraftEvent.Kind (its first message, the string \"ready\", is no event); an example of each function's argument, with exactly the fields of draft-sheet.ts's Sheet and SheetRow, draft-card.ts's TryCard, draft-beside.ts's BesideRow and draft-chords.ts's ChordSign, and of each message. Only the functions of \"answers\" answer something, as their example, with exactly the fields of draft-sheet.ts's BarSeen. Checked by tests/shared/draft-page-contract.test.mjs and tests/ipad/MotiffLabTests/DraftPageContractTests.swift.",
+  "commands": ["show", "choose", "position", "passage", "listen", "bare", "bars"],
   "events": ["play", "pause", "choose", "open", "paper", "more", "put", "takeOut", "chord", "beside", "stretch"],
   "arguments": {
     "show": {
@@ -58,7 +58,11 @@
     "position": { "tick": 960, "playing": true, "at": 125000 },
     "passage": { "end": 1440, "once": false, "turns": [{ "variant": "v_0001", "onset": 0, "end": 720, "at": 0 }, { "variant": "v_0002", "onset": 0, "end": 720, "at": 720 }], "now": { "tick": 960, "playing": true, "at": 125000 } },
     "listen": { "tick": 1500, "playing": true, "at": 125000 },
-    "bare": true
+    "bare": true,
+    "bars": null
+  },
+  "answers": {
+    "bars": [{ "tick": 0, "line": 0, "left": 60, "top": 120, "right": 210, "bottom": 240 }]
   },
   "messages": [
     { "play": "v_0001" },

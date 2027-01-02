@@ -11,13 +11,14 @@ struct PolkaLinesChoice: View {
     var body: some View {
         if let answer = lines.answer {
             let text = session.text
-            Grid(alignment: .leading, horizontalSpacing: PolkaSpace.md, verticalSpacing: PolkaSpace.sm) {
+            Grid(alignment: .leading, horizontalSpacing: PolkaSpace.md, verticalSpacing: 0) {
                 PolkaRule()
                 PolkaMoreChoice(name: text["polkaPiece.more.lines"], under: typeSize.isAccessibilitySize) {
                     PolkaListButton(name: text["polkaPiece.more.lines"], options: Self.options(answer, numbers: lines.numbers, text: text),
                                     selection: lines.chosen) { session.choose($0) }
                         .accessibilityIdentifier("ml-more-lines")
                 }
+                PolkaRule()
                 PolkaMoreChoice(name: text["polkaPiece.more.bars"]) {
                     PolkaSegments(name: text["polkaPiece.more.bars"], options: [
                         PolkaOption(value: LinesAnswer.Spacing.even, title: text["polkaPiece.more.even"]),

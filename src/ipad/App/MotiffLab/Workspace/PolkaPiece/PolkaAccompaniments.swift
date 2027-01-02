@@ -19,7 +19,7 @@ struct PolkaAccompanimentTiles: View {
                 LazyVGrid(columns: Self.columns, spacing: PolkaToolMeasure.styleGap) {
                     ForEach(patterns.styles) { tile($0) }
                 }
-                PolkaMoreItem(title: text["polkaDraft.styles.all"], sign: .icon(.loop), close: {}, action: open)
+                PolkaMoreItem(title: text["polkaDraft.styles.all"], close: {}, action: open)
                     .accessibilityIdentifier("ml-draft-styles")
             }
         }
@@ -38,7 +38,7 @@ struct PolkaAccompanimentTiles: View {
             .padding(PolkaSpace.md)
             .frame(maxWidth: .infinity, minHeight: PolkaToolMeasure.styleTile, alignment: .leading)
             .overlay(alignment: .topTrailing) {
-                Text(style.sign).polkaText(PolkaType.overline).foregroundStyle(PolkaColor.textMuted).monospacedDigit().padding(PolkaSpace.sm)
+                Text(style.sign).polkaText(PolkaType.overline).foregroundStyle(style.own ? PolkaColor.ink : PolkaColor.textMuted).monospacedDigit().padding(PolkaSpace.sm)
             }
         }
         .buttonStyle(PolkaFaceStyle())

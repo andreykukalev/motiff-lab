@@ -25,7 +25,7 @@ import { state } from "./page-state.js";
 import { type Made, button, cutTo, moveTo, sign } from "./page-phrase-elements.js";
 import { flagOf, makeFlags, putFlag } from "./page-flags.js";
 import { endAnchor, sizes, startAnchor, systemRight } from "./page-phrase-places.js";
-import { shown } from "./page-phrase-state.js";
+import { shown, shownPlaces } from "./page-phrase-state.js";
 import { drawDivide } from "./page-phrase-divide.js";
 import { drawBoundaries, endDrag } from "./page-phrase-tool.js";
 import { makePlaceNames } from "./page-place-names.js";
@@ -82,6 +82,13 @@ export function bookmarks({ ticks, names }: Parameters<PageCommands["bookmarks"]
         placePhrases();
     }
     return document.querySelectorAll("body > .phrase-sign.flag").length;
+}
+
+/** The layer of the places' flags and names hidden or shown (page-marks.ts `layers`, which draws the signs again where it changed). */
+export function hidePlaces(hidden: boolean): boolean {
+    const changed = shown.placesHidden !== hidden;
+    shown.placesHidden = hidden;
+    return changed;
 }
 
 /** The phrase the selection is or is a part of (`select`): its parts' letters show, the one before loses them. */
@@ -186,7 +193,8 @@ function signTicks(): number[] {
  */
 function signEnds(geometry: ScoreGeometry, measures: SignSizes): SignEnds {
     const anchors = (ticks: number[]): SignAnchor[] => ticks.map((tick) => startAnchor(geometry, tick)).filter((start) => start !== null);
-    const starts = anchors([...new Set([...shown.phrases.map((phrase) => phrase.tick), ...shown.flags, ...shown.names.map((place) => place.onset)])]);
+    const { flags, names } = shownPlaces();
+    const starts = anchors([...new Set([...shown.phrases.map((phrase) => phrase.tick), ...flags, ...names.map((place) => place.onset)])]);
     return (start, letters) => {
         const after = [...starts, ...anchors(letters)].filter((other) => other.system === start.system && other.x > start.x).map((other) => other.x + measures.numberRight);
         return Math.min(systemRight(geometry, start.system), ...after.map((left) => left - measures.gap));
