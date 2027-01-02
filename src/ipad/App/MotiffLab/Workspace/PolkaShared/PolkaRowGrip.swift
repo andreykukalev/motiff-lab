@@ -3,6 +3,8 @@ import SwiftUI
 /// The grip at the end of a row that is put in another order (canvas TL-01, SP-01; kit `size.tool-grip`): dragged, the row goes with the
 /// finger, at once and never as a scroll of the list (`PolkaRowDrag`). `up` and `down` are VoiceOver's actions, and the arrows a keyboard's.
 struct PolkaRowGrip: View {
+    /// The kit's icon it is drawn as (the dots of a row of the stack); nil: the two lines of a card of «Инструменты».
+    var icon: PolkaIconName?
     /// What it moves, for VoiceOver.
     let label: String
     let up: String
@@ -17,7 +19,7 @@ struct PolkaRowGrip: View {
     @FocusState private var focused: Bool
 
     var body: some View {
-        PolkaSign(.grip, size: CGSize(width: PolkaMeasure.iconLarge, height: PolkaMeasure.iconLarge))
+        sign
             .foregroundStyle(onAmber ? PolkaColor.ink : PolkaColor.textMuted)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .focusable()
@@ -34,6 +36,14 @@ struct PolkaRowGrip: View {
                 if canRise { Button(up) { step(-1) } }
                 if canSink { Button(down) { step(1) } }
             }
+    }
+
+    @ViewBuilder private var sign: some View {
+        if let icon {
+            PolkaIcon(icon, size: PolkaMeasure.iconLarge)
+        } else {
+            PolkaSign(.grip, size: CGSize(width: PolkaMeasure.iconLarge, height: PolkaMeasure.iconLarge))
+        }
     }
 
     private func pressed(_ by: Int) -> KeyPress.Result {

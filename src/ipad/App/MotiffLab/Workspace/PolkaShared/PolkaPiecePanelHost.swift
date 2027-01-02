@@ -63,8 +63,6 @@ struct PolkaPiecePanelHost<Row: View, Content: View, Footer: View>: View {
     /// The title for VoiceOver where it writes bars in numerals («Знаки в 1–8»); nil: the title.
     var titleSpoken: String?
     let icon: PolkaIconName?
-    /// What its header has besides (the assistant's).
-    var card: PolkaPanelCard?
     var place: PolkaPanelPlace?
     /// Its content goes from side to side.
     var flush = false
@@ -80,12 +78,12 @@ struct PolkaPiecePanelHost<Row: View, Content: View, Footer: View>: View {
     @Environment(\.polkaPanelLeft) private var stood
 
     var body: some View {
-        PolkaPanel(name: titleSpoken ?? title, row: rows, narrow: layout.side != PolkaSize.panelWidth || card != nil, edged: layout.side != nil, flush: flush) {
+        PolkaPanel(name: titleSpoken ?? title, row: rows, narrow: layout.side != PolkaSize.panelWidth, edged: layout.side != nil, flush: flush) {
             let away = PolkaAction(title: text["polkaPiece.closePanel"], perform: goAway)
             if leave == nil {
-                PolkaPanelHeader(title: title, titleSpoken: titleSpoken, icon: icon, card: card, close: away)
+                PolkaPanelHeader(title: title, titleSpoken: titleSpoken, icon: icon, close: away)
             } else {
-                PolkaPanelWindowBar(title: title, titleSpoken: titleSpoken, icon: icon, card: card, close: away)
+                PolkaPanelWindowBar(title: title, titleSpoken: titleSpoken, close: away)
             }
         } content: {
             content.background { if let stood { PolkaPanelScroll(left: stood) } }
