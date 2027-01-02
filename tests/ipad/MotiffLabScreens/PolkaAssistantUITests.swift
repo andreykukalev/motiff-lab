@@ -85,7 +85,10 @@ final class PolkaAssistantUITests: XCTestCase {
             try walk.press(walk.element(id: "ml-ask"), "«Спросить»")
             try walk.need(walk.element("Почему так звучит"), "the rest of the answer, written while the panel was closed too", timeout: 15)
             walk.shot("assistant-5-whole")
-            walk.element(id: "ml-assistant").scrollViews.firstMatch.swipeUp()
+            // By its place: the panel's own frame holds only its header, so its list counts as out of view.
+            let list = walk.element(id: "ml-assistant").scrollViews.firstMatch.frame
+            let foot = walk.app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: list.midX, dy: list.maxY - 40))
+            foot.press(forDuration: 0.05, thenDragTo: foot.withOffset(CGVector(dx: 0, dy: 80 - list.height)))
             walk.shot("assistant-6-whole-end")
 
             try ask(server.question("noComposer"), piece)

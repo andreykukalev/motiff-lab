@@ -99,11 +99,11 @@ struct PolkaAssistantConversation: View {
         showNewest()
     }
 
-    /// Scrolls to what stands in the way, else to the newest question's answer from its start; with none yet, to the line that says
+    /// Scrolls to what stands in the way, from its start, for the consent is longer than the panel (B-24d), else to the newest question's answer from its start; with none yet, to the line that says
     /// where the question is.
     private func showNewest() {
         if let note = desk.standing, note != RelayProblem.offline.note {
-            scroll.scrollTo(Self.obstacle, anchor: .bottom)
+            scroll.scrollTo(Self.obstacle, anchor: .top)
         } else if let here = desk.askedHere, here.reply == nil {
             scroll.scrollTo(Self.waiting, anchor: .bottom)
         } else if let last = desk.askedHere ?? exchanges.last {
@@ -114,7 +114,7 @@ struct PolkaAssistantConversation: View {
     /// The question went and is over: its answer is shown from its start, unless it already is, or what stood in its way.
     private func settled(_ asked: AssistantExchange) {
         if desk.standing != nil {
-            scroll.scrollTo(Self.obstacle, anchor: .bottom)
+            scroll.scrollTo(Self.obstacle, anchor: .top)
         } else if asked.reply == nil, let exchange = exchanges.first(where: { $0.id == asked.id }), exchange.note != AssistantBrokenOff.stopped {
             scroll.scrollTo(exchange.id, anchor: .top)
         }
