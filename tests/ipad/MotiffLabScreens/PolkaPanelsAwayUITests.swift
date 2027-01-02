@@ -88,10 +88,10 @@ final class PolkaPanelsAwayUITests: XCTestCase {
     }
 
     /// П2 of milestone 01: what lies on top closes with the first touch, the panels go with the next and are back without
-    /// it: the place's panel, landscape and portrait, the speed's window and the open strip. The stylus is a hand's step.
+    /// it: the place's panel, landscape and portrait, and the tempo's window; a touch of the piece's map is no touch of the paper. The stylus is a hand's step.
     func testWhatLiesOnTopClosesFirst() throws {
         try WorkedPiece.untouched("away-top", of: self) { walk in
-            let paper = SheetPaper(walk: walk), strip = walk.element(id: "ml-strip")
+            let paper = SheetPaper(walk: walk), map = walk.map
             try PieceControls(walk: walk).choose(6, 7, Self.bars6to7)
             for landscape in [true, false] {
                 try turn(walk, landscape: landscape)
@@ -106,18 +106,18 @@ final class PolkaPanelsAwayUITests: XCTestCase {
                 try paper.show()
                 XCTAssertFalse(walk.element(id: "ml-place-panel").exists, "it stays closed")
             }
-            try walk.press(walk.tempo(), "the speed")
-            try walk.settled(walk.button("50 %"), "the speed's window")
+            let half = walk.button(PieceTempo.half.preset)
+            try walk.press(walk.tempo(), "the shelf's tempo")
+            try walk.settled(half, "the tempo's window")
             paper.left().tap()
-            try walk.see("the speed's window closed") { !walk.button("50 %").exists }
+            try walk.see("the tempo's window closed") { !half.exists }
             try paper.stay(away: false, after: "the window closed")
 
-            // Touched at once by a place found before: open by a touch, the strip closes by itself after 3 seconds.
-            let thin = strip.frame.height, margin = paper.left()
-            try walk.press(strip, "the piece's strip")
-            margin.tap()
-            try walk.see("the strip thin") { strip.frame.height == thin }
-            try paper.stay(away: false, after: "the strip closed")
+            // The map lies on top of nothing: led by it, the sheet is paper at once, and the margin's next touch puts the panels away.
+            let pages = map.value as? String
+            map.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
+            try walk.see("the sheet led by the map") { map.value as? String != pages }
+            try paper.stay(away: false, after: "a touch of the map")
             try paper.hide()
         }
     }
@@ -203,25 +203,25 @@ final class PolkaPanelsAwayUITests: XCTestCase {
     /// edge of the screen puts them away and turns no page.
     func testThePanelsStayWhenTheFingerMisses() throws {
         try WorkedPiece.untouched("away-chance", of: self) { walk in
-            let paper = SheetPaper(walk: walk), strip = walk.element(id: "ml-strip")
-            let hands = PieceControls(walk: walk).hand("right").frame
-            let arrow = walk.button(beginning: "Предыдущая фраза").frame
+            let paper = SheetPaper(walk: walk), map = walk.map
+            let metronome = walk.element(id: "ml-metronome-settings").frame
+            let arrow = walk.button(beginning: "Назад").frame
             let pencil = walk.element(id: "ml-pencil").frame
-            paper.point((hands.maxX + arrow.minX) / 2, hands.midY).tap()
+            paper.point((metronome.maxX + arrow.minX) / 2, arrow.midY).tap()
             try paper.stay(away: false, after: "a touch between the shelf's buttons")
             paper.point(pencil.minX - 60, pencil.midY).tap()
             try paper.stay(away: false, after: "a touch of the top bar beside its buttons")
 
-            let pages = strip.value as? String
+            let pages = map.value as? String
             let notes = walk.element(id: "ml-notes").frame
             let right = paper.point(notes.maxX - SheetPaper.margin, notes.midY)
             // A third of the notes' width: more than half of a page's step (642 of the 13-inch iPad's 1376) and less than the
             // whole, past which the sheet goes two pages on and the one swipe back is not enough (run 51501117254).
             right.press(forDuration: 0.05, thenDragTo: paper.point(notes.maxX - SheetPaper.margin - notes.width / 3, notes.midY))
-            try walk.see("the next page by a swipe from the margin") { (strip.value as? String)?.contains("стр. 2–3") == true }
+            try walk.see("the next page by a swipe from the margin") { (map.value as? String)?.contains("стр. 2–3") == true }
             try paper.stay(away: false, after: "a swipe from the margin")
             walk.element(id: "ml-notes").swipeRight()
-            try walk.see("the first pages again") { strip.value as? String == pages }
+            try walk.see("the first pages again") { map.value as? String == pages }
             paper.left().press(forDuration: 2)
             try paper.stay(away: false, after: "two seconds on the margin")
             try walk.until("nothing chosen by it") { $0.span("sel") == nil && !$0.on("playing") }
@@ -229,23 +229,21 @@ final class PolkaPanelsAwayUITests: XCTestCase {
             for edge in [notes.minX + SheetPaper.edge, notes.maxX - SheetPaper.edge] {
                 try paper.hide(paper.point(edge, notes.midY))
                 try paper.show()
-                XCTAssertEqual(strip.value as? String, pages, "no page turned at the edge")
+                XCTAssertEqual(map.value as? String, pages, "no page turned at the edge")
             }
-            let thin = strip.frame.height
-            try walk.press(strip, "the piece's strip")
-            try walk.see("the strip open") { strip.frame.height > thin }
-            try paper.stay(away: false, after: "a touch of the strip")
+            map.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
+            try walk.see("the sheet led by the map") { map.value as? String != pages }
+            try paper.stay(away: false, after: "a touch of the map")
         }
     }
 
-    /// Test 5, steps 6–9: the panels put away while the bar is counted (4.2 s at 30 %; both touches go by places found
+    /// Test 5, steps 6–9: the panels put away while the two bars are counted (5 s at half the tempo; both touches go by places found
     /// before): the count goes on, then the music. Its digits are the picture's, for VoiceOver is not told of them.
     func testTheCountGoesOnWithThePanelsAway() throws {
         try WorkedPiece.untouched("away-count", of: self) { walk in
             let controls = PieceControls(walk: walk), paper = SheetPaper(walk: walk)
             try controls.choose(5, 6, Self.bars5to6)
-            try controls.speed(50)
-            for percent in [45, 40, 35, 30] { try controls.slower(to: percent) }
+            try controls.speed(.half)
             try controls.countIn(on: true)
             let sound = try walk.settled(walk.button("Слушать место"), "Play of the place").frame
             let play = paper.point(sound.midX, sound.midY), margin = paper.left()
@@ -318,9 +316,9 @@ final class PolkaPanelsAwayUITests: XCTestCase {
             let paper = SheetPaper(walk: walk)
             for landscape in [true, false] {
                 try turn(walk, landscape: landscape)
-                let strip = try walk.settled(walk.element(id: "ml-strip"), "the piece's strip").frame
+                let map = try walk.settled(walk.map, "the piece's map").frame
                 let library = walk.button("Библиотека").frame, screen = walk.app.windows.firstMatch.frame
-                for place in [CGPoint(x: screen.midX, y: library.midY), CGPoint(x: strip.midX, y: strip.midY), CGPoint(x: screen.midX, y: screen.maxY - 40)] {
+                for place in [CGPoint(x: screen.midX, y: library.midY), CGPoint(x: map.midX, y: map.midY), CGPoint(x: screen.midX, y: screen.maxY - 40)] {
                     try paper.hide()
                     try paper.show(paper.point(place.x, place.y))
                 }

@@ -37,7 +37,7 @@ final class PolkaShelfUITests: XCTestCase {
     }
 
     /// Test 2 of build 1.30 (IN-01): a touch a little beside a button is that button's; a finger that slides to its edge
-    /// still presses it and one led away does nothing; the piece's line takes a touch a little over it.
+    /// still presses it and one led away does nothing; the piece's map takes a touch a little over it.
     func testATouchBesideAButtonIsTheButtons() throws {
         try WorkedPiece.untouched("near-touch", of: self) { walk in
             let paper = SheetPaper(walk: walk)
@@ -56,9 +56,11 @@ final class PolkaShelfUITests: XCTestCase {
             try walk.until("60 points away it presses nothing") { $0.on("playing") }
             try walk.press(walk.button("Пауза"), "Pause")
 
-            let strip = walk.element(id: "ml-strip"), thin = strip.frame
-            paper.point(thin.midX, thin.minY - 8).tap()
-            try walk.see("the line open by a touch 8 points over it") { strip.frame.height > thin.height }
+            let map = walk.map.frame, shown = walk.map.value as? String
+            // Its element is what takes a touch: 12 over the 32 drawn.
+            paper.point(map.maxX - map.width / 10, map.minY + 4).tap()
+            try walk.see("the notes led on by a touch 8 points over the map drawn") { walk.map.value as? String != shown }
+            XCTAssertEqual(walk.map.frame, map, "the map at rest as it was")
         }
     }
 

@@ -66,6 +66,7 @@ final class PolkaPieceTools {
         rhythm.wire()
         window.wire(moved: cursorMoved)
         answersSound.wire()
+        score.notesChanged = { [weak self] in Task { await self?.reloadNotes(of: piece) } }
         hiding.wire(piece: piece)
         takes.wire(piece: piece, score: score)
         takes.stopNotes = stopNotes
@@ -112,6 +113,13 @@ final class PolkaPieceTools {
             hiding.end()
             panels.bringBack()
         }.store(in: &following)
+    }
+
+    /// What sounds and falls read again from music-core, once the notes of `piece` or its tempo are others; the sound goes on, the place and
+    /// what goes round stay.
+    func reloadNotes(of piece: OpenPiece) async {
+        await player.reload(piece: piece.id)
+        window.falling.roll.reload()
     }
 
     /// The empty paper round the notes, in the window round the lanes, or round two places side by side, touched by a finger
