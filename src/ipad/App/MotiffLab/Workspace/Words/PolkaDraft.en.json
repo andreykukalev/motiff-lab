@@ -46,6 +46,7 @@
   "polkaDraft.compare": "Compare with what is written",
   "polkaDraft.compare.choose": "What to compare and how",
   "polkaDraft.compare.none": "Nothing to compare yet: the one try is as written",
+  "polkaDraft.compare.byHand": "Close the notes being changed first",
   "polkaDraft.compare.with": "compare with",
   "polkaDraft.compare.how": "How to take turns",
   "polkaDraft.compare.whole": "whole",
