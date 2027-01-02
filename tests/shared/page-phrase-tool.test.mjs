@@ -32,14 +32,14 @@ test("the line with its ring follows the finger, the words stand beside it, and 
     const kit = { "--polka-measure-phrase-comma-above": "20px", "--polka-measure-phrase-boundary-ring": "24px", "--h-touch": "44px" };
     const posted = [], heard = {};
     const listen = { addEventListener: (kind, hears) => { heard[kind] = hears; } };
-    const children = [];
+    const children = [], view = { offsetLeft: 0, width: WIDTH }, shift = { left: 0, top: 0 };
     Object.assign(globalThis, {
         Element: FakeElement, getComputedStyle: () => ({ getPropertyValue: (name) => kit[name] ?? "" }),
-        window: { ...listen, scrollX: 0, scrollY: 0, webkit: { messageHandlers: { score: { postMessage: (message) => posted.push(message) } } } },
+        window: { ...listen, visualViewport: view, scrollX: 0, scrollY: 0, webkit: { messageHandlers: { score: { postMessage: (message) => posted.push(message) } } } },
         document: {
-            children, createElement: () => new FakeElement(), documentElement: { scrollWidth: WIDTH },
-            querySelector: (selector) => children.find((child) => selector.endsWith(`.${child.className}`)) ?? null, querySelectorAll: () => [],
-            body: { ...listen, scrollLeft: 0, scrollTop: 0, append: (child) => children.push(child), hasAttribute: () => false, getBoundingClientRect: () => ({ left: 0, top: 0 }) },
+            children, createElement: () => new FakeElement(), documentElement: { scrollWidth: 3 * WIDTH, clientWidth: WIDTH },
+            querySelector: (selector) => children.find((child) => selector.replace(/\[.*/, "").endsWith(`.${child.className}`)) ?? null, querySelectorAll: () => [],
+            body: { ...listen, scrollLeft: 0, scrollTop: 0, append: (child) => children.push(child), hasAttribute: () => false, getBoundingClientRect: () => shift },
         },
     });
     try {
@@ -62,18 +62,33 @@ test("the line with its ring follows the finger, the words stand beside it, and 
         assert.equal(grip.style.left, "478px", "the line itself goes to the next barline");
         assert.deepEqual([caption().style.left, caption().style.top], ["512px", "158px"], "to the right of the finger");
         heard.pointermove(at(620));
-        assert.equal(caption().style.left, "478px", "and to its left where the page ends");
+        assert.equal(caption().style.left, "478px", "and to its left where the screen ends, though the pages go on in a row");
+        Object.assign(view, { offsetLeft: 100, width: 500 });
+        heard.pointermove(at(490));
+        assert.equal(caption().style.left, "348px", "the screen's edge is what the zoom shows");
+        Object.assign(view, { offsetLeft: 0, width: WIDTH });
+        shift.left = -200;
+        heard.pointermove(at(560));
+        assert.equal(caption().style.left, "782px", "on a page further along the row");
+        heard.pointermove(at(620));
+        assert.equal(caption().style.left, "678px", "its own edge of the screen counts");
+        shift.left = 0;
+
+        children.splice(0);
+        drawBoundaries(geometry, sizes());
+        heard.pointermove(at(490));
+        assert.equal(children[0].style.left, "478px", "the line drawn again while it is led goes on");
 
         heard.pointermove(at(490));
         heard.pointerup(at(490));
         assert.deepEqual(posted, [{ phraseMoved: { from: 1920, to: 3840 } }]);
         assert.equal(caption(), undefined);
-        assert.equal(grip.style.left, "478px", "where it was let go, until the phrases are told");
+        assert.equal(children[0].style.left, "478px", "where it was let go, until the phrases are told");
 
         heard.pointerdown(at(490));
         heard.pointermove(at(620));
         heard.pointercancel(at(620));
-        assert.equal(grip.style.left, "278px");
+        assert.equal(children[0].style.left, "278px");
         assert.equal(posted.length, 1);
     } finally {
         for (const name of ["Element", "document", "window", "getComputedStyle"]) {

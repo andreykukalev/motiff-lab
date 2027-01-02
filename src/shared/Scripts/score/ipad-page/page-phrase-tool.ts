@@ -9,7 +9,7 @@ import { type PhraseBoundary, type SignSizes, boundaryCaption, boundaryDrop, bou
 import type { Rect } from "../page-reader.js";
 import { HOLD_SLOP } from "../../selection/selection-gesture.js";
 import { token } from "../../layout/tokens.js";
-import { documentPoint, post, state } from "./page-state.js";
+import { documentPoint, post, state, windowShift } from "./page-state.js";
 import { button, fitTo, moveTo } from "./page-phrase-elements.js";
 import { endAnchor, endOf, onsetOf, sizes, startAnchor, systemBottom } from "./page-phrase-places.js";
 import { paperTap, sheetOwner } from "./page-sheet.js";
@@ -95,7 +95,7 @@ export function phraseToolTap(event: MouseEvent, target: Element | null, bar: Sc
 }
 
 /** The boundary a pointer holds by its line: where the press came down, and where it would be let go now. */
-let drag: { pointer: number; grip: HTMLElement; boundary: PhraseBoundary; x: number; y: number; moving: boolean; to: number | null } | null = null;
+let drag: { pointer: number; boundary: PhraseBoundary; x: number; y: number; moving: boolean; to: number | null } | null = null;
 /** The click that ends a drag of a boundary is no tap on it. */
 let swallowNextClick = false;
 
@@ -110,7 +110,7 @@ export function listenPhraseTool(): void {
         }
         endDrag(false);
         swallowNextClick = false;
-        drag = { pointer: event.pointerId, grip, boundary, ...documentPoint(event), moving: false, to: null };
+        drag = { pointer: event.pointerId, boundary, ...documentPoint(event), moving: false, to: null };
     });
     window.addEventListener("pointermove", (event) => {
         if (drag?.pointer === event.pointerId) {
@@ -143,7 +143,7 @@ function moveDrag(point: { x: number; y: number }): void {
     const measures = sizes();
     drag.to = boundaryDrop(drag.boundary, stopAt(geometry, point.x, point.y));
     const stands = drag.to ?? drag.boundary.at;
-    standGrip(geometry, drag.grip, drag.boundary, stands, measures);
+    standGrip(geometry, drag.boundary, stands, measures);
     const words = boundaryCaption(shown.bars, drag.boundary, stands, shown.pieceEnd);
     const caption = document.createElement("div");
     caption.className = "phrase-caption";
@@ -151,13 +151,21 @@ function moveDrag(point: { x: number; y: number }): void {
     caption.hidden = words === "";
     document.body.append(caption);
     const right = point.x + measures.target / 2;
-    const fits = right + caption.offsetWidth <= document.documentElement.scrollWidth;
+    const fits = right + caption.offsetWidth <= visibleRight();
     moveTo(caption, fits ? right : point.x - measures.target / 2 - caption.offsetWidth, point.y - caption.offsetHeight / 2);
 }
 
-function standGrip(geometry: ScoreGeometry, grip: HTMLElement, boundary: PhraseBoundary, tick: number, measures: SignSizes): void {
+/** The right edge of what is seen of the page, at its zoom, in the document's pixels: in «По страницам» the document is as wide as all the pages. */
+function visibleRight(): number {
+    const view = window.visualViewport;
+    return (view === null ? document.documentElement.clientWidth : view.offsetLeft + view.width) - windowShift().x;
+}
+
+/** Stands the boundary's line at `tick`: the one drawn now, as the signs may be drawn again while it is led. */
+function standGrip(geometry: ScoreGeometry, boundary: PhraseBoundary, tick: number, measures: SignSizes): void {
     const box = gripBox(geometry, boundary, tick, measures);
-    if (box !== null) {
+    const grip = document.querySelector<HTMLElement>(`button.phrase-boundary[data-at="${boundary.at}"]`);
+    if (box !== null && grip !== null) {
         fitTo(grip, box);
     }
 }
@@ -167,14 +175,14 @@ export function endDrag(dropped: boolean): void {
     if (drag === null) {
         return;
     }
-    const { grip, boundary, moving, to } = drag;
+    const { boundary, moving, to } = drag;
     drag = null;
     clearCaption();
     swallowNextClick = dropped && moving;
     if (dropped && moving && to !== null) {
         post({ phraseMoved: { from: boundary.at, to } });
     } else if (moving && state.geometry !== null) {
-        standGrip(state.geometry, grip, boundary, boundary.at, sizes());
+        standGrip(state.geometry, boundary, boundary.at, sizes());
     }
 }
 

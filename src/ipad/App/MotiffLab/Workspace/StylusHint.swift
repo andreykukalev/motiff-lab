@@ -1,6 +1,6 @@
 import UIKit
 
-/// The one hint of the stylus (behavior.md, 4.11.9, «Первый раз»; canvas ST-17): after the very first stroke on this iPad it says for
+/// The one hint of the stylus (behavior.md, 4.11.9, «Первый раз»; canvas ST-17): after the first stroke kept with the pencil's panel closed it says, once on this iPad, for
 /// the kit's time how the palette opens, by the squeeze where the stylus is an Apple Pencil Pro whose squeeze the iPad leaves to the
 /// app, else by the tip held. Whoever has opened the palette already is told nothing.
 @MainActor

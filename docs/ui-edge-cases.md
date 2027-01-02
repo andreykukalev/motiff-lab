@@ -3690,7 +3690,7 @@ Canvas B-23; brief of 29.12, parts 1 and 9.
 - `E-phrase-apart-2` · A bookmark with a name stands on the place made a phrase · the phrase takes the name, the bookmark stays; the
   phrase taken away, the bookmark is still there with its name · self-decided, 1.30/09 · `OwnPhraseMadeFacadeTests.cs`
 - `E-phrase-apart-3` · The pencil touches a phrase's edge with music no phrase holds beside it · the phrase goes, as it has no other
-  edge there, told «Фраза 2 убрана» with «Вернуть»; an edge two phrases share makes them one, as before · self-decided ·
+  edge there, told «Фраза 2 убрана» as `E-phrase-tool-1` says; an edge two phrases share makes them one, as before · self-decided ·
   `OwnPhrasesApartTests.cs`, `phrase-signs.test.mjs`
 - `E-phrase-apart-4` · A phrase's own edge is dragged towards the next phrase · it goes as far as that phrase and may touch it; from
   then on the two share the boundary · self-decided · `phrase-signs.test.mjs`, `OwnPhrasesApartTests.cs`
@@ -3716,7 +3716,8 @@ Canvas B-23; brief of 29.12, parts 1 and 9.
 - `E-phrase-divide-6` · A boundary set, moved or taken away leaves a phrase with no name exactly on a place the musician named · the phrase takes that
   name, as «Сделать фразой» does, so the word stays in the notes, by the number · «Имя места» · `OwnPhraseMadeFacadeTests.cs`
 - `E-phrase-tool-1` · A boundary set, moved or taken away with the pencil's tool, and its «Отменить» · seen in the notes and told to VoiceOver alone: no line over the shelf, as
-  B-17 draws none and «Отменить» is in the panel or over the sign; with the pencil away it is told over the shelf with «Отменить» · `PolkaPlacePhraseTests`
+  B-17 draws none and «Отменить» is in the panel or over the sign; with the pencil away it is told over the shelf with «Отменить»;
+  what is done from the place's panel (a name, «Сделать фразой», «Убрать фразу») is told over the shelf always · `PolkaPlacePhraseTests`
 - `E-phrase-sight-1` · «Игра с листа» starts while the pencil is on · the pencil is put away (sight-reading shows no
   boundaries, so no touch there may set or take one); the page takes no tap or drag for the tool in concert mode
   either; back from sight-reading the pencil stays away until it is taken again · review of #1072 (MUST 1), as

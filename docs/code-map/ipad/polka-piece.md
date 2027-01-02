@@ -39,7 +39,7 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   the pictures of the phrases' starts (`excerpts`). `place` (the own phrase or part the place is), `leafing`, `words(of:titled:)` (`PlaceName`), `choose`, `showInNotes`, `listen`,
   `partsLost` (the parts' boundaries an edit took with it), `name`, `nameGiven(to:)`, `make` («Сделать фразой»), `remove` and `putPhraseBack`
   («Убрать фразу», «Вернуть»), `editBoundary`, `undoEdit`, each edit told with
-  «Отменить» (`wire` takes `PhraseSignsModel.boundaryEdited`), `setPencil`, `offerPencilHint`, `closePencilHint`,
+  «Отменить», a boundary's to VoiceOver alone while the pencil's tool is on (`wire` takes `PhraseSignsModel.boundaryEdited`), `setPencil`, `offerPencilHint`, `closePencilHint`,
   `endPencilHint`. The phrases, their edits and their Undo stay `SelectionModel`'s through `ScoreController.phraseSigns`.
 - `PolkaPieceLeafing.swift`: `PolkaPieceLeafing` (`phrases.leafing`), «Стр. | Фразы» (#1414): what the shelf's arrows step by and the map is divided by
   (`by`, kept for the piece on this iPad, `ViewStates.leafing`; `choosable` with own phrases only), the pages each arrow brings (`next`) and where each page starts

@@ -119,7 +119,7 @@ final class PolkaPiecePhrases: ObservableObject {
         let request = facadeRequest(["name": ["at": Int(place.ticks.lowerBound), "part": place.part != nil, "name": name] as [String: Any]])
         Task {
             guard await score.phraseSigns.editPhrases(request), score.selectionModel.phrases?.state != before?.state else { return }
-            tellEdited(name.isEmpty ? text["polkaPiece.name.gone"] : text.format("polkaPiece.name.done", name), before: before, edited: nil)
+            host?.show(edited(name.isEmpty ? text["polkaPiece.name.gone"] : text.format("polkaPiece.name.done", name), before: before))
         }
     }
 
@@ -132,7 +132,7 @@ final class PolkaPiecePhrases: ObservableObject {
                   let made = score.selectionModel.phrases?.unit(at: chosen.onset) else { return }
             // The musician set phrases by themselves: the pencil's first-open line has nothing more to say (answer 7 of 22.12).
             endPencilHint()
-            tellEdited(text.format("polkaPiece.makePhrase.done", String(made.number)), before: before, edited: nil)
+            host?.show(edited(text.format("polkaPiece.makePhrase.done", String(made.number)), before: before))
         }
     }
 
@@ -142,7 +142,7 @@ final class PolkaPiecePhrases: ObservableObject {
         let before = score.selectionModel.phrases
         Task {
             guard await score.phraseSigns.editPhrases(facadeRequest(["unmake": Int(phrase.onset)])) else { return }
-            tellGone(phrase, before: before)
+            host?.show(gone(phrase, before: before))
         }
     }
 
@@ -177,31 +177,34 @@ final class PolkaPiecePhrases: ObservableObject {
         case .set:
             // The musician's first own boundary ends the pencil's first-open line for every piece (answer 7 of 22.12).
             endPencilHint()
-            tellEdited(text["polkaPiece.boundary.set"], before: before, edited: nil)
+            tell(edited(text["polkaPiece.boundary.set"], before: before))
         case .remove(let at):
             // A phrase's own edge, no other's: the phrase went with it.
-            if let phrase = before?.alone(at: at) { return tellGone(phrase, before: before) }
-            tellEdited(text["polkaPiece.boundary.removed"], before: before, edited: Int(at))
+            if let phrase = before?.alone(at: at) { return tell(gone(phrase, before: before)) }
+            tell(edited(text["polkaPiece.boundary.removed"], before: before, at: Int(at)))
         case .move(let from, _):
-            tellEdited(text["polkaPiece.boundary.moved"], before: before, edited: Int(from))
+            tell(edited(text["polkaPiece.boundary.moved"], before: before, at: Int(from)))
         }
     }
 
-    private func tellGone(_ phrase: PhraseUnit, before: PiecePhrases?) {
-        tellEdited(text.format("polkaPiece.phrase.removed", String(phrase.number)), before: before, edited: nil, offer: .putPhraseBack)
+    private func gone(_ phrase: PhraseUnit, before: PiecePhrases?) -> PolkaSessionNotice {
+        edited(text.format("polkaPiece.phrase.removed", String(phrase.number)), before: before, offer: .putPhraseBack)
     }
 
-    /// An edit of the phrases told with «Отменить» (or `offer`), and to VoiceOver; after its words, the parts'
-    /// boundaries the edit took with it (`edited`, the boundary edited itself, is none of them).
-    private func tellEdited(_ words: String, before: PiecePhrases?, edited: Int?, offer: PolkaSessionNotice.Offer = .undoPhrases) {
-        let lost = Self.partsLost(before: before?.state.cuts ?? [], after: score.selectionModel.phrases?.state.cuts ?? [], edited: edited)
-        tell(PolkaSessionNotice(text: words, detail: lost > 0 ? text.format("polkaPiece.partsGone", String(lost)) : nil, offer: offer))
+    /// What an edit of the phrases is told with: «Отменить» (or `offer`) and, after its words, the parts' boundaries
+    /// the edit took with it (the boundary edited itself, `at`, is none of them).
+    private func edited(_ words: String, before: PiecePhrases?, at: Int? = nil, offer: PolkaSessionNotice.Offer = .undoPhrases) -> PolkaSessionNotice {
+        let lost = Self.partsLost(before: before?.state.cuts ?? [], after: score.selectionModel.phrases?.state.cuts ?? [], edited: at)
+        return PolkaSessionNotice(text: words, detail: lost > 0 ? text.format("polkaPiece.partsGone", String(lost)) : nil, offer: offer)
     }
 
-    /// Told over the shelf; while the pencil's tool is on, whose «Отменить» stands in its panel or over its sign, only to VoiceOver (B-17 draws no line).
+    /// A boundary's edit or a step back told over the shelf; while the pencil's tool is on, whose «Отменить» stands in its panel or over its sign,
+    /// only to VoiceOver (B-17 draws no line). What is done from the place's panel is always told over the shelf.
     private func tell(_ notice: PolkaSessionNotice) {
         guard score.phraseSigns.tool else { host?.show(notice); return }
-        UIAccessibility.post(notification: .announcement, argument: [notice.text, notice.detail].compactMap { $0 }.joined(separator: ". "))
+        // A notice still standing offers to take back an earlier edit, and its button would take back this one.
+        host?.closeNotice()
+        UIAccessibility.post(notification: .announcement, argument: notice.said)
     }
 
     /// How many parts' boundaries an edit of a phrase's boundary took with it (brief 4.3.19): those of `before` that
