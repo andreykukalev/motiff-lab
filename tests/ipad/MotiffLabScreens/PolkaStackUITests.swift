@@ -16,13 +16,15 @@ final class PolkaStackUITests: XCTestCase {
                 let piece = walk.button(beginning: title)
                 if !piece.waitForExistence(timeout: 5) { try walk.press(walk.button(beginning: "Классика"), "the section «Классика»") }
                 try walk.press(piece, "«\(title)»", timeout: 10)
+                try opened(walk, title)
                 try walk.press(walk.button("Библиотека"), "the way back to the library", timeout: 30)
             }
             try walk.press(walk.button(beginning: "Недавние"), "«Недавние»")
             try walk.press(walk.button(beginning: "Добавить в стопку: Für Elise"), "the sign at Für Elise")
             try walk.press(walk.button(beginning: "Добавить в стопку: Менуэт"), "the sign at the minuet")
             walk.shot("stack-recent")
-            try walk.press(walk.button(beginning: "Für Elise"), "Für Elise")
+            try walk.press(row(walk, "Für Elise"), "Für Elise's row")
+            try opened(walk, "Für Elise")
             try underTheTitle(walk)
             try walk.press(walk.button("Библиотека"), "the way back to the library", timeout: 10)
             try walk.press(walk.button(beginning: "Стопка"), "the section «Стопка»")
@@ -61,6 +63,17 @@ final class PolkaStackUITests: XCTestCase {
         try walk.need(walk.element("Найдено"), "what is found")
         XCTAssertFalse(walk.button(beginning: "Убрать из стопки: Прелюдия").exists, "only what is found")
         walk.shot("stack-search")
-        try walk.press(walk.button(beginning: "Für Elise,"), "the open piece's row, which closes the list")
+        try walk.press(row(walk, "Für Elise"), "the open piece's row, which closes the list")
+    }
+
+    /// A piece's row, in the library or under the title. The title of a piece begins as its row does, and the tree has it while the
+    /// piece's screen is hidden behind the library too.
+    private func row(_ walk: Walk, _ title: String) -> XCUIElement {
+        walk.app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@ AND NOT label ENDSWITH %@", title, "Другая пьеса")).firstMatch
+    }
+
+    /// The library gives way to the piece; what its screen has, one hidden behind the library has as well.
+    private func opened(_ walk: Walk, _ title: String) throws {
+        try walk.see("«\(title)» opened", timeout: 30) { !walk.button(beginning: "Классика").exists }
     }
 }
