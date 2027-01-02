@@ -123,6 +123,30 @@ final class PdfStylusTests: XCTestCase {
         XCTAssertTrue(pen.canUndo, "kept first")
     }
 
+    /// E-stylus-52, 11, 45: where the stylus writes at once the pages are written on between two strokes too, and the sign stays where it stands.
+    func testWithTheStylusWritingAtOnceThePagesWaitLongerAndTheSignStays() async throws {
+        let session = try await session(), stylus = session.stylus, ink = session.pdf.ink, right = stylus.side.onRight
+        let leaned = UserDefaults.standard.object(forKey: StylusSide.leftHandKey)
+        StylusAtOnce.shared.on = true
+        defer {
+            StylusAtOnce.shared.on = false
+            UserDefaults.standard.set(leaned, forKey: StylusSide.leftHandKey)
+        }
+        ink.hold(true, pencil: true)
+        ink.ended(try line(session))
+        ink.hold(false, pencil: true)
+        await until(5) { stylus.writes.canUndo }
+        try await Task.sleep(for: .milliseconds(200))
+        XCTAssertTrue(stylus.writes.writing)
+        stylus.side.writes(leaning: right ? InkGesture.leansFrom : -InkGesture.leansFrom)
+        session.take(.draw(.pencil))
+        XCTAssertEqual(stylus.side.onRight, right, "under the finger")
+        session.take(nil)
+        StylusAtOnce.shared.on = false
+        session.take(.draw(.pencil))
+        XCTAssertEqual(stylus.side.onRight, stylus.side.leftHand)
+    }
+
     /// #1496: the piece is to open again from its file: the stroke in hand is finished and kept first, then none begins and no step goes
     /// until the piece stays after all.
     func testNothingIsWrittenOnAPieceAboutToOpenAgain() async throws {

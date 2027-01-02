@@ -16,6 +16,8 @@ final class PencilPanel: ObservableObject {
     private var isOn: @MainActor () -> Bool = { false }
     /// Turns the pencil on with the tool last in hand, or off.
     private(set) var turn: @MainActor (Bool) -> Void = { _ in }
+    /// What takes the tool that is on now again.
+    private var again: @MainActor () -> @MainActor () -> Void = { {} }
     private weak var panels: PolkaPanelsAway?
     private var idles: Task<Void, Never>?
     private var following: Set<AnyCancellable> = []
@@ -28,8 +30,11 @@ final class PencilPanel: ObservableObject {
     }
 
     /// Follows the panels round its sheet, however they are put away, and the switch. Once, from the session.
-    func follow(_ panels: PolkaPanelsAway, isOn: @escaping @MainActor () -> Bool, turn: @escaping @MainActor (Bool) -> Void) {
-        (self.panels, self.isOn, self.turn) = (panels, isOn, turn)
+    func follow(
+        _ panels: PolkaPanelsAway, isOn: @escaping @MainActor () -> Bool, turn: @escaping @MainActor (Bool) -> Void,
+        again: @escaping @MainActor () -> @MainActor () -> Void
+    ) {
+        (self.panels, self.isOn, self.turn, self.again) = (panels, isOn, turn, again)
         panels.$away.dropFirst().filter { $0 }.sink { [weak self] _ in self?.close() }.store(in: &following)
         // Read on the next turn of the main queue, once the change it tells of is made.
         atOnce.$on.dropFirst().receive(on: DispatchQueue.main).sink { [weak self] _ in self?.switched() }.store(in: &following)
@@ -64,18 +69,23 @@ final class PencilPanel: ObservableObject {
     /// The paper touched: by a finger, or by the palm beside the stylus, whose `hand` then puts it back; nil for the stylus itself.
     func paperTouched(beside hand: StylusHand? = nil) {
         guard hand?.rests != true, let panels else { return }
-        let (away, open) = (panels.away, shows)
+        let (away, open, tool) = (panels.away, shows, again())
         if isOn(), away { close() } else { panels.paperTouched() }
         guard panels.away != away || shows != open else { return }
         hand?.did { [weak self] in
             if panels.away != away { away ? panels.hide() : panels.bringBack() }
-            if open { self?.comesBack() }
+            if open { self?.comesBack(with: tool) }
         }
     }
 
-    private func comesBack() {
-        if !isOn() { turn(true) }
+    private func comesBack(with tool: @MainActor () -> Void) {
+        if !isOn() { tool() }
         open = true
+    }
+
+    /// The sheet may have closed for writing, and its tool gone with it: the panel goes too.
+    func sheetChanged() {
+        if open, !isOn() { open = false }
     }
 
     /// A finger's tap on the music, which while the pencil is on is a touch of the paper as long as there is something to take away. Whether it was.

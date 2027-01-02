@@ -6,6 +6,7 @@ import SwiftUI
 struct PolkaPenSettings<Pen: PenHolder>: View {
     let text: UIText
     @ObservedObject var pen: Pen
+    @Environment(\.polkaSwatchWidth) private var width
 
     var body: some View {
         let hand = pen.pen.inHand
@@ -45,10 +46,22 @@ struct PolkaPenSettings<Pen: PenHolder>: View {
         let chosen = pen.pen.has(choice)
         return Button { pen.pen.take(choice) } label: {
             PolkaPenSample(choice: choice, size: PolkaStylusMeasure.swatchDot, tint: PolkaColor.ink, dots: PolkaPenSample.inPanel)
-                .frame(width: PolkaStylusMeasure.swatchWidth, height: PolkaMeasure.footToolHeight)
+                .frame(width: width, height: PolkaMeasure.footToolHeight)
         }
         .buttonStyle(PolkaFaceStyle(on: chosen, quiet: true))
         .accessibilityLabel(text[choice.words])
         .polkaSelected(chosen)
+    }
+}
+
+/// How wide a colour or a thickness of the panel is: the kit's touch, and as the canvas draws it only where the one row has no more room (ST-13).
+private struct PolkaSwatchWidth: EnvironmentKey {
+    static let defaultValue = PolkaSize.touchMin
+}
+
+extension EnvironmentValues {
+    var polkaSwatchWidth: CGFloat {
+        get { self[PolkaSwatchWidth.self] }
+        set { self[PolkaSwatchWidth.self] = newValue }
     }
 }

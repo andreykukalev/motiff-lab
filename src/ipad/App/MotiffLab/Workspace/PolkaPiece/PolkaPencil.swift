@@ -41,7 +41,7 @@ struct PolkaPencil {
 
     /// The tool the pencil opens with: the one last in hand, the eraser too, or, on notes that take no marks (in another key), the phrases'.
     var first: PolkaPencilTool {
-        score.penRefusal == nil ? .draw(score.penModel.pen.active.hand) : .boundary
+        score.penRefusal == nil ? .draw(score.penModel.pen.lasting) : .boundary
     }
 
     /// The pencil put away by what takes the notes (the panel «Падающие ноты», sight-reading, another view over them): no tool is
@@ -130,7 +130,7 @@ struct PolkaPencil {
         } else {
             score.penModel.stopDrawing()
         }
-        if !was { score.stylus.side.settle() }
+        if !was { score.stylus.signComes() }
         score.stylus.panel.taken(tool != nil, was: was)
         if tool != nil { phrases.closePencilHint() }
     }

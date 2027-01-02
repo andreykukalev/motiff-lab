@@ -43,6 +43,11 @@ extension SheetStylus {
         applyInput()
     }
 
+    /// The pencil is turned on, and its sign takes its side, unless it stands there already, as it does where the stylus writes at once.
+    func signComes() {
+        if !StylusAtOnce.shared.on || pen?.penOn != true { side.settle() }
+    }
+
     var canGoBack: Bool { pen.map { $0.penOn && $0.canUndo } ?? false && ink?.rests != true }
     var canGoForward: Bool { pen.map { $0.penOn && $0.canRedo } ?? false && ink?.rests != true }
 

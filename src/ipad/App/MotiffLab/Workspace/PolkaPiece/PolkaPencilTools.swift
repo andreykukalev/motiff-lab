@@ -23,12 +23,8 @@ struct PolkaPencilTools<Settings: View>: View {
 
     var body: some View {
         ViewThatFits(in: .horizontal) {
-            HStack(spacing: 0) {
-                hands
-                PolkaPencilGap()
-                set
-                ends
-            }
+            row
+            row.environment(\.polkaSwatchWidth, PolkaStylusMeasure.swatchWidth)
             VStack(spacing: PolkaSpace.xs) {
                 HStack(spacing: 0) { hands }
                 HStack(spacing: 0) {
@@ -43,6 +39,15 @@ struct PolkaPencilTools<Settings: View>: View {
         .accessibilityElement(children: .contain)
         .accessibilityLabel(text["polkaPiece.pencil"])
         .accessibilityIdentifier("ml-pencil-capsule")
+    }
+
+    private var row: some View {
+        HStack(spacing: 0) {
+            hands
+            PolkaPencilGap()
+            set
+            ends
+        }
     }
 
     /// Its narrowest form, for the body and for the test of it: what does not fit moves under a finger.

@@ -111,7 +111,10 @@ final class ScoreStylus: SheetStylus {
     func look() {
         guard let score else { return }
         // The panel's tool waits for nothing: notes that open again are the stylus's.
-        if !opens { score.penModel.stopDrawing() }
+        if !opens {
+            score.penModel.stopDrawing()
+            panel.sheetChanged()
+        }
         guard score.penModel.penOn != opens else { return }
         // What was chosen on the piece's PDF meanwhile; the fill just taken from the phrases' or the fingers' tool is not kept there.
         if opens {
@@ -231,8 +234,7 @@ final class ScoreStylus: SheetStylus {
 
     /// Whether a dot at a point of the page took the panels away instead of staying (`PencilPanel`): the stylus's on the empty paper, a
     /// finger's anywhere.
-    @discardableResult
-    private func takesAway(_ dot: [String: Double], byPencil: Bool) async -> Bool {
+    func takesAway(_ dot: [String: Double], byPencil: Bool) async -> Bool {
         guard panel.stands else { return false }
         if byPencil, (try? await score?.scorePage.call(.onPaper, dot)) as? Bool != true { return false }
         panel.paperTouched()
@@ -249,18 +251,22 @@ final class ScoreStylus: SheetStylus {
 
     /// The eraser moved (InkInput, BUG-05): its points go to the pen in the page's pixels, with how far round them its ring
     /// reaches there (`reach` on the screen), which is what it takes, zoomed in or not (PenModel.rub). A dot that closed the palette
-    /// took nothing.
+    /// took nothing, nor does one that took the panels away.
     func rubbed(_ points: [CGPoint], reach: CGFloat, lifted: Bool, press: [InkSample] = []) {
         if showDrawings() { onlyShows = true }
         defer { if lifted { onlyShows = false } }
         guard !onlyShows, let score else { return }
         if lifted, palette.onlyClosed(press) { return score.ink.unrubbed() }
         let web = score.webView
+        let rubs: @MainActor () -> Void = { [weak score, piece = score.piece?.id] in
+            score?.penModel.rub(points.map(web.pagePoint), reach: reach / web.shownZoom, lifted: lifted, in: piece)
+        }
         if lifted, panel.stands, InkSample.isDot(press, within: PolkaStylusMeasure.stroke), let point = press.first?.point {
             let (dot, byPencil) = (web.pagePoint(point), score.ink.stroke.byPencil)
-            Task { await takesAway(dot, byPencil: byPencil) }
+            Task { await takesAway(dot, byPencil: byPencil) ? score.ink.unrubbed() : rubs() }
+        } else {
+            rubs()
         }
-        score.penModel.rub(points.map(web.pagePoint), reach: reach / web.shownZoom, lifted: lifted, in: score.piece?.id)
     }
 
     /// How the stroke beginning now looks while it is written, at the page's zoom and in its colours (PenModel.liveStyle).

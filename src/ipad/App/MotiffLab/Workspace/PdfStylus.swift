@@ -30,6 +30,7 @@ final class PdfStylus: SheetStylus {
     private let piece: OpenPiece
     private lazy var palm = PalmTouches(hand: hand)
     private var following: Set<AnyCancellable> = []
+    private var written: Task<Void, Never>?
 
     var pen: (any PenHolder)? { writes }
     var ink: InkInput? { pdf.ink }
@@ -78,6 +79,7 @@ final class PdfStylus: SheetStylus {
     private func look() {
         if !opens {
             writes.stopDrawing()
+            panel.sheetChanged()
             palette.close()
         }
         guard writes.penOn != opens else { return }
@@ -103,16 +105,18 @@ final class PdfStylus: SheetStylus {
 
     /// The stylus or a finger that writes came to the page (`down`) or left it.
     private func pressed(_ down: Bool, byPencil: Bool) {
+        written?.cancel()
         if down {
             writes.writing = true
             _ = came(pdf.ink.stroke, byPencil: byPencil)
         } else {
             hand.stylus(down: false)
             panel.used()
-            // Until it is kept.
-            Task {
+            // Until it is kept; where the stylus writes at once, until the time the pencil would be on unused (E-stylus-52).
+            written = Task {
                 await writes.keepLast()
-                if !pdf.ink.down { writes.writing = false }
+                if StylusAtOnce.shared.on { try? await Task.sleep(for: .seconds(PolkaBehavior.penIdleOff)) }
+                if !Task.isCancelled, !pdf.ink.down { writes.writing = false }
             }
         }
     }

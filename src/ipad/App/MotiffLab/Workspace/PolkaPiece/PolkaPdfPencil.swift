@@ -6,7 +6,10 @@ extension PolkaPdfSession {
     func wireStylus() {
         PieceFileKeeper.shared.keep(piece, with: stylus)
         stylus.goes = { [weak self] in self?.go(to: $0) }
-        stylus.panel.follow(panels) { [weak self] in self?.pencil != nil } turn: { [weak self] in self?.turnPencil($0) }
+        stylus.panel.follow(panels) { [weak self] in self?.pencil != nil } turn: { [weak self] in self?.turnPencil($0) } again: { [weak self] in
+            let tool = self?.pencil
+            return { self?.take(tool) }
+        }
         stylus.tells.said = { [text] kind, move in PolkaStylusTells.say(kind, move, text) }
         stylus.writes.lost = { [text, told] in told.show(PolkaStylusTells.lost(text)) }
     }
@@ -23,13 +26,13 @@ extension PolkaPdfSession {
         } else {
             stylus.writes.stopDrawing()
         }
-        if !was { stylus.side.settle() }
+        if !was { stylus.signComes() }
         stylus.panel.taken(pencil != nil, was: was)
     }
 
     /// The pencil turned on with the tool last in hand, or off.
     func turnPencil(_ on: Bool) {
-        take(on ? .draw(stylus.writes.pen.active.hand) : nil)
+        take(on ? .draw(stylus.writes.pen.lasting) : nil)
     }
 }
 

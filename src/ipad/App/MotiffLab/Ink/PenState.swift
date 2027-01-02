@@ -82,6 +82,9 @@ struct PenState: Equatable {
         return active.hand
     }
 
+    /// What stays in hand: the tool, or the panel's fill.
+    var lasting: Hand { fillLasts ? .fill : active.hand }
+
     /// The writing tool in hand, or the one before the eraser.
     var writing: ActiveTool {
         guard active == .eraser else { return active }

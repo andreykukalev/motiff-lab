@@ -9,6 +9,8 @@ final class PencilPanelTests: XCTestCase {
     private let defaults = UserDefaults(suiteName: "PencilPanelTests")!
     private let panels = PolkaPanelsAway()
     private var on = false
+    /// The tool taken again by what the palm did, by the one that was on.
+    private var tool = "pencil"
 
     override func setUp() async throws {
         defaults.removePersistentDomain(forName: "PencilPanelTests")
@@ -19,7 +21,16 @@ final class PencilPanelTests: XCTestCase {
         panel.follow(panels) { [weak self] in self?.on ?? false } turn: { [weak self, weak panel] now in
             let was = self?.on ?? false
             self?.on = now
+            if now { self?.tool = "pencil" }
             panel?.taken(now, was: was)
+        } again: { [weak self, weak panel] in
+            let had = self?.tool
+            return {
+                let was = self?.on ?? false
+                self?.on = true
+                if let had { self?.tool = had }
+                panel?.taken(true, was: was)
+            }
         }
         return panel
     }
@@ -73,6 +84,29 @@ final class PencilPanelTests: XCTestCase {
         XCTAssertTrue(panel.shows && !panels.away)
         panel.paperTouched(beside: hand)
         XCTAssertTrue(panel.shows && !panels.away, "nor does it do anything beside the stylus")
+    }
+
+    func testThePalmsTouchGivesBackTheToolThatWasOn() {
+        let atOnce = StylusAtOnce(store: defaults)
+        atOnce.on = true
+        let panel = made(atOnce), hand = StylusHand()
+        panel.turn(true)
+        tool = "fill"
+        panel.paperTouched(beside: hand)
+        XCTAssertFalse(on)
+        hand.stylus(down: true)
+        XCTAssertTrue(on && panel.shows)
+        XCTAssertEqual(tool, "fill", "not the one the pencil opens with")
+    }
+
+    func testThePanelGoesWithASheetThatClosesForWriting() {
+        let panel = made()
+        panel.turn(true)
+        panel.sheetChanged()
+        XCTAssertTrue(panel.open)
+        on = false
+        panel.sheetChanged()
+        XCTAssertFalse(panel.open)
     }
 
     func testWithTheStylusWritingAtOncePanelClosedIsThePencilOff() async {

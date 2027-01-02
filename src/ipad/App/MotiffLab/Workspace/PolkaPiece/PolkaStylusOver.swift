@@ -33,6 +33,9 @@ extension PolkaPencil {
         score.stylus.panel.follow(session.tools.panels) { [weak session] in session.map { PolkaPencil($0).tool != nil } ?? false } turn: { [weak session] on in
             guard let pencil = session.map(PolkaPencil.init) else { return }
             pencil.take(on ? pencil.first : nil)
+        } again: { [weak session] in
+            let tool = session.flatMap { PolkaPencil($0).tool }
+            return { if let session { PolkaPencil(session).take(tool) } }
         }
         score.stylus.tells.lost = { [weak session] in
             guard let session, session.piece.triesChange() else { return }

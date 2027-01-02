@@ -13,6 +13,8 @@ final class ScoreStylusTests: XCTestCase {
         var signs = false
         /// No bar is found for a stroke.
         var noBars = false
+        /// Every dot lands on the empty paper.
+        var paper = false
         private(set) var commands: [PageCommand] = []
         /// How far round the eraser's points its press reaches, in the page's pixels.
         private(set) var reach: Double?
@@ -23,6 +25,7 @@ final class ScoreStylusTests: XCTestCase {
             commands.append(command)
             switch command {
             case .pressSign: return signs
+            case .onPaper: return paper
             case .rub:
                 reach = (argument as? [String: Any])?["reach"] as? Double
                 return nil
@@ -242,6 +245,19 @@ final class ScoreStylusTests: XCTestCase {
         await comes { self.page.commands.contains(.rubEnd) }
         XCTAssertEqual(page.commands.filter { $0 == .rubEnd }.count, 1, "the press after it rubs")
         XCTAssertEqual(try XCTUnwrap(page.reach), 6, accuracy: 0.01, "as much as its ring shows (ST-16)")
+    }
+
+    /// 4.11.9, «Слои»: the eraser's dot that takes the panels away takes nothing else.
+    func testAnErasersDotThatTakesThePanelsAwayRubsNothingOut() async throws {
+        let score = try await notes(), panels = PolkaPanelsAway(), at = CGPoint(x: 50, y: 50)
+        score.stylus.panel.follow(panels) { true } turn: { _ in } again: { {} }
+        page.paper = true
+        score.stylus.rubbed([at], reach: 6, lifted: true, press: [InkSample(at)])
+        await comes { self.page.commands.contains(.rubEnd) }
+        XCTAssertTrue(panels.away)
+        XCTAssertFalse(page.commands.contains(.rub))
+        score.stylus.rubbed([at], reach: 6, lifted: true, press: [InkSample(at)])
+        await comes({ self.page.commands.contains(.rub) }, "nothing to take away: it rubs")
     }
 
     func testAPressOfASignLeavesNothingAndADotOnPaperOrALineOverASignStays() async throws {

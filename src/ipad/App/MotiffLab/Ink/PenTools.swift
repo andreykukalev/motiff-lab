@@ -57,10 +57,10 @@ extension PenHolder {
         pen.place()
     }
 
-    /// The pencil's tools are put away, and the fill goes with them.
+    /// The pencil's tools are put away, and the fill goes with them; the panel's stays with the stylus that writes at once (E-stylus-45).
     func stopDrawing() {
         guard fingerOn else { return }
         fingerOn = false
-        pen.endFill()
+        if !(StylusAtOnce.shared.on && pen.fillLasts) { pen.endFill() }
     }
 }

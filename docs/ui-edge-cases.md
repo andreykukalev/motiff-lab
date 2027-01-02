@@ -5011,7 +5011,7 @@ What this part says of writing holds while the pencil is on.
 - `E-stylus-10` · «Назад», «вперёд» and the pencil's sign · the sign stands for as long as the pencil is on, and with «Стилус сразу пишет» wherever the stylus
   writes; the steps over it while the pencil's panel is closed, each only while it has something to do · ST-02, ST-03, ST-16 · `PencilPanelTests`
 - `E-stylus-11` · Which side they stand at · opposite the writing hand, told by the barrel's lean and kept on the iPad; it is taken as the pencil is turned on, so
-  nothing moves while it shows · ST-19; the moment self-decided · `StylusSideTests`
+  nothing moves while it shows; with «Стилус сразу пишет» the sign stands from the piece's opening and keeps its side until the next one · ST-19; the moment self-decided · `StylusSideTests`
 - `E-stylus-12` · The step taken back or done again is out of view · the notes go to its bar first and stand 0.3 s, then it goes ·
   ST-03; zoomed in, to the bar's middle; the time self-decided · `page-resting.test.mjs`, `PenModelTests.testAStepIsShownFirstAndTheMarginToldOfEach`
 - `E-stylus-13` · What is a step · a stroke, a press of the eraser, a fill of bars, a label led; a finger's digit, a place, a phrase and a note
@@ -5105,9 +5105,9 @@ What this part says of writing holds while the pencil is on.
 - `E-stylus-43` · The stylus comes down while its palm writes as a finger · the palm's stroke goes, what it rubbed out comes back, and the stylus's begins there · self-decided · `FingerToolTests.testTheStylusTakesItsPalmsStrokeOver`
 - `E-stylus-44` · The eraser under a finger · 24 pt under a finger, 12 under the stylus, at one time too, on the screen; what is left ends at the ring's edge, on a PDF as
   on the notes · 4.11.9, ST-16 · `StylusTests.testTheStrokeIsCutAtTheEdgeOfTheRing`
-- `E-stylus-45` · The fill in the panel · on until another tool or ×, a movement after a movement; under the palette it stays for one; taken right from
+- `E-stylus-45` · The fill in the panel · on until another tool or ×, a movement after a movement; under the palette it stays for one; with «Стилус сразу пишет» it stays in hand with the panel closed too; taken right from
   the phrases' or the fingers' tool too · B-72, B-74 · `ScoreStylusTests.testAFingerWritesWhileTheCapsulesToolIsOn`, `FingerToolTests`
-- `E-stylus-46` · The pencil opened · with the tool last in hand, the eraser too, but not the fill; on notes that take no drawings (another key) with the phrases' boundary, and
+- `E-stylus-46` · The pencil opened · with the tool last in hand, the eraser too, but not the fill, unless it is still in hand (E-stylus-45); on notes that take no drawings (another key) with the phrases' boundary, and
   the drawing tools say why they are not there. «Фразы» opens it with the boundary · self-decided · `FingerToolTests.testThePencilHasOneToolOnAtATime`
 - `E-stylus-47` · «Отменить» and «Вернуть» of the pencil · the steps of the tool that is on: the drawings', the phrases' or the last digit, in the panel while it is open, else over
   the sign · 4.11.9 · `FingerToolTests`, `PencilPanelTests`
@@ -5118,9 +5118,9 @@ What this part says of writing holds while the pencil is on.
   `PdfStylusTests.testAStepOutOfViewShowsItsPageFirst`
 - `E-stylus-51` · A stroke led over the edge of a PDF's page · it ends there, and one begun beside the pages writes nothing; the eraser led on over the next page
   takes only from the page it came down on · 4.11.9; the eraser self-decided · `PdfStylusTests.testAStrokeEndsAtThePagesEdge`
-- `E-stylus-52` · The notes read from a PDF are ready while the musician writes on it · they wait until the pencil is put away, or for «Ноты»; the last stroke is in the
+- `E-stylus-52` · The notes read from a PDF are ready while the musician writes on it · they wait until the pencil is put away, with «Стилус сразу пишет» a minute after the last stroke, or for «Ноты»; the last stroke is in the
   piece's file before it opens again · self-decided · `PolkaPieceReopeningTests`, `PdfStylusTests`
-- `E-stylus-53` · The pencil's panel where its row is too narrow · two rows, the tools and under them the settings with the steps and ×; narrower still the tools, and the
+- `E-stylus-53` · The pencil's panel where its row is too narrow · first the colours and thicknesses draw in from 44 to the canvas's 38 (ST-13 on the 11-inch iPad), then two rows, the tools and under them the settings with the steps and ×; narrower still the tools, and the
   settings, move sideways under a finger, and «Отменить», «Вернуть» and × are always whole · P-04; the last self-decided · `PolkaNarrowRowsTests`
 - `E-stylus-54` · The piece opens again in its place: its notes read, deleted, brought back or other ones its main ones, a PDF added · the stroke in hand is finished and kept first; from
   then until the piece is there again, about a second, the stylus and a drawing finger do nothing and «назад» and «вперёд» rest, so nothing written is lost. Where it did not open, they go on ·
