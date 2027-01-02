@@ -22,7 +22,7 @@ public class LaterFilesFacadeTests
     /// <summary>Today's future file with a "minReader" above this build (#315 criterion 4): one this build refuses.</summary>
     private static byte[] Refused()
     {
-        JsonObject file = JsonNode.Parse(Golden("v29-future.motiff.json"))!.AsObject();
+        JsonObject file = JsonNode.Parse(Golden("v30-future.motiff.json"))!.AsObject();
         file["minReader"] = ProjectFile.Readable + 1;
         return Encoding.UTF8.GetBytes(file.ToJsonString());
     }
@@ -42,7 +42,7 @@ public class LaterFilesFacadeTests
     [InlineData("en", "This project was saved by a newer version of Motiff Lab. Update the app and try again.")]
     public void A_file_of_a_newer_version_is_refused_in_the_players_language(string language, string message)
     {
-        JsonElement answer = Json(new MusicCoreFacade().Open("v29-future" + ProjectFile.Extension, Refused(), $$"""{"language": "{{language}}"}"""));
+        JsonElement answer = Json(new MusicCoreFacade().Open("v30-future" + ProjectFile.Extension, Refused(), $$"""{"language": "{{language}}"}"""));
 
         Assert.Equal(("import", message, "damaged"), (answer.GetProperty("error").GetString(), answer.GetProperty("message").GetString(), answer.GetProperty("reason").GetString()));
     }
@@ -81,7 +81,7 @@ public class LaterFilesFacadeTests
     public void A_file_of_a_newer_version_this_build_may_read_opens_read_only_and_is_never_saved()
     {
         var facade = new MusicCoreFacade();
-        byte[] future = Golden("v29-future.motiff.json");
+        byte[] future = Golden("v30-future.motiff.json");
 
         JsonElement opened = Json(facade.Open("piece" + ProjectFile.Extension, future, """{"language": "en"}"""));
 

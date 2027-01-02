@@ -103,7 +103,7 @@ public class LaterBuildsPieceFacadeTests
         var facade = new MusicCoreFacade();
         Json(facade.Open("Nocturne.pdf", Encoding.ASCII.GetBytes("%PDF-1.4\n1 0 obj << /Type /Catalog >> endobj\n%%EOF\n")));
         JsonObject file = JsonNode.Parse(facade.Call(1, "project.save"))!.AsObject();
-        file["version"] = ProjectFile.Version + 1;
+        file["version"] = ProjectFile.Newest + 1;
         facade = new MusicCoreFacade();
         Json(facade.Open("piece" + ProjectFile.Extension, Encoding.UTF8.GetBytes(file.ToJsonString())));
 

@@ -83,7 +83,7 @@ public class ProjectMergeTests
     internal static string? NameOfOther(Project project) => project.Sources.Notes.Single(static notes => notes.Id == "n_2").Name;
 
     /// <summary>The project as a later build saves it: read-only here (0026 S6).</summary>
-    internal static Project Later(Project project) => ProjectFile.Read(ProjectFile.Write(project with { Newer = new NewerFile(ProjectFile.Version + 1, ProjectFile.MinReader) }));
+    internal static Project Later(Project project) => ProjectFile.Read(ProjectFile.Write(project with { Newer = new NewerFile(ProjectFile.Newest + 1, ProjectFile.MinReader) }));
 
     private static JsonObject Motif(string id) => new()
     {

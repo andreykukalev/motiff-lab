@@ -195,7 +195,7 @@ public partial class ProjectIdsFacadeTests
     [Fact]
     public void A_later_versions_numbered_piece_opened_read_only_keeps_its_id()
     {
-        JsonObject file = JsonNode.Parse(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "Golden", "v29-future.motiff.json")))!.AsObject();
+        JsonObject file = JsonNode.Parse(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "Golden", "v30-future.motiff.json")))!.AsObject();
         file["id"] = "p_0003";
 
         JsonElement project = Opened(new MusicCoreFacade(), file.ToJsonString(), """{"onlineIds": []}""");

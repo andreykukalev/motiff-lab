@@ -61,7 +61,9 @@ project-continuity council, 2026-11-08), with the tolerant reader for enum value
 | `v28-future.motiff.json` | 28 | Made while version 27 was today's: `v27-worked.motiff.json` with version 28, `minReader` 25 and the same changes as `v19-future.motiff.json`. A test checks that it is exactly that. It guessed a version 28 that kept the phrases of version 27, a shape no build wrote, so it is damaged now, as `v25-future` is. |
 | The `v28-` file of every `v27-` name above, `v28-layout` too (`.motiff.json`) | 28 | What today's writer makes of it (decision record 0048): the version and `minReader` raised to 28, the phrases with a start and an end each, the resume points with `tempoShare`, and nothing else. |
 | `v28-phrases-apart.motiff.json` | 28 | Made by hand from `v27-drafts.motiff.json` while version 27 was today's, for build 1.31 to read: three phrases with music between the first two (`spans`), a resume point with `tempoShare` and a trial of the first draft in its place (`tries`). An input, never written again: today's writer writes it back byte for byte (`Projects/PhrasesApartFormatTests.cs`). |
-| `v29-future.motiff.json` | 29 | Today's future file: `v28-worked.motiff.json` with version 29, `minReader` 28 and the same changes as `v19-future.motiff.json`. A test checks that it is exactly that; it opens read-only and is written back whole. |
+| `v29-future.motiff.json` | 29 | Made while version 28 was the newest: `v28-worked.motiff.json` with version 29, `minReader` 28 and the same changes as `v19-future.motiff.json`. A test checks that it is exactly that. Now that version 29 is read, it opens to be saved, every unknown kept, as the version 28 file it is: it holds nothing of version 29. |
+| `v29-received.motiff.json` | 29 | Written by `Projects/ReceivedMarksTests.cs`: `v28-worked.motiff.json` with two layers of other musicians' marks (`received`, decision record 0051), one with a mark of each kind, one empty and unsigned. |
+| `v30-future.motiff.json` | 30 | Today's future file: `v28-worked.motiff.json` with version 30, `minReader` 28 and the same changes as `v19-future.motiff.json`. A test checks that it is exactly that; it opens read-only and is written back whole. |
 | `v1-worked.playlists.json` | playlists 1 | Not a project file: the playlists file of version 1.7 ([docs/playlists-file.md](../../../../../docs/playlists-file.md)), as today's writer makes three playlists, two with pieces and one empty (`Projects/Playlists/PlaylistsFileTests.cs`). |
 | `v2-future.playlists.json` | playlists 2 | The same with version 2 (`minReader` 1) and unknown fields at the top and in a playlist. A test checks that it is exactly that; it opens read-only and is written back whole. |
 | `v1-worked.observations.json` | observations 1 | Not a project file: the musician's own observations ([docs/observations-file.md](../../../../../docs/observations-file.md)), as today's writer makes two of them (`Assistant/Observations/ObservationsFileTests.cs`). |
@@ -104,7 +106,7 @@ kinds of piece; the Einaudi file holds a transcription.
   the version 15 file. **Versions 16 to 27**: `v16-worked.motiff.json` to `v27-worked.motiff.json` read and are written as the version 28
   file, with only the version, `minReader`, the phrase level, the phrases (the musician's own, 0043, 0048) and the tempos changed, and no path. **Version 28**: that file reads, opens (3 motifs, 11
   variations) and is written back unchanged.
-- **The future file opens read-only** (#315, flipping council fact V3): `v29-future.motiff.json` keeps every unknown field,
+- **The future file opens read-only** (#315, flipping council fact V3): `v30-future.motiff.json` keeps every unknown field,
   setting and operation, is written back whole and is never saved. A file of version 28 or later whose `minReader` is above
   28, or one of version 29 without one, is refused before any field is read: "This project was saved by a newer version of Motiff Lab."
 - **One unknown enum value** in a version 16 to 24 file (#313, flipping council fact V3): for 21 of the 24 enum types the file
@@ -222,10 +224,18 @@ still 25, so versions 1.25 to 1.27 open such a file read-only. Checked on 2026-1
 for its file, as in 1.28), `layout` is kept as an unknown field of the Notes, each is written back holding what the file read
 held, and saving it is refused. The minimum reader is not raised.
 
+## Version 1.38 reads version 29's files
+
+Other musicians' marks (`workspace.received`) and what the app named a draft by (`given`) make a piece a file of version 29
+with `minReader` still 28 (decision record 0051). Checked on 2027-01-01 with the music-core of 1.38 (the tag `v1.38`, project
+file 28) on `v29-received.motiff.json`, a file with `given` in two drafts and `v28-worked.motiff.json`: the first two open
+read-only with their notes, are written back holding what the file read held, and saving them is refused; the third opens to
+be changed, as today. The minimum reader is not raised.
+
 ## Changing a golden
 
 The input files (`v12-*.motiff.json` without `.written`, every `v15-*.motiff.json` and `v16-*.motiff.json`,
-every `v17-*.motiff.json`, `v18-*.motiff.json` and `v19-*.motiff.json`, every `v20-*.motiff.json` and `v21-*.motiff.json`, every `v22-*.motiff.json`, `v23-*.motiff.json`, `v24-*.motiff.json`, `v25-*.motiff.json` and `v26-*.motiff.json`, every `v27-*.motiff.json`, `v28-future.motiff.json`, `v28-phrases-apart.motiff.json`, `v29-future.motiff.json`) are never rewritten: they are what the builds of their time wrote, or the future as it was
+every `v17-*.motiff.json`, `v18-*.motiff.json` and `v19-*.motiff.json`, every `v20-*.motiff.json` and `v21-*.motiff.json`, every `v22-*.motiff.json`, `v23-*.motiff.json`, `v24-*.motiff.json`, `v25-*.motiff.json` and `v26-*.motiff.json`, every `v27-*.motiff.json`, `v28-future.motiff.json`, `v28-phrases-apart.motiff.json`, `v29-future.motiff.json`, `v30-future.motiff.json`) are never rewritten: they are what the builds of their time wrote, or the future as it was
 pictured then. When the format changes on purpose, run the tests with `MOTIFF_UPDATE_SNAPSHOTS=1` to write the
 `*.written.motiff.json` files, the other `v28-*` goldens and the analysis goldens again, and review the difference; when the
 writer moves past version 28, the `v28-` files become inputs and the writer's answers get files of their own, as the

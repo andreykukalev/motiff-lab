@@ -235,7 +235,7 @@ public class SamePieceTests
         // The indices of "files", "stay", "keeper" and "from" are the request's, with the read-only copy among them.
         var facade = new MusicCoreFacade();
         static string Text(Project project) => Encoding.UTF8.GetString(ProjectFile.Write(project));
-        string later = Text(OnWeb() with { Id = "p_cccccccccccccccccccccccccccccccc", Newer = new NewerFile(ProjectFile.Version + 1, ProjectFile.MinReader) });
+        string later = Text(OnWeb() with { Id = "p_cccccccccccccccccccccccccccccccc", Newer = new NewerFile(ProjectFile.Newest + 1, ProjectFile.MinReader) });
         string[] files = [later, Text(OnIpad()), Text(Fetched(OnWeb()))];
         JsonElement Joined(int[] stay) => Assert.Single(JsonDocument.Parse(facade.Call(0, "project.join", JsonSerializer.Serialize(new { files, stay }))).RootElement.GetProperty("joined").EnumerateArray());
 

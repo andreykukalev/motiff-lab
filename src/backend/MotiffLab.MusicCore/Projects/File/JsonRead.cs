@@ -58,6 +58,10 @@ internal static class JsonRead
         return value.Length > 0 ? value : throw Damaged(name);
     }
 
+    /// <summary>A text that may be left out; null then.</summary>
+    internal static string? OptionalText(JsonElement parent, string name) =>
+        parent.TryGetProperty(name, out _) ? Text(parent, name) : null;
+
     internal static bool Boolean(JsonElement parent, string name) =>
         parent.TryGetProperty(name, out JsonElement value) && value.ValueKind is JsonValueKind.True or JsonValueKind.False
             ? value.GetBoolean()

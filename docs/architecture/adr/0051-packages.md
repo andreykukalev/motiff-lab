@@ -57,9 +57,12 @@ file, damaged, made by a later version (with that version's number).
 - A new piece gets a new id. It is already in the library when the id is the same, or when it has a file in common
   (`SamePiece.Keys`) and the notes, if the package has any, are the same: only then do marks find their places.
 - Someone else's marks are never mixed with one's own. They are a layer of the piece with the signature and the date, shown
-  and hidden apart, not editable, removed whole. This is project file version 29: one build learns to read it before the
-  next writes it, as 0048 did, and it is tried on copies of old pieces. The same version takes the optional `given` of a
-  draft's name that 0052 needs.
+  and hidden apart, not editable, removed whole (`ReceivedMarks`). They are never sent on to a third musician.
+- This is project file version 29 (docs/project-file.md, "Version 29"), which also takes the optional `given` of a draft's
+  name, for the app in other languages. A piece is written as version 29 only while it holds one of the two; every other
+  piece stays version 28, so an iPad not updated yet goes on working at it. `minReader` stays 28: 1.38 opens a piece of
+  version 29 read-only and loses nothing (tried with its music-core), so no build has to learn to read it first, as 1.31
+  did for version 28 (0048). music-core reads, keeps and merges both before anything in the app makes one.
 
 ## Rejected
 

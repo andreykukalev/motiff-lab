@@ -64,7 +64,7 @@ public class PhrasesApartFormatTests
     public void What_a_later_version_adds_to_the_phrases_is_written_back_too()
     {
         JsonObject file = With(static work => work["phrases"]!, "colours", """[{"at": 0, "colour": "blue"}]""");
-        file["version"] = 29;
+        file["version"] = ProjectFile.Newest + 1;
 
         Project read = Read(file);
 

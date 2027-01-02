@@ -33,7 +33,7 @@ internal static class GoldenFiles
     public static byte[] OfTheNextVersion()
     {
         JsonObject file = JsonNode.Parse(Kept(PhrasesApartFormatTests.Golden))!.AsObject();
-        file["version"] = ProjectFile.Version + 1;
+        file["version"] = ProjectFile.Newest + 1;
         return Encoding.UTF8.GetBytes(file.ToJsonString());
     }
 

@@ -2,6 +2,7 @@ using System.IO.Compression;
 using System.Text;
 
 using MotiffLab.MusicCore.Pieces;
+using MotiffLab.MusicCore.Projects.File;
 
 namespace MotiffLab.MusicCore.Projects.Packaged;
 
@@ -17,6 +18,7 @@ internal sealed class PackageWriter(Stream to, PackageHeader header, Func<Projec
     private readonly ZipArchive _archive = Started(to, header.CreatedAt);
     private readonly List<PackagedPiece> _pieces = [];
     private readonly List<PackagedFile> _files = [];
+    private int _pieceVersion = ProjectFile.Version;
 
     /// <summary>
     /// Adds a piece with the files of the originals <paramref name="originals"/> names: to another musician a copy of the music
@@ -53,6 +55,7 @@ internal sealed class PackageWriter(Stream to, PackageHeader header, Func<Projec
             entry.Write(piece);
         }
 
+        _pieceVersion = Math.Max(_pieceVersion, FileVersion.Of(copy));
         PieceDetails details = copy.Details;
         _pieces.Add(new PackagedPiece(details.Title.Value, details.Composer?.Value, copy.HasNotes, SharedPiece.HasMarks(copy), files));
     }
@@ -70,7 +73,7 @@ internal sealed class PackageWriter(Stream to, PackageHeader header, Func<Projec
     public PackageManifest Finish()
     {
         bool signed = header.For == PackageFor.Another && _pieces.Any(static piece => piece.Marks);
-        var manifest = new PackageManifest(signed ? header : header with { Signature = null }, _pieces, _files);
+        var manifest = new PackageManifest(signed ? header : header with { Signature = null }, _pieces, _files) { PieceVersion = _pieceVersion };
         using (Stream entry = Entry(PackageArchive.Manifest, CompressionLevel.Optimal))
         {
             entry.Write(PackageManifestFile.Write(manifest));

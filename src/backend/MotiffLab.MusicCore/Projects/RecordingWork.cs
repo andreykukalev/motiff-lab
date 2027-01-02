@@ -162,23 +162,6 @@ internal static class RecordingWorks
     }
 
     /// <summary>
-    /// What the musician made on the piece's recordings, each under the id <paramref name="originals"/> know the same file
-    /// by (its fingerprint, else its id): a recording added on two devices has an id of its own on each, and one copy's
-    /// originals are laid over the other's when they meet (<see cref="PieceOriginals.Merge"/>).
-    /// </summary>
-    public static Dictionary<string, RecordingWork> RecordingsOnto(this Project project, IReadOnlyList<PieceOriginal> originals)
-    {
-        Dictionary<string, RecordingWork> onto = new(StringComparer.Ordinal);
-        foreach ((string id, RecordingWork work) in project.Sources.Recordings)
-        {
-            string? sha = project.FindOriginal(id)?.Sha256;
-            onto[(sha is null ? null : originals.FirstOrDefault(original => original.Matches(sha)))?.Id ?? id] = work;
-        }
-
-        return onto;
-    }
-
-    /// <summary>
     /// The piece with <paramref name="work"/> in place of what the recording <paramref name="id"/> had; what a later
     /// build's file held of it (<see cref="ProjectFile.RecordingsPath"/>) goes with it.
     /// </summary>
