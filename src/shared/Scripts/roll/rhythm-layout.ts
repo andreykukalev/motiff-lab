@@ -3,7 +3,7 @@
 // line, the time round before it and the next ones included, the beats' numbers and an incomplete bar's words. Pure, over music-core's
 // answer (`rhythm.hands`), so it is tested without a canvas; roll-rhythm.ts draws it.
 
-import type { Course } from "./fall-scene.js";
+import type { PastCourse } from "./rhythm-past.js";
 
 /** A stretch of time in ticks. */
 export interface RhythmSpan {
@@ -78,18 +78,20 @@ export interface RhythmScene {
 }
 
 /** What is seen of the rhythm with the sound at `view.tick`: the stretch once, or lap after lap as far as the strip reaches either way, so that nothing of it goes as the place begins again. */
-export function rhythmScene(data: HandsRhythm, course: Course, view: RhythmView): RhythmScene {
+export function rhythmScene(data: HandsRhythm, course: PastCourse, view: RhythmView): RhythmScene {
     const scene: RhythmScene = { bars: [], beats: [], right: [], left: [], together: [] };
-    const { span, once } = course;
+    const { span, once, from } = course;
     const length = span.end - span.start;
     if (length <= 0 || view.scale <= 0) {
         return scene;
     }
     const last = view.tick + (view.width - view.line) / view.scale;
-    // On the way into the place there is no lap before it.
-    const before = once || course.from < span.start ? 0 : Math.min(0, Math.floor((view.tick - view.line / view.scale - span.start) / length));
-    for (let lap = before * length; (lap === 0 ? course.from : span.start + lap) < last; lap += once ? Infinity : length) {
-        addLap(scene, data, { from: lap === 0 ? course.from : span.start, end: span.end, lap }, view);
+    // The first lap seen: the one at the strip's left edge, or that by which the sound came into the place.
+    const first = -(course.laps ?? (once ? 0 : Infinity)) * length;
+    const atEdge = Math.min(0, Math.floor((view.tick - view.line / view.scale - span.start) / length)) * length;
+    const starts = (lap: number): number => (lap === first ? from : span.start);
+    for (let lap = Math.max(first, atEdge); starts(lap) + lap < last; lap += once ? Infinity : length) {
+        addLap(scene, data, { from: starts(lap), end: span.end, lap }, view);
     }
     return scene;
 }

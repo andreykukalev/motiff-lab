@@ -1,7 +1,7 @@
 import Combine
 
 /// «Ритм двух рук» in the panel «Падающие ноты» (brief 4.4.13; canvas IN-10): music-core's `rhythm.hands` of the chosen
-/// place, with the bar that sounds before it, and while the cursor is outside it or none is chosen of the bars round the cursor, read
+/// place, with the bars before it, which may have led into it, and while the cursor is outside it or none is chosen of the bars round the cursor, read
 /// again before the strip comes to their end. It owns which stretch that is and tells the lanes' page what to draw (RollRhythmStrip).
 @MainActor
 final class PolkaHandsRhythm {
@@ -17,6 +17,8 @@ final class PolkaHandsRhythm {
     private var looked: Double?
     /// The stretch shown or being read; nil while the rhythm is not shown.
     private var stretch: Range<Double>?
+    /// Whether that stretch is the place's.
+    private var ofPlace = false
     /// Told whether the app worked out the hands of the stretch shown.
     private var inferred: (Bool) -> Void = { _ in }
     private var following: AnyCancellable?
@@ -58,6 +60,11 @@ final class PolkaHandsRhythm {
     /// How many bars before the cursor's are read with it.
     private nonisolated static let behind = ScoreSelection.mostBars / 2 / 2
 
+    /// A place with the bars before it that the strip may still show as the sound comes into it from there.
+    nonisolated static func stretch(of place: Range<Double>, beats: BarBeats) -> Range<Double> {
+        min(bars(round: place.lowerBound, before: behind, after: 0, beats: beats)?.lowerBound ?? place.lowerBound, place.lowerBound)..<place.upperBound
+    }
+
     /// The bars round the one `tick` is in, as many as a place may hold; nil before the beats are read.
     nonisolated static func stretch(round tick: Double, beats: BarBeats) -> Range<Double>? {
         bars(round: tick, before: behind, after: ScoreSelection.mostBars - behind - 1, beats: beats)
@@ -81,17 +88,18 @@ final class PolkaHandsRhythm {
         let tick = looked ?? heard
         if let place {
             let whole = sounding ?? place
-            if whole.contains(tick) || tick == whole.upperBound { return read(whole) }
+            if whole.contains(tick) || tick == whole.upperBound { return read(Self.stretch(of: whole, beats: player.barBeats), ofPlace: true) }
         }
         let beats = player.barBeats
         guard stretch == nil || beats.whole?.contains(tick) == true else { return }
-        if let stretch, stretch != place, stretch != sounding, Self.reaches(stretch, round: tick, beats: beats) { return }
-        read(Self.stretch(round: tick, beats: beats))
+        if let stretch, !ofPlace, Self.reaches(stretch, round: tick, beats: beats) { return }
+        read(Self.stretch(round: tick, beats: beats), ofPlace: false)
     }
 
-    private func read(_ asked: Range<Double>?) {
-        guard let asked, asked != stretch else { return }
+    private func read(_ asked: Range<Double>?, ofPlace: Bool) {
+        guard let asked, asked != stretch || ofPlace != self.ofPlace else { return }
         stretch = asked
+        self.ofPlace = ofPlace
         Task {
             let hands = await PieceCore(piece: piece.id).rhythmHands(of: asked).value
             // Another stretch or none while music-core answered: the newer call shows its own.

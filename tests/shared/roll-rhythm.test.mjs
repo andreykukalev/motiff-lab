@@ -10,6 +10,8 @@ import { fakePage } from "./roll-fake-dom.mjs";
 const page = fakePage({ width: 1000, height: 200 });
 const { RollRhythm } = await import("../../src/shared/wwwroot/js/roll/roll-rhythm.js");
 const { lackingMeter, rhythmScene } = await import("../../src/shared/wwwroot/js/roll/rhythm-layout.js");
+const { RhythmPast } = await import("../../src/shared/wwwroot/js/roll/rhythm-past.js");
+const { courseOf } = await import("../../src/shared/wwwroot/js/roll/fall-scene.js");
 const { SoundLine } = await import("../../src/shared/wwwroot/js/roll/sound-line.js");
 const { RollModel } = await import("../../src/shared/wwwroot/js/roll/roll-model.js");
 
@@ -36,7 +38,26 @@ test("as the place begins again, what has sounded goes on past the line and is n
     assert.deepEqual(shown(at(0)), shown(at(7680)), "the end of one time round and the start of the next are one picture");
     assert.deepEqual(at(0).right.slice(0, 2).map(({ onset, start, left, right }) => [onset, start, left, right]), [[5760, -1920, 48, 240], [0, 0, 240, 288]]);
     assert.deepEqual(at(0, true).bars[0], { x: 240, number: 1, lacking: undefined }, "once nothing is before it");
-    assert.deepEqual(at(-960, false, -1920).bars[0].number, 1, "and nothing on the way into it");
+});
+
+test("the bars played into a place from go on past the line as it begins, and before its first time round after that", () => {
+    const place = { start: 3840, end: 5760 }, past = new RhythmPast();
+    const at = (tick, once = false) => {
+        const course = past.follow(courseOf(place, tick, PLACE, once), tick);
+        return rhythmScene(DATA, course, { tick, line: 240, scale: 0.05, width: 1000 }).bars.map(({ x, number }) => [Math.round(x), number]).filter(([x]) => x <= 240);
+    };
+    for (const once of [false, true]) {
+        assert.deepEqual(at(3839, once), [[48, 1], [144, 2], [240, 3]]);
+        assert.deepEqual(at(3840, once), [[48, 1], [144, 2], [240, 3]], "nothing goes as the line comes to the place");
+    }
+    at(3839);
+    at(4700);
+    assert.deepEqual(at(5759), [[-48, 1], [48, 2], [144, 3], [240, 3]]);
+    assert.deepEqual(at(3840), [[-48, 1], [48, 2], [144, 3], [240, 3]], "nor as it begins again");
+    at(4700);
+    at(5700);
+    assert.deepEqual(at(3840), [[-48, 2], [48, 3], [144, 3], [240, 3]]);
+    assert.equal(past.follow({ span: PLACE, once: false, from: 0 }, 0).laps, undefined, "another place has its own past");
 });
 
 test("an incomplete bar says what it holds", () => {

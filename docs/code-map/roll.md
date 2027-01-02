@@ -38,7 +38,7 @@ Tests: `tests/shared/fall-*.test.mjs`, `falling-notes.test.mjs` (the whole view 
 - `roll-palette.ts`: the kit's tokens read once per theme: `palette`, `measures`, written only by `readPalette`.
 - `roll-rhythm.ts` (B-42; canvas IN-10): `RollRhythm`, the two hands' rhythm as one strip that runs from right to left under a line of
   the sound that stands, in the lanes' place: music-core's `rhythm.hands` laid out by `rhythm-layout.ts` (`rhythmScene`, `lineAt`, pure)
-  on one canvas, as wide as `rhythm-zoom.ts` says (`RhythmZoom`, whole bars). A finger leads it as the lanes, a tap on a stroke posts `seek`, beside
+  with what sounded before (`rhythm-past.ts`, `RhythmPast`: the bars that led into a place, the times round since) on one canvas, as wide as `rhythm-zoom.ts` says (`RhythmZoom`, whole bars). A finger leads it as the lanes, a tap on a stroke posts `seek`, beside
   the strokes and on the hands' names `blank`.
 
 The musician leading the lanes is the playhead dragged (`playback/playhead-drag.ts`: the grid, the place kept until the

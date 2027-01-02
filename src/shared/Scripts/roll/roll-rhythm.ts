@@ -12,6 +12,7 @@ import { FallInput, type Hears, type LaneTarget, listen, type Pointer } from "./
 import type { ZoomReport, ZoomStep } from "./fall-zoom.js";
 import type { HandsRhythm, PlacedStroke, RhythmScene } from "./rhythm-layout.js";
 import { lineAt, rhythmScene } from "./rhythm-layout.js";
+import { RhythmPast } from "./rhythm-past.js";
 import { RhythmZoom } from "./rhythm-zoom.js";
 import { measures, palette, prepare, readPalette } from "./roll-palette.js";
 import type { SoundLine } from "./sound-line.js";
@@ -47,6 +48,7 @@ export class RollRhythm implements LaneTarget {
     private words: RhythmWords = { strip: "", right: "", left: "" };
     private layout: StripLayout | null = null;
     private readonly zoom = new RhythmZoom();
+    private readonly past = new RhythmPast();
     private readonly rescale = new ScaleGlide();
     private readonly input = new FallInput(this);
     private readonly press = new ShortPress(tapSlop);
@@ -211,7 +213,7 @@ export class RollRhythm implements LaneTarget {
         const { data, layout } = this;
         const tick = this.sound.tick();
         const course = this.sound.course(tick);
-        return data && layout && course && rhythmScene(data, course, { tick, line: layout.line, scale: this.scale, width: layout.width });
+        return data && layout && course && rhythmScene(data, this.past.follow(course, tick), { tick, line: layout.line, scale: this.scale, width: layout.width });
     }
 
     private draw(): void {
