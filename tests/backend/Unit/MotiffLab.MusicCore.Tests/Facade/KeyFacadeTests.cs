@@ -297,6 +297,13 @@ public class KeyFacadeTests
         var english = new MusicCoreFacade();
         Json(english.Open("FurElise.motiff.json", MusicCore.Projects.ProjectFile.Write(Saved(facade)), """{"language": "en"}"""));
         Assert.Equal(["In C minor", "Guitar · melody", "К концерту"], DraftNames(english));
+        Assert.Equal("In C minor", Call(english, "drafts.open", """{"draft": "d_0001"}""").GetProperty("draft").GetProperty("name").GetString());
+        Assert.Contains("Guitar · melody", Call(english, "drafts.guitar", """{"draft": "d_0002"}""").GetRawText().Replace("\\u00B7", "·", StringComparison.Ordinal), StringComparison.Ordinal);
+        JsonElement offered = Call(english, "drafts.sheet", """{"span": {"onset": 0, "end": 5760}, "part": "all"}""");
+        Assert.Equal(["In C minor", "Guitar · melody", "К концерту"], [.. offered.GetProperty("drafts").EnumerateArray().Select(static draft => draft.GetProperty("name").GetString()!)]);
+        Call(english, "sources.original.add", """{"kind": "pdf", "fileName": "Henle.pdf", "kept": "link", "now": "2026-12-04T10:00:00Z"}""");
+        JsonElement goes = Call(english, "sources.notes.removing", """{"id": "n_1", "now": "2026-12-04T10:00:00Z"}""").GetProperty("goes");
+        Assert.Equal(["In C minor", "Guitar · melody", "К концерту"], [.. goes.GetProperty("drafts").EnumerateArray().Select(static name => name.GetString()!)]);
     }
 
     [Fact]

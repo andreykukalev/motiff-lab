@@ -51,7 +51,7 @@ internal static class DraftRequest
             JsonWrite.Texts(json, "parts", parts.Select(Name));
             json.WriteString("part", Name(part));
             json.WriteNumber("notes", fragment.Notes.Count);
-            json.WriteString("newName", NumberedName.Next(owner.Project, words).Say(words));
+            json.WriteString("newName", NumberedName.Next(owner.Project).Say(words));
             json.WriteStartArray("drafts");
             foreach ((Draft draft, IReadOnlyList<PlaceMatch> matches, PlaceMatch? suggested) in offered)
             {
@@ -169,7 +169,7 @@ internal static class DraftRequest
         }
 
         string? own = request.Text("name");
-        GivenName? named = own is null ? given ?? NumberedName.Next(owner.Project, owner.Words) : null;
+        GivenName? named = own is null ? given ?? NumberedName.Next(owner.Project) : null;
         Draft started = Draft.Start(owner.Project.NextDraftId(owner.Ids), own ?? named!.Say(owner.Words)!, variant.AddedAt, place!, variant) with { Given = named };
         return semitones == 0 ? started : started.With(next => new DraftTranspose(next, variant.AddedAt, place!, semitones) { Origin = Draft.MadeWithOrigin });
     }

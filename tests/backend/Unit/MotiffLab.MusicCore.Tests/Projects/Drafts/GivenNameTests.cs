@@ -107,13 +107,16 @@ public class GivenNameTests
     }
 
     [Fact]
-    public void The_next_number_is_one_no_draft_shows()
+    public void The_next_number_names_no_draft_in_any_language()
     {
         Project project = Drafted();
-        int count = project.Drafts.Count;
-        project = project with { Drafts = [project.Drafts[0] with { Given = new NumberedName(count + 1) }, .. project.Drafts.Skip(1)] };
+        int next = project.Drafts.Count + 1;
+        Project With(Draft first) => project with { Drafts = [first, .. project.Drafts.Skip(1)] };
 
-        Assert.Equal(new NumberedName(count + 2), NumberedName.Next(project, Words.For("en")));
+        Assert.Equal(new NumberedName(next), NumberedName.Next(project));
+        Assert.Equal(new NumberedName(next + 1), NumberedName.Next(With(project.Drafts[0] with { Given = new NumberedName(next) })));
+        Assert.Equal(new NumberedName(next + 1), NumberedName.Next(With(project.Drafts[0].Renamed($"Черновик {next}"))));
+        Assert.Equal(new NumberedName(next + 1), NumberedName.Next(With(project.Drafts[0].Renamed($"Draft {next}"))));
     }
 
     [Fact]

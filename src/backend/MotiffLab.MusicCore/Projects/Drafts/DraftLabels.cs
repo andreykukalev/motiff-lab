@@ -33,7 +33,7 @@ internal enum DraftSourceKind
 /// <summary>
 /// The texts of drafts (decision record 0034, section 2; spec «Экран (iPad)»), in the language of <see cref="Words"/>: a
 /// place's label over its start («① Ноты 9–16 + Запись · 2 варианта»), a draft's line in Sources («из нот с PDF и
-/// записи»), the kind of a приём («октава») and the name a new draft takes («Черновик 2»).
+/// записи») and the kind of a приём («октава»). What a draft itself is named by: <see cref="GivenName"/>.
 /// </summary>
 internal static class DraftLabels
 {

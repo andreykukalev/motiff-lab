@@ -16,12 +16,16 @@ internal abstract record GivenName
 /// <summary>A new draft by its number: «Черновик 2», "Draft 2".</summary>
 internal sealed record NumberedName(int Number) : GivenName
 {
-    /// <summary>The name of a new draft of <paramref name="project"/>: one more than its drafts, the first number whose name no draft shows.</summary>
-    internal static NumberedName Next(Project project, Words words)
+    /// <summary>
+    /// The name of a new draft of <paramref name="project"/>: one more than its drafts, the first number that names none of
+    /// them in any language, so that two drafts do not come to one name when the language changes.
+    /// </summary>
+    internal static NumberedName Next(Project project)
     {
-        HashSet<string> taken = [.. project.Drafts.Select(draft => draft.NameIn(words))];
+        Words[] languages = [.. Languages.Tags.Select(static tag => Words.For(tag))];
+        HashSet<string> taken = [.. project.Drafts.SelectMany(draft => languages.Select(draft.NameIn))];
         var next = new NumberedName(project.Drafts.Count + 1);
-        while (taken.Contains(next.Say(words)))
+        while (languages.Any(words => taken.Contains(next.Say(words))))
         {
             next = new NumberedName(next.Number + 1);
         }
