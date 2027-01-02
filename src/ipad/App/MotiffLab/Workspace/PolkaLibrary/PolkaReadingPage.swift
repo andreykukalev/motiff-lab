@@ -35,6 +35,7 @@ struct PolkaReadingPage: View {
             .polkaRaised()
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("ml-settings-reading")
     }
 
