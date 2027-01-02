@@ -66,8 +66,6 @@ struct PolkaNamesHelp: View {
                                     PolkaOption(value: true, title: text["polkaPiece.reading.which.anchors"])],
                           selection: Binding(get: { reading.onlyAnchors }, set: { session.score.reading.name(onlyAnchors: $0) }))
                 .accessibilityIdentifier("ml-reading-which")
-            Text(text["polkaPiece.reading.which.detail"]).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
-                .fixedSize(horizontal: false, vertical: true)
             PolkaMoreHeading(words: text["polkaPiece.reading.naming"])
             PolkaNamingSegments(name: text["polkaPiece.reading.naming"], text: text)
         }

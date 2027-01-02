@@ -139,10 +139,8 @@ final class PolkaPanelLayoutTests: XCTestCase {
 
     /// «‹ Инструменты» leads to the cards from what one of them opened in their place; nothing else has such a way.
     func testWhatACardOpenedLeadsBackToTheCards() {
-        for panel in [PolkaPieceScreen.Panel.rhythmFacts, .takeDraft, .naming] {
-            XCTAssertEqual(panel.stepBack, .tools)
-            XCTAssertTrue(panel.isAmongTools)
-        }
+        XCTAssertEqual(PolkaPieceScreen.Panel.rhythmFacts.stepBack, .tools)
+        XCTAssertTrue(PolkaPieceScreen.Panel.rhythmFacts.isAmongTools)
         for panel in [PolkaPieceScreen.Panel.place, .phrases, .bookmarks, .contents, .tools, .metronome, .assistant, .structure, .byChords] { XCTAssertNil(panel.stepBack, "\(panel)") }
     }
 
@@ -157,7 +155,7 @@ final class PolkaPanelLayoutTests: XCTestCase {
     /// E-note-14: a note begun from «Имя или заметка» leaves the tools at their cards.
     func testAfterANoteBegunFromTheToolsTheyOpenAtTheCards() {
         var open = PolkaOpenPanel(.tools)
-        for panel in [PolkaPieceScreen.Panel.naming, .tools, .note] { open.shown = panel }
+        open.shown = .note
         XCTAssertFalse(open.shows(.tools))
         open.press(.tools)
         XCTAssertEqual(open.shown, .tools)

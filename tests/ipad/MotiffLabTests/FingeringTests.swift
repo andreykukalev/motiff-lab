@@ -32,7 +32,7 @@ final class FingeringTests: XCTestCase {
 
     private func passage(_ answer: FingeringAnswer, keeping: FingeringModel.Keeping = .keeps, semitones: Int = 0) -> FingeringModel.Passage {
         let notes = Set(answer.strategies.flatMap(\.fingers).map(\.noteId))
-        return FingeringModel.Passage(onset: 0, end: 1920, notes: notes, keeping: keeping, semitones: semitones)
+        return FingeringModel.Passage(place: .init(onset: 0, end: 1920, notes: notes), keeping: keeping, semitones: semitones)
     }
 
     /// A model with the suggestion for bars 1–4 shown.
@@ -59,11 +59,15 @@ final class FingeringTests: XCTestCase {
     /// when the notes are moved; both hands and every way are music-core's defaults.
     func testTheRequestNamesTheSpanTheHandAndTheSemitones() throws {
         XCTAssertEqual(HandSize.saved(in: defaults), .medium)
-        let moved = FingeringModel.Passage(onset: 480, end: 3840, notes: ["n_1"], keeping: .otherKey, semitones: -3)
+        let moved = FingeringModel.Passage(place: .init(onset: 480, end: 3840, notes: ["n_1"]), keeping: .otherKey, semitones: -3)
         XCTAssertEqual(facadeRequest(FingeringModel.request(moved, hand: .large)),
                        facadeRequest(["span": ["onset": 480, "end": 3840], "handSize": "large", "semitones": -3]))
-        let written = FingeringModel.Passage(onset: 0, end: 960, notes: [], keeping: .keeps, semitones: 0)
+        let written = FingeringModel.Passage(place: .init(onset: 0, end: 960, notes: []), keeping: .keeps, semitones: 0)
         XCTAssertEqual(facadeRequest(FingeringModel.request(written, hand: .medium)), facadeRequest(["span": ["onset": 0, "end": 960], "handSize": "medium"]))
+        let whole = FingeringModel.Passage(place: nil, keeping: .keeps, semitones: 0)
+        XCTAssertEqual(facadeRequest(FingeringModel.request(whole, hand: .medium)), facadeRequest(["whole": true, "handSize": "medium"]))
+        XCTAssertTrue(whole.holds("any note"))
+        XCTAssertFalse(written.holds("n_1"))
         let span = FingeringModel.request(written, hand: .medium)["span"] as? [String: Any]
         XCTAssertTrue(span?["onset"] is Int && span?["end"] is Int, "ticks sent whole, as every other call's span")
         HandSize.small.keep(in: defaults)
@@ -149,7 +153,7 @@ final class FingeringTests: XCTestCase {
         let example = try XCTUnwrap(KitPiece.example)
         let piece = try await OpenPiece.open(fileName: example.fileName, data: example.data, language: "en", title: example.title).get()
         defer { _ = MusicCore.close(piece: piece.id) }
-        let passage = FingeringModel.Passage(onset: 0, end: 1920, notes: [], keeping: .keeps, semitones: 0)
+        let passage = FingeringModel.Passage(place: .init(onset: 0, end: 1920, notes: []), keeping: .keeps, semitones: 0)
         let answer = await PieceCore(piece: piece.id).fingeringSuggest(facadeRequest(FingeringModel.request(passage, hand: .medium)))
         let finger = try XCTUnwrap(answer.value?.strategies.first?.fingers.first)
         let id = piece.id

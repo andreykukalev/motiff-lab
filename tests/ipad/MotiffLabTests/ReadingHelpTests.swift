@@ -43,8 +43,14 @@ final class ReadingHelpTests: XCTestCase {
         model.showNames(at: .piece)
         model.placeChosen()
         XCTAssertEqual(model.namesAt.stretch(hasPlace: true), .piece)
+        XCTAssertEqual(model.fingersAt.stretch(hasPlace: true), .chosen, "the fingers have a switch of their own")
+        XCTAssertEqual(model.fingersAt.stretch(hasPlace: false), .piece)
+        model.showFingers(at: .piece)
+        model.placeChosen()
+        XCTAssertEqual(model.fingersAt.stretch(hasPlace: true), .piece)
         model.open()
         XCTAssertEqual(model.namesAt.stretch(hasPlace: true), .chosen)
+        XCTAssertEqual(model.fingersAt.stretch(hasPlace: true), .chosen)
     }
 
     func testTheSignChosenIsKeptAsThePanelCloses() {

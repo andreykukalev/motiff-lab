@@ -49,6 +49,12 @@ final class ScoreReading {
         score?.fingering.follow()
     }
 
+    /// «Выбранное» or «Вся пьеса» of «Пальцы».
+    func showFingers(at stretch: PolkaShownWhere.Stretch) {
+        model.showFingers(at: stretch)
+        score?.fingering.follow()
+    }
+
     // MARK: - The names
 
     /// «Показывать в нотах» of «Названия» turned on or off.
@@ -77,9 +83,11 @@ final class ScoreReading {
         Task { await sendNow() }
     }
 
-    /// The musician's place changed: the names go to the new one, if they show and are not of the whole piece whatever is chosen.
+    /// The musician's place changed: the names and the fingers go to the new one, the names if they show and are not of the whole piece whatever is chosen.
     private func nameAgain(at place: Range<Double>?) {
         if place != nil { model.placeChosen() }
+        // On the next turn, once the place is set: a line a tool took may become the musician's with nothing else changed.
+        Task { score?.fingering.follow() }
         guard model.namesShown, !model.namesAt.isPieceAlways else { return }
         Task { await sendNow() }
     }

@@ -3943,6 +3943,8 @@ Instruction of 30 December, part 10, «Где показывать счёт и �
 - `E-where-11` · Notes made by an assembly («Сделать нотами») out of notes with no signature · counted by the bars the assembly made · self-decided · none (`ImportedPiece.FreeTime`)
 - `E-where-12` · A bar cut in two, as round a repeat sign in 3/4 · each part is counted from its own start («1 2», then «1»), as its places are numbered everywhere in the app · as `MeterMap` has it, an open question · none
 - `E-where-13` · The page loses its drawing, or the notes change, with the count on · the count is asked for and drawn again with the notes · self-decided · none (device check)
+- `E-where-14` · «Пальцы» with no place chosen · the fingers are of the whole piece, and every note takes a digit; a place chosen takes them, unless «Вся пьеса» was asked for · canvas IN-29, IN-47, instruction part 10 · `ReadingHelpTests`, `FingeringTests`
+- `E-where-15` · «Пальцы» of the whole piece while a try stands somewhere in it · none are suggested, the card says a try stands and how to take it out; a place without the try has its fingers · self-decided · none (device check)
 
 ## «Помощь в чтении» and the fingers, of 2.0 «Полка» (stage 3 PR 4 of 22 December)
 
@@ -5503,6 +5505,6 @@ What this part says of writing holds while the pencil is on.
 - `E-note-10` · The app ends while a note is written · what was typed up to a second before is in the piece · every change is kept at once · `NoteDeskTests`
 - `E-note-11` · A note begun while the piece opens again (#1496) · none is; the open one is kept and closed · as the pen's rest · `NoteDeskTests`
 - `E-note-12` · «Заметка» of the pencil's capsule with no place chosen, or with a line a tool took · over the bar with the cursor · as the stylus' palette takes the bar under it; self-decided · `PolkaNoteEntryTests`
-- `E-note-13` · «Имя или заметка» with no place chosen · takes the line with the cursor, as the other tools do, once nothing sounds, and its panel follows the cursor; the place taken off, the panel offers one by its button · canvas IN-32, E-toolsline-2, E-toolsline-5 · `PolkaToolCardsTests`; the sound on: device check
-- `E-note-14` · A note begun from «Имя или заметка» · «Инструменты» opens on its cards after it, not on that panel · self-decided · `PolkaPanelLayoutTests`
+- `E-note-13` · «Имя или заметка» with no place chosen · takes the line with the cursor, as the other tools do, once nothing sounds, and follows the cursor while its card is open; the place taken off, the card offers one by its button · canvas IN-32, E-toolsline-2, E-toolsline-5 · `PolkaToolCardsTests`; the sound on: device check
+- `E-note-14` · A note begun from «Имя или заметка» · the note's panel opens, and «Инструменты» opens after it with the card still unfolded · Andrei, 31 December 2026 (it unfolds in the panel) · `PolkaPanelLayoutTests`
 - `E-note-15` · «Имя или заметка» in another key · a name is given, «Заметка» waits with the pen's reason under it; the capsule's waits with it as VoiceOver's hint · KEY-05 · `PolkaNoteEntryTests` (the capsule)

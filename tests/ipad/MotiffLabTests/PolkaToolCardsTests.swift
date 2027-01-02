@@ -58,7 +58,7 @@ final class PolkaToolCardsTests: XCTestCase {
         XCTAssertEqual(PolkaToolsCardsFollow.needing(with: nil, about: [], rhythmSounds: true), [.rhythm])
         XCTAssertEqual(PolkaToolsCardsFollow.needing(with: .playNow, about: [], rhythmSounds: false), [.chords], "«Сыграть сразу» takes the line too")
         XCTAssertEqual(PolkaToolsCardsFollow.needing(with: .tools, about: [.rhythm], rhythmSounds: false), [.rhythm])
-        XCTAssertEqual(PolkaToolsCardsFollow.needing(with: .naming, about: [.rhythm], rhythmSounds: false), [.naming], "its place follows the cursor")
+        XCTAssertEqual(PolkaToolsCardsFollow.needing(with: .rhythmFacts, about: [.draft], rhythmSounds: false), [.rhythm], "the cards are not seen")
     }
 
     func testTheTakesStayOpenAfterATake() {
@@ -75,11 +75,16 @@ final class PolkaToolCardsTests: XCTestCase {
         cards.press(.reading)
         XCTAssertTrue(cards.aboutPlace.isEmpty, "the names are of the whole piece")
         cards.help = .fingers
+        XCTAssertTrue(cards.aboutPlace.isEmpty, "the fingers too, with no place chosen")
+        cards.help = .signs
         XCTAssertEqual(cards.aboutPlace, [.reading])
         cards.press(.chords)
         XCTAssertEqual(cards.aboutPlace, [.reading, .chords])
         cards.press(.takes)
         XCTAssertEqual(cards.aboutPlace, [.reading, .chords], "a take with no place goes from the cursor to «Стоп»")
+        cards.press(.draft)
+        cards.press(.naming)
+        XCTAssertEqual(cards.aboutPlace, [.reading, .chords, .draft, .naming], "what unfolds here is taken or named there")
     }
 
     func testACardAskedForOpensAndIsBroughtIntoViewOnce() {

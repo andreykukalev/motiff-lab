@@ -20,6 +20,20 @@ public class FingeringFacadeTests
     private static Dictionary<string, int> Fingers(JsonElement strategy) =>
         strategy.GetProperty("fingers").EnumerateArray().ToDictionary(static finger => finger.GetProperty("noteId").GetString()!, static finger => finger.GetProperty("finger").GetInt32());
 
+    /// <summary>«Вся пьеса» of «Пальцы» (canvas IN-29): with nothing selected, and whatever is.</summary>
+    [Fact]
+    public void The_whole_piece_is_fingered_with_nothing_selected()
+    {
+        MusicCoreFacade facade = Elise();
+
+        int all = Fingers(Call(facade, "fingering.suggest", """{"whole": true}""").GetProperty("strategies")[0]).Count;
+        int bars = Fingers(Call(facade, "fingering.suggest", """{"bars": {"first": 1, "last": 8}}""").GetProperty("strategies")[0]).Count;
+        Call(facade, "select", """{"bars": {"first": 1, "last": 8}}""");
+
+        Assert.True(all > bars, $"{all} notes of the piece, {bars} of bars 1 to 8");
+        Assert.Equal(all, Fingers(Call(facade, "fingering.suggest", """{"whole": true}""").GetProperty("strategies")[0]).Count);
+    }
+
     [Fact]
     public void A_passage_gets_each_strategy_that_differs_inferred_with_its_facts_in_both_languages()
     {

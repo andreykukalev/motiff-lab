@@ -25,9 +25,9 @@ final class PolkaToolCards: ObservableObject {
     var aboutPlace: Set<PolkaTool> {
         expanded.filter { tool in
             switch tool {
-            case .rhythm, .chords: true
-            case .reading: help != .names
-            case .falling, .hide, .takes, .draft, .naming: false
+            case .rhythm, .chords, .draft, .naming: true
+            case .reading: help == .signs
+            case .falling, .hide, .takes: false
             }
         }
     }

@@ -25,7 +25,7 @@ internal sealed partial class OpenPiece
     }
 
     /// <summary>
-    /// <c>fingering.suggest</c>: the passage as the marks take it ("span", "bars" or "phrase"; else the selection's), "hand"
+    /// <c>fingering.suggest</c>: the passage as the marks take it ("span", "bars" or "phrase"; "whole", the piece whatever is selected; else the selection's), "hand"
     /// ("both", the default; "right"; "left"), "strategy" ("all", the default; "fewerShifts"; "positions"; "phrases"),
     /// "handSize" ("small"; "medium", the default; "large"), "fixed" (the fingers the player gave notes of the passage while
     /// the suggestion is shown, [{"noteId", "finger"}], over their own fingering) and "semitones" (−12 to 12: worked out on
@@ -33,7 +33,7 @@ internal sealed partial class OpenPiece
     /// </summary>
     private string SuggestFingering(Request request)
     {
-        TickSpan span = Passage(request);
+        TickSpan span = request.Bool("whole") == true ? WholePiece : Passage(request);
         Hand? hand = request.Text("hand") switch
         {
             null or "both" => null,
@@ -63,7 +63,9 @@ internal sealed partial class OpenPiece
     /// shows, the reference notes told; those of the tries that stand in the piece with them, as they are what is read.
     /// </summary>
     private string ReadingAnchors(Request request) =>
-        ReadingRequest.Anchors(TriesView.Shown(this, request), NamedPassage(request) ?? TickSpan.FromBounds(Tick.Zero, Piece.End), Piece.Meter, Words.Notes);
+        ReadingRequest.Anchors(TriesView.Shown(this, request), NamedPassage(request) ?? WholePiece, Piece.Meter, Words.Notes);
+
+    private TickSpan WholePiece => TickSpan.FromBounds(Tick.Zero, Piece.End);
 
     /// <summary>The passage a request names ("span", "bars" or "phrase"), else the selection's.</summary>
     private TickSpan Passage(Request request) => NamedPassage(request) ?? Selection.Required().Span;

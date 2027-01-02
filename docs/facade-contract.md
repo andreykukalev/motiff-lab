@@ -592,6 +592,8 @@ Also within 18 (version 2.0, build 1.38, two places side by side; brief 4.3.18, 
 
 Also within 18 (the stack of pieces on all the musician's iPads; decision record [0054](architecture/adr/0054-stack-on-all-ipads.md), [stack-file.md](stack-file.md); `Projects/Stacks`, `StackRequest`): one call added, on piece 0. stack.resolve takes "here" (this iPad's stack: "pieces" and "removed", each [{"id", "at"}], "arranged", "playlist" or null, "linked"), "online"? (the stack file's text), "known" (false before the first sync with this account: the two are united), "now" (the server's time; every time is milliseconds since 1970) and "pieces"? ([{"id", "formerIds"}]), and answers "stack" (what to keep, as "here"), "file" (what goes online, or null when the copy there says the same) and "readOnly" (true for a later build's copy online: "stack" is "here", nothing is sent).
 
+Also within 18 (version 2.0, build 1.40, «Пальцы» of the whole piece; canvas IN-29, IN-47), nothing saved. fingering.suggest takes "whole": true for the whole piece, whatever is selected and with nothing selected, as rhythm.count does.
+
 ### Earlier
 
 Contracts 1 to 12: ADR 0020 ([0020](architecture/adr/0020-music-core-facade.md)), point 2.
