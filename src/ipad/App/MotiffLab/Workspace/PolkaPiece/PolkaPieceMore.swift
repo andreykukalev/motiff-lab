@@ -68,8 +68,8 @@ struct PolkaPieceMore: View {
 
     /// «Как читать» (B-102): how the notes lie on the screen, and the two ways of seeing them.
     @ViewBuilder private var reading: some View {
-        PolkaMoreHeading(words: text["polkaPiece.more.reading"])
-        Grid(alignment: .leading, horizontalSpacing: PolkaSpace.md, verticalSpacing: PolkaSpace.sm) {
+        PolkaMoreHeading(words: text["polkaPiece.more.reading"]).padding(.bottom, PolkaSpace.sm)
+        Grid(alignment: .leading, horizontalSpacing: PolkaSpace.md, verticalSpacing: 0) {
             PolkaRule()
             PolkaMoreChoice(name: text["polkaPiece.more.turning"]) {
                 PolkaSegments(name: text["polkaPiece.more.turning"], options: [
@@ -78,6 +78,7 @@ struct PolkaPieceMore: View {
                 ], selection: Binding(get: { pageViews.settings.turning }, set: { pageViews.choose($0) }))
             }
             if sizeApplies {
+                PolkaRule()
                 PolkaMoreChoice(name: text["polkaPiece.more.pageSize"]) {
                     PolkaSegments(name: text["polkaPiece.more.pageSize.name"], options: PageViewSettings.sizes(landscape: landscape).map {
                         PolkaOption(value: $0, title: text["polkaPiece.more.pageSize." + $0.rawValue])
@@ -86,9 +87,10 @@ struct PolkaPieceMore: View {
                 }
             }
             if aheadApplies {
+                PolkaRule()
                 PolkaToggle(title: text["polkaPiece.more.ahead"],
                             isOn: Binding(get: { pageViews.settings.ahead }, set: { pageViews.choose(ahead: $0) }))
-                    .padding(.horizontal, PolkaSpace.sm)
+                    .polkaMoreCell()
             }
         }
         if !session.piece.shownOnly { PolkaLinesChoice(session: session, lines: session.score.lines) }
@@ -106,7 +108,7 @@ struct PolkaPieceMore: View {
             item(text[trace.shown ? "polkaPiece.trace.hide.row" : "polkaPiece.trace.show"], sign: .icon(.place)) { trace.show(!trace.shown) }
         }
         PolkaRule()
-        PolkaToggle(title: text["polkaPiece.more.observation"], isOn: $observations.on).padding(.horizontal, PolkaSpace.sm)
+        PolkaToggle(title: text["polkaPiece.more.observation"], isOn: $observations.on).polkaMoreCell()
         if let touches { item(text["polkaPiece.more.touches"], sign: .icon(.finger), action: touches) }
     }
 
@@ -138,7 +140,7 @@ struct PolkaPieceMorePiece: View {
     let close: () -> Void
 
     var body: some View {
-        PolkaMoreHeading(words: text["polkaPiece.more.piece"])
+        PolkaMoreHeading(words: text["polkaPiece.more.piece"]).padding(.bottom, PolkaSpace.sm)
         PolkaMaterialsRow(text: text, close: close)
         if let contents {
             PolkaMoreRow(title: text["polkaPiece.contents"], sign: .icon(.list), close: close, action: contents).accessibilityIdentifier("ml-more-contents")

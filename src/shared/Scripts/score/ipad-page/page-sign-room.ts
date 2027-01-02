@@ -1,11 +1,12 @@
 // The room the musician's signs take over the systems of the iPad's score page (../sign-room.ts): measured after each drawing of
 // the signs (page-phrases.ts) and kept here, the one owner; page-rooms.ts moves the systems by it at the next layout, and
 // page-layout.ts `roomForSigns` lays the page out for it. While signs are hidden (sight-reading, the eye closed, the layer
-// «фразы» off) no system closes up, so the notes stay where they are and the signs find their room as they come back.
+// «фразы» or «имена мест» off) no system closes up, so the notes stay where they are and the signs find their room as they come back.
 import type { PageGeometry, Rect } from "../page-reader.js";
 import type { ScoreGeometry } from "../score-geometry.js";
 import { type SignOver, otherRooms, roomsFor } from "../sign-room.js";
 import { token } from "../../layout/tokens.js";
+import { shown } from "./page-phrase-state.js";
 import { boxesOf, engravedOn, pageOf, stavesOn } from "./page-phrase-places.js";
 
 /** How much lower than engraved each system stands, by its number in the piece, in pixels, and how much lower the signs drawn last need it. */
@@ -33,7 +34,8 @@ export function measureSignRooms(geometry: ScoreGeometry, signs: readonly SignOv
 
 /** Whether signs drawn now do not show, so that they have no size to be measured by. */
 function signsHidden(): boolean {
-    return document.body.hasAttribute("data-concert") || document.body.hasAttribute("data-notes-only") || document.body.classList.contains("hide-phrases");
+    const { body } = document;
+    return body.hasAttribute("data-concert") || body.hasAttribute("data-notes-only") || body.classList.contains("hide-phrases") || shown.placesHidden;
 }
 
 /** Whether the signs drawn last need the systems elsewhere than they stand. */

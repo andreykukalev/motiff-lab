@@ -4,12 +4,12 @@
 // that start together. Where they start is what the app told last (page-phrase-state.ts).
 import { type Made, moveTo, sign } from "./page-phrase-elements.js";
 import { startAnchor } from "./page-phrase-places.js";
-import { shown } from "./page-phrase-state.js";
+import { shownPlaces } from "./page-phrase-state.js";
 import { type SignDrawing, standOver } from "./page-sign-drawing.js";
 
 /** The flag of the bookmarks that start at `tick`, on the page and not yet in its place; null with none. */
 export function flagOf(tick: number): HTMLElement | null {
-    return shown.flags.has(tick) ? sign("flag", "") : null;
+    return shownPlaces().flags.has(tick) ? sign("flag", "") : null;
 }
 
 /** Puts a flag `high` with its middle on the line of the sign it stands by. */
@@ -21,7 +21,7 @@ export function putFlag(flag: HTMLElement | null, left: number | null, middle: n
 
 /** The flags that stand alone: those of the ticks where no number and no letter stands (`signed`). */
 export function makeFlags(drawing: SignDrawing, signed: ReadonlySet<number>): Made[] {
-    return [...shown.flags].filter((tick) => !signed.has(tick)).flatMap((tick) => {
+    return [...shownPlaces().flags].filter((tick) => !signed.has(tick)).flatMap((tick) => {
         const at = startAnchor(drawing.geometry, tick);
         const flag = at === null ? null : flagOf(tick);
         if (at === null || flag === null) {

@@ -2,8 +2,7 @@ import XCTest
 
 @testable import MotiffLab
 
-/// MarksModel (S6, ADR 0031 section 3): the layers hidden are the piece's own choice, else the device's; the phrases'
-/// marks hidden are the device's; extra information shows a kind only while it is on; the kinds a piece has; the highlight over the selection. Since v1.6 i-10b against a fake score (`MarksScore`): the marks music-core answered and the bookmarks' flags are
+/// MarksModel (S6, ADR 0031 section 3): the layers hidden are the device's, what «Чтение нот» has no switch for the piece's own first; extra information shows a kind only while it is on; the kinds a piece has; the highlight over the selection. Since v1.6 i-10b against a fake score (`MarksScore`): the marks music-core answered and the bookmarks' flags are
 /// drawn, and the page hides Check unless its drawer or extra information shows it. What ScoreController did before the
 /// move, rule for rule.
 @MainActor
@@ -54,97 +53,74 @@ final class MarksModelTests: XCTestCase {
         return model
     }
 
-    func testTheLayersHiddenAreThePiecesOwnChoiceElseTheDevices() {
-        let model = made(device: ["layers.ink": "off", "layers.notes": "on"])
-        model.deviceSettingsChanged()
-        XCTAssertEqual(model.hiddenLayers, ["ink"], "the device's")
-        model.showLayers(["ink"], true)
-        model.showLayers(["notes"], false)
-        XCTAssertEqual(model.hiddenLayers, ["notes"], "the piece's own over the device's")
-        XCTAssertEqual(model.pieceOverrides, ["layers.ink": "on", "layers.notes": "off"])
-        model.clearOverrides()
-        XCTAssertEqual(model.pieceOverrides, [:])
-        model.deviceSettingsChanged()
-        XCTAssertEqual(model.hiddenLayers, ["ink"], "the device's again")
+    /// E-settings-reading-2: what an app before 2.0 kept with a piece would leave a switch of «Чтение нот» without effect.
+    func testThePiecesOldChoiceOfWhatASwitchShowsIsNotRead() async throws {
+        let example = try XCTUnwrap(OpenPiece.example)
+        let piece = try await OpenPiece.open(fileName: example.fileName, data: example.data, language: "ru", title: example.title).get()
+        addTeardownBlock { _ = MusicCore.close(piece: piece.id) }
+        for (layer, value) in [("ink", "off"), ("notes", "on"), ("extra", "on")] {
+            _ = MusicCore.call(piece: piece.id, "settings.override", facadeRequest(["id": "layers.\(layer)", "value": value]))
+        }
+        let model = made(device: ["layers.ink": "on", "layers.notes": "off", "layers.extra": "off"])
+        await model.loadSettings(of: piece.id)
+        XCTAssertEqual(model.hiddenLayers, ["notes"], "the device's, and the piece's own extra information")
     }
 
     func testAKindOfExtraInformationShowsOnlyWhileExtraInformationIsOn() {
-        let model = made(device: ["layers.extra": "on", "layers.check": "on"])
-        model.deviceSettingsChanged()
-        XCTAssertTrue(model.extraShown("check"))
-        model.showLayers(["extra"], false)
-        XCTAssertFalse(model.extraShown("check"), "extra information off hides every kind")
-        model.showLayers(["extra"], true)
-        model.showLayers(["check"], false)
-        XCTAssertFalse(model.extraShown("check"))
-        XCTAssertTrue(model.extraShown("taken"))
-    }
-
-    /// «Фразы» in the list of extra information (the phrases spec, v1.2): the marks show by default, and hidden they stay
-    /// hidden on this device for every piece; the old key of «Не показывать» is not read.
-    func testHiddenPhraseMarksAreKeptOnTheDevice() {
-        let before = UserDefaults.standard.object(forKey: MarksModel.phraseMarksHiddenKey)
-        defer { UserDefaults.standard.set(before, forKey: MarksModel.phraseMarksHiddenKey) }
-        UserDefaults.standard.removeObject(forKey: MarksModel.phraseMarksHiddenKey)
-        UserDefaults.standard.set(true, forKey: "motiff.phrases.hidden")
-        defer { UserDefaults.standard.removeObject(forKey: "motiff.phrases.hidden") }
-        XCTAssertFalse(made().phraseMarksHidden, "shown by default, whatever the Phrases menu kept")
-        made().showPhraseMarks(false)
-        XCTAssertTrue(made().phraseMarksHidden, "the next screen finds them hidden")
-        made().showPhraseMarks(true)
-        XCTAssertFalse(made().phraseMarksHidden)
-        XCTAssertEqual(made().hiddenLayers, [], "no layer of the piece changes")
-    }
-
-    /// «Аппликатура» among the player's marks (v1.10): shown by default, hidden it stays hidden on this device for every
-    /// piece, and the page hides the player's digits (the layer "fingering").
-    func testHiddenFingeringIsKeptOnTheDeviceAndHiddenOnThePage() async {
-        let before = UserDefaults.standard.object(forKey: MarksModel.fingeringHiddenKey)
-        defer { UserDefaults.standard.set(before, forKey: MarksModel.fingeringHiddenKey) }
-        UserDefaults.standard.removeObject(forKey: MarksModel.fingeringHiddenKey)
-        XCTAssertFalse(made().fingeringHidden, "shown by default")
-        let model = made()
-        model.showFingering(false)
-        XCTAssertTrue(made().fingeringHidden, "the next screen finds it hidden")
-        let sent = score.page.sent.count
-        await model.applyLayers()
-        let hidden = score.page.sent.dropFirst(sent).compactMap { ($0.argument as? [String: Any])?["hidden"] as? [String] }
-        XCTAssertTrue(hidden.last?.contains("fingering") ?? false)
-        model.showFingering(true)
-        XCTAssertFalse(made().fingeringHidden)
-        XCTAssertEqual(model.hiddenLayers, [], "no layer of the piece changes")
-    }
-
-    /// «Скрыть все пометки» hides the player's fingering too, without writing its own switch; showing them all again brings
-    /// it back as it was: shown if it was, hidden if the player had hidden it (v1.10).
-    func testHidingAllMarksHidesTheFingeringAndShowingThemRestoresItsOwnState() async {
-        let before = UserDefaults.standard.object(forKey: MarksModel.fingeringHiddenKey)
-        defer { UserDefaults.standard.set(before, forKey: MarksModel.fingeringHiddenKey) }
-        UserDefaults.standard.removeObject(forKey: MarksModel.fingeringHiddenKey)
-        let model = made()
-        func pageHidesFingering() async -> Bool {
-            let sent = score.page.sent.count
-            await model.applyLayers()
-            let hidden = score.page.sent.dropFirst(sent).compactMap { ($0.argument as? [String: Any])?["hidden"] as? [String] }
-            return hidden.last?.contains("fingering") ?? false
+        for (extra, check) in [("on", "on"), ("off", "on"), ("on", "off")] {
+            let model = made(device: ["layers.extra": extra, "layers.check": check])
+            model.deviceSettingsChanged()
+            XCTAssertEqual(model.extraShown("check"), extra == "on" && check == "on")
+            XCTAssertEqual(model.extraShown("taken"), extra == "on", "extra information off hides every kind")
         }
-        for ownHidden in [false, true] {
-            model.showFingering(!ownHidden)
-            model.showLayers(model.pieceLayers, false)
-            XCTAssertTrue(model.allMarksHidden)
-            XCTAssertFalse(model.fingeringShown)
-            let hiddenWithAll = await pageHidesFingering()
-            XCTAssertTrue(hiddenWithAll, "hidden with all the marks")
-            XCTAssertEqual(model.fingeringHidden, ownHidden, "its own switch is not written")
-            model.showLayers(model.pieceLayers, true)
-            XCTAssertFalse(model.allMarksHidden)
-            XCTAssertEqual(model.fingeringShown, !ownHidden)
-            let hiddenAfter = await pageHidesFingering()
-            XCTAssertEqual(hiddenAfter, ownHidden, "back as it was")
+    }
+
+    /// «Чтение нот» of «Настройки» (canvas B-96): the phrases' signs, the places' names and the own digits this iPad hides, an open piece
+    /// hides at once, and the piece's own layers stay as they are.
+    func testWhatTheDeviceHidesIsHiddenOnThePageOfAnOpenPiece() async throws {
+        let store = try XCTUnwrap(UserDefaults(suiteName: "MarksModelTests-\(UUID().uuidString)"))
+        let settings = DeviceSettings(store: store)
+        await settings.load()
+        let model = MarksModel { settings.resolved(overrides: $0) }
+        model.score = score
+        model.follow(settings)
+        XCTAssertTrue(model.fingeringShown, "shown by default")
+        func hidden() -> [String]? {
+            (score.page.sent.last { $0.command == .layers }?.argument as? [String: Any])?["hidden"] as? [String]
         }
-        model.showLayers(["ink"], false)
-        XCTAssertFalse(model.allMarksHidden, "one layer hidden is not all of them")
-        XCTAssertEqual(model.fingeringShown, !model.fingeringHidden)
+        for layer in ["phrases", "places", "fingering"] {
+            settings.set("layers.\(layer)", "off")
+            await until { hidden() == ["check", layer] }
+            XCTAssertEqual(hidden(), ["check", layer])
+            settings.set("layers.\(layer)", "on")
+            await until { hidden() == ["check"] }
+            XCTAssertEqual(hidden(), ["check"])
+        }
+        await until { self.score.versionsDrawn == 6 }
+        settings.set("playback.follow", "off")
+        settings.set("layers.phrases", "off")
+        await until { self.score.versionsDrawn > 6 }
+        XCTAssertEqual(score.versionsDrawn, 7, "once a change of what shows, never for another setting")
+    }
+
+    /// E-settings-reading-2: what the musician writes now shows, with all its switch hides, and the switch says so.
+    func testWhatIsWrittenTurnsItsSwitchOn() async throws {
+        let settings = DeviceSettings(store: try XCTUnwrap(UserDefaults(suiteName: "MarksModelTests-\(UUID().uuidString)")))
+        await settings.load()
+        let model = MarksModel { settings.resolved(overrides: $0) }
+        model.score = score
+        model.follow(settings)
+        settings.set(MarksModel.written.map { "layers.\($0)" } + ["layers.phrases"], "off")
+        await until { self.score.versionsDrawn == 1 }
+        XCTAssertTrue(model.hiddenLayers.isSuperset(of: MarksModel.written + ["phrases"]))
+        let drawn = score.versionsDrawn
+        model.showWritten()
+        XCTAssertTrue(model.hiddenLayers.isDisjoint(with: MarksModel.written), "at once")
+        XCTAssertTrue(model.hiddenLayers.contains("phrases"))
+        await until { self.score.versionsDrawn > drawn }
+        XCTAssertTrue(MarksModel.written.allSatisfy { settings.isOn("layers.\($0)") })
+        XCTAssertFalse(settings.isOn("layers.phrases"), "the phrases' switch is its own")
+        XCTAssertEqual(score.versionsDrawn, drawn + 1, "one change, drawn once")
     }
 
     func testTheMarksShownAreWhatMusicCoreAnswered() async {
@@ -169,13 +145,12 @@ final class MarksModelTests: XCTestCase {
         model.deviceSettingsChanged()
         await until { self.score.versionsDrawn == 1 }
         XCTAssertEqual(score.versionsDrawn, 1, "the device's settings followed: the versions drawn again")
-        let phrases = model.phraseMarksHidden ? ["phrases"] : []
         let before = score.page.sent.count
         await model.applyLayers()
         score.checkDrawerOpen = true
         await model.applyLayers()
         let hidden = score.page.sent.dropFirst(before).map { ($0.argument as? [String: Any])?["hidden"] as? [String] ?? [] }
-        XCTAssertEqual(hidden, [["ink", "check"] + phrases, ["ink"] + phrases], "extra information off hides Check; its drawer open shows it")
+        XCTAssertEqual(hidden, [["ink", "check"], ["ink"]], "extra information off hides Check; its drawer open shows it")
         score.shown = false
         await model.applyLayers()
         XCTAssertEqual(score.page.sent.count, before + 2, "nothing goes to pages not drawn")

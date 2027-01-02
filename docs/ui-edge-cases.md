@@ -118,6 +118,26 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
 - `E-settings-ai-5` · Whose model answers, and the key (no board draws them) · the models are rows of one white sheet, as «Названия
   нот» (B-135); the key's field stands on the window itself, not in a second frame · device check
 
+## Settings: «Оформление», «Чтение нот» and «О приложении»
+
+- `E-settings-look-1` · The app opens dark while the iPad is light, before music-core has read the settings · in the appearance kept, with no
+  light screen first · issue #1294 · `SettingsTests.testTheAppearanceChosenIsThereFromTheStart`
+- `E-settings-look-2` · The dark theme «slate» of an app before 2.0 · dark · `DeviceSettings.appearance`
+- `E-settings-look-3` · The three pictures in a narrow window or in large text, where a name has no room · one under another, no name cut · device check
+- `E-settings-reading-1` · A switch of «Чтение нот» turned over an open piece · its notes follow at once, where they stood; no note is engraved again ·
+  kit: «всё применяется сразу» (behavior.md, 4.15) · `MarksModelTests.testWhatTheDeviceHidesIsHiddenOnThePageOfAnOpenPiece`
+- `E-settings-reading-2` · The musician writes, shades or takes a note while «Рисунки, заметки…» is off · the switch turns on, so what it
+  hides shows again in every piece; a finger digit turns its own switch on; what an older app kept for the piece alone is not read, for it would leave the switch
+  without effect · `MarksModel.showWritten` · `MarksModelTests.testWhatIsWrittenTurnsItsSwitchOn`, `testThePiecesOldChoiceOfWhatASwitchShowsIsNotRead`
+- `E-settings-reading-3` · Only some of the marks of one switch hidden (an app before 2.0 hid them one by one) · the switch is off, and turned on shows them all ·
+  `PolkaReadingPage.Shown`
+- `E-settings-reading-4` · Rows of B-96 the app has nothing for (the lines and bars of every piece, doubtful places, other versions, marked facts) · not
+  shown: no switch without an effect (SET-01) · `PolkaReadingPage`
+- `E-settings-about-1` · A row of «На чём построено» touched · opens in place under itself, several at once; the licence and the project's page open in
+  the browser, and the settings stay open behind it · `PolkaCreditsRow`
+- `E-settings-about-2` · The app carries more than the board names (the guitar, the network that hears a recording) · rows of their own, since
+  their licence asks for the name · `SettingsTests.testEveryCreditHasItsLicenceAndPage`
+
 ## Score and selection
 
 - `E-score-1` · Bars taken from another version or restored (performance.take, .takeAll, .restore) or a version with

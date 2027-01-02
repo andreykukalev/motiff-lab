@@ -76,7 +76,7 @@ final class NoteDesk: ObservableObject, PieceWorkKeeping {
     private func show(_ next: Draft) {
         draft = next
         asked += 1
-        if marks?.hiddenLayers.contains("notes") == true { marks?.showLayers(["notes"], true) }
+        if marks?.hiddenLayers.contains("notes") == true { marks?.showWritten() }
     }
 
     func write(_ text: String) {

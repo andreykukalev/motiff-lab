@@ -1,0 +1,153 @@
+{
+  "piano": [
+    {
+      "name": "Salamander Grand Piano V3",
+      "authors": "Alexander Holm",
+      "page": "https://archive.org/details/SalamanderGrandPianoV3",
+      "licence": "CC BY 3.0",
+      "licencePage": "https://creativecommons.org/licenses/by/3.0/",
+      "changed": "shortened"
+    }
+  ],
+  "guitar": [
+    {
+      "name": "MuseScore_General, FluidR3",
+      "authors": "Frank Wen, Michael Cowgill, S. Christian Collins",
+      "page": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/",
+      "licence": "MIT",
+      "licencePage": "https://opensource.org/license/mit",
+      "changed": "shortened"
+    }
+  ],
+  "engraving": [
+    {
+      "name": "Verovio",
+      "authors": "RISM Digital Center",
+      "page": "https://github.com/rism-digital/verovio",
+      "licence": "LGPL 3.0",
+      "licencePage": "https://www.gnu.org/licenses/lgpl-3.0.html",
+      "changed": "verovio"
+    },
+    {
+      "name": "Leland",
+      "authors": "MuseScore",
+      "page": "https://github.com/MuseScoreFonts/Leland",
+      "licence": "SIL OFL 1.1",
+      "licencePage": "https://openfontlicense.org/open-font-license-official-text/"
+    },
+    {
+      "name": "Bravura",
+      "authors": "Steinberg",
+      "page": "https://github.com/steinbergmedia/bravura",
+      "licence": "SIL OFL 1.1",
+      "licencePage": "https://openfontlicense.org/open-font-license-official-text/"
+    },
+    {
+      "name": "Leipzig",
+      "authors": "Etienne Darbellay, Jean-François Marti, Laurent Pugin",
+      "page": "https://github.com/rism-digital/leipzig",
+      "licence": "SIL OFL 1.1",
+      "licencePage": "https://openfontlicense.org/open-font-license-official-text/"
+    }
+  ],
+  "fonts": [
+    {
+      "name": "Old Standard TT",
+      "authors": "The Old Standard Project Authors",
+      "page": "https://fonts.google.com/specimen/Old+Standard+TT",
+      "licence": "SIL OFL 1.1",
+      "licencePage": "https://openfontlicense.org/open-font-license-official-text/"
+    },
+    {
+      "name": "Golos Text",
+      "authors": "The Golos Text Project Authors",
+      "page": "https://github.com/googlefonts/golos-text",
+      "licence": "SIL OFL 1.1",
+      "licencePage": "https://openfontlicense.org/open-font-license-official-text/"
+    },
+    {
+      "name": "Caveat",
+      "authors": "The Caveat Project Authors",
+      "page": "https://github.com/googlefonts/caveat",
+      "licence": "SIL OFL 1.1",
+      "licencePage": "https://openfontlicense.org/open-font-license-official-text/"
+    },
+    {
+      "name": "Noto Music",
+      "authors": "The Noto Project Authors",
+      "page": "https://github.com/notofonts/music",
+      "licence": "SIL OFL 1.1",
+      "licencePage": "https://openfontlicense.org/open-font-license-official-text/"
+    }
+  ],
+  "hearing": [
+    {
+      "name": "Transkun",
+      "authors": "Yujia Yan",
+      "page": "https://github.com/Yujia-Yan/Skipping-The-Frame-Level",
+      "licence": "MIT",
+      "licencePage": "https://opensource.org/license/mit"
+    }
+  ],
+  "code": [
+    {
+      "name": ".NET",
+      "authors": ".NET Foundation and Contributors",
+      "page": "https://github.com/dotnet/runtime",
+      "licence": "MIT",
+      "licencePage": "https://opensource.org/license/mit"
+    },
+    {
+      "name": "PdfPig",
+      "authors": "UglyToad",
+      "page": "https://github.com/UglyToad/PdfPig",
+      "licence": "Apache 2.0",
+      "licencePage": "https://www.apache.org/licenses/LICENSE-2.0"
+    },
+    {
+      "name": "MSAL",
+      "authors": "Microsoft",
+      "page": "https://github.com/AzureAD/microsoft-authentication-library-for-objc",
+      "licence": "MIT",
+      "licencePage": "https://opensource.org/license/mit"
+    }
+  ],
+  "scanServer": [
+    {
+      "name": "homr",
+      "authors": "Christian Liebhardt",
+      "page": "https://github.com/liebharc/homr",
+      "licence": "AGPL 3.0",
+      "licencePage": "https://www.gnu.org/licenses/agpl-3.0.html"
+    },
+    {
+      "name": "Audiveris",
+      "authors": "The Audiveris Project",
+      "page": "https://github.com/Audiveris/audiveris",
+      "licence": "AGPL 3.0",
+      "licencePage": "https://www.gnu.org/licenses/agpl-3.0.html"
+    },
+    {
+      "name": "Transcoda",
+      "authors": "Daniel Dratschuk, Paul Swoboda",
+      "page": "https://github.com/btrkeks/transcoda",
+      "licence": "AGPL 3.0",
+      "licencePage": "https://www.gnu.org/licenses/agpl-3.0.html",
+      "changed": "transcoda"
+    },
+    {
+      "name": "copisteria",
+      "authors": "KobiMusic",
+      "page": "https://github.com/kobimusic/copisteria",
+      "licence": "Apache 2.0",
+      "licencePage": "https://www.apache.org/licenses/LICENSE-2.0"
+    },
+    {
+      "name": "Transkun",
+      "authors": "Yujia Yan",
+      "page": "https://github.com/Yujia-Yan/Skipping-The-Frame-Level",
+      "licence": "MIT",
+      "licencePage": "https://opensource.org/license/mit"
+    }
+  ]
+}

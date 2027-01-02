@@ -36,8 +36,10 @@ final class DeviceSettings: ObservableObject {
     /// (E-settings-1).
     private var lastChange: Task<Void, Never>?
 
+    /// Until music-core has read them (`load`) the values are as they were kept, so the app opens in the appearance chosen.
     init(store: UserDefaults = .standard) {
         self.store = store
+        values = store.dictionary(forKey: Self.storeKey) as? [String: String] ?? [:]
     }
 
     /// Reads the catalogue and the kept values, once.
@@ -65,10 +67,13 @@ final class DeviceSettings: ObservableObject {
 
     /// One setting changed and kept on the device, after the changes asked before it; nothing when it already has the
     /// value by then.
-    func set(_ id: String, _ value: String) {
+    func set(_ id: String, _ value: String) { set([id], value) }
+
+    /// Several settings given one value in one change, so that what follows them is drawn once.
+    func set(_ ids: [String], _ value: String) {
         queueChange { [self] in
-            guard self[id] != value else { return }
-            await ask(["set": ["id": id, "value": value]])
+            guard ids.contains(where: { self[$0] != value }) else { return }
+            await ask([:], setting: Dictionary(uniqueKeysWithValues: ids.map { ($0, value) }))
         }
     }
 
@@ -107,12 +112,12 @@ final class DeviceSettings: ObservableObject {
     }
 
     /// Asks music-core for the state from the kept values and the change, then keeps what it answers.
-    private func ask(_ change: [String: Any]) async {
+    private func ask(_ change: [String: Any], setting changed: [String: String] = [:]) async {
         var request = change
         var kept = store.dictionary(forKey: Self.storeKey) as? [String: String] ?? [:]
         // The language as the interface shows it: the one picked, else the iPad's.
         kept["appearance.language"] = AppLanguage.chosen(in: store)
-        request["values"] = kept
+        request["values"] = kept.merging(changed) { _, new in new }
         let body = facadeRequest(request)
         let answer = await MusicCore.run { PieceCore.sendWithoutPiece(.settingsState, body) }
         guard let object = facadeObject(answer), let state = object["values"] as? [String: String] else { return }
@@ -121,12 +126,18 @@ final class DeviceSettings: ObservableObject {
         store.set(state.filter { !Self.notKept.contains($0.key) }, forKey: Self.storeKey)
     }
 
-    /// The appearance the app takes: the iPad's own, or Daylight or Night stand as chosen.
-    var colorScheme: ColorScheme? {
-        switch self["appearance.theme"] {
-        case "daylight": .light
-        case "night", "slate": .dark
-        default: nil
+    /// The appearance the app takes («Оформление» of «Настройки»): the iPad's own, or light or dark whatever the iPad is set to.
+    var appearance: PolkaAppearance {
+        get {
+            switch self["appearance.theme"] {
+            case "daylight": .light
+            case "night", "slate": .dark
+            default: .system
+            }
+        }
+        set {
+            let themes: [PolkaAppearance: String] = [.system: "auto", .light: "daylight", .dark: "night"]
+            set("appearance.theme", themes[newValue] ?? "auto")
         }
     }
 }

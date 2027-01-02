@@ -1,13 +1,12 @@
 import SwiftUI
 
 /// The touches and gestures «Что делает касание» lists, in the canvas's order (B-70; kit rules, «Зоны касания и жесты»):
-/// the ones that act on the piece screen now, each with B-70's sign (`sign`, tools/polka/canvas-signs.json). B-70's tap on
-/// the arc of one's own phrase, the single note chosen in the strips on the keyboard and the arrows to the next phrase
-/// wait for their stages (phrases, the strips), so a line never says what the screen does not do: the arrows turn the
+/// the ones that act on the piece screen now, each with B-70's sign (`sign`, tools/polka/canvas-signs.json). A line
+/// never says what the screen does not do: the arrows turn the
 /// pages, as a pedal does, and Space plays and stops (answer 5 of 18.12, `TurningWebView`). Nothing differs by the
 /// stylus: it does what a finger does until the pencil is on (`InputRules`).
 enum PolkaTouch: String, CaseIterable, Identifiable {
-    case tapPaper, tapNote, dragSound, doubleTapBar, holdAndDrag, dragHandle, swipe, pinch, pedal
+    case tapPaper, tapNote, dragSound, doubleTapBar, holdAndDrag, dragHandle, tapNumber, loop, swipe, pinch, pedal
 
     var id: String { rawValue }
     /// The words' keys of the touch's name and of what it does.
@@ -23,6 +22,8 @@ enum PolkaTouch: String, CaseIterable, Identifiable {
         case .doubleTapBar: .touchDoubleTapBar
         case .holdAndDrag: .touchHoldAndDrag
         case .dragHandle: .touchDragHandle
+        case .tapNumber: .touchTapNumber
+        case .loop: .touchRepeat
         case .swipe: .touchSwipe
         case .pinch: .touchPinch
         case .pedal: .touchKeyboard

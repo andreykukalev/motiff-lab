@@ -126,7 +126,6 @@ final class PolkaPieceKeptAtOnceTests: XCTestCase {
             ("tempo.set", #"{"perMinute": 90}"#),
             ("lines.set", #"{"choice": "bars", "barsInLine": 4}"#),
             ("path.step", #"{\#(place), "door": "listen", \#(now)}"#),
-            ("settings.override", #"{"id": "layers.ink", "value": "off"}"#),
             ("project.metadata", #"{"title": "К Элизе"}"#),
         ]
         for (call, request) in changes {
