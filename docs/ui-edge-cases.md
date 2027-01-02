@@ -4610,7 +4610,7 @@ Format: id · the case · what the app does · source · tests.
   `testARowOfThePlacesPanelGrowsWithItsWords`, `testATakesRowGrowsWithItsWords`
 - `E-row-2` · «звучит только ритм» over the name in the place's block, 172 wide · the plate takes the chevron's column too
   and stands on one line in the hand's face, as the canvas draws it (B-41), shrinking where a narrow window leaves it less; in a large text it grows to the first accessibility size only, as the shelf's
-  brass button, and the shelf grows with it · CLAUDE.md (Dynamic Type) · `testThePlateOverThePlacesNameHasTheRoomForItsWords`
+  brass button, and the shelf grows with it · CLAUDE.md (Dynamic Type) · `testWhatIsOnForThePlaceHasTheRoomForItsWords`
 - `E-row-3` · The system's switch wider than it tells its layout (iPadOS leaves out its alignment insets) · the frame goes
   round the switch as it draws itself, in any version · kit «переключатели с рамкой `control-border`» ·
   `testTheSwitchIsAsLargeAsItDrawsItself`
