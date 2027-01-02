@@ -10,11 +10,12 @@ extension View {
     /// a keyboard's Esc or VoiceOver's escape, which reads it as modal. It is drawn by the screen's `polkaPopoverHost`, over everything.
     /// Not `modal` (the place's panel, kit «Лист на пюпитре»: the place's handles in the notes are moved while it is
     /// open), touches outside it go to what is under them and its control closes it.
-    func polkaPopover<Content: View>(isPresented: Binding<Bool>, arrowEdge: Edge = .top, modal: Bool = true,
+    /// Without its `tip` it is the list under a piece's title (canvas SP-01).
+    func polkaPopover<Content: View>(isPresented: Binding<Bool>, arrowEdge: Edge = .top, modal: Bool = true, tip: Bool = true,
                                      @ViewBuilder content: @escaping () -> Content) -> some View {
         anchorPreference(key: PolkaPopoverKey.self, value: .bounds) { source in
             guard isPresented.wrappedValue else { return nil }
-            return PolkaPopoverItem(source: source, edge: arrowEdge, modal: modal, close: { isPresented.wrappedValue = false },
+            return PolkaPopoverItem(source: source, edge: arrowEdge, modal: modal, tip: tip, close: { isPresented.wrappedValue = false },
                                     content: AnyView(content()))
         }
     }
@@ -38,6 +39,7 @@ struct PolkaPopoverItem {
     let source: Anchor<CGRect>?
     let edge: Edge
     var modal = true
+    var tip = true
     /// Its control is put away (kit rules, «Скрыть панели»): it goes and is back with it, as it was.
     var away = false
     let close: () -> Void
@@ -152,7 +154,7 @@ struct PolkaPopoverLayer: View {
                 .fill(PolkaSurface.popover.tone)
                 .frame(width: tip.width, height: tip.height)
                 .offset(x: source.midX - left - tip.width / 2, y: below ? -tip.height : tip.height)
-                .opacity(item.source != nil && (below || foot == tipped) ? 1 : 0)
+                .opacity(item.tip && item.source != nil && (below || foot == tipped) ? 1 : 0)
                 .accessibilityHidden(true)
         }
         .accessibilityElement(children: .contain)

@@ -92,8 +92,10 @@ struct PolkaList<Value: Hashable>: View {
 
 /// A list or a menu open over a popover (`polkaMenu`): where its button is, how wide it is, how it closes and what it holds.
 struct PolkaListItem {
-    let source: Anchor<CGRect>
+    var source: Anchor<CGRect>
     let width: CGFloat
+    /// A white card whose rows go from edge to edge (`polkaMenuCard`), not a menu on paper.
+    var card = false
     let close: () -> Void
     let content: AnyView
 }
@@ -132,10 +134,11 @@ struct PolkaListLayer: View {
     @State private var height: CGFloat = 0
 
     private var width: CGFloat { min(item.width, room.width - 2 * PolkaSpace.sm) }
-    private var shown: CGFloat { min(height, room.height - 2 * PolkaSpace.sm - 2 * PolkaSpace.xs) }
+    private var inset: CGFloat { item.card ? 0 : PolkaSpace.xs }
+    private var shown: CGFloat { min(height, room.height - 2 * PolkaSpace.sm - 2 * inset) }
 
     var body: some View {
-        let place = Self.place(under: source, size: CGSize(width: width, height: shown + 2 * PolkaSpace.xs), room: room)
+        let place = Self.place(under: source, size: CGSize(width: width, height: shown + 2 * inset), room: room)
         ZStack(alignment: .topLeading) {
             Color.clear.contentShape(Rectangle())
                 .onTapGesture(perform: item.close)
@@ -152,17 +155,20 @@ struct PolkaListLayer: View {
                 y: max(min(source.maxY + PolkaSpace.xs, room.height - size.height - PolkaSpace.sm), PolkaSpace.sm))
     }
 
+    private var surface: PolkaSurface { item.card ? .card : .popover }
+
     private var plate: some View {
         ScrollView {
             item.content
-                .frame(width: width - 2 * PolkaSpace.xs)
+                .frame(width: width - 2 * inset)
                 .fixedSize(horizontal: false, vertical: true)
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
         }
         .scrollBounceBehavior(.basedOnSize)
-        .frame(width: width - 2 * PolkaSpace.xs, height: shown)
-        .padding(PolkaSpace.xs)
-        .polkaSurface(.popover)
+        .frame(width: width - 2 * inset, height: shown)
+        .padding(inset)
+        .clipShape(surface.shape)
+        .polkaSurface(surface)
         .background { PolkaEscape(close: item.close) }
         .accessibilityElement(children: .contain)
         .accessibilityAddTraits(.isModal)

@@ -119,7 +119,7 @@ screen that had it first; a part every app could use and that knows nothing of a
   `PolkaMoreChoice` (its rows), `PolkaMoreHeading`, `PolkaMoreItem` (a row that closes it and opens what it names, an arrow at its end; `nodata`
   while it cannot act). The notes'
   «Ещё» itself is `PolkaPieceMore`, a PDF's `PolkaPdfMore`, the recording's is in its screen.
-- `PolkaRowMenu.swift`: `PolkaRowMenu` (the «•••» of a list's row, or `quiet` at a menu's heading; on `on` while open), `PolkaMenuItems` and `PolkaMenuItem` (a short menu's rows: a sign, words, no arrow,
+- `PolkaRowMenu.swift`: `PolkaRowMenu` (the «•••» of a list's row, or `quiet` at a menu's heading), `PolkaMenuItems` and `PolkaMenuItem` (a short menu's rows: a sign, words, no arrow,
   a `line` between), `polkaMenuRow` for another row in it.
 - `PolkaFootPanel.swift`: what a tool in hand lays over the notes' foot, the pencil's or the sections': the panel `PolkaFootPanel` and
   the place of the pencil's round sign with the steps over it (`PolkaFootSigns`). What stands in them: `Platform/Polka/PolkaFootControls.swift`

@@ -65,7 +65,7 @@ struct PolkaTitleButton<Title: View, Under: View>: View {
         .accessibilityValue(list.text[open ? "polkaPiece.title.open" : "polkaPiece.title.closed"])
         .accessibilityAddTraits(.isHeader)
         .accessibilityIdentifier("ml-piece-title")
-        .polkaPopover(isPresented: $open) { list.content { open = false } }
+        .polkaPopover(isPresented: $open, tip: false) { list.content { open = false } }
     }
 
     private var arrow: some View {

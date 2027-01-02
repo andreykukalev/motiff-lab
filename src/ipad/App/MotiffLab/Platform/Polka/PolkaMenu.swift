@@ -8,6 +8,14 @@ extension View {
     func polkaMenu<Menu: View>(isPresented: Binding<Bool>, width: CGFloat = PolkaMeasure.listWidth, @ViewBuilder menu: @escaping () -> Menu) -> some View {
         modifier(PolkaMenuAtControl(open: isPresented, width: width, menu: menu))
     }
+
+    /// The heading of a popover: a menu opened from it is a white card under the whole of it, to its end (canvas SP-02).
+    func polkaMenuCard() -> some View {
+        transformAnchorPreference(key: PolkaListKey.self, value: .bounds) { item, heading in
+            item?.source = heading
+            item?.card = true
+        }
+    }
 }
 
 private struct PolkaMenuAtControl<Menu: View>: ViewModifier {

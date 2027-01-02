@@ -23,6 +23,7 @@ struct PolkaStackTools: View {
                 Button(text["polkaStack.clear"], action: clear).buttonStyle(Self.quiet)
             }
         }
+        .polkaMenuCard()
     }
 
     private static let quiet = PolkaButtonStyle(kind: .quiet, place: .panel, sides: PolkaSpace.sm)
