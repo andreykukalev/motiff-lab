@@ -201,8 +201,6 @@ enum PolkaMeasure {
     static let sourceIcon: CGFloat = 15
     /// canvas B-132: строка разговора, не ниже 60
     static let conversationRow: CGFloat = 60
-    /// canvas B-132: меню разговора 230 шириной
-    static let conversationMenu: CGFloat = 230
     /// canvas B-24b: первый столбец сравнения 66
     static let answerTableNames: CGFloat = 66
     /// canvas NE-31: раскрытый список «Тактов в строке» 318 шириной

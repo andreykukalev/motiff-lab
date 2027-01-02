@@ -89,7 +89,7 @@ final class AssistantConsentTests: XCTestCase {
         let consent = AssistantConsent(defaults: try settings())
         await consent.refresh()
         let list = try XCTUnwrap(consent.list)
-        let around = ["title", "titleMore", "new", "asBefore", "never", "never.line", "never.files", "never.sound", "never.ink", "elsewhere", "agree", "notNow", "waits",
+        let around = ["title", "titleMore", "new", "asBefore", "never", "never.line", "never.files", "never.sound", "never.ink", "elsewhere", "agree", "notNow",
                       "none", "none.line", "given", "given.line", "withdraw", "receives", "withdrawn", "withdrawn.line",
                       "outdated", "outdated.line", "give", "wouldReceive"].map { AssistantConsentList.words + $0 }
         for language in ["en", "ru"] {
