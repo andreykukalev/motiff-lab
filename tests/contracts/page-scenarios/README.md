@@ -72,7 +72,7 @@ Both runners time every press on the page's own clock (`performance.now()` when 
 press with no `hold` that the page felt held still for its `HOLD_MS` or more (or a hold it felt shorter) is reported as a
 timing fault, `stopped: timing fault: step n …`, instead of the differences it would cause: the machine was too slow
 for the scenario, and the page's rules were not tested. Two taps on the same place need a `wait` of twice the double
-tap's 320 ms between them (`DOUBLE_TAP_MS`); no scenario has them yet.
+tap's 350 ms between them (`DOUBLE_TAP_MS`); no scenario has them yet.
 
 **Points.**
 
