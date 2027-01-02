@@ -159,7 +159,7 @@ struct PolkaLibraryScreen: View {
             }
             .contentMargins(.bottom, stripRoom, for: .scrollContent)
         } else if browser.stackShown {
-            PolkaLibraryStackSection(stack: stack, library: library, to: toStack, compact: compact, edge: edge, foot: stripRoom,
+            PolkaLibraryStackSection(stack: stack, to: toStack, compact: compact, edge: edge, foot: stripRoom,
                                      open: openEntry?.url, act: open, more: more)
         } else if library.entries.isEmpty {
             ScrollView {

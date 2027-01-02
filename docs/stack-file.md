@@ -72,7 +72,7 @@ has no "sharing": the stack meets the one online as the first time.
 - **What is an action:** the musician's change only, found by comparing the stack before and after it (`LibraryStack.change`).
   What the library changes by itself is none.
 - **A piece that is not on this iPad,** of a stack that has met the one online, keeps its place unseen: one never here, one
-  deleted here, one whose file is gone. «Убрать все» and «Заменить стопку» leave it: the musician did not see it.
+  deleted here, one whose file is gone. «Очистить» and «Заменить стопку» leave it: the musician did not see it.
 - **A sync of the stack** (`Account/StackSync`) reads the file online, merges, keeps the answer here only while the stack is
   still the one it read, then sends. Refused (412), it begins again, three times at most. The read never comes from the
   system's cache; its `Date`, of a 404 too, is the server's time, and without one nothing is merged or sent for the first

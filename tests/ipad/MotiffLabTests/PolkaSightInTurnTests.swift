@@ -42,6 +42,18 @@ final class PolkaSightInTurnTests: OwnLibraryTestCase {
 
     private var open: String? { stack.first { $0.url == pieces.piece?.file }?.title }
 
+    /// «Игра с листа» in «•••» of the piece of this title.
+    private func begins(_ title: String = "A") async throws {
+        await pieces.openProject(try XCTUnwrap(stack.first { $0.title == title }).url)
+        views.choose(concert: true)
+    }
+
+    /// The piece on its way is opened, and its screen has not come yet.
+    private func opens(_ title: String) async throws -> Pages {
+        for _ in 0..<200 where pieces.opening || open != title || views.nextAtSight { try await Task.sleep(for: .milliseconds(50)) }
+        return Pages(try XCTUnwrap(pieces.piece))
+    }
+
     /// The piece on its way is on the screen, and its screen has it where it is read from: which end that was.
     private func comes() async throws -> PolkaSightInTurn.End? {
         for _ in 0..<200 {
@@ -59,14 +71,12 @@ final class PolkaSightInTurnTests: OwnLibraryTestCase {
     /// #1511: five pieces in a row, forward and back, the mode never off.
     func testFivePiecesInARowForwardAndBack() async throws {
         try lies("ABCDE")
-        sight.begin { _ in XCTFail("it opens") }
-        var end = try await comes()
+        try await begins()
         XCTAssertEqual([open, sight.next?.title], ["A", "B"])
-        XCTAssertEqual(end, .first)
         for title in ["B", "C", "D", "E"] {
             sight.go(1)
             sight.go(1)
-            end = try await comes()
+            let end = try await comes()
             XCTAssertEqual(open, title, "a second touch on the way asks for nothing")
             XCTAssertEqual(end, .first)
             XCTAssertTrue(views.concert)
@@ -76,26 +86,12 @@ final class PolkaSightInTurnTests: OwnLibraryTestCase {
         XCTAssertNil(sight.arriving, "after the last nothing happens")
         for title in ["D", "C", "B", "A"] {
             sight.go(-1)
-            end = try await comes()
+            let end = try await comes()
             XCTAssertEqual(open, title)
             XCTAssertEqual(end, .last)
         }
         sight.go(-1)
         XCTAssertNil(sight.arriving, "nor before the first")
-    }
-
-    func testItBeginsWithTheOpenPieceAsItStandsOrWithTheFirst() async throws {
-        try lies("ABC")
-        await pieces.openProject(stack[1].url)
-        let id = try XCTUnwrap(pieces.piece?.id)
-        var again = 0
-        pieces.held.again = { again += 1 }
-        sight.begin { _ in }
-        XCTAssertEqual(again, 1, "from the library, it comes back from under it")
-        let end = try await comes()
-        XCTAssertEqual([open, sight.next?.title], ["B", "C"])
-        XCTAssertEqual(end, .first)
-        XCTAssertEqual(pieces.piece?.id, id, "the same open piece")
     }
 
     /// `piece` as its screen has it, `during` while its pages come to rest.
@@ -117,22 +113,20 @@ final class PolkaSightInTurnTests: OwnLibraryTestCase {
     /// E-inturn-3: the pages are brought to their end only once nothing else moves them, and then the piece stands.
     func testAPieceThatComesIsPreparedAtRestAndBroughtToItsEnd() async throws {
         try lies("AB")
-        await pieces.openProject(stack[0].url)
-        let pages = Pages(try XCTUnwrap(pieces.piece))
+        try await begins()
+        var pages = Pages(try XCTUnwrap(pieces.piece))
         var came = await pages.comes(sight)
         XCTAssertFalse(came, "opened any other way, it stands as it was left")
         XCTAssertEqual(pages.steps, [])
-        sight.begin { _ in }
+        sight.go(1)
+        pages = try await opens("B")
         pages.during = { [sight] in XCTAssertNotNil(sight?.arriving, "under the clean paper until then") }
         came = await pages.comes(sight)
         XCTAssertTrue(came)
         XCTAssertEqual(pages.steps, ["rest", "prepared", "first"])
         XCTAssertNil(sight.arriving)
-        sight.go(1)
-        _ = try await comes()
         sight.go(-1)
-        for _ in 0..<200 where pieces.opening || pieces.piece?.file != stack[0].url || views.nextAtSight { try await Task.sleep(for: .milliseconds(50)) }
-        let back = Pages(try XCTUnwrap(pieces.piece))
+        let back = try await opens("A")
         came = await back.comes(sight)
         XCTAssertTrue(came)
         XCTAssertEqual(back.steps, ["rest", "prepared", "last"])
@@ -141,9 +135,9 @@ final class PolkaSightInTurnTests: OwnLibraryTestCase {
     /// E-inturn-6: the mode left while the piece comes is not brought back by it.
     func testTheModeLeftAsAPieceComesStaysOff() async throws {
         try lies("AB")
-        await pieces.openProject(stack[0].url)
-        sight.begin { _ in }
-        let pages = Pages(try XCTUnwrap(pieces.piece))
+        try await begins()
+        sight.go(1)
+        let pages = try await opens("B")
         pages.during = { [views] in views?.choose(concert: false) }
         let came = await pages.comes(sight)
         XCTAssertFalse(came)
@@ -174,8 +168,7 @@ final class PolkaSightInTurnTests: OwnLibraryTestCase {
 
     func testAPieceThatDoesNotOpenIsPassedOverUntilSightReadingEnds() async throws {
         try lies("ABCD", lost: "BD")
-        sight.begin { _ in XCTFail("it opens") }
-        _ = try await comes()
+        try await begins()
         sight.go(1)
         _ = try await comes()
         XCTAssertEqual(open, "C")
@@ -193,16 +186,22 @@ final class PolkaSightInTurnTests: OwnLibraryTestCase {
         XCTAssertEqual(sight.next?.title, "B", "tried again the next time")
     }
 
+    func testATurnPassesOverAPieceWithNothingToRead() async throws {
+        try lies("ABC")
+        unread = [stack[1].url]
+        try await begins()
+        XCTAssertEqual(sight.next?.title, "C")
+        sight.go(1)
+        _ = try await comes()
+        XCTAssertEqual(open, "C")
+    }
+
     func testNothingToReadIsPassedOver() throws {
         try lies("ABCD", lost: "ABCD")
         let next = { (title: String, by: Int) in
             PolkaSightInTurn.neighbour(of: self.stack.first { $0.title == title }?.url, by: by, in: self.stack) { $0 != self.stack[1].url }?.title
         }
         XCTAssertEqual([next("A", 1), next("C", -1), next("D", 1), next("A", -1)], ["C", "A", nil, nil])
-        unread = [stack[0].url]
-        XCTAssertEqual(sight.start?.title, "B", "«Играть с листа» begins with the first that can be read")
-        unread = Set(stack.map(\.url))
-        XCTAssertNil(sight.start)
     }
 
     /// Outside sight-reading, and once it is left, a piece gives way to none by a turn.
@@ -211,8 +210,7 @@ final class PolkaSightInTurnTests: OwnLibraryTestCase {
         await pieces.openProject(stack[0].url)
         sight.go(1)
         XCTAssertNil(sight.arriving)
-        sight.begin { _ in }
-        _ = try await comes()
+        views.choose(concert: true)
         sight.go(1)
         views.choose(concert: false)
         for _ in 0..<200 where open != "B" || pieces.opening { try await Task.sleep(for: .milliseconds(50)) }

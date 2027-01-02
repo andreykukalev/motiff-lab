@@ -14,54 +14,85 @@ final class PolkaStackListTests: XCTestCase {
 
     private func pieces(_ titles: String) -> [LibraryEntry] { titles.map { piece(String($0)) } }
 
-    private func shown(_ list: PolkaStackShown) -> String { list.rows.map(\.title).joined() }
-
     // MARK: - The rows
 
-    func testAPieceTakenOffStaysWhereItWas() {
-        var list = PolkaStackShown(stack: pieces("ABCD"))
-        list.follow(pieces("ACD"))
-        XCTAssertEqual(shown(list), "ABCD")
-        list.follow(pieces("CD"))
-        XCTAssertEqual(shown(list), "ABCD", "the first and the one after it")
-        XCTAssertEqual(list.order, ["p_A", "p_B", "p_C", "p_D"], "what a second touch puts it back by")
-        list.follow(pieces("BCDE"))
-        XCTAssertEqual(shown(list), "ABCDE", "a new one stands at the end")
-        list.follow([])
-        XCTAssertEqual(shown(list), "ABCDE", "«Убрать все» leaves the rows")
+    /// behavior.md, part 11: a piece stands in one place, on the stack or in «Недавние», which is every other piece, the open one first.
+    func testRecentIsEveryPieceThatIsNotOnTheStack() {
+        let entries = Array("ABCDEFGHIJ").enumerated().map { at, title in
+            LibraryEntry(url: piece(String(title)).url, title: String(title), composer: nil, tags: [], modified: Date(timeIntervalSinceReferenceDate: Double(at)))
+        }
+        func others(stack: String, open: String?) -> String {
+            PolkaStackList.others(entries, stack: pieces(stack), open: open.map { piece($0).url }).map(\.title).joined()
+        }
+        XCTAssertEqual(others(stack: "", open: nil), "JIHGFEDCBA", "the one opened last first")
+        XCTAssertEqual(others(stack: "", open: "C"), "CJIHGFEDBA")
+        XCTAssertEqual(others(stack: "CJ", open: "C"), "IHGFEDBA", "one put on the stack leaves it")
+        XCTAssertEqual(others(stack: "J", open: "C"), "CIHGFEDBA", "one taken off is back")
     }
 
-    func testAnAddedPieceTakenBackLeavesNoRow() {
-        var list = PolkaStackShown(stack: pieces("AB"))
-        list.follow(pieces("ABC"))
-        list.drop(piece("C"))
-        list.follow(pieces("AB"))
-        XCTAssertEqual(shown(list), "AB")
+    /// Canvas SP-01, SP-06: the card is no higher than it needs nor than the canvas has it, and a row of the others stays in view.
+    func testTheCardAndTheOthersShareTheRoom() {
+        var room = PolkaStackRoom(fixed: 160, rows: 270, others: 2000)
+        XCTAssertEqual(room.card(in: 692), 270)
+        XCTAssertEqual(room.list(in: 692), 262)
+        XCTAssertEqual(room.list(in: nil), 2000)
+        room.rows = 1080
+        XCTAssertEqual(room.card(in: 992), PolkaStackMeasure.card)
+        XCTAssertEqual(room.card(in: 392), 178, "over the keyboard")
+        XCTAssertEqual(room.list(in: 392), PolkaStackMeasure.row)
+        XCTAssertEqual(room.card(in: 92), PolkaStackMeasure.row, "never nothing")
+        room.others = 108
+        XCTAssertEqual(room.list(in: 992), 108)
+        XCTAssertEqual(PolkaStackRoom(fixed: 100, others: 2000).list(in: 392), 292, "what is found has the whole room")
     }
 
-    func testAGripPutsARowAmongThoseTakenOffToo() {
-        var list = PolkaStackShown(stack: pieces("ABCD"))
-        list.follow(pieces("ACD"))
-        let a = piece("A")
-        list.arrange(["B", "C", "A", "D"].map { piece($0).url })
-        XCTAssertEqual(list.next(after: a.url) { $0.title != "B" }?.title, "D")
-        list.follow(pieces("CAD"))
-        XCTAssertEqual(shown(list), "BCAD")
-        XCTAssertNil(list.next(after: piece("D").url) { _ in true })
-        list.follow(pieces("ACD"))
-        XCTAssertEqual(shown(list).filter { $0 != "B" }, "ACD", "not written, the rows are the stack's again")
+    /// Canvas SP-02: the piece flies from its row to the one it has now, and a row on its way out does not call it back.
+    func testAPieceFliesToItsNewRow() {
+        let flight = PolkaStackFlight(), flown = piece("A"), other = piece("B")
+        let below = CGRect(x: 0, y: 500, width: 500, height: 54), above = CGRect(x: 0, y: 100, width: 500, height: 54)
+        flight.begin(flown, toStack: true)
+        XCTAssertNil(flight.way, "a row never seen")
+        flight.stands(flown, onStack: false, at: below)
+        flight.begin(flown, toStack: true)
+        XCTAssertEqual(flight.way?.place, below)
+        flight.stands(other, onStack: true, at: above)
+        flight.stands(flown, onStack: false, at: above)
+        XCTAssertEqual(flight.way?.place, below)
+        flight.stands(flown, onStack: true, at: above)
+        XCTAssertEqual(flight.way?.place, above)
+        XCTAssertTrue(flight.carries(flown))
+        XCTAssertFalse(flight.carries(other))
+        flight.end()
+        XCTAssertFalse(flight.carries(flown))
     }
 
-    func testAPieceDeletedLeavesNoRowThoughItWasTakenOff() {
-        var list = PolkaStackShown(stack: pieces("ABC"))
-        list.follow(pieces("AC"))
-        list.match(pieces("DCA"))
-        XCTAssertEqual(shown(list), "AC")
-    }
-
-    func testRecentIsAFewPiecesNeitherOnTheStackNorOpen() {
-        let list = PolkaStackShown(stack: pieces("AB"), recent: pieces("CADEFGH"), open: piece("C").url)
-        XCTAssertEqual(list.recent.map(\.title), ["D", "E", "F", "G"])
+    /// A row of «Недавние» out of sight calls no piece, one that stands there too: it flies to the edge it is past.
+    func testAPieceFliesToTheEdgeItsRowIsPast() {
+        let flight = PolkaStackFlight(), flown = piece("A")
+        flight.stands(flown, onStack: true, at: CGRect(x: 0, y: 100, width: 500, height: 54))
+        flight.window = CGRect(x: 0, y: 400, width: 500, height: 200)
+        flight.others = CGRect(x: 0, y: -600, width: 500, height: 5400)
+        for (share, y) in [(0.9, 546), (0, 400), (0.2, 480)] as [(CGFloat, CGFloat)] {
+            flight.begin(flown, toStack: false)
+            flight.leaves(to: share)
+            XCTAssertEqual(flight.way?.place.minY, 100, "drawn first where it stood")
+            flight.takesOff()
+            let end = CGRect(x: 0, y: y, width: 500, height: 54)
+            XCTAssertEqual(flight.way?.place, end)
+            for past in [340, 610] as [CGFloat] {
+                flight.stands(flown, onStack: false, at: CGRect(x: 0, y: past, width: 500, height: 54))
+                XCTAssertEqual(flight.way?.place, end, "a row at \(past) is out of sight")
+            }
+            flight.end()
+            flight.stands(flown, onStack: true, at: CGRect(x: 0, y: 100, width: 500, height: 54))
+        }
+        flight.begin(flown, toStack: false)
+        flight.leaves(to: 0.2)
+        flight.takesOff()
+        let row = CGRect(x: 0, y: 490, width: 500, height: 54)
+        flight.stands(flown, onStack: false, at: row)
+        flight.others.origin.y = -700
+        XCTAssertEqual(flight.way?.place, row, "its own row knows better")
     }
 
     // MARK: - The search

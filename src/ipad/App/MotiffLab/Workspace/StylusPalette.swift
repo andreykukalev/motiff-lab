@@ -41,12 +41,12 @@ final class StylusPalette: NSObject, ObservableObject {
     private var closedByStroke = false
     /// Where the stylus last wrote.
     private var last: CGPoint?
+    /// The sheet went to a step taken back or done again since the stylus last wrote: another page is not the musician's turn.
+    private var went = false
     private var hold: Task<Void, Never>?
     private var going: Task<Void, Never>?
     /// The touch that closed it chose something on the notes: what was chosen before shows again.
     var unchoose: () -> Void = {}
-    /// A tool or a colour chosen turned the pencil on.
-    var turnsOn: () -> Void = {}
     /// «Заметка»: a note at the bar under the tip, a point of the sheet's view; nil where it is not known.
     var note: (CGPoint?) -> Void = { _ in }
     private weak var stylus: (any SheetStylus)?
@@ -70,6 +70,16 @@ final class StylusPalette: NSObject, ObservableObject {
         for gesture in [sheet.panGestureRecognizer, sheet.pinchGestureRecognizer].compactMap({ $0 }) {
             gesture.addTarget(self, action: #selector(moves(_:)))
         }
+    }
+
+    /// The sheet goes to a step taken back or done again: it stays open for the next «назад».
+    func sheetGoes() {
+        went = true
+    }
+
+    /// Another page shows.
+    func pageTurned() {
+        if !went { sheetChanged() }
     }
 
     /// A finger moves the sheet.
@@ -155,6 +165,7 @@ final class StylusPalette: NSObject, ObservableObject {
     /// The stylus came to the sheet: held still from here it opens the palette, unless it leads something (StylusLead).
     func came(to tip: Tip) {
         closes()
+        went = false
         last = tip.at
         hold = Task { [weak self] in
             try? await Task.sleep(for: .seconds(PolkaStylusMeasure.paletteHold))
@@ -215,10 +226,10 @@ final class StylusPalette: NSObject, ObservableObject {
         case .marker: take(.marker)
         case .fill:
             widths = false
-            pen?.pen.take(.fill)
+            // For one movement, unless the panel's fill is on.
+            if pen?.pen.filling == nil { pen?.pen.fill() } else { pen?.pen.endPlacing() }
         case .eraser:
             stylus?.takeEraser()
-            draws(with: .eraser)
             close()
         case .place:
             pen?.takePlace()
@@ -234,22 +245,12 @@ final class StylusPalette: NSObject, ObservableObject {
     private func take(_ hand: PenState.Hand) {
         guard let pen else { return }
         widths = pen.pen.inHand == hand && !pen.pen.placing && !widths
-        draws(with: hand)
+        pen.pen.take(hand)
     }
 
-    /// The stylus writes, or rubs out, with `hand` from here on: the pencil is on, as by its button in the top bar.
-    private func draws(with hand: PenState.Hand) {
-        guard let pen else { return }
-        let was = pen.fingerOn
-        pen.draw(with: hand)
-        if !was { turnsOn() }
-    }
-
-    /// A colour or a thickness of the inner arc: taken, and the palette closes. The fill's is for the next movement alone.
+    /// A colour or a thickness of the inner arc: taken, and the palette closes.
     func press(_ choice: Choice) {
-        guard let pen else { return }
-        pen.pen.take(choice)
-        if pen.pen.filling == nil { draws(with: pen.pen.inHand) }
+        pen?.pen.take(choice)
         close()
     }
 
@@ -259,7 +260,7 @@ final class StylusPalette: NSObject, ObservableObject {
     }
 }
 
-/// The colours and the thicknesses of what is in hand, as the palette and the pencil's row under a finger (PolkaPenRow) offer them.
+/// The colours and the thicknesses of what is in hand, as the palette and the pencil's panel (PolkaPenSettings) offer them.
 extension PenState {
     static let widths = PenSizes.pen.indices.map(StylusPalette.Choice.width)
 

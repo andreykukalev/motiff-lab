@@ -174,28 +174,29 @@ final class PolkaPanelsAwayTests: XCTestCase {
         XCTAssertFalse(session.tools.takes.recording)
     }
 
-    /// Test 8 of 1.26: a tool of the pencil has the sheet to itself, so a touch of the margin puts nothing away.
-    func testWithAToolOfThePencilOnThePaperDoesNothing() {
-        let session = session()
-        session.score.phraseSigns.tool = true
-        session.score.handle(.blank)
-        XCTAssertFalse(session.tools.panels.away, "the boundary's tool")
-        session.score.phraseSigns.tool = false
-        session.score.fingering.model.take(tool: true)
-        session.score.handle(.blank)
-        XCTAssertFalse(session.tools.panels.away, "the fingers'")
-        session.score.fingering.model.take(tool: false)
-        session.score.handle(.blank)
-        XCTAssertTrue(session.tools.panels.away)
+    /// 4.11.9, «Слои»: with the pencil on a touch of the paper takes all away and nothing comes back with the next; the pencil stays on.
+    func testWithAToolOfThePencilOnThePaperTakesAllAwayAndThePencilStays() {
+        for tool in [PolkaPencilTool.boundary, .fingers, .draw(.marker)] {
+            let session = session(), pencil = PolkaPencil(session)
+            pencil.take(tool)
+            XCTAssertTrue(session.score.stylus.panel.shows, "\(tool)")
+            session.score.handle(.blank)
+            XCTAssertTrue(session.tools.panels.away && !session.score.stylus.panel.shows, "\(tool)")
+            XCTAssertEqual(pencil.tool, tool)
+            session.score.handle(.blank)
+            XCTAssertTrue(session.tools.panels.away, "\(tool)")
+            pencil.take(nil)
+            session.score.handle(.blank)
+            XCTAssertFalse(session.tools.panels.away, "\(tool)")
+        }
     }
 
-    /// With «Only draw with Apple Pencil» the finger does not write, so its touch hides the capsule with the rest (BP-03).
-    func testTheCapsuleGoesWhereOnlyThePencilWrites() {
-        for tool in [PolkaPencilTool.boundary, .fingers, .draw(.marker)] {
-            XCTAssertTrue(PolkaPencil.takesPaper(tool, pencilOnly: false))
-            XCTAssertFalse(PolkaPencil.takesPaper(tool, pencilOnly: true))
-        }
-        XCTAssertFalse(PolkaPencil.takesPaper(nil, pencilOnly: false))
+    func testAFingersTapOnTheNotesTakesThePanelsAwayOnceWithThePencilOn() {
+        let session = session()
+        PolkaPencil(session).take(.draw(.pencil))
+        session.score.handle(.place(start: 960, end: 1_440))
+        XCTAssertTrue(session.tools.panels.away)
+        XCTAssertEqual(session.player.tick, 0)
     }
 
     /// Test 9 of 1.26: put away without the paper, and back by Esc or Cmd+., which are the notes' own keys again after.
@@ -226,22 +227,6 @@ final class PolkaPanelsAwayTests: XCTestCase {
         session.score.showConcert(false)
         view.left()
         XCTAssertFalse(session.tools.panels.away)
-    }
-
-    /// The panels put away in «Ещё» while a tool of the pencil is on: a touch of the paper still brings them back. The
-    /// page tells of it with the boundary's tool on too: tests/shared/page-paper-tap.test.mjs.
-    func testThePaperBringsThePanelsBackWithAToolOfThePencilOn() {
-        let session = session()
-        session.score.fingering.model.take(tool: true)
-        session.tools.panels.hide()
-        session.score.handle(.blank)
-        XCTAssertFalse(session.tools.panels.away, "the fingers'")
-        session.score.fingering.model.take(tool: false)
-        session.score.phraseSigns.tool = true
-        session.tools.panels.hide()
-        session.score.handle(.blank)
-        XCTAssertFalse(session.tools.panels.away, "the boundary's tool")
-        session.score.phraseSigns.tool = false
     }
 
     /// The sheet's actions for VoiceOver and Switch Control (brief 4.2.16): «Показать панели» first while they are away.

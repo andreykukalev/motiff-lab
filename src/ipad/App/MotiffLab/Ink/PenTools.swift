@@ -39,28 +39,28 @@ extension PenHolder {
 
     /// Whose touches of the sheet are the pen's now.
     var writers: Set<InputRules.Pointer> {
-        InputRules.writers(open: penOn, drawing: fingerOn, waits: pen.waits, pencilOnly: InkInput.stylusPreferred)
+        InputRules.writers(open: penOn, drawing: fingerOn, atOnce: StylusAtOnce.shared.on, stylusOnly: InkInput.stylusPreferred || StylusHand.used)
     }
 
     /// What the pencil's capsule draws with; nil while none of its drawing tools is on.
     var drawing: PenState.Hand? { fingerOn ? pen.inHand : nil }
 
-    /// The capsule's tool chosen: a finger writes, rubs out or fills with it from here, and the stylus too.
+    /// The panel's tool chosen: the stylus writes, rubs out or fills with it from here, and a finger where it may.
     func draw(with hand: PenState.Hand) {
         pen.take(hand)
         if !fingerOn { fingerOn = true }
     }
 
-    /// The next movement chooses a place; a fill that waited for it instead goes, the capsule's stays for after.
+    /// The next movement chooses a place; a fill that waited for it instead goes, the panel's stays for after.
     func takePlace() {
-        if !fingerOn { pen.endFill() }
+        if !pen.fillLasts { pen.endFill() }
         pen.place()
     }
 
-    /// The capsule's tools are put away: the stylus and a finger write no more, and the fill goes with them.
+    /// The pencil's tools are put away, and the fill goes with them; the panel's stays with the stylus that writes at once (E-stylus-45).
     func stopDrawing() {
         guard fingerOn else { return }
         fingerOn = false
-        pen.endFill()
+        if !(StylusAtOnce.shared.on && pen.fillLasts) { pen.endFill() }
     }
 }

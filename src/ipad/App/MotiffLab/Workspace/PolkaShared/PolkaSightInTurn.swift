@@ -31,31 +31,10 @@ final class PolkaSightInTurn {
     /// The piece after the open one, for the words at the foot of its last page; nil where the open one is not of the stack or the last of it.
     var next: LibraryEntry? { neighbour(1) }
 
-    /// The piece «Играть с листа» at the stack begins with: the open one, or the first; nil with none to read.
-    var start: LibraryEntry? {
-        let rows = rows().filter { reads($0.url) }
-        return rows.first { $0.url == shown } ?? rows.first
-    }
-
-    /// «Играть с листа» at the stack: from the first page of `start`. `refused`: a piece did not open, and none after it.
-    func begin(refused: @escaping (LibraryEntry) -> Void) {
-        guard arriving == nil, !library.opening else { return }
-        unopened = []
-        guard let start else { return }
-        // One whose file somebody else wrote meanwhile opens anew, as another does.
-        guard start.url != shown || !library.isOpen(start.url) else {
-            arriving = (start.url, .first)
-            pageViews.choose(concert: true)
-            // It may lie under the library.
-            return library.held.again()
-        }
-        open(start, at: .first, by: 1) { refused(start) }
-    }
-
     /// A turn past the last page (`by` 1) or the first (-1) of the open piece. Nothing where no piece is there.
     func go(_ by: Int) {
         guard pageViews.concert, arriving == nil, !library.opening, let entry = neighbour(by) else { return }
-        open(entry, at: by > 0 ? .first : .last, by: by) {}
+        open(entry, at: by > 0 ? .first : .last, by: by)
     }
 
     /// Where `piece` is read from as it comes; nil for one opened any other way, which stands as it was left.
@@ -81,8 +60,8 @@ final class PolkaSightInTurn {
         Self.neighbour(of: file ?? shown, by: by, in: rows()) { reads($0) && !unopened.contains($0) }
     }
 
-    /// `entry` opens, or the first past it that does; none: the piece on the screen stays, and `refused`.
-    private func open(_ entry: LibraryEntry, at end: End, by: Int, refused: @escaping () -> Void) {
+    /// `entry` opens, or the first past it that does; none: the piece on the screen stays.
+    private func open(_ entry: LibraryEntry, at end: End, by: Int) {
         // At once: another touch meanwhile asks for nothing.
         arriving = (entry.url, end)
         pageViews.nextAtSight = true
@@ -97,7 +76,6 @@ final class PolkaSightInTurn {
             // Left while the piece opened, it stands in the usual view.
             if entry != nil, pageViews.nextAtSight { pageViews.choose(concert: true) } else { arriving = nil }
             pageViews.nextAtSight = false
-            if entry == nil { refused() }
         }
     }
 

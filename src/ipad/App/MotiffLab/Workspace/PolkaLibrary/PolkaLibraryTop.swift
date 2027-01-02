@@ -2,7 +2,7 @@ import SwiftUI
 
 /// What stands over the library's list (kit rules, «Библиотека: плотный список», «Над списком»; canvas L2-01, L2-02, L2-04,
 /// B-59, B-60, B-142, B-143): the section's title in `display` with its count, the search and «+ Добавить», at a playlist
-/// also «Сделать стопкой» with the choice under it (B-100, SP-04), in «Стопка» «Играть с листа» in their place (SP-03). Where the
+/// also «Сделать стопкой» with the choice under it (B-100, SP-04), in «Стопка» «•••» and «Очистить» in their place (SP-03). Where the
 /// column of sections has no room (portrait, a narrow window) «Разделы», which opens it, and the sections most gone to
 /// as tabs (`PolkaLibraryTabs`). Over the pieces a row of plates: the order, a line, the filters and, at the end,
 /// «Выбрать» (B-58); narrower than 640 the filters wait behind «Отбор» (L2-04). While the search or a filter narrows the
@@ -30,7 +30,6 @@ struct PolkaLibraryTop: View {
     /// The window leaves the title less room beside the search than «+ Добавить» takes: the search stands under it.
     @State private var stacked = false
     @Environment(\.dynamicTypeSize) private var typeSize
-    @Environment(\.polkaSightInTurn) private var sight
 
     /// Whether something can be searched: a library with pieces in it.
     private var searches: Bool { browser.searches && !library.entries.isEmpty }
@@ -87,7 +86,7 @@ struct PolkaLibraryTop: View {
     }
 
     private func titleAndAdd<Middle: View>(@ViewBuilder middle: () -> Middle) -> some View {
-        let under = making != nil && Self.standsUnder(narrow: narrow, stacked: stacked, typeSize)
+        let under = (making != nil || browser.stackShown) && Self.standsUnder(narrow: narrow, stacked: stacked, typeSize)
         let layout = under ? AnyLayout(VStackLayout(alignment: .leading, spacing: PolkaSpace.sm)) : AnyLayout(HStackLayout(spacing: PolkaSpace.md))
         return layout {
             HStack(spacing: PolkaSpace.md) {
@@ -98,19 +97,18 @@ struct PolkaLibraryTop: View {
                     // Beside «Сделать стопкой» its plus alone and white, for the title to keep its room.
                     PolkaLibraryMainButton(sign: .icon(.plus), words: text["polkaLibrary.starter.add"], spoken: text["polkaLibrary.add"],
                                            worded: making == nil && !narrow && !typeSize.isAccessibilitySize, isMain: making == nil, act: add)
-                } else if let sight, sight.start != nil {
-                    PolkaLibraryMainButton(sign: .canvas(.sightReading), words: text["polkaStack.sightReading"], spoken: text["polkaStack.sightReading"],
-                                           worded: !narrow && !typeSize.isAccessibilitySize) { sight.begin(refused: open) }
-                        .accessibilityIdentifier("ml-library-stack-sight")
+                } else if let toStack, !under {
+                    PolkaLibraryStackTools(to: toStack, library: library).fixedSize()
                 }
             }
+            if browser.stackShown, let toStack, under { PolkaLibraryStackTools(to: toStack, library: library) }
             if let making {
                 PolkaLibraryMakeStack(stack: making.to.stack, to: making.to, playlist: making.playlist, asks: $asksOfStack)
             }
         }
     }
 
-    /// Whether «Сделать стопкой» stands under the title, which has no room beside it: in a third of the screen, or in large words.
+    /// Whether «Сделать стопкой», or «•••» and «Очистить» of the stack, stand under the title, which has no room beside it: in a third of the screen, or in large words.
     static func standsUnder(narrow: Bool, stacked: Bool, _ size: DynamicTypeSize) -> Bool {
         size.isAccessibilitySize || stacked || (narrow && size > .xLarge)
     }

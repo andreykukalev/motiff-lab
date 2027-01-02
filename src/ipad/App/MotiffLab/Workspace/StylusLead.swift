@@ -48,7 +48,8 @@ final class StylusLead: NSObject {
         case .changed:
             moved(to: point, still: InkSample.isDot(stroke.samples, within: PolkaStylusMeasure.stroke))
         default:
-            left(at: point, lifted: stroke.state == .ended)
+            let dot = InkSample.isDot(stroke.samples, within: PolkaStylusMeasure.stroke)
+            left(at: point, lifted: stroke.state == .ended, dot: dot)
         }
     }
 
@@ -70,20 +71,26 @@ final class StylusLead: NSObject {
 
     /// It moved; `still` while it has not left the point it came to: past it, before the hold is over, it writes.
     func moved(to point: CGPoint, still: Bool) {
-        if what != nil {
-            tell("move", point)
+        if let what {
+            tell("move", point, of: what)
         } else if !still {
             hold?.cancel()
         }
     }
 
-    /// It lifted, or the iPad took the touch back: what was led goes where it is, or back.
-    func left(at point: CGPoint, lifted: Bool) {
+    /// It lifted, or the iPad took the touch back: what was led goes where it is, or back, and so does a fill whose `dot` took the panels away.
+    func left(at point: CGPoint, lifted: Bool, dot: Bool = false) {
         hold?.cancel()
+        guard let what else { return }
         // A fill or a place called off meanwhile (its ×) does nothing.
         let calledOff = (what == .fill || what == .place) && waiting != what
-        tell(lifted && !calledOff ? "up" : "cancel", point)
-        what = nil
+        self.what = nil
+        guard lifted, !calledOff else { return tell("cancel", point, of: what) }
+        guard dot, what == .fill, let score, score.stylus.panel.stands else { return tell("up", point, of: what) }
+        Task { [self, byPencil] in
+            let away = await score.stylus.takesAway(score.webView.pagePoint(point), byPencil: byPencil)
+            tell(away ? "cancel" : "up", point, of: what)
+        }
     }
 
     /// Held long enough by a word: the page takes it, or none is just under the stylus, whose stroke then goes on. One that moved or
@@ -101,7 +108,7 @@ final class StylusLead: NSObject {
     private func take(_ what: What, at point: CGPoint) {
         if what == .fill { score?.stylus.showDrawings() }
         leads(what)
-        tell("down", point)
+        tell("down", point, of: what)
     }
 
     /// The stylus has it from here: what it drew so far goes.
@@ -112,8 +119,8 @@ final class StylusLead: NSObject {
     }
 
     /// Told in order and not waited for, as the stylus moves many times a second.
-    private func tell(_ name: String, _ point: CGPoint) {
-        guard let score, let what else { return }
+    private func tell(_ name: String, _ point: CGPoint, of what: What) {
+        guard let score else { return }
         score.scorePage.post(.lead, step(name, of: what, at: point))
     }
 

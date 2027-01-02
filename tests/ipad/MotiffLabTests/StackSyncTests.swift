@@ -165,7 +165,7 @@ final class StackSyncTests: XCTestCase {
         try await settle("BA")
     }
 
-    /// «Убрать все» takes off what was seen: not the piece the other iPad put meanwhile, nor the one that is not here.
+    /// «Очистить» takes off what was seen: not the piece the other iPad put meanwhile, nor the one that is not here.
     func testClearedHereThePiecesNotSeenHereStay() async throws {
         try await one.add("E")
         one.put("ABE")

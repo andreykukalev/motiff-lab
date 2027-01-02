@@ -8,7 +8,7 @@
 import type { PageCommands } from "../page-contract.js";
 import { showEnd } from "./page-ends.js";
 import { frames, inView, inset, layout, listenResize, listenScroll, roomForSigns, show } from "./page-layout.js";
-import { anchor, draw, pagesInk, rub, rubEnd, strokeShown } from "./page-ink.js";
+import { anchor, draw, rub, rubEnd, strokeShown } from "./page-ink.js";
 import { inkHidden } from "./page-ink-hidden.js";
 import { layers, notes } from "./page-marks.js";
 import { checks } from "./page-checks.js";
@@ -28,7 +28,7 @@ import { turnedByHand } from "./page-following.js";
 import { listenSheetView, showStretch } from "./page-sheet-view.js";
 import { listenHandScroll, playing, writing } from "./page-sounding.js";
 import { input, listenPointerKind, listenTaps, mode, pen } from "./page-taps.js";
-import { barAt, freeSpot, pressSign } from "./page-stylus.js";
+import { barAt, onPaper, pressSign } from "./page-stylus.js";
 import { listenPalm } from "./page-palm.js";
 import { highlight } from "./page-rings.js";
 import { forgetMark, listenMarkPress } from "./page-mark-place.js";
@@ -93,5 +93,5 @@ const countAmongSigns: typeof count = (asked) => {
     return placed;
 };
 
-window.motiff = { show, layout, anchor, rub, rubEnd, input, draw, frames, inView, select: overPaper(select), menuSize, menuMoved, menuClosed, pen, beats, inset, highlight, bookmarks: overPaper(bookmarks), clearLeft, outline, excerptPicture, showPage, showTick, firstTickOn, placeAt, lineAt, standAt, reveal, showStretch, byHand: turnedByHand, showStep, notes, checks: overPaper(checks), performance: showVersion, phraseMarks: overPaper(phraseMarks), placeOffer, wholeLine, onlyWholeLines, labelMarks: overPaper(labelMarks), moveLabel, lead, layers: overPaper(layers), playing, returnToPlayhead, mode, playheads, writing, pressSign, freeSpot, barAt, markForgotten: forgetMark, pageView, leave, arrive, arriveLines, turn, showEnd, concert: overPaper(concert), notesOnly: overPaper(notesOnly), guitar, inkHidden, fingering: overPaper(fingering), closed, count: countAmongSigns, differs, noteNames, signs, signFrame, chords, trace, asked, tries: overPaper(tries), wholePicture, strokeShown, pagesInk, touched } satisfies PageCommands;
+window.motiff = { show, layout, anchor, rub, rubEnd, input, draw, frames, inView, select: overPaper(select), menuSize, menuMoved, menuClosed, pen, beats, inset, highlight, bookmarks: overPaper(bookmarks), clearLeft, outline, excerptPicture, showPage, showTick, firstTickOn, placeAt, lineAt, standAt, reveal, showStretch, byHand: turnedByHand, showStep, notes, checks: overPaper(checks), performance: showVersion, phraseMarks: overPaper(phraseMarks), placeOffer, wholeLine, onlyWholeLines, labelMarks: overPaper(labelMarks), moveLabel, lead, layers: overPaper(layers), playing, returnToPlayhead, mode, playheads, writing, pressSign, onPaper, barAt, markForgotten: forgetMark, pageView, leave, arrive, arriveLines, turn, showEnd, concert: overPaper(concert), notesOnly: overPaper(notesOnly), guitar, inkHidden, fingering: overPaper(fingering), closed, count: countAmongSigns, differs, noteNames, signs, signFrame, chords, trace, asked, tries: overPaper(tries), wholePicture, strokeShown, touched } satisfies PageCommands;
 window.webkit?.messageHandlers?.score?.postMessage("ready");

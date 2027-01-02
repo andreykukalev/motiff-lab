@@ -25,6 +25,7 @@ final class PolkaPhrasesUITests: XCTestCase {
 
     func testTheFirstBoundaryByThePencil() throws { try pencil(.light) }
     func testTheFirstBoundaryByThePencilDark() throws { try pencil(.dark) }
+    func testTheFirstBoundaryByThePencilPortrait() throws { try pencil(.lightPortrait) }
 
     /// The theme, then the third phrase by its parts, then the second divided where the cursor stands.
     private func byPhrases(_ look: ScreensLook) throws {

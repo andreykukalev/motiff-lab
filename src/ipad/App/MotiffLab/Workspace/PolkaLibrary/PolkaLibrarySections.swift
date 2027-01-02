@@ -47,9 +47,10 @@ struct PolkaLibrarySections: View {
                 .padding(.horizontal, PolkaSpace.md)
                 .padding(.vertical, PolkaSpace.sm)
                 .polkaCatches()
-                .background(PolkaColor.track)
+                .background(PolkaColor.paper)
         }
-        .background(PolkaColor.track)
+        .background(PolkaColor.paper)
+        .overlay(alignment: .trailing) { PolkaColor.line.frame(width: PolkaSize.lineWidth).ignoresSafeArea().allowsHitTesting(false) }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(text["polkaLibrary.sections"])
         .accessibilityIdentifier("ml-library-sections")
@@ -216,22 +217,18 @@ struct PolkaLibraryMainButton: View {
     private struct Look: PolkaPressable {
         let isMain: Bool
 
-        func face(_ label: Configuration.Label, _ state: PolkaControlState) -> some View {
-            let shape = RoundedRectangle(cornerRadius: PolkaRadius.md)
-            return label
-                .foregroundStyle(!state.enabled ? PolkaColor.nodata : isMain ? PolkaColor.onInk : PolkaColor.ink)
-                .background(fill(state), in: shape)
-                .overlay {
-                    if !state.enabled || !isMain {
-                        shape.strokeBorder(state.enabled ? PolkaColor.controlBorder : PolkaColor.line, lineWidth: PolkaMeasure.controlBorderWidth)
-                    }
-                }
-                .polkaFocusRing(state.focused, cornerRadius: PolkaRadius.md)
+        @ViewBuilder func face(_ label: Configuration.Label, _ state: PolkaControlState) -> some View {
+            if isMain { main(label, state) } else { PolkaFaceStyle().face(label, state) }
         }
 
-        private func fill(_ state: PolkaControlState) -> Color {
-            guard isMain, state.enabled else { return state.pressed ? PolkaColor.track : PolkaColor.raised }
-            return state.pressed ? PolkaColor.statePrimaryPressed : PolkaColor.ink
+        @MainActor private func main(_ label: Configuration.Label, _ state: PolkaControlState) -> some View {
+            let shape = RoundedRectangle(cornerRadius: PolkaRadius.md)
+            let fill = !state.enabled ? PolkaColor.raised : state.pressed ? PolkaColor.statePrimaryPressed : PolkaColor.ink
+            return label
+                .foregroundStyle(state.enabled ? PolkaColor.onInk : PolkaColor.nodata)
+                .background(fill, in: shape)
+                .overlay { if !state.enabled { shape.strokeBorder(PolkaColor.line, lineWidth: PolkaMeasure.controlBorderWidth) } }
+                .polkaFocusRing(state.focused, cornerRadius: PolkaRadius.md)
         }
     }
 }

@@ -1,7 +1,7 @@
 import UIKit
 
 /// The stylus on one of the piece's sheets, the notes (ScoreStylus) or a PDF's pages (PdfStylus): what it has there, and what is the
-/// same on both (behavior.md, 4.11.9). Its steps are taken back and done again by the buttons on the margin, the iPad's gestures and
+/// same on both (behavior.md, 4.11.9). Its steps are taken back and done again by the buttons over the pencil's sign, the iPad's gestures and
 /// the keyboard, its tool changes by the palette at the tip and the Pencil's own gestures, and what the hand did just before it is
 /// put back.
 @MainActor
@@ -11,28 +11,41 @@ protocol SheetStylus: StepsKeeper, PieceWorkKeeping {
     var ink: InkInput? { get }
     /// The hand beside the stylus: what it does on the sheet is put back when the stylus comes at once after it.
     var hand: StylusHand { get }
-    /// «Назад», «вперёд» and the eraser's sign beside the sheet.
-    var margin: StylusMargin { get }
+    /// The side its sign, «назад» and «вперёд» keep.
+    var side: StylusSide { get }
+    /// The pencil's panel over the sheet, and what a touch of the paper takes away.
+    var panel: PencilPanel { get }
     /// The palette at its tip, and the one hint of it.
     var palette: StylusPalette { get }
     var hint: StylusHint { get }
-    /// A step was taken back or done again, for who cannot see it.
-    var said: (InkStep.Kind, InkHistory.Move) -> Void { get }
-    /// The pen made a step, or took one back or did it again: what offers to take back the step before is over.
-    var steppedOn: () -> Void { get }
+    var tells: StylusTells { get }
     /// It leads something of the sheet now, and so opens no palette.
     var leading: Bool { get }
     /// The stroke leads something or opens the palette, and leaves nothing.
     func leads()
+    /// Who writes may be another now: who takes a touch follows.
+    func applyInput()
+}
+
+/// What the stylus tells the piece's screen.
+struct StylusTells {
+    /// A step was taken back or done again, for who cannot see it.
+    var said: (InkStep.Kind, InkHistory.Move) -> Void = { _, _ in }
+    /// A line the musician wrote could not be kept, and is gone.
+    var lost: () -> Void = {}
 }
 
 extension SheetStylus {
-    /// Whether a stylus has written on this iPad since 2.0: an eraser chosen before it, by the old pen or by a finger, is none of its.
-    static var used: Bool { UserDefaults.standard.bool(forKey: ScoreStylus.usedKey) }
-
-    /// The stylus was used here.
+    /// The stylus was used here; from the first time on a finger writes no more.
     func uses() {
-        UserDefaults.standard.set(true, forKey: ScoreStylus.usedKey)
+        guard !StylusHand.used else { return }
+        UserDefaults.standard.set(true, forKey: StylusHand.usedKey)
+        applyInput()
+    }
+
+    /// The pencil is turned on, and its sign takes its side, unless it stands there already, as it does where the stylus writes at once.
+    func signComes() {
+        if !StylusAtOnce.shared.on || pen?.penOn != true { side.settle() }
     }
 
     var canGoBack: Bool { pen.map { $0.penOn && $0.canUndo } ?? false && ink?.rests != true }
@@ -53,64 +66,51 @@ extension SheetStylus {
         if canGoForward { pen?.redo() }
     }
 
-    /// The eraser's sign tapped: the stylus writes again with what it wrote with before the eraser.
-    func leaveEraser() {
-        pen?.pen.writeOnChoosing()
-    }
-
     /// The palette's eraser.
     func takeEraser() {
         takesTool { $0.choose(.eraser) }
     }
 
-    /// The Pencil's double tap or squeeze on a sheet open for writing, as the iPad's Settings say: another tool, only while the pencil is
-    /// on, or the palette at the tip, which turns it on too. None while a stroke is written: a finger slips on the barrel then, and the stroke keeps its tool.
+    /// The Pencil's double tap or squeeze on a sheet open for writing: where the stylus points it turns the pencil on, and where it writes
+    /// it does as the iPad's Settings say, another tool or the palette at the tip. Nothing where they are off in Settings, nor while a stroke
+    /// is written: a finger slips on the barrel then, and the stroke keeps its tool.
     func gestured(_ action: PencilGesture.Action, at pose: PencilPose) {
-        guard let pen, let ink, pen.penOn, !ink.down else { return }
+        guard let pen, let ink, pen.penOn, !ink.down, action != .nothing else { return }
+        guard pen.writers.contains(.stylus) else { return panel.turn(true) }
         switch action {
-        case .eraser where pen.fingerOn: takesTool { $0.toggleEraser() }
-        case .previous where pen.fingerOn: takesTool { $0.choosePrevious() }
+        case .eraser: takesTool { $0.toggleEraser() }
+        case .previous: takesTool { $0.choosePrevious() }
         case .palette: palette.squeezed(at: StylusPalette.Tip(at: pose.tip, barrel: pose.barrel))
-        case .eraser, .previous, .nothing: return
+        case .nothing: return
         }
     }
 
-    /// Another tool is taken in hand; the eraser's sign finds its place on the margin.
+    /// Another tool is taken in hand.
     private func takesTool(_ choose: (inout PenState) -> Void) {
         guard let pen else { return }
         choose(&pen.pen)
         uses()
-        if pen.tool == .eraser, !margin.shows { Task { await margin.place() } }
     }
 
-    /// The pen made a step, or took one back or did it again: the margin has its buttons, seen where the pencil's capsule is not
-    /// (PolkaStylusMargin), and the stylus' very first stroke brings the hint.
+    /// The pen made a step, or took one back or did it again: the stylus' very first stroke brings the hint.
     func stepped(_ kind: InkStep.Kind, _ move: InkHistory.Move) {
-        steppedOn()
-        Task { await margin.show() }
+        panel.used()
         if move != .made {
-            said(kind, move)
+            tells.said(kind, move)
         } else if kind == .stroke, hint.byStylus {
             hint.wrote()
         }
     }
 
-    /// Another page shows. The palette stays where the sheet went there for its «назад».
-    func pageTurned() {
-        Task {
-            if !margin.went { palette.sheetChanged() }
-            await margin.pageTurned()
-        }
-    }
-
-    /// A stroke of the stylus began, or a finger's: the hand's last touch goes before the stylus alone, and the margin learns which hand
+    /// A stroke of the stylus began, or a finger's: the hand's last touch goes before the stylus alone, and its side learns which hand
     /// holds it. Whether it is the stylus's.
     func came(_ gesture: InkGesture, byPencil: Bool) -> Bool {
         hint.byStylus = byPencil
+        panel.writes()
         guard byPencil else { return false }
         hand.stylus(down: true)
         hint.squeezes = gesture.turns && PencilGestures.squeezeOpensPalette
-        margin.writes(leaning: gesture.lean)
+        side.writes(leaning: gesture.lean)
         uses()
         return true
     }

@@ -178,12 +178,12 @@ final class PolkaPdfSession: ObservableObject {
     var mayHidePanels: Bool { pdf.document != nil && !contents.open }
 
     /// A touch of a page, which is paper everywhere (canvas PS-14), or Escape: the stylus's open palette closes, else the panels go or
-    /// are back, but not by the palm beside the stylus nor while a finger writes. In sight-reading its cover has every touch, so this is
+    /// are back, but not by the palm beside the stylus. In sight-reading its cover has every touch, so this is
     /// Escape, which leaves it.
     func paperTouched() {
         if PageViewModel.shared.concert { return endSightReading() }
         if !stylus.hand.rests, stylus.palette.open != nil { return stylus.palette.close() }
-        PolkaPencil.paperTouched(panels, by: stylus.hand, with: pencil)
+        stylus.panel.paperTouched(beside: stylus.hand)
     }
 
     /// The UI tests' probe reads these pages from here on. Changes `ScreensProbe`.

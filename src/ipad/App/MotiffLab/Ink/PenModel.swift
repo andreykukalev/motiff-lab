@@ -43,14 +43,13 @@ final class PenModel: ObservableObject, PenHolder {
         didSet {
             guard pen != oldValue else { return }
             PenMemory.keep(pen)
-            if pen.waits != oldValue.waits { score?.penTurned(penOn) }
         }
     }
     /// Whether the notes are open for writing; turned on and off by ScoreStylus alone, which decides it.
     @Published var penOn = false {
         didSet { score?.penTurned(penOn) }
     }
-    /// Whether the pencil's capsule draws (PolkaPencil), so the stylus writes and a finger with it.
+    /// Whether a tool of the pencil draws (PolkaPencil): who writes with it is `writers`.
     @Published var fingerOn = false {
         didSet { if fingerOn != oldValue { score?.penTurned(penOn) } }
     }
@@ -157,7 +156,7 @@ final class PenModel: ObservableObject, PenHolder {
     /// movement alone, but in the capsule, where it is on until another tool.
     func fill(_ start: Double, _ end: Double) {
         guard let fill = pen.filling, end > start else { return }
-        if !fingerOn { pen.endFill() }
+        if !pen.fillLasts { pen.endFill() }
         inkQueue.then { [weak self] in
             guard let self, let score = self.score else { return }
             let change = await score.fillBars(start..<end, fill)
@@ -190,27 +189,6 @@ final class PenModel: ObservableObject, PenHolder {
         inkQueue.then { [weak self] in
             guard let score = self?.score, (try? await score.scorePage.call(.rubEnd)) != nil, let piece else { return }
             await score.changeMarks(piece, .inkRemove, ["ids": [String]()], draws: true)
-        }
-    }
-
-    /// The strokes of the pencil and the marker on the `pages`, those still being kept too (`motiff.pagesInk`).
-    func strokes(on pages: ClosedRange<Int>) async -> [[String: Any]] {
-        await inkQueue.settled()
-        return await found(on: pages)
-    }
-
-    private func found(on pages: ClosedRange<Int>) async -> [[String: Any]] {
-        let found = try? await score?.scorePage.call(.pagesInk, ["first": pages.lowerBound, "last": pages.upperBound]) as? [String: Any]
-        return found?["marks"] as? [[String: Any]] ?? []
-    }
-
-    /// Every stroke of the pencil and the marker on the `pages` goes from `piece`, as one step after those asked for so far; whether any did.
-    func erase(_ pages: ClosedRange<Int>, in piece: Int32) async -> Bool {
-        await inkQueue.answer { [weak self] in
-            guard let self else { return false }
-            let step = await self.saveRub(await self.found(on: pages), [], in: piece)
-            self.steps.record(step)
-            return !step.isEmpty
         }
     }
 

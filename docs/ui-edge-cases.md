@@ -5021,16 +5021,12 @@ What this part says of writing holds while the pencil is on.
   `page-stylus.test.mjs`
 - `E-stylus-9` · The eraser or the bars' colour was the last tool in version 1 · the tool before it comes in hand, so the first
   touch writes: no screen showed it. Once a stylus has written on this iPad the eraser stays in hand, in another piece and after
-  a restart, with its sign on the margin before the first touch · ST-20; the older tool self-decided ·
+  a restart, with its sign as the pencil is turned on · ST-20; the older tool self-decided ·
   `ScoreStylusTests.testAnEraserLeftFromAnOlderVersionDoesNotComeInHandAndOneTakenSinceStays`
-- `E-stylus-10` · «Назад» and «вперёд» on the margin · they come once a stroke or a press of the eraser is kept, and go with the
-  sound started, another page and ten seconds after the last stroke or their last tap; with VoiceOver not with time. «Назад» goes
-  when nothing is left to take back, «вперёд» with a new stroke. A page the sheet itself goes to for a step hides neither, until
-  the stylus writes again · ST-02, ST-03; the tap counted into the ten seconds, VoiceOver and the last self-decided · `StylusMarginTests`
-- `E-stylus-11` · Which margin, and what stands there · opposite the writing hand, told by the barrel's lean and kept on the iPad;
-  held upright it tells nothing, and before the first stroke that tells the hand is the right one. Over a margin note's sign or a
-  bookmark the three stand one or two steps higher or lower together, and where no place is free at their own. While they show
-  they do not move · ST-19; the steps self-decided · `StylusMarginTests`, `page-stylus.test.mjs`
+- `E-stylus-10` · «Назад», «вперёд» and the pencil's sign · the sign stands for as long as the pencil is on, and with «Стилус сразу пишет» wherever the stylus
+  writes; the steps over it while the pencil's panel is closed, each only while it has something to do · ST-02, ST-03, ST-16 · `PencilPanelTests`
+- `E-stylus-11` · Which side they stand at · opposite the writing hand, told by the barrel's lean and kept on the iPad; it is taken as the pencil is turned on, so
+  nothing moves while it shows; with «Стилус сразу пишет» the sign stands from the piece's opening and keeps its side until the next one · ST-19; the moment self-decided · `StylusSideTests`
 - `E-stylus-12` · The step taken back or done again is out of view · the notes go to its bar first and stand 0.3 s, then it goes ·
   ST-03; zoomed in, to the bar's middle; the time self-decided · `page-resting.test.mjs`, `PenModelTests.testAStepIsShownFirstAndTheMarginToldOfEach`
 - `E-stylus-13` · What is a step · a stroke, a press of the eraser, a fill of bars, a label led; a finger's digit, a place, a phrase and a note
@@ -5106,7 +5102,7 @@ What this part says of writing holds while the pencil is on.
 - `E-stylus-35` · The palette at an edge or in a corner · turned up to 60° round the tip, else moved the least that shows it whole, for the most
   buttons any tool has, so another tool's colours move nothing · ST-14, ST-21 · `PaletteArcTests`
 - `E-stylus-36` · The hand · opposite the barrel; with the lean unknown up to the left of the tip, for the left hand to the right; «Рука» in
-  «Настройки» wins over the lean for «назад» too · ST-05, ST-19 · `PaletteArcTests`, `StylusMarginTests`
+  «Настройки» wins over the lean for the sign too · ST-05, ST-19 · `PaletteArcTests`, `StylusSideTests`
 - `E-stylus-37` · «Назад» in the palette · one step at each touch, and the palette stays, also where the sheet goes to another page for it; grey with nothing to take back, and VoiceOver says why; what
   each «назад» and «вперёд» did is told to VoiceOver · ST-05; the grey self-decided · `PenModelTests.testTheMarginAndVoiceOverHearWhatEachStepWas`, `ScorePaletteTests`
 - `E-stylus-38` · The hint · once on this iPad, after the very first stroke kept, four seconds beside «назад», by the squeeze only where the stylus has
@@ -5115,34 +5111,32 @@ What this part says of writing holds while the pencil is on.
   a finger there presses the button (#1457). Beside a button of a window over the notes it writes nothing. With the pencil away the stylus in that zone does nothing: it presses only the button itself, as IN-01 has it exact · IN-01 · `PolkaPressTests`; the writing itself on a device
 - `E-stylus-40` · The stylus over the glass · a dot in the colour and thickness it would write, or the eraser's ring; nothing with the pencil away, on a ring of an edge, under the open palette
   or while a fill waits, and nothing changes by it · 4.11.9; the fill self-decided · none (device check)
-- `E-stylus-41` · A finger writes · only while a drawing tool of the pencil's capsule is on: one finger then writes, rubs out or fills, over the
-  cursor and the place's edges too, and two scroll, pinch and turn; the panels stay. × gives the finger back, and so does all that closes
-  the notes or the pages for writing. With the iPad's «Only draw with Apple Pencil» the finger never writes, and its touch of the paper hides the capsule with the
+- `E-stylus-41` · A finger writes · only while a drawing tool of the pencil's panel is on and no stylus was ever used on this iPad: one finger then writes, rubs out or fills, over the
+  cursor and the place's edges too, and two scroll, pinch and turn. × gives the finger back, and so does all that closes
+  the notes or the pages for writing. With the iPad's «Only draw with Apple Pencil» the finger never writes, and its touch of the paper hides the panel with the
   shelf, while the stylus goes on writing: the pencil is still on · #1135, 4.11.9 · `StylusTests`, `ScoreStylusTests.testAFingerWritesWhileTheCapsulesToolIsOn`, `PdfStylusTests`
 - `E-stylus-42` · A second finger comes while the first writes · the stroke goes and the two scroll; one that had only rested leaves nothing rubbed out ·
   self-decided · none (device check)
 - `E-stylus-43` · The stylus comes down while its palm writes as a finger · the palm's stroke goes, what it rubbed out comes back, and the stylus's begins there · self-decided · `FingerToolTests.testTheStylusTakesItsPalmsStrokeOver`
-- `E-stylus-44` · The capsule's eraser · 24 pt under a finger, 12 under the stylus, at one time too, on the screen; what is left ends at the ring's edge, on a PDF as
+- `E-stylus-44` · The eraser under a finger · 24 pt under a finger, 12 under the stylus, at one time too, on the screen; what is left ends at the ring's edge, on a PDF as
   on the notes · 4.11.9, ST-16 · `StylusTests.testTheStrokeIsCutAtTheEdgeOfTheRing`
-- `E-stylus-45` · The fill in the capsule · on until another tool or ×, a movement after a movement; under the palette it stays for one; taken right from
+- `E-stylus-45` · The fill in the panel · on until another tool or ×, a movement after a movement; under the palette it stays for one; with «Стилус сразу пишет» it stays in hand with the panel closed too; taken right from
   the phrases' or the fingers' tool too · B-72, B-74 · `ScoreStylusTests.testAFingerWritesWhileTheCapsulesToolIsOn`, `FingerToolTests`
-- `E-stylus-46` · The pencil opened · with the tool last written with, never the eraser nor the fill; on notes that take no drawings (another key) with the phrases' boundary, and
+- `E-stylus-46` · The pencil opened · with the tool last in hand, the eraser too, but not the fill, unless it is still in hand (E-stylus-45); on notes that take no drawings (another key) with the phrases' boundary, and
   the drawing tools say why they are not there. «Фразы» opens it with the boundary · self-decided · `FingerToolTests.testThePencilHasOneToolOnAtATime`
-- `E-stylus-47` · «Отменить» and «Вернуть» of the capsule · the steps of the tool that is on: the drawings', the phrases' or the last digit; while the capsule is on the screen
-  the margin shows no «назад» and «вперёд», which would be the same; with the panels away, or after ×, it does · 4.11.9; the margin self-decided · `FingerToolTests`
-- `E-stylus-48` · «Стереть все рисунки на странице…» · asked with the pages in view named; a page with none says so and asks nothing. The pencil's and the marker's strokes go as one step,
-  phrases, names, fills and digits stay, and «Вернуть» stands until the next step of the pen. Drawings hidden in the notes show first · B-73; the page with none and
-  the hidden ones self-decided · `ScoreStylusTests.testAllTheDrawingsOfAPageGoAsOneStep`, `PdfStylusTests`
+- `E-stylus-47` · «Отменить» and «Вернуть» of the pencil · the steps of the tool that is on: the drawings', the phrases' or the last digit, in the panel while it is open, else over
+  the sign · 4.11.9 · `FingerToolTests`, `PencilPanelTests`
+- `E-stylus-48` · Every drawing of a page rubbed out at once · there is no such button, for the eraser neither (Andrei, 31 December); B-73 still draws it · none
 - `E-stylus-49` · A stroke on a PDF · kept against the page it began on, in the PDF's own marks, never in the notes', on a piece that is only a PDF and on one with both; the palette
   has no fill. The steps of the two are apart, and each goes on until the piece is left · #1304 · `PdfStylusTests`, `PageReportsAndMarginsFacadeTests`
 - `E-stylus-50` · A step of a PDF on a page out of view · the pages turn there first, and then it goes · as ST-03; self-decided for a PDF ·
   `PdfStylusTests.testAStepOutOfViewShowsItsPageFirst`
 - `E-stylus-51` · A stroke led over the edge of a PDF's page · it ends there, and one begun beside the pages writes nothing; the eraser led on over the next page
   takes only from the page it came down on · 4.11.9; the eraser self-decided · `PdfStylusTests.testAStrokeEndsAtThePagesEdge`
-- `E-stylus-52` · The notes read from a PDF are ready while the musician writes on it · they wait until the pencil is put away and the margin's buttons are gone, or for «Ноты»; the last stroke is in the
+- `E-stylus-52` · The notes read from a PDF are ready while the musician writes on it · they wait until the pencil is put away, with «Стилус сразу пишет» a minute after the last stroke, or for «Ноты»; the last stroke is in the
   piece's file before it opens again · self-decided · `PolkaPieceReopeningTests`, `PdfStylusTests`
-- `E-stylus-53` · The capsule in a narrow window · the word «Карандаш» goes, then the room between the tools, then the tools move sideways under a finger; «Отменить», «Вернуть» and × are
-  always there · E-shelf26-11; the sideways self-decided · `PolkaNarrowRowsTests.testThePencilsToolsFitAThirdOfTheScreen`
+- `E-stylus-53` · The pencil's panel where its row is too narrow · first the colours and thicknesses draw in from 44 to the canvas's 38 (ST-13 on the 11-inch iPad), then two rows, the tools and under them the settings with the steps and ×; narrower still the tools, and the
+  settings, move sideways under a finger, and «Отменить», «Вернуть» and × are always whole · P-04; the last self-decided · `PolkaNarrowRowsTests`
 - `E-stylus-54` · The piece opens again in its place: its notes read, deleted, brought back or other ones its main ones, a PDF added · the stroke in hand is finished and kept first; from
   then until the piece is there again, about a second, the stylus and a drawing finger do nothing and «назад» and «вперёд» rest, so nothing written is lost. Where it did not open, they go on ·
   #1496; the rest self-decided · `PolkaPieceReopeningTests`, `PdfStylusTests.testNothingIsWrittenOnAPieceAboutToOpenAgain`, `PieceFileKeeperTests`
@@ -5316,7 +5310,7 @@ What this part says of writing holds while the pencil is on.
 - `E-stack-12` · Two stacks meet for the first time · united without repeats and without a question; no playlist's · behavior.md part 11;
   a piece taken off one of them before stays if it is on the other · `StackMergeTests`, `StackSyncTests`
 - `E-stack-13` · A piece of the stack is on another iPad only, or was deleted from this one's library · not shown here, and it stays
-  there at its place; «Убрать все» and «Заменить стопку» here leave it · behavior.md part 11, the rest self-decided · `StackSyncTests`
+  there at its place; «Очистить» and «Заменить стопку» here leave it · behavior.md part 11, the rest self-decided · `StackSyncTests`
 - `E-stack-14` · The stack changes on another iPad while a piece is open, or while «Отменить» is offered · the piece stays open; the
   step takes back what it did and leaves the other's change · behavior.md part 11, the step self-decided · `PieceStackTests`
 - `E-stack-15` · The stack is erased online with the account's data · it stays on this iPad and goes online again only once it
@@ -5326,34 +5320,37 @@ What this part says of writing holds while the pencil is on.
 
 ### The list under the piece's title (canvas SP-01, SP-02)
 
-- `E-title-1` · What stands first · «Добавить в стопку», then the search, as the table of part 11 has them (the canvas draws the search first) · part 11 wins where they differ · none (layout)
-- `E-title-2` · A piece taken off with its sign, one by one or by «Убрать все» · its row stays with the sign «добавить» until the list closes, and a
-  second touch puts it back at its place; the number counts what is on the stack · part 11 · `PolkaStackListTests.testAPieceTakenOffStaysWhereItWas`
+- `E-title-1` · All the stack and the other pieces do not fit · the card scrolls in itself, 356 high at most as on SP-01, the other pieces in the room left, a row of them at the
+  least; the heading and the search stay, and the popover is as high as all of them, also as the last of the other pieces goes to the stack · self-decided ·
+  `PolkaStackListTests.testTheCardAndTheOthersShareTheRoom`, `PolkaLibraryStackTests.testThePopoverOfTheListIsAsHighAsWhatItHolds`
+- `E-title-2` · A piece taken off or put on with its sign · its row goes at once and flies to its new place, or to the edge of the list it is past; a second touch is
+  made there. «Вернуть пьесы» stands in the place of «Очистить» until the musician changes the stack, also after the list is closed, in the library and when another iPad
+  puts a piece (then beside «Очистить»); «Отменить» of a stack replaced or joined until the list or the section is closed or opened anew · part 11, the way back self-decided ·
+  `PolkaStackListTests.testAPieceFliesToTheEdgeItsRowIsPast`, `LibraryStackTests.testAStackClearedIsBroughtBackUntilTheMusicianChangesIt`,
+  `PolkaLibraryStackTests.testAListOfTheStackOpenedLaterOffersOnlyTheWayBackOfAClearing`
 - `E-title-3` · The keyboard comes up under the search · the list keeps its place under the title and is lower, its rows scroll and the search stays · kit
   «Список под названием» · none (layout)
-- `E-title-4` · «Недавние» while the list is open · as they were when it opened: a piece put on the stack from there stays with the sign «лежит» and
-  stands on the stack too; the open piece is not among them · no row goes from under the finger · `PolkaStackListTests.testRecentIsAFewPiecesNeitherOnTheStackNorOpen`
+- `E-title-4` · «Недавние» · every piece that is not on the stack: the open one first, then by when each was opened; with «Уменьшение движения» and among what is found
+  nothing flies, a row found keeps its place and its sign changes · self-decided · `PolkaStackListTests.testRecentIsEveryPieceThatIsNotOnTheStack`
 - `E-title-5` · A touch of the open piece's own row · the list closes, nothing is opened again · none (a guard in `PolkaAnotherPiece.open`)
 - `E-title-6` · The piece touched does not open · the one on the screen stays and says why; one whose PDF is not on this iPad shows its own screen, and the
   one before is closed with its changes in its file · as from the library, E-label-15 · none (read in the code, `PolkaAnotherPiece`)
 - `E-title-10` · A piece whose PDF is not on this iPad shows its screen while another sounds under the library · the list is about the one on the screen · `PolkaAnotherPieceTests`
-- `E-title-7` · «Отменить» beside «Добавлена в стопку» · the piece leaves the stack and its row goes; «Добавить в стопку» is back in the same place · `PolkaStackListTests.testAnAddedPieceTakenBackLeavesNoRow`
-- `E-title-8` · A change of the stack that could not be written · the rows go back, and a line under the search says so; so it does of a playlist · self-decided · none (layout)
+- `E-title-8` · A change of the stack that could not be written · the rows stay, and a line under the heading, or under the search while it is typed in, says so, or the piece's screen when the list closes with the
+  menu; so it does of a playlist · self-decided · none (layout)
 - `E-title-9` · The name of the playlist just saved, emptied or left as the list closes · an empty one goes back to the name it had; one written is kept as the writing ends and as the list closes; a name another playlist
   has is not taken, the old one is back and a line says so, on the piece's screen when the list has closed · none (layout)
 
 ### The stack in the library (canvas SP-03, SP-04, B-100)
 
-- `E-stacklib-1` · A piece taken off in the section «Стопка» · its row stays with the sign «добавить» until another section is chosen, and a second
-  touch puts it back at its place; in any other list a second touch puts it at the end · part 11, the first as E-title-2 · `PolkaLibraryStackTests`
-- `E-stacklib-2` · A piece deleted while its row stays so · the row goes · `PolkaStackListTests.testAPieceDeletedLeavesNoRowThoughItWasTakenOff`
+- `E-stacklib-1` · A piece taken off in the section «Стопка» · its row goes at once; put again from another list it stands at the end · part 11 · `PolkaLibraryStackTests`
 - `E-stacklib-3` · The empty library · no «Стопка» in the column and the tabs · self-decided · none (layout)
 - `E-stacklib-4` · «Стопка» chosen while a search or a filter narrows the pieces · they are cleared, as «Все пьесы» does; typed there, the search
   goes over all the pieces · self-decided · `PolkaLibraryStackTests.testTheSectionShowsTheStackAndTypingFindsAllThePieces`
 - `E-stacklib-5` · A playlist that is the stack already · «Сделать стопкой» is unavailable and a touch says why; with none of its pieces on this
   iPad the button is not there · self-decided · none (layout)
-- `E-stacklib-12` · «Сделать стопкой» and «+ Добавить» at a playlist · the plus alone, white, so that the playlist's name has room (B-100 draws its word); in a
-  third of the screen and in large words «Сделать стопкой» stands under the name · self-decided · `PolkaLibraryStackTests.testTheRowAndTheButtonKeepTheirRoom`
+- `E-stacklib-12` · «Сделать стопкой» and «+ Добавить» at a playlist · the plus alone, white, so that the playlist's name has room beside the search, which is in every view of the library (B-100 and SP-04 draw its word and no search); in a
+  third of the screen and in large words «Сделать стопкой» stands under the name, and so do «•••» and «Очистить» of «Стопка» · self-decided · `PolkaLibraryStackTests.testTheRowAndTheButtonKeepTheirRoom`
 - `E-stacklib-6` · A playlist whose pieces are all on the stack, in another order or among others · «Объединить» is unavailable and says so, «Заменить стопку» is
   there · self-decided · `PolkaLibraryStackTests.testTheChoiceSaysBeforeTheTouchWhatWillBe`
 - `E-stacklib-7` · The stack to be replaced is a playlist already · no second one is made, and the choice names it · as E-stack-3 · the same test
@@ -5379,10 +5376,9 @@ What this part says of writing holds while the pencil is on.
   seen, the notes in place of what lay over them, but the PDF stays where it was open. Nothing is asked · brief 4.2.11; the paper self-decided · `PolkaSightInTurnTests`,
   `PolkaPieceMaterialsTests`, `PolkaHiddenNotesTests`; the fade by eye
 - `E-inturn-4` · A piece that is only a recording, one whose PDF is on its way here, one that does not open · passed over, and named by no «дальше»; one that
-  did not open is tried again the next time sight-reading begins. None opens: the piece on the screen stays, and only «Играть с листа» at the stack
-  says why. A PDF that opens and cannot be read: a turn goes on past it · self-decided · `PolkaSightInTurnTests.testAPieceThatDoesNotOpenIsPassedOverUntilSightReadingEnds`, `PdfPastEndsTests`
-- `E-inturn-5` · «Играть с листа» at the stack with the open piece in its middle · from the first page of that piece, not where it stood; the button is not there
-  while nothing on the stack has pages to read; from the library's section «Стопка» the piece under it comes back so · as the canvas' live view · `PolkaSightInTurnTests.testItBeginsWithTheOpenPieceAsItStandsOrWithTheFirst`
+  did not open is tried again the next time sight-reading begins. None opens: the piece on the
+  screen stays. A PDF that opens and cannot be read: a turn goes on past it · self-decided · `PolkaSightInTurnTests.testAPieceThatDoesNotOpenIsPassedOverUntilSightReadingEnds`, `PdfPastEndsTests`
+- `E-inturn-5` · Where sight-reading begins · only «Играть с листа» in «•••» of the open piece, from where it stands: the stack has no such button · part 12 · `PolkaSightInTurnTests`
 - `E-inturn-6` · Turned again, or the mode left, while the next piece opens · the second turn does nothing; left, the piece comes in the usual view, as it was
   left · self-decided · `PolkaSightInTurnTests`
 - `E-inturn-7` · Sight-reading left on the third piece of the row · its page stays; the pieces read before stand at the pages they were turned to · self-decided

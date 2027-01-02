@@ -12,14 +12,13 @@ final class PdfPen: ObservableObject, PenHolder {
         didSet {
             guard pen != oldValue else { return }
             PenMemory.keep(pen)
-            if pen.waits != oldValue.waits { applyInput() }
         }
     }
     /// Whether the pages are open for writing; turned on and off by PdfStylus alone, which decides it.
     @Published var penOn = false {
         didSet { if penOn != oldValue { applyInput() } }
     }
-    /// Whether the pencil's capsule draws, so the stylus writes and a finger with it.
+    /// Whether a tool of the pencil draws: who writes with it is `writers`.
     @Published var fingerOn = false {
         didSet { if fingerOn != oldValue { applyInput() } }
     }
@@ -209,23 +208,5 @@ final class PdfPen: ObservableObject, PenHolder {
             return InkStep()
         }
         return InkStep(added: pieces.map(\.id), removed: removed.map(\.fields), strokes: pieces.map(\.fields))
-    }
-
-    // MARK: - A whole page
-
-    /// The strokes of the pencil and the marker on the `pages`, those still being kept too.
-    func strokes(on pages: ClosedRange<Int>) async -> [DocumentStroke] {
-        await inkQueue.settled()
-        return pdf.strokes.filter { pages.contains($0.page) }
-    }
-
-    /// Every stroke of the pencil and the marker on the `pages` goes, as one step after those asked for so far; whether any did.
-    func erase(_ pages: ClosedRange<Int>) async -> Bool {
-        await inkQueue.answer { [weak self] in
-            guard let self else { return false }
-            let step = await self.replace(self.pdf.strokes.filter { pages.contains($0.page) }, with: [])
-            self.steps.record(step)
-            return !step.isEmpty
-        }
     }
 }

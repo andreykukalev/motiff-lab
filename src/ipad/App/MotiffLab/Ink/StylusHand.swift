@@ -6,6 +6,11 @@ import Foundation
 /// on the sheet's touches asks it (`rests`) and tells it (`did`).
 @MainActor
 final class StylusHand {
+    /// Whether a stylus has written on this iPad since 2.0 (`used`).
+    nonisolated static let usedKey = "motiff.stylus.used"
+    /// An eraser chosen before it, by the old pen or by a finger, is none of its; and a finger writes only until it came.
+    nonisolated static var used: Bool { UserDefaults.standard.bool(forKey: usedKey) }
+
     private var down = false
     private var lifted = -TimeInterval.infinity
     /// The last thing the hand did on the sheet: when, and what puts it back.

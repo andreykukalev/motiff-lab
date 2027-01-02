@@ -5,20 +5,16 @@ import SwiftUI
 
 /// What the kit's rules or the canvas give for the list of the stack in words, not in tokens.json (tools/polka/kit-measures.json).
 enum PolkaStackMeasure {
-    /// kit rules 30.12, «Список под названием»: строка 60
-    static let row: CGFloat = 60
-    /// kit rules 30.12, «Список под названием»: «Добавить в стопку» и «Добавлена в стопку» одной высоты 52
-    static let add: CGFloat = 52
-    /// kit rules 30.12, «Список под названием»: знак стопки 26 в зоне 58
+    /// canvas SP-01, SP-02: строка не ниже 54
+    static let row: CGFloat = 54
+    /// kit rules, «Стопка под названием»: знак 26 в кнопке 44
     static let icon: CGFloat = 26
-    /// kit rules 30.12, «Список под названием»: «Стопка» 20/700
-    static let title: CGFloat = 20
-    /// canvas SP-02, «Сохранили плейлистом»: поле имени от 300
-    static let name: CGFloat = 300
+    /// kit rules, «Стопка под названием»: «Стопка» 27/700
+    static let title: CGFloat = 27
+    /// canvas SP-01: белая карточка стопки не выше 356, дальше её строки прокручиваются
+    static let card: CGFloat = 356
     /// canvas SP-05: имя следующей пьесы внизу 19/700
     static let next: CGFloat = 19
-    /// instruction 30.12, часть 11: «Недавние», до четырёх
-    static let recent: Int = 4
     /// canvas SP-04: «Заменить стопку» и «Объединить» не ниже 76
     static let choice: CGFloat = 76
 }

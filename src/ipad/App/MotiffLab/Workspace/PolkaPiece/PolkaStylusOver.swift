@@ -1,17 +1,15 @@
 import SwiftUI
 
-/// What stands over a sheet for the stylus, the notes or a PDF's pages: its buttons on the margin, its words and the palette at its tip.
+/// What stands over a sheet for the stylus, the notes or a PDF's pages: its words and the palette at its tip.
 struct PolkaStylusOver<Pen: PenHolder, Stylus: SheetStylus>: View {
     let text: UIText
     let stylus: Stylus
     let pen: Pen
-    let panels: PolkaPanelsAway
 
     var body: some View {
         ZStack {
-            PolkaStylusMargin(text: text, stylus: stylus, margin: stylus.margin, pen: pen, panels: panels)
-            PolkaStylusWords(text: text, pen: pen, hint: stylus.hint, margin: stylus.margin)
-            PolkaStylusPalette(text: text, palette: stylus.palette, pen: pen, margin: stylus.margin, hand: stylus.hand)
+            PolkaStylusWords(text: text, pen: pen)
+            PolkaStylusPalette(text: text, palette: stylus.palette, pen: pen, side: stylus.side, hand: stylus.hand)
         }
     }
 }
@@ -30,18 +28,19 @@ enum PolkaStylusTells {
 }
 
 extension PolkaPencil {
-    /// What the stylus tells on the notes: a stroke that could not be kept, and a step taken back or done again. The pencil turned on by
-    /// its palette shows in the top bar, whose × puts it away.
+    /// What the stylus tells on the notes: a stroke that could not be kept, and a step taken back or done again; and the pencil's panel over them.
     func wire() {
-        score.stylus.palette.turnsOn = { [weak session] in
-            session?.tools.panels.bringBack()
-            session?.phrases.closePencilHint()
+        score.stylus.panel.follow(session.tools.panels) { [weak session] in session.map { PolkaPencil($0).tool != nil } ?? false } turn: { [weak session] on in
+            guard let pencil = session.map(PolkaPencil.init) else { return }
+            pencil.take(on ? pencil.first : nil)
+        } again: { [weak session] in
+            let tool = session.flatMap { PolkaPencil($0).tool }
+            return { if let session { PolkaPencil(session).take(tool) } }
         }
-        score.stylus.lost = { [weak session] in
+        score.stylus.tells.lost = { [weak session] in
             guard let session, session.piece.triesChange() else { return }
             session.show(PolkaStylusTells.lost(session.text))
         }
-        score.stylus.said = { [text = session.text] kind, move in PolkaStylusTells.say(kind, move, text) }
-        score.stylus.steppedOn = { [told = session.told] in told.close(offering: .putDrawingsBack) }
+        score.stylus.tells.said = { [text = session.text] kind, move in PolkaStylusTells.say(kind, move, text) }
     }
 }

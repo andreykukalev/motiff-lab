@@ -92,6 +92,7 @@ struct PolkaPieceMore: View {
             }
         }
         if !session.piece.shownOnly { PolkaLinesChoice(session: session, lines: session.score.lines) }
+        if !session.piece.shownOnly, !session.piece.readOnly { PolkaAtOnceSwitch(text: text) }
         item(text["polkaPiece.panels.hide"], sign: .canvas(.hidePanels)) { session.tools.panels.hide() }
         if !session.piece.shownOnly { ofMainNotes }
     }

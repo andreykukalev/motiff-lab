@@ -65,6 +65,7 @@ struct PolkaPdfMore: View {
                            canSpeed: view.settings.percent < PdfViewSettings.percents.upperBound)
             }
         }
+        if !session.piece.readOnly { PolkaAtOnceSwitch(text: text) }
         if session.mayHidePanels {
             PolkaMoreRow(title: text["polkaPiece.panels.hide"], sign: .canvas(.hidePanels), close: close, action: session.panels.hide)
             PolkaMoreRow(title: text["polkaPiece.sightReading"], sign: .canvas(.sightReading), close: close, action: session.startSightReading)
