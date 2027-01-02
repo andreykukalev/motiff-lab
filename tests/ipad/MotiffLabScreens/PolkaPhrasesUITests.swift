@@ -3,7 +3,7 @@ import XCTest
 
 /// The musician's own phrases (kit rules, «Знак своей фразы», «Части фразы»; canvas F-02…F-12, PS-02…PS-04, B-17), on
 /// «К Элизе» worked at (WorkedPiece): learnt phrase by phrase with the arrows, a difficult one by its parts, the parts
-/// found and set from the open strip, a phrase named in «Фразы», and the theme beside its return; the place's panel at
+/// found in «Фразы» and set at the cursor, a phrase named in «Фразы», and the theme beside its return; the place's panel at
 /// the piece's start and after it; and the first boundary set by the pencil on a piece just opened. Each step asserts by
 /// the probe's place or what the screen names.
 @MainActor
@@ -34,31 +34,37 @@ final class PolkaPhrasesUITests: XCTestCase {
             try piece.chooseTheme()
             try walk.need(walk.said("тема"), "the theme's own name on the shelf")
             walk.shot("phrases-2-theme")
-            try walk.press(walk.element(id: "ml-strip"), "the thin strip")
-            walk.shot("phrases-3-strip")
 
             try piece.next(WorkedPiece.second)
             try piece.next(WorkedPiece.third)
-            try walk.touchInStrip("Выбрать часть 3а")
+            try walk.openFromMore("phrases")
+            try piece.pressInPanel("Выбрать часть 3а")
             try piece.chosen(WorkedPiece.thirdFirstPart)
+            try piece.closePanel()
             walk.shot("phrases-4-part")
             try piece.next(WorkedPiece.thirdSecondPart)
             walk.shot("phrases-5-next-part")
 
-            // Back to the second phrase, whole, and the cursor led into it: the strip offers to divide it there.
+            // Back to the second phrase, whole, and the cursor led into it: with the pencil's tool of phrases the notes
+            // offer to divide it there.
             try piece.previous(WorkedPiece.thirdFirstPart)
             try piece.previous(WorkedPiece.second)
             try WorkedPiece.spot(of: 6, at: 0.1, walk).tap()
             try walk.until("the cursor inside the phrase, the phrase still the place") { probe in
                 probe.span("sel") == WorkedPiece.second && (probe.int("tick") ?? 0) > WorkedPiece.second.lowerBound
             }
-            try walk.press(walk.element(id: "ml-strip"), "the thin strip")
+            let controls = PieceControls(walk: walk), divide = walk.app.webViews.buttons["Разделить здесь"]
+            XCTAssertFalse(divide.exists, "nothing to divide by without the pencil")
+            try controls.takePencil()
+            try walk.need(divide, "«Разделить здесь» at the cursor")
             walk.shot("phrases-6-divide")
-            try walk.touchInStrip("Разделить здесь")
-            try walk.need(walk.said("Фраза 2 разделена"), "the notice of the phrase divided")
+            try walk.press(divide, "«Разделить здесь»")
+            try walk.need(walk.said("Граница поставлена"), "the notice of the phrase divided")
+            try walk.need(walk.said("Граница части после"), "the boundary between its two parts")
             walk.shot("phrases-7-divided", settle: 0)
+            try controls.putPencilAway()
 
-            try walk.touchInStrip("Фразы")
+            try walk.openFromMore("phrases")
             try walk.need(piece.inPanel("Выбрать часть 2б"), "the new part's row")
             walk.shot("phrases-8-panel")
             try piece.pressInPanel("Выбрать фразу 4")
@@ -70,7 +76,7 @@ final class PolkaPhrasesUITests: XCTestCase {
     private func besideItsReturn(_ look: ScreensLook) throws {
         try WorkedPiece.journey("compare", look, of: self) { piece in
             let walk = piece.walk
-            try walk.touchInStrip("Фразы")
+            try walk.openFromMore("phrases")
             try piece.pressInPanel("Имя фразы 2")
             let field = walk.app.textFields["Имя"]
             try walk.press(field, "the name's field")
@@ -112,13 +118,13 @@ final class PolkaPhrasesUITests: XCTestCase {
         try walk.until("the return sounds on still") { $0.on("playing") && $0.span("sel") == WorkedPiece.themeAgain }
     }
 
-    /// «Вся пьеса» from the open strip with the piece's phrases and place on it, the sound over it, its margin touched
+    /// «Вся пьеса» from «Ещё» with the piece's phrases and place on it, the sound over it, its margin touched
     /// twice, a bar of its first line touched, and the way back.
     private func whole(_ look: ScreensLook) throws {
         try WorkedPiece.journey("whole", look, of: self) { piece in
             let walk = piece.walk, paper = SheetPaper(walk: walk)
             try piece.chooseTheme()
-            try walk.touchInStrip("Вся пьеса")
+            try walk.openFromMore("whole")
             let whole = try walk.need(walk.element(id: "ml-whole-piece"), "the whole piece over the notes")
             try walk.need(walk.said("ваши фразы"), "what the marks mean", timeout: 10)
             walk.shot("whole-1-opened", settle: 2)
@@ -135,7 +141,7 @@ final class PolkaPhrasesUITests: XCTestCase {
             try walk.until("a bar is the place") { $0.span("sel").map { $0 != WorkedPiece.theme } == true }
             try walk.see("the notes again") { !whole.exists }
             walk.shot("whole-4-bar")
-            try walk.touchInStrip("Вся пьеса")
+            try walk.openFromMore("whole")
             try walk.press(walk.button("Закрыть"), "the ×")
             try walk.see("the notes once more") { !whole.exists }
         }

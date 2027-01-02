@@ -113,29 +113,19 @@ final class SpeedUITests: XCTestCase {
         }
     }
 
-    /// The open strip's «Следующая страница» until the pages in view are reported (`page-turn`), and back; the strip is
-    /// touched open before a turn when it closed by its time, which the app's `page-turn` interval does not count.
+    /// The shelf's «Вперёд» until the pages in view are reported (`page-turn`), and «Назад».
     func testPageTurn() throws {
         try piece { walk in
-            let strip = walk.element(id: "ml-strip")
-            let next = walk.button("Следующая страница")
-            let previous = walk.button("Предыдущая страница")
+            let map = walk.map, next = walk.button("Вперёд"), previous = walk.button("Назад")
             var first: String?
-            func press(_ turn: XCUIElement) {
-                if !turn.exists {
-                    strip.tap()
-                    _ = turn.waitForExistence(timeout: 5)
-                }
-                turn.tap()
-            }
             Speed.signposts([SpeedMark(action: "page-turn.button", signpost: "page-turn", budget: .pageTurn)], in: self, act: {
-                first = strip.value as? String
-                press(next)
+                first = map.value as? String
+                next.tap()
             }, until: {
-                strip.value as? String != first
+                map.value as? String != first
             }, back: {
-                press(previous)
-                _ = Speed.wait(since: Speed.now()) { strip.value as? String == first }
+                previous.tap()
+                _ = Speed.wait(since: Speed.now()) { map.value as? String == first }
                 walk.pause(0.5)
             })
             Speed.gap("page-turn.swipe", .pageTurn, "a swipe and a pedal turn the page in the page itself: no mark from their start")

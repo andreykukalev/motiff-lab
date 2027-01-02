@@ -50,15 +50,13 @@ final class PolkaOpeningUITests: XCTestCase {
             try walk.see("the hands ready with the sound", timeout: 30) { hand.isEnabled }
             try walk.press(hand, "the left hand")
             try walk.see("the left hand alone") { hand.isSelected }
-            try walk.press(walk.tempo(), "the tempo's «Скорость»")
-            try walk.press(walk.button("70 %"), "the preset «70 %»")
-            walk.outside()
+            try PieceControls(walk: walk).speed(.threeQuarters)
 
             // From the library and opened anew with the app the piece comes back as it stands, with nothing asked.
             try walk.press(walk.button("Библиотека"), "«Библиотека»")
             try walk.press(walk.button("Продолжить: К Элизе"), "«Продолжить» on «Недавние»", timeout: 10)
             try walk.see("the piece as it was left for the library") {
-                hand.isSelected && walk.tempo().value as? String == "70 %"
+                hand.isSelected && walk.tempo().value as? String == PieceTempo.threeQuarters.spoken
             }
             try walk.press(walk.button("Библиотека"), "«Библиотека» again")
             try walk.need(walk.button("Продолжить: К Элизе"), "the library", timeout: 10)
@@ -67,7 +65,7 @@ final class PolkaOpeningUITests: XCTestCase {
                 $0.ready && $0.span("sel") == WorkedPiece.second && !$0.on("playing")
             }
             try walk.see("the left hand and the speed back", timeout: 30) {
-                hand.isSelected && walk.tempo().value as? String == "70 %"
+                hand.isSelected && walk.tempo().value as? String == PieceTempo.threeQuarters.spoken
             }
             try walk.need(walk.element(id: "ml-place"), "the place in the shelf's middle at once")
             walk.shot("opening-1-as-left")

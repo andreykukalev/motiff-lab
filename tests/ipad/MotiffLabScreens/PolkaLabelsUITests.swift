@@ -46,12 +46,13 @@ final class PolkaLabelsUITests: XCTestCase {
             walk.shot("labels-5-beside", settle: 2)
 
             try walk.press(walk.button("Закрыть"), "the ×")
-            try walk.touchInStrip("К списку")
+            try walk.press(walk.button("К списку мест с меткой «\(Self.label)»"), "«К списку» on the walk's line")
             try walk.press(walk.button("Идти по метке с первого места"), "«Идти по метке с первого места»", timeout: 10)
             try walk.until("the piece at the label's first place", timeout: 30) { $0.ready && $0.span("sel") == WorkedPiece.second }
-            try walk.need(walk.button("Следующее место с меткой"), "the walk's way on in the open strip", timeout: 10)
+            let next = walk.button(beginning: "Следующее место с меткой, ")
+            try walk.need(next, "the walk's way on, with where it leads", timeout: 10)
             walk.shot("labels-6-walk")
-            try walk.touchInStrip("Следующее место с меткой")
+            try walk.press(next, "the walk's way on")
             try piece.chosen(WorkedPiece.themeAgain)
         }
     }
@@ -68,6 +69,7 @@ final class PolkaLabelsUITests: XCTestCase {
             let mark = walk.button(beginning: "Метка: \(Self.label)")
             try walk.need(mark, "the label's sign on the sheet")
             try walk.see("the sign as the page and as VoiceOver have it") { signs(walk) == 2 }
+            try PieceControls(walk: walk).leaf(by: "pages")
             var turns = 0
             repeat {
                 try walk.turnPage()
@@ -75,7 +77,7 @@ final class PolkaLabelsUITests: XCTestCase {
                 turns += 1
             } while turns < 3 && signs(walk) == 2
             try walk.see("the sign gone with its page") { signs(walk) == 1 }
-            for _ in 0..<turns { try walk.touchInStrip("Предыдущая страница") }
+            for _ in 0..<turns { try walk.turnPage(back: true) }
             try walk.see("the sign back with its page") { signs(walk) == 2 }
             try walk.press(mark, "the label's sign on the sheet again")
             try walk.need(walk.element(id: "ml-label-menu"), "the sign's menu")

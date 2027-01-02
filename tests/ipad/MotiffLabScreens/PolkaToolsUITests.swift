@@ -86,14 +86,16 @@ final class PolkaToolsUITests: XCTestCase {
             let walk = piece.walk
             try piece.next(WorkedPiece.second)
             try piece.tool("Аккорды по кругу")
-            try walk.need(walk.said("Аккорды места, по тактам"), "the place's chords", timeout: 10)
+            try walk.need(walk.element(id: "ml-chords-switch"), "«Аккорды места»", timeout: 10)
+            try walk.need(walk.element(id: "ml-panel").descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "такт ")).firstMatch,
+                          "the place's chords by bars", timeout: 10)
             walk.shot("chords-1-panel")
-            try piece.turn("Аккорды по кругу", on: true)
+            try piece.turn("Аккорды места", on: true)
             try piece.play()
-            try walk.need(walk.said("Что звучит"), "the chord that sounds")
+            try walk.need(walk.element(beginning: "сейчас, "), "the chord that sounds")
             walk.shot("chords-2-playing")
             try piece.pause()
-            try piece.turn("Аккорды по кругу", on: false)
+            try piece.turn("Аккорды места", on: false)
         }
     }
 
@@ -110,10 +112,12 @@ final class PolkaToolsUITests: XCTestCase {
             let signs = walk.element(id: "ml-panel").buttons.matching(NSPredicate(format: "label CONTAINS %@", "такт"))
             try walk.need(signs.firstMatch, "the signs of the place", timeout: 10)
             walk.shot("reading-2-signs")
-            // Test 3 of build 1.30: closed, the same button brings the same tool back; pressed once more, it closes it.
+            // Test 3 of build 1.30: closed, the same button brings the same tool back, at what it does now, the names; pressed once more,
+            // it closes it.
             try piece.closePanel()
             try walk.press(walk.element(id: "ml-tools"), "«Инструменты»")
-            try walk.need(signs.firstMatch, "the signs again, not the list of the tools", timeout: 10)
+            let names = walk.element(id: "ml-panel").switches["Показывать в нотах"]
+            try walk.see("the tool unfolded as it was, its names on", timeout: 10) { names.exists && names.value as? String == "1" }
             try walk.press(walk.element(id: "ml-tools"), "«Инструменты» again")
             try walk.see("the panel closed by its button") { !walk.element(id: "ml-panel").exists }
 
@@ -133,23 +137,33 @@ final class PolkaToolsUITests: XCTestCase {
             let walk = piece.walk
             try piece.next(WorkedPiece.second)
             try piece.tool("Спрятать ноты")
-            try walk.need(piece.inPanel("Показать ноты"), "the panel still open, its row the way back")
+            try walk.need(piece.inPanel("Показать ноты"), "the panel still open, its card the way back")
             for button in ["ml-falling", "ml-tools", "ml-ask"] {
                 try walk.need(walk.element(id: button), "the shelf as it was")
             }
-            try walk.need(walk.said("Фраза 2 спрятана"), "the plate of the phrase hidden")
-            // The engraved notes are no elements of VoiceOver's: the app's own bars say what is hidden (#1229, E-closed-15).
-            try walk.see("bar 6 says its notes are hidden") { walk.element("такт 6").value as? String == "Ноты спрятаны" }
+            let place = walk.element(id: "ml-place"), bar = walk.element("такт 6")
+            @MainActor func hidden(_ on: Bool, _ what: String) throws {
+                // The engraved notes are no elements of VoiceOver's: the app's own bars say what is hidden (#1229, E-closed-15).
+                try walk.see("\(what): said by the place and by bar 6") {
+                    place.label.contains("ноты спрятаны") == on && (bar.value as? String == "Ноты спрятаны") == on
+                }
+            }
+            try hidden(true, "the notes hidden")
             walk.shot("hidden-1")
-            try piece.pressInPanel("Первая нота каждой руки")
+            let first = walk.element(id: "ml-hidden-hint-firstNote")
+            try walk.press(walk.element(id: "ml-hints"), "«Подсказка» on the shelf")
+            try walk.press(first, "«Первая нота каждой руки»", timeout: 10)
+            try walk.see("the hint taken") { (first.value as? String)?.contains("взята") == true }
             walk.shot("hidden-2-hints")
-            try piece.closePanel()
+            walk.outside()
+            try walk.see("the hints closed") { !first.exists }
+            try hidden(true, "the notes hidden with the hint taken")
             walk.shot("hidden-3-first-notes")
-            try walk.press(walk.element(id: "ml-hidden-show"), "«Показать ноты» in the top bar")
-            try walk.need(walk.element(id: "ml-hidden-again"), "the way back after a try")
+            try piece.pressInPanel("Показать ноты")
+            try hidden(false, "the notes open for the check")
             walk.shot("hidden-4-check")
-            try walk.press(walk.element(id: "ml-hidden-again"), "«Спрятать ноты» in the top bar")
-            try walk.need(walk.said("Фраза 2 спрятана"), "the notes hidden again")
+            try piece.pressInPanel("Спрятать ноты")
+            try hidden(true, "the notes hidden again")
         }
     }
 }
