@@ -20,11 +20,6 @@ struct PlayNowAnswer: Decodable, Equatable, Sendable {
         let name: String
         /// The musician said it in a bar of the place.
         let own: Bool
-
-        func spoken(_ text: UIText) -> String {
-            let said = name.isEmpty ? symbol : name
-            return own ? text.format("polkaPiece.chords.own.spoken", said) : said
-        }
     }
 
     struct Bass: Decodable, Equatable, Sendable {

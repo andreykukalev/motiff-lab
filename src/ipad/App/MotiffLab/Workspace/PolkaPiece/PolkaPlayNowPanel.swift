@@ -137,8 +137,10 @@ private struct PolkaPlaceChord: View {
                     .strokeBorder(chord.own ? PolkaColor.pencil : PolkaColor.app,
                                   style: StrokeStyle(lineWidth: PolkaMeasure.controlBorderWidth, lineCap: PolkaSize.guessDashCap, dash: chord.own ? [] : PolkaSize.guessDash))
             }
-            .accessibilityLabel(chord.spoken(text))
+            .accessibilityLabel(chord.own ? text.format("polkaPiece.chords.own.spoken", said) : said)
     }
+
+    private var said: String { chord.name.isEmpty ? chord.symbol : chord.name }
 }
 
 extension PolkaPlayNow.Place {
