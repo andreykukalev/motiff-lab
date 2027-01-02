@@ -14,7 +14,6 @@ struct PolkaToolsPanel: View {
     @ObservedObject var chords: PolkaChordRound
     @ObservedObject var atCursor: PolkaPlaceAtCursor
     @ObservedObject var line: PolkaToolsLine
-    /// Whether the hints have their place on the shelf.
     @ObservedObject var cards: PolkaToolCards
     let layout: PolkaPiecePanelLayout
     let leads: PolkaToolsLeads
