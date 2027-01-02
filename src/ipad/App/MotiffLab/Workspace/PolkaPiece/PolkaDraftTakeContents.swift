@@ -1,18 +1,18 @@
 import SwiftUI
 
-/// «Взять в черновик» (canvas B-28; brief 4.10.1), opened from its card of «Инструменты»: what of the chosen place is taken, both hands, one of
+/// What the card «Взять в черновик» of «Инструменты» holds (canvas B-28; brief 4.10.1; Andrei, 31 December: it unfolds in the panel): what of the chosen place is taken, both hands, one of
 /// them or the melody, as far as the place has them, whether the piece's recording lies beside (PolkaDraftTakeRecording), and the draft's name, which is the place's own
-/// until the musician writes another. The button at the foot makes the draft and its sheet opens over the notes.
-struct PolkaDraftTakePanel: View {
+/// until the musician writes another. The button under it makes the draft and its sheet opens over the notes.
+struct PolkaDraftTakeContents: View {
     @ObservedObject var drafts: PolkaDrafts
     /// The piece the place is chosen in.
     let piece: Int32
-    @ObservedObject var selection: SelectionModel
-    /// The place as the panel's header names it.
-    let place: PolkaPanelPlace?
+    /// The place to take, and its name.
+    let place: ScoreSelection?
+    let name: String
     let text: UIText
-    let layout: PolkaPiecePanelLayout
-    let close: () -> Void
+    /// The draft is made.
+    let taken: () -> Void
     @State private var part = "all"
     /// What of the place there is to take; nil before music-core said.
     @State private var parts: [String]?
@@ -29,18 +29,15 @@ struct PolkaDraftTakePanel: View {
     /// All there may be, in the order of the hands on the canvas.
     private static let every = ["all", "right", "left", "melody"]
 
-    private var span: Range<Double>? { selection.selection.map { $0.onset..<$0.end } }
+    private var span: Range<Double>? { place.map { $0.onset..<$0.end } }
 
     var body: some View {
-        PolkaPiecePanelHost(layout: layout, title: text["polkaDraft.take"], icon: .draft, place: place, text: text, close: close) {
-            VStack(alignment: .leading, spacing: PolkaSpace.md) {
-                PolkaPanelHeading(title: text["polkaDraft.what"])
-                tiles
-                PolkaDraftTakeRecording(recordings: recordings, choice: $beside, text: text)
-                name
-                if let why = nothing ?? drafts.refused { PolkaMissingLine(words: why) }
-            }
-        } footer: {
+        VStack(alignment: .leading, spacing: PolkaSpace.md) {
+            PolkaPanelHeading(title: text["polkaDraft.what"])
+            tiles
+            nameField
+            PolkaDraftTakeRecording(recordings: recordings, choice: $beside, text: text)
+            if let why = nothing ?? drafts.refused { PolkaMissingLine(words: why) }
             Button(action: take) {
                 Label { Text(text["polkaDraft.take"]) } icon: { PolkaIcon(.draft, size: PolkaMeasure.iconMedium) }.frame(maxWidth: .infinity)
             }
@@ -48,6 +45,8 @@ struct PolkaDraftTakePanel: View {
             .disabled(span == nil || nothing != nil || making)
             .accessibilityIdentifier("ml-draft-take")
         }
+        .padding(.vertical, PolkaSpace.xs)
+        .polkaToolRow()
         .task(id: span) { await ask() }
         .task {
             recordings = await drafts.recordings()
@@ -75,9 +74,9 @@ struct PolkaDraftTakePanel: View {
         .accessibilityLabel(text["polkaDraft.what"])
     }
 
-    private var name: some View {
+    private var nameField: some View {
         PolkaLabelledField(label: text["polkaDraft.name"], focused: typing) {
-            TextField("", text: Binding(get: { written ?? place?.name ?? "" }, set: { written = $0 }))
+            TextField("", text: Binding(get: { written ?? name }, set: { written = $0 }))
                 .focused($typing)
                 .submitLabel(.done)
                 .accessibilityLabel(text["polkaDraft.name"])
@@ -99,9 +98,9 @@ struct PolkaDraftTakePanel: View {
         guard let span, !making else { return }
         typing = false
         making = true
-        let name = written.flatMap { $0.allSatisfy(\.isWhitespace) ? nil : $0 } ?? place?.name ?? ""
+        let called = written.flatMap { $0.allSatisfy(\.isWhitespace) ? nil : $0 } ?? name
         Task {
-            if await drafts.take(part, of: span, named: name, beside: beside.taken) { close() }
+            if await drafts.take(part, of: span, named: called, beside: beside.taken) { taken() }
             making = false
         }
     }

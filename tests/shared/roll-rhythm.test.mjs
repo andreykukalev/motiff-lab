@@ -1,150 +1,140 @@
-// The rhythm of two hands as one strip (canvas IN-10; Scripts/roll/roll-rhythm.ts): how its bars are laid in rows, where a
-// tick is and which tick a tap names, how its beats and an incomplete bar are named, and what it draws over the fake page's
-// recording canvas: the right hand in the kit's ink, the left in brass; the sound's cursor is an element of its own over
-// them, moved alone, and the row it comes to is scrolled into view. Run in Node on the compiled output:
+// The rhythm of two hands as one running strip (canvas IN-10; Scripts/roll/roll-rhythm.ts, rhythm-layout.ts): where its bars,
+// strokes and beats are for the moment at the line, how its beats and an incomplete bar are named, and what a finger does on
+// it. Run in Node on the compiled output over the fake page's recording canvas:
 //   dotnet build src/shared && node --test tests/shared
 
 import assert from "node:assert/strict";
 import test from "node:test";
 import { fakePage } from "./roll-fake-dom.mjs";
 
-const page = fakePage({ width: 800 });
+const page = fakePage({ width: 1000, height: 200 });
 const { RollRhythm } = await import("../../src/shared/wwwroot/js/roll/roll-rhythm.js");
-const { beatsOf, lackingMeter, rhythmRows, rowOfTick, scrollToRow, tickAt, xOfTick } = await import("../../src/shared/wwwroot/js/roll/rhythm-layout.js");
+const { lackingMeter, rhythmScene } = await import("../../src/shared/wwwroot/js/roll/rhythm-layout.js");
+const { SoundLine } = await import("../../src/shared/wwwroot/js/roll/sound-line.js");
+const { RollModel } = await import("../../src/shared/wwwroot/js/roll/roll-model.js");
 
-const SIZES = { row: 52, between: 34, over: 43, gutter: 62 };
-const bars = [1, 2, 3, 4, 5].map((number) => ({ number, onset: (number - 1) * 1920, end: number * 1920 }));
+const bars = [1, 2, 3, 4].map((number) => ({ number, onset: (number - 1) * 1920, end: number * 1920 }));
+const DATA = {
+    bars, beats: Array.from({ length: 16 }, (_, index) => ({ at: index * 480, number: index % 4 + 1 })),
+    right: [{ onset: 0, end: 480 }, { onset: 1920, end: 2880 }, { onset: 5760, end: 9000 }], left: [{ onset: 0, end: 960 }], together: [0],
+};
+const PLACE = { start: 0, end: 7680 };
 
-test("the bars go in rows of as many as they are given, a shorter bar narrower", () => {
-    const wide = rhythmRows(bars, 1194, SIZES, 5);
-    assert.deepEqual(wide.rows.map((row) => row.bars.map((bar) => bar.number)), [[1, 2, 3, 4, 5]]);
-    const narrow = rhythmRows(bars, 500, SIZES, 2);
-    assert.deepEqual(narrow.rows.map((row) => row.bars.map((bar) => bar.number)), [[1, 2], [3, 4], [5]]);
-    assert.equal(narrow.rowHeight, 202, "as on the canvas");
-    assert.equal(narrow.rows[1].top, narrow.rowHeight);
-    assert.equal(narrow.height, narrow.rowHeight * 3 - 17, "no gap under the last");
-    assert.equal(rhythmRows([], 500, SIZES, 1).rows.length, 0);
-    const short = rhythmRows([{ number: 7, onset: 0, end: 720 }, { number: 8, onset: 720, end: 1200 }], 1194, SIZES, 4);
-    assert.equal(xOfTick(short, short.rows[0], 720), 62 + 277);
-    assert.ok(Math.abs(xOfTick(short, short.rows[0], 1200) - (62 + 277 + 277 * 2 / 3)) < 1e-9);
+test("time goes to the left past the line, and after the place its start comes again", () => {
+    const view = { tick: 1920, line: 240, scale: 0.1, width: 1000 };
+    const scene = rhythmScene(DATA, { span: PLACE, once: false, from: 0 }, view);
+    assert.deepEqual(scene.bars.map(({ x, number }) => [x, number]), [[48, 1], [240, 2], [432, 3], [624, 4], [816, 1]]);
+    assert.deepEqual(scene.right.map(({ start, left, right }) => [start, left, right]),
+        [[0, 48, 96], [1920, 240, 336], [5760, 624, 816], [7680, 816, 864]], "a stroke held past the place is cut at its end");
+    assert.deepEqual(scene.together, [48, 816]);
+    assert.deepEqual(rhythmScene(DATA, { span: PLACE, once: true, from: 0 }, view).bars.length, 4, "once it does not come again");
 });
 
-test("a tick is across its row, and a tap names the tick under it", () => {
-    const layout = rhythmRows(bars, 500, SIZES, 2);
-    const [first, second] = layout.rows;
-    const bar = 1920 * layout.perTick;
-    assert.equal(xOfTick(layout, first, 0), 62);
-    assert.equal(xOfTick(layout, first, 1920), 62 + bar);
-    assert.equal(xOfTick(layout, first, 3840), 62 + bar * 2, "the row's end is its last bar's");
-    assert.equal(xOfTick(layout, second, 0), undefined, "another row's tick");
-    assert.equal(tickAt(layout, 62 + bar / 2, 10), 960);
-    assert.equal(tickAt(layout, 62 + bar * 1.25, layout.rowHeight + 10), 3840 + 1920 + 480);
-    assert.equal(tickAt(layout, 40, 10), undefined, "the hands' signs take no tap");
-    assert.equal(tickAt(layout, 62 + bar * 1.5, layout.rowHeight * 2 + 10), undefined, "beside the last row's one bar");
-});
-
-test("the beats have their numbers in the bar, a pickup's its last ones, and an incomplete bar says what it holds", () => {
-    const eighths = (from, count) => Array.from({ length: count }, (_, index) => from + index * 240);
+test("an incomplete bar says what it holds", () => {
     const pickup = { number: 0, onset: 0, end: 240 }, first = { number: 1, onset: 240, end: 960 }, second = { number: 2, onset: 960, end: 1680 }, last = { number: 8, onset: 1680, end: 2160 };
-    const data = { bars: [pickup, first, second, last], beats: eighths(0, 9), right: [], left: [], together: [] };
-    assert.deepEqual(beatsOf(data, pickup), [{ at: 0, number: 3 }]);
-    assert.deepEqual(beatsOf(data, first).map(({ number }) => number), [1, 2, 3]);
+    const data = { bars: [pickup, first, second, last], beats: Array.from({ length: 9 }, (_, index) => ({ at: index * 240, number: (index + 2) % 3 + 1 })), right: [], left: [], together: [] };
     assert.deepEqual(data.bars.map((bar) => lackingMeter(data, bar)), ["1/8", undefined, undefined, "2/8"]);
 });
 
-test("the row that holds the sound is scrolled into view when it is not wholly seen", () => {
-    const layout = rhythmRows(bars, 500, SIZES, 2);
-    assert.deepEqual([0, 1919, 3840, 7680, 9600].map((tick) => rowOfTick(layout, tick)), [0, 0, 1, 2, 2], "the last bar's end is its row's");
-    assert.equal(rowOfTick(layout, -1), -1);
-    assert.equal(rowOfTick(layout, 9601), -1, "past the place: no row");
-    const view = layout.rowHeight + 20;
-    assert.equal(scrollToRow(layout, 0, 0, view), undefined, "the first row is seen");
-    assert.equal(scrollToRow(layout, 1, 0, view), layout.rowHeight, "the second is cut by the foot: it comes to the top");
-    assert.equal(scrollToRow(layout, 2, layout.rowHeight, view), layout.rowHeight * 2);
-    assert.equal(scrollToRow(layout, 0, layout.rowHeight, view), 0, "back at the start of a lap");
-    assert.equal(scrollToRow(layout, 1, layout.rowHeight - 10, view), undefined, "wholly seen: the strip stays");
-    assert.equal(scrollToRow(layout, 9, 0, view), undefined);
+test("a place that begins inside a bar has the numbers of that bar's beats, and no line of it", () => {
+    const scene = rhythmScene({ ...DATA, beats: DATA.beats.slice(2) }, { span: { start: 960, end: 3840 }, once: true, from: 960 }, { tick: 960, line: 240, scale: 0.1, width: 1000 });
+    assert.deepEqual(scene.bars.map(({ number }) => number), [2]);
+    assert.deepEqual(scene.beats.map(({ number }) => number), [3, 4, 1, 2, 3, 4]);
 });
 
-test("the sound moving moves the cursor alone and brings its row into view", () => {
+/** The strip over the place at its start, standing; what it told, and its canvas to press. */
+function opened() {
+    globalThis.matchMedia = () => ({ matches: true });
+    page.host.replaceChildren();
     const told = [];
-    const strip = new RollRhythm(page.host, { seek() {}, paper() {}, zoom: (report) => told.push(report) });
-    const scroller = page.host.children.at(-1);
-    const [canvas, hands, cursor] = scroller.children[0].children;
-    scroller.clientWidth = 500;
-    scroller.clientHeight = 200;
-    scroller.scrollTop = 0;
-    strip.show({ bars, beats: [], right: [{ onset: 0, end: 480 }], left: [], together: [] }, "ритм");
-    const layout = rhythmRows(bars, 500, SIZES, 2);
-    assert.equal(cursor.hidden, false);
-    assert.equal(scroller.scrollTop, 0);
+    const sound = new SoundLine((message) => told.push(["drag", message.phase, message.tick]), () => RollModel.of([], []));
+    const strip = new RollRhythm(page.host, {
+        seek: (tick) => told.push(["seek", tick]), paper: () => told.push(["paper"]), zoom: ({ bars: shown }) => told.push(["zoom", shown]),
+    }, sound);
+    const [canvas] = page.host.children;
+    sound.take(PLACE, false, 0);
+    sound.hear({ tick: 0, playing: false, at: 0 });
+    const send = (type, clientX, clientY, pointerId = 1) =>
+        canvas.dispatch(type, { pointerId, clientX, clientY, pointerType: "touch", isPrimary: pointerId === 1, timeStamp: page.now });
+    return { strip, sound, canvas, told, send };
+}
+
+test("the strip draws the right hand in ink, the left in brass, one red line that stands still, and the hands' names", () => {
+    const { strip, sound, canvas, told } = opened();
+    assert.equal(canvas.hidden, true, "nothing shown before a rhythm is given");
+    strip.show(DATA, { strip: "ритм двух рук", right: "правая", left: "левая" });
+    assert.equal(canvas.getAttribute("aria-label"), "ритм двух рук");
+    assert.deepEqual(told, [["zoom", 2]]);
+    const line = () => canvas.log.filter((each, at) => canvas.log[at - 1] === 'fillStyle="#d2381c"');
+    assert.deepEqual(line(), ["fillRect 238.5 28 3 164"]);
+    assert.ok(canvas.log.includes('fillStyle="#b5832a"'), "the left hand in brass");
+    assert.ok(canvas.log.some((each) => each.startsWith('fillText "правая"')));
     canvas.log.length = 0;
-    const sizes = [canvas.width, canvas.height];
-    strip.position(960);
-    strip.position(4000);
-    assert.equal(canvas.log.length, 0, "the strokes are not drawn again as the sound goes");
-    assert.deepEqual([canvas.width, canvas.height], sizes, "and the canvas is not sized again");
-    assert.equal(scroller.scrollTop, layout.rowHeight, "the sound came to the second row, which was out of view");
-    assert.ok(cursor.style.transform.includes(`${layout.rows[1].top + 43 - 4}px)`), cursor.style.transform);
-    assert.equal(hands.children.length, 6, "both hands' signs in every row");
-    scroller.scrollTop = 0;
-    strip.position(4400);
-    assert.equal(scroller.scrollTop, 0, "the same row: what the musician scrolled to stays");
-    strip.position(99_999);
-    assert.equal(cursor.hidden, true, "outside the place: no cursor");
-    assert.deepEqual(told.map(({ bars: shown, auto }) => [shown, auto]), [[2, true]], "how much a row holds, once");
-    strip.step("timeIn");
-    assert.deepEqual(told.slice(1).map(({ bars: shown, auto }) => [shown, auto]), [[1, false]]);
-    assert.equal(canvas.style.height, `${layout.rowHeight * 5 - 17}px`, "a bar a row");
+    page.frame();
+    assert.deepEqual(canvas.log, [], "standing, nothing is drawn again");
+    sound.hear({ tick: 480, playing: true, at: 0 });
+    strip.wake();
+    page.frame();
+    assert.deepEqual(line(), ["fillRect 238.5 28 3 164"], "the strokes go, the line does not");
     strip.show(null);
+    assert.deepEqual([canvas.hidden, strip.shown], [true, false]);
 });
 
-test("the strip draws the right hand in ink, the left in brass and the cursor over them, and a tap seeks", () => {
-    const sought = [];
-    let papers = 0;
-    const strip = new RollRhythm(page.host, { seek: (tick) => sought.push(tick), paper: () => papers++, zoom() {} });
-    const scroller = page.host.children.at(-1);
-    const [canvas, , cursor] = scroller.children[0].children;
-    assert.equal(scroller.hidden, true, "nothing shown before a rhythm is given");
-    scroller.clientWidth = 800;
-    const hands = { bars: bars.slice(0, 2), beats: [0, 480, 960, 1440, 1920, 2400, 2880, 3360], right: [{ onset: 0, end: 480 }, { onset: 1920, end: 2880 }], left: [{ onset: 0, end: 960 }], together: [0] };
-    strip.show(hands, "ритм двух рук");
-    assert.equal(strip.shown, true);
-    assert.equal(scroller.hidden, false);
-    assert.equal(canvas.getAttribute("aria-label"), "ритм двух рук");
-    const fills = (colour) => canvas.log.filter((line) => line === `fillStyle="${colour}"`).length;
-    assert.ok(fills("#16140f") >= 2, "the right hand and the meeting in ink");
-    assert.equal(fills("#b5832a"), 1, "the left hand's one stroke in brass");
-    const dots = () => canvas.log.filter((line) => line.startsWith("arc ")).length;
-    assert.equal(dots(), 2, "a place comes round: the repeat's dots at its end");
-    canvas.log.length = 0;
-    strip.setOnce(true);
-    assert.equal(dots(), 0, "from the cursor to the end nothing does");
-    assert.equal(fills("#d2381c"), 0, "the cursor is no part of the strokes' canvas");
-    assert.equal(cursor.hidden, false, "the cursor at the start");
-    const start = cursor.style.transform;
-    assert.match(start, /^translate\(62px, 39px\)$/, "at the first bar, a little over the right hand's line");
+test("a tap on a hand's name is the empty paper's, though strokes that have sounded lie under it, and another place lets go of a finger", () => {
+    const { strip, sound, told, send } = opened();
+    strip.show(DATA, { strip: "", right: "правая", left: "левая" });
+    sound.hear({ tick: 1920 + 1200, playing: false, at: 0 });
+    told.length = 0;
+    send("pointerdown", 20, 66);
+    send("pointerup", 20, 66);
+    assert.deepEqual(told, [["paper"]]);
+    told.length = 0;
+    send("pointerdown", 600, 60);
+    send("pointermove", 590, 60);
+    send("pointermove", 500, 60);
+    sound.take({ start: 1920, end: 3840 }, false, 1920);
+    assert.deepEqual(told.at(-1), ["drag", "release", undefined]);
+    const before = told.length;
+    send("pointermove", 400, 60);
+    assert.equal(told.length, before, "it leads nothing more");
+});
 
-    canvas.log.length = 0;
-    strip.position(480);
-    assert.equal(canvas.log.length, 0, "the cursor moved draws nothing again");
-    assert.notEqual(cursor.style.transform, start);
+test("a finger leads the strip to the left forward and to the right back, and it stays where it is let go", () => {
+    const { strip, told, send } = opened();
+    strip.show(DATA);
+    told.length = 0;
+    send("pointerdown", 600, 60);
+    send("pointermove", 591, 60);
+    assert.deepEqual(told, [], "a tremble leads nothing");
+    send("pointermove", 590, 60);
+    send("pointermove", 590 - 480 * strip.scale, 60);
+    page.frame();
+    send("pointermove", 590 - 240 * strip.scale, 60);
+    page.frame();
+    send("pointerup", 590 - 240 * strip.scale, 60);
+    assert.deepEqual(told, [["drag", "grab", undefined], ["drag", "move", 480], ["drag", "move", 240], ["drag", "release", undefined]]);
+});
 
-    const tap = (clientX, clientY, held = 50) => {
-        const event = { clientX, clientY, pointerId: 1, pointerType: "touch", isPrimary: true, timeStamp: 1000 };
-        for (const [type, timeStamp] of [["pointerdown", 1000], ["pointerup", 1000 + held], ["click", 1000 + held]]) {
-            scroller.dispatch(type, { ...event, timeStamp });
-        }
+test("a tap on a stroke goes to its start, one beside them all is the empty paper's, and two fingers show more bars", () => {
+    const { strip, told, send } = opened();
+    strip.show(DATA);
+    told.length = 0;
+    const tap = (x, y) => {
+        send("pointerdown", x, y);
+        send("pointerup", x, y);
     };
-    tap(5, 60);
-    tap(700, 60, 600);
-    sought.length = 0;
-    tap(5, 60, 600);
-    assert.deepEqual([sought, papers], [[], 1], "beside the bars it is the empty paper's, and a hold there is nothing");
-    tap(700, 60);
-    assert.equal(sought.length, 1);
-    assert.ok(sought[0] > 1920 && sought[0] < 3840, "a tap in the second bar seeks inside it");
+    tap(240 + 2400 * strip.scale, 66);
+    tap(240 + 2400 * strip.scale, 144);
+    assert.deepEqual(told, [["seek", 1920], ["paper"]]);
+    told.length = 0;
+    send("pointerdown", 400, 60);
+    send("pointerdown", 800, 60, 2);
+    send("pointermove", 600, 60, 2);
+    send("pointerup", 600, 60, 2);
+    send("pointerup", 400, 60);
+    assert.deepEqual(told, [["zoom", 4]]);
+    strip.closed();
     strip.show(null);
-    assert.equal(scroller.hidden, true);
-    assert.equal(strip.shown, false);
+    strip.show(DATA);
+    assert.deepEqual(told.at(-1), ["zoom", 2], "the next opening begins anew");
 });

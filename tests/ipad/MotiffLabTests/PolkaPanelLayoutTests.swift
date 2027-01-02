@@ -139,11 +139,19 @@ final class PolkaPanelLayoutTests: XCTestCase {
 
     /// «‹ Инструменты» leads to the cards from what one of them opened in their place; nothing else has such a way.
     func testWhatACardOpenedLeadsBackToTheCards() {
-        for panel in [PolkaPieceScreen.Panel.rhythmFacts, .takeDraft, .naming] {
-            XCTAssertEqual(panel.stepBack, .tools)
-            XCTAssertTrue(panel.isAmongTools)
-        }
+        XCTAssertEqual(PolkaPieceScreen.Panel.rhythmFacts.stepBack, .tools)
+        XCTAssertTrue(PolkaPieceScreen.Panel.rhythmFacts.isAmongTools)
         for panel in [PolkaPieceScreen.Panel.place, .phrases, .bookmarks, .contents, .tools, .metronome, .assistant, .structure, .byChords] { XCTAssertNil(panel.stepBack, "\(panel)") }
+    }
+
+    /// The sheet of a chord leads back to «Гармония и строение» one step at a time, both among the tools with the place's chords over the notes.
+    func testTheSheetOfAChordLeadsBackToTheHarmony() {
+        XCTAssertEqual(PolkaPieceScreen.Panel.ownChord.stepBack, .harmony)
+        XCTAssertEqual(PolkaPieceScreen.Panel.harmony.stepBack, .tools)
+        for panel in [PolkaPieceScreen.Panel.harmony, .ownChord] {
+            XCTAssertTrue(panel.isAmongTools && panel.isHarmony, "\(panel)")
+        }
+        XCTAssertFalse(PolkaPieceScreen.Panel.ownChord.isAboutPlace, "it is of its bar, not of the chosen place")
     }
 
     /// «Сыграть сразу» is opened from «Как устроена», goes with the whole piece, and is none of the tools.
@@ -157,7 +165,7 @@ final class PolkaPanelLayoutTests: XCTestCase {
     /// E-note-14: a note begun from «Имя или заметка» leaves the tools at their cards.
     func testAfterANoteBegunFromTheToolsTheyOpenAtTheCards() {
         var open = PolkaOpenPanel(.tools)
-        for panel in [PolkaPieceScreen.Panel.naming, .tools, .note] { open.shown = panel }
+        open.shown = .note
         XCTAssertFalse(open.shows(.tools))
         open.press(.tools)
         XCTAssertEqual(open.shown, .tools)

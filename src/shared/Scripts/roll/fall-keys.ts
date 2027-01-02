@@ -66,7 +66,7 @@ function octaveFrom(white: number): number {
     return Math.max(FIRST_WHITE, Math.floor(white / OCTAVE) * OCTAVE);
 }
 
-/** The fewest whole octaves that hold these notes, which is what «Авто» shows. */
+/** The fewest whole octaves that hold these notes. */
 export function octavesFor(lowest: number, highest: number): number {
     const { first, last } = holding(lowest, highest);
     return Math.min(MOST_OCTAVES, Math.ceil((last - octaveFrom(first) + 1) / OCTAVE));

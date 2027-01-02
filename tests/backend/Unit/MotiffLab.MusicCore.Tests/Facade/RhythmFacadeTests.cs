@@ -120,6 +120,18 @@ public class RhythmFacadeTests
         Assert.Equal(hands.GetRawText(), FacadeCalls.Call(Opened(), "rhythm.hands", ThirdBarOn).GetRawText());
     }
 
+    /// <summary>A pickup's beats are the last of its full bar, and a place that begins inside a bar keeps that bar's numbers, with one beat too.</summary>
+    [Theory]
+    [InlineData(0, 960, new[] { 3, 1, 2, 3 })]
+    [InlineData(1440, 1680, new[] { 3 })]
+    [InlineData(1200, 1920, new[] { 2, 3, 1 })]
+    public void The_two_hands_lanes_number_each_beat_in_its_bar(long onset, long end, int[] numbers)
+    {
+        JsonElement hands = FacadeCalls.Call(Opened(), "rhythm.hands", $$"""{"span": {"onset": {{onset}}, "end": {{end}} } }""");
+
+        Assert.Equal(numbers, hands.GetProperty("beats").EnumerateArray().Select(static beat => beat.GetProperty("number").GetInt32()));
+    }
+
     [Fact]
     public void How_the_rhythm_is_made_names_the_patterns_by_their_bars_and_counts_nothing()
     {

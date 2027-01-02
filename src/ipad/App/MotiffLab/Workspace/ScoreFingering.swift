@@ -1,7 +1,7 @@
 import Foundation
 
-/// The fingering on the score (ADR 0039; canvas IN-29, IN-30, B-93): the suggestion asked of music-core for the chosen
-/// place while «Пальцы» wants it, the digits sent to the page's layer and the 1–5 row's choices, worked on the controller's
+/// The fingering on the score (ADR 0039; canvas IN-29, IN-30, B-93): the suggestion asked of music-core for the musician's
+/// place or the piece while «Пальцы» wants it, the digits sent to the page's layer and the 1–5 row's choices, worked on the controller's
 /// piece, place, key and marks. A type of its own that the controller holds (`ScoreController.fingering`), with the
 /// state it writes (`model`); the musician's own fingers are the marks' (`ScoreController.changeFingers`), and whether the
 /// suggested ones show is the reading help's (`ReadingHelpModel`), which has this `follow` as the help or the place changes.
@@ -36,13 +36,22 @@ final class ScoreFingering {
 
     // MARK: - The suggestion
 
-    /// The passage fingers are wanted for now: the chosen place, while «Пальцы» is the help open or its digits are in the
-    /// notes; nil without a place or notes in it, and where a try stands.
+    /// The passage fingers are wanted for now, while «Пальцы» is the help open or its digits are in the notes: the musician's place or the
+    /// piece (`ReadingHelpModel.fingersAt`); nil for a place with no notes, and where a try stands.
     private var wanted: FingeringModel.Passage? {
-        guard let score, score.reading.model.help == .fingers || score.reading.model.fingersShown,
-              let place = score.selectionModel.selection, !place.noteIds.isEmpty, !tried(place.onset..<place.end) else { return nil }
-        return FingeringModel.Passage(onset: place.onset, end: place.end, notes: Set(place.noteIds), keeping: keeping, semitones: score.semitonesShown)
+        guard let score, score.piece != nil, score.reading.model.help == .fingers || score.reading.model.fingersShown, !tried(stretch) else { return nil }
+        guard let place else { return FingeringModel.Passage(place: nil, keeping: keeping, semitones: score.semitonesShown) }
+        guard !place.noteIds.isEmpty else { return nil }
+        return FingeringModel.Passage(place: .init(onset: place.onset, end: place.end, notes: Set(place.noteIds)), keeping: keeping, semitones: score.semitonesShown)
     }
+
+    /// The musician's place, where the fingers are of it; nil where they are of the piece.
+    private var place: ScoreSelection? {
+        score?.selectionModel.chosen.flatMap { score?.reading.model.fingersAt.stretch(hasPlace: true) == .chosen ? $0 : nil }
+    }
+
+    /// Where the suggested fingers are wanted: that place, or the whole piece, however long.
+    var stretch: Range<Double> { place.map { $0.onset..<$0.end } ?? 0..<Double.infinity }
 
     /// The help or the place changed: the suggestion is asked for what is wanted now, or goes, and the page is told.
     func follow() {
@@ -80,7 +89,7 @@ final class ScoreFingering {
     /// The musician's own fingers in the passage are the suggestion's conditions: once `change` changed them it is
     /// asked again.
     private func askAgain(after change: FingerChange) {
-        guard let passage = model.passage, !change.notes.isDisjoint(with: passage.notes) else { return }
+        guard let passage = model.passage, change.notes.contains(where: passage.holds) else { return }
         ask(passage)
     }
 
@@ -187,12 +196,14 @@ final class ScoreFingering {
         ] as [String: Any])
     }
 
-    /// The notes whose tap the page names, as it is told: all with the pencil's tool, the place's where digits can be set with «Пальцы» open.
+    /// The notes whose tap the page names, as it is told: all with the pencil's tool, the place's or the piece's where digits can be set with «Пальцы» open.
     private var tapped: Any {
         switch model.taking {
-        case .tool: "all"
-        case .panel where keeping == .keeps: (model.passage?.notes ?? []).sorted()
-        case .panel, nil: [String]()
+        case .tool: return "all"
+        case .panel:
+            guard keeping == .keeps, let passage = model.passage else { return [String]() }
+            return passage.place.map { $0.notes.sorted() as Any } ?? "all"
+        case nil: return [String]()
         }
     }
 }

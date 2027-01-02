@@ -79,7 +79,7 @@ final class PolkaPlayNow: ObservableObject {
             rhythm?.soundAlone(false)
         }.store(in: &following)
         $screen.combineLatest($overNotes).map { $0 == .chords ? $1 : nil }.removeDuplicates()
-            .sink { [weak chords] marks in chords?.watch(marks: marks) }.store(in: &following)
+            .sink { [weak chords] marks in chords?.watch(.playNow, marks: marks) }.store(in: &following)
     }
 
     // MARK: - What the panels read

@@ -13,6 +13,8 @@ final class PolkaPieceOffers {
     let playNow: PolkaPlayNow
     /// «Как устроена» of the whole piece.
     let structure: PolkaStructure
+    /// «Гармония и строение» of the chosen place, with the sheet of a chord.
+    let harmony: PolkaHarmony
 
     init(piece: OpenPiece, score: ScoreController, player: Player, atCursor: PolkaPlaceAtCursor,
          text: UIText) {
@@ -22,6 +24,7 @@ final class PolkaPieceOffers {
         observation = PolkaPieceObservation(piece: piece, score: score, text: text)
         playNow = PolkaPlayNow(piece: piece, score: score, player: player, line: line, language: text.language)
         structure = PolkaStructure(piece: piece, player: player)
+        harmony = PolkaHarmony(piece: piece, score: score, player: player, own: structure.own)
     }
 
     /// What follows the player and the place. Once, from the session's `wire`; `host` is the session, `tools` its tools, `told` its notices.
@@ -33,5 +36,6 @@ final class PolkaPieceOffers {
         line.wire(released: tools.workChanged)
         playNow.wire(host: host, chords: tools.chords, rhythm: tools.rhythm)
         structure.wire(told: told)
+        harmony.wire(chords: tools.chords, playNow: playNow)
     }
 }

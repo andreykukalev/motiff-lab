@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Piano fingering on the score (ADR 0039 with its note of 22 Dec 2026; canvas IN-29, IN-30, B-93): the suggestion asked for
-/// the chosen place (`fingering.suggest`, both hands, the hand size this iPad keeps), the way chosen, what takes a notehead's
+/// the musician's place or the piece (`fingering.suggest`, both hands, the hand size this iPad keeps), the way chosen, what takes a notehead's
 /// tap (the pencil's fingers' tool, or «Пальцы» open) and the note picked for a digit of the 1–5 row. The digits are a layer the
 /// page draws over the notes, never engraved (`ScoreFingering.sendNow`): the musician's own in their hand, a
 /// suggestion's printed as an edition prints them and only at the way's points (`FingeringAnswer.Finger.key`). Whether the
@@ -27,13 +27,20 @@ final class FingeringModel: ObservableObject {
         }
     }
 
-    /// The passage a suggestion is asked for: its span, its notes, whether own digits are set there and the semitones shown.
+    /// What a suggestion is asked for: the musician's place, or the whole piece (nil), whether own digits are set there and the semitones shown.
     struct Passage: Equatable, Sendable {
-        let onset: Double
-        let end: Double
-        let notes: Set<String>
+        struct Place: Equatable, Sendable {
+            let onset: Double
+            let end: Double
+            let notes: Set<String>
+        }
+
+        let place: Place?
         let keeping: Keeping
         let semitones: Int
+
+        /// Whether the note `id` is of it.
+        func holds(_ id: String) -> Bool { place?.notes.contains(id) ?? true }
     }
 
     /// The fingers a digit names: 1, the thumb, to 5 (music-core's `fingering.set` takes no other).
@@ -80,10 +87,12 @@ final class FingeringModel: ObservableObject {
         self.defaults = defaults
     }
 
-    /// `fingering.suggest`'s fields for a passage: its span, the hand this iPad keeps and the semitones
+    /// `fingering.suggest`'s fields for a passage: its span or the whole piece, the hand this iPad keeps and the semitones
     /// shown; both hands and every way, music-core's defaults, around the digits the musician wrote.
     static func request(_ passage: Passage, hand: HandSize) -> [String: Any] {
-        KeyChoice.fields(["span": ["onset": Int(passage.onset), "end": Int(passage.end)], "handSize": hand.rawValue], moved: passage.semitones)
+        var fields: [String: Any] = ["handSize": hand.rawValue]
+        if let place = passage.place { fields["span"] = ["onset": Int(place.onset), "end": Int(place.end)] } else { fields["whole"] = true }
+        return KeyChoice.fields(fields, moved: passage.semitones)
     }
 
     /// Another piece, or a view shown over it: nothing of the last one's, but the panel open stays open.
@@ -185,11 +194,11 @@ final class FingeringModel: ObservableObject {
         return true
     }
 
-    /// Whether the note `id` can wait for a digit now: `ownEditable` (`Keeping.keeps`), and in the panel only the place's notes.
+    /// Whether the note `id` can wait for a digit now: `ownEditable` (`Keeping.keeps`), and in the panel only the notes the suggestion is of.
     func canPick(_ id: String, ownEditable: Bool) -> Bool {
         switch taking {
         case .tool: ownEditable
-        case .panel: ownEditable && passage?.notes.contains(id) == true
+        case .panel: ownEditable && passage?.holds(id) == true
         case nil: false
         }
     }

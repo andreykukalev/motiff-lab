@@ -11,7 +11,7 @@ namespace MotiffLab.MusicCore.Facade;
 
 /// <summary>
 /// «Как устроена» of the whole piece on the facade (brief 4.7.1, 4.7.8; canvas VP-01 to VP-04, VP-10 to VP-12, VP-17, O-06): what the
-/// notes state, how much is new, and the app's version of the sections. The calls only read; structure and structure.guess take "semitones":
+/// notes state, how much is new, and the app's version of the sections. The calls only read; structure, structure.guess and structure.key take "semitones":
 /// keys and notes are named in the key shown.
 /// </summary>
 internal static class StructureRequest
@@ -21,6 +21,7 @@ internal static class StructureRequest
         new("structure", static (piece, request) => Structure(piece.State, piece.InKey(request).Semitones), CallFlags.Showing | CallFlags.OpenFirst),
         new("structure.count", static (piece, _) => Count(piece.State), CallFlags.Showing),
         new("structure.guess", static (piece, request) => Answer.Write(json => SectionGuessAnswer.Write(json, piece.State, Guess(piece.State), piece.InKey(request).Semitones)), CallFlags.Showing),
+        new("structure.key", static (piece, request) => PlaceKeyAnswer.Write(piece.State, piece.InKey(request), OwnReadingRequest.Within(request.Object("place"), piece.Piece.End)), CallFlags.Showing),
     ];
 
     /// <summary>The keys as they are usually written, five flats to six sharps.</summary>

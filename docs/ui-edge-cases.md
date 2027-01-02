@@ -364,7 +364,7 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   panel are back, on the same pages; not kept, and not offered while the panels cannot be hidden (E-pdf-15); of a piece
   with notes the notes under the PDF stay as they are · PD-14, brief 4.2.11 · `PolkaPdfTests`, `PolkaPdfUITests`
 - `E-pdf-35` · «Распознать ноты» (the pair's «Распознать»): whether a PDF's notes can be read is known only by reading · the library's check answers at
-  once, and nothing is read a second time; a PDF not checked yet is checked then, «Проверяю PDF…», and the check is kept for the library; music-core not answering is told as a failure, to try again; of no page can they be: PD-19, a scan where every page with music is a picture; PD-22, the
+  once, and nothing is read a second time; a PDF not checked yet is checked then, «Проверяю PDF…», and the check is kept for the library; music-core not answering is told as a failure, to try again; of no page can they be: PD-19, a scan where every page with music is a picture, which may be sent (E-pdf-62); PD-22, the
   notes are written in a way the iPad does not know; or there is only text · PD-15, PD-19, PD-22, 1.31, #1429 · `PdfNotesReadingTests`
 - `E-pdf-36` · The piece left, another opened or the app in the background while its notes are read · the reading goes on, on a
   copy of the PDF, one piece after another (E-polka-library-24), and the notes go into the piece's file; closed by iPadOS or the player,
@@ -433,6 +433,17 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   read; meanwhile the pair and the panel say «В очереди», with «Остановить» · self-decided, 1.31
 - `E-pdf-61` · Long strokes on a PDF rubbed into hundreds of pieces · the app goes on answering: only the part of the page that changed is drawn again, and
   no piece is outlined twice; zoomed in, only what is seen of the page has a picture · Andrei, 31.12, build 1.38 · `PdfMarksTests`
+- `E-pdf-62` · A PDF with pages that are pictures · «Распознать» offers to send them to the scan server, with «Pro»; what goes, and that the server deletes it, is shown before every
+  sending, and nothing goes before «Отправить»; with some pages the iPad reads itself the whole file goes, and only the others are read there · B-77; the mixed file self-decided · `PdfScanSendingTests`
+- `E-pdf-63` · No account, no Pro, no scan server in this build, or a file over the server's limit · the window says which, and «Отправить» is not available · as a recording's (B-90) · device check
+- `E-pdf-64` · Pages sent, and the piece left or the app in the background · the reading goes on, one piece after another with those the iPad reads; «Остановить» deletes the file on the
+  server and the PDF is as it was; the app closed by iPadOS or the musician, nothing is read again by itself and the server deletes the file within a day · B-78; closing self-decided · `PdfScanSendingTests`
+- `E-pdf-65` · The sending came to nothing (no connection, the server silent, no notes found, the month's pages used up) · the cause and that nothing is lost, in the panel and in «Материалы пьесы», with
+  «Распознать ещё раз», until it is sent again or the app closes; the library's row says «Распознавание не удалось» · B-140 · `PdfScanSendingTests`, `PdfNotesQueueTests`
+- `E-pdf-67` · The connection or the server lost while pages sent are read · the panel says which, and where the pages were stays; after over two minutes it ends with the cause (E-pdf-65), so
+  PDFs the iPad reads itself wait no longer, and «Распознать ещё раз» goes on with what the server read meanwhile: nothing is sent or counted twice, but where the server has it no more · self-decided · `PdfScanSendingTests`
+- `E-pdf-68` · «Остановить» while the server still wakes · nothing is sent · self-decided · `PdfScanSendingTests`
+- `E-pdf-66` · The month's pages, or minutes of recordings, used up or too few · how many are left and the day there are more; not «нужен Pro», and nothing is sent again by itself · decision record 0053 · `MonthUsedTests`
 - `E-pdf-15` · «Спрятать панели» while a PDF's pages are still read or cannot be · not offered: no page is there whose
   touch would bring them back · kit rules, «Скрыть панели» (the next touch returns everything) ·
   `PolkaPdfTests.testThePanelsStayWhileThereAreNoPagesToTouch`
@@ -3890,8 +3901,8 @@ Brief 4.3.15, 4.4.9 to 4.4.14, 4.6.9, 7.1 rules 13 to 19; kit rules (revision 54
 - `E-large-6` · A place with no repeated figure and no syncopation · «Разобрать» and its row are not in «Ритм»; no
   «Синкоп здесь нет», no count of findings · brief 4.6.9 («если сказать нечего, приложение молчит»), 7.1 rule 19 ·
   `PlaceRhythmTests` (music-core)
-- `E-large-7` · A tap on the two hands' strip beside the bars (the hands' names, the room under the rows) · it is
-  the empty paper's (E-paper-22); inside a bar the sound's cursor goes to that tick · BP-06 · `roll-rhythm.test.mjs`
+- `E-large-7` · A tap on the two hands' strip beside the strokes, or on the hands' names, under which strokes have gone · it is
+  the empty paper's (E-paper-22); a tap on a stroke brings its start to the line · BP-06; behavior.md, part 9 · `roll-rhythm.test.mjs`
 - `E-large-8` · «Счёт над нотами» while sight-reading · the count is not drawn there (the pages' layer;
   the card is engraved apart); it is back with the pages · self-decided, question in the pull request ·
   `page-count.test.mjs`
@@ -3907,12 +3918,11 @@ Brief 4.3.15, 4.4.9 to 4.4.14, 4.6.9, 7.1 rules 13 to 19; kit rules (revision 54
   the sheet over the falling notes as on any · review of #1080; 1.30 self-decided · none (device check)
 - `E-large-12` · A page key or pedal in the window · the next or the previous place, as the shelf's arrows by phrases, whichever view it
   shows and however the pages turn (behavior.md, 4.2.3) · `PolkaFallingWindowTests.testThePedalGoesFromPlaceToPlaceInTheWindow`
-- `E-large-13` · The sound comes to a row of the two hands' strip that is not wholly in view · the strip scrolls that
-  row to its top; a row the musician scrolled away from is not pulled back until the sound comes to another ·
-  brief 4.4.13 · `roll-rhythm.test.mjs`
+- `E-large-13` · The two hands' strip led by a finger · the music goes with it, as with the lanes: to the left forward, to the right back, never
+  before the place's start; let go it stays. The line of the sound stands still · behavior.md, part 9 · `roll-rhythm.test.mjs`
 - `E-large-14` · The panel with no place chosen · it opens at once; the notes fall from the cursor to the piece's
-  end, once, and nothing repeats; the two hands' rhythm is of the 32 bars from the cursor's on, read again as the sound leaves
-  them · IN-08; the rhythm self-decided · `PolkaFallingWindowTests`, `fall-zoom.test.mjs`, `falling-notes.test.mjs`
+  end, once, and nothing repeats; the two hands' rhythm is of 32 bars round the cursor, read again before the strip comes to
+  their end · IN-08; the rhythm self-decided · `PolkaFallingWindowTests`, `fall-zoom.test.mjs`, `falling-notes.test.mjs`
 - `E-large-15` · The usual sheet over the falling notes and over the rhythm · one sheet across the width that scrolls, whatever «Вид
   страницы» is; closed, the pages are as they were. The cursor comes into it as the panel opens, in the same motion of the notes · IN-05,
   IN-06 · self-decided · `window-sheet.mjs`
@@ -3925,19 +3935,19 @@ Brief 4.3.15, 4.4.9 to 4.4.14, 4.6.9, 7.1 rules 13 to 19; kit rules (revision 54
 - `E-large-18` · A panel at the side and «Падающие ноты» · never together: the one opened closes the other, in one motion, and seen in the one frame where
   both are still open is the one opened last · behavior.md, part 9; the frame self-decided · `PolkaFallingWindowTests.testThePanelOpenedLastIsTheOneSeen`,
   `PolkaFrameMotionTests.testWhatStandsAtTheFootComesAsThePanelGoes`
-- `E-large-19` · «−» and «+» of the two hands' rhythm · a bar fewer or more in a row, the button off at the end; «Авто» takes
-  as many as can be read, more only where all rows are then seen at once · IN-10 · `rhythm-zoom.test.mjs`
-- `E-large-20` · The window closed and opened again · the view it was left in while the piece is open; the piece opened again
-  comes back with its notes, also one left in «Крупно» of an earlier build · self-decided ·
-  `PolkaFallingWindowTests.testItComesBackInTheViewItWasLeftIn`
+- `E-large-19` · «−» and «+» of the two hands' rhythm · a bar fewer or more in view, the button off at the end; it opens on two bars in
+  any meter, and bars of another length leave that number · instruction of 1.01, part 5 (the canvas draws more of a short bar) · `rhythm-zoom.test.mjs`
+- `E-large-20` · The panel closed and opened again · the falling notes, two bars and five octaves, whatever it was left in; «Ритм двух рук» is a tap
+  away · instruction of 1.01, parts 1 and 5 · `PolkaFallingWindowTests.testEachOpeningBeginsWithTheFallingNotes`
 - `E-large-21` · A notice told while the panel is open · on the line of the map, as anywhere: the map stays under the panel · behavior.md, part 9 · none (device check)
 - `E-large-22` · One hand chosen on the shelf · only its notes fall and its octaves are shown, and the row over the lanes names it
   alone; the two hands' rhythm keeps both lines · IN-07 · `RollTests.testTheNotesOfOneHand`,
   `PolkaFallingWindowTests.testTheHandsThatPlayAreTheOnesChosen`
-- `E-large-23` · Half the screen · the colours and the scale go to a second row, the hands are squares with the hand's sign and «Авто» is its icon
-  alone; in a third the views' words take a second line before the × gives way · IN-50, IN-51 · `PolkaNarrowRowsTests.testTheLanesViewsAndTheirCloseFitAThirdOfTheScreen`
-- `E-large-24` · The panel is open and the PDF is shown · it closes, so its button is not lit over the pages; pressed there it brings
-  the lanes back in their view, and their × leads to the PDF · walk of 1.29 · `PolkaPdfBesideTests.testTheFallingNotesComeBackFromOverThePdf`
+- `E-large-23` · Half the screen, or the iPad upright · the hands' colours go and the scale goes to a second row; that the app worked the hands out itself is
+  said in every width; in a third the views' words take a second line before the × gives way · IN-50, IN-51 ·
+  `PolkaNarrowRowsTests.testTheLanesViewsAndTheirCloseFitAThirdOfTheScreen`
+- `E-large-24` · The panel is open and the PDF is shown · it closes, so its button is not lit over the pages; pressed there it opens
+  on the falling notes, and their × leads to the PDF · walk of 1.29 · `PolkaPdfBesideTests.testTheFallingNotesComeBackFromOverThePdf`
 - `E-large-25` · The cursor is off the sheet over the falling notes · the shelf's way back leads to it (E-piecemap-4) · behaviour, «Падающие ноты» · none (device check)
 - `E-large-26` · «Закладки» while the panel is open · the top bar stays whole; its list opens at the side and closes the panel (E-large-18); under 500 wide the
   button is not there (E-bookmark-9) · instruction of 1.01, part 12 · none (layout)
@@ -3963,6 +3973,8 @@ Instruction of 30 December, part 10, «Где показывать счёт и �
 - `E-where-11` · Notes made by an assembly («Сделать нотами») out of notes with no signature · counted by the bars the assembly made · self-decided · none (`ImportedPiece.FreeTime`)
 - `E-where-12` · A bar cut in two, as round a repeat sign in 3/4 · each part is counted from its own start («1 2», then «1»), as its places are numbered everywhere in the app · as `MeterMap` has it, an open question · none
 - `E-where-13` · The page loses its drawing, or the notes change, with the count on · the count is asked for and drawn again with the notes · self-decided · none (device check)
+- `E-where-14` · «Пальцы» with no place chosen · the fingers are of the whole piece, and every note takes a digit; a place chosen takes them, unless «Вся пьеса» was asked for · canvas IN-29, IN-47, instruction part 10 · `ReadingHelpTests`, `FingeringTests`
+- `E-where-15` · «Пальцы» of the whole piece while a try stands somewhere in it · none are suggested, the card says a try stands and how to take it out; a place without the try has its fingers · self-decided · none (device check)
 
 ## «Помощь в чтении» and the fingers, of 2.0 «Полка» (stage 3 PR 4 of 22 December)
 
@@ -4081,7 +4093,7 @@ the pull request. Format: id · the case · what the app does · source · tests
   `ChordsFacadeTests`
 - `E-chords-3` · A bar with no chord, and a bar whose chord is too unsure to name · the first is silent, «тишина»; the
   second is silent too and says «без имени», over the notes and in the panel, and «Где сопровождение молчит» names both
-  by their numbers · B-49; correcting a chord is a later stage's · `ChordRoundTests`,
+  by their numbers, and «Поправить аккорд в 8.» leads to the sheet of the first with no name · B-49 · `ChordRoundTests`,
   `PolkaChordRoundTests.testWhereTheAccompanimentIsSilentIsSaidInWordsAndNotAtAllWhereEveryBarSounds`
 - `E-chords-4` · One harmony over several bars · one chord struck where it starts and held over them, struck again at
   the place's start, so a lap that begins inside it sounds; each bar still shows its name · music-core's
@@ -4418,29 +4430,23 @@ Brief 4.4.9; kit revision 123, «Полосы на клавиатуре: нот�
   the one below · left out rather than laid over something; far out only every second, fourth… bar has its number ·
   `fall-scene.test.mjs`
 - `E-fall-5` · iPadOS ends the page's process · a key held is let go and the sound led goes on, the notes come back by
-  themselves, and the scale opens anew with «Авто»: the page alone keeps it · ROLL-01's one
+  themselves, and the scale is that of an opening again: the page alone keeps it · ROLL-01's one
   exception · `RollLoadTests.testWhatIsHeldIsLetGoWhenThePageIsLost`
 - `E-fall-6` · The lanes could not be loaded · «Полосы не удалось показать.» with «Показать ещё раз» in their place; the
   notes above stay · rule 13 · `RollLoadTests.testAFailedLoadSaysSoAndALoadThatShowsNotesTakesItAway`
-- `E-fall-7` · «Авто» where no whole number of bars is four to six seconds: a bar of 3.5 seconds, or one longer than six · two bars,
-  as fewer than four seconds are too few to read ahead; a longer bar alone. Fewer bars again where a sixteenth would be lower
-  than 20, one at least (`autoBars`) · kit rules, «Падающие ноты» · `fall-zoom.test.mjs`
-- `E-fall-8` · The view changes size (a turn, the panels away, a third of the screen) · «Авто» chooses the bars anew at once; the
-  musician's own number stays, and the bars fill the new height: the row over the lanes says «3 такта» either way.
-  In a third of the screen the row's steps stand on two lines ·
-  ROLL-01 · `fall-zoom.test.mjs`, `falling-notes.test.mjs`, `PolkaNarrowRowsTests`
+- `E-fall-7` · A place of one bar, or whose notes need more than five octaves, as the panel opens · still two bars, the place coming round
+  in them; as many octaves as the notes need, never fewer · instruction of 1.01, parts 1 and 5 · `fall-zoom.test.mjs`
+- `E-fall-8` · The view changes size (a turn, the panels away, a third of the screen) · the number of bars and octaves stays, and the bars fill
+  the new height: the row over the lanes says «3 такта» either way. Where the row has no room the steps stand under it, in a third of the
+  screen on two lines · ROLL-01 · `fall-zoom.test.mjs`, `falling-notes.test.mjs`, `PolkaNarrowRowsTests`
 - `E-fall-9` · The keys an octave aside · two fingers sideways, from one C to the next, octaves always whole; or the number of octaves touched,
   with «На октаву ниже» and «На октаву выше» under it (IN-07), pale at the piano's end; the list stays open for another step ·
   behavior.md, 4.4.9 (30.12); staying open self-decided · `fall-keys.test.mjs`
-- `E-fall-10` · Another tempo with «Авто» on while the sound stands, or while a finger leads the lanes · standing, the bars are chosen at
-  once; under a finger not before it is lifted; playing, as the next bar begins or the place comes round, and the lanes come to
-  it over 200 ms, at once under Reduce Motion · «на границе такта, не посреди него» · `falling-notes.test.mjs`
+- `E-fall-10` · Another tempo while the notes fall · the same bars stay in view and go by faster or slower · ROLL-01 · `roll-zoom-kept.json`
 - `E-fall-11` · Two fingers leave a part of a bar in view · whole bars settle as they are lifted, and the row says whole ones
-  meanwhile; a touch that changes nothing leaves «Авто» on · «то же щипком» · `fall-zoom.test.mjs`
+  meanwhile · «то же щипком» · `fall-zoom.test.mjs`
 - `E-fall-12` · The piano ends inside an octave · the keys start at its lowest A or end at its highest C, still whole octaves many;
   after seven the whole keyboard, «7,4 октавы» · the number says what is in view · `fall-keys.test.mjs`, `RollTests`
-- `E-fall-13` · The tempo changes inside the place · «Авто» goes by the one at the place's start · it does not change with every
-  ritardando · `PlaybackTempoTests`
 - `E-fall-14` · The lanes let go between two notes, or just past a note's start · they stay there, on no grid and with no step back;
   Play from there strikes the notes held at the line · behavior.md, part 9 («полосы остаются там, где он поднялся») ·
   `falling-notes.test.mjs`, `roll-playhead-drag-playing.json`
@@ -4638,6 +4644,28 @@ Format: id · the case · what the app does · source · tests.
   time other Notes work, back exactly as set with its own; the toast counts what lost an end and what waits · nothing
   leaves the file and nothing lies over music it was not said of (brief 4.7.17), as motifs wait with their Notes ·
   `OwnReadingFollowedTests`
+
+### «Гармония и строение» and the sheet of a chord on the iPad (build 1.40; B-03, B-18, O-05)
+
+- `E-ownchord-1` · Which chord «Поправить аккорд» means in a place of several bars · a list of its bars with the chord each has, one bar opens at once; a bar with no
+  chord and the pickup are not in it · self-decision (the canvas names no way to choose) · none (layout)
+- `E-ownchord-2` · Fewer than half of the place's chords have a name · the card says so on the grey stripe, never a guess, with «Назвать аккорды самому»; as they are
+  named the answer comes by itself · brief rule 13 · `OwnReadingFacadeTests`
+- `E-ownchord-3` · A try stands in the place · its chords are not what is written: the line «В этом месте стоит проба» in the cards' stead · as `E-chords` ·
+  none (layout)
+- `E-ownchord-4` · Another place chosen, another key shown, a chord set · all is read again; the sheet of a chord stays at its bar · `PolkaHarmonyTests`
+- `E-ownchord-5` · Another key shown · the key's card and the sheet name it as shown; the moves of the harmony keep the written names and say so · the
+  ready answers are of the piece as written · none (device check)
+- `E-ownchord-6` · A chord the musician set · in their hand over the notes, in «Аккорды по кругу» and on the sheet, never the app's dashed outline; VoiceOver adds «ваш аккорд» ·
+  brief 4.7.17 · `PolkaHarmonyTests`, `PolkaChordRoundTests`, `PlayNowFacadeTests`, browser `round-chords.mjs`
+- `E-ownchord-7` · A scale or a chord heard near the piece's end · it starts earlier, so that it sounds whole · `PolkaHarmonyTests`
+- `E-ownchord-8` · A chord of a PDF or recording heard only, where nothing may be changed · `triesChange` says why, as everywhere · none (device check)
+- `E-ownchord-9` · «Отменить» of the sections' marking after a chord was set · it takes back what was marked, never the chord, whose own way back is
+  «Вернуть прочтение приложения» · the marking's steps are its own · `PolkaHarmonyTests.testTheMarkingsUndoLeavesTheChords`
+- `E-ownchord-10` · «‹» on the sheet of a chord opened from «Аккорды по кругу» or from the assistant · «Гармония и строение» of the same place, one step
+  back among the tools · self-decision · `PolkaPanelLayoutTests`
+- `E-ownchord-11` · The musician named the key · the key's card has «ваша тональность», a touch changes it; a guessed key is named from «Как устроена» · kit,
+  «Своё видно как своё» · none (device check)
 
 ## An open piece saved as it is worked on, of 2.0 «Полка» (the breakage test of 1.25, 23 December)
 
@@ -5523,6 +5551,6 @@ What this part says of writing holds while the pencil is on.
 - `E-note-10` · The app ends while a note is written · what was typed up to a second before is in the piece · every change is kept at once · `NoteDeskTests`
 - `E-note-11` · A note begun while the piece opens again (#1496) · none is; the open one is kept and closed · as the pen's rest · `NoteDeskTests`
 - `E-note-12` · «Заметка» of the pencil's capsule with no place chosen, or with a line a tool took · over the bar with the cursor · as the stylus' palette takes the bar under it; self-decided · `PolkaNoteEntryTests`
-- `E-note-13` · «Имя или заметка» with no place chosen · takes the line with the cursor, as the other tools do, once nothing sounds, and its panel follows the cursor; the place taken off, the panel offers one by its button · canvas IN-32, E-toolsline-2, E-toolsline-5 · `PolkaToolCardsTests`; the sound on: device check
-- `E-note-14` · A note begun from «Имя или заметка» · «Инструменты» opens on its cards after it, not on that panel · self-decided · `PolkaPanelLayoutTests`
+- `E-note-13` · «Имя или заметка» with no place chosen · takes the line with the cursor, as the other tools do, once nothing sounds, and follows the cursor while its card is open; the place taken off, the card offers one by its button · canvas IN-32, E-toolsline-2, E-toolsline-5 · `PolkaToolCardsTests`; the sound on: device check
+- `E-note-14` · A note begun from «Имя или заметка» · the note's panel opens, and «Инструменты» opens after it with the card still unfolded · Andrei, 31 December 2026 (it unfolds in the panel) · `PolkaPanelLayoutTests`
 - `E-note-15` · «Имя или заметка» in another key · a name is given, «Заметка» waits with the pen's reason under it; the capsule's waits with it as VoiceOver's hint · KEY-05 · `PolkaNoteEntryTests` (the capsule)

@@ -52,7 +52,7 @@ L2-01…L2-10, IN-42…IN-45, B-26, B-58–B-61, B-99, B-139, B-143), built of t
   «Материалы» and its list (`PolkaLibraryMaterialList`, in «Отбор» too), a material's sign, the words beside the composer (`PolkaLibraryPdfWords`) and that host. «Распознать ноты» asks the same checks
   (`result(of:)`, `check(_:open:)`), and a reading that ended otherwise corrects them (`keep`).
 - `PolkaLibraryReading.swift` (#1429, L2-09): `PolkaLibraryReading`, pure: what a row says of the reading of its PDF's notes
-  and what its button offers; `PolkaLibraryReadButton`, «Прочитать ноты» or «Отменить», in the list «iPad прочитает ноты» alone
+  (of pages with the scan server «Распознаётся · 33 %») and what its button offers; `PolkaLibraryReadButton`, «Прочитать ноты» or «Отменить», in the list «iPad прочитает ноты» alone
   (`PolkaLibraryBrowser.offersReading`), whose pieces keep their places until it is chosen anew (`stays`). The readings are the
   browser's `readings` (`PdfNotesReadings`, [polka-piece](polka-piece.md)).
 - `PolkaLibraryFacts.swift`: `PolkaPieceCard` (key, whether inferred, meter, tempo, where the musician stopped and the own phrase or part that

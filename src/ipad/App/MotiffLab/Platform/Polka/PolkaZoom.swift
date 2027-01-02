@@ -40,8 +40,7 @@ struct PolkaZoomCount: View {
             if let opens { number(opening: opens) } else { number.accessibilityHidden(true) }
             step(.plus, more, enabled: canAdd)
         }
-        .padding(PolkaSpace.xxs)
-        .background(PolkaColor.track, in: RoundedRectangle(cornerRadius: PolkaRadius.md))
+        .polkaFace(in: RoundedRectangle(cornerRadius: PolkaRadius.md))
         .accessibilityElement(children: .contain)
         .accessibilityLabel(name)
     }
@@ -77,7 +76,6 @@ struct PolkaZoomCount: View {
             PolkaIcon(icon).frame(width: PolkaSize.touchMin, height: PolkaSize.touchMin)
         }
         .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.sm, fill: PolkaColor.line))
-        .polkaFace(quiet: !enabled, in: RoundedRectangle(cornerRadius: PolkaRadius.sm))
         .disabled(!enabled)
         .help(action.title)
         .accessibilityLabel(action.title)
@@ -123,64 +121,5 @@ private struct PolkaZoomMenuList: View {
             }
         }
         .frame(width: PolkaLaneMeasure.menuWidth)
-    }
-}
-
-/// «Авто»: the best view, chosen by the app, filled `on` while it is shown (kit rules, «Падающие ноты»).
-/// Any change of the musician's switches it off, a touch of it brings it back.
-struct PolkaAutoButton: View {
-    let title: String
-    /// What it does, for VoiceOver («Подобрать лучший вид»).
-    let hint: String
-    let isOn: Bool
-    /// Its icon alone, in half the screen (canvas IN-51).
-    var iconOnly = false
-    let turnOn: () -> Void
-
-    var body: some View {
-        Button(action: turnOn) {
-            HStack(spacing: PolkaSpace.sm) {
-                PolkaIcon(.fit)
-                if !iconOnly { Text(title).polkaText(PolkaType.label) }
-            }
-            .padding(.horizontal, iconOnly ? 0 : PolkaSpace.md)
-            .frame(minWidth: PolkaSize.touchMin, minHeight: PolkaSize.touchMin)
-        }
-        .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md, fill: PolkaColor.line))
-        .modifier(PolkaZoomChoice(isOn: isOn))
-        .fixedSize()
-        .accessibilityLabel(title)
-        .accessibilityHint(hint)
-    }
-}
-
-/// The eye with the letter «А»: the notes' names on the lanes, shown filled `on`, hidden crossed out.
-struct PolkaNamesButton: View {
-    let title: String
-    let isOn: Bool
-    let half: Bool
-    let turn: () -> Void
-
-    var body: some View {
-        Button(action: turn) {
-            PolkaIcon(isOn ? .namesOn : .namesOff, size: PolkaLaneMeasure.namesIcon)
-                .foregroundStyle(isOn ? PolkaColor.ink : PolkaColor.textMuted)
-                .frame(width: half ? PolkaLaneMeasure.namesHalfWidth : PolkaLaneMeasure.namesWidth, height: PolkaSize.touchMin)
-        }
-        .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md, fill: PolkaColor.line))
-        .modifier(PolkaZoomChoice(isOn: isOn))
-        .help(title)
-        .accessibilityLabel(title)
-    }
-}
-
-/// What is on in the row over the lanes stands filled `on`, what is off on the white plate.
-private struct PolkaZoomChoice: ViewModifier {
-    let isOn: Bool
-
-    func body(content: Content) -> some View {
-        content
-            .polkaFace(on: isOn, in: RoundedRectangle(cornerRadius: PolkaRadius.md))
-            .polkaSelected(isOn)
     }
 }

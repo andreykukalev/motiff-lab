@@ -1,5 +1,5 @@
 // Draws the falling notes (canvas IN-05 to IN-08) on three canvases, so that a frame while the sound goes on draws the lanes
-// alone: the ground (the black keys' columns, the lines between octaves, the keyboard at rest) is drawn again only for
+// alone: the ground (the black keys' columns, the keyboard at rest) is drawn again only for
 // another size, other keys or another theme, and the keys' marks with the sound's line only when they change
 // (docs/performance.md). Every colour and measure is the palette's (roll-palette.ts).
 
@@ -42,7 +42,7 @@ const NUMBER_TOP = 30;
 const NUMBER_GROUND = { height: 20, edge: 6, inset: 4, radius: 5 };
 /** The rim of paper round a name beside its lane, both sides of the letters together (canvas IN-11: 4). */
 const NAME_RIM = 4;
-/** The lines of a bar and of an octave or a beat. */
+/** The lines of a bar and of a step. */
 const BAR_LINE = 2;
 const THIN_LINE = 1;
 /** The lines of a step finer than an eighth (canvas B-31). */
@@ -69,10 +69,6 @@ export class FallPainter {
         for (const key of keys.boxes.filter((box) => box.black)) {
             context.fillRect(key.left, 0, key.width, line);
         }
-        context.fillStyle = palette.hair;
-        for (const key of keys.boxes.filter((box) => box.pitch % 12 === 0 && box.left > 0)) {
-            context.fillRect(Math.round(key.left), 0, THIN_LINE, line);
-        }
         context.fillStyle = palette.line;
         context.fillRect(0, line, width, height - line);
         drawKeys(context, layout, keys.boxes, (key) => key.black ? palette.keyBlack : palette.keyWhite);
@@ -83,11 +79,9 @@ export class FallPainter {
         const { width, line } = layout;
         const context = prepare(this.lanes, width, line);
         context.clearRect(0, 0, width, line);
-        context.fillStyle = palette.line;
-        for (const y of scene.beats) {
-            context.fillRect(0, Math.round(y), width, THIN_LINE);
+        if (edited !== null) {
+            drawSteps(context, width, scene);
         }
-        drawSteps(context, width, scene.steps);
         context.fillStyle = palette.barLine;
         for (const bar of scene.bars) {
             context.fillRect(0, Math.round(bar.y) - BAR_LINE / 2, width, BAR_LINE);
@@ -128,7 +122,12 @@ export class FallPainter {
     }
 }
 
-function drawSteps(context: CanvasRenderingContext2D, width: number, steps: readonly number[]): void {
+/** The lines of the step the notes are changed by; while they are only played the bars alone have lines (canvas IN-05 to IN-11). */
+function drawSteps(context: CanvasRenderingContext2D, width: number, { eighths, steps }: FallScene): void {
+    context.fillStyle = palette.line;
+    for (const y of eighths) {
+        context.fillRect(0, Math.round(y), width, THIN_LINE);
+    }
     if (steps.length === 0) {
         return;
     }
@@ -175,7 +174,7 @@ function drawNames(context: CanvasRenderingContext2D, { width: right, line }: Fa
     for (const { text, x, y, inside, hand } of names) {
         context.font = inside ? palette.nameFont : palette.nameBesideFont;
         if (inside) {
-            context.fillStyle = palette.paper;
+            context.fillStyle = palette.onLane;
         } else {
             context.strokeText(text, x, y);
             context.fillStyle = hand === HAND_LEFT ? palette.leftText : palette.ink;
@@ -198,7 +197,7 @@ function drawNumbers(context: CanvasRenderingContext2D, width: number, bars: rea
             context.beginPath();
             context.roundRect(left, y - height / 2, across, height, radius);
             context.fill();
-            context.fillStyle = palette.ink;
+            context.fillStyle = palette.muted;
             context.fillText(text, left + across / 2, y);
         }
     }

@@ -30,7 +30,7 @@ export interface FallView {
     line: number;
     keys: KeyLayout;
     lane: LaneMeasures;
-    /** The step the notes are changed by, whose lines stand in place of the beats'; none while they are only played. */
+    /** The step the notes are changed by, whose lines are shown; none while they are only played. */
     step?: number;
 }
 
@@ -56,8 +56,8 @@ export interface FallBar {
 export interface FallScene {
     lanes: Lane[];
     bars: FallBar[];
-    /** The lines of the beats between the bar lines, or of the step's eighths. */
-    beats: number[];
+    /** The lines of the step's eighths. */
+    eighths: number[];
     /** The step's other lines. */
     steps: number[];
 }
@@ -87,7 +87,7 @@ export function isPast(span: Span, tick: number, once: boolean): boolean {
 }
 
 export function fallScene(model: RollModel, view: FallView): FallScene {
-    const scene: FallScene = { lanes: [], bars: [], beats: [], steps: [] };
+    const scene: FallScene = { lanes: [], bars: [], eighths: [], steps: [] };
     const { span, tick, scale, line } = view;
     const length = span.end - span.start;
     if (length <= 0 || scale <= 0) {
@@ -121,7 +121,7 @@ function addLanes(lanes: Lane[], model: RollModel, view: FallView, lap: number, 
     }
 }
 
-function addBars({ bars, beats, steps }: FallScene, model: RollModel, view: FallView, lap: number): void {
+function addBars({ bars, eighths, steps }: FallScene, model: RollModel, view: FallView, lap: number): void {
     const { span, tick, scale, line } = view;
     const seen = (at: number, add: (y: number) => void): void => {
         const y = line - (at + lap - tick) * scale;
@@ -136,10 +136,13 @@ function addBars({ bars, beats, steps }: FallScene, model: RollModel, view: Fall
     for (const bar of inside) {
         seen(bar.onset, (y) => bars.push({ y, number: bar.number }));
     }
+    if (view.step === undefined) {
+        return;
+    }
     for (const bar of model.bars.filter((each) => each.end > span.start && each.onset < span.end)) {
-        const eighths = view.step === undefined ? null : new Set(linesOf(bar, EIGHTH));
-        for (const at of linesOf(bar, view.step ?? bar.beat).filter((each) => each > span.start && each < span.end)) {
-            seen(at, (y) => (eighths?.has(at) === false ? steps : beats).push(y));
+        const onEighth = new Set(linesOf(bar, EIGHTH));
+        for (const at of linesOf(bar, view.step).filter((each) => each > span.start && each < span.end)) {
+            seen(at, (y) => (onEighth.has(at) ? eighths : steps).push(y));
         }
     }
 }

@@ -33,6 +33,16 @@ public partial class FacadeAnswersContractTests
         ],
         // «Аккорды по кругу» (brief 4.4.15): the bars of the example's opening with the chord each sounds, in English.
         ["chords"] = [("playback.chords", """{"span":{"onset":0,"end":6000},"language":"en"}""")],
+        // «Гармония и строение» and the sheet of a chord (canvas B-03, B-18): the key of a place, a bar the app gave no name, the same
+        // once the musician said its chord, and the bars of the round with it.
+        ["harmony"] =
+        [
+            ("structure.key", """{"place":{"onset":0,"end":6000},"semitones":0}"""),
+            ("ownReading.chord", """{"place":{"onset":240,"end":960},"semitones":0}"""),
+            ("ownReading.edit", """{"chord":{"places":[{"onset":240,"end":960}],"step":5,"alter":0,"type":"minor"},"now":"2026-12-23T09:00:00Z"}"""),
+            ("ownReading.chord", """{"place":{"onset":240,"end":960},"semitones":0}"""),
+            ("playback.chords", """{"span":{"onset":0,"end":1680},"language":"en"}"""),
+        ],
         // «Сыграть сразу» (brief 4.7.9): what the example's first line offers, in English.
         ["now"] = [("playback.now", """{"span":{"onset":0,"end":3840},"at":0,"language":"en"}""")],
         // «Как устроена» and the musician's own sections (canvas VP-01 to VP-12) on the example: what it states and counts, the app's version

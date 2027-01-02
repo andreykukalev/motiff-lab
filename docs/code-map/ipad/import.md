@@ -27,9 +27,10 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Import`.
   `PhotoReadings`' lines); the batch's stored reasons come from `RecognitionWords`, which `RecognitionLayer` hands in
   as `RecognitionQueue.words` (`UIText` conforms there). Views split out: `ScanPanels` (`ScanPanel`, `ReadNotesPanel`),
   `ScanProgressBar` (`ScanFeed`, `ProgressSegments`), `UnreadPagesRetry`, `DocumentCamera`, `PhotoReviewScreen`,
-  `PhotoReadingPanel` (`PhotoPagesCheck`); `RecognitionOffer` is in `Scan.swift`. Still mixed: `PhotoReader`
+  `PhotoReadingPanel` (`PhotoPagesCheck`). Still mixed: `PhotoReader`
   (`PhotoReading.swift`), `AddPiece`, `FolderImport`, `Recording`.
 
+- `ScanJobAnswer.swift`: what one request on a scan job came to, whether it may be asked again, and its body or the reason.
 - `ScanJobs.swift` (v1.3, the engine choice «Четыре движка», `ScanServer.allEngines`, the default since the 1.3 hotfix; decision record 0035 section 6): `ScanHealth` (`/health`'s
   seconds a page and queue, the estimate), `ScanJobPlan` (the pages the vector reader read here and those for the server,
   the line before sending), `ScanJobStatus`, `ScanJobRecord`; `ScanServer.takesJobs` (`/health` before a job, waited for up
@@ -112,10 +113,11 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Import`.
   by the recording's name as music-core cleans it (`OpenPiece.title`, v1.13; a picture's `PhotoPiece` the same); no sound is kept for a piece not saved.
 - `Recording.swift`: the sound read on the iPad a block at a time (`RecordingSound.read`, all of it or a stretch, and `levels(of:every:)`, which
   keeps only the levels, for the waveform: every 100 ms, or every 20 for the recording's screen, 2.0 stage 2); hearing a recording kept in the piece part by part (`RecordingHearing.hear` →
-  `HeardRecording`, its `request`) for its Notes (`SourcesController.hearFields` adds "tempo": "live");
+  `HeardRecording`, its `request`) for its Notes (`SourcesController.hearFields` adds "tempo": "live"); each part tells what it shares with the one before (`Part.overlap(after:)`, the header `Motiff-Overlap`, 0053);
   `RecordingChooser.blocker`, what hearing needs first, said in Sources. `ProTag.swift`: the plum «Pro» tag (out of
   `Recording.swift` in v2.0 stage 0).
 
+- `MonthUsed.swift` (0053): a month of Pro with too little left, the scan server's 402 `limit` read and put in words (pages, or minutes of recordings, and the day there are more); for scans `ScanProblem.monthUsed`, for recordings `Transcriber.hear`.
 - `RecordingTuning.swift` (1.34, #1451): how many cents a recording lies from A 440, from its clear tones; nil where they do not agree.
 - `RecordingNotes/` (1.34, #1453; decision record 0049): the notes of a recording heard on the iPad, no screen yet.
   - `RecordingNotes`: the one thing a screen asks. `look(at:for:)` starts the hearing and says what comes first (`Asker`: the hints' segment, the keyboard's place, then the dots' view),

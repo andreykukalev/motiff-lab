@@ -24,12 +24,12 @@ export interface PageDifferBar {
 
 /**
  * A mark of «Аккорды по кругу» over the notes (brief 4.4.15, page-chords.ts): the tick of the bar it stands over, what it
- * says (a chord's name, or «без имени»), whether the app named the chord, and whether it is the one sounding now.
+ * says (a chord's name, or «без имени»), whether the app named the chord or the musician did, and whether it is the one sounding now.
  */
 export interface PageRoundChord {
     tick: number;
     text: string;
-    kind: "chord" | "unnamed";
+    kind: "chord" | "own" | "unnamed";
     now: boolean;
 }
 

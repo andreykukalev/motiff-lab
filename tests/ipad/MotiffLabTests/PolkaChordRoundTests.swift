@@ -74,6 +74,10 @@ final class PolkaChordRoundTests: XCTestCase {
         XCTAssertEqual(marks.map { $0["kind"] as? String }, ["chord", "unnamed", "chord"])
         XCTAssertEqual(marks.map { $0["now"] as? Bool }, [false, false, true])
         XCTAssertEqual(marks.map { $0["tick"] as? Double }, [2880, 4320, 5760])
+        var said = bar(5, .chord, "E", "ми мажор")
+        said.own = true
+        XCTAssertEqual(PolkaChordRound.marks([said], now: nil, unnamed: "")[0]["kind"] as? String, "own", "the musician's stands in their hand")
+        XCTAssertEqual(PolkaChordRound.spoken(said, text), "ми мажор, ваш аккорд")
     }
 
     func testAPanelsBarSaysItsChordSilenceOrNoNameAndVoiceOverHearsItInWords() {

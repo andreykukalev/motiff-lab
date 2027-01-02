@@ -137,58 +137,31 @@ private struct PolkaPrintedCard: View {
         .accessibilityAction { look(tick) }
     }
 
+    private func choice(_ key: StructureAnswer.Key) -> some View {
+        PolkaKeyChoice(keys: key.others) { other in
+            naming = false
+            name(other)
+        }
+    }
+
     /// The key is not stated: the guess to agree with, or another; the musician's own says whose it is, and can be changed.
     @ViewBuilder private func unstated(_ key: StructureAnswer.Key) -> some View {
         if key.state == .own {
-            Button { naming = true } label: {
-                Text(text["polkaPiece.structure.key.own"]).polkaText(PolkaType.basisTag).foregroundStyle(PolkaColor.ink)
-                    .padding(.horizontal, PolkaSize.basisTagPaddingX)
-                    .frame(minHeight: PolkaSize.basisTagHeight)
-                    .overlay { Capsule().strokeBorder(PolkaColor.controlBorder, lineWidth: PolkaSize.basisTagBorder) }
-                    .frame(minHeight: PolkaSize.basisTagHit)
-            }
-            .buttonStyle(PolkaPressStyle(cornerRadius: PolkaSize.basisTagRadius))
+            PolkaOwnChip(title: text["polkaPiece.structure.key.own"]) { naming = true }
             .disabled(key.others.isEmpty)
             .accessibilityHint(key.others.isEmpty ? "" : text["polkaPiece.structure.key.change"])
-            .polkaPopover(isPresented: $naming) { keys(key) }
+            .polkaPopover(isPresented: $naming) { choice(key) }
         } else {
             PolkaMissingLine(words: text["polkaPiece.structure.key.none"])
             if !key.others.isEmpty {
                 PolkaFlow(spacing: PolkaSpace.sm, lineSpacing: PolkaSpace.sm) {
                     Button(key.name) { name(key.named) }.buttonStyle(.polka(.normal, place: .panel)).accessibilityIdentifier("ml-key-guessed")
                     Button(text["polkaPiece.structure.key.other"]) { naming = true }.buttonStyle(.polka(.normal, place: .panel))
-                        .polkaPopover(isPresented: $naming) { keys(key) }
+                        .polkaPopover(isPresented: $naming) { choice(key) }
                         .accessibilityIdentifier("ml-key-other")
                 }
             }
         }
-    }
-
-    /// The keys to choose from, the major ones beside the minor.
-    private func keys(_ key: StructureAnswer.Key) -> some View {
-        let columns = Dictionary(grouping: key.others, by: \.mode).sorted { $0.key < $1.key }
-        return ScrollView {
-            HStack(alignment: .top, spacing: PolkaSpace.sm) {
-                ForEach(columns, id: \.key) { _, keys in
-                    VStack(alignment: .leading, spacing: 0) {
-                        ForEach(keys, id: \.self) { other in
-                            Button {
-                                naming = false
-                                name(other)
-                            } label: {
-                                Text(other.name).polkaText(PolkaType.body).padding(.horizontal, PolkaSpace.md)
-                                    .frame(maxWidth: .infinity, minHeight: PolkaSize.touchMin, alignment: .leading)
-                                    .contentShape(Rectangle())
-                            }
-                            .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.sm))
-                        }
-                    }
-                }
-            }
-            .fixedSize()
-            .padding(PolkaSpace.sm)
-        }
-        .scrollBounceBehavior(.basedOnSize)
     }
 }
 
@@ -252,20 +225,8 @@ private struct PolkaNoveltyCard: View {
     }
 
     /// «Как посчитано», folded.
-    @ViewBuilder private var counted: some View {
-        Button { structure.explained.toggle() } label: {
-            HStack(spacing: PolkaSpace.xs) {
-                PolkaIcon(structure.explained ? .down : .right, size: PolkaMeasure.lackingSign).accessibilityHidden(true)
-                Text(text["polkaPiece.structure.counted"]).polkaText(PolkaType.caption)
-            }
-            .foregroundStyle(PolkaColor.textMuted)
-            .frame(minHeight: PolkaSize.touchMin)
-        }
-        .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.sm))
-        .accessibilityValue(text[structure.explained ? "polkaPiece.structure.counted.open" : "polkaPiece.structure.counted.closed"])
-        if structure.explained {
-            Text(text["polkaPiece.structure.counted.words"]).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.text2).fixedSize(horizontal: false, vertical: true)
-        }
+    private var counted: some View {
+        PolkaFoldedWords(title: text["polkaPiece.structure.counted"], words: text["polkaPiece.structure.counted.words"], open: $structure.explained, text: text)
     }
 
     private func section(_ section: StructureCount.Section) -> some View {

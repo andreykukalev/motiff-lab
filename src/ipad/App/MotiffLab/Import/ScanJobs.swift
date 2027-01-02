@@ -101,6 +101,12 @@ struct ScanJobStatus: Equatable, Sendable {
         ScanJobStatus(state: waking ? "waking" : "sending", pages: pages.map { Page(page: $0, engines: [:]) }, etaSeconds: 0)
     }
 
+    /// Where this left the pages, while the job cannot be asked: this iPad has no connection (`offline`), or the server is silent.
+    /// States of the app's own too.
+    func unheard(offline: Bool) -> ScanJobStatus {
+        ScanJobStatus(state: offline ? "offline" : "waking", pages: pages, etaSeconds: 0)
+    }
+
     /// Every unit has finished: the readings can be fetched.
     var finished: Bool { state == "done" || state == "failed" }
 
@@ -175,6 +181,10 @@ enum ScanJobs {
     /// How many times in a row an upload or a fetch of a job's result is sent again after a miss (v1.8 с-2): pauses of 5, 10,
     /// 20 and 40 s, which outlast the hosted server's cold start (up to about 80 s), before it is said not to answer.
     static let mostMisses = 4
+
+    /// How many asks in a row without an answer a job's state is given up after, where the caller does not wait on: over two minutes of
+    /// pauses, as long as the hosted server is said to need to wake.
+    static let mostAsks = 6
 
     /// The seconds before a job's state is asked again (spec part 2a: every 2–3 s while the app is open): 2.5 s while the
     /// server answers, twice as long after each ask in a row it did not answer, at most a minute.
@@ -279,7 +289,7 @@ extension ScanServer {
     static func readByJob(
         fileName: String, data: Data, pages: Int, to target: ScanTarget, job kept: ScanJobRecord? = nil,
         keep: (ScanJobRecord) -> Void = { _ in }, hear: (ScanJobStatus) -> Void = { _ in },
-        wanted: () -> Bool = { !Task.isCancelled }, ready: () async -> Bool = { !Task.isCancelled },
+        wanted: () -> Bool = { !Task.isCancelled }, ready: () async -> Bool = { !Task.isCancelled }, missed: (ScanProblem, Int) -> Bool = { _, _ in true },
         pause: (Double) async -> Void = { try? await Task.sleep(nanoseconds: UInt64($0 * 1_000_000_000)) }
     ) async -> Result<(result: ScanResult, job: ScanJobRecord?), ScanProblem>? {
         if kept == nil {
@@ -293,7 +303,7 @@ extension ScanServer {
         var read: [[String: Any]] = []
         var job = kept
         if kept != nil || !plan.server.isEmpty {
-            switch await readJob(fileName: fileName, data: data, pages: plan.server, to: target, job: kept, keep: keep, hear: hear, wanted: wanted, ready: ready, pause: pause) {
+            switch await readJob(fileName: fileName, data: data, pages: plan.server, to: target, job: kept, keep: keep, hear: hear, wanted: wanted, ready: ready, missed: missed, pause: pause) {
             case .failure(let problem): return .failure(problem)
             case .success(let done):
                 read = done.pages
@@ -315,10 +325,11 @@ extension ScanServer {
 
     /// The PDF's `pages` read by a scan job: `kept`, one sent before, else a new one (`keep` hears its id to keep on the
     /// device), asked until it is done (`hear` hears each state) and its pages fetched once `ready` says so: each page's
-    /// engines and evidence as `GET /jobs/{id}/result` gives them. The job stays on the server: the caller deletes it.
+    /// engines and evidence as `GET /jobs/{id}/result` gives them. The job stays on the server: the caller deletes it. `missed` hears why an
+    /// ask of its state had no answer and how many in a row had none; on its no the job is asked no more, for that reason.
     static func readJob(
         fileName: String, data: Data, pages: [Int], to target: ScanTarget, job kept: ScanJobRecord?, keep: (ScanJobRecord) -> Void,
-        hear: (ScanJobStatus) -> Void, wanted: () -> Bool, ready: () async -> Bool,
+        hear: (ScanJobStatus) -> Void, wanted: () -> Bool, ready: () async -> Bool, missed: (ScanProblem, Int) -> Bool = { _, _ in true },
         pause: (Double) async -> Void = { try? await Task.sleep(nanoseconds: UInt64($0 * 1_000_000_000)) }
     ) async -> Result<(pages: [[String: Any]], job: ScanJobRecord), ScanProblem> {
         let job: ScanJobRecord
@@ -332,12 +343,12 @@ extension ScanServer {
                 keep(job)
             }
         }
-        return await waitForJob(job, to: target, hear: hear, wanted: wanted, ready: ready, pause: pause).map { read in (pages: read, job: job) }
+        return await waitForJob(job, to: target, hear: hear, wanted: wanted, ready: ready, missed: missed, pause: pause).map { read in (pages: read, job: job) }
     }
 
     /// `POST /jobs` with the pages to read: the job's id, or why not. Sent again, `ScanJobs.mostMisses` times at most while
     /// `wanted`, only when nothing of it reached the server (`ScanJobAnswer.reachedNothing`): a job is not idempotent, and one
-    /// made twice is read twice. `.stopped` once `wanted` says no between the sends.
+    /// made twice is read twice. `.stopped` once `wanted` says no before a send, the first one included: the server may have been long to wake.
     static func submitJob(
         fileName: String, data: Data, pages: [Int], to target: ScanTarget, wanted: () -> Bool = { !Task.isCancelled },
         pause: (Double) async -> Void = { try? await Task.sleep(nanoseconds: UInt64($0 * 1_000_000_000)) }
@@ -350,9 +361,9 @@ extension ScanServer {
         request.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
         request.httpBody = form([("pages", pages.map(String.init).joined(separator: ","))], fileName: fileName, data: data, boundary: boundary)
         let upload = request
-        let sent = await retried(wanted: wanted, pause: pause, again: \.reachedNothing, call: { await signedSend(upload, to: target) })
+        let sent = await retried(wanted: wanted, pause: pause, again: \.reachedNothing, call: { await signedSend(upload, to: target, wanted: wanted) })
         if sent.isMiss, !wanted() { return .failure(.stopped) }
-        switch answered(sent, to: target) {
+        switch sent.body(from: target) {
         case .failure(let problem): return .failure(problem)
         case .success(let answer):
             let object = try? JSONSerialization.jsonObject(with: answer) as? [String: Any]
@@ -368,18 +379,19 @@ extension ScanServer {
 
     /// Asks the job's state every few seconds, longer while the server does not answer or is busy (no answer, a 5xx or a
     /// 429 is a miss, `ScanJobs.pause`), until every unit has finished, then fetches its pages once `ready`; `.stopped`
-    /// once `wanted` or `ready` says no. While the server does not answer (asleep or restarting, v1.8 с-2), `hear` hears it
+    /// once `wanted` or `ready` says no, the miss's reason once `missed` does. While the server does not answer (asleep or restarting, v1.8 с-2), `hear` hears it
     /// waking. Any other refusal ends it: a 404 is a job the server no longer has.
-    private static func waitForJob(_ job: ScanJobRecord, to target: ScanTarget, hear: (ScanJobStatus) -> Void, wanted: () -> Bool, ready: () async -> Bool, pause: (Double) async -> Void) async -> Result<[[String: Any]], ScanProblem> {
+    private static func waitForJob(_ job: ScanJobRecord, to target: ScanTarget, hear: (ScanJobStatus) -> Void, wanted: () -> Bool, ready: () async -> Bool, missed: (ScanProblem, Int) -> Bool, pause: (Double) async -> Void) async -> Result<[[String: Any]], ScanProblem> {
         var misses = 0
         while wanted() {
             let answer = await jobCall(["jobs", job.id], to: target)
             if answer.isMiss {
                 misses += 1
                 if answer.isWaking { hear(.beforeSending(pages: job.pages, waking: true)) }
+                if case .failure(let why) = answer.body(from: target), !missed(why, misses) { return .failure(why) }
             } else {
                 misses = 0
-                switch answered(answer, to: target) {
+                switch answer.body(from: target) {
                 case .failure(let problem): return .failure(problem)
                 case .success(let body):
                     let object = try? JSONSerialization.jsonObject(with: body) as? [String: Any]
@@ -400,7 +412,7 @@ extension ScanServer {
         guard await ready() else { return .failure(.stopped) }
         let answer = await retried(wanted: wanted, pause: pause, again: { _ in true }, call: { await jobCall(["jobs", job.id, "result"], to: target) })
         if answer.isMiss, !wanted() { return .failure(.stopped) }
-        switch answered(answer, to: target) {
+        switch answer.body(from: target) {
         case .failure(let problem): return .failure(problem)
         case .success(let body):
             let object = try? JSONSerialization.jsonObject(with: body) as? [String: Any]
@@ -418,10 +430,12 @@ extension ScanServer {
     }
 
     /// The request signed (`ScanTarget.sign`), then sent; when it cannot be signed, nothing is sent: no connection or a
-    /// sign-in service that did not answer is a miss, tried again, a sign-in needed is not.
-    private static func signedSend(_ request: URLRequest, to target: ScanTarget) async -> ScanJobAnswer {
+    /// sign-in service that did not answer is a miss, tried again, a sign-in needed is not. Nor is it sent once `wanted` says no.
+    private static func signedSend(_ request: URLRequest, to target: ScanTarget, wanted: () -> Bool = { true }) async -> ScanJobAnswer {
         var signed = request
-        switch await target.sign(&signed) {
+        let refusal = await target.sign(&signed)
+        guard wanted() else { return .refused(.stopped) }
+        switch refusal {
         case nil: return await send(signed, to: target)
         case .offline?: return .offline
         case .signInUnavailable?: return .unsent(.signInUnavailable)
@@ -453,66 +467,10 @@ extension ScanServer {
         }
         return answer
     }
-
-    /// An answer as the player's words: its body for a 2xx, else why not; a gateway's 502, 503 or 504 after the asks again
-    /// is a server that does not answer.
-    private static func answered(_ answer: ScanJobAnswer, to target: ScanTarget) -> Result<Data, ScanProblem> {
-        switch answer {
-        case .refused(let problem), .unsent(let problem): return .failure(problem)
-        case .offline: return .failure(.offline)
-        case .unanswered: return .failure(.unreachable(target.address))
-        case .answered(let status, _) where ScanJobs.isWaking(status): return .failure(.unreachable(target.address))
-        case .answered(let status, let body):
-            return (200..<300).contains(status) ? .success(body) : .failure(problem(status, body, hosted: target.hosted, engine: nil))
-        }
-    }
 }
 
 /// What came first of `/health` asked before a job and the pause after which its line says the server is waking.
 private enum HealthAsked: Sendable {
     case answer(Result<ScanHealth, ScanProblem>)
     case slow
-}
-
-/// What a request on a scan job came to.
-enum ScanJobAnswer: Equatable {
-    /// Nothing was sent: the player must sign in (`ScanServer.sign`).
-    case refused(ScanProblem)
-    /// Nothing was sent: this iPad has no connection now.
-    case offline
-    /// Nothing reached the server, why: its host not found or not connected to, or the sign-in service gave no token.
-    case unsent(ScanProblem)
-    /// Sent, and no answer, or none in time: the server may have taken it.
-    case unanswered
-    case answered(status: Int, body: Data)
-
-    /// The state is asked again after it, the pause growing: no connection, nothing reached the server, no answer, or the
-    /// server busy or failing.
-    var isMiss: Bool {
-        switch self {
-        case .refused: false
-        case .offline, .unsent, .unanswered: true
-        case .answered(let status, _): ScanJobs.isMiss(status)
-        }
-    }
-
-    /// The server is asleep or restarting: no answer, or a gateway's 502, 503 or 504 (v1.8 с-2).
-    var isWaking: Bool {
-        switch self {
-        case .refused, .offline, .unsent: false
-        case .unanswered: true
-        case .answered(let status, _): ScanJobs.isWaking(status)
-        }
-    }
-
-    /// Nothing of the request reached the server, so sending it again cannot make a job twice: no connection, the host not
-    /// reached, no token, the server busy (429) or its gateway with no server started behind it (502, 503). Not a 504, a
-    /// 500 or a connection lost: the server may have taken it.
-    var reachedNothing: Bool {
-        switch self {
-        case .offline, .unsent: true
-        case .refused, .unanswered: false
-        case .answered(let status, _): [429, 502, 503].contains(status)
-        }
-    }
 }
