@@ -34,7 +34,7 @@ public sealed record Draft(string Id, string Name, DateTimeOffset CreatedAt, IRe
 
     public string Id { get; } = !string.IsNullOrWhiteSpace(Id) ? Id : throw new ArgumentException("A draft has an id.", nameof(Id));
 
-    /// <summary>One line, as the player named it.</summary>
+    /// <summary>One line, as the player named it, or as the app did in the language of that moment: on the screen <see cref="NameIn"/>.</summary>
     public string Name { get; } = PieceMetadata.Clean(Name) ?? throw new ArgumentException("A draft has a name.", nameof(Name));
 
     public IReadOnlyList<DraftPlace> Places { get; } = Checked(Places, Shelf, Steps, Next);
@@ -61,6 +61,9 @@ public sealed record Draft(string Id, string Name, DateTimeOffset CreatedAt, IRe
         ArgumentNullException.ThrowIfNull(variant);
         return new Draft(id, name, at, [new DraftPlace(placeId, variant.Id, [variant])], [], [], 1);
     }
+
+    /// <summary>The name as it is shown: one the app gave in the language of <paramref name="words"/>, the musician's own as written.</summary>
+    internal string NameIn(Words words) => Given?.Say(words) ?? Name;
 
     public DraftPlace? FindPlace(string id) => Places.FirstOrDefault(place => place.Id == id);
 

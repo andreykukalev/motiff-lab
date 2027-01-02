@@ -29,7 +29,7 @@ internal static class SourceRequest
         new("sources.layers", static (on, request) => Layers(request, on.Get(), on.Words)),
         new("sources.view.hide", static (on, request) => Changed(request, on.Get, on.Set, on.Words, project => project.ViewHidden(request.Required("id"), request.Bool("hidden") ?? throw FacadeException.BadRequest("Send \"hidden\", true or false.")))),
         new("sources.notes.remove", static (on, request) => Changed(request, on.Get, on.Set, on.Words, project => project.RemoveNotes(request.Required("id"), request.Now()))),
-        new("sources.notes.removing", static (on, request) => RemovedNotesRequest.Removing(request, on.Get())),
+        new("sources.notes.removing", static (on, request) => RemovedNotesRequest.Removing(request, on.Get(), on.Words)),
         new("sources.notes.restore", static (on, request) => Changed(request, on.Get, on.Set, on.Words, project => project.WithNotesBack(request.Required("id")))),
         new("sources.original.remove", static (on, request) => Changed(request, on.Get, on.Set, on.Words, project => project.RemoveOriginal(request.Required("id"), request.Now(), request.Bool("withNotes") ?? false))),
         new("sources.original.restore", static (on, request) => Changed(request, on.Get, on.Set, on.Words, project => project.WithRemovedBack(request.Required("id"), request.Now()))),

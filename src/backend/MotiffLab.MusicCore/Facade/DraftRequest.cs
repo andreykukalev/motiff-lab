@@ -51,7 +51,7 @@ internal static class DraftRequest
             JsonWrite.Texts(json, "parts", parts.Select(Name));
             json.WriteString("part", Name(part));
             json.WriteNumber("notes", fragment.Notes.Count);
-            json.WriteString("newName", DraftLabels.NewName(owner.Project, words));
+            json.WriteString("newName", NumberedName.Next(owner.Project).Say(words));
             json.WriteStartArray("drafts");
             foreach ((Draft draft, IReadOnlyList<PlaceMatch> matches, PlaceMatch? suggested) in offered)
             {
@@ -158,9 +158,9 @@ internal static class DraftRequest
     /// "draft" is a bad request.
     /// </summary>
     /// <param name="whole">«Сохранить для гитары» (version 1.9) and «Сохранить в этой тональности» (1.10): the whole piece, as guitar.view and notation work it out, whatever is selected.</param>
-    /// <param name="name">The name a new draft takes when the request names none; «Черновик N» when null.</param>
+    /// <param name="given">What a new draft is named by when the request names none; its number, «Черновик N», when null.</param>
     /// <param name="semitones">The piece in another key (version 1.10): its place moved by a transposition step of the journal, as drafts.transpose moves one, made when the draft is, so part of it (<see cref="Draft.MadeWith"/>).</param>
-    internal static Draft Started(OpenPiece owner, FragmentOrigin from, Request request, bool whole = false, string? name = null, int semitones = 0)
+    internal static Draft Started(OpenPiece owner, FragmentOrigin from, Request request, bool whole = false, GivenName? given = null, int semitones = 0)
     {
         (Draft? draft, _, string? place, DraftVariant variant) = Fragment(owner.Project, from, request, whole);
         if (draft is not null)
@@ -168,7 +168,9 @@ internal static class DraftRequest
             throw FacadeException.BadRequest("A new draft is asked for without \"draft\".");
         }
 
-        Draft started = Draft.Start(owner.Project.NextDraftId(owner.Ids), request.Text("name") ?? name ?? DraftLabels.NewName(owner.Project, owner.Words), variant.AddedAt, place!, variant);
+        string? own = request.Text("name");
+        GivenName? named = own is null ? given ?? NumberedName.Next(owner.Project) : null;
+        Draft started = Draft.Start(owner.Project.NextDraftId(owner.Ids), own ?? named!.Say(owner.Words)!, variant.AddedAt, place!, variant) with { Given = named };
         return semitones == 0 ? started : started.With(next => new DraftTranspose(next, variant.AddedAt, place!, semitones) { Origin = Draft.MadeWithOrigin });
     }
 
@@ -176,7 +178,7 @@ internal static class DraftRequest
     /// <c>drafts.newInKey</c>, «Сохранить в этой тональности» (version 1.10, within contract 17): a new draft of the whole
     /// piece moved by "semitones" (−12 to 12, not 0), as notation shows it with them: the piece's notes as its first place's
     /// base and a transposition step of the journal (<see cref="DraftTranspose"/>), made in one change; named by the key
-    /// it is in, «В до миноре», by the semitones where the piece states no key (<see cref="DraftLabels.InKey"/>), else
+    /// it is in, «В до миноре», by the semitones where the piece states no key (<see cref="MovedName"/>), else
     /// "name"; "now" its time. Answers the sources with "draft", "place" and "variant", as drafts.newGuitar does.
     /// </summary>
     public static string NewInKey(OpenPiece owner, FragmentOrigin from, Request request)
@@ -187,7 +189,7 @@ internal static class DraftRequest
             throw FacadeException.BadRequest($"\"semitones\" is from −{OpenPiece.MaxSemitones} to {OpenPiece.MaxSemitones} and not 0: the draft is the piece in another key.");
         }
 
-        return New(owner, request, Started(owner, from, request, whole: true, name: DraftLabels.InKey(from.Open.StatedKeyMovedBy(semitones), semitones, owner.Words), semitones));
+        return New(owner, request, Started(owner, from, request, whole: true, given: new MovedName(semitones, from.Open.StatedKeyMovedBy(semitones)), semitones));
     }
 
     /// <summary>A new draft <paramref name="made"/> put in the piece; answers the sources with "draft", "place" and "variant", its first place's.</summary>
@@ -326,7 +328,7 @@ internal static class DraftRequest
         IReadOnlyList<DraftPlaceSpan> spans = score.Places;
         json.WriteStartObject("draft");
         json.WriteString("id", draft.Id);
-        json.WriteString("name", draft.Name);
+        json.WriteString("name", draft.NameIn(words));
         json.WriteStartArray("places");
         for (int index = 0; index < draft.Places.Count; index++)
         {
@@ -453,7 +455,7 @@ internal static class DraftRequest
     {
         json.WriteStartObject();
         json.WriteString("id", draft.Id);
-        json.WriteString("name", draft.Name);
+        json.WriteString("name", draft.NameIn(words));
         if (suggested is null)
         {
             json.WriteNull("suggested");

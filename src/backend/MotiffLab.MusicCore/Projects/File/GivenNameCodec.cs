@@ -68,8 +68,8 @@ internal static class GivenNameCodec
                 // A field of a later build would be lost on writing: the whole is kept.
                 _ when !Knows(given) => new UnreadName(given.GetRawText()),
                 Numbered when Integer(given, "number") is > 0 and var number => new NumberedName(number),
-                Moved => new MovedName(Integer(given, "semitones"), ReadKey(given)),
-                Guitar => new GuitarName(LowerName<GuitarLevel>(given, "level"), given.TryGetProperty("semitones", out _) ? Integer(given, "semitones") : null, ReadKey(given)),
+                Moved => new MovedName(Semitones(given), ReadKey(given)),
+                Guitar => new GuitarName(LowerName<GuitarLevel>(given, "level"), given.TryGetProperty("semitones", out _) ? Semitones(given) : null, ReadKey(given)),
                 _ => new UnreadName(given.GetRawText()),
             };
         }
@@ -99,6 +99,10 @@ internal static class GivenNameCodec
             json.WriteEndObject();
         }
     }
+
+    /// <summary>How far a draft is moved: up to an octave either way, as the app moves one; farther, or not at all, it has no words for.</summary>
+    private static int Semitones(JsonElement given) =>
+        Integer(given, "semitones") is var semitones and not 0 and >= -12 and <= 12 ? semitones : throw Damaged("semitones");
 
     private static MusicalKey? ReadKey(JsonElement given) =>
         given.TryGetProperty("key", out JsonElement key) ? new MusicalKey(Integer(Expected(key, "key"), "fifths"), LowerName<KeyMode>(key, "mode")) : null;

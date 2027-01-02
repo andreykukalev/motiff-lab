@@ -26,7 +26,7 @@ internal static class DraftsAnswer
         {
             json.WriteStartObject();
             json.WriteString("id", draft.Id);
-            json.WriteString("name", draft.Name);
+            json.WriteString("name", draft.NameIn(words));
             json.WriteString("caption", DraftLabels.Caption(draft, words));
             json.WriteString("createdAt", draft.CreatedAt.ToString("O", CultureInfo.InvariantCulture));
             json.WriteNumber("places", draft.Places.Count);
