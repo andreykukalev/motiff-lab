@@ -93,9 +93,9 @@ final class PolkaChordRoundTests: XCTestCase {
     /// B-49's «Где сопровождение молчит», with no word «такт» (the owner's rule of 22.12): bars by their numbers.
     func testWhereTheAccompanimentIsSilentIsSaidInWordsAndNotAtAllWhereEveryBarSounds() {
         let bars = [bar(1, .silent), bar(2, .chord, "Am"), bar(5, .silent), bar(8, .unnamed)]
-        XCTAssertEqual(PolkaChordsContents.silentWords(bars, text), "В 1. и 5. аккорда нет. В 8. у аккорда нет имени, поэтому он не звучит.")
-        XCTAssertEqual(PolkaChordsContents.silentWords([bar(0, .silent), bar(1, .silent), bar(2, .chord, "Am")], text), "В затакте и 1. аккорда нет.")
+        XCTAssertEqual(PolkaChordsContents.silentWords(bars, text), "В 1. и 5. аккорда нет, в 8. у аккорда нет имени: там сопровождение молчит")
+        XCTAssertEqual(PolkaChordsContents.silentWords([bar(0, .silent), bar(1, .silent), bar(2, .chord, "Am")], text), "В затакте и 1. аккорда нет: там сопровождение молчит")
         XCTAssertNil(PolkaChordsContents.silentWords([bar(2, .chord, "Am"), bar(3, .chord, "E")], text))
-        XCTAssertEqual(PolkaChordsContents.silentWords([bar(8, .unnamed)], UIText(language: "en")), "In 8. the chord has no name, so it does not sound.")
+        XCTAssertEqual(PolkaChordsContents.silentWords([bar(8, .unnamed)], UIText(language: "en")), "The chord in 8. has no name: the accompaniment is silent there")
     }
 }

@@ -66,9 +66,6 @@ final class PolkaHiddenNotes: ObservableObject {
         phrases?.place(selected: place.map { $0.onset..<$0.end })?.number
     }
 
-    /// Whether a hand can be hidden alone: the place's notes carry both hands.
-    var handsOffered: Bool { closed.handsOffered }
-
     /// The hints offered at the hidden place, from the lightest, as music-core can answer them; none until it has.
     var hints: [TryFirst.Hint] {
         guard hidden, let understanding else { return [] }
@@ -116,11 +113,6 @@ final class PolkaHiddenNotes: ObservableObject {
         endedNow = false
         closed.close(place, hands: .both)
         readHints()
-    }
-
-    /// Which hand is hidden (brief 4.9.1), the hints taken staying.
-    func setHands(_ hands: PlayerHands) {
-        closed.setHands(hands)
     }
 
     /// A hint taken (brief 4.9.3): kept as taken at this place on this iPad, and drawn where it draws: the first

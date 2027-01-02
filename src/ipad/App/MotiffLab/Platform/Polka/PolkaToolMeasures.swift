@@ -19,6 +19,14 @@ enum PolkaToolMeasure {
     static let lead: CGFloat = 14
     /// canvas B-41, B-49: строка внутри карточки не ниже 60
     static let row: CGFloat = 60
+    /// canvas IN-29, B-45, B-48: строка выбора пальцев, рисунка ритма и щелчка 52
+    static let choice: CGFloat = 52
+    /// canvas B-49: строка «сейчас», «дальше» 44
+    static let chordsNow: CGFloat = 44
+    /// canvas B-45: колонка ритмического рисунка 96
+    static let figure: CGFloat = 96
+    /// canvas B-45: номер рисунка в квадрате 22
+    static let figureNumber: CGFloat = 22
     /// canvas B-09: строка «Показать ноты» 56
     static let show: CGFloat = 56
     /// canvas TL-01: действующая карточка видна, если видны её первые 120

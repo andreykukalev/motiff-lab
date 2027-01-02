@@ -116,6 +116,12 @@ final class PolkaChordRound: ObservableObject {
         followAgain()
     }
 
+    /// Turns the round on in a place just taken, once its bars are read.
+    func begin() async {
+        await reading?.value
+        set(true)
+    }
+
     /// The chords of what sounds are followed by `watcher` with the round off, `marks` whether they stand over the notes; nil ends it.
     /// Changes what the page shows.
     func watch(_ watcher: Watcher, marks: Bool?) {

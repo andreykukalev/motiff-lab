@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// The place kept after the last arrow (kit rules, «Полка»; canvas NE-05…NE-09): the way back to the place left (PolkaWayBack), while there is
-/// one, by its bars; else the way to the cursor out of sight, by its bar (NT-09); else, while the place's notes are hidden, «Подсказка», which opens the hints (canvas B-09). Else it is
-/// empty, and nothing beside it moves.
+/// The place kept after the last arrow (kit rules, «Полка»; canvas NE-05…NE-09): while the place's notes are hidden «Подсказка», which opens the
+/// hints, which are nowhere else (canvas B-09); else the way back to the place left (PolkaWayBack), while there is one, by its bars; else the way
+/// to the cursor out of sight, by its bar (NT-09). Else it is empty, and nothing beside it moves.
 struct PolkaPieceShelfBack: View {
     /// For whether the sound has loaded, with the beats that name the place.
     @ObservedObject var session: PolkaPieceSession
@@ -22,11 +22,7 @@ struct PolkaPieceShelfBack: View {
 
     var body: some View {
         let beats = session.player.barBeats
-        if let stood = wayBack.leads, let words = Self.words(of: stood, phrases: selection.phrases, beats: beats, session.text) {
-            button(words, unavailable: session.soundFailed ? nil : session.soundWaits)
-        } else if let words = wayBack.cursorAway.flatMap({ Self.words(ofCursor: $0, beats: beats, session.text) }) {
-            button(words)
-        } else if Self.offersHints(hidden: hiding.hidden, leadsBack: wayBack.stands) {
+        if hiding.hidden {
             PolkaShelfIconButton(icon: .info, title: session.text["polkaPiece.hidden.hint"], selected: hints,
                                  size: CGSize(width: PolkaSize.backButton, height: PolkaSize.reach)) { hints.toggle() }
                 .polkaPopover(isPresented: $hints, arrowEdge: .bottom) {
@@ -34,6 +30,10 @@ struct PolkaPieceShelfBack: View {
                 }
                 .onDisappear { hints = false }
                 .accessibilityIdentifier("ml-hints")
+        } else if let stood = wayBack.leads, let words = Self.words(of: stood, phrases: selection.phrases, beats: beats, session.text) {
+            button(words, unavailable: session.soundFailed ? nil : session.soundWaits)
+        } else if let words = wayBack.cursorAway.flatMap({ Self.words(ofCursor: $0, beats: beats, session.text) }) {
+            button(words)
         }
     }
 
@@ -41,9 +41,6 @@ struct PolkaPieceShelfBack: View {
         PolkaShelfBackButton(words: words.shown, title: session.text.format("polkaPiece.wayBack", words.spoken), unavailable: unavailable, action: wayBack.go)
             .accessibilityIdentifier("ml-way-back")
     }
-
-    /// Whether «Подсказка» stands here: the way back keeps its place, and the hints are then in the card of «Спрятать ноты» (PolkaToolsPanel).
-    nonisolated static func offersHints(hidden: Bool, leadsBack: Bool) -> Bool { hidden && !leadsBack }
 
     /// What the way leads to: «Назад к / тактам 4–8». For VoiceOver in full: «Фраза 2, такты 5–8». nil before the beats are read.
     static func words(of stood: PolkaWayBack.Stood, phrases: PiecePhrases?, beats: BarBeats, _ text: UIText) -> (shown: String, spoken: String)? {

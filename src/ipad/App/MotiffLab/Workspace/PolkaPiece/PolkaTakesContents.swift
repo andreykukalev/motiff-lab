@@ -2,14 +2,13 @@ import SwiftUI
 
 /// What «Записать себя» holds in its card of «Инструменты» (canvas TL-02, O-03; kit rules, «Самозапись (O-03)»; behavior.ru.md, part 10): the record button with what it records,
 /// the chosen place or the notes from the cursor on; what a take begins with, or «Пауза» of the one that is on (PolkaTakesCard); then the takes, the newest
-/// first. With a place chosen, its own, with two or more of them «Новый и прежний подряд» after them, then under «Внутри фразы 2» those of the
+/// first. With a place chosen, its own, under its name where it is an own phrase or part, with two or more of them «Новый и прежний подряд» after them, then under «Внутри фразы 2» those of the
 /// stretches that lie whole inside it, each captioned with its stretch («Часть 2а», «5–6»; Andrei's answer 1 of 22.12, kit rules 108); with none, every take
 /// of the piece with its stretch. No score, no count, no praise (rule 19).
 struct PolkaTakesContents: View {
     @ObservedObject var session: PolkaPieceSession
     @ObservedObject var selection: SelectionModel
     @ObservedObject var takes: PolkaTakes
-    @ObservedObject private var metronome = Metronome.shared
     /// The bar with the cursor.
     @State private var bar: Int?
 
@@ -26,7 +25,7 @@ struct PolkaTakesContents: View {
 
     var body: some View {
         let title = title
-        PolkaTakesCard(takes: takes, tempo: session.player.tempo, waits: waits, title: title.shown, detail: detail,
+        PolkaTakesCard(takes: takes, tempo: session.player.tempo, waits: waits, title: title.shown, detail: text["polkaPiece.takes.untilStop"],
                        spoken: title.spoken.map { text.format("polkaPiece.takes.record", $0) } ?? title.shown, text: text) { list }
             .onReceive(session.player.$tick) { tick in
                 let now = session.player.barNumber(at: tick)
@@ -45,13 +44,6 @@ struct PolkaTakesContents: View {
         return (ownWords("polkaPiece.takes.recordCard") ?? text["polkaPiece.takes.recordCard"], named ?? session.address(of: chosen).words(text))
     }
 
-    /// «Пока не нажмёте «Стоп»», and the click's tempo while the metronome clicks (B-48), its own though the notes play now: they stop for the take.
-    private var detail: String {
-        let until = text["polkaPiece.takes.untilStop"]
-        guard metronome.running else { return until }
-        return until + " · " + text.format("polkaPiece.takes.clickAt", text.perMinute(metronome.byItself, metronome.note))
-    }
-
     /// The words of `key` for a place that is the musician's own phrase or part, by its number («Записать фразу 2»,
     /// «Внутри части 2б»: the key's `.phrase` or `.part`); nil for any other place.
     private func ownWords(_ key: String) -> String? {
@@ -64,7 +56,7 @@ struct PolkaTakesContents: View {
     @ViewBuilder private var list: some View {
         let groups = takes.groups
         if !groups.own.isEmpty {
-            heading(selection.chosen.flatMap { session.placeName($0) } ?? text["polkaPiece.takes.heading"])
+            if let phrase = selection.chosen.flatMap({ session.placeName($0) }) { heading(phrase) }
             rows(groups.own) { _ in nil }
         }
         if takes.newAndPrevious != nil {
@@ -79,8 +71,6 @@ struct PolkaTakesContents: View {
                 heading(own ?? text.format("polkaPiece.takes.inside", session.address(of: chosen).text),
                         spoken: own == nil ? text.format("polkaPiece.takes.inside.spoken", session.address(of: chosen).words(text)) : nil)
                     .accessibilityIdentifier("ml-takes-inside")
-            } else {
-                heading(text["polkaPiece.takes.all"])
             }
             rows(groups.inside) { PolkaTakes.stretch(of: $0, phrases: selection.phrases, beats: session.player.barBeats, text) }
         }

@@ -120,12 +120,12 @@ struct PolkaToolCard<Grip: View, Content: View>: View {
 
 extension View {
     /// A row inside a tool's card, under its rule.
-    func polkaToolRow() -> some View {
+    func polkaToolRow(least: CGFloat = PolkaToolMeasure.row) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             PolkaRule(colour: PolkaColor.line)
             padding(.horizontal, PolkaToolMeasure.lead)
                 .padding(.vertical, PolkaSpace.sm)
-                .frame(maxWidth: .infinity, minHeight: PolkaToolMeasure.row, alignment: .leading)
+                .frame(maxWidth: .infinity, minHeight: least, alignment: .leading)
         }
     }
 }
@@ -157,7 +157,7 @@ struct PolkaToolAction: View {
 /// A row of a tool's card that opens something else.
 struct PolkaToolLink: View {
     let title: String
-    let detail: String
+    var detail: String?
     let action: () -> Void
 
     var body: some View {

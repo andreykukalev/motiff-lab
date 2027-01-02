@@ -1,7 +1,6 @@
 import SwiftUI
 
-/// The hints of the hidden place, opened by «Подсказка» on the shelf (canvas B-09), or in the card of «Спрятать ноты» where the way back has its place
-/// (PolkaPieceShelfBack; brief 4.9.3): «Берите по одной, в любом
+/// The hints of the hidden place, opened by «Подсказка» on the shelf (canvas B-09; PolkaPieceShelfBack; brief 4.9.3): «Берите по одной, в любом
 /// порядке» over the rows, first the place's rhythm in sound, which is no hint to take but «Ритм без высоты» on and off
 /// (brief 4.4.12), then music-core's hints from the lightest; a row taken has the tick and «взята», and under it what
 /// the hint says in words (the key, the chords, the first notes' names, with the app's doubt). One taken on a visit
@@ -94,21 +93,6 @@ struct PolkaHintsCard: View {
     @Environment(\.polkaPopoverWidth) private var room
 
     var body: some View { hints.frame(width: min(PolkaToolMeasure.hints, room ?? .infinity)) }
-}
-
-/// Which hand is hidden (brief 4.9.1: both, or one), the hints taken staying.
-struct PolkaHiddenHands: View {
-    @ObservedObject var hiding: PolkaHiddenNotes
-    let text: UIText
-
-    var body: some View {
-        PolkaSegments(name: text["polkaPiece.hidden.hands"], options: [
-            PolkaOption(value: PlayerHands.left, title: text["polkaPiece.hands.left"]),
-            PolkaOption(value: PlayerHands.both, title: text["polkaPiece.hands.both"]),
-            PolkaOption(value: PlayerHands.right, title: text["polkaPiece.hands.right"]),
-        ], selection: Binding(get: { hiding.closed.hands }, set: { hiding.setHands($0) }))
-        .accessibilityIdentifier("ml-hidden-hands")
-    }
 }
 
 /// The hiding on a bar for VoiceOver: a bar with hidden notes says so (E-closed-15); «Сыграл иначе» (brief 4.9.4, 6.8.8),

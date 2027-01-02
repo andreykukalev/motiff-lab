@@ -58,7 +58,6 @@ const ALLOWED = new Map([
     ["polkaPiece.metronome.clickBars.caption", "the metronome's own sound, not a mouse's word: the canvas's words (B-44)"],
     ["polkaPdf.metronome.clicks", "the metronome's own sound, not a mouse's word: the canvas's words (PD-12)"],
     ["polkaPdf.metronome.silence", "the metronome's own sound, not a mouse's word: the canvas's words (PD-12)"],
-    ["polkaPiece.takes.clickAt", "the metronome's own sound, not a mouse's word: the canvas's words (B-48)"],
     ["polkaPiece.takes.click", "the metronome's own sound, not a mouse's word: the brief's words (4.9.6; canvas B-48)"],
 ]);
 
@@ -124,12 +123,14 @@ const SPOKEN_BARS = new Map([
     ["drafts.anchorLabel", "the aria-label of the page's mark of an anchor"],
     ["performance.markerLabel", "the aria-label of the page's marker of a version"],
 ]);
-/** Words the shelf writes on the screen, the one place the kit gives the word to («Порядок на полке, 1194», «Кнопка возврата»; canvas NT-02, NE-27). */
+/** Words the shelf and «Инструменты» write on the screen, the places the kit and the canvas give the word to («Порядок на полке, 1194», «Кнопка возврата»; canvas NT-02, NE-27, EV-01, TL-03). */
 const ON_THE_SHELF = new Map([
     ["polkaPiece.place.bars", "the place in the middle of the shelf, «Такты 4–8»"],
     ["polkaPiece.place.bar", "the place in the middle of the shelf, «Такт 22»"],
     ["polkaPiece.wayBack.bars", "the way back, «Назад к тактам 4–8»"],
     ["polkaPiece.wayBack.bar", "the way back, «Назад к такту 25»"],
+    ["polkaPiece.tools.chosen.bars", "under the header of «Инструменты», «Выбрано: такты 10–15» (EV-01)"],
+    ["polkaPiece.tools.chosen.bar", "under the header of «Инструменты», «Выбрано: такт 16» (TL-03)"],
 ]);
 /** Texts of the interface before 2.0 that no screen of «Полка» shows yet: each is rewritten with the screen that shows it. */
 const NOT_ON_A_SCREEN_YET = new Map([
@@ -147,7 +148,7 @@ const NUMBERED_BAR = {
     en: /\bbars?:? \{\d\}|\{\d\} bars?\b|pickup to \{\d\}/i,
 };
 
-test("no text on the screen writes a bar's number with the word «такт»: only VoiceOver's and the shelf's do", () => {
+test("no text on the screen writes a bar's number with the word «такт»: only VoiceOver's, the shelf's and the tools' do", () => {
     const worded = [...new Set(texts.filter(([language, , text]) => NUMBERED_BAR[language].test(text)).map(([, key]) => key))];
     const unlisted = worded.filter((key) => !SPOKEN_BARS.has(key) && !ON_THE_SHELF.has(key) && !NOT_ON_A_SCREEN_YET.has(key));
     assert.deepEqual(unlisted, [], "write the bar in numerals (barsSpan: «8.», «5–8»), or list the text as VoiceOver's with where it is said");

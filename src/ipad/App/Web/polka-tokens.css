@@ -915,6 +915,10 @@
   --polka-measure-tool-acting-line: 2px;
   --polka-measure-tool-lead: 14px;
   --polka-measure-tool-row: 60px;
+  --polka-measure-tool-choice: 52px;
+  --polka-measure-tool-chords-now: 44px;
+  --polka-measure-tool-figure: 96px;
+  --polka-measure-tool-figure-number: 22px;
   --polka-measure-tool-show: 56px;
   --polka-measure-tool-seen: 120px;
   --polka-measure-tool-chord-columns: 4;

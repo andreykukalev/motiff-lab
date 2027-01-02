@@ -6,8 +6,7 @@ import SwiftUI
 /// chord, a chord with no name). Every chord is the app's reading of the notes, so it wears the kit's «Аккорд
 /// приложения, предположенный»: `app` words in a dashed `app` outline, the one sounding now filled. A
 /// bar goes by its number alone, «3.» (the owner's rule of 22.12); VoiceOver hears «такт 3, ми мажор». The round is the
-/// model's (PolkaChordRound); this only shows it and turns it. With no place the first line says so with the
-/// way to choose one (PolkaNoPlaceLine); where a try stands in the place, the card says that instead (PolkaTryStandsLine). A chord the musician said stands in
+/// model's (PolkaChordRound); this only shows it and turns it. With no place it takes the line with the cursor (PolkaToolsLine); where a try stands in the place, the card says that instead (PolkaTryStandsLine). A chord the musician said stands in
 /// their hand, and every chord leads to its sheet (PolkaCorrectChord).
 struct PolkaChordsContents: View {
     let session: PolkaPieceSession
@@ -31,9 +30,15 @@ struct PolkaChordsContents: View {
 
     private var text: UIText { session.text }
 
-    /// Why the round cannot be turned on: no place, the sound still loading, or the place's chords not read yet.
+    /// Why the round cannot be turned on: the sound still loading, or the place's chords not read yet.
     private var waits: String? {
-        PolkaNoPlaceLine.waits(selection.selection, text) ?? soundWaits ?? (chords.offered ? nil : text["polkaPiece.chords.none"])
+        soundWaits ?? (chords.offered || selection.selection == nil ? nil : text["polkaPiece.chords.none"])
+    }
+
+    private var on: Binding<Bool> {
+        Binding { chords.on } set: { on in
+            if on { session.offers.line.inPlace { await chords.begin() } } else { chords.set(false) }
+        }
     }
 
     var body: some View {
@@ -46,24 +51,21 @@ struct PolkaChordsContents: View {
 
     private var chordsOfPlace: some View {
         VStack(alignment: .leading, spacing: 0) {
-            if selection.selection == nil { PolkaNoPlaceLine(session: session).polkaToolRow() }
             PolkaToggle(title: text["polkaPiece.chords.switch"], detail: text["polkaPiece.chords.detail"],
-                        isOn: Binding(get: { chords.on }, set: { chords.set($0) }), unavailable: waits)
+                        isOn: on, unavailable: waits)
                 .accessibilityIdentifier("ml-chords-switch")
                 .polkaToolRow()
             if !chords.bars.isEmpty {
-                VStack(alignment: .leading, spacing: PolkaSpace.md) {
-                    if chords.on, let now = chords.now, chords.bars.indices.contains(now) {
-                        PolkaChordsNow(now: chords.bars[now], next: chords.next.flatMap { chords.bars.indices.contains($0) ? chords.bars[$0] : nil }, text: text)
-                    }
-                    grid
-                    if let silent = Self.silentWords(chords.bars, text) {
-                        Text(silent).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted).fixedSize(horizontal: false, vertical: true)
-                    }
+                if chords.on, let now = chords.now, chords.bars.indices.contains(now) {
+                    PolkaChordsNow(now: chords.bars[now], next: chords.next.flatMap { chords.bars.indices.contains($0) ? chords.bars[$0] : nil }, text: text)
+                        .polkaToolRow(least: PolkaToolMeasure.chordsNow)
                 }
-                .padding(.vertical, PolkaSpace.xs)
-                .polkaToolRow()
-                fix.polkaToolRow()
+                grid.padding(.vertical, PolkaSpace.xs).polkaToolRow()
+                if let silent = Self.silentWords(chords.bars, text) {
+                    Text(silent).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted).fixedSize(horizontal: false, vertical: true)
+                        .polkaToolRow()
+                }
+                fix
             }
         }
     }
@@ -72,7 +74,7 @@ struct PolkaChordsContents: View {
     private var fix: some View {
         let bar = PolkaCorrectChord.unnamed(chords.bars)
         let title = bar.map { text.format("polkaPiece.harmony.correctIn", BarSpan($0, $0).text) } ?? text["polkaPiece.harmony.correct"]
-        return PolkaCorrectChord(chords: chords, title: title, bar: bar, text: text, correct: correct)
+        return PolkaCorrectChord(chords: chords, title: title, bar: bar, text: text, plain: true, correct: correct)
     }
 
     /// Four in a row, two where a large text needs the room.
@@ -85,15 +87,19 @@ struct PolkaChordsContents: View {
         }
     }
 
-    /// Where the accompaniment is silent, in words: «В 1. и 5. аккорда нет. В 8. у аккорда нет имени, поэтому он не
-    /// звучит.», the pickup in words («В затакте…»); nil where every bar sounds.
+    /// Where the accompaniment is silent, in words: «В 1. и 5. аккорда нет, в 8. у аккорда нет имени: там сопровождение
+    /// молчит», the pickup in words («В затакте…»); nil where every bar sounds.
     nonisolated static func silentWords(_ bars: [ChordRoundAnswer.Bar], _ text: UIText) -> String? {
-        let kinds: [(state: ChordRoundAnswer.Bar.State, key: String)] = [(.silent, "polkaPiece.chords.silentIn"), (.unnamed, "polkaPiece.chords.unnamedIn")]
-        let sentences = kinds.compactMap { kind -> String? in
-            let numbers = bars.filter { $0.state == kind.state }.map { $0.bar == 0 ? text["polkaPiece.chords.inPickup"] : barsSpan($0.bar, $0.bar, pickupBeat: nil) }
-            return numbers.isEmpty ? nil : text.format(kind.key, text.listed(numbers))
+        let listed = { (state: ChordRoundAnswer.Bar.State) -> String? in
+            let numbers = bars.filter { $0.state == state }.map { $0.bar == 0 ? text["polkaPiece.chords.inPickup"] : barsSpan($0.bar, $0.bar, pickupBeat: nil) }
+            return numbers.isEmpty ? nil : text.listed(numbers)
         }
-        return sentences.isEmpty ? nil : sentences.joined(separator: " ")
+        switch (listed(.silent), listed(.unnamed)) {
+        case (nil, nil): return nil
+        case (let silent?, nil): return text.format("polkaPiece.chords.silentIn", silent)
+        case (nil, let unnamed?): return text.format("polkaPiece.chords.unnamedIn", unnamed)
+        case (let silent?, let unnamed?): return text.format("polkaPiece.chords.silentAndUnnamedIn", silent, unnamed)
+        }
     }
 }
 

@@ -8,6 +8,8 @@ struct PolkaCorrectChord: View {
     /// The bar its words name; nil where they name none.
     var bar: Int?
     let text: UIText
+    /// A row of a tool's card, its words alone with the chevron (canvas B-49).
+    var plain = false
     /// Opens the sheet of the bar of this number.
     let correct: (Int) -> Void
     @State private var choosing = false
@@ -23,8 +25,8 @@ struct PolkaCorrectChord: View {
 
     var body: some View {
         if !bars.isEmpty {
-            PolkaAssistantActionButton(title: title, icon: .pencil, chevron: true) {
-                if let only = Self.opens(bars, named: bar) { correct(only) } else { choosing = true }
+            Group {
+                if plain { PolkaToolLink(title: title, action: open) } else { PolkaAssistantActionButton(title: title, icon: .pencil, chevron: true, action: open) }
             }
             .polkaMenu(isPresented: $choosing) {
                 PolkaList(options: bars.map(option), selection: nil) { bar in
@@ -34,6 +36,10 @@ struct PolkaCorrectChord: View {
             }
             .accessibilityIdentifier("ml-correct-chord")
         }
+    }
+
+    private func open() {
+        if let only = Self.opens(bars, named: bar) { correct(only) } else { choosing = true }
     }
 
     private func option(_ bar: ChordRoundAnswer.Bar) -> PolkaListOption<Int> {
