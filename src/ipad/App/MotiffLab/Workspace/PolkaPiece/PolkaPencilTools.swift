@@ -146,11 +146,11 @@ struct PolkaPencilSteps {
     let redo: PolkaCapsuleSteps.Step
 }
 
-/// The line between two groups of the panel, in the room the row leaves it.
+/// The line between two groups of the panel, in the room the row leaves it: least of all with «Меню» on the 11-inch iPad (canvas ST-13).
 struct PolkaPencilGap: View {
     var body: some View {
-        Spacer(minLength: PolkaSpace.sm)
+        Spacer(minLength: PolkaSpace.xs)
         PolkaUpright(height: PolkaMeasure.footGroupRule)
-        Spacer(minLength: PolkaSpace.sm)
+        Spacer(minLength: PolkaSpace.xs)
     }
 }
