@@ -186,7 +186,8 @@ struct PolkaPieceScreen: View {
                                leave: leavePanel, hasStrip: beside.hasStrip, away: away,
                                notes: comparing ? nil : PolkaCarriedScore(score: session.score, cursor: session.tools.window.takeCursor),
                                bringBack: session.tools.panels.bringBack, plaque: plaque,
-                               foot: foot ? PolkaFrameFoot.falling(falling, session) : nil, turned: turned) { wide in
+                               foot: foot ? PolkaFrameFoot.falling(falling, session) : nil,
+                               hand: comparing || falling != nil ? nil : AnyView(PolkaPieceHand(session: session, choose: turnPencil)), turned: turned) { wide in
             topBar(wide: wide)
         } content: { layout, panelBeside in
             PolkaPieceNotes(session: session, spoken: !covered && !comparing, allLabelPlaces: links?.list)
@@ -219,11 +220,11 @@ struct PolkaPieceScreen: View {
                     pageView.show()
                 }
         } panel: { layout in panels(layout) } strip: {
-            PolkaPieceFoot(session: session, links: links, popover: panel == .place, labelling: labelling, pencil: turnPencil, ask: ask)
+            PolkaPieceFoot(session: session, links: links, popover: panel == .place, labelling: labelling)
         } shelf: {
             shelf()
         } over: {
-            if away { PolkaAwayFoot(text: text, counting: session.tools.counting) { PolkaPieceTells(session: session, openNotes: {}) } }
+            if away { PolkaAwayFoot(text: text, pencil: session.score.stylus.panel, counting: session.tools.counting) { PolkaPieceTells(session: session, openNotes: {}) } }
         }
         .task {
             session.tools.acts.beside = beside
@@ -242,6 +243,8 @@ struct PolkaPieceScreen: View {
         .modifier(PolkaPanelsFollow(session: session, away: away, place: $open.shown.place, answer: open.kept == .assistant,
                                     open: [panel != nil, labelling, comparing]))
         .onChange(of: open.behind) { _, behind in if behind { Typing.shared.hide() } }
+        // By the sign and the stylus's gestures too: nothing but the pencil's panel and the shelf stands round the notes.
+        .onReceive(session.score.stylus.panel.$open.dropFirst().filter { $0 }) { _ in panel = nil }
         // A panel of what only the notes show or sound brings them back.
         .onChange(of: open.kept) { _, kept in
             if kept?.standsOverPdf == false, materials.on == .pdf { materials.showNotes() }

@@ -142,8 +142,6 @@ struct PolkaPdfFrame<Header: View, Panel: View, Shelf: View>: View {
     @State private var width = CGFloat.infinity
     /// The height of sight-reading's numbers, as the text's size makes them.
     @State private var sightNumber = PolkaPdfMeasure.sightNumber
-    /// The pages asked whether their drawings go.
-    @State private var erasing: ClosedRange<Int>?
     @ObservedObject private var pageViews = PageViewModel.shared
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.isEnabled) private var enabled
@@ -156,7 +154,8 @@ struct PolkaPdfFrame<Header: View, Panel: View, Shelf: View>: View {
             PolkaTakePlaqueReader(takes: session.takes, away: away, listed: takesOpen, text: session.text, open: openTakes) { plaque in
                 PolkaPieceFrame(covered: covered, panelOpen: panelOpen, panelBehind: panelBehind, leave: leavePanel, hasStrip: true, away: away,
                                 notes: session.contents.open ? nil : PolkaCarriedPdf(session.pdf), fills: true,
-                                clear: sight ? PolkaPdfSightReading.clear(number: sightNumber) : EdgeInsets(), bringBack: session.panels.bringBack, plaque: plaque) { landscape in
+                                clear: sight ? PolkaPdfSightReading.clear(number: sightNumber) : EdgeInsets(), bringBack: session.panels.bringBack, plaque: plaque,
+                                hand: sight ? nil : AnyView(PolkaPdfHand(session: session))) { landscape in
                     header(PolkaPdfRoom(landscape: landscape, narrow: PdfViewSettings.narrow(width)))
                 } content: { layout, beside in
                     PolkaPdfSheet(session: session, pdf: session.pdf, contents: session.contents, layout: layout, away: away, covered: covered, beside: beside, sight: sight,
@@ -165,15 +164,15 @@ struct PolkaPdfFrame<Header: View, Panel: View, Shelf: View>: View {
                 } panel: { layout in
                     panel(layout)
                 } strip: {
-                    PolkaPdfFoot(session: session, away: away) { erasing = $0 }
+                    PolkaPdfFoot(session: session, away: away)
                 } shelf: {
                     shelf()
                 } over: {
                     if sight {
                         PolkaPdfSightReading(session: session, pdf: session.pdf, numberHeight: $sightNumber).polkaOnPage()
                     } else if away {
-                        PolkaAwayFoot(text: session.text, counting: session.notes?.tools.counting ?? .nothing) {
-                            if let notes = session.notes { PolkaPieceTells(session: notes, openNotes: session.openNotes, pdfSteps: session.stylus) } else { PolkaPdfTells(session: session) }
+                        PolkaAwayFoot(text: session.text, pencil: session.stylus.panel, counting: session.notes?.tools.counting ?? .nothing) {
+                            if let notes = session.notes { PolkaPieceTells(session: notes, openNotes: session.openNotes) } else { PolkaPdfTells(session: session) }
                         }
                         .polkaOnPage()
                     }
@@ -184,11 +183,6 @@ struct PolkaPdfFrame<Header: View, Panel: View, Shelf: View>: View {
             .onChange(of: hidden) { _, away in
                 guard session.notes == nil else { return }
                 UIAccessibility.post(notification: .announcement, argument: session.text[PolkaPanelsFollow.said(away: away)])
-            }
-        }
-        .overlay {
-            if let erasing {
-                PolkaPenErase.Question(sheet: .pdf, pages: erasing, text: session.text, erase: { session.erase(erasing) }) { self.erasing = nil }
             }
         }
         .task { await session.appeared() }
@@ -259,7 +253,7 @@ struct PolkaPdfHeader: View {
             } else {
                 PolkaPencilButton(text: text, name: "polkaPiece.pencil.open.pdf", on: tool != nil) {
                     if tool == nil { leavePanel() }
-                    session.take(tool == nil ? .draw(pen.pen.writing.hand) : nil)
+                    session.turnPencil(tool == nil)
                 }
             }
             PolkaMoreButton(name: text["polkaPiece.more"]) { close in
@@ -323,7 +317,7 @@ private struct PolkaPdfSheet: View {
                 } else if !sight {
                     spoken
                     PolkaScrollStrip(watch: session.sheet.scrolling)
-                    if !covered { PolkaStylusOver(text: session.text, stylus: session.stylus, pen: session.stylus.writes, panels: session.panels) }
+                    if !covered { PolkaStylusOver(text: session.text, stylus: session.stylus, pen: session.stylus.writes) }
                 }
             } else if let problem = pdf.problem {
                 PolkaMissingLine(words: problem, alignment: .center).padding(PolkaSpace.xl)

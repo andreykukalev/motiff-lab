@@ -135,7 +135,6 @@ export interface PageCommands {
     input(rules: InputRules | null | undefined): void;
     draw(drawn: { marks?: PencilMark[] }): number;
     strokeShown(mark: { id: string }): Promise<boolean>;
-    pagesInk(pages: { first: number; last: number }): { marks: PencilMark[] };
     frames(): BarFrame[];
     inView(): PagesInView;
     select(chosen: PageSelection | null | undefined): number;
@@ -198,8 +197,8 @@ export interface PageCommands {
     barAt(at: PagePoint): TickRange | null;
     /** A finger touched the page here, by the kit's limit for a slip (Swift's SheetTouch): a tap, if it has not been one yet and no gesture took it (page-touch.ts); `held`, of the notes and never of the empty paper. */
     touched(at: PagePoint & { held: boolean }): void;
-    /** The first of the boxes that stands over no margin note's sign (page-stylus.ts); 0 when each does. */
-    freeSpot(asked: { spots: Rect[] }): number;
+    /** Whether a point is on the empty paper, where a dot of the stylus takes the panels away as a finger's tap does (page-stylus.ts). */
+    onPaper(at: PagePoint): boolean;
     /** No card shows at the mark the page follows any more (r-1): it stops telling where the mark is (`markMoved`). */
     markForgotten(): void;
     /** «Вид страницы» for the screen's shape (0036 section 3): how the pages turn and their size (page-turn.ts). */

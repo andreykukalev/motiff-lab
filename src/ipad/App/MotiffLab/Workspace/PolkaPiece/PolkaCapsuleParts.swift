@@ -1,26 +1,18 @@
 import SwiftUI
 
-/// A button of the panel at the foot (PolkaFootPanel), the pencil's (PolkaPencilCapsule) or the sections' (PolkaWholeFoot): drawn 44×40 in a touch target of 44, on:
-/// `on` with no frame.
+/// A step or × of a panel at the foot (PolkaFootPanel), the pencil's (PolkaPencilTools) or the sections' (PolkaWholeFoot): its sign alone, 48×48 (canvas PS-05).
 struct PolkaCapsuleButton: View {
     let icon: PolkaIconName
     let title: String
-    var hint = ""
-    var selected = false
     let action: () -> Void
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: PolkaRadius.sm)
         Button(action: action) {
-            PolkaIcon(icon, size: PolkaMeasure.iconLarge)
-                .frame(width: PolkaSize.touchMin, height: PolkaMeasure.capsuleToolHeight)
-                .polkaFace(on: selected, quiet: true, in: shape)
-                .frame(minHeight: PolkaSize.touchMin)
+            PolkaIcon(icon, size: PolkaMeasure.iconLarge).frame(width: PolkaSize.control, height: PolkaSize.control)
         }
-        .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.sm))
+        .buttonStyle(PolkaFaceStyle(quiet: true))
         .accessibilityLabel(title)
-        .help(hint.isEmpty ? title : hint)
-        .polkaSelected(selected)
+        .help(title)
     }
 }
 

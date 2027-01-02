@@ -43,6 +43,21 @@ final class StylusLeadTests: XCTestCase {
         XCTAssertNil(lead.what)
     }
 
+    /// 4.11.9, «Слои»: with the fill in hand a dot on the paper takes the panels away and fills nothing; with nothing to take away it fills.
+    func testADotOfTheFillTakesThePanelsAwayAndThenFills() async {
+        let score = made(), lead = score.stylus.lead, panels = PolkaPanelsAway(), at = CGPoint(x: 500, y: 300)
+        score.stylus.panel.follow(panels) { true } turn: { _ in } again: { {} }
+        score.penModel.pen.take(.fill)
+        lead.came(to: at)
+        lead.left(at: at, lifted: true, dot: true)
+        await until(5) { self.led.count == 2 }
+        XCTAssertTrue(panels.away)
+        XCTAssertEqual(led, ["fill down", "fill cancel"])
+        lead.came(to: at)
+        lead.left(at: at, lifted: true, dot: true)
+        XCTAssertEqual(led.suffix(2), ["fill down", "fill up"])
+    }
+
     func testAWordIsTakenOnceHeldAndAQuickStrokeThroughItWrites() async throws {
         let score = made(), lead = score.stylus.lead
         let word = CGPoint(x: 100, y: 100)

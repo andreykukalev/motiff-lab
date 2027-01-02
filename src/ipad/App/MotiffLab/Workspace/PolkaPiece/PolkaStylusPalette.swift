@@ -9,7 +9,7 @@ struct PolkaStylusPalette<Pen: PenHolder>: View {
     /// Observed for the tool in hand, its settings and whether there is a step to take back.
     @ObservedObject var pen: Pen
     /// The hand that writes, away from which it stands.
-    let margin: StylusMargin
+    let side: StylusSide
     /// The hand beside the stylus, whose touch as it rests closes nothing.
     let hand: StylusHand
 
@@ -18,7 +18,7 @@ struct PolkaStylusPalette<Pen: PenHolder>: View {
             ZStack {
                 if let tip = palette.open {
                     arcs(PaletteArc(tip: tip.at ?? CGPoint(x: proxy.size.width / 2, y: proxy.size.height / 2), barrel: tip.barrel,
-                                    leftHand: margin.leftHand, in: proxy.size, most: palette.most))
+                                    leftHand: side.leftHand, in: proxy.size, most: palette.most))
                     // A touch on the panels closes it and does what it does there; one on the notes is the page's to tell (`takes`).
                     TouchesBegan { [palette, hand] point, _ in
                         if !hand.rests, !proxy.frame(in: .global).contains(point) { palette.close() }
@@ -114,7 +114,7 @@ private extension StylusPalette.Item {
     var icon: PolkaIconName {
         switch self {
         case .place: .place
-        case .note: .note
+        case .note: .text
         default: hand?.icon ?? .undo
         }
     }

@@ -11,6 +11,22 @@ final class FingerToolTests: XCTestCase {
         FingerChange(setting: [note: finger], from: [:])
     }
 
+    /// E-stylus-45: the panel closed, the stylus that writes at once goes on with the panel's fill; put away otherwise, it goes.
+    func testThePanelsFillStaysInHandWithTheStylusThatWritesAtOnce() {
+        let pen = PenModel()
+        StylusAtOnce.shared.on = true
+        defer { StylusAtOnce.shared.on = false }
+        pen.draw(with: .fill)
+        pen.stopDrawing()
+        XCTAssertNil(pen.drawing)
+        XCTAssertNotNil(pen.pen.filling)
+        XCTAssertEqual(pen.pen.lasting, .fill, "what the sign opens with")
+        StylusAtOnce.shared.on = false
+        pen.draw(with: .fill)
+        pen.stopDrawing()
+        XCTAssertNil(pen.pen.filling)
+    }
+
     /// «Отменить» has the tool's digits, the last one first; none are left once the tool is put away, and a digit
     /// set in «Пальцы» is not the tool's.
     func testTheCapsuleUndoTakesTheToolsLastDigitBack() {

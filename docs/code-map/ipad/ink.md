@@ -14,7 +14,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Ink`.
 - `LastStroke.swift` (#1381): the stylus's last stroke and the step it came to, kept in the iPad's defaults for «О приложении».
   Written by `Workspace/ScoreStylus` alone, from what `PenModel.keep` answers; `isLost` is what the musician is told of.
 - `InputRules.swift`: whose a touch is, the one place that decides it (kit ST-01): `writers` are the pointers that write (the
-  stylus and a finger while the pencil's capsule draws and the notes or the pages are open for it, `Workspace/SheetStylus`; the stylus alone for a fill's or «Место»'s one movement; `writers(open:drawing:waits:pencilOnly:)`, asked through `PenHolder.writers`), every other pointer does what a finger
+  stylus and a finger while the pencil is on and the notes or the pages are open for it, `Workspace/SheetStylus`; the stylus alone for a fill's or «Место»'s one movement; `writers(open:drawing:atOnce:stylusOnly:)`; the switch is `StylusAtOnce`, asked through `PenHolder.writers`), every other pointer does what a finger
   does by the kit's one gesture table. `InkInput.swift` follows it with the pen's gesture (`InkGesture.swift`; a stroke ends at the
   view's edge; `lean`, the hand's), the scroll view's pan and pinch (let go while the stylus writes and for `stylus-palm` after, `SheetStill.swift`) and the
   stroke drawn live (`LiveInkView.swift`, the eraser's ring too); `InkStray.swift` hears for the same gesture a stroke that comes down on the sheet inside a bar button's near-touch zone
@@ -48,13 +48,13 @@ pieces left without drawing, then `ink.remove`); `undo` and `redo` go through `I
 (`Recolouring`, Platform, by value): the step's `InkStep.colouring` in the one Pen history, which `undo` and `redo` send,
 reversed or as it was, to `PenScore.recolour` before the step's ink, whose last call draws both, and which the journal keeps. The eraser takes no colour. A
 change that changed nothing is no step
-(`record`). `open` goes on with the steps a journal kept and `close` ends them; `strokes(on:)` and `erase` are of whole pages (`pagesInk`); `steps.stepped`
+(`record`). `open` goes on with the steps a journal kept and `close` ends them; `steps.stepped`
 tells of each step made, taken back or done again, with its kind (`InkStep.Kind`). Who writes and scrolls (`InkInput`, `InputRules`) and where a point is on the
 page stay the root's, which hands the points in in the page's pixels.
 
 ## The state it owns
 
-- `PenModel`: the pen (`PenState`, kept on the device by `PenMemory`), `penOn` (whether the notes are open for writing now; written by `ScoreStylus`), `writers` (who writes there, from it, `fingerOn` and `PenState.waits`), the Pen's history
+- `PenModel`: the pen (`PenState`, kept on the device by `PenMemory`), `penOn` (whether the notes are open for writing now; written by `ScoreStylus`), `writers` (who writes there, from it, `fingerOn` and `StylusAtOnce`), the Pen's history
   (`PenSteps`, `canUndo`, `canRedo`; on the score its strokes and its colours), the eraser's points waiting and the ink queue.
 
 ## Baseline entries that protect it

@@ -54,7 +54,7 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   ([marks](marks.md)), which the shelf, the map and the list observe. `PolkaBookmarkEntry`, a row as the list, VoiceOver and the notices name it; `PolkaPlaceNaming`, a place that is no phrase, asked a name.
   `placeNames` (`PlaceNameSign`, #1433): the named places that are no phrase, by their names in the notes (the page's `bookmarks`, `names`) and for VoiceOver (`PolkaPlaceNameElements.swift`).
   `PolkaNotePanel.swift`: «Заметка» (`Panel.note`, B-67) over `Marks/NoteDesk`, and `PolkaNoteOpens`, which opens and closes the panel with the
-  note; `PolkaNoteElements.swift`: the notes in words for VoiceOver. Begun without the stylus (#1136): `PolkaPencil.note`, «Заметка» of the capsule, and
+  note; `PolkaNoteElements.swift`: the notes in words for VoiceOver. Begun without the stylus (#1136): `PolkaPencil.note`, «Заметка» of the panel, and
   `PolkaNamingPanel.swift`, what the card «Имя или заметка» opens (`Panel.naming`): the place named or a note over it. Tests: `PolkaNoteEntryTests`.
   `PolkaContentsPanel.swift`: the one list, as «Закладки» (`Panel.bookmarks`) and, with the phrases, the margin notes and the pages under it, as
   «Оглавление» (`Panel.contents`). Tests: `PolkaPieceBookmarksTests`.
@@ -124,11 +124,9 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
 - `PolkaPiecePageView.swift`: the view the page of notes is told for that screen as it stands, and again as the iPad turns;
 - `PolkaPieceHeader.swift` (`PolkaPieceHeader`, the shared top bar as the notes fill it, NT-01: the way back, the pair of the
   open source, the title with its composer, «Закладки» (`PolkaBookmarksButton`, [polka-shared](polka-shared.md)), the eye (`PolkaEyeButton`, `ml-eye`) and «Ещё»; the pencil's
-  button, there but on a piece opened only to read (`PolkaReadOnlySign`), which turns the lens on: `PolkaPencilCapsule.swift`, its tools in the panel over the map, which `PolkaPieceFoot.swift` lays
-  (`PolkaFootPanel`; the word gives way first in a narrow window) with the phrases' boundary, the fingers' digits (B-93) and what a finger draws with (#1135), Undo, Redo and
-  ×, B-17, B-71…B-74; `PolkaPencil.swift`: `PolkaPencilTool` and `PolkaPencil`, which tool has the notes, one at a
+  button, there but on a piece opened only to read (`PolkaReadOnlySign`), which turns the lens on: `PolkaPencilHand.swift` lays over the foot, in the frame's `hand`, the panel (`PolkaFootPanel`) and the round sign with its steps and the hint (`PolkaPieceHand`; `PolkaPdfHand` on a PDF; open or not is `Workspace/PencilPanel`'s); `PolkaPencilTools.swift`: what the panel holds, in one row or two, PS-05, P-04, B-71…B-74, «Меню» (ST-13); `PolkaPencil.swift`: `PolkaPencilTool` and `PolkaPencil`, which tool has the notes, one at a
   time (`take`, `tool`; no state of its own: `PhraseSignsModel.tool` through `PolkaPiecePhrases.setPencil`,
-  `FingeringModel.taking` through `ScoreFingering.take`, a drawing tool the pen's, `PenHolder.draw(with:)`); `putAway`, by the panel «Падающие ноты», sight-reading and a cover; `undo`, `redo` and `canUndo`, `canRedo` by tool); `PolkaPenRow.swift`: the drawing tool's colours and thicknesses under them (`PolkaPenSamples.swift`: how each is drawn), and `PolkaPenErase.swift`, «Стереть все рисунки на странице…», its question and what is told, for the notes and a PDF),
+  `FingeringModel.taking` through `ScoreFingering.take`, a drawing tool the pen's, `PenHolder.draw(with:)`); `putAway`, by the panel «Падающие ноты», sight-reading and a cover; `undo`, `redo` and `canUndo`, `canRedo` by tool); `PolkaPenSettings.swift`: the drawing tool's colours and thicknesses (`PolkaPenSamples.swift`: how each is drawn)),
   `PolkaPiecePanels.swift` (the open `Panel` as its view; the screen owns which panel is open and its height),
   `PolkaPieceMore.swift` («Ещё», B-102, in the shared `PolkaMoreGroups`: `PolkaPieceMorePiece`, «Эта
   пьеса», a PDF's too, «Материалы пьесы», which opens the shared `PolkaMaterialsPanel`, «Фразы» (`ml-more-phrases`), «Вся пьеса» (`ml-more-whole`), «Записи себя» (the screen's `openTakes`, the card in «Инструменты») and «Сведения о пьесе», on the notes also «Оглавление» (`ml-more-contents`); `reading`, «Как читать»: how the pages go, «Размер» for the screen's shape
@@ -147,9 +145,8 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   owner of the bars in view VoiceOver has, which the phrases' numbers and the boundaries stand on: read from the page's
   `frames` once for each `DrawnPlaces.layouts`, moved with the scroll and the zoom without asking it, nothing while
   VoiceOver is off, #1227),
-  `PolkaStylusMargin.swift` (over the notes: «назад», «вперёд» and the eraser's sign on the margin; the rules are `Workspace/StylusMargin`),
   `PolkaStylusPalette.swift` (the palette at the stylus' tip; `Workspace/StylusPalette`, `PaletteArc`), `PolkaStylusWords.swift` («Проведите по
-  нотам» with × while the fill or «Место» waits, and the first stroke's hint), the three over the notes or a PDF's pages by `PolkaStylusOver.swift`, which has what the stylus tells too,
+  нотам» with × while the fill or «Место» waits), the two over the notes or a PDF's pages by `PolkaStylusOver.swift`, which has what the stylus tells too,
   `PolkaPieceOverNotes.swift` (`PolkaPieceLine`, the one message on the
   map's line close over the shelf (E-notice-2), laid by `PolkaPieceFoot` and a PDF's screen: what the session tells
   (`PolkaPieceTells`, the notice itself), else what lasts, `lasting`: the zoom's, a label's walk (`PolkaLabelWalkLine.swift`), «Звук загружается» (B-14), the trace's, else the observation;
@@ -380,8 +377,8 @@ The screen of canvas PS-09, PS-14 and PS-16 (#1132), in this folder because a pi
   `Metronome` for the piece (`appeared`; `disappeared`, which writes the project file, for «По дате открытия»); `turn(forward:)` for the arrows and VoiceOver, `paperTouched`,
   `startSightReading` (`PageViewModel`'s concert mode, as over the notes; E-pdf-34);
   `go(to:)` for a page chosen; the pure rules `next` (the page an arrow brings), `landing` (the pages a chosen one opens), `numbers` («1–2»).
-- `PolkaPdfPencil.swift`: the pencil on a PDF (#1304): the session's `pencil`, `take`, `askErase`, `erase`, the capsule (`PolkaPdfCapsule`) and what stands over the shelf (`PolkaPdfFoot`: the map or
-  the pen's row, and what is told). The stylus there: `Workspace/PdfStylus`. Tests: `PdfStylusTests`.
+- `PolkaPdfPencil.swift`: the pencil on a PDF (#1304): the session's `pencil`, `take`, `turnPencil`, and what stands over the shelf (`PolkaPdfFoot`: the map and
+  what is told). The stylus there: `Workspace/PdfStylus`. Tests: `PdfStylusTests`.
 - `PolkaPdfScreen.swift`: `PolkaPdfScreen` in `PolkaPdfFrame` (`PolkaPieceFrame` with `fills`), its top bar with «Ещё», told the
   screen's shape (`PolkaPdfRoom`), the pages with their one element for VoiceOver (`ml-pdf`), given the open panel (beside
   one, or in a narrow window, one page; E-pdf-23, 27), the notice.

@@ -70,19 +70,29 @@ final class PdfStylusTests: XCTestCase {
         stylus.away = false
         XCTAssertTrue(stylus.canGoBack, "the steps are there as long as the piece is open")
         XCTAssertFalse(session.pdf.ink.gesture.isEnabled, "and the pencil is away again")
-        session.panels.hide()
-        stylus.palette.press(.marker)
-        XCTAssertEqual(session.pencil, .draw(.marker), "the palette turns the pencil on")
-        XCTAssertFalse(session.panels.away, "and its capsule is there with its ×")
+        session.pdf.ink.pencil.perform(.palette, PencilPose())
+        XCTAssertEqual(session.pencil, .draw(.pencil), "a squeeze turns the pencil on")
+        XCTAssertNil(stylus.palette.open)
+        session.pdf.ink.pencil.perform(.palette, PencilPose())
+        XCTAssertNotNil(stylus.palette.open, "the next opens the palette")
     }
 
-    func testAFingerWritesThroughTheCapsuleAndNothingElseWhileItIsOn() async throws {
+    func testAFingerWritesWithThePencilOnAndItsDotTakesThePanelsAway() async throws {
+        let used = UserDefaults.standard.bool(forKey: StylusHand.usedKey)
+        defer { UserDefaults.standard.set(used, forKey: StylusHand.usedKey) }
+        UserDefaults.standard.set(false, forKey: StylusHand.usedKey)
         let session = try await session(), finger = NSNumber(value: UITouch.TouchType.direct.rawValue)
         session.take(.draw(.marker))
         XCTAssertEqual(session.pencil, .draw(.marker))
         XCTAssertEqual(session.pdf.ink.gesture.allowedTouchTypes.contains(finger), !InkInput.stylusPreferred)
-        session.paperTouched()
-        XCTAssertEqual(session.panels.away, InkInput.stylusPreferred, "its touch writes")
+        let dot = try XCTUnwrap(line(session).first)
+        session.pdf.ink.ended([dot])
+        await session.stylus.writes.keepLast()
+        XCTAssertTrue(session.panels.away && !session.stylus.panel.shows)
+        XCTAssertEqual(session.pdf.strokes.count, 0, "and leaves none")
+        session.pdf.ink.ended([dot])
+        await session.stylus.writes.keepLast()
+        XCTAssertEqual(session.pdf.strokes.count, 1, "nothing to take away: it stays")
         session.take(nil)
         XCTAssertNil(session.pencil)
         XCTAssertFalse(session.pdf.ink.gesture.allowedTouchTypes.contains(finger))
@@ -111,6 +121,30 @@ final class PdfStylusTests: XCTestCase {
         await until { !pen.writing }
         XCTAssertFalse(pen.writing)
         XCTAssertTrue(pen.canUndo, "kept first")
+    }
+
+    /// E-stylus-52, 11, 45: where the stylus writes at once the pages are written on between two strokes too, and the sign stays where it stands.
+    func testWithTheStylusWritingAtOnceThePagesWaitLongerAndTheSignStays() async throws {
+        let session = try await session(), stylus = session.stylus, ink = session.pdf.ink, right = stylus.side.onRight
+        let leaned = UserDefaults.standard.object(forKey: StylusSide.leftHandKey)
+        StylusAtOnce.shared.on = true
+        defer {
+            StylusAtOnce.shared.on = false
+            UserDefaults.standard.set(leaned, forKey: StylusSide.leftHandKey)
+        }
+        ink.hold(true, pencil: true)
+        ink.ended(try line(session))
+        ink.hold(false, pencil: true)
+        await until(5) { stylus.writes.canUndo }
+        try await Task.sleep(for: .milliseconds(200))
+        XCTAssertTrue(stylus.writes.writing)
+        stylus.side.writes(leaning: right ? InkGesture.leansFrom : -InkGesture.leansFrom)
+        session.take(.draw(.pencil))
+        XCTAssertEqual(stylus.side.onRight, right, "under the finger")
+        session.take(nil)
+        StylusAtOnce.shared.on = false
+        session.take(.draw(.pencil))
+        XCTAssertEqual(stylus.side.onRight, stylus.side.leftHand)
     }
 
     /// #1496: the piece is to open again from its file: the stroke in hand is finished and kept first, then none begins and no step goes
@@ -164,35 +198,6 @@ final class PdfStylusTests: XCTestCase {
         XCTAssertEqual(pdf.strokes.count, 2)
     }
 
-    /// B-73 on a PDF: the page in view alone loses its drawings, and «Вернуть» brings them back.
-    func testAllTheDrawingsOfThePageGoAndComeBack() async throws {
-        let session = try await session(), pdf = session.pdf
-        try await write(session)
-        try await write(session, down: 0.6)
-        let other = try XCTUnwrap(DocumentStroke(id: "other", tool: "pen", colour: "graphite", size: 0.16, page: 3,
-                                                box: CGRect(x: 0, y: 0, width: 595, height: 842), points: [(CGPoint(x: 10, y: 10), 0.5), (CGPoint(x: 90, y: 10), 0.5)]))
-        await pdf.change(.documentInkAdd, ["strokes": [other.fields]])
-        var asked: ClosedRange<Int>?
-        session.askErase { asked = $0 }
-        await until { asked != nil }
-        XCTAssertEqual(asked, 1...1)
-        session.erase(1...1)
-        await until { session.told.notice != nil }
-        XCTAssertEqual(pdf.strokes.map(\.id), ["other"])
-        XCTAssertEqual(session.told.notice?.offer, .putDrawingsBack)
-        session.stylus.back()
-        await session.stylus.writes.keepLast()
-        XCTAssertEqual(pdf.strokes.count, 3)
-        XCTAssertNil(session.told.notice, "nothing more to put back")
-    }
-
-    func testAPageWithNoDrawingsSaysSoInsteadOfAsking() async throws {
-        let session = try await session()
-        session.askErase { _ in XCTFail("nothing to ask") }
-        await until { session.told.notice != nil }
-        XCTAssertNil(session.told.notice?.offer)
-    }
-
     /// A step on a page out of view turns there first.
     func testAStepOutOfViewShowsItsPageFirst() async throws {
         let session = try await session()
@@ -218,8 +223,8 @@ final class PdfStylusTests: XCTestCase {
         let stroke = try XCTUnwrap(DocumentStroke(id: "s1", tool: "pen", colour: "carmine", size: 0.16, page: 2,
                                                  box: CGRect(x: 0, y: 0, width: 595, height: 842), points: [(CGPoint(x: 10, y: 10), 0.5), (CGPoint(x: 90, y: 10), 0.5)]))
         await pdf.change(.documentInkAdd, ["strokes": [stroke.fields]])
-        let onPage = await pen.strokes(on: 2...2)
-        XCTAssertEqual(onPage.map(\.id), ["s1"])
+        await pen.keepLast()
+        XCTAssertEqual(pdf.strokes.map(\.id), ["s1"])
         XCTAssertEqual((facadeObject(PieceCore(piece: piece.id).send(.marks))?["ink"] as? [Any])?.count, 0, "the notes show none of it")
     }
 }
