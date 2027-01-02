@@ -44,6 +44,16 @@ final class PolkaTempoTests: XCTestCase {
         }
     }
 
+    /// At the end of a row of a card (B-30) it is as wide as drawn, and in the largest text it still fits the narrow panel's card.
+    func testAStepperInACardFitsItsRowAtEveryTextSize() {
+        let room = PolkaSize.panelWidthNarrow - 2 * PolkaSpace.xl - 2 * PolkaSpace.md
+        for value in ["0", "−2", "+12"] {
+            let card = PolkaTempo(value: value, caption: nil, name: "", slower: PolkaAction(title: "") {}, faster: PolkaAction(title: "") {}, look: .card)
+            XCTAssertEqual(width(of: card, offered: nil, at: .large), PolkaTempoMeasure.cardNumber + 2 * PolkaTempoMeasure.cardStep, accuracy: 1, value)
+            for size in sizes { XCTAssertLessThanOrEqual(width(of: card, offered: nil, at: size), room + 1, "\(value) at \(size)") }
+        }
+    }
+
     func testTwoGroupsSideBySideAndTheMetronomesTemposFitAPanelAtEveryTextSize() {
         // Inside a card of a panel, the narrowest a pair stands in («Щелчок с перерывами»).
         let room = PolkaSize.panelWidth - 2 * PolkaSpace.xl - 2 * PolkaSpace.lg

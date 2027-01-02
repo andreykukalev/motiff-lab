@@ -154,7 +154,8 @@ struct PolkaTempo: View {
                 .foregroundStyle(PolkaColor.textMuted)
             }
         }
-        .frame(minWidth: look.width.map { $0 * grown })
+        // In a card's row the room is the row's: in the largest text + would stand past its edge.
+        .frame(minWidth: look.width.map { look.inCard ? $0 : $0 * grown })
         .padding(.horizontal, wide || look.width != nil ? 0 : PolkaSpace.sm)
         .frame(maxWidth: wide ? .infinity : nil, minHeight: look.height)
     }
