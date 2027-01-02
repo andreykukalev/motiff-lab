@@ -168,8 +168,7 @@ struct PolkaLibraryRoot: View {
                                    saved: saved) { leave(piece) }
                 } else {
                     PolkaPieceScreen(piece: piece, panel: Self.samplePanel, details: details(of: entry(of: piece), on: piece), links: links(of: piece),
-                                     assistant: PolkaAssistantLinks(consent: consent, open: openFromAssistant), asks: piece.file.map { stack.holds($0) } != true,
-                                     landing: landing(of: piece), landed: { landed(piece) }, saved: saved) { leave(piece) }
+                                     assistant: PolkaAssistantLinks(consent: consent, open: openFromAssistant), landing: landing(of: piece), landed: { landed(piece) }, saved: saved) { leave(piece) }
                         // Its card read as it opens, so «Сведения о пьесе» has its key, metre and tempo, a
                         // piece whose line the library never showed too.
                         .task(id: piece.file) { if let file = piece.file { await facts.want(file) } }

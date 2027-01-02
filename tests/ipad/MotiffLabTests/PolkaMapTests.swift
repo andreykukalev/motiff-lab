@@ -63,13 +63,6 @@ final class PolkaMapTests: XCTestCase {
         XCTAssertEqual(PolkaPieceMap.bars(bars, phrases: []).map(\.number), [10, 20, 30, 40])
     }
 
-    /// NT-09: at the top for a cursor before what shows, at the foot for one after it.
-    func testTheWayBackStandsWhereTheCursorIs() {
-        XCTAssertTrue(PolkaCursorSign.isBefore(100, 1_920..<3_840))
-        XCTAssertFalse(PolkaCursorSign.isBefore(5_000, 1_920..<3_840))
-        XCTAssertFalse(PolkaCursorSign.isBefore(100, nil))
-    }
-
     // MARK: - The strip at the sheet's edge
 
     func testTheStripShowsThePartOfTheSheetInView() {

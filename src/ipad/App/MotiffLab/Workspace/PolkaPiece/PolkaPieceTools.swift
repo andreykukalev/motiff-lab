@@ -59,11 +59,10 @@ final class PolkaPieceTools {
     /// while one is recorded or heard; «Сравнить со звуком нот»). The hidden notes follow the place and sight-reading;
     /// the takes follow the place and stop when the notes play; the chords' round follows what sounds and leaves the
     /// notes while they are hidden; the trace follows the sound. The window is told to the session too (`opened`), and the
-    /// page keys and pedals pressed in it (`stepPlace`, +1 or -1: behavior.md, 4.2.3). `goBack`: a finger touched a corner of the
-    /// place left on the paper, which leaves the panels away; `eyeOpened`: a gesture in the notes opened the eye.
+    /// page keys and pedals pressed in it (`stepPlace`, +1 or -1: behavior.md, 4.2.3). `eyeOpened`: a gesture in the notes opened the eye.
     func wire(to piece: OpenPiece, cursorMoved: @escaping @MainActor () -> Void, stopNotes: @escaping () -> Void,
               playNotes: @escaping (_ tick: Double?) -> Void, opened: @escaping @MainActor () -> Void, stepPlace: @escaping @MainActor (Int) -> Void,
-              goBack: @escaping @MainActor () -> Void, eyeOpened: @escaping @MainActor () -> Void) {
+              eyeOpened: @escaping @MainActor () -> Void) {
         rhythm.wire()
         window.wire(moved: cursorMoved)
         answersSound.wire()
@@ -91,7 +90,6 @@ final class PolkaPieceTools {
         trace.wire()
         score.paperTapped = { [weak self] touched in
             switch touched {
-            case .wayBack: goBack()
             case let .standingTry(onset, back): self?.drafts.plateTouched(at: onset, back: back)
             case .eyeOpened: eyeOpened()
             default: self?.paperTouched()

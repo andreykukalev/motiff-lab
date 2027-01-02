@@ -229,6 +229,41 @@ final class PolkaFrameMotionTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(top, window.bounds.height - 1)
     }
 
+    /// The foot's edge under the finger (behavior.ru.md, 4.4.9): the notes are laid out once, over the lowest it can be, and it is as high as the finger
+    /// says at every step; let go, it goes on from there, not from where the notes were laid out.
+    func testTheFootFollowsTheFingerAndTheNotesAreLaidOutOnce() async throws {
+        let window = try XCTUnwrap(window)
+        var height = CGFloat.zero, heights: [CGFloat] = [], rooms: [CGFloat] = []
+        func shown(_ foot: CGFloat, held: CGFloat? = nil) -> some View {
+            PolkaPieceFrame(notes: notes, foot: PolkaFrameFoot(height: { _ in foot }, held: held.map { .init(height: $0, lowest: 100) }) {
+                Color.clear.onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0; heights.append($0) }
+            }) { _ in Color.clear.frame(height: PolkaSize.topbar) } content: { _, _ in
+                Color.clear.onGeometryChange(for: CGFloat.self) { $0.size.height } action: { rooms.append($0) }
+            } panel: { _ in EmptyView() } strip: { EmptyView() } shelf: { Color.clear.frame(height: PolkaSize.shelf) } over: { EmptyView() }
+        }
+        let host = UIHostingController(rootView: shown(200))
+        window.rootViewController = host
+        await until { height == 200 && !rooms.isEmpty }
+        let stood = try XCTUnwrap(rooms.last)
+        host.rootView = shown(200, held: 200)
+        await until { rooms.last == stood + 100 }
+        XCTAssertEqual(try XCTUnwrap(rooms.last), stood + 100, accuracy: 1, "over the lowest it can be")
+        let taken = rooms.count, left = notes.left
+        for finger in [220, 260, 300] as [CGFloat] {
+            host.rootView = shown(200, held: finger)
+            await until { height == finger }
+            XCTAssertEqual(height, finger, accuracy: 1)
+        }
+        XCTAssertEqual(rooms.count, taken, "only carried meanwhile")
+        heights = []
+        host.rootView = shown(300)
+        await until { rooms.count > taken }
+        try? await Task.sleep(for: PolkaFrameMotion.frame * 4)
+        XCTAssertEqual(heights.min() ?? height, 300, accuracy: 1, "it stays where the finger left it")
+        XCTAssertEqual(notes.left, left + 1, "the page is waited for")
+        XCTAssertEqual(try XCTUnwrap(rooms.last), stood - 100, accuracy: 1)
+    }
+
     // MARK: - The way of a page
 
     func testAPagesWayIsToldByWhereItStoodAndStands() throws {

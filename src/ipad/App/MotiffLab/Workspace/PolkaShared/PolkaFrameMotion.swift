@@ -47,6 +47,8 @@ final class PolkaFrameMotion: ObservableObject {
         var lowered: CGFloat = 0
         /// What stands at the content's foot takes of it (PolkaFrameFoot).
         var foot: CGFloat = 0
+        /// The finger holds that one's edge: the notes are laid out under it too and carried (`PolkaFrameFoot.Held`).
+        var held = false
     }
 
     /// What of the frame is seen.
@@ -94,6 +96,9 @@ final class PolkaFrameMotion: ObservableObject {
     /// A frame of the screen.
     static let frame: Duration = .milliseconds(17)
 
+    /// Where the finger holds the foot's edge, which is drawn there as it is let go too, until `footStands`. Not published: under the finger the frame is
+    /// drawn by what holds it.
+    var footHeld: CGFloat?
     private var wanted: Shape?
     private var stage = Stage.rest
     /// Which run and which wait is the last begun: the ends of those before are nobody's.
@@ -128,6 +133,12 @@ final class PolkaFrameMotion: ObservableObject {
         }
     }
 
+    /// What stands at the foot is `height` high now, left so by the finger or in another room: from there it goes.
+    func footStands(_ height: CGFloat) {
+        footHeld = nil
+        seen?.room.foot = height
+    }
+
     private func stand(at shape: Shape) {
         runs += 1
         waits += 1
@@ -136,15 +147,15 @@ final class PolkaFrameMotion: ObservableObject {
 
     /// Lays the notes out in `room` under the picture, and goes once their page is there.
     private func carry(_ picture: Carried, to room: Room, _ notes: PolkaCarriedNotes?) {
-        // A page on its way tells nothing of where it is seen.
-        let notes = picture.from == nil ? nil : notes
+        // A page on its way, or as a finger left it, tells nothing of where it is seen; the latter is waited for all the same.
+        let tells = picture.from != nil, notes = tells || laid?.held == true ? notes : nil
         runs += 1
         stage = .waits
         carried = picture
         carried?.move = nil
         way = 0
         layOut(in: room, notes) { motion, move in
-            motion.carried?.move = move
+            motion.carried?.move = tells ? move : nil
             motion.stage = .moves
             motion.run(way: 1) { $0.end() }
         }
@@ -281,6 +292,13 @@ struct PolkaOnItsWay: ViewModifier, Animatable {
             .scaleEffect(at.scale, anchor: .topLeading)
             .offset(x: at.move.x, y: at.move.y)
             .opacity(live ? 1 : 1 - way)
+    }
+}
+
+extension View {
+    /// The content carried under the finger (`PolkaFrameFoot.Held.notes`); nil: it stands.
+    func polkaHeld(_ move: PolkaPageMove?) -> some View {
+        scaleEffect(move?.scale ?? 1, anchor: .topLeading).offset(x: move?.move.x ?? 0, y: move?.move.y ?? 0)
     }
 }
 
