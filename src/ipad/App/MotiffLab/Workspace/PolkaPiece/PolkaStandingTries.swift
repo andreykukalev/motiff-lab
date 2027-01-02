@@ -61,7 +61,7 @@ final class PolkaStandingTries: ObservableObject {
         guard let session else { return }
         session.engrave { true }
         Task {
-            await session.reloadNotes()
+            await session.tools.reloadNotes(of: piece)
             session.tools.chords.readAgain()
             session.offers.playNow.readAgain()
             let model = session.score.selectionModel
