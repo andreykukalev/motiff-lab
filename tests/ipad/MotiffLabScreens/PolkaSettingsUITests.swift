@@ -46,9 +46,9 @@ final class PolkaSettingsUITests: XCTestCase {
         try settings("settings-signed-out", look, []) { piece in
             try piece.walk.need(piece.walk.said("Вы не вошли"), "nobody signed in")
             piece.walk.shot("settings-signed-out")
-            try look(at: "Оформление", "ml-settings-appearance", piece)
-            try look(at: "Чтение нот", "ml-settings-reading", piece)
-            try look(at: "О приложении", "ml-settings-about", piece)
+            try page("Оформление", "ml-settings-appearance", piece)
+            try page("Чтение нот", "ml-settings-reading", piece)
+            try page("О приложении", "ml-settings-about", piece)
             try piece.walk.press(piece.walk.element(id: "ml-settings-about-piano"), "«Звук фортепиано»")
             try piece.walk.need(piece.walk.said("Salamander"), "whose the piano's sound is")
             piece.walk.shot("settings-about-open")
@@ -56,12 +56,12 @@ final class PolkaSettingsUITests: XCTestCase {
     }
 
     /// A page of «Настройки» opened by its section and photographed.
-    private func look(at section: String, _ page: String, _ piece: WorkedPiece) throws {
+    private func page(_ section: String, _ id: String, _ piece: WorkedPiece) throws {
         let walk = piece.walk
         if !piece.look.wide { try walk.press(walk.element(id: "ml-settings-sections-open"), "«Разделы» of «Настройки»") }
         try walk.press(walk.button(section), "«\(section)»")
-        try walk.need(walk.element(id: page), "the page «\(section)»", timeout: 10)
-        walk.shot(String(page.dropFirst("ml-".count)))
+        try walk.need(walk.element(id: id), "the page «\(section)»", timeout: 10)
+        walk.shot(String(id.dropFirst("ml-".count)))
     }
 
     /// «Настройки» opened from the library, on «Учётная запись и тариф».
