@@ -17,13 +17,14 @@ final class PolkaMissingUITests: XCTestCase {
         try walk.openFurElise()
         try walk.until("the notes ready", timeout: 30) { $0.screen == "score" && $0.ready }
         try walk.need(walk.button("Слушать пьесу"), "Play with no place", timeout: 20)
-        // With no own phrases the arrow is dimmed and its touch says why, the words alone.
-        try walk.press(walk.button("Следующая фраза. Своих фраз нет"), "the arrow to the next phrase, with no own phrases")
-        try walk.need(walk.element("Своих фраз нет"), "the notice of the arrow")
-        // With no place «Инструменты» says which line its tools take, the one with the cursor (#1424); no row waits for a place.
+        // With no own phrases the arrows turn the pages (E-leaf-1).
+        try walk.need(walk.button(beginning: "Вперёд"), "the arrow to the next page")
+        // With no place «Инструменты» says so, and each card which line its tool takes, the one with the cursor (#1424); none waits for a place.
         try walk.press(walk.element(id: "ml-tools"), "«Инструменты» with no place")
-        try walk.need(walk.element(beginning: "Возьмут строку"), "the line the tools take")
-        XCTAssertTrue(walk.element(id: "ml-tools-hide").isEnabled, "«Спрятать ноты» can act")
+        XCTAssertEqual(try walk.need(walk.element(id: "ml-tools-place"), "what is chosen").label, "Ничего не выбрано")
+        let hide = walk.button("Спрятать ноты")
+        try walk.see("the line «Спрятать ноты» takes") { (hide.value as? String)?.hasPrefix("строку") == true }
+        XCTAssertTrue(hide.isEnabled, "«Спрятать ноты» can act")
         XCTAssertFalse(walk.button("Выбрать такт, где курсор").exists, "no stretch put in by the app")
         XCTAssertTrue(walk.button("Слушать пьесу").exists, "still no place")
         walk.shot("polka-missing-no-place")

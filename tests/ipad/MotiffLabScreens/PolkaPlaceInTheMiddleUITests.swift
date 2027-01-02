@@ -3,8 +3,7 @@ import XCTest
 
 /// Andrei's acceptance tests of milestone 04a on the shelf with the place in the middle (tests 1, 2 and 4 of
 /// «Тесты сборки 1.26», #1217, #1200 and #1220; canvas PS-01…PS-05, P-01, R-01), as far as the simulator can walk them: a phrase taken from the
-/// middle, the hand and the phrase changed while the music plays, a piece with no phrases, a recording's shelf beside the
-/// notes'. The metronome and the ramp (test 3, #1218) are PolkaAcceptanceUITests', the segment of a recording and its rounds
+/// middle, the hand and the phrase changed while the music plays, a piece with no phrases, a recording's shelf of its own. The metronome and the ramp (test 3, #1218) are PolkaAcceptanceUITests', the segment of a recording and its rounds
 /// PolkaRecordingUITests'. In portrait and in half the screen the first two are walked with the pictures (test 10, #1219); where the groups stand at every
 /// width is PolkaShelfLayoutTests'.
 @MainActor
@@ -18,7 +17,7 @@ final class PolkaPlaceInTheMiddleUITests: XCTestCase {
     func testTheHandAndThePhraseChangeWhileItPlaysInHalfTheScreen() throws { try changed(.half) }
 
     /// Test 1: the phrase under the red line stands in the middle, dashed, and follows a touch of the notes; taken, it is
-    /// the place and nothing beside it moves; its panel opens by «^», with the count and without the metronome.
+    /// the place and nothing beside it moves; its panel opens by «^», without the metronome and its count (behavior.md, «Отсчёт и метроном»).
     private func taken(_ look: ScreensLook) throws {
         try WorkedPiece.journey("middle-taken", look, of: self) { piece in
             let walk = piece.walk, offer = walk.element(id: "ml-place-offer")
@@ -36,7 +35,7 @@ final class PolkaPlaceInTheMiddleUITests: XCTestCase {
 
             try PieceControls(walk: walk).placePanel { panel in
                 XCTAssertFalse(panel.switches["Метроном"].exists, "no metronome in the place's panel")
-                XCTAssertTrue(panel.switches["Отсчёт"].exists, "the count is there")
+                XCTAssertFalse(panel.switches["Отсчёт"].exists, "nor its count")
                 walk.shot("middle-3-panel")
             }
             try walk.press(walk.button("Снять место"), "the place's cross")
@@ -45,7 +44,7 @@ final class PolkaPlaceInTheMiddleUITests: XCTestCase {
         }
     }
 
-    /// Test 2: the second phrase round at 70 %, each hand alone by one touch, the third phrase, which has a long name, by its
+    /// Test 2: the second phrase round at 0.75 of the tempo, each hand alone by one touch, the third phrase, which has a long name, by its
     /// arrow and the fourth by the same: the sound goes on, the hand and the speed stay, the arrow stays under the finger.
     private func changed(_ look: ScreensLook) throws {
         try WorkedPiece.journey("middle-playing", look, of: self) { piece in
@@ -53,7 +52,7 @@ final class PolkaPlaceInTheMiddleUITests: XCTestCase {
             try piece.chooseThird()
             try controls.name("Возвращение темы")
             try piece.previous(WorkedPiece.second)
-            try controls.speed(70)
+            try controls.speed(.threeQuarters)
             try piece.play()
             for name in ["left", "right"] {
                 try walk.press(controls.hand(name), "the hand «\(name)»")
@@ -69,7 +68,7 @@ final class PolkaPlaceInTheMiddleUITests: XCTestCase {
                     $0.on("playing") && $0.on("loop") && $0.span("sel") == place && place.contains($0.int("tick") ?? -1)
                 }
                 XCTAssertTrue(controls.hand("right").isSelected, "the right hand still")
-                XCTAssertEqual(walk.tempo().value as? String, "70 %")
+                XCTAssertEqual(walk.tempo().value as? String, PieceTempo.threeQuarters.spoken)
                 XCTAssertEqual(beside(walk), before, "the arrow and the buttons where they were")
                 if place == WorkedPiece.third { walk.shot("middle-5-long-name", settle: 0) }
             }
@@ -86,8 +85,8 @@ final class PolkaPlaceInTheMiddleUITests: XCTestCase {
             let offer = walk.element(id: "ml-place-offer")
             try walk.see("the first line offered") { offer.exists && offer.label.hasPrefix("Строка") }
             let first = offer.label
-            try walk.press(walk.button("Предыдущая фраза. Своих фраз нет"), "the arrow back")
-            try walk.need(walk.element("Своих фраз нет"), "why it leads nowhere")
+            try walk.press(walk.button(beginning: "Назад. "), "the arrow back, on the first page")
+            try walk.need(walk.element("Дальше некуда"), "why it leads nowhere")
             try walk.until("nothing else changed") { $0.span("sel") == nil && $0.int("tick") == 0 && !$0.on("playing") }
             XCTAssertEqual(offer.label, first)
 
@@ -99,38 +98,40 @@ final class PolkaPlaceInTheMiddleUITests: XCTestCase {
         }
     }
 
-    /// Test 4: a recording's sound, repeat, arrows and speed stand where the notes have them, the segment's ends in place
-    /// of the hands, no metronome.
-    func testARecordingsShelfStandsAsTheNotes() throws {
+    /// Test 4: a recording has a shelf of its own («Одна полка на ноты и PDF, у записи своя»): as in the notes the sound and the repeat
+    /// begin it and the segment taken is in the exact middle, the speed after it; no hands and no metronome.
+    func testARecordingsShelfIsItsOwn() throws {
         try WorkedPiece.launched("middle-recording", .light, of: self, ["-ml-screens-materials"]) { walk in
             try walk.openNotesWithRecording()
             try WorkedPiece.soundReady(walk)
-            let notes = try groups(walk, play: "Слушать пьесу")
-            let hands = walk.element(id: "ml-hand-left").frame.union(walk.element(id: "ml-hand-right").frame)
+            @MainActor func begins(_ sound: XCUIElement, _ again: XCUIElement) throws {
+                let first = try walk.settled(sound, "the sound").frame, next = try walk.settled(again, "the repeat").frame
+                XCTAssertLessThan(first.minX, 48, "the sound begins the shelf")
+                XCTAssertTrue((0...48).contains(next.minX - first.maxX), "the repeat right after it: \(first), \(next)")
+            }
+            try begins(walk.button("Слушать пьесу"), walk.button(beginning: "Повтор"))
             try walk.chooseRecording()
-            let recording = try groups(walk, play: "Слушать запись")
-            for (name, frame) in notes {
-                XCTAssertEqual(recording[name]?.midX ?? 0, frame.midX, accuracy: 1, "\(name) where the notes have it")
-                XCTAssertEqual(recording[name]?.midY ?? 0, frame.midY, accuracy: 1, name)
+            _ = try walk.drawSegment()
+            try begins(walk.element(id: "ml-recording-play"), walk.element(id: "ml-recording-loop"))
+            let middle = try walk.settled(walk.element(id: "ml-region"), "the segment in the bar").frame
+            XCTAssertEqual(middle.midX, walk.app.windows.firstMatch.frame.midX, accuracy: 1, "the segment in the middle")
+            XCTAssertGreaterThanOrEqual(walk.element(id: "ml-recording-speed").frame.minX, middle.maxX, "the speed after it")
+            for name in ["ml-hand-left", "ml-hand-both", "ml-hand-right", "ml-metronome"] {
+                XCTAssertFalse(walk.element(id: name).exists, "a recording has no «\(name)»")
             }
-            for end in ["Отсюда", "Досюда"] {
-                XCTAssertTrue(hands.insetBy(dx: -8, dy: -8).contains(walk.button(end).frame), "«\(end)» in place of the hands")
-            }
-            XCTAssertFalse(walk.element(id: "ml-metronome").exists, "a recording has no metronome")
             walk.shot("middle-6-recording")
         }
     }
 
     /// Where what stands beside the place is: the hands, the arrow on, the metronome, the speed and «Инструменты».
     private func beside(_ walk: Walk) -> [CGRect] {
-        [walk.element(id: "ml-hand-left"), walk.button(beginning: "Следующая фраза"), walk.element(id: "ml-metronome"), walk.tempo(),
+        [walk.element(id: "ml-hand-left"), arrowOn(walk), walk.element(id: "ml-metronome"), walk.tempo(),
          walk.element(id: "ml-falling"), walk.element(id: "ml-tools")].map(\.frame)
     }
 
-    /// The groups the notes' shelf and a recording's both have, by their names here.
-    private func groups(_ walk: Walk, play: String) throws -> [String: CGRect] {
-        try ["the sound": walk.button(play), "the repeat": walk.button(beginning: "Повтор"), "the arrow back": walk.button(beginning: "Предыдущ"),
-             "the arrow on": walk.button(beginning: "Следующ"), "the speed": walk.tempo()]
-            .mapValues { try walk.settled($0, "\(play): the shelf").frame }
+    /// The arrow on, by whichever the arrows go: the pages, or the phrases.
+    private func arrowOn(_ walk: Walk) -> XCUIElement {
+        let phrase = walk.button("Следующая фраза")
+        return phrase.exists ? phrase : walk.button(beginning: "Вперёд")
     }
 }

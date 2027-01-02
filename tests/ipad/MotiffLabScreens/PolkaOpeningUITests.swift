@@ -40,8 +40,8 @@ final class PolkaOpeningUITests: XCTestCase {
         XCTAssertFalse(walk.button("Показать").exists)
     }
 
-    /// The second phrase left by the left hand alone and slower: all of it is there again, silent, with one way to the
-    /// piece's start and then one way back.
+    /// The second phrase left by the left hand alone and slower: all of it is there again, silent, and nothing is asked
+    /// (NT-01).
     private func opening(_ look: ScreensLook) throws {
         try WorkedPiece.journey("opening", look, of: self) { piece in
             let walk = piece.walk
@@ -50,38 +50,25 @@ final class PolkaOpeningUITests: XCTestCase {
             try walk.see("the hands ready with the sound", timeout: 30) { hand.isEnabled }
             try walk.press(hand, "the left hand")
             try walk.see("the left hand alone") { hand.isSelected }
-            try walk.press(walk.tempo(), "the tempo's «Скорость»")
-            try walk.press(walk.button("70 %"), "the preset «70 %»")
-            walk.outside()
+            try PieceControls(walk: walk).speed(.threeQuarters)
 
-            // From the library the piece comes back as it stands, with nothing asked; opened anew with the app, it asks.
+            // From the library and opened anew with the app the piece comes back as it stands, with nothing asked.
             try walk.press(walk.button("Библиотека"), "«Библиотека»")
             try walk.press(walk.button("Продолжить: К Элизе"), "«Продолжить» on «Недавние»", timeout: 10)
             try walk.see("the piece as it was left for the library") {
-                hand.isSelected && walk.tempo().value as? String == "70 %" && !walk.element(id: "ml-begin-go-on").exists
+                hand.isSelected && walk.tempo().value as? String == PieceTempo.threeQuarters.spoken
             }
             try walk.press(walk.button("Библиотека"), "«Библиотека» again")
             try walk.need(walk.button("Продолжить: К Элизе"), "the library", timeout: 10)
             walk.launch([])
-            try walk.need(walk.element(id: "ml-begin-go-on"), "the shelf asks where to begin", timeout: 40)
-            try walk.until("the place back, silent", timeout: 20) {
+            try walk.until("the place back, silent", timeout: 40) {
                 $0.ready && $0.span("sel") == WorkedPiece.second && !$0.on("playing")
             }
             try walk.see("the left hand and the speed back", timeout: 30) {
-                hand.isSelected && walk.tempo().value as? String == "70 %"
+                hand.isSelected && walk.tempo().value as? String == PieceTempo.threeQuarters.spoken
             }
+            try walk.need(walk.element(id: "ml-place"), "the place in the shelf's middle at once")
             walk.shot("opening-1-as-left")
-
-            try walk.press(walk.button("С начала пьесы"), "«С начала пьесы»")
-            try walk.need(walk.button(beginning: "Вернуться: Фраза 2"), "the way back")
-            try walk.until("no place, the red line at the piece's start, still silent") {
-                $0.span("sel") == nil && $0.int("tick") == 0 && !$0.on("playing")
-            }
-            walk.shot("opening-2-from-start")
-            try PieceControls(walk: walk).goBack()
-            try walk.until("the place and the red line back") {
-                $0.span("sel") == WorkedPiece.second && $0.int("tick") == WorkedPiece.second.lowerBound && !$0.on("playing")
-            }
         }
     }
 

@@ -50,7 +50,7 @@ folders' maps do not repeat: `grep '"ipad-folder","file":"src/ipad/App/MotiffLab
 
 - `Walk.swift` drives the app (launched with `WalkLaunch.swift`'s arguments) and reads the probe: `ScreensProbe.line()` (`Platform/ScreensHook.swift`, Debug only,
   under `-ml-screens`), one line `screen=… ready=… piece=… sel=a-b …` on the element `ml-screens-probe`; `press`, `pressRow`,
-  `need`, `see`, `said(_:)` (words inside a longer label), `openFurElise()`, `openNotes(_:)`, `touchInStrip(_:)`, `turnPage()`, `shot` (`ScreenPicture.swift`
+  `need`, `see`, `said(_:)` (words inside a longer label), `openFurElise()`, `openNotes(_:)`, `openFromMore(_:)`, `map`, `turnPage()`, `shot` (`ScreenPicture.swift`
   writes the file), `failed`; `Walk.picturesAsked()`
   skips a pictures-only test unless `SCREENS_DIR` is set. `-ml-screens-reset` empties the library and the settings
   before the launch, `-ml-screens-copies <n>` fills it with n copies of the example piece (`ScreensHook.fill`),

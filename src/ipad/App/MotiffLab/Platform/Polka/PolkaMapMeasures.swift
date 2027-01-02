@@ -113,14 +113,6 @@ enum PolkaMapMeasure {
     static let scrollInset: CGFloat = 12
     /// canvas NT-08: полоса прокрутки справа, 8 шириной
     static let scrollTrack: CGFloat = 8
-    /// canvas NT-09: знак возврата к курсору, 124 от правого края
-    static let signInset: CGFloat = 124
-    /// canvas NT-09: знак возврата к курсору, 4 от края листа
-    static let signGap: CGFloat = 4
-    /// canvas NT-09: стрелка в знаке возврата к курсору, 22
-    static let signArrow: CGFloat = 22
-    /// canvas NT-09: номер такта в знаке возврата к курсору, 17
-    static let signText: CGFloat = 17
     /// kit rules, «Карта пьесы»: заливка рамки brass 26 %
     static let frameFill: CGFloat = 0.26
     /// canvas NT-08: после фраз номера тактов через десять

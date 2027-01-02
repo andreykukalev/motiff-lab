@@ -3,7 +3,7 @@
 // by its line (#495 UX-08): the line taken, its places and its letting go go to Swift (`drag`), and where the line is
 // (`heads`), so a finger there is never the pen's. Before the modes a cobalt line stands at the sounding moment with a wash
 // over its bar (testing item 4). While the cursor is out of sight, playing or not (C-07, brief 6.8.4 item 9), the bar it
-// is in goes to Swift (`playheadAway`, -1 when it is back), for «Вернуться к курсору» (`returnToPlayhead`).
+// is in goes to Swift (`playheadAway`, -1 when it is back), for «Назад к такту…» (`returnToPlayhead`).
 import { ScorePlayheadMarks, overlayMark } from "../playheads.js";
 import { ScoreGrab, ScorePress } from "../playhead-grab.js";
 import type { Playhead } from "../score-geometry.js";
@@ -164,7 +164,7 @@ function reportGrips(): void {
 
 /**
  * The playhead's line and its bar's wash on the page, made on first use, the bar last reported out of sight, and where
- * the cursor was last shown, for «Вернуться к курсору».
+ * the cursor was last shown, for «Назад к такту…».
  */
 const playhead: { line: HTMLElement | null; wash: HTMLElement | null; away: number; x: number; top: number; bottom: number; page: number; bar: number; shown: boolean } = {
     line: null, wash: null, away: -1, x: 0, top: 0, bottom: 0, page: 1, bar: 0, shown: false,
@@ -201,7 +201,7 @@ export function placePlayhead(tick: number | null, resting = false): void {
     reportPlace(at);
 }
 
-/** Keeps where the cursor is, for «Вернуться к курсору», and tells Swift when it is out of sight. */
+/** Keeps where the cursor is, for «Назад к такту…», and tells Swift when it is out of sight. */
 export function reportPlace(at: Playhead | undefined): void {
     playhead.shown = at !== undefined;
     if (at !== undefined) {
@@ -250,7 +250,7 @@ function reportAway(barTick: number): void {
     }
 }
 
-/** «Вернуться к курсору»: the page scrolls to the cursor, «По страницам» opens the view that holds it, and follows the playing again. */
+/** «Назад к такту…»: the page scrolls to the cursor, «По страницам» opens the view that holds it, and follows the playing again. */
 export function returnToPlayhead(): boolean {
     if (!playhead.shown) {
         return false;

@@ -7,7 +7,7 @@ import XCTest
 /// left) walk already: a piece as it was left after another one; a turn of the iPad, there and back, that keeps the
 /// place chosen, the page in view and the open speed's popover (kit rules, «Поворот»); the half page (B-103); the
 /// library's column of sections beside the list in landscape and behind «Разделы» in portrait (P-05). Each asserts by
-/// the screens' accessibility ids (`ml-notes`, `ml-shelf`, `ml-strip`, `ml-panel`, `ml-page`, `ml-library-sections`,
+/// the screens' accessibility ids (`ml-notes`, `ml-shelf`, `ml-map`, `ml-panel`, `ml-library-sections`,
 /// `ml-library-list`) and the probe, and takes pictures when they are asked for (SCREENS_DIR), in the dark theme as
 /// well. The iPad workflow's «Walk the screens» runs it with the rest of the `Screens` scheme.
 @MainActor
@@ -64,7 +64,7 @@ final class ScreensUITests: XCTestCase {
         try walk.see("the hands ready with the sound", timeout: 30) { hand.isEnabled }
         try walk.press(hand, "the left hand")
         try walk.need(walk.tempo(), "the shelf's tempo").coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.5)).tap()
-        try walk.see("a step slower") { walk.tempo().value as? String == "95 %" }
+        try walk.see("a step slower") { walk.tempo().value as? String == PieceTempo(eighths: 138).spoken }
         try walk.press(walk.button("Повтор, играть место по кругу"), "«Повтор», off")
         try walk.until("the repeat off") { !$0.on("loop") }
 
@@ -76,23 +76,23 @@ final class ScreensUITests: XCTestCase {
         try walk.press(walk.button(beginning: "Für Elise"), "the first piece again", timeout: 10)
 
         try walk.until("the place back, the repeat off", timeout: 30) { $0.ready && $0.span("sel") == place && !$0.on("loop") }
-        try walk.see("the tempo back", timeout: 20) { walk.tempo().value as? String == "95 %" }
+        try walk.see("the tempo back", timeout: 20) { walk.tempo().value as? String == PieceTempo(eighths: 138).spoken }
         try walk.see("the left hand back", timeout: 20) { PieceControls(walk: walk).hand("left").isSelected }
     }
 
     /// A bar chosen, the next page turned to, the speed's popover opened; the iPad turned to portrait and back keeps all
     /// three. The popover is modal for VoiceOver, so XCTest sees only it while it is open: the place is read from the
-    /// probe, and the page (the strip's first bar on the screen, `firstBar`) once the popover is closed (a touch outside),
+    /// probe, and the page (the map's first bar on the screen, `firstBar`) once the popover is closed (a touch outside),
     /// then it is opened again for the next turn.
     private func turn(_ walk: Walk) throws {
         try walk.openFurElise()
         let place = try choosePlace(walk)
-        let strip = walk.element(id: "ml-strip")
-        let first = strip.value as? String
+        let map = walk.map
+        let first = map.value as? String
         try walk.turnPage()
-        try walk.see("the next page in view") { strip.value as? String != first }
-        let page = firstBar(strip)
-        let shown = strip.value as? String
+        try walk.see("the next page in view") { map.value as? String != first }
+        let page = firstBar(map)
+        let shown = map.value as? String
         let ramp = walk.element("Ускорять по кругу")
         try walk.press(walk.tempo(), "the tempo's «Скорость»")
         try walk.need(ramp, "the speed's popover")
@@ -110,9 +110,9 @@ final class ScreensUITests: XCTestCase {
             walk.outside()
             try walk.see("the popover closed by a touch outside") { !ramp.exists }
             do {
-                try walk.see("the page kept in \(side)") { page != nil && firstBar(strip) == page }
+                try walk.see("the page kept in \(side)") { page != nil && firstBar(map) == page }
             } catch {
-                throw walk.miss("the page kept in \(side): «\(shown ?? "-")» before the turn, «\(strip.value as? String ?? "-")» after it")
+                throw walk.miss("the page kept in \(side): «\(shown ?? "-")» before the turn, «\(map.value as? String ?? "-")» after it")
             }
             try walk.until("the place kept by the touch outside") { $0.ready && $0.span("sel") == place }
             if !orientation.isLandscape {
@@ -124,9 +124,9 @@ final class ScreensUITests: XCTestCase {
 
     /// The half page ahead (B-103), on as the launch says it (`motiff.pageView.halfAhead`; its switch in «Ещё» is
     /// walked by PolkaPieceUITests), with a page whole chosen in «Ещё», «Размер», and read back as chosen (upright the
-    /// notes open across the width, where «Следующая страница» first scrolls within the page): «Следующая страница» turns
-    /// the view, first to half of the next page, with its notice and the pages in view «стр. 1 → 2», then to the next page
-    /// whole. The pages are read from the notes' value, which says them whether the strip is open or thin.
+    /// notes open across the width, where a turn first scrolls within the page): the keyboard's right arrow, as a pedal sends
+    /// it, turns the view, first to half of the next page, with its notice and the pages in view «стр. 1 → 2», then to the next page
+    /// whole; the map over the shelf says the same pages. The shelf's own arrows go by whole pages.
     private func halfPage(_ walk: Walk) throws {
         try walk.openFurElise()
         try walk.press(walk.button("Ещё: о пьесе, источники нот, настройки"), "«Ещё»")
@@ -139,10 +139,10 @@ final class ScreensUITests: XCTestCase {
         func pages() -> String { notes.value as? String ?? "" }
         try walk.see("the pages in view said with the notes", timeout: 10) { !pages().isEmpty }
         let first = pages()
-        try walk.turnPage()
-        // Looked for at once: `need` waits a second before its first look, and the strip closes by its time.
-        try walk.see("the pages in view in the open strip") { walk.element(id: "ml-page").exists }
+        func turn() { walk.app.typeKey(XCUIKeyboardKey.rightArrow.rawValue, modifierFlags: []) }
+        turn()
         try walk.see("the view turned") { pages() != first }
+        try walk.see("the same pages in view said by the map") { (walk.map.value as? String)?.hasSuffix(pages()) == true }
         let frame = walk.app.windows.firstMatch.frame
         let side = frame.width > frame.height ? "land" : "port"
         guard pages().contains("→") else {
@@ -153,7 +153,7 @@ final class ScreensUITests: XCTestCase {
         try walk.need(walk.said("Половина перелистнута"), "the notice of the half turned")
         walk.shot("walk-half-" + side)
         let half = pages()
-        try walk.turnPage()
+        turn()
         try walk.see("the next page whole") { pages() != half && !pages().contains("→") }
     }
 
@@ -181,12 +181,12 @@ final class ScreensUITests: XCTestCase {
 
     // MARK: - Helpers
 
-    /// The first bar on the screen, the page in view's, from the strip's value («На экране такты 33–95 из 105»; before the
+    /// The first bar on the screen, the page in view's, from the map's value («На экране такты 33–95 из 105»; before the
     /// beats are read «страница 2 из 4», its first page): what a turn of the iPad keeps. The value names every bar on the
     /// screen (#1051), so its last bar is not kept: landscape shows two pages side by side («Две рядом») where portrait
     /// shows one.
-    private func firstBar(_ strip: XCUIElement) -> Int? {
-        (strip.value as? String)?.split { !$0.isNumber }.first.flatMap { Int($0) }
+    private func firstBar(_ map: XCUIElement) -> Int? {
+        (map.value as? String)?.split { !$0.isNumber }.first.flatMap { Int($0) }
     }
 
     /// A bar of the first system chosen by a double tap (the kit's gesture, PolkaPieceUITests' place); its span in ticks.

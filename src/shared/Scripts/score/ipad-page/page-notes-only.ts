@@ -1,6 +1,6 @@
 // The eye of the top bar closed on the iPad's score page (canvas NT-10…NT-12; #1445): what the app added to the notes goes (Web/score.css,
-// `data-notes-only`), the engraving, the handwriting and the musician's own finger digits stay; nothing is engraved or laid out
-// again. Unlike sight-reading (page-concert.ts) the page takes its touches. Swift's PolkaNotesOnly owns the eye; a gesture that
+// `data-notes-only`), the engraving and what the musician's hand put there stay: the handwriting, the shading, their finger digits; nothing is engraved
+// or laid out again. Unlike sight-reading (page-concert.ts) the page takes its touches. Swift's PolkaNotesOnly owns the eye; a gesture that
 // chooses a place opens it here at once, since what it draws has to be seen, and says so (`eyeOpened`).
 import type { PageCommands } from "../page-contract.js";
 import { post } from "./page-state.js";

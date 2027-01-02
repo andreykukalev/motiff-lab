@@ -3,7 +3,7 @@ import XCTest
 
 /// Andrei's acceptance tests of milestone 04 (the issue is named at each), as far as the simulator can walk them and no
 /// other journey does, on a Für Elise just opened: his steps by touch, what must happen by the probe and the screen. The
-/// rest of them: the piece opened as it was left, «С начала пьесы» and the repeat with no place in PolkaOpeningUITests
+/// rest of them: the piece opened as it was left and the repeat with no place in PolkaOpeningUITests
 /// (#1116, #1173), another piece and back in ScreensUITests (#1172), the falling notes in PolkaToolsUITests (#1119).
 /// Pictures are those journeys' too. What only the ear, the Pencil or a real iPad tells stays Andrei's.
 @MainActor
@@ -17,7 +17,7 @@ final class PolkaAcceptanceUITests: XCTestCase {
         try WorkedPiece.untouched("stopped", of: self) { walk in
             try PieceControls(walk: walk).choose(5, 8, Self.bars5to8)
             // Slowly, so that neither stretch of the sound comes to the end of the round.
-            try PieceControls(walk: walk).speed(50)
+            try PieceControls(walk: walk).speed(.half)
             try walk.press(walk.button("Слушать место"), "Play of the place")
             try walk.until("a bar and more heard", timeout: 10) { $0.on("playing") && ($0.int("tick") ?? 0) > 3900 }
             let stopped = try pause(walk)
@@ -29,45 +29,42 @@ final class PolkaAcceptanceUITests: XCTestCase {
                 probe.screen == "score" && probe.ready && probe.span("sel") == Self.bars5to8 && probe.on("loop")
                     && !probe.on("playing") && abs((probe.int("tick") ?? 0) - stopped) <= 1
             }
-            try walk.need(walk.element(id: "ml-begin-go-on"), "the shelf asks where to begin", timeout: 10)
-            XCTAssertEqual(walk.tempo().value as? String, "50 %", "the speed it was left at")
-            XCTAssertTrue(walk.button("С начала пьесы").exists, "or to begin from the start")
+            XCTAssertEqual(walk.tempo().value as? String, PieceTempo.half.spoken, "the tempo it was left at")
 
             let play = try walk.need(walk.button("Слушать место"), "Play of the place", timeout: 20)
             try walk.see("the sound ready", timeout: 30) { play.isEnabled }
             try walk.press(play, "Play, the one touch")
             let first = try walk.until("the music again", timeout: 10) { $0.on("playing") }
             XCTAssertGreaterThanOrEqual(first.int("tick") ?? 0, stopped - 1, "from the red line, not from the place's start")
-            try walk.see("the question gone as the music starts") { !walk.button("С начала пьесы").exists }
         }
     }
 
-    /// #1170: a place round at 70 %, set by −, with nothing between its rounds; a touch of the notes moves the red line
+    /// #1170: a place round at 100 eighths a minute instead of 144, set by − along the metronome's marks, with nothing between its rounds; a touch of the notes moves the red line
     /// alone, and a page turned by the finger and back loses nothing.
     func testAPlaceSlowlyRoundAndRound() throws {
         try WorkedPiece.untouched("slowly", of: self) { walk in
             try PieceControls(walk: walk).choose(5, 6, Self.bars5to6)
             try walk.until("the repeat lit") { $0.on("loop") }
-            for percent in [95, 90, 85, 80, 75, 70] { try PieceControls(walk: walk).slower(to: percent) }
+            for mark in [138, 132, 126, 120, 116, 112, 108, 104, 100] { try PieceControls(walk: walk).slower(to: mark) }
             try walk.press(walk.button("Слушать место"), "Play of the place")
-            try Rounds(walk: walk, place: Self.bars5to6).unbroken(3, at: 70)
+            try Rounds(walk: walk, place: Self.bars5to6).unbroken(3, at: 100)
             let stopped = try pause(walk)
 
             @MainActor func kept(_ what: String) throws {
                 try walk.until("\(what): the place kept, silent") { $0.ready && $0.span("sel") == Self.bars5to6 && !$0.on("playing") }
-                XCTAssertEqual(walk.tempo().value as? String, "70 %", what)
+                XCTAssertEqual(walk.tempo().value as? String, PieceTempo(eighths: 100).spoken, what)
             }
             try WorkedPiece.spot(of: 10, at: 0.3, walk).tap()
             try walk.until("the red line at the note touched") { $0.int("tick") != stopped && $0.int("tick") == 6480 }
             try kept("after a touch of the notes")
 
-            let notes = walk.element(id: "ml-notes"), strip = walk.element(id: "ml-strip")
-            let pages = strip.value as? String
+            let notes = walk.element(id: "ml-notes"), map = walk.map
+            let pages = map.value as? String
             notes.swipeLeft()
-            try walk.see("the next pages") { strip.value as? String != pages }
+            try walk.see("the next pages") { map.value as? String != pages }
             try kept("on the next pages")
             notes.swipeRight()
-            try walk.see("the first pages again") { strip.value as? String == pages }
+            try walk.see("the first pages again") { map.value as? String == pages }
             try kept("back on the first pages")
         }
     }
@@ -84,7 +81,7 @@ final class PolkaAcceptanceUITests: XCTestCase {
                 try walk.until("the music, the place and the repeat went on") {
                     $0.on("playing") && $0.on("loop") && $0.span("sel") == Self.bars5to8
                 }
-                XCTAssertEqual(walk.tempo().value as? String, "100 %", "the speed as it was")
+                XCTAssertEqual(walk.tempo().value as? String, PieceTempo.own.spoken, "the tempo as it was")
                 XCTAssertFalse(walk.element(id: "ml-panel").exists || walk.element(id: "ml-place-panel").exists, "no panel")
             }
             try Rounds(walk: walk, place: Self.bars5to8).listen(1)
@@ -93,7 +90,7 @@ final class PolkaAcceptanceUITests: XCTestCase {
     }
 
     /// #1171: only the musician's edges: two set at barlines, the second dragged a bar further, both there after the app is
-    /// closed, and from the first phrase to the second with one touch while the music plays.
+    /// closed, and from the first phrase to the second with one touch, the arrows by phrases, while the music plays.
     func testOnesOwnPhrases() throws {
         try WorkedPiece.untouched("own-phrases", of: self) { walk in
             let first = 0..<3120, second = 3120..<6480
@@ -119,6 +116,7 @@ final class PolkaAcceptanceUITests: XCTestCase {
             // After a launch into the open piece VoiceOver's elements stood about 38 to the right of the notes (#1227).
             XCTAssertEqual(try PieceControls(walk: walk).spokenAside(ofPhrase: 2), aside, accuracy: 3, "VoiceOver's number where it was")
 
+            try PieceControls(walk: walk).leaf(by: "phrases")
             try walk.press(PieceControls(walk: walk).number(ofPhrase: 1), "number 1 over the notes")
             try walk.until("the first phrase the place") { $0.span("sel") == first }
             try walk.press(walk.button("Слушать место"), "Play of the phrase")
@@ -155,47 +153,46 @@ final class PolkaAcceptanceUITests: XCTestCase {
         }
     }
 
-    /// #1117: with «Отсчёт» off the music starts at once; on, a bar is counted before the first round alone; a change of
-    /// the speed counts again, slower; Pause takes the count back; off again, at once. At 50 % the bar lasts 2.5 s.
-    func testABarIsCountedOnceBeforeThePlace() throws {
+    /// #1117, IN-24, IN-26: without the metronome's count the music starts at once; with it, two bars of 3/8 are counted, 5 s at half the
+    /// tempo, before the first round alone; a change of the tempo counts again, slower; Pause takes the count back; off again, at once.
+    func testTwoBarsAreCountedOnceBeforeThePlace() throws {
         try WorkedPiece.untouched("count-in", of: self) { walk in
-            try PieceControls(walk: walk).choose(5, 6, Self.bars5to6)
-            try PieceControls(walk: walk).speed(50)
+            let controls = PieceControls(walk: walk), half = PieceTempo.half.eighths, slower = 69
+            try controls.choose(5, 6, Self.bars5to6)
+            try controls.speed(.half)
             let rounds = Rounds(walk: walk, place: Self.bars5to6)
-            let uncounted = try rounds.wait(after: play(walk), at: 50)
+            let uncounted = try rounds.wait(after: play(walk), at: half)
             XCTAssertLessThan(uncounted, 1.25, "no count: at once")
             try pause(walk)
 
-            try PieceControls(walk: walk).countIn(on: true)
+            try controls.countIn(on: true)
             try toTheFirstNote(walk)
-            let counted = try rounds.wait(after: play(walk), at: 50)
-            XCTAssertGreaterThan(counted, 1.5, "a bar counted first")
-            try rounds.unbroken(3, at: 50)
+            let counted = try rounds.wait(after: play(walk), at: half)
+            XCTAssertGreaterThan(counted, 4, "two bars counted first")
+            try rounds.unbroken(3, at: half)
             try pause(walk)
 
             try toTheFirstNote(walk)
             try play(walk)
             walk.tempo().coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.5)).tap()
-            let again = try rounds.wait(after: Date(), at: 45)
-            XCTAssertGreaterThan(again, 2, "counted from the start again, at 45 %")
-            XCTAssertEqual(walk.tempo().value as? String, "45 %")
+            let again = try rounds.wait(after: Date(), at: slower)
+            XCTAssertGreaterThan(again, 4, "counted from the start again, at \(slower)")
+            XCTAssertEqual(walk.tempo().value as? String, PieceTempo(eighths: slower).spoken)
             try pause(walk)
 
-            // Slower still: at 30 % the bar counts for 4.2 s, enough to see the count going and to stop inside it.
-            for percent in [40, 35, 30] { try PieceControls(walk: walk).slower(to: percent) }
             try toTheFirstNote(walk)
             let line = try pauseInTheCount(walk)
             XCTAssertEqual(line, Self.bars5to6.lowerBound, "Pause in the count: nothing has sounded")
 
-            try PieceControls(walk: walk).countIn(on: false)
-            let off = try rounds.wait(after: play(walk), at: 30)
+            try controls.countIn(on: false)
+            let off = try rounds.wait(after: play(walk), at: slower)
             XCTAssertLessThan(off, 1.25, "at once again")
             try pause(walk)
         }
     }
 
-    /// #1174, #1218: under the metronome, which clicks before the music starts, two rounds at 70 %, two at 75 % and then
-    /// 80 %, where it stays; then the metronome turned off while the music goes on, and the ramp.
+    /// #1174, #1218: under the metronome, which clicks before the music starts, two rounds at 0.7 of the tempo, two at 0.8 and then
+    /// the tempo the ramp's end was pulled to, where it stays; then the metronome turned off while the music goes on, and the ramp.
     func testFasterEveryTwoRounds() throws {
         try WorkedPiece.untouched("faster", of: self) { walk in
             try PieceControls(walk: walk).choose(5, 6, Self.bars5to6)
@@ -206,39 +203,38 @@ final class PolkaAcceptanceUITests: XCTestCase {
             try walk.until("the notes silent") { !$0.on("playing") }
 
             let ramp = walk.app.switches["Ускорять по кругу"]
-            try walk.press(walk.tempo(), "the per cent of the speed")
+            try walk.press(walk.tempo(), "the shelf's tempo")
             try walk.press(ramp, "«Ускорять по кругу»")
-            for (list, value) in [("начать с", "70 %"), ("дойти до", "80 %"), ("шаг", "+5 %"), ("через", "2 круга")] {
-                try pick(value, in: list, walk)
-            }
+            let goal = try setRamp(walk)
             walk.outside()
-            try walk.see("«70 %» and «до 80 %» on the shelf") { walk.tempo().value as? String == "70 % → 80" }
+            let begins = PieceTempo(eighths: 101).spoken + ", до " + goal.number
+            try walk.see("«\(begins)» on the shelf") { walk.tempo().value as? String == begins }
 
             try walk.press(walk.button("Слушать место"), "Play of the place")
-            var speeds: [Int: String] = [:]
+            var heard: [Int: Int] = [:]
             var reached = false
-            try Rounds(walk: walk, place: Self.bars5to6).listen(8, at: 70) { round, through in
+            try Rounds(walk: walk, place: Self.bars5to6).listen(8, at: 101) { round, through in
                 if (0.2...0.7).contains(through) {
-                    speeds[round] = walk.tempo().value as? String
+                    heard[round] = (walk.tempo().value as? String)?.split { !$0.isNumber }.first.flatMap { Int($0) }
                 } else if round >= 5, !reached {
                     // The notice stays for 4 s from the start of the fifth round.
-                    reached = walk.said("Цель достигнута: 80 %").exists
+                    let notice = walk.said("Цель достигнута: темп ")
+                    reached = notice.exists && notice.label.contains("\(goal.eighths)")
                 }
             }
-            XCTAssertTrue(reached, "«Цель достигнута: 80 %»")
-            let heard = (1...8).map { speeds[$0]?.split(separator: " ").first.map(String.init) ?? "-" }
-            XCTAssertEqual(heard, ["70", "70", "75", "75", "80", "80", "80", "80"], "the speed of each round")
-            XCTAssertEqual(walk.tempo().value as? String, "80 %", "no «до 80 %» once it is there")
+            XCTAssertTrue(reached, "«Цель достигнута», with \(goal.eighths)")
+            XCTAssertEqual((1...8).map { heard[$0] ?? 0 }, [101, 101, 115, 115] + Array(repeating: goal.eighths, count: 4), "the tempo of each round")
+            XCTAssertEqual(walk.tempo().value as? String, goal.spoken, "no «до» once it is there")
 
             try walk.press(metronome, "the metronome on the shelf")
             try walk.see("the metronome off") { !metronome.isSelected }
             try walk.until("the music goes on without the clicks") { $0.on("playing") && $0.span("sel") == Self.bars5to6 }
             try pause(walk)
-            try walk.press(walk.tempo(), "the per cent of the speed")
+            try walk.press(walk.tempo(), "the shelf's tempo")
             try walk.press(ramp, "«Ускорять по кругу» again")
             try walk.see("the ramp off") { ramp.value as? String == "0" }
             walk.outside()
-            try walk.see("no «до 80 %» on the shelf") { (walk.tempo().value as? String)?.contains("→") == false }
+            try walk.see("no «до» on the shelf") { (walk.tempo().value as? String)?.contains(", до ") == false }
         }
     }
 }
@@ -260,8 +256,8 @@ private extension PolkaAcceptanceUITests {
         return try whereItStopped(walk)
     }
 
-    /// Play and, while the bar is counted before the music, Pause by a second touch of the same spot: no look for
-    /// «Пауза», which takes longer than a count (3.5 s from touch to touch). Where the red line then stands.
+    /// Play and, while the bars are counted before the music, Pause by a second touch of the same spot: no look for
+    /// «Пауза», which takes 3.5 s of the count's 5. Where the red line then stands.
     func pauseInTheCount(_ walk: Walk) throws -> Int {
         let button = try walk.settled(walk.button("Слушать место"), "Play of the place").frame
         let middle = walk.app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: button.midX, dy: button.midY))
@@ -310,36 +306,36 @@ private extension PolkaAcceptanceUITests {
 
     /// The piece leafed to its end by the finger: the two phrases on the first pages, no other anywhere.
     func onlyTwoPhrases(_ walk: Walk) throws {
-        let strip = walk.element(id: "ml-strip")
+        let map = walk.map
         try walk.need(PieceControls(walk: walk).number(ofPhrase: 1), "the first phrase's number")
         try walk.need(PieceControls(walk: walk).number(ofPhrase: 2), "the second phrase's number")
         for _ in 1...6 {
-            XCTAssertFalse(walk.button(beginning: "Фраза 3").exists, "a phrase no one set, \(strip.value ?? "")")
-            let pages = strip.value as? String
+            XCTAssertFalse(walk.button(beginning: "Фраза 3").exists, "a phrase no one set, \(map.value ?? "")")
+            let pages = map.value as? String
             walk.element(id: "ml-notes").swipeLeft()
             walk.pause(1)
-            if strip.value as? String == pages { return }
+            if map.value as? String == pages { return }
         }
         throw walk.miss("the piece's end in six turns")
     }
 
-    /// `value` chosen in the drop-down `list` of the speed's popover, unless it stands there already. The presets over it
-    /// have the same names, so the menu's line is the one that was not there before the list opened, once it stands still.
-    func pick(_ value: String, in list: String, _ walk: Walk) throws {
-        let named = walk.app.buttons.matching(NSPredicate(format: "label == %@", value))
-        let face = walk.button(list)
-        try walk.need(face, "«\(list)»")
-        guard face.value as? String != value else { return }
-        let before = named.allElementsBoundByIndex.map(\.frame)
-        try walk.press(face, "«\(list)»")
-        var line: CGRect?
-        try walk.see("«\(value)» in the list «\(list)»") {
-            let seen = line
-            line = named.allElementsBoundByIndex.map(\.frame).first { !before.contains($0) }
-            return line != nil && line == seen
-        }
-        guard let line else { return }
-        walk.app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: line.midX, dy: line.midY)).tap()
-        try walk.see("«\(list) \(value)»") { face.value as? String == value }
+    /// The ramp just turned on, from 0.7 to 1.0 by 0.05 every two rounds: its step made 0.1 by its +, and its end pulled sideways
+    /// along the rail, whose length is the tempo's whole range, from 1.0 to between 0.8 and 0.9. Where the end then stands.
+    func setRamp(_ walk: Walk) throws -> PieceTempo {
+        let from = try walk.settled(walk.element("Начать с темпа"), "the ramp's beginning"), to = walk.element("Дойти до темпа")
+        XCTAssertEqual(from.value as? String, PieceTempo(eighths: 101).number)
+        XCTAssertEqual(walk.element("Через сколько кругов").value as? String, "2")
+        let step = walk.element("Насколько быстрее")
+        step.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
+        try walk.see("a step of 0.1") { step.value as? String == "0.1×" }
+        let rail = to.frame.midX - from.frame.midX, middle = CGVector(dx: 0.5, dy: 0.5)
+        let hold = to.coordinate(withNormalizedOffset: middle)
+        hold.press(forDuration: 0.1, thenDragTo: hold.withOffset(CGVector(dx: -rail * 0.15 / 1.15, dy: 0)), withVelocity: .slow, thenHoldForDuration: 0.2)
+        try walk.see("the ramp's end pulled") { to.value as? String != PieceTempo.own.number }
+        let eighths = (to.value as? String)?.split { !$0.isNumber }.first.flatMap { Int($0) } ?? 0
+        XCTAssertTrue((116...129).contains(eighths), "the ramp's end between 0.8 and 0.9: \(eighths)")
+        walk.pause(0.5)
+        XCTAssertEqual(to.value as? String, PieceTempo(eighths: eighths).number, "it stays where it was let go")
+        return PieceTempo(eighths: eighths)
     }
 }

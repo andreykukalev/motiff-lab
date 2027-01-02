@@ -152,11 +152,6 @@ final class Walk {
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", prefix)).firstMatch
     }
 
-    /// Whether one of the buttons named `label` is chosen: at 100 % the shelf's number reads as the speed's preset does.
-    func chosen(_ label: String) -> Bool {
-        app.buttons.matching(NSPredicate(format: "label == %@", label)).allElementsBoundByIndex.contains { $0.isSelected }
-    }
-
     /// Any element by its label, whatever its kind (a waveform, a cover over the pages).
     func element(_ label: String) -> XCUIElement {
         app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", label)).firstMatch
@@ -166,9 +161,8 @@ final class Walk {
         app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", prefix)).firstMatch
     }
 
-    /// The shelf's tempo or speed, whose number at its middle opens the speed's popover (PolkaSpeedControl): one
-    /// adjustable element for VoiceOver («Темп», «Открыть скорость» its named action, PolkaTempo), so no button of its own
-    /// in the tree; its − at its left and + at its right step by 5 %.
+    /// The shelf's tempo, whose number at its middle opens the tempo's window (PolkaPieceTempo): one adjustable element for
+    /// VoiceOver («Темп»), so no button of its own in the tree; its − at its left and + at its right go by a metronome's marks.
     func tempo() -> XCUIElement {
         element("Темп")
     }
@@ -317,31 +311,20 @@ final class Walk {
         try press(element(id: "ml-source-row-notes"), "the notes among the sources")
     }
 
-    /// The page turned by «Следующая страница» in the whole-piece strip (Andrei's answer 6 of 21.12). Whether the page
-    /// turned, the next step asks.
-    func turnPage() throws {
-        try touchInStrip("Следующая страница")
+    /// The page turned by the shelf's arrow, which the musician's own phrases have to leave to the pages («Стр.», PieceControls.leaf).
+    /// At an end the arrow has another name, so there is none to press. Whether the page turned, the next step asks.
+    func turnPage(back: Bool = false) throws {
+        try press(button(back ? "Назад" : "Вперёд"), "the shelf's arrow \(back ? "back" : "on") by pages")
     }
 
-    /// A button of the open whole-piece strip, by the start of its name. The strip a touch opened closes by itself 3 s
-    /// after the last touch (kit, `strip-closes`), less than `press` takes to see a control stand still, so the button
-    /// is touched at the first look that finds it, and a strip gone before that look is touched open again. One open
-    /// already may close at any moment, so its time is waited out first; one that stays is held open by the app and its
-    /// button is touched as it stands. Whether the touch did what it should, the next step asks.
-    func touchInStrip(_ name: String) throws {
-        let wanted = button(beginning: name)
-        let start = Date()
-        while wanted.exists, Date().timeIntervalSince(start) < 4 { pause(0.25) }
-        for _ in 1...3 {
-            if !wanted.exists { touch(try settled(element(id: "ml-strip"), "the thin strip, which opens by a touch").frame) }
-            // `exists` first: a snapshot of a button gone is asked for again and again for 3 s.
-            guard wanted.exists, let frame = try? wanted.snapshot().frame else { continue }
-            touch(frame)
-            pause(0.5)
-            return
-        }
-        throw miss("«\(name)» is not in the strip touched open three times")
+    /// What «Ещё» of the notes opens: «Оглавление» (`contents`), «Фразы» (`phrases`) and «Вся пьеса» (`whole`).
+    func openFromMore(_ row: String) throws {
+        try press(button("Ещё: о пьесе, источники нот, настройки"), "«Ещё»")
+        try press(element(id: "ml-more-" + row), "«\(row)» in «Ещё»")
     }
+
+    /// The map of the piece over the shelf (PolkaMap), its value what shows and the place.
+    var map: XCUIElement { element(id: "ml-map") }
 
     /// The first row of the recording's wave, «Запись с 0:00 по …» (as long as the screen's shape makes a row).
     func waveRow() -> XCUIElement {
