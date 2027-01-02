@@ -184,6 +184,10 @@ struct PolkaGalleryChoices: View {
                     .fixedSize()
                     PolkaTempo(value: "100 %", caption: nil, name: "Размер страницы", slower: polkaGalleryAction("На знак меньше"),
                                faster: polkaGalleryAction("На знак больше"))
+                    PolkaCard {
+                        PolkaTempo(value: "0", caption: nil, name: "Октава", slower: polkaGalleryAction("Октавой ниже"), faster: polkaGalleryAction("Октавой выше"), look: .card)
+                    }
+                    .fixedSize()
                 }
             }
         }

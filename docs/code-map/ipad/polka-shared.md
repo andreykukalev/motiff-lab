@@ -112,7 +112,7 @@ screen that had it first; a part every app could use and that knows nothing of a
   `PolkaCountBeats` the count bar by bar, the sounding beat larger and red, a note where the music comes in, where they do not fit the bar counted
   or that beat alone; `PolkaBeatDots` one dot a beat (`MetronomeDots`), closer, then the beat heard alone where there is less room. Hidden from
   VoiceOver, no animation. They observe `CountInBeats` and `MetronomeDots` ([playback](playback.md)) alone, so the shelf is not drawn again with a beat.
-- `PolkaRowGrip.swift`, `PolkaGripTouch.swift`, `PolkaRowDrag.swift`: rows put in another order (the cards of «Инструменты», the stack): the grip with the arrows and
+- `PolkaRowGrip.swift`, `PolkaGripTouch.swift`, `PolkaRowDrag.swift`: rows put in another order (the cards of «Инструменты», the stack): the grip, two lines or an `icon` of the kit, with the arrows and
   VoiceOver's actions, its touch in UIKit, which scrolls the list on at its edge (`PolkaGripScroll`), and, pure, a row on its way and how the others make room. Tests: `PolkaToolCardsTests`.
 - `PolkaMore.swift`: `PolkaMoreButton` («Ещё» at a top bar's end with its popover; `panel.first-frame` marked),
   `PolkaMoreGroups` (the two groups side by side, one under the other in a narrow window), `PolkaMoreRow` and

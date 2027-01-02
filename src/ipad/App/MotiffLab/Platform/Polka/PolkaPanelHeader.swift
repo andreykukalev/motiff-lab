@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// A panel's header (PolkaPanel; kit rules, «Компоненты и состояния»): on `paper`, 60 high, the icon of what it holds as an
-/// outline (21.12: no black tile behind it; canvas B-147, B-148), the assistant's alone on a disc of `on` (`card`; B-24),
+/// outline (21.12: no black tile behind it; canvas B-147, B-148),
 /// the title in `title-panel` and the ×. No word of it is cut and no
 /// target is made smaller where the panel is narrow or its text large (E-shelf26-11): first the parts stand closer, then
 /// the title goes on two lines; a word still wider than the panel is as large as fits. Its words grow to the first
@@ -12,7 +12,6 @@ struct PolkaPanelHeader: View {
     /// The title as VoiceOver says it where it writes bars in numerals; nil: the title.
     var titleSpoken: String?
     let icon: PolkaIconName?
-    var card: PolkaPanelCard?
     let close: PolkaAction
 
     var body: some View {
@@ -23,13 +22,13 @@ struct PolkaPanelHeader: View {
         }
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .background(PolkaColor.paper)
-        .overlay(alignment: .bottom) { if card == nil { PolkaRule() } }
+        .overlay(alignment: .bottom) { PolkaRule() }
         .polkaCatches()
     }
 
     private func bar(_ title: String, spacing: CGFloat) -> some View {
         HStack(spacing: spacing) {
-            PolkaPanelTitle(title: title, spoken: titleSpoken ?? self.title, icon: icon, card: card, spacing: spacing)
+            PolkaPanelTitle(title: title, spoken: titleSpoken ?? self.title, icon: icon, spacing: spacing)
             PolkaCloseButton(title: close.title, close: close.perform)
         }
         .padding(.leading, PolkaSpace.lg)
@@ -38,47 +37,22 @@ struct PolkaPanelHeader: View {
     }
 }
 
-/// What a panel's header has besides (the assistant's; canvas B-24, NE-24): its icon on a disc of `on`, one more
-/// button before the ×, and under both, with no rule between, the panel's own row.
-struct PolkaPanelCard {
-    /// The button before the ×; nil while there is nothing behind it.
-    var more: More?
-
-    struct More {
-        let title: String
-        let icon: PolkaIconName
-        let id: String
-        let perform: () -> Void
-    }
-}
-
-/// A panel's icon and title at the start of its bar, with the card's own button at the end.
+/// A panel's icon and title at the start of its bar.
 private struct PolkaPanelTitle: View {
     let title: String
     let spoken: String
     let icon: PolkaIconName?
-    let card: PolkaPanelCard?
     let spacing: CGFloat
 
     var body: some View {
         HStack(spacing: spacing) {
             if let icon {
-                PolkaIcon(icon, size: card == nil ? PolkaMeasure.iconLarge : PolkaMeasure.iconMedium)
+                PolkaIcon(icon, size: PolkaMeasure.iconLarge)
                     .frame(width: PolkaSize.panelIconTile, height: PolkaSize.panelIconTile)
                     .foregroundStyle(PolkaColor.ink)
-                    .background(card == nil ? Color.clear : PolkaColor.on, in: Circle())
             }
             PolkaBarTitle(title: title, spoken: spoken, style: PolkaType.titlePanel)
                 .frame(maxWidth: .infinity, alignment: .leading)
-            if let more = card?.more {
-                Button(action: more.perform) {
-                    PolkaIcon(more.icon, size: PolkaBarMeasure.icon).frame(width: PolkaSize.touchMin, height: PolkaSize.touchMin)
-                }
-                .buttonStyle(PolkaPressStyle(cornerRadius: PolkaSize.touchMin / 2))
-                .accessibilityLabel(more.title)
-                .help(more.title)
-                .accessibilityIdentifier(more.id)
-            }
         }
     }
 }
@@ -99,27 +73,20 @@ struct PolkaCloseButton: View {
 }
 
 /// The bar of a panel that is a window over the whole width (IN-47): its title in the middle of the window, and the ×. Its words
-/// keep whole as a panel's header's do: where they do not fit one line, on two. A card's bar is its header, at the left (NE-24).
+/// keep whole as a panel's header's do: where they do not fit one line, on two.
 struct PolkaPanelWindowBar: View {
     let title: String
     var titleSpoken: String?
-    var icon: PolkaIconName?
-    var card: PolkaPanelCard?
     let close: PolkaAction
 
     var body: some View {
-        PolkaWindowBar(height: PolkaBarMeasure.panelWindow, ruled: card == nil, close: close) {
-            if card == nil {
-                ViewThatFits(in: .horizontal) {
-                    words(title)
-                    words(title.polkaInTwo)
-                }
-                // As much free at the left as the × takes at the right.
-                .padding(.leading, PolkaSize.control + PolkaSpace.sm)
-            } else {
-                PolkaPanelTitle(title: title, spoken: titleSpoken ?? title, icon: icon, card: card, spacing: PolkaSpace.sm)
-                    .padding(.leading, PolkaSpace.sm)
+        PolkaWindowBar(height: PolkaBarMeasure.panelWindow, close: close) {
+            ViewThatFits(in: .horizontal) {
+                words(title)
+                words(title.polkaInTwo)
             }
+            // As much free at the left as the × takes at the right.
+            .padding(.leading, PolkaSize.control + PolkaSpace.sm)
         }
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
