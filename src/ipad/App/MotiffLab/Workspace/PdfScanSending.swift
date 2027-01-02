@@ -9,6 +9,8 @@ final class PdfScanSending {
     private let target: ScanTarget
     private var job: ScanJobRecord?
     private var wanted = true
+    /// The job was asked no more, for it did not answer.
+    private var gaveUp = false
     private let pause: (Double) async -> Void
     /// The job given up on while the server still had it.
     private(set) var lost: Job?
@@ -33,7 +35,7 @@ final class PdfScanSending {
         let resumed = job != nil
         var read = await answer(pdf, pages: pages, hear: hear)
         // The server has the job no more: the pages go again, as the musician asked.
-        if resumed, wanted, case .failure(let why)? = read, why.isJobGone {
+        if resumed, wanted, !gaveUp, case .failure(let why)? = read, why.isJobGone {
             job = nil
             read = await answer(pdf, pages: pages, hear: hear)
         }
@@ -42,7 +44,7 @@ final class PdfScanSending {
             forget()
             return .failure(.stopped)
         }
-        if case .failure(let why)? = read, let job, why == .offline || why == .unreachable(target.address) {
+        if case .failure(let why)? = read, let job, gaveUp || why == .offline || why == .unreachable(target.address) {
             lost = Job(record: job, address: target.address)
             self.job = nil
         }
@@ -51,13 +53,15 @@ final class PdfScanSending {
     }
 
     private func answer(_ pdf: (name: String, data: Data), pages: Int, hear: (ScanJobStatus) -> Void) async -> Result<(result: ScanResult, job: ScanJobRecord?), ScanProblem>? {
-        var last: ScanJobStatus?
+        // Of a job gone on with, until the server says more.
+        var last = job.map { ScanJobStatus.beforeSending(pages: $0.pages, waking: false) }
         return await ScanServer.readByJob(fileName: pdf.name, data: pdf.data, pages: pages, to: target, job: job, keep: { job = $0 }, hear: { status in
             if status.state != "waking" { last = status }
             if wanted { hear(status) }
         }, wanted: { wanted }, missed: { why, asks in
             if wanted, let last { hear(last.unheard(offline: why == .offline)) }
-            return asks < ScanJobs.mostAsks
+            gaveUp = asks >= ScanJobs.mostAsks
+            return !gaveUp
         }, pause: pause)
     }
 

@@ -145,9 +145,13 @@ final class PdfScanSendingTests: XCTestCase {
         XCTAssertEqual(reading.page, 1, "where the pages were stays")
         XCTAssertEqual(ScanSupport.sent("DELETE", "jobs/j1"), 0, "the server goes on with it")
 
-        StubAPI.answer(["http://scan.test/jobs/j1": status("done", "read", "read")])
-        reading.send(to: target)
+        said = []
+        reading.send(to: target) { _ in
+            said.append(reading.progress.sent?.state)
+            StubAPI.answer(["http://scan.test/jobs/j1": self.status("done", "read", "read")])
+        }
         try await ScanSupport.wait("the notes", seconds: 60) { reading.step == .ready }
+        XCTAssertEqual(said, ["offline"], "said at once while there is still none")
         XCTAssertEqual(ScanSupport.sent("POST", "jobs"), 1, "not sent twice")
         try await ScanSupport.wait("deleted") { ScanSupport.sent("DELETE", "jobs/j1") == 1 }
     }
@@ -155,9 +159,10 @@ final class PdfScanSendingTests: XCTestCase {
     /// The same of a silent server; a job it has no more is sent again.
     func testAJobTheServerHasNoMoreIsSentAgain() async throws {
         let (reading, _) = try await scan()
-        server(ScanSupport.answer(503, ""))
+        server(ScanSupport.answer(500, ""))
         reading.send(to: target) { _ in }
-        try await ScanSupport.wait("given up") { reading.step == .unsent(.unreachable(ScanSupport.server)) }
+        try await ScanSupport.wait("given up") { if case .unsent = reading.step { true } else { false } }
+        XCTAssertEqual(ScanSupport.sent("DELETE", "jobs/j1"), 0, "a failing server may still read it")
         StubAPI.answer(["http://scan.test/jobs/j1": ScanSupport.answer(404, #"{"message": "No such job."}"#)])
         reading.send(to: target) { _ in StubAPI.answer(["http://scan.test/jobs/j1": self.status("done", "read", "read")]) }
         try await ScanSupport.wait("sent again") { ScanSupport.sent("POST", "jobs") == 2 }

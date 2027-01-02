@@ -80,7 +80,10 @@ final class PdfNotesReading: ObservableObject, PdfNotesTurn {
     var mayAsk: Bool { ![.queued, .reading, .placing, .ready].contains(step) }
 
     /// That the pages sent came to nothing was told already.
-    var isTold: Bool { unsent.isTold }
+    var isTold: Bool {
+        guard case .unsent = step else { return false }
+        return unsent.isTold
+    }
 
     /// The page being read, of `count`; of pages sent, how many are read.
     var page: Int { progress.sent?.progress.done ?? progress.page }
