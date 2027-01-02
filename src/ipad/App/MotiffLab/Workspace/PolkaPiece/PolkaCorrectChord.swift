@@ -7,6 +7,8 @@ struct PolkaCorrectChord: View {
     let title: String
     /// The bar its words name; nil where they name none.
     var bar: Int?
+    /// Under other rows of a card: a rule parts it from them.
+    var ruled = false
     let text: UIText
     /// Opens the sheet of the bar of this number.
     let correct: (Int) -> Void
@@ -23,6 +25,7 @@ struct PolkaCorrectChord: View {
 
     var body: some View {
         if !bars.isEmpty {
+            if ruled { PolkaRule() }
             PolkaAssistantActionButton(title: title, icon: .pencil, chevron: true) {
                 if let only = Self.opens(bars, named: bar) { correct(only) } else { choosing = true }
             }

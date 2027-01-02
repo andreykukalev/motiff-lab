@@ -100,7 +100,9 @@ final class PolkaAssistantTests: XCTestCase {
         XCTAssertNil(PolkaAssistantFootLine.of(standing: nil, hasPro: nil), "not known yet")
         XCTAssertEqual(PolkaAssistantFootLine.of(standing: nil, hasPro: false), .pro)
         XCTAssertEqual(PolkaAssistantFootLine.of(standing: "mentor.offline", hasPro: false), .offline)
-        XCTAssertNil(PolkaAssistantFootLine.of(standing: "mentor.pro", hasPro: false), "the card says it")
+        XCTAssertEqual(PolkaAssistantFootLine.of(standing: "mentor.pro", hasPro: false), .pro, "after a question sent too")
+        for note in ["mentor.pro", "mentor.offline", nil] { XCTAssertNil(PolkaAssistantObstacle.of(standing: note), "the line says it, no card") }
+        XCTAssertEqual(PolkaAssistantObstacle.of(standing: "mentor.signIn"), "mentor.signIn")
         XCTAssertNil(PolkaAssistantFootLine.of(standing: "mentor.signIn", hasPro: false))
     }
 

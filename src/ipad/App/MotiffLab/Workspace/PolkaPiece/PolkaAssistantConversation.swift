@@ -12,9 +12,6 @@ struct PolkaAssistantConversation: View {
     let observationCards: AssistantObservationCards
     let open: (PolkaAssistantLinks.Way) -> Void
     let details: (() -> Void)?
-    /// «Проверить ещё раз».
-    let check: () -> Void
-    let send: () -> Void
     let scroll: ScrollViewProxy
 
     private static let obstacle = "obstacle"
@@ -25,6 +22,8 @@ struct PolkaAssistantConversation: View {
     private var text: UIText { session.text }
     private var exchanges: [AssistantExchange] { conversations.current?.exchanges ?? [] }
     private var asked: AssistantExchange? { desk.asked?.exchange }
+    /// Why there is no answer, where a card says it.
+    private var obstacle: String? { PolkaAssistantObstacle.of(standing: desk.standing) }
     /// Where the question of this conversation is on its way, in words; nil while none is.
     private var writing: String? { desk.askedHere == nil ? nil : desk.phase.key.map { text[$0] } }
 
@@ -63,10 +62,8 @@ struct PolkaAssistantConversation: View {
         }
         // Once some of it is there, its own card says that it goes on.
         if desk.askedHere?.reply?.isEmpty ?? true, let writing { PolkaAssistantCard { PolkaAssistantWaiting(words: writing) }.id(Self.waiting) }
-        if let note = desk.standing, !offline {
-            PolkaAssistantObstacle(note: note, desk: desk, question: desk.question, consent: consent, text: text, open: open,
-                                   check: check, send: send)
-                .id(Self.obstacle)
+        if let obstacle {
+            PolkaAssistantObstacle(note: obstacle, consent: consent, text: text) { open(.signIn) }.id(Self.obstacle)
         }
         if !begun, let unread = conversations.unread { PolkaMissingLine(words: text[unread]) }
         if !begun, offline {
@@ -86,7 +83,7 @@ struct PolkaAssistantConversation: View {
 
     private func appeared() {
         // Why a question got no answer while the panel was closed is told before anything else.
-        if let note = desk.standing, note != RelayProblem.offline.note {
+        if obstacle != nil {
             left?.scroll = 0
             left?.last = Self.newest(desk, conversations)
             return showNewest()
@@ -102,7 +99,7 @@ struct PolkaAssistantConversation: View {
     /// Scrolls to what stands in the way, from its start, for the consent is longer than the panel (B-24d), else to the newest question's answer from its start; with none yet, to the line that says
     /// where the question is.
     private func showNewest() {
-        if let note = desk.standing, note != RelayProblem.offline.note {
+        if obstacle != nil {
             scroll.scrollTo(Self.obstacle, anchor: .top)
         } else if let here = desk.askedHere, here.reply == nil {
             scroll.scrollTo(Self.waiting, anchor: .bottom)
@@ -113,7 +110,7 @@ struct PolkaAssistantConversation: View {
 
     /// The question went and is over: its answer is shown from its start, unless it already is, or what stood in its way.
     private func settled(_ asked: AssistantExchange) {
-        if desk.standing != nil {
+        if obstacle != nil {
             scroll.scrollTo(Self.obstacle, anchor: .top)
         } else if asked.reply == nil, let exchange = exchanges.first(where: { $0.id == asked.id }), exchange.note != AssistantBrokenOff.stopped {
             scroll.scrollTo(exchange.id, anchor: .top)
@@ -139,29 +136,23 @@ struct PolkaAssistantConversation: View {
         }
     }
 
-    /// The question's answer where it says more than that it is done, or its parts, with why there is no more of it; the
-    /// words of one kept by 1.x; or why there is none; the last two with the way to ask again.
+    /// The question's answer where it says more than that it is done, or its parts, with why there is no more of it, unless
+    /// the musician stopped it (canvas B-24l); the words of one kept by 1.x; or why there is none.
     @ViewBuilder private func reply(_ exchange: AssistantExchange) -> some View {
         if let reply = exchange.reply {
             if !reply.isEmpty {
                 PolkaAssistantAnswer(session: session, exchange: exchange, answer: reply, leads: exchange.note != nil || exchange.id == asked?.id,
-                                     writing: exchange.id == asked?.id ? writing : nil, details: details, ask: nil)
+                                     writing: exchange.id == asked?.id ? writing : nil, details: details)
             }
-            if let note = exchange.note { unanswered(exchange, AssistantBrokenOff.line(note)) }
+            if let note = exchange.note, note != AssistantBrokenOff.stopped { unanswered(AssistantBrokenOff.line(note)) }
         } else if let earlier = exchange.earlier {
             PolkaAssistantCard { PolkaAssistantLine(words: earlier) }
-        } else if let note = exchange.note {
-            unanswered(exchange, exchange.done == nil ? note : PolkaAssistantSpoken.unanswered(note))
+        } else if let note = exchange.note, note != AssistantBrokenOff.stopped {
+            unanswered(exchange.done == nil ? note : PolkaAssistantSpoken.unanswered(note))
         }
     }
 
-    /// Without the way to ask again where the app did something for the question: it would do it twice.
-    private func unanswered(_ exchange: AssistantExchange, _ line: String) -> some View {
-        PolkaAssistantCard {
-            VStack(alignment: .leading, spacing: PolkaSpace.md) {
-                PolkaAssistantLine(words: text[line])
-                if exchange.done == nil { PolkaAssistantAskAgain(session: session, desk: desk, question: desk.question, exchange: exchange) }
-            }
-        }
+    private func unanswered(_ line: String) -> some View {
+        PolkaAssistantCard { PolkaAssistantLine(words: text[line]) }
     }
 }

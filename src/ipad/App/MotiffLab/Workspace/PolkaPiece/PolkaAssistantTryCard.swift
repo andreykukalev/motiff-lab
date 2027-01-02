@@ -2,7 +2,7 @@ import SwiftUI
 
 /// What the assistant offers for the draft (canvas DR-14, B-53; brief 4.14.7), under its answer: in words what the try would be, «Не надо» and
 /// «Положить пробой», and «Послушать» before either. The newest one shows on the sheet by itself; only the musician puts it. Decided on, or away from
-/// the draft it is of, one line says how it stands.
+/// the draft it is of, only its words stay.
 struct PolkaAssistantTryCard: View {
     let proposal: AssistantPlaceProposal
     /// It is the last thing offered.
@@ -16,20 +16,12 @@ struct PolkaAssistantTryCard: View {
             VStack(alignment: .leading, spacing: PolkaSpace.md) {
                 if let title = proposal.title { Text(title).polkaText(PolkaType.answerLead).accessibilityAddTraits(.isHeader) }
                 if !proposal.explanation.isEmpty { PolkaAssistantLine(words: proposal.explanation) }
-                if proposal.state != .proposed {
-                    line(proposal.state == .accepted ? "polkaDraft.asked.put" : "polkaDraft.asked.left")
-                } else if let draft = drafts.open, draft.id == proposal.draft, let shown = proposal.shown {
+                if proposal.state == .proposed, let draft = drafts.open, draft.id == proposal.draft, let shown = proposal.shown {
                     PolkaAssistantTryChoice(proposal: proposal, offer: shown, newest: newest, draft: draft, sound: draft.sound, offers: drafts.offers,
                                             conversations: conversations, text: text)
-                } else {
-                    line("polkaDraft.asked.elsewhere")
                 }
             }
         }
-    }
-
-    private func line(_ key: String) -> some View {
-        PolkaAssistantLine(words: text[key], style: PolkaType.caption, colour: PolkaColor.textMuted)
     }
 }
 
@@ -50,11 +42,9 @@ private struct PolkaAssistantTryChoice: View {
                                  accept: PolkaAction(title: text["polkaDraft.offer.put"], perform: put), id: "ml-assistant-try")
             PolkaRule()
             let sounds = sound.playing && offers.shown == offer && draft.row?.offered == true
-            PolkaAssistantActionButton(title: text[sounds ? "polkaDraft.offer.pause" : "polkaDraft.asked.hear"], icon: sounds ? .pause : .play) { offers.hear(offer) }
+            PolkaAssistantActionButton(title: text[sounds ? "polkaDraft.offer.pause" : "polkaDraft.asked.hear"], icon: sounds ? .pause : .play, dark: true) { offers.hear(offer) }
                 .accessibilityIdentifier("ml-assistant-try-hear")
                 .task(id: newest) { if newest { offers.show(offer) } }
-        } else {
-            PolkaAssistantLine(words: text["polkaDraft.asked.elsewhere"], style: PolkaType.caption, colour: PolkaColor.textMuted)
         }
     }
 

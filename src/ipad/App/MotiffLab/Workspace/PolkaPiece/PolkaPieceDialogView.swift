@@ -42,7 +42,7 @@ struct PolkaPieceDialogView: View {
         case .conversation(let chat):
             PolkaNameDialog(title: text["polkaPiece.assistant.chats.rename.title"], field: text["polkaPiece.name.field"],
                             action: text["polkaPiece.assistant.chats.rename"], text: text,
-                            line: text["polkaPiece.assistant.chats.rename.line"], initial: chat.name ?? "", mayBeEmpty: true,
+                            initial: chat.name ?? "", mayBeEmpty: true,
                             save: { session.tools.assistant.conversations.rename(chat.id, $0) }, close: close)
         }
     }

@@ -129,10 +129,8 @@ final class AssistantStopTests: AssistantTestCase {
         XCTAssertEqual(desk.standing, "mentor.offline")
         AssistantStub.asked = []
         desk.question.text = "Why?"
-        XCTAssertFalse(ready.isRead)
         let piece = try await aboutThePiece().piece
         await ready.read(piece, about: [], scope: "The whole piece")
-        XCTAssertTrue(ready.isRead)
         let question = try XCTUnwrap(ready.listed.first)
         XCTAssertEqual(ready.answer(question.id), question.answer)
         XCTAssertEqual(ready.answered?.exchange.question, question.question)

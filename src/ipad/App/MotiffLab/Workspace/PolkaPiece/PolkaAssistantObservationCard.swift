@@ -1,32 +1,37 @@
 import SwiftUI
 
 /// The card of «Запомни это» under an answer (canvas B-24h): the musician's words in a field they can correct, «Записать»
-/// and «Не надо». Written or left, one line says so, and «Вернуть как было» brings the card back.
+/// and «Не надо». Written, it stands as what the app did by words
+/// (B-24e): a line, and «Вернуть как было», which brings the card back. Left with «Не надо», nothing of it shows.
 struct PolkaAssistantObservationCard: View {
     let offer: AssistantObservationOffer
     @ObservedObject var cards: AssistantObservationCards
     let text: UIText
 
     var body: some View {
-        PolkaAssistantCard {
-            if offer.state == .offered {
-                PolkaAssistantObservationForm(offer: offer, cards: cards, text: text)
-            } else {
-                VStack(alignment: .leading, spacing: PolkaSpace.md) {
-                    PolkaAssistantLine(words: text[said])
-                    if let failure = cards.failures[offer.id] { PolkaProblemLine(line: text[failure.problem.words]).id(failure.id) }
-                    VStack(spacing: 0) {
-                        PolkaRule()
-                        PolkaAssistantActionButton(title: text["polkaPiece.assistant.back"], icon: .undo) {
-                            Task { await cards.takeBack(offer.id) }
-                        }
-                        .disabled(cards.busy.contains(offer.id))
-                        .accessibilityIdentifier("ml-assistant-remember-back")
-                    }
-                }
+        VStack(spacing: 0) {
+            switch offer.state {
+            case .offered: PolkaAssistantCard { PolkaAssistantObservationForm(offer: offer, cards: cards, text: text) }
+            case .written: PolkaAssistantCard { written }
+            case .declined: EmptyView()
             }
         }
         .onChange(of: offer.state) { _, _ in UIAccessibility.post(notification: .announcement, argument: text[said]) }
+    }
+
+    private var written: some View {
+        VStack(alignment: .leading, spacing: PolkaSpace.md) {
+            PolkaAssistantLine(words: text[said])
+            if let failure = cards.failures[offer.id] { PolkaProblemLine(line: text[failure.problem.words]).id(failure.id) }
+            VStack(spacing: 0) {
+                PolkaRule()
+                PolkaAssistantActionButton(title: text["polkaPiece.assistant.back"], icon: .loop) {
+                    Task { await cards.takeBack(offer.id) }
+                }
+                .disabled(cards.busy.contains(offer.id))
+                .accessibilityIdentifier("ml-assistant-remember-back")
+            }
+        }
     }
 
     /// How the card stands, in the words it shows first.

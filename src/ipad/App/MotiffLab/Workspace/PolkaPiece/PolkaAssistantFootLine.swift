@@ -8,8 +8,9 @@ enum PolkaAssistantFootLine: Equatable {
     /// «Свои вопросы входят в Pro · Подробнее», said nowhere else.
     case pro
 
-    /// Before a gate, which says itself what to do, there is none.
+    /// Before signing in and the consent, whose card says itself what to do, there is none.
     static func of(standing: String?, hasPro: Bool?) -> Self? {
+        if standing == RelayProblem.pro.note { return .pro }
         if AssistantRecovery.isGate(standing) { return nil }
         if standing == RelayProblem.offline.note { return .offline }
         return hasPro == false ? .pro : nil
@@ -43,11 +44,11 @@ struct PolkaAssistantFootLineView: View {
             Text(text[line == .offline ? RelayProblem.offline.note : "polkaPiece.assistant.pro"]).polkaText(PolkaType.label.medium)
                 .multilineTextAlignment(.leading)
         }
-        .foregroundStyle(PolkaColor.textMuted)
+        .foregroundStyle(PolkaColor.text2)
     }
 
     private var act: some View {
         Text(text[line == .offline ? "polkaPiece.assistant.offline.check" : "polkaPiece.assistant.pro.more"]).polkaText(PolkaType.label)
-            .foregroundStyle(checking ? PolkaColor.nodata : PolkaColor.ink).underline().fixedSize()
+            .foregroundStyle(checking ? PolkaColor.nodata : PolkaColor.ink).fixedSize()
     }
 }

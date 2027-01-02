@@ -30,7 +30,7 @@ stands in the way, the conversations, the consent and its card. The panel that d
   under its own conversation only, E-assistant-1; it grows with the answer's parts), `phase`, `standing` (why there is
   no answer now), `hasPro`; `opened`, `accountChanged` and `check` (`/assistant/status`; a gate is said only once a question is sent,
   E-assistant-12), `send`, `agree`, `notNow`, `leave` (the piece closes, E-assistant-13; its panel closed,
-  the answer is written on, E-assistant-15), `stop` («Остановить», E-assistant-26), `askAgain`.
+  the answer is written on, E-assistant-15), `stop` («Остановить», E-assistant-26), `askAgain` (no button for it on the canvas: not shown).
   `AssistantQuestion`: the field's words, up to 1000; sent, they stand in the conversation, and with no answer they are back in the
   field, or in the conversation where other words were written meanwhile (E-assistant-27).
 - `AssistantPlaces.swift` (1.33, #1450; canvas NT-14, NT-15): `AssistantPlaces`, pure: the places attached to the question or the
@@ -70,7 +70,7 @@ stands in the way, the conversations, the consent and its card. The panel that d
 - `AssistantStore.swift`: the conversations by piece, all of them, in `ConversationFiles` ([platform](platform.md)); `change`
   edits what is kept by then, off the main thread, in order; a damaged file set aside, never written over (E-assistant-7).
 - `AssistantStates.swift`: `AssistantPhase`, `AssistantStanding` (the note of
-  what the API says, and the `line` under it), `AssistantBrokenOff` (the line under the parts of an answer that broke
+  what the API says), `AssistantBrokenOff` (the line under the parts of an answer that broke
   off), `AssistantRecovery` (what to do about a note; `isGate`, `isOfQuestion`).
 - `AnswerLinks.swift` (2026-12-09): `AnswerLink`, what a cited fact or a term opens (a chord, a key, a place, a term), by
   `AssistantAnswer.link(of:)`; the panel shows a term's line and a fact's bars, the chord's and the key's cards wait.
