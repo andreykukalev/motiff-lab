@@ -36,6 +36,8 @@ final class PolkaChordRound: ObservableObject {
     /// Whether a try stands in the piece somewhere in what sounds: the chords are of what is written, so there are none there.
     var tried: (Range<Double>) -> Bool = { _ in false }
     private var reading: Task<Void, Never>?
+    /// Whether the round turns on once the bars are read (`begin`).
+    private var begins = false
     private var following: Set<AnyCancellable> = []
 
     init(piece: OpenPiece, score: ScoreController, player: Player, text: UIText) {
@@ -110,10 +112,16 @@ final class PolkaChordRound: ObservableObject {
     /// Turns the round on or off. On, the chords sound in place of the piece's notes at once, also while playing, and
     /// stand over the bars; off, the notes sound again. Changes what the player sounds and what the page shows.
     func set(_ value: Bool) {
+        begins = false
         guard value != on, !value || (offered && stretch != nil) else { return }
         on = value
         player.sound.chords = value ? stretch : nil
         followAgain()
+    }
+
+    /// Turns the round on, in a place just taken once its bars are read; the place gone meanwhile, it stays off.
+    func begin() {
+        if bars.isEmpty { begins = true } else { set(true) }
     }
 
     /// The chords of what sounds are followed by `watcher` with the round off, `marks` whether they stand over the notes; nil ends it.
@@ -167,6 +175,7 @@ final class PolkaChordRound: ObservableObject {
     /// The bars of what sounds now. A round that is on goes on with them, or ends where they hold no chord to sound.
     private func take(_ read: [Bar]) {
         bars = read
+        if begins { set(true) }
         guard on || !watched.isEmpty else { return }
         if on {
             on = offered && stretch != nil

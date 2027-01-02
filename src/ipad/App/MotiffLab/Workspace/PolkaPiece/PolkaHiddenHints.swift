@@ -95,21 +95,6 @@ struct PolkaHintsCard: View {
     var body: some View { hints.frame(width: min(PolkaToolMeasure.hints, room ?? .infinity)) }
 }
 
-/// Which hand is hidden (brief 4.9.1: both, or one), the hints taken staying.
-struct PolkaHiddenHands: View {
-    @ObservedObject var hiding: PolkaHiddenNotes
-    let text: UIText
-
-    var body: some View {
-        PolkaSegments(name: text["polkaPiece.hidden.hands"], options: [
-            PolkaOption(value: PlayerHands.left, title: text["polkaPiece.hands.left"]),
-            PolkaOption(value: PlayerHands.both, title: text["polkaPiece.hands.both"]),
-            PolkaOption(value: PlayerHands.right, title: text["polkaPiece.hands.right"]),
-        ], selection: Binding(get: { hiding.closed.hands }, set: { hiding.setHands($0) }))
-        .accessibilityIdentifier("ml-hidden-hands")
-    }
-}
-
 /// The hiding on a bar for VoiceOver: a bar with hidden notes says so (E-closed-15); «Сыграл иначе» (brief 4.9.4, 6.8.8),
 /// the action of the page's mark under the bar: while the notes are open after a try the bar's element says whether it
 /// is marked and has the action that sets the mark or takes it off (`ClosedNotes.toggleDiffers` lets only the place's

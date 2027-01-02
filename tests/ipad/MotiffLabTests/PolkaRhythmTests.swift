@@ -91,4 +91,9 @@ final class PolkaShownWhereTests: XCTestCase {
         shown.placeChosen()
         XCTAssertEqual(shown.stretch(hasPlace: true), .chosen, "another place chosen")
     }
+
+    func testThePlacesFiguresAreCountedInWords() {
+        XCTAssertEqual(PolkaRhythmFacts.patternsHere(2, UIText.of("ru")), "В этом месте два ритмических рисунка.")
+        XCTAssertEqual(PolkaRhythmFacts.patternsHere(1, UIText.of("en")), "This place has one rhythmic figure.")
+    }
 }

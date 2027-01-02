@@ -3,7 +3,7 @@ import SwiftUI
 /// «Пальцы» of «Помощь в чтении» (canvas IN-29, IN-30, IN-47; brief 4.10.22), for the musician's place or the whole piece, as the switch says while they
 /// show (PolkaWhereShown):
 /// «Показывать в нотах» draws music-core's fingering for its notes, printed, only at the points of the way chosen and around the
-/// digits the musician wrote, which it never changes; under it the ways to choose from, one where both draw the same. A touch
+/// digits the musician wrote, which it never changes; under it the ways to choose from, one where both draw the same, each a row of the card. A touch
 /// of a note in the notes opens the 1–5 row here (PolkaFingerDigits): the digit is the musician's own, in pencil, and the
 /// suggested ones fit it. Where a try stands in the place there are neither (PolkaTryStandsLine). The digits follow the place and stay in the notes as the panel closes (`ScoreFingering`).
 struct PolkaFingersHelp: View {
@@ -44,12 +44,8 @@ struct PolkaFingersHelp: View {
         if let tried = standing.over(score.fingering.stretch) {
             PolkaTryStandsLine(standing: standing, one: tried, text: text).polkaToolRow()
         } else {
-            VStack(alignment: .leading, spacing: PolkaSpace.md) {
-                ways
-                ownDigit
-            }
-            .padding(.vertical, PolkaSpace.xs)
-            .polkaToolRow()
+            ways
+            ownDigit.padding(.vertical, PolkaSpace.xs).polkaToolRow()
             // Once the row stands.
             .onChange(of: fingering.picked?.noteId) { _, note in
                 if note != nil, fingering.taking == .panel { Task { scroll.scrollTo(Self.digits) } }
@@ -57,29 +53,31 @@ struct PolkaFingersHelp: View {
         }
     }
 
-    /// The ways in one card, one under another, the one chosen on its own ground; one alone is no choice.
+    /// The ways, each a row of the card with its circle (canvas IN-29).
     @ViewBuilder private var ways: some View {
-        let own = score.fingering.ownShown, ways = fingering.ways(own: own), shown = fingering.way(own: own)?.strategy
-        if !ways.isEmpty {
-            PolkaMoreHeading(words: text[ways.count == 1 ? "polkaPiece.fingers.ways.1" : "polkaPiece.fingers.ways.2"])
-            VStack(spacing: 0) {
-                ForEach(ways, id: \.strategy) { way in
-                    if way.strategy != ways.first?.strategy { PolkaRule() }
-                    if ways.count == 1 {
-                        Text(name(way)).polkaText(PolkaType.label).foregroundStyle(PolkaColor.ink)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .padding(.horizontal, PolkaSpace.lg).padding(.vertical, PolkaSpace.sm)
-                            .frame(maxWidth: .infinity, minHeight: PolkaSize.control, alignment: .leading)
-                    } else {
-                        PolkaChoiceRow(title: name(way), chosen: way.strategy == shown, action: { score.fingering.choose(way: way.strategy) }, framed: false)
-                            .accessibilityIdentifier("ml-fingers-way-\(way.strategy)")
-                    }
-                }
-            }
-            .polkaRaised()
-        }
+        let own = score.fingering.ownShown, shown = fingering.way(own: own)?.strategy
+        ForEach(fingering.ways(own: own), id: \.strategy) { way in row(way, chosen: way.strategy == shown) }
         if fingering.suggestion?.unfingered.isEmpty == false {
-            PolkaMissingLine(words: text["polkaPiece.fingers.unfingered"])
+            PolkaMissingLine(words: text["polkaPiece.fingers.unfingered"]).polkaToolRow()
+        }
+    }
+
+    private func row(_ way: FingeringAnswer.Way, chosen: Bool) -> some View {
+        VStack(spacing: 0) {
+            PolkaRule(colour: PolkaColor.line)
+            Button { score.fingering.choose(way: way.strategy) } label: {
+                HStack(spacing: PolkaSpace.md) {
+                    PolkaChoiceMark(chosen: chosen)
+                    Text(name(way)).polkaText(PolkaType.label).foregroundStyle(PolkaColor.ink).multilineTextAlignment(.leading)
+                    Spacer(minLength: 0)
+                }
+                .padding(.horizontal, PolkaToolMeasure.lead)
+                .padding(.vertical, PolkaSpace.sm)
+                .frame(maxWidth: .infinity, minHeight: PolkaToolMeasure.choice, alignment: .leading)
+            }
+            .buttonStyle(PolkaPressStyle(cornerRadius: 0))
+            .polkaSelected(chosen)
+            .accessibilityIdentifier("ml-fingers-way-\(way.strategy)")
         }
     }
 
@@ -88,7 +86,6 @@ struct PolkaFingersHelp: View {
         let why = score.fingering.keeping.why
         Text(text[why ?? "polkaPiece.fingers.touch"]).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
             .fixedSize(horizontal: false, vertical: true)
-            .padding(.horizontal, PolkaSpace.sm)
             .background(alignment: .topLeading) { if why == nil { PolkaFingerNote(score: score, text: text) } }
         if fingering.taking == .panel, fingering.picked != nil {
             PolkaFingerDigits(score: score, text: text).id(Self.digits)

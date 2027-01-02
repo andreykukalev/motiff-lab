@@ -3,13 +3,11 @@ import SwiftUI
 /// What «Ритм» holds in its card of «Инструменты» (canvas B-41, B-43; brief 4.4.12–4.4.14): «Ритм без высоты» sounds the chosen place
 /// as its rhythm alone, each hand on one sound (PolkaRhythmModel; the shelf's repeat, speed and hand work on as usual); «Счёт над
 /// нотами» writes the count over the notes, where its switch says (B-43, TL-03; PolkaWhereShown); «Ритм двух рук одной полосой» is a view of the panel «Падающие ноты»; «Как устроен
-/// ритм этого места» opens what the app reads of it (B-45, PolkaRhythmFacts), and stands only where the app has something to say. The rhythm
-/// alone is the place's, so without one it cannot act and the first line says so with the way to choose one
-/// (PolkaNoPlaceLine).
+/// ритм этого места» opens what the app reads of it (B-45, PolkaRhythmFacts). The rhythm
+/// alone and what it is made of are the place's: with none chosen they take the line with the cursor (PolkaToolsLine; TL-03).
 struct PolkaRhythmContents: View {
     let session: PolkaPieceSession
     @ObservedObject var rhythm: PolkaRhythmModel
-    @ObservedObject var findings: PolkaRhythmFindings
     @ObservedObject var selection: SelectionModel
     /// Why nothing can sound yet.
     let soundWaits: String?
@@ -21,7 +19,6 @@ struct PolkaRhythmContents: View {
     init(session: PolkaPieceSession, soundWaits: String?, hands: @escaping () -> Void, facts: @escaping () -> Void) {
         self.session = session
         rhythm = session.tools.rhythm
-        findings = session.tools.rhythm.findings
         selection = session.score.selectionModel
         self.soundWaits = soundWaits
         self.hands = hands
@@ -30,8 +27,11 @@ struct PolkaRhythmContents: View {
 
     private var text: UIText { session.text }
 
-    /// Why a row cannot act: no place is chosen.
-    private var waits: String? { PolkaNoPlaceLine.waits(selection.selection, text) }
+    private var alone: Binding<Bool> {
+        Binding { rhythm.alone } set: { on in
+            if on { session.offers.line.inPlace { rhythm.soundAlone(true) } } else { rhythm.soundAlone(false) }
+        }
+    }
 
     /// Where the count stands, or that there is none.
     private var countDetail: String {
@@ -42,9 +42,8 @@ struct PolkaRhythmContents: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            if selection.selection == nil { PolkaNoPlaceLine(session: session).polkaToolRow() }
             PolkaToggle(title: text["polkaPiece.rhythm.alone"], detail: text["polkaPiece.rhythm.alone.detail"],
-                        isOn: Binding(get: { rhythm.alone }, set: { rhythm.soundAlone($0) }), unavailable: waits ?? soundWaits)
+                        isOn: alone, unavailable: soundWaits)
                 .polkaToolRow()
             VStack(alignment: .leading, spacing: PolkaSpace.sm) {
                 PolkaToggle(title: text["polkaPiece.rhythm.counting"], detail: text[countDetail],
@@ -57,11 +56,8 @@ struct PolkaRhythmContents: View {
             .polkaToolRow()
             PolkaToolLink(title: text["polkaPiece.rhythm.hands"], detail: text["polkaPiece.rhythm.hands.detail"], action: hands)
                 .accessibilityIdentifier("ml-rhythm-hands")
-            // Only where the app has something to say of the place's rhythm (brief 7.1 rule 19).
-            if findings.facts?.isEmpty == false {
-                PolkaToolLink(title: text["polkaPiece.rhythm.facts"], detail: text["polkaPiece.rhythm.facts.hint"], action: facts)
-            }
+            PolkaToolLink(title: text["polkaPiece.rhythm.facts"], detail: text["polkaPiece.rhythm.facts.hint"]) { session.offers.line.inPlace { facts() } }
+                .accessibilityIdentifier("ml-rhythm-facts-open")
         }
-        .task(id: selection.selection.map { $0.onset..<$0.end }) { await findings.read() }
     }
 }
