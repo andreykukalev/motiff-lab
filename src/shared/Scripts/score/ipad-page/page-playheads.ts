@@ -16,6 +16,7 @@ import { places, placesOn } from "./page-selection.js";
 import { shortPress } from "./page-sheet.js";
 import { followAgain, heard } from "./page-sounding.js";
 import { besideView, showPlace } from "./page-turning.js";
+import { reportFall } from "./page-fall-sheet.js";
 import { followTurnsAgain } from "./page-following.js";
 import { drawLeadBar } from "./page-lead-bar.js";
 import { cursorRests } from "./page-phrase-divide.js";
@@ -226,15 +227,17 @@ export function cursorPlace(): { x: number; top: number; bottom: number; page: n
  * comes to report it.
  */
 export function reportPlayheadAway(): void {
-    if (!playhead.shown) {
-        reportAway(-1);
-        return;
-    }
+    const away = playhead.shown && outOfSight();
+    reportAway(away ? playhead.bar : -1);
+    reportFall(away);
+}
+
+/** Whether the cursor, as it was last drawn, is out of sight. */
+function outOfSight(): boolean {
     const shownTop = window.scrollY + READING_LINE_PX - 16;
     const shownBottom = window.scrollY + window.innerHeight - PILL_ROOM_PX;
     // «По страницам»: a page beside the view, or under the next page's top half, is out of sight too (decision 22).
-    const away = playhead.bottom < shownTop || playhead.top > shownBottom || besideView([{ x: playhead.x, page: playhead.page, top: playhead.top }]);
-    reportAway(away ? playhead.bar : -1);
+    return playhead.bottom < shownTop || playhead.top > shownBottom || besideView([{ x: playhead.x, page: playhead.page, top: playhead.top }]);
 }
 
 /** Sets a style only when it changes, so an unchanged value does not make the browser lay out or paint again. */

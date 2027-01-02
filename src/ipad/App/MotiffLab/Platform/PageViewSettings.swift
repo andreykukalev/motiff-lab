@@ -33,8 +33,17 @@ struct PageViewSettings: Equatable, Sendable {
         var turning: Turning
         var size: Size
         var ahead = false
+        /// The sheet stands over the falling notes, two lines of it (page-fall-sheet.ts); nil: it does not.
+        var fall: Fall?
 
-        var page: [String: Any] { ["turning": turning.rawValue, "size": size.rawValue, "ahead": ahead] }
+        /// Which screen they are on: on a tall one the sheet is always as wide as it.
+        enum Fall: String { case wide, tall }
+
+        var page: [String: Any] {
+            var told: [String: Any] = ["turning": turning.rawValue, "size": size.rawValue, "ahead": ahead]
+            if let fall { told["fall"] = fall.rawValue }
+            return told
+        }
 
         /// Whether a half page ahead can come in this view: the pages turning one view at a time, one page to a view, so
         /// at «Целиком» and «По ширине», never «Лентой» or «Две рядом» (the page's rule, page-turning.ts `aheadPart`).

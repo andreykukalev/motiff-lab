@@ -64,17 +64,20 @@ final class PolkaFallingWindowTests: XCTestCase {
         XCTAssertEqual(back, 1, "the former way back is forgotten")
     }
 
-    /// The cursor is brought into view in the notes' lower room once, and not by a panel closed meanwhile.
-    func testTheCursorIsBroughtIntoViewOnceAsItOpens() async throws {
+    /// It is seen once the notes' page has told how high it stands, and not if it was closed meanwhile.
+    func testItIsSeenOnceItsHeightIsKnown() async throws {
         let (kit, window) = try await opened()
         defer { kit.close() }
         window.present(at: 480)
-        XCTAssertEqual(window.takeCursor(), 480)
-        XCTAssertNil(window.takeCursor())
+        XCTAssertNil(window.seen)
+        await until { window.seen != nil }
+        XCTAssertEqual(window.seen, .falling)
         window.close()
+        XCTAssertNil(window.seen)
         window.present(at: 960)
         window.close()
-        XCTAssertNil(window.takeCursor())
+        try await Task.sleep(for: .milliseconds(200))
+        XCTAssertNil(window.seen)
     }
 
     /// A panel at the side and the falling notes are never there together: the one opened last is seen, the other closes.
@@ -150,6 +153,9 @@ final class PolkaFallingWindowTests: XCTestCase {
         XCTAssertEqual(PolkaHandsRhythm.stretch(round: 0, beats: beats), beats.span(bars: first.number...min(last.number, first.number + most * 3 / 4 - 1)))
         XCTAssertEqual(PolkaHandsRhythm.stretch(round: last.end - 1, beats: beats), beats.span(bars: max(first.number, last.number - most / 4)...last.number))
         XCTAssertNil(PolkaHandsRhythm.stretch(round: 0, beats: BarBeats()), "before the beats are read")
+        let inner = try XCTUnwrap(beats.span(bars: first.number + 2...first.number + 3))
+        XCTAssertEqual(PolkaHandsRhythm.stretch(of: inner, beats: beats), first.start..<inner.upperBound, "a place with the bars that lead into it")
+        XCTAssertEqual(PolkaHandsRhythm.stretch(of: inner, beats: BarBeats()), inner)
         let start = try XCTUnwrap(PolkaHandsRhythm.stretch(round: 0, beats: beats))
         XCTAssertTrue(PolkaHandsRhythm.reaches(start, round: 0, beats: beats))
         XCTAssertEqual(PolkaHandsRhythm.reaches(start, round: start.upperBound - 1, beats: beats), start.upperBound == last.end)

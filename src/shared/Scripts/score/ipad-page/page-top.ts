@@ -8,6 +8,7 @@ import { anchorAt, type AnchorSpan, lineOf, systemSpans } from "../view-anchor.j
 import { state } from "./page-state.js";
 import { holdView } from "./page-foot.js";
 import { keepView, pagesOfView } from "./page-turning.js";
+import { fallStands, standUpper } from "./page-fall-sheet.js";
 import { heldOver, holdOver, type KeptLine, keptLine, noteBoxes, setOver, stoodAt, wholeInRoom } from "./page-kept-line.js";
 import { moveFrom } from "./page-motion.js";
 import { travel } from "./page-travel.js";
@@ -115,12 +116,16 @@ function turnedAt({ at, place }: KeptLine, before: number, spans: readonly Ancho
  * back in the room before, the notes stand as they stood there, if nobody moved them nor chose another line meanwhile. Where
  * the pages end too soon for that, room is held under them; not after a turn of the iPad, which makes both sides of the room
  * others: there the notes fill the screen, the line kept the same share of it down. `within`: the room is the same and the systems will lie elsewhere (page-layout.ts
- * `layoutInView`); then no paper is laid, and the line stands as near to its height as the pages reach.
+ * `layoutInView`); then no paper is laid, and the line stands as near to its height as the pages reach. Over the falling notes the upper
+ * of the two lines stays at the view's top (page-fall-sheet.ts).
  */
 export function keepTop(within = false): () => void {
     const now = room();
     if (!within && same(now, laid)) {
         return keepView;
+    }
+    if (!within && fallStands()) {
+        return standUpper;
     }
     const spans = () => (state.geometry === null ? [] : systemSpans(state.geometry.systems, state.geometry.bars, pagesOfView()));
     // In the same room the page stands where it is scrolled now, told or not yet.

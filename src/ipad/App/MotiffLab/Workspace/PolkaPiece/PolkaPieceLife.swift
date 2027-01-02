@@ -90,10 +90,11 @@ extension PolkaPieceSession {
     }
 
     /// «Вид страницы» for the screen's shape and the room a panel leaves; sight-reading turns the pages one at a time, whatever was chosen, as its cover
-    /// turns them by a tap or a swipe; over the falling notes they are one sheet across the width.
+    /// turns them by a tap or a swipe; over the falling notes they are one sheet, two lines of it in view (`PolkaFallHeight`).
     func showPageView(landscape: Bool, beside: Bool, atSight: Bool = false) {
         var shown = PageViewModel.shared.settings.shown(landscape: landscape, beside: beside, atSight: atSight)
-        if tools.window.open, !atSight { (shown.turning, shown.size) = (.scroll, .width) }
+        tools.window.height.landscape = landscape
+        if tools.window.seen != nil, !atSight { (shown.turning, shown.size, shown.fall) = (.scroll, .width, landscape ? .wide : .tall) }
         score.showPageView(shown)
     }
 

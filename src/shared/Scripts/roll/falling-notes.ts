@@ -105,6 +105,13 @@ export class FallingNotes implements LaneTarget, EditedView {
         this.wake();
     }
 
+    /** The lanes stand at `tick` while the cursor is out of sight; null: at the cursor (`SoundLine.look`). */
+    look(tick: number | null): void {
+        this.sound.look(tick);
+        this.fitKeys();
+        this.wake();
+    }
+
     step(step: ZoomStep): void {
         this.zoom.step(step);
         this.rescale.end();
@@ -317,10 +324,11 @@ export class FallingNotes implements LaneTarget, EditedView {
                 marked.add(note.pitch);
             }
         }
-        const drawn = JSON.stringify([held, ...marked]);
+        const { away } = this.sound;
+        const drawn = JSON.stringify([held, away, ...marked]);
         if (drawn !== this.marked) {
             this.marked = drawn;
-            this.painter.drawMarks(layout, marked, held);
+            this.painter.drawMarks(layout, marked, { held, away });
         }
     }
 }

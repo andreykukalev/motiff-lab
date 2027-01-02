@@ -1,5 +1,5 @@
 // How many bars the two hands' rhythm shows from the line of the sound on (roll-rhythm.ts; behavior.md, part 9; canvas IN-10,
-// IN-50): each opening begins with two, and after that only the musician's own steps and pinch change them, whatever bars come. One owner of the number, told to the controls Swift draws in the lanes' own words
+// IN-50): each opening begins with the canvas' five, and after that only the musician's own pinch or VoiceOver's step changes them, whatever bars come. One owner of the number, told to Swift in the lanes' own words
 // (ZoomReport). Pure, so Node tests it.
 
 import type { ZoomReport, ZoomStep } from "./fall-zoom.js";
@@ -12,8 +12,8 @@ export interface RhythmRoom {
 }
 
 /** What an opening shows. */
-const OPENING_BARS = 2;
-/** The most bars the steps go to, none narrower than two touch targets. */
+const OPENING_BARS = 5;
+/** The most bars in view, none narrower than two touch targets. */
 const MOST_BARS = 16;
 const NARROWEST_TOUCHES = 2;
 

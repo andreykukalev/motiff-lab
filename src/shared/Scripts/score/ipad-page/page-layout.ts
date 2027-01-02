@@ -39,6 +39,7 @@ import { forgetSheet, reportSheet } from "./page-sheet-view.js";
 import { drawPlaceOffer } from "./page-place-offer.js";
 import { forgetGoneTo } from "./page-gone-to.js";
 import { coverCut } from "./page-cut-line.js";
+import { fallPage, fallScrolled, fallStands, forgetFallLines, refitFallSheet, sizeFallSheet } from "./page-fall-sheet.js";
 
 /** What each engraved page holds, read when it is shown. */
 let engraved: PageGeometry[] = [];
@@ -56,6 +57,7 @@ export function show({ pages, timemap, moves = false }: Parameters<PageCommands[
     forgetSheet();
     forgetRings();
     forgetSignRooms();
+    forgetFallLines();
     forgetGone();
     // Other pages: no card shows at a mark of the ones before (r-1), and no half of a page of before over them (a new
     // layout on other lines, the notes corrected; E-score-23), not even for the frame before the view is told again.
@@ -95,7 +97,11 @@ export function standingPages(): readonly PageGeometry[] {
  */
 export function layout(): LaidOut {
     forgetGoneTo();
+    sizeFallSheet();
     stand();
+    if (refitFallSheet()) {
+        stand();
+    }
     // The signs by hand need other room between the systems than they had (another width, other pages): once more, with it.
     if (signsNeedRoom()) {
         stand();
@@ -178,6 +184,11 @@ export function inView(): PagesInView {
     if (pages.length === 0) {
         return { first: 0, last: 0, count: 0 };
     }
+    // Over the falling notes the pages lie one over another's blank foot: the one of the upper line is read.
+    const fall = fallStands() ? fallPage() : undefined;
+    if (fall !== undefined) {
+        return { first: fall, last: fall, count: pages.length };
+    }
     const across = turningPages() ? pages.filter((page) => {
         const box = page.getBoundingClientRect();
         return box.right > 1 && box.left < window.innerWidth - 1;
@@ -244,6 +255,7 @@ export function listenScroll(): void {
         noteTop();
         cancelAnimationFrame(scrolling);
         scrolling = requestAnimationFrame(() => {
+            fallScrolled();
             reportPages();
             reportSheet();
             reportPlayheadAway();

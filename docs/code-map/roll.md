@@ -13,7 +13,7 @@ Tests: `tests/shared/fall-*.test.mjs`, `falling-notes.test.mjs` (the whole view 
   scale anew), `position`, `step`, and what the fingers ask (`LaneTarget`); it tells its host `drag`, `seek`, `paper`, `key`, `zoom`.
   Draws a frame only while something moves.
 - `sound-line.ts`: `SoundLine`, the one owner of what stands at the line of the sound: the player's place (`fall-clock.ts`), the one the
-  musician leads it to (`grab`, `lead`, `release`) or the one it glides to after a tap, and the stretch that comes with it
+  musician leads it to (`grab`, `lead`, `release`) or the one it glides to after a tap, or the line on the screen while the cursor is scrolled away (`look`, `away`), and the stretch that comes with it
   (`fall-stretch.ts`). The lanes make it (`FallingNotes.sound`) and the two hands' rhythm shares it.
 - `fall-clock.ts`: `SoundClock`, the one owner of the sound's place between the player's words (about 30 a second):
   `hear`, `at`, `repeat` (the place goes over its end into its start and never back; outside the place, straight on).
@@ -38,7 +38,7 @@ Tests: `tests/shared/fall-*.test.mjs`, `falling-notes.test.mjs` (the whole view 
 - `roll-palette.ts`: the kit's tokens read once per theme: `palette`, `measures`, written only by `readPalette`.
 - `roll-rhythm.ts` (B-42; canvas IN-10): `RollRhythm`, the two hands' rhythm as one strip that runs from right to left under a line of
   the sound that stands, in the lanes' place: music-core's `rhythm.hands` laid out by `rhythm-layout.ts` (`rhythmScene`, `lineAt`, pure)
-  on one canvas, as wide as `rhythm-zoom.ts` says (`RhythmZoom`, whole bars). A finger leads it as the lanes, a tap on a stroke posts `seek`, beside
+  with what sounded before (`rhythm-past.ts`, `RhythmPast`: the bars that led into a place, the times round since) on one canvas, as wide as `rhythm-zoom.ts` says (`RhythmZoom`, whole bars). A finger leads it as the lanes, a tap on a stroke posts `seek`, beside
   the strokes and on the hands' names `blank`.
 
 The musician leading the lanes is the playhead dragged (`playback/playhead-drag.ts`: the grid, the place kept until the

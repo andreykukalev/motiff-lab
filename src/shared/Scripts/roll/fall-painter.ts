@@ -32,9 +32,8 @@ export interface EditedLanes {
 
 /** A black key's length as a share of a white one's (canvas IN-05: 59.2 of 99). */
 const BLACK_LENGTH = 0.6;
-/** Under the keys, and between two white ones (canvas IN-05: 3 and 1.5). */
-const KEYS_FOOT = 3;
-const KEYS_APART = 1.5;
+/** The line between two white keys, which lie side by side down to the view's foot (canvas IN-05 to IN-11). */
+const KEYS_APART = 1;
 /** A bar's number stands this much over its line, and never higher than this under the view's top. */
 const NUMBER_LIFT = 13;
 const NUMBER_TOP = 30;
@@ -51,7 +50,7 @@ const STEP_DASH = [2, 5];
 /** Where the keys lie under the line, and how long the black ones are. */
 export function keysAt(layout: FallLayout): { top: number; length: number; black: number } {
     const top = layout.line + layout.keyGap;
-    const length = Math.max(0, layout.height - KEYS_FOOT - top);
+    const length = Math.max(0, layout.height - top);
     return { top, length, black: length * BLACK_LENGTH };
 }
 
@@ -103,8 +102,8 @@ export class FallPainter {
         }
     }
 
-    /** The keys marked and the sound's line over the keys' upper edge, thicker while the musician leads it (`held`). */
-    drawMarks(layout: FallLayout, marked: ReadonlySet<number>, held: boolean): void {
+    /** The keys marked and the sound's line over the keys' upper edge, thicker while the musician leads it (`held`), no cursor while that is out of sight (`away`). */
+    drawMarks(layout: FallLayout, marked: ReadonlySet<number>, { held, away }: { held: boolean; away: boolean }): void {
         const { width, height, line, keys } = layout;
         const context = prepare(this.marks, width, height);
         context.clearRect(0, 0, width, height);
@@ -112,7 +111,7 @@ export class FallPainter {
         const beside = keys.boxes.filter((key) => marked.has(key.pitch) || (key.black && (marked.has(key.pitch - 1) || marked.has(key.pitch + 1))));
         drawKeys(context, layout, beside, (key) => marked.has(key.pitch) ? palette.keyOn : palette.keyBlack);
         const thick = held ? measures.soundLineHeld : measures.soundLine;
-        context.fillStyle = palette.playhead;
+        context.fillStyle = away ? palette.barLine : palette.playhead;
         context.fillRect(0, line - thick / 2, width, thick);
         context.beginPath();
         context.moveTo(width - measures.headHeight, line);
@@ -151,7 +150,7 @@ function drawKeys(context: CanvasRenderingContext2D, layout: FallLayout, boxes: 
         const apart = key.black ? 0 : KEYS_APART;
         context.fillStyle = fill(key);
         context.beginPath();
-        context.roundRect(key.left + apart / 2, at.top, key.width - apart, key.black ? at.black : at.length, measures.keyRadius);
+        context.roundRect(key.left + apart / 2, at.top, key.width - apart, key.black ? at.black : at.length, key.black ? measures.keyRadius : 0);
         context.fill();
     }
 }

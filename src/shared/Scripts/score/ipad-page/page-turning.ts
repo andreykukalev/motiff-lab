@@ -17,6 +17,7 @@ import { showPage } from "./page-navigation.js";
 import { aheadCovers, aheadShown, hideAhead, partOn, showAhead, type AheadPart } from "./page-ahead.js";
 import { turnedByHand } from "./page-following.js";
 import { heldReach, ownReach, releaseFoot } from "./page-foot.js";
+import { setFallSheet, standUpper } from "./page-fall-sheet.js";
 import { lineAround, topFor } from "./page-whole-line.js";
 import { stepWithin } from "./page-cut-line.js";
 import { goTo, rideTo, scrollView } from "./page-top.js";
@@ -69,7 +70,9 @@ export function viewAtSize(): { first: number; size: PageSize; count: number } |
 export function pageView(given: Parameters<PageCommands["pageView"]>[0]): void {
     const next = pageViewOf(given);
     const kept = turningPages() ? firstAt(first, chosen?.size, next.size) : Math.max(1, inView().first);
-    const same = chosen !== null && chosen.turning === next.turning && chosen.size === next.size;
+    const fall = given.fall === "wide" || given.fall === "tall" ? given.fall : null;
+    const otherSheet = setFallSheet(fall);
+    const same = chosen !== null && chosen.turning === next.turning && chosen.size === next.size && !otherSheet;
     const other = turningPages() !== (next.turning === "pages");
     const show = (): void => {
         hideAhead();
@@ -81,15 +84,19 @@ export function pageView(given: Parameters<PageCommands["pageView"]>[0]): void {
             document.body.dataset.size = next.size;
             layout();
         }
-        if (turningPages()) {
+        if (fall !== null) {
+            if (!same) {
+                standUpper();
+            }
+        } else if (turningPages()) {
             // Told again as a panel comes or goes: the page stays where it is.
             showView(kept, same ? window.scrollY : 0);
         } else if (!same) {
             showPage({ page: kept, instant: true });
         }
     };
-    // The first view a piece is told, as it opens, is no change of one.
-    if (same || chosen === null || pages().length === 0) {
+    // The first view a piece is told, as it opens, is no change of one, and over the falling notes it is their two lines that stand.
+    if (same || chosen === null || fall !== null || pages().length === 0) {
         show();
     } else {
         changeView(show, kept, other);

@@ -3,6 +3,7 @@
 // (`webkit.messageHandlers.score`, Swift's PageEvent.Kind) with what each carries. The page (score/ipad-page) is typed
 // against it. The names are tests/contracts/score-page.json, which tests/shared/score-page-contract.test.mjs checks
 // against this file and the page, and ScorePageContractTests against Swift; Swift reads the payloads by hand.
+import type { FallStop } from "./fall-sheet.js";
 import type { DragMessage } from "../playback/playhead-drag.js";
 import type { NumberedBar } from "./bar-numerals.js";
 import type { ChordLegend } from "./chord-legend.js";
@@ -44,6 +45,18 @@ export interface PageMove {
     scale: number;
     x: number;
     y: number;
+}
+
+/** The sheet over the falling notes in `wide` and `tall` rooms: a tall one it always fills. */
+export type FallShape = "wide" | "tall";
+
+/** The sheet over the falling notes, all as shares of the room's width: how high one line and the two shown are, the highest room they have use of, the sheet's width now, and how wide it is in what room. */
+export interface FallSheet {
+    line: number;
+    two: number;
+    most: number;
+    share: number;
+    stops: FallStop[];
 }
 
 /** The pages under the reading line, from 1, and how many there are; 0 for none. */
@@ -202,7 +215,11 @@ export interface PageCommands {
     /** No card shows at the mark the page follows any more (r-1): it stops telling where the mark is (`markMoved`). */
     markForgotten(): void;
     /** «Вид страницы» for the screen's shape (0036 section 3): how the pages turn and their size (page-turn.ts). */
-    pageView(chosen: { turning?: string; size?: string; ahead?: boolean }): void;
+    pageView(chosen: { turning?: string; size?: string; ahead?: boolean; fall?: string }): void;
+    /** The two lines on the screen that are to stand over the falling notes, the upper one with the bar at `at` where it is told (page-fall-sheet.ts); null with no notes. */
+    fallLines(asked: { at?: number }): FallSheet | null;
+    /** A finger holds the edge of their panel (`on`), and the notes are laid out once, or it let go; `stand`: the lines told last are to stand whole at the height there is. */
+    fallHold(asked: { on: boolean; stand?: boolean }): FallSheet | null;
     /** The app gives the notes another room next and moves them there itself: where the page stands is noted (page-motion.ts). */
     leave(): void;
     /** Once the notes stand in the room given since `leave`: how their page came there; null where no page was in view. `more`: the way goes on with another call. */
@@ -296,6 +313,8 @@ export interface PageEvents {
     playheadAway: number;
     /** What of the piece the screen shows (page-sheet-view.ts), whenever that changes. */
     sheet: SheetView;
+    /** Over the falling notes: the line the musician scrolled to, by its first bar, while the cursor's is out of sight; null while it is not. */
+    fall: { tick: number | null };
     /** The number of a bar read with doubts touched: the bar's printed number; or the button of pages not read: the first. */
     checkFlag: number;
     unreadPage: number;

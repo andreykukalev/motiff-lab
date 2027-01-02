@@ -125,6 +125,9 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
 - `page-whole-line.ts`: `wholeLine`, a system with everything engraved on it (its beams too, which a bar's `ink` leaves out),
   the phrases' numbers over it and the marks at its noteheads;
   `lineAround` and `topFor`, the system of a place and where the view's top goes for it, for every scroll to a place.
+- `page-fall-sheet.ts` (behavior.md, 4.4.9): the sheet over «Падающие ноты»: which two lines stand there and how wide the sheet is (`fallLines`, `setFallSheet` by `pageView`'s
+  `fall`, `fallHold` while a finger leads the panel's edge), by the pure rules of `../fall-sheet.ts`; `standUpper` and `followOnFallSheet` bring a line to the view's top, `fall` tells the app
+  where the lanes stand while the cursor is scrolled away. Tests: `fall-sheet.test.mjs`, `tests/pages/fall-sheet.mjs`.
 - `page-cut-line.ts` (BP-11): `onlyWholeLines`, told while the panels are away, and in sight-reading (`data-concert`): clean paper (`.cut-line`, a touch of it is
   `blank`) over the system the view's foot cuts, a column of pages at a time (the pure rule `../cut-line.ts`), laid by
   `layout` and once the notes rest, gone while they move (`listenCutLine`); `stepWithin`, how far a turn within a page goes

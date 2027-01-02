@@ -367,7 +367,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, FingerScore, 
             markEvent(event)
         case let .place(start, end):
             placeTapped?(start..<max(end, start + 1))
-        case .heads, .laid, .sheet:
+        case .heads, .laid, .sheet, .fall:
             drawnPlaces.took(event)
         case .drag(let gesture):
             playheadGestured?(gesture)

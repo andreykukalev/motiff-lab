@@ -632,7 +632,6 @@
   --polka-measure-lane-left: #B27F22;
   --polka-measure-lane-count-width: 78px;
   --polka-measure-lane-count-number: 18px;
-  --polka-measure-lane-count-arrow: 12px;
   --polka-measure-lane-menu-width: 232px;
   --polka-measure-lane-menu-row: 52px;
   --polka-measure-lane-gap: 4px;
@@ -645,8 +644,16 @@
   --polka-measure-lane-hand-radius: 7px;
   --polka-measure-lane-swatch-gap: 7px;
   --polka-measure-lane-hands-gap: 15px;
-  --polka-measure-lane-sheet-tall: 0.41;
-  --polka-measure-lane-sheet-wide: 0.32;
+  --polka-measure-lane-sheet-least: 0.88;
+  --polka-measure-lane-panel-least: 300px;
+  --polka-measure-lane-height-step: 40px;
+  --polka-measure-lane-handle-room: 13px;
+  --polka-measure-lane-handle-target: 200px;
+  --polka-measure-lane-handle-over: 16px;
+  --polka-measure-lane-handle-top: 7px;
+  --polka-measure-lane-handle-width: 56px;
+  --polka-measure-lane-handle-held: 84px;
+  --polka-measure-lane-handle-line: 6px;
   --polka-measure-lane-edit-swatch-width: 14px;
   --polka-measure-lane-edit-swatch-height: 18px;
   --polka-measure-lane-edit-rim-width: 20px;
@@ -660,10 +667,9 @@
   --polka-measure-lane-half-under: 700px;
   --polka-measure-lane-number: 16px;
   --polka-measure-lane-sound-line: 3px;
-  --polka-measure-lane-fade: 26px;
   --polka-measure-lane-rhythm-row: 52px;
   --polka-measure-lane-rhythm-stroke: 6px;
-  --polka-measure-lane-rhythm-bridge: 8px;
+  --polka-measure-lane-key-radius: 3px;
   --polka-measure-lane-keys-share: 0.29;
   --polka-measure-lane-keys-least: 54px;
   --polka-measure-lane-keys-most: 84px;

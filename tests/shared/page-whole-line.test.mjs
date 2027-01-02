@@ -14,8 +14,8 @@ test("a system is as high as everything engraved on it, not as its staves and no
     const marks = [];
     const groups = { "bar-1": { closest: (selector) => (selector === "g.system" ? { getBoundingClientRect: () => engraved } : null) } };
     Object.assign(globalThis, {
-        document: { getElementById: (id) => groups[id] ?? null, documentElement: {}, querySelectorAll: (selector) => (selector.includes('.head-mark[data-system="0"]') ? marks : []) },
-        window: { scrollX: 0, scrollY: 100 },
+        document: { createElement: () => ({ setAttribute() {}, addEventListener() {}, append() {}, classList: {}, style: {}, dataset: {} }), addEventListener() {}, getElementById: (id) => groups[id] ?? null, documentElement: {}, querySelectorAll: (selector) => (selector.includes('.head-mark[data-system="0"]') ? marks : []) },
+        window: { scrollX: 0, scrollY: 100, addEventListener() {} },
         getComputedStyle: () => ({ getPropertyValue: (name) => MEASURES[name] ?? "" }),
     });
     try {

@@ -58,6 +58,7 @@ final class RollPageContractTests: XCTestCase {
         try await page.load(Self.roll, dark: false)
         await page.theme(dark: true)
         await page.position(RollPosition(tick: 960, playing: true, at: 125))
+        await page.look(at: 1920)
         await page.passage(720..<2160, once: false, from: 1440)
         await page.names(shown: true)
         let was = DraftTryNotesAnswer.Changed.Was(pitch: 75, onset: 240, length: 240, name: "D♯")

@@ -6,8 +6,6 @@ body { margin: 0; background: var(--polka-color-paper); color: var(--polka-color
 .roll { position: absolute; inset: 0; }
 .roll canvas { position: absolute; left: 0; top: 0; display: block; touch-action: none; }
 .roll[hidden] { display: none; }
-/* The lanes come out of the paper at the top edge. */
-.roll::after { content: ""; position: absolute; inset: 0 0 auto; height: var(--polka-measure-lane-fade); background: linear-gradient(var(--polka-color-paper), transparent); pointer-events: none; }
 /* The two hands' rhythm in the lanes' place (roll-rhythm.ts). */
 .roll-rhythm { position: absolute; left: 0; top: 0; display: block; touch-action: none; }
 .roll-rhythm[hidden] { display: none; }

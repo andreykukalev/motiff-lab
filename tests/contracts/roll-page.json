@@ -1,6 +1,6 @@
 {
   "note": "The roll page's contract (decision record 0031, step 12; the v0.7 blueprint's B7): the functions of window.roll in src/ipad/App/Web/roll.js, the app's RollCommand; the keys of the messages the page posts, the app's RollEvent.Kind (its first message, the string \"ready\", is no event); an example of each function's argument and of each message, with exactly the fields roll.js reads (at any depth) or posts, except the arrays of music-core's payload and the rhythm, which roll.js passes on whole; and the steps of the scale (fall-zoom.ts, ZoomStep), the app's RollZoomStep. No function answers anything. Checked by tests/shared/roll-page-contract.test.mjs and tests/ipad/MotiffLabTests/RollPageContractTests.swift.",
-  "commands": ["load", "theme", "position", "passage", "names", "edit", "zoom", "rhythm"],
+  "commands": ["load", "theme", "position", "look", "passage", "names", "edit", "zoom", "rhythm"],
   "events": ["zoom", "space", "seek", "blank", "drag", "key", "pick", "change"],
   "arguments": {
     "load": {
@@ -14,6 +14,7 @@
     },
     "theme": true,
     "position": { "tick": 960, "playing": true, "at": 125000 },
+    "look": 1920,
     "passage": { "start": 720, "end": 2160, "once": false, "from": 1440 },
     "names": true,
     "edit": {

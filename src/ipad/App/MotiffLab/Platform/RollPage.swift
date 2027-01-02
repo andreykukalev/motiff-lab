@@ -10,7 +10,7 @@ import WebKit
 
 /// The functions of `window.roll`; the only place that names them.
 enum RollCommand: String, CaseIterable {
-    case load, theme, position, passage, names, edit, zoom, rhythm
+    case load, theme, position, look, passage, names, edit, zoom, rhythm
 }
 
 /// A step of the lanes' scale (`fall-zoom.ts`, ZoomStep): a bar fewer or more in view, an octave fewer or more, the keys
@@ -67,6 +67,11 @@ final class RollPage {
 
     func position(_ place: RollPosition) async {
         await send(.position, ["tick": place.tick, "playing": place.playing, "at": place.at * 1000] as [String: Any])
+    }
+
+    /// The tick the lanes stand at while the cursor is scrolled out of sight; nil: at the cursor.
+    func look(at tick: Double?) async {
+        await send(.look, tick ?? NSNull())
     }
 
     /// The stretch that falls, round and round or `once`, and where the place in it begins (`from`), later than the stretch
