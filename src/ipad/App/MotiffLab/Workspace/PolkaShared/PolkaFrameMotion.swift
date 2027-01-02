@@ -130,8 +130,8 @@ final class PolkaFrameMotion: ObservableObject {
         }
     }
 
-    /// The finger leaves what stands at the foot `height` high: from there it goes.
-    func letGo(at height: CGFloat) { seen?.room.foot = height }
+    /// What stands at the foot is `height` high now, left so by the finger or in another room: from there it goes.
+    func footStands(_ height: CGFloat) { seen?.room.foot = height }
 
     private func stand(at shape: Shape) {
         runs += 1
@@ -141,15 +141,15 @@ final class PolkaFrameMotion: ObservableObject {
 
     /// Lays the notes out in `room` under the picture, and goes once their page is there.
     private func carry(_ picture: Carried, to room: Room, _ notes: PolkaCarriedNotes?) {
-        // A page on its way tells nothing of where it is seen.
-        let notes = picture.from == nil ? nil : notes
+        // A page on its way, or as a finger left it, tells nothing of where it is seen; the latter is waited for all the same.
+        let tells = picture.from != nil, notes = tells || laid?.held == true ? notes : nil
         runs += 1
         stage = .waits
         carried = picture
         carried?.move = nil
         way = 0
         layOut(in: room, notes) { motion, move in
-            motion.carried?.move = move
+            motion.carried?.move = tells ? move : nil
             motion.stage = .moves
             motion.run(way: 1) { $0.end() }
         }

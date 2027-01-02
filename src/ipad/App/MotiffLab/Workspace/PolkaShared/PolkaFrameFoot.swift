@@ -26,11 +26,11 @@ struct PolkaFrameFoot {
         self.view = AnyView(view())
     }
 
-    /// What it takes of the notes' `room`.
-    func takes(of room: CGSize) -> CGFloat { held?.lowest ?? height(room) }
+    /// What it takes of the notes' `room`, `held` by a finger or not.
+    func takes(of room: CGSize, held: Held?) -> CGFloat { held?.lowest ?? height(room) }
 
     /// How high it is drawn: under the finger, or on its way with the frame's motion from one height to another (`shown`).
-    func drawn(in room: CGSize, shown: PolkaFrameMotion.Shape) -> CGFloat {
+    func drawn(in room: CGSize, held: Held?, shown: PolkaFrameMotion.Shape) -> CGFloat {
         held?.height ?? (shown.foot && shown.room.foot > 0 ? shown.room.foot : height(room))
     }
 }
