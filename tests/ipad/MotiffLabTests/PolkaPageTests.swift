@@ -74,6 +74,7 @@ final class PolkaPageTests: XCTestCase {
     func testTheTimeAndTheBatteryAreDarkOnTheWhitePage() async throws {
         let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
         func over() -> PolkaStatusBarWindow? { scene.windows.lazy.compactMap { $0 as? PolkaStatusBarWindow }.first { !$0.isHidden } }
+        XCTAssertNil(over(), "left on the screen by an earlier test")
         let window = UIWindow(windowScene: scene)
         window.overrideUserInterfaceStyle = .dark
         let host = UIHostingController(rootView: frame(away: true))
