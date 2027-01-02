@@ -50,11 +50,15 @@ final class PdfReader {
         self.withMusic = withMusic
     }
 
+    /// The PDF of the open `piece`; nil when it has none here.
+    static func document(of piece: Int32, beside: Bool = false) async -> Data? {
+        await MusicCore.run { facadeObject(PieceCore(piece: piece).send(beside ? .sourcesPdf : .document)).flatMap { $0["pdf"] as? String }.flatMap { Data(base64Encoded: $0) } }
+    }
+
     /// Opens the copy of the PDF of the open `piece`; false when there is none to read. `beside`: the PDF kept in a piece open
     /// as its notes.
     func open(_ piece: Int32, beside: Bool = false) async -> Bool {
-        let document = await MusicCore.run { facadeObject(PieceCore(piece: piece).send(beside ? .sourcesPdf : .document)).flatMap { $0["pdf"] as? String }.flatMap { Data(base64Encoded: $0) } }
-        guard let document else { return false }
+        guard let document = await Self.document(of: piece, beside: beside) else { return false }
         return await open(fileName: "score.pdf", data: document)
     }
 

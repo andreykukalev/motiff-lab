@@ -153,7 +153,7 @@ screen that had it first; a part every app could use and that knows nothing of a
   between them, a button of its own, `ml-sources`), `PolkaSourceNotesTab`, its second button («Ноты», «Распознать», «Ноты: 3 из 5»), `PolkaSourcePlate`.
   `PolkaSourceList.swift`: the list of sources (`ml-source-row-pdf`, `-recording`, `-notes`), from the arrow. `PolkaSourceNow.swift`:
   «Сейчас открыто», the pair's and the list's rows at the top of «Ещё» in a third of the screen (SP-06; `nowRows`), put there by `PolkaMoreButton`.
-  `PolkaPdfNotesProgress.swift`: how far the reading is, in words and as a ring, a recording's too. `polkaRecordingWays` in the environment is what a recording's «Распознать» opens.
+  `PolkaPdfNotesProgress.swift`: how far the reading is, in words and as a ring, a recording's and the pages' with the scan server too. `PolkaScanTrouble.swift`: why the pages sent came to nothing (B-140), in the panel of the notes and in «Материалы пьесы», and `polkaSendsScan` in the environment, which sends them again. `polkaRecordingWays` in the environment is what a recording's «Распознать» opens.
 - `PolkaNotesReadings.swift`: `PolkaNotesReadings` (`materials.readings`), the notes being read of the piece's PDF and recordings, `stop(_:)`, and `closesStretch`, while the bars
   of a stretch cover the wave. `RecordingReading.swift`: `RecordingReading.shared`, the one recording or stretch with the scan server: `read(_:account:text:keep:)`, `progress`, `stop`.
 - «Материалы пьесы» (B-76, B-124; #1435): `PolkaMaterialsPanel.swift`, `PolkaMaterialsPanel` over `PolkaPieceMaterials`, with a menu on each row; `PolkaMaterialCard.swift`,

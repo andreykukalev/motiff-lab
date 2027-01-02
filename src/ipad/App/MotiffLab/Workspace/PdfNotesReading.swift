@@ -3,7 +3,8 @@ import Foundation
 /// The notes of one PDF piece got on the iPad (canvas PD-15 to PD-17, PD-19, PD-21, PD-22, L2-09): what the check of the PDF
 /// says of them, then read page by page when the musician asks and the turn has come (PdfNotesQueue), on while they play or
 /// leave the piece, and put into the piece's own file. The piece's screen shows how far it is and shows the notes
-/// (PolkaPdfNotes), the library its row (PolkaLibraryReading); what reads is PdfReader. Not kept over a relaunch.
+/// (PolkaPdfNotes), the library its row (PolkaLibraryReading); what reads is PdfReader, or the scan server where the musician sent it the
+/// scanned pages (PdfScanSending). Not kept over a relaunch.
 @MainActor
 final class PdfNotesReading: ObservableObject, PdfNotesTurn {
     enum Step: Equatable {
@@ -23,12 +24,21 @@ final class PdfNotesReading: ObservableObject, PdfNotesTurn {
         /// The notes are in the piece's file.
         case ready
         case failed
+        /// The pages sent came to nothing; told until they are sent again.
+        case unsent(ScanProblem)
+    }
+
+    /// How far the reading is.
+    struct Progress: Equatable {
+        /// The page the iPad reads, from 1, of `count`.
+        var page = 1
+        var count = 1
+        /// The pages with the scan server, as it told them last.
+        var sent: ScanJobStatus?
     }
 
     @Published private(set) var step = Step.none
-    /// The page being read, from 1, of `count`.
-    @Published private(set) var page = 1
-    @Published private(set) var count = 1
+    @Published private(set) var progress = Progress()
     /// The notes show at once as the piece opens with them, asked for in the top bar, rather than its PDF.
     var showsNotes = false
 
@@ -47,6 +57,8 @@ final class PdfNotesReading: ObservableObject, PdfNotesTurn {
     private var looking: Task<Void, Never>?
     /// What reads now; another, or nil, ends the reading before.
     private var reader: PdfReader?
+    /// The pages sent, in place of `reader`; another, or nil, ends what was sent before.
+    private var sending: PdfScanSending?
     private var notes: [String: Any]?
     /// What became of the work done in the notes the musician removed before these, in words; nil where there was nothing to tell.
     private(set) var followed: String?
@@ -57,6 +69,18 @@ final class PdfNotesReading: ObservableObject, PdfNotesTurn {
 
     /// Whether the notes may still be asked for: they are neither on their way nor there.
     var mayAsk: Bool { ![.queued, .reading, .placing, .ready].contains(step) }
+
+    /// The page being read, of `count`; of pages sent, how many are read.
+    var page: Int { progress.sent?.progress.done ?? progress.page }
+    var count: Int { progress.sent?.pages.count ?? progress.count }
+    /// How much of the pages sent is read; nil of pages the iPad reads.
+    var sentPercent: Int? { isSent ? 100 * page / max(count, 1) : nil }
+
+    /// What the check says of a PDF with pages only the scan server can read, while they may be sent.
+    var toSend: PdfCheck? {
+        guard mayAsk, let check = checks.result(of: file), !check.forServer.isEmpty else { return nil }
+        return check
+    }
 
     // MARK: - The piece's screen
 
@@ -72,6 +96,8 @@ final class PdfNotesReading: ObservableObject, PdfNotesTurn {
     func left(_ piece: Int32) {
         guard screen == piece else { return }
         screen = nil
+        // Pages that came back unread say so until they are sent again.
+        if case .unsent = step { return }
         if mayAsk { stop() }
     }
 
@@ -100,26 +126,65 @@ final class PdfNotesReading: ObservableObject, PdfNotesTurn {
         if case .refused = step { return }
         looking?.cancel()
         // Until the first page is read, as many as the check found with music.
-        (step, page, count) = (.queued, 1, checks.result(of: file)?.lastPage ?? 1)
+        (step, progress) = (.queued, Progress(count: checks.result(of: file)?.lastPage ?? 1))
         queue?.add(self, ahead: ahead)
+    }
+
+    /// «Отправить 5 страниц»: the musician's yes to sending this PDF to `target`, this once. Changes `step` and `progress`.
+    func send(to target: ScanTarget) {
+        guard let pages = toSend?.forServer else { return }
+        looking?.cancel()
+        sending = PdfScanSending(to: target)
+        (step, progress) = (.queued, Progress(sent: .beforeSending(pages: pages, waking: false)))
+        queue?.add(self, ahead: true)
+    }
+
+    /// The PDF as it lies, by its name; nil where it is not on this iPad.
+    func document() async -> (name: String, data: Data)? {
+        while true {
+            let piece = screen
+            var pdf: (name: String, data: Data)?
+            if let piece {
+                pdf = await PdfReader.document(of: piece).map { ("score.pdf", $0) }
+            } else if let summary = await PieceSummary.read(file), summary.id == project, case .success(let found) = await AwayPdf.document(file, summary) {
+                pdf = found
+            }
+            // Its screen came or went meanwhile.
+            if pdf != nil || screen == piece { return pdf }
+        }
     }
 
     /// The turn has come: the pages are read and the notes put into the piece's file.
     func read() async {
         guard step == .queued else { return }
+        if let sending { return await read(sending) }
         let reader = PdfReader()
         (self.reader, step) = (reader, .reading)
         let opened = await open(reader)
         guard self.reader === reader else { return reader.close() }
         guard opened else { return end(.failed) }
         while let next = reader.pages.next {
-            page = next
+            progress.page = next
             let answered = await reader.readNext()
             guard self.reader === reader else { return }
             guard answered else { return end(.failed) }
-            count = reader.pages.count
+            progress.count = reader.pages.count
         }
         await place(reader)
+    }
+
+    /// The pages sent, followed until they are read, and their notes put into the piece's file.
+    private func read(_ sending: PdfScanSending) async {
+        step = .reading
+        let pdf = await document()
+        guard self.sending === sending else { return }
+        guard let pdf else { return end(.unsent(.unreadablePdf)) }
+        let read = await sending.read(pdf) { progress.sent = $0 }
+        guard self.sending === sending else { return }
+        switch read {
+        case .failure(let problem): end(.unsent(problem))
+        case .success(let notes): await place(notes)
+        }
     }
 
     /// What `reader` has read, put into the piece's file; the check says from here on what came of the PDF.
@@ -133,8 +198,13 @@ final class PdfNotesReading: ObservableObject, PdfNotesTurn {
             end(.refused(unread))
             return await checks.keep(unread, of: file, project: project)
         }
-        step = .placing
         await checks.keep(check, of: file, project: project)
+        await place(notes)
+    }
+
+    /// `notes` put into the piece's file, whatever read them: nothing is left to stop.
+    private func place(_ notes: [String: Any]) async {
+        step = .placing
         guard await put(notes) else { return end(.failed) }
         self.notes = notes
         await finished()
@@ -156,7 +226,8 @@ final class PdfNotesReading: ObservableObject, PdfNotesTurn {
 
     private func end(_ step: Step) {
         reader?.close()
-        (reader, self.step) = (nil, step)
+        sending?.forget()
+        (reader, sending, self.step) = (nil, nil, step)
     }
 
     /// The PDF opened to be read: that of the piece on the screen, else the one its file leads to; again where the screen
@@ -220,12 +291,20 @@ final class PdfNotesReading: ObservableObject, PdfNotesTurn {
 extension PdfNotesReading: PolkaNotesReading {
     var stage: PolkaNotesStage {
         switch step {
-        case .none, .looking, .offered, .failed: .none
-        case .refused: .refused
+        case .none, .looking, .offered, .failed, .unsent: .none
+        // What the scan server reads is asked for as any other.
+        case .refused(let check): check.forServer.isEmpty ? .refused : .none
         case .queued: .queued
         case .reading: .reading(page: page, count: count, stoppable: true)
         case .placing: .reading(page: page, count: count, stoppable: false)
         case .ready: .ready
         }
+    }
+
+    var isSent: Bool { progress.sent != nil && (step == .reading || step == .placing) }
+
+    func trouble(_ text: UIText) -> String? {
+        guard case .unsent(let problem) = step else { return nil }
+        return PolkaScanWords.why(problem, text)
     }
 }

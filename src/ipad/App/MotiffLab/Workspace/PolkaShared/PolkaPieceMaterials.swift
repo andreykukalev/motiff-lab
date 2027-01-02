@@ -5,8 +5,12 @@ import SwiftUI
 @MainActor
 protocol PolkaNotesReading: ObservableObject where ObjectWillChangePublisher == ObservableObjectPublisher {
     var stage: PolkaNotesStage { get }
+    /// Its pages are with the scan server, which the panel follows page by page.
+    var isSent: Bool { get }
     /// No notes come, and the PDF is as it was.
     func stop()
+    /// Why the pages sent last came to nothing; nil where they did not.
+    func trouble(_ text: UIText) -> String?
 }
 
 /// The notes of a source that are not the main ones, on the piece's screen; what opens them is the screen's (PolkaOtherNotes).
@@ -374,7 +378,7 @@ final class PolkaPieceMaterials: ObservableObject {
             let doubtful = doubtful()
             return doubtful > 0 ? text.count("polkaPiece.source.state.doubtful", doubtful) : text["polkaPiece.source.state.there"]
         case .ready, .others: return text["polkaPiece.source.state.there"]
-        case .none, .away: return text["polkaPiece.source.state.none"]
+        case .none, .away: return text[readings.trouble(source, text) == nil ? "polkaPiece.source.state.none" : "polkaPdf.scan.failed"]
         case .refused: return text["polkaPiece.source.state.refused"]
         case .queued: return text["polkaPiece.source.state.queued"]
         case .reading(_, 1): return text["polkaPiece.source.state.reading.whole"]
