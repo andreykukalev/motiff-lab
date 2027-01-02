@@ -1,5 +1,7 @@
 import XCTest
 
+@testable import MotiffLab
+
 extension XCTestCase {
     /// Waits on the main actor for `done`, checked every 10 ms, at most `seconds`; the test then asserts what it waited
     /// for, so a wait that runs out fails there.
