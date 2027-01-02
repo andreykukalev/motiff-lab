@@ -3,7 +3,7 @@
   "protects": [
     "ROLL-01"
   ],
-  "says": "«Авто» shows as many whole bars as give four to six seconds ahead at the present tempo, a sixteenth no lower than 20, and the octaves the place's notes need; once the musician sets the scale, another place, another tempo, playing, leading the lanes and a repeat leave it as it is, until «Авто» is touched again.",
+  "says": "The falling notes open on two bars and five octaves; then only the musician changes the scale: another place, playing, leading the lanes and a repeat leave it as it is. Closed and opened again, they show two bars and five octaves once more.",
   "page": "roll",
   "fixture": "fur-elise-roll.json",
   "viewport": {
@@ -18,11 +18,6 @@
         "dark": false
       },
       "note": "the lanes open on the piece (RollController.load)"
-    },
-    {
-      "call": "tempo",
-      "with": 404,
-      "note": "♪ = 101 (PolkaLanesModel)"
     },
     {
       "call": "passage",
@@ -44,11 +39,11 @@
       "expect": {
         "marks": {
           "zoom": {
-            "bars": 3,
-            "octaves": 4
+            "bars": 2,
+            "octaves": 5
           }
         },
-        "note": "three bars are 5.3 seconds; four would be more than six"
+        "note": "the scale of every opening"
       }
     },
     {
@@ -63,31 +58,11 @@
       "expect": {
         "marks": {
           "zoom": {
-            "bars": 3,
-            "octaves": 4
-          }
-        },
-        "note": "another place under «Авто»: the same few seconds ahead"
-      }
-    },
-    {
-      "call": "tempo",
-      "with": 250,
-      "note": "slower, the sound standing"
-    },
-    {
-      "wait": 400,
-      "note": "the lanes come to it"
-    },
-    {
-      "expect": {
-        "marks": {
-          "zoom": {
             "bars": 2,
-            "octaves": 4
+            "octaves": 5
           }
         },
-        "note": "two bars are 5.8 seconds"
+        "note": "another place, the same scale"
       }
     },
     {
@@ -117,16 +92,11 @@
         "marks": {
           "zoom": {
             "bars": 4,
-            "octaves": 5
+            "octaves": 6
           }
         },
         "note": "as the musician set it"
       }
-    },
-    {
-      "call": "tempo",
-      "with": 404,
-      "note": "faster again"
     },
     {
       "call": "passage",
@@ -182,26 +152,34 @@
         "marks": {
           "zoom": {
             "bars": 4,
-            "octaves": 5
+            "octaves": 6
           }
         },
-        "note": "unchanged by the tempo, another place, playing, leading and the repeat"
+        "note": "unchanged by another place, playing, leading and the repeat"
       }
     },
     {
-      "call": "zoom",
-      "with": "auto",
-      "note": "«Авто» touched"
+      "call": "passage",
+      "with": null,
+      "note": "the panel closed"
+    },
+    {
+      "call": "passage",
+      "with": {
+        "start": 720,
+        "end": 3600
+      },
+      "note": "and opened"
     },
     {
       "expect": {
         "marks": {
           "zoom": {
-            "bars": 3,
-            "octaves": 4
+            "bars": 2,
+            "octaves": 5
           }
         },
-        "note": "the best view again"
+        "note": "two bars and five octaves again"
       }
     }
   ]

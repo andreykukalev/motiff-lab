@@ -3870,8 +3870,8 @@ Brief 4.3.15, 4.4.9 to 4.4.14, 4.6.9, 7.1 rules 13 to 19; kit rules (revision 54
 - `E-large-6` · A place with no repeated figure and no syncopation · «Разобрать» and its row are not in «Ритм»; no
   «Синкоп здесь нет», no count of findings · brief 4.6.9 («если сказать нечего, приложение молчит»), 7.1 rule 19 ·
   `PlaceRhythmTests` (music-core)
-- `E-large-7` · A tap on the two hands' strip beside the bars (the hands' names, the room under the rows) · it is
-  the empty paper's (E-paper-22); inside a bar the sound's cursor goes to that tick · BP-06 · `roll-rhythm.test.mjs`
+- `E-large-7` · A tap on the two hands' strip beside the strokes, or on the hands' names, under which strokes have gone · it is
+  the empty paper's (E-paper-22); a tap on a stroke brings its start to the line · BP-06; behavior.md, part 9 · `roll-rhythm.test.mjs`
 - `E-large-8` · «Счёт над нотами» while sight-reading · the count is not drawn there (the pages' layer;
   the card is engraved apart); it is back with the pages · self-decided, question in the pull request ·
   `page-count.test.mjs`
@@ -3887,12 +3887,11 @@ Brief 4.3.15, 4.4.9 to 4.4.14, 4.6.9, 7.1 rules 13 to 19; kit rules (revision 54
   the sheet over the falling notes as on any · review of #1080; 1.30 self-decided · none (device check)
 - `E-large-12` · A page key or pedal in the window · the next or the previous place, as the shelf's arrows by phrases, whichever view it
   shows and however the pages turn (behavior.md, 4.2.3) · `PolkaFallingWindowTests.testThePedalGoesFromPlaceToPlaceInTheWindow`
-- `E-large-13` · The sound comes to a row of the two hands' strip that is not wholly in view · the strip scrolls that
-  row to its top; a row the musician scrolled away from is not pulled back until the sound comes to another ·
-  brief 4.4.13 · `roll-rhythm.test.mjs`
+- `E-large-13` · The two hands' strip led by a finger · the music goes with it, as with the lanes: to the left forward, to the right back, never
+  before the place's start; let go it stays. The line of the sound stands still · behavior.md, part 9 · `roll-rhythm.test.mjs`
 - `E-large-14` · The panel with no place chosen · it opens at once; the notes fall from the cursor to the piece's
-  end, once, and nothing repeats; the two hands' rhythm is of the 32 bars from the cursor's on, read again as the sound leaves
-  them · IN-08; the rhythm self-decided · `PolkaFallingWindowTests`, `fall-zoom.test.mjs`, `falling-notes.test.mjs`
+  end, once, and nothing repeats; the two hands' rhythm is of 32 bars round the cursor, read again before the strip comes to
+  their end · IN-08; the rhythm self-decided · `PolkaFallingWindowTests`, `fall-zoom.test.mjs`, `falling-notes.test.mjs`
 - `E-large-15` · The usual sheet over the falling notes and over the rhythm · one sheet across the width that scrolls, whatever «Вид
   страницы» is; closed, the pages are as they were. The cursor comes into it as the panel opens, in the same motion of the notes · IN-05,
   IN-06 · self-decided · `window-sheet.mjs`
@@ -3905,19 +3904,19 @@ Brief 4.3.15, 4.4.9 to 4.4.14, 4.6.9, 7.1 rules 13 to 19; kit rules (revision 54
 - `E-large-18` · A panel at the side and «Падающие ноты» · never together: the one opened closes the other, in one motion, and seen in the one frame where
   both are still open is the one opened last · behavior.md, part 9; the frame self-decided · `PolkaFallingWindowTests.testThePanelOpenedLastIsTheOneSeen`,
   `PolkaFrameMotionTests.testWhatStandsAtTheFootComesAsThePanelGoes`
-- `E-large-19` · «−» and «+» of the two hands' rhythm · a bar fewer or more in a row, the button off at the end; «Авто» takes
-  as many as can be read, more only where all rows are then seen at once · IN-10 · `rhythm-zoom.test.mjs`
-- `E-large-20` · The window closed and opened again · the view it was left in while the piece is open; the piece opened again
-  comes back with its notes, also one left in «Крупно» of an earlier build · self-decided ·
-  `PolkaFallingWindowTests.testItComesBackInTheViewItWasLeftIn`
+- `E-large-19` · «−» and «+» of the two hands' rhythm · a bar fewer or more in view, the button off at the end; it opens on two bars in
+  any meter, and bars of another length leave that number · instruction of 1.01, part 5 (the canvas draws more of a short bar) · `rhythm-zoom.test.mjs`
+- `E-large-20` · The panel closed and opened again · the falling notes, two bars and five octaves, whatever it was left in; «Ритм двух рук» is a tap
+  away · instruction of 1.01, parts 1 and 5 · `PolkaFallingWindowTests.testEachOpeningBeginsWithTheFallingNotes`
 - `E-large-21` · A notice told while the panel is open · on the line of the map, as anywhere: the map stays under the panel · behavior.md, part 9 · none (device check)
 - `E-large-22` · One hand chosen on the shelf · only its notes fall and its octaves are shown, and the row over the lanes names it
   alone; the two hands' rhythm keeps both lines · IN-07 · `RollTests.testTheNotesOfOneHand`,
   `PolkaFallingWindowTests.testTheHandsThatPlayAreTheOnesChosen`
-- `E-large-23` · Half the screen · the colours and the scale go to a second row, the hands are squares with the hand's sign and «Авто» is its icon
-  alone; in a third the views' words take a second line before the × gives way · IN-50, IN-51 · `PolkaNarrowRowsTests.testTheLanesViewsAndTheirCloseFitAThirdOfTheScreen`
-- `E-large-24` · The panel is open and the PDF is shown · it closes, so its button is not lit over the pages; pressed there it brings
-  the lanes back in their view, and their × leads to the PDF · walk of 1.29 · `PolkaPdfBesideTests.testTheFallingNotesComeBackFromOverThePdf`
+- `E-large-23` · Half the screen, or the iPad upright · the hands' colours go and the scale goes to a second row; that the app worked the hands out itself is
+  said in every width; in a third the views' words take a second line before the × gives way · IN-50, IN-51 ·
+  `PolkaNarrowRowsTests.testTheLanesViewsAndTheirCloseFitAThirdOfTheScreen`
+- `E-large-24` · The panel is open and the PDF is shown · it closes, so its button is not lit over the pages; pressed there it opens
+  on the falling notes, and their × leads to the PDF · walk of 1.29 · `PolkaPdfBesideTests.testTheFallingNotesComeBackFromOverThePdf`
 - `E-large-25` · The cursor is off the sheet over the falling notes · the shelf's way back leads to it (E-piecemap-4) · behaviour, «Падающие ноты» · none (device check)
 - `E-large-26` · «Закладки» while the panel is open · the top bar stays whole; its list opens at the side and closes the panel (E-large-18); under 500 wide the
   button is not there (E-bookmark-9) · instruction of 1.01, part 12 · none (layout)
@@ -4400,29 +4399,23 @@ Brief 4.4.9; kit revision 123, «Полосы на клавиатуре: нот�
   the one below · left out rather than laid over something; far out only every second, fourth… bar has its number ·
   `fall-scene.test.mjs`
 - `E-fall-5` · iPadOS ends the page's process · a key held is let go and the sound led goes on, the notes come back by
-  themselves, and the scale opens anew with «Авто»: the page alone keeps it · ROLL-01's one
+  themselves, and the scale is that of an opening again: the page alone keeps it · ROLL-01's one
   exception · `RollLoadTests.testWhatIsHeldIsLetGoWhenThePageIsLost`
 - `E-fall-6` · The lanes could not be loaded · «Полосы не удалось показать.» with «Показать ещё раз» in their place; the
   notes above stay · rule 13 · `RollLoadTests.testAFailedLoadSaysSoAndALoadThatShowsNotesTakesItAway`
-- `E-fall-7` · «Авто» where no whole number of bars is four to six seconds: a bar of 3.5 seconds, or one longer than six · two bars,
-  as fewer than four seconds are too few to read ahead; a longer bar alone. Fewer bars again where a sixteenth would be lower
-  than 20, one at least (`autoBars`) · kit rules, «Падающие ноты» · `fall-zoom.test.mjs`
-- `E-fall-8` · The view changes size (a turn, the panels away, a third of the screen) · «Авто» chooses the bars anew at once; the
-  musician's own number stays, and the bars fill the new height: the row over the lanes says «3 такта» either way.
-  In a third of the screen the row's steps stand on two lines ·
-  ROLL-01 · `fall-zoom.test.mjs`, `falling-notes.test.mjs`, `PolkaNarrowRowsTests`
+- `E-fall-7` · A place of one bar, or whose notes need more than five octaves, as the panel opens · still two bars, the place coming round
+  in them; as many octaves as the notes need, never fewer · instruction of 1.01, parts 1 and 5 · `fall-zoom.test.mjs`
+- `E-fall-8` · The view changes size (a turn, the panels away, a third of the screen) · the number of bars and octaves stays, and the bars fill
+  the new height: the row over the lanes says «3 такта» either way. Where the row has no room the steps stand under it, in a third of the
+  screen on two lines · ROLL-01 · `fall-zoom.test.mjs`, `falling-notes.test.mjs`, `PolkaNarrowRowsTests`
 - `E-fall-9` · The keys an octave aside · two fingers sideways, from one C to the next, octaves always whole; or the number of octaves touched,
   with «На октаву ниже» and «На октаву выше» under it (IN-07), pale at the piano's end; the list stays open for another step ·
   behavior.md, 4.4.9 (30.12); staying open self-decided · `fall-keys.test.mjs`
-- `E-fall-10` · Another tempo with «Авто» on while the sound stands, or while a finger leads the lanes · standing, the bars are chosen at
-  once; under a finger not before it is lifted; playing, as the next bar begins or the place comes round, and the lanes come to
-  it over 200 ms, at once under Reduce Motion · «на границе такта, не посреди него» · `falling-notes.test.mjs`
+- `E-fall-10` · Another tempo while the notes fall · the same bars stay in view and go by faster or slower · ROLL-01 · `roll-zoom-kept.json`
 - `E-fall-11` · Two fingers leave a part of a bar in view · whole bars settle as they are lifted, and the row says whole ones
-  meanwhile; a touch that changes nothing leaves «Авто» on · «то же щипком» · `fall-zoom.test.mjs`
+  meanwhile · «то же щипком» · `fall-zoom.test.mjs`
 - `E-fall-12` · The piano ends inside an octave · the keys start at its lowest A or end at its highest C, still whole octaves many;
   after seven the whole keyboard, «7,4 октавы» · the number says what is in view · `fall-keys.test.mjs`, `RollTests`
-- `E-fall-13` · The tempo changes inside the place · «Авто» goes by the one at the place's start · it does not change with every
-  ritardando · `PlaybackTempoTests`
 - `E-fall-14` · The lanes let go between two notes, or just past a note's start · they stay there, on no grid and with no step back;
   Play from there strikes the notes held at the line · behavior.md, part 9 («полосы остаются там, где он поднялся») ·
   `falling-notes.test.mjs`, `roll-playhead-drag-playing.json`

@@ -40,7 +40,7 @@ export function drawEdited(context: CanvasRenderingContext2D, lanes: readonly La
         outline(context, lane, RIM.away, RIM.radius);
     }
     for (const lane of lanes.filter((each) => each.note.id === selected)) {
-        context.strokeStyle = palette.brass;
+        context.strokeStyle = palette.frame;
         context.lineWidth = FRAME.line;
         outline(context, lane, FRAME.away, FRAME.radius);
         for (const y of [lane.top - FRAME.away, lane.bottom + FRAME.away]) {

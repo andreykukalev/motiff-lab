@@ -64,13 +64,12 @@ final class RollPageContractTests: XCTestCase {
         let edit = RollEdit(step: .sixteenths, selected: "n_0002", changed: [.init(id: "n_0002", element: "n_0002", removed: false, was: was), .init(id: "n_0009", element: "n_0009", removed: false, was: nil)],
                             written: "written") { _ in }
         await page.edit(edit, names: ["C", "C♯"])
-        await page.tempo(404)
         await page.zoom(.timeOut)
         let hands = RhythmHandsAnswer(
-            bars: [.init(number: 1, onset: 0, end: 720)], beats: [0, 240, 480], right: [RhythmSpan(onset: 0, end: 240)],
+            bars: [.init(number: 1, onset: 0, end: 720)], beats: [.init(at: 0, number: 1), .init(at: 240, number: 2), .init(at: 480, number: 3)], right: [RhythmSpan(onset: 0, end: 240)],
             left: [RhythmSpan(onset: 0, end: 720)], together: [0], inferred: false
         )
-        await page.rhythm(hands, words: "The rhythm of bar 1 in two lines")
+        await page.rhythm(hands, words: RollRhythmWords(strip: "The rhythm of bar 1 in two lines", right: "right", left: "left"))
 
         XCTAssertEqual(record.calls.map(\.name).sorted(), RollCommand.allCases.map(\.rawValue).sorted(), "each function once")
         for call in record.calls {
@@ -107,7 +106,6 @@ final class RollPageContractTests: XCTestCase {
         let events = messages.flatMap(RollEvent.events(in:))
         guard case let .zoom(zoom)? = events.first(where: { Self.kind($0) == .zoom }) else { return XCTFail("a scale") }
         XCTAssertEqual(zoom.bars, 3)
-        XCTAssertFalse(zoom.auto)
         XCTAssertEqual(RollZoomStep.allCases.filter { !zoom.can($0) }, [.timeOut, .higher])
         guard case let .drag(fields)? = events.first(where: { Self.kind($0) == .drag }) else { return XCTFail("a drag") }
         XCTAssertEqual(PlayheadGesture(message: fields), .move(2400), "the lanes led are Playback's to read")

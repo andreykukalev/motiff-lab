@@ -273,7 +273,7 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   answer is not drawn over another place, E-large-3), `PolkaWhereShown.swift` (TL-03, «Где показывать»: `PolkaShownWhere`, the one rule of
   where a tool's marks stand, top of the page, place or piece, held by the count, by the names and by the fingers, each its own; the switch under their toggles),
   `PolkaFallingWindow.swift` (the panel «Падающие ноты», IN-05 to IN-10, `PolkaPieceTools.window`: the one owner of whether it is `open`
-  and of which `View` it shows, the notes falling or the two hands' rhythm; `present(back:)`, `show`, `close` by the
+  and of which `View` it shows, the notes falling at every opening or the two hands' rhythm; `present(back:)`, `show`, `close` by the
   musician, back to what it was opened from, `leave` for the notes to show something; while it is open the player plays a place once with «Повтор» off
   (`PlaybackModel.Event.once`, E-large-9), and with no place the whole piece falls once; `playing`, the hands named over the lanes;
   `takeCursor`, the cursor to bring into view in the notes' lower room, asked by `PolkaCarriedScore`. The shelf's button is `PolkaPieceSession.pressFalling`
@@ -281,7 +281,7 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   `PolkaViewCrossing.swift` (behavior.md, part 10; `PolkaViewCrossing.shared`: one view of the piece gives way to another, the PDF, «Вся пьеса», the
   falling notes: `begin` lays a picture of the window over it, `arrive`, once the new view stands, fades it and takes the chosen place to its new one)
   with `PolkaPlaceSeen.swift` (the place's line in view, found in the notes, `PolkaNotesStand`, and in the whole piece; test `PolkaPlaceSeenTests`),
-  `PolkaHandsRhythm.swift` (which stretch the two hands' rhythm is of, the place or 32 bars from the sound's line, and its reading,
+  `PolkaHandsRhythm.swift` (which stretch the two hands' rhythm is of, the place as it sounds or 32 bars round the cursor, read again before the strip comes to their end, and its reading,
   `rhythm.hands`, for `RollRhythmStrip`),
   `PolkaLanesModel.swift` (brief 4.4.9: the owner of the falling notes' page, `RollController` ([roll](roll.md)), made
   with the session and loaded by `prepare()` once the piece is open, so the window never waits for a web view: it tells
@@ -321,8 +321,8 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   `PolkaInsteadOfNotes.swift` (its views and their top bars);
   tests `PolkaAssistantActsTests.swift`, `PolkaMarkActsTests.swift` (over `PolkaActsTestCase`), `PolkaActWordsTests.swift`,
   `PolkaFallingViews.swift` (IN-05, IN-09: the panel at the notes' foot, `PolkaFrameFoot.falling`, and its height),
-  `PolkaLanes.swift` (IN-05, IN-07, IN-50: `PolkaLanes`, the one row with the two views (`PolkaLanesEnds` where they and the × have a line of their own), the hands' signs and colours,
-  the scale and the ×: `PolkaLanesZoom`, the eye of the notes' names (`PolkaNamesButton`; the choice is the device's setting `roll.noteNames`, `PolkaLanesModel.namesSetting`), «Авто», «− 2 такта +» and «− 4 октавы +», whose number opens the keys' shift by an octave (`PolkaZoom.swift`, `PolkaZoomMenu`), over the falling notes or the hands' rhythm;
+  `PolkaLanes.swift` (IN-05, IN-07, IN-50: `PolkaLanes`, the one row with the two views (`PolkaLanesEnds` where they and the × have a line of their own), the hands' colours with their names,
+  the scale and the ×: `PolkaLanesZoom`, «Т» of the notes' names (the choice is the device's setting `roll.noteNames`, `PolkaLanesModel.namesSetting`), «− 2 такта +» and «− 5 октав +», whose number opens the keys' shift by an octave (`PolkaZoom.swift`, `PolkaZoomMenu`), over the falling notes or the hands' rhythm;
   a load that failed with «Показать ещё раз»; the line of the sound as VoiceOver's adjustable element, the keyboard as one that moves the keys an octave, E-fall-9),
   `PolkaRhythmContents.swift` (B-41, B-43: «Ритм», its card; «Как устроен ритм этого места» only
   where `rhythm.place` has a finding), `PolkaRhythmFacts.swift` (B-45: «Ритм места», the repeated figures and the syncopations, each a row that

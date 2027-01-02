@@ -42,8 +42,14 @@ struct RhythmHandsAnswer: Decodable, Sendable, Equatable {
         let end: Double
     }
 
+    /// A beat and its number in its bar.
+    struct Beat: Decodable, Sendable, Equatable {
+        let at: Double
+        let number: Int
+    }
+
     let bars: [Bar]
-    let beats: [Double]
+    let beats: [Beat]
     let right: [RhythmSpan]
     let left: [RhythmSpan]
     let together: [Double]
@@ -52,7 +58,8 @@ struct RhythmHandsAnswer: Decodable, Sendable, Equatable {
     /// The answer as the roll's page takes it (`rhythm`'s "hands").
     var argument: [String: Any] {
         [
-            "bars": bars.map { ["number": $0.number, "onset": $0.onset, "end": $0.end] as [String: Any] }, "beats": beats,
+            "bars": bars.map { ["number": $0.number, "onset": $0.onset, "end": $0.end] as [String: Any] },
+            "beats": beats.map { ["at": $0.at, "number": $0.number] as [String: Any] },
             "right": right.map(\.argument), "left": left.map(\.argument), "together": together,
         ]
     }

@@ -10,13 +10,13 @@ import WebKit
 
 /// The functions of `window.roll`; the only place that names them.
 enum RollCommand: String, CaseIterable {
-    case load, theme, position, passage, names, edit, tempo, zoom, rhythm
+    case load, theme, position, passage, names, edit, zoom, rhythm
 }
 
 /// A step of the lanes' scale (`fall-zoom.ts`, ZoomStep): a bar fewer or more in view, an octave fewer or more, the keys
-/// an octave lower or higher, and «Авто», which chooses the best view again and goes on doing so.
+/// an octave lower or higher.
 enum RollZoomStep: String, CaseIterable, Sendable {
-    case timeIn, timeOut, keysIn, keysOut, lower, higher, auto
+    case timeIn, timeOut, keysIn, keysOut, lower, higher
 }
 
 /// Where the player is: its tick, whether it plays, and when it was there, in seconds of CACurrentMediaTime.
@@ -88,20 +88,22 @@ final class RollPage {
         await send(.edit, edit?.argument(names: names) ?? NSNull())
     }
 
-    /// The tempo the stretch sounds at now, in ticks a second.
-    func tempo(_ ticksPerSecond: Double) async {
-        await send(.tempo, ticksPerSecond)
-    }
-
     func zoom(_ step: RollZoomStep) async {
         await send(.zoom, step.rawValue)
     }
 
-    /// The rhythm of two hands as one strip in the lanes' place (`rhythm.hands`, with the strip's name for VoiceOver), or the lanes
-    /// again (nil).
-    func rhythm(_ hands: RhythmHandsAnswer?, words: String) async {
-        await send(.rhythm, ["hands": hands.map { $0.argument as Any } ?? NSNull(), "words": words] as [String: Any])
+    /// The rhythm of two hands as one strip in the lanes' place (`rhythm.hands`) with its words, or the lanes again (nil).
+    func rhythm(_ hands: RhythmHandsAnswer?, words: RollRhythmWords) async {
+        let said = ["strip": words.strip, "right": words.right, "left": words.left]
+        await send(.rhythm, ["hands": hands.map { $0.argument as Any } ?? NSNull(), "words": said] as [String: Any])
     }
+}
+
+/// The words of the two hands' rhythm: what VoiceOver says of it, and the hands' names before their lines.
+struct RollRhythmWords: Equatable {
+    var strip = ""
+    var right = ""
+    var left = ""
 }
 
 extension RollAnswer {

@@ -7,8 +7,8 @@ import SwiftUI
 enum PolkaLaneMeasure {
     /// kit rules, «Падающие ноты», «Полосы»: левая латунь #B27F22
     static let left = Color(polka: PolkaRGBA(0xB27F22))
-    /// canvas IN-05…IN-08: место числа со словом между «−» и «+» 108, на самый длинный из пяти языков
-    static let countWidth: CGFloat = 108
+    /// canvas IN-05, IN-06 (1.01): место числа со словом между «−» и «+» 78 из 168
+    static let countWidth: CGFloat = 78
     /// kit rules, «Падающие ноты», «Строка над полосами»: число 18/700, слово 15/500
     static let countNumber: CGFloat = 18
     /// canvas IN-07 (30.12): стрелка у числа октав 12
@@ -23,34 +23,20 @@ enum PolkaLaneMeasure {
     static let radius: CGFloat = 6
     /// canvas IN-11: имя, которое не поместилось в полосу, через 5 справа от неё
     static let nameGap: CGFloat = 5
-    /// kit rules, «Падающие ноты», «Строка над полосами»: имена нот 52×44
-    static let namesWidth: CGFloat = 52
-    /// canvas IN-50: имена нот 48×44 на половине экрана
-    static let namesHalfWidth: CGFloat = 48
-    /// canvas IN-05, IN-11: глаз с буквой «А» 30
-    static let namesIcon: CGFloat = 30
-    /// kit rules, «Падающие ноты», «Строка над полосами»: цвет руки полоской 26×16
-    static let swatchWidth: CGFloat = 26
-    /// kit rules, «Падающие ноты», «Строка над полосами»: цвет руки полоской 26×16
-    static let swatchHeight: CGFloat = 16
-    /// canvas IN-05…IN-07: скругление полоски руки 5
-    static let swatchRadius: CGFloat = 5
-    /// canvas IN-51: в половину экрана рука квадратом 28 со знаком руки цвета бумаги
-    static let handSquare: CGFloat = 28
+    /// canvas IN-06, IN-11 (1.01): «Т» 22
+    static let namesIcon: CGFloat = 22
+    /// canvas IN-06, IN-10 (1.01): цвет руки полоской 22×14
+    static let swatchWidth: CGFloat = 22
+    /// canvas IN-06, IN-10 (1.01): цвет руки полоской 22×14
+    static let swatchHeight: CGFloat = 14
+    /// canvas IN-06, IN-10 (1.01): скругление полоски руки 4
+    static let swatchRadius: CGFloat = 4
     /// canvas IN-51: скругление квадрата руки 7
     static let handRadius: CGFloat = 7
-    /// canvas IN-51: знак руки в квадрате 21
-    static let handIcon: CGFloat = 21
-    /// canvas IN-05: между левой и правой рукой 18
-    static let handsGap: CGFloat = 18
-    /// canvas IN-10: знак «руки вместе» 26×34
-    static let togetherHeight: CGFloat = 34
-    /// canvas IN-10: в знаке «руки вместе» полоса руки 11 высотой
-    static let togetherRow: CGFloat = 11
-    /// canvas IN-10: в знаке «руки вместе» скругление полос 3,5
-    static let togetherRadius: CGFloat = 3.5
-    /// canvas IN-10: в знаке «руки вместе» перемычка 6 шириной
-    static let togetherBridge: CGFloat = 6
+    /// canvas IN-06, IN-10 (1.01): от полоски руки до слова 7
+    static let swatchGap: CGFloat = 7
+    /// canvas IN-06, IN-10 (1.01): между левой и правой рукой 7 и 8
+    static let handsGap: CGFloat = 15
     /// canvas IN-05: вертикально обычный лист нот занимает 402 из 978 между шапкой окна и полкой
     static let sheetTall: CGFloat = 0.41
     /// canvas IN-06, IN-10: горизонтально обычный лист нот занимает 222 из 682 между шапкой окна и полкой
@@ -75,7 +61,7 @@ enum PolkaLaneMeasure {
     static let editGhostFaint: CGFloat = 0.75
     /// canvas B-31: «шаг сетки» 176×44
     static let editStepWidth: CGFloat = 176
-    /// canvas IN-50, IN-51: окно в половину экрана 590 (до клавиш 5, у «Авто» один значок); вертикально самое узкое целое окно 744
+    /// canvas IN-50, IN-51: окно в половину экрана 590 (до клавиш 5); вертикально самое узкое целое окно 744
     static let halfUnder: CGFloat = 700
     /// kit rules, «Падающие ноты», «Номера»: номера тактов 16/700
     static let number: CGFloat = 16
@@ -85,18 +71,16 @@ enum PolkaLaneMeasure {
     static let fade: CGFloat = 26
     /// canvas IN-10: строка ритма одной руки 52
     static let rhythmRow: CGFloat = 52
-    /// canvas IN-10: между строками рук, где номера долей, 34
-    static let rhythmBetween: CGFloat = 34
-    /// canvas IN-10: над верхней строкой, где номера тактов, 43
-    static let rhythmOver: CGFloat = 43
-    /// canvas IN-10: такты начинаются в 62 от края, слева знаки рук
-    static let rhythmGutter: CGFloat = 62
-    /// canvas IN-10, IN-50: знак руки у строки ритма 30
-    static let rhythmHand: CGFloat = 30
-    /// canvas IN-10: скругление удара 7
-    static let rhythmStroke: CGFloat = 7
+    /// canvas IN-10, IN-50 (1.01): скругление удара 6
+    static let rhythmStroke: CGFloat = 6
     /// canvas IN-10: перемычка между руками 8 шириной
     static let rhythmBridge: CGFloat = 8
+    /// canvas IN-06, IN-11 (1.01): клавиши занимают 55 из 190 под строкой панели, 0,29
+    static let keysShare: CGFloat = 0.29
+    /// canvas IN-06, IN-11 (1.01), живая проба: клавиши не ниже 54
+    static let keysLeast: CGFloat = 54
+    /// canvas IN-05 (1.01), живая проба: клавиши не выше 84
+    static let keysMost: CGFloat = 84
     /// canvas B-31: ноты пробы одной строкой над полосами 202; 232, чтобы добавочные линейки обеих рук не обрезались
     static let editSheet: CGFloat = 232
 }

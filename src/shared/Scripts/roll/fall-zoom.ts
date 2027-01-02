@@ -1,8 +1,7 @@
-// How much the falling notes show (brief, part 9; kit rules, «Падающие ноты»; canvas IN-05 to IN-08): whole bars in the view's
-// height and whole octaves across it, which the row over the lanes says in words. While «Авто» is on, the best view is
-// chosen by itself: every octave the place's notes need, and as many bars as show a few seconds ahead at the present tempo.
-// The musician's own − or + or pinch switches it off, and from then on nothing but the next one changes the bars; the
-// octaves grow only where another place's notes need more, and are back after it. FallZoom is the one owner of it all. Pure, so Node tests it.
+// How much the falling notes show (behavior.md, part 9; kit rules, «Падающие ноты»; canvas IN-05 to IN-08): whole bars in the
+// view's height and whole octaves across it, which the row over the lanes says in words. Each opening begins with two bars
+// and five octaves, or as many as the place's notes need, those notes in their middle; after that only the musician's − or +
+// or pinch changes the numbers. FallZoom is the one owner of it all. Pure, so Node tests it.
 
 import type { Span } from "../playback/playback-model.js";
 import { type KeyRange, MOST_OCTAVES, OCTAVE, octaveAside, octaveRange, octavesFor, rangeFor, shifted, whitesOf } from "./fall-keys.js";
@@ -16,17 +15,13 @@ export interface Place {
     barTicks: number;
     lowest: number;
     highest: number;
-    /** The ends of the place's own notes, where those in view reach farther: the sound is outside it. */
-    ownLowest: number;
-    ownHighest: number;
     whole: boolean;
 }
 
-/** What is in view, for the controls Swift draws: how many bars and octaves, whether «Авто» is on, and which steps are left. */
+/** What is in view, for the controls Swift draws: how many bars and octaves, and which steps are left. */
 export interface ZoomReport {
     bars: number;
     octaves: number;
-    auto: boolean;
     timeIn: boolean;
     timeOut: boolean;
     keysIn: boolean;
@@ -35,50 +30,23 @@ export interface ZoomReport {
     higher: boolean;
 }
 
-/** A step of a control: a bar fewer or more, an octave fewer or more, the keys an octave lower or higher, «Авто». */
-export type ZoomStep = "timeIn" | "timeOut" | "keysIn" | "keysOut" | "lower" | "higher" | "auto";
+/** A step of a control: a bar fewer or more, an octave fewer or more, the keys an octave lower or higher. */
+export type ZoomStep = "timeIn" | "timeOut" | "keysIn" | "keysOut" | "lower" | "higher";
 
-/** What «Авто» keeps to, the kit's tokens (`size.fall-bar-min`, `behavior.fall-ahead-min` and `-max`), tuned there alone. */
-export interface AutoLimits {
-    /** The lowest a sixteenth may be, in pixels. */
-    sixteenth: number;
-    /** The fewest and the most seconds to see ahead. */
-    aheadMin: number;
-    aheadMax: number;
-}
-
+/** What each opening begins with (behavior.md, part 9: «При открытии видно 2 такта и 5 октав»). */
+const OPENING_BARS = 2;
+const OPENING_OCTAVES = 5;
 /** The most bars the steps go to, or the whole of a longer place that is chosen. */
 const MOST_BARS = 16;
-const TICKS_PER_SIXTEENTH = 120;
-/** The app's tempo for a piece that states none, ♩ = 80, until Swift has told the place's own, in ticks a second. */
-const PACE = 640;
-/** What a quotient may lack of a whole number and still be it. */
-const ROUNDING = 1e-6;
-
-/**
- * The whole bars «Авто» shows in a view this high: the most that are no more than `aheadMax` seconds at `pace` ticks a
- * second, one more where those are fewer than `aheadMin`, but no more than keep a sixteenth as high as it must be; one at least.
- */
-export function autoBars(height: number, barTicks: number, pace: number, limits: AutoLimits): number {
-    const seconds = barTicks / pace;
-    const most = Math.floor(limits.aheadMax / seconds + ROUNDING);
-    const ahead = most * seconds < limits.aheadMin - ROUNDING ? most + 1 : most;
-    const legible = Math.floor(height * TICKS_PER_SIXTEENTH / (limits.sixteenth * barTicks) + ROUNDING);
-    return Math.max(1, Math.min(ahead, legible));
-}
 
 export class FallZoom {
     private place: Place | null = null;
     private height = 0;
-    private pace = PACE;
     /** The bars in view: whole, but while two fingers are spreading them. */
-    private bars = 1;
-    private shownRange: KeyRange = octaveRange(1, 60, 60);
-    /** The keys the musician's scale has, which the view goes back to from notes that needed others (E-fall-19). */
-    private own = this.shownRange;
-    private auto = true;
-
-    constructor(private readonly limits: () => AutoLimits) {}
+    private bars = OPENING_BARS;
+    private shownRange: KeyRange = octaveRange(OPENING_OCTAVES, 60, 60);
+    /** The keys the musician chose, which the view goes back to from notes that needed others (E-fall-19); none before that. */
+    private own: KeyRange | null = null;
 
     /** Pixels a tick; 0 before there is a place and a height. */
     get scale(): number {
@@ -89,40 +57,27 @@ export class FallZoom {
         return this.shownRange;
     }
 
+    /** The lanes open: what the musician set the last time is not remembered. */
+    open(): void {
+        this.bars = OPENING_BARS;
+        this.own = null;
+    }
+
     /** Shows a place, or none. */
     show(place: Place | null): void {
         this.place = place;
-        if (this.auto) {
-            this.fit();
-        } else if (place !== null) {
+        if (place !== null) {
+            const { lowest, highest } = place;
             this.bars = Math.min(this.bars, this.mostBars(place));
-            this.shownRange = rangeFor(this.own, place.lowest, place.highest);
+            this.shownRange = this.own === null
+                ? octaveRange(Math.max(OPENING_OCTAVES, octavesFor(lowest, highest)), lowest, highest)
+                : rangeFor(this.own, lowest, highest);
         }
     }
 
     /** The lanes' height, from the line of the sound to the view's top. */
     resize(height: number): void {
-        if (height !== this.height) {
-            this.height = height;
-            this.fit();
-        }
-    }
-
-    /** The tempo the place sounds at now, in ticks a second; `fit` shows what «Авто» makes of it. */
-    setPace(pace: number): void {
-        this.pace = pace;
-    }
-
-    /** What «Авто» gives the place in the view as it is; nothing once the musician has set the scale. */
-    fit(): void {
-        if (!this.auto || this.place === null) {
-            return;
-        }
-        const { lowest, highest, barTicks } = this.place;
-        this.shownRange = octaveRange(octavesFor(lowest, highest), lowest, highest);
-        if (this.height > 0) {
-            this.bars = autoBars(this.height, barTicks, this.pace, this.limits());
-        }
+        this.height = height;
     }
 
     step(step: ZoomStep): void {
@@ -145,10 +100,6 @@ export class FallZoom {
             case "lower":
             case "higher":
                 this.showKeys(octaveAside(this.shownRange, step === "higher"));
-                break;
-            case "auto":
-                this.auto = true;
-                this.fit();
                 break;
         }
     }
@@ -179,10 +130,9 @@ export class FallZoom {
         this.showKeys(Math.round(count * OCTAVE) === whitesOf(from) ? shifted(from, by) : octaveRange(count, place.lowest, place.highest));
     }
 
-    /** The musician's keys: «Авто» goes off if they are others. */
+    /** The musician's keys, if they are others. */
     private showKeys(range: KeyRange): void {
         if (range.low !== this.shownRange.low || range.high !== this.shownRange.high) {
-            this.auto = false;
             this.shownRange = range;
             this.own = range;
         }
@@ -199,7 +149,6 @@ export class FallZoom {
         return {
             bars,
             octaves,
-            auto: this.auto,
             timeIn: bars > 1,
             timeOut: bars < this.mostBars(place),
             keysIn: octaves > octavesFor(place.lowest, place.highest),
@@ -211,15 +160,7 @@ export class FallZoom {
 
     /** The musician's number of bars, from one to the most there may be. */
     private barsTo(bars: number): void {
-        const within = Math.min(this.mostBars(this.place!), Math.max(1, bars));
-        if (Math.abs(within - this.bars) > ROUNDING) {
-            if (this.auto) {
-                const { ownLowest, ownHighest } = this.place!;
-                this.own = octaveRange(octavesFor(ownLowest, ownHighest), ownLowest, ownHighest);
-            }
-            this.auto = false;
-            this.bars = within;
-        }
+        this.bars = Math.min(this.mostBars(this.place!), Math.max(1, bars));
     }
 
     private mostBars(place: Place): number {

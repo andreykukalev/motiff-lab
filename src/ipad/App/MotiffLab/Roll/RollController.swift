@@ -3,7 +3,7 @@ import WebKit
 
 /// The falling notes on the keyboard (brief 4.4.9; Scripts/roll/falling-notes.ts) on canvas in a web view of its own
 /// (Web/roll.html), as the score is, and in their place the two hands' rhythm (RollRhythmStrip). music-core gives the
-/// notes (`roll`). Swift tells the page where the player is, which stretch sounds, its tempo and whether the notes' names show; what the
+/// notes (`roll`). Swift tells the page where the player is, which stretch sounds and whether the notes' names show; what the
 /// musician does on it comes back here: the lanes led under the line of the sound, a lane tapped, a key pressed, Space,
 /// and how much is in view, which `zoom` keeps for the controls Swift draws. What it is told is kept and told again when
 /// the page loads, the first time or after iPadOS ended its process.
@@ -141,14 +141,6 @@ final class RollController: NSObject, ObservableObject {
         Task { await page.names(shown: named) }
     }
 
-    /// The tempo it sounds at now, in ticks a second, by which «Авто» shows a few seconds ahead.
-    func tempo(_ ticksPerSecond: Double) {
-        guard ticksPerSecond != shown.tempo else { return }
-        shown.tempo = ticksPerSecond
-        guard loaded else { return }
-        Task { await page.tempo(ticksPerSecond) }
-    }
-
     func step(_ step: RollZoomStep) {
         guard loaded else { return }
         Task { await page.zoom(step) }
@@ -205,7 +197,6 @@ final class RollController: NSObject, ObservableObject {
     private func tellAgain() async {
         await page.names(shown: shown.named)
         await page.edit(shown.edit, names: notes?.keyNames ?? [])
-        if let tempo = shown.tempo { await page.tempo(tempo) }
         await page.passage(shown.passage, once: shown.once, from: shown.from)
         if let position = shown.position { await page.position(position) }
     }
@@ -220,7 +211,6 @@ struct RollShown {
     var dark = false
     var passage: Range<Double>?
     var named = true
-    var tempo: Double?
     var once = false
     var from: Double?
     var position: RollPosition?

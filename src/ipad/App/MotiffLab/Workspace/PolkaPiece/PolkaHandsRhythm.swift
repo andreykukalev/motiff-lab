@@ -1,15 +1,17 @@
 import Combine
 
 /// «Ритм двух рук» in the panel «Падающие ноты» (brief 4.4.13; canvas IN-10): music-core's `rhythm.hands` of the chosen
-/// place, else of the bars from the sound's line on, as many as a place may hold, read again once the
-/// line leaves them. It owns which stretch that is and tells the lanes' page what to draw (RollRhythmStrip).
+/// place, with the bar that sounds before it, and while the cursor is outside it or none is chosen of the bars round the cursor, read
+/// again before the strip comes to their end. It owns which stretch that is and tells the lanes' page what to draw (RollRhythmStrip).
 @MainActor
 final class PolkaHandsRhythm {
     private let piece: OpenPiece
     private let player: Player
     private let text: UIText
     private let strip: RollRhythmStrip
-    /// The place chosen; nil: the stretch follows the sound's line.
+    /// Whether it shows the rhythm.
+    private var shows = false
+    /// The place chosen; nil: none.
     private var place: Range<Double>?
     /// The stretch shown or being read; nil while the rhythm is not shown.
     private var stretch: Range<Double>?
@@ -24,33 +26,58 @@ final class PolkaHandsRhythm {
         strip = RollRhythmStrip(roll: roll)
     }
 
-    /// Follows the sound's line. Once, with the session's own wiring.
+    /// Follows the sound's line and the stretch that sounds. Once, with the session's own wiring.
     func wire() {
-        following = player.$tick.removeDuplicates().sink { [weak self] tick in self?.follow(tick) }
+        following = player.$tick.removeDuplicates().combineLatest(player.$selection.removeDuplicates()).sink { [weak self] tick, sounding in
+            self?.follow(tick, sounding)
+        }
     }
 
-    /// The rhythm of `place`, or from the sound's line on; `inferred` is told whose hands they are.
+    /// The rhythm of `place`, or round the sound's line; `inferred` is told whose hands they are.
     func show(_ place: Range<Double>?, inferred: @escaping (Bool) -> Void) {
         self.inferred = inferred
         self.place = place
-        read(place ?? Self.stretch(from: player.tick, beats: player.barBeats))
+        shows = true
+        follow(player.tick, player.selection)
     }
 
     func hide() {
+        shows = false
         stretch = nil
         strip.show(nil)
     }
 
-    /// The bars from the one `tick` is in, as many as a place may hold; nil before the beats are read.
-    nonisolated static func stretch(from tick: Double, beats: BarBeats) -> Range<Double>? {
-        guard let first = beats.at(tick)?.bar ?? beats.bars.first?.number, let last = beats.bars.last?.number else { return nil }
-        return beats.span(bars: first...max(first, min(first + ScoreSelection.mostBars - 1, last)))
+    /// How many bars before the cursor's are read with it.
+    private nonisolated static let behind = ScoreSelection.mostBars / 2 / 2
+
+    /// The bars round the one `tick` is in, as many as a place may hold; nil before the beats are read.
+    nonisolated static func stretch(round tick: Double, beats: BarBeats) -> Range<Double>? {
+        bars(round: tick, before: behind, after: ScoreSelection.mostBars - behind - 1, beats: beats)
     }
 
-    /// The sound's line is at `tick`: past the piece's end it leaves nothing.
-    private func follow(_ tick: Double) {
-        guard place == nil, let stretch, !stretch.contains(tick), let whole = player.barBeats.whole, whole.contains(tick) else { return }
-        read(Self.stretch(from: tick, beats: player.barBeats))
+    /// Whether `stretch` has the bars the strip reaches with the line at `tick`.
+    nonisolated static func reaches(_ stretch: Range<Double>, round tick: Double, beats: BarBeats) -> Bool {
+        guard let seen = bars(round: tick, before: behind / 2, after: ScoreSelection.mostBars / 2, beats: beats) else { return true }
+        return stretch.lowerBound <= seen.lowerBound && seen.upperBound <= stretch.upperBound
+    }
+
+    private nonisolated static func bars(round tick: Double, before: Int, after: Int, beats: BarBeats) -> Range<Double>? {
+        guard let first = beats.bars.first?.number, let last = beats.bars.last?.number, first <= last else { return nil }
+        let bar = beats.at(tick)?.bar ?? first
+        return beats.span(bars: max(first, bar - before)...min(last, bar + after))
+    }
+
+    /// The sound's line is at `tick`, and `sounding` is the stretch of a place as it sounds: past the piece's end it leaves nothing.
+    private func follow(_ tick: Double, _ sounding: Range<Double>?) {
+        guard shows else { return }
+        if let place {
+            let whole = sounding ?? place
+            if whole.contains(tick) || tick == whole.upperBound { return read(whole) }
+        }
+        let beats = player.barBeats
+        guard stretch == nil || beats.whole?.contains(tick) == true else { return }
+        if let stretch, stretch != place, stretch != sounding, Self.reaches(stretch, round: tick, beats: beats) { return }
+        read(Self.stretch(round: tick, beats: beats))
     }
 
     private func read(_ asked: Range<Double>?) {
@@ -63,7 +90,8 @@ final class PolkaHandsRhythm {
             // No answer: asked again the next time it is shown.
             if hands == nil { stretch = nil }
             inferred(hands?.inferred ?? player.handsHeld.inferred)
-            strip.show(hands, words: text[place == nil ? "polkaPiece.lanes.hands" : "polkaPiece.lanes.strip"])
+            strip.show(hands, words: RollRhythmWords(strip: text[place == nil ? "polkaPiece.lanes.hands" : "polkaPiece.lanes.strip"],
+                                                     right: text["polkaPiece.lanes.hand.right"], left: text["polkaPiece.lanes.hand.left"]))
         }
     }
 }
