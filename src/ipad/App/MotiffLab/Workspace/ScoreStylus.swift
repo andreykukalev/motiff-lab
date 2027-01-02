@@ -245,7 +245,7 @@ final class ScoreStylus: SheetStylus {
     @discardableResult
     func showDrawings() -> Bool {
         guard let marks = score?.marksModel, marks.hiddenLayers.contains("ink") else { return false }
-        marks.showLayers(["ink"], true)
+        marks.showWritten()
         return true
     }
 

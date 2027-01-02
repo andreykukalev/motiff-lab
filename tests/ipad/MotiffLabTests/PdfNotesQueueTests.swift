@@ -160,12 +160,21 @@ final class PdfNotesQueueTests: XCTestCase {
         try await ScanSupport.wait("chosen anew") { browser.list.found == 0 }
     }
 
+    /// The row of a piece whose pages are with the scan server, and of one whose pages came back unread.
+    func testTheRowSaysHowFarThePagesSentAre() {
+        let text = UIText.of("ru")
+        func row(_ step: PdfNotesReading.Step, sent: Int?) -> PolkaLibraryReading { PolkaLibraryReading.of(step, page: 1, count: 3, sent: sent, nil, text) }
+        XCTAssertEqual(row(.reading, sent: 33), PolkaLibraryReading(words: "Распознаётся · 33 %", offer: .cancel))
+        XCTAssertEqual(row(.reading, sent: nil), PolkaLibraryReading(words: text.format("polkaLibrary.reading.page", "1", "3"), offer: .cancel))
+        XCTAssertEqual(row(.unsent(.noneRead), sent: nil), PolkaLibraryReading(words: "Распознавание не удалось"))
+    }
+
     /// PD-21, PD-22, and a PDF of words alone.
     func testThePanelNamesThePagesAndTheReason() {
         let text = UIText.of("ru")
         func unread(_ reason: String, _ pages: Int...) -> [PdfCheck.Unread] { pages.map { PdfCheck.Unread(page: $0, reason: reason) } }
         let part = PdfCheck(kind: .part, read: [1, 2, 3], unread: unread("image", 4, 5))
-        XCTAssertEqual(PolkaPdfNotesWords.offer(part, text), "iPad прочитает сам страницы 1–3, сеть не нужна. Страницы 4 и 5 сняты сканером, прочитать с них ноты пока нельзя.")
+        XCTAssertEqual(PolkaPdfNotesWords.offer(part, text), "iPad прочитает сам страницы 1–3, сеть не нужна. Страницы 4 и 5 сняты сканером, их может прочитать сервер.")
         XCTAssertEqual(PolkaPdfNotesWords.left(part, text), "На страницах 4 и 5 в нотах останется картинка из PDF, звук их пропустит.")
         XCTAssertEqual(PolkaPdfNotesWords.button(part, text), "Прочитать 3 страницы")
         let one = PdfCheck(kind: .part, read: [2], unread: unread("font", 1))

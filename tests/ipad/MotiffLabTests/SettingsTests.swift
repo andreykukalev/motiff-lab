@@ -59,6 +59,30 @@ final class SettingsTests: XCTestCase {
         XCTAssertEqual(again["layers.ink"], "on")
     }
 
+    /// «Оформление» (canvas B-133, #1294): each choice is kept, and the app opens in it before music-core has answered.
+    func testTheAppearanceChosenIsThereFromTheStart() async throws {
+        let store = try freshStore()
+        let settings = DeviceSettings(store: store)
+        XCTAssertEqual(settings.appearance, .system, "as the iPad until one is chosen")
+        await settings.load()
+        for chosen in [PolkaAppearance.dark, .light, .system] {
+            settings.appearance = chosen
+            await settings.update([:])
+            XCTAssertEqual(settings.appearance, chosen)
+            XCTAssertEqual(DeviceSettings(store: store).appearance, chosen, "before its settings are read")
+        }
+    }
+
+    /// «Чтение нот» (canvas B-96): each row stands for settings music-core has, shown until the musician hides them.
+    func testWhatTheReadingPageShowsIsOnAtFirst() async throws {
+        let settings = DeviceSettings(store: try freshStore())
+        await settings.load()
+        for id in PolkaReadingPage.Shown.allCases.flatMap(\.ids) + ["playback.follow"] {
+            XCTAssertEqual(settings.catalogue[id]?.defaultValue, "on", id)
+            XCTAssertTrue(settings.isOn(id), id)
+        }
+    }
+
     /// The name is cut at the longest kept; only spaces clear it; a profile not kept says why.
     func testTheNameIsCutAndOnlySpacesClearIt() async {
         let saves = Saves()
@@ -184,5 +208,17 @@ final class SettingsTests: XCTestCase {
         PageControlsShown.forget(store)
         for key in PageControlsShown.keys { XCTAssertNil(store.object(forKey: key), key) }
         XCTAssertEqual(PageControlsShown.keys, ["score.selectionControlsShown", "score.playbackControlsShown"], "the keys PracticeView kept")
+    }
+
+    /// E-settings-about-2: every work the app is built on names whose it is, and its licence and page can be opened.
+    func testEveryCreditHasItsLicenceAndPage() {
+        for group in PolkaCredits.Group.allCases where group != .pieces {
+            XCTAssertFalse(group.works.isEmpty, group.rawValue)
+            for work in group.works {
+                XCTAssertFalse(work.authors.isEmpty, work.name)
+                for address in [work.page, work.licencePage] { XCTAssertEqual(address.scheme, "https", work.name) }
+            }
+        }
+        XCTAssertFalse(StarterPieces.all.isEmpty)
     }
 }

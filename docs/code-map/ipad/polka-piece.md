@@ -410,8 +410,10 @@ The screen of canvas PS-09, PS-14 and PS-16 (#1132), in this folder because a pi
   piece for the one with notes (`PolkaPdfNotesFollow`).
   `PolkaPdfNotesWords.swift`, pure: the pages read and not, and the reasons, in words.
   `PolkaPdfNotesPanel.swift`: «Распознать ноты», opened and closed by the pair's «Распознать», open while they are read (`PolkaPdfNotesProgress`, shared
-  with the pair; E-pdf-55). A recording of such a piece is shown over its pages by `PolkaPdfScreen`.
-- Tests: `PdfViewSettingsTests`, `PdfNotesReadingTests`, `PdfNotesQueueTests`,
+  with the pair; E-pdf-55). Pages only the scan server reads (B-77, B-78, B-140; E-pdf-62 to 66): `Workspace/PdfScanSending.swift`, `PdfScanSending`, the PDF sent, followed and
+  deleted on the server, made by `PdfNotesReading.send(to:)`, and `PdfCheck.forServer`, which pages go; `PolkaScanSendDialog.swift`: what goes and what comes of it, shown before every
+  sending, and `PolkaScanProgress`, each page with the server; `PolkaScanWords.swift`, their words and what sending needs first. A recording of such a piece is shown over its pages by `PolkaPdfScreen`.
+- Tests: `PdfViewSettingsTests`, `PdfNotesReadingTests`, `PdfNotesQueueTests`, `PdfScanSendingTests`,
   `PolkaPdfTests`, the walk's `PolkaPdfUITests`, a turn's time in a hundred pages `SpeedUITests.testPdfPageTurn`, `PolkaPdfAllPagesTests`.
 
 ## The PDF of a piece with notes

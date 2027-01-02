@@ -58,7 +58,7 @@ public class SyncAnswerTests
     /// <summary>A copy a later build saved online (the v20 golden) and this build's copy of it with an idea added here.</summary>
     internal static (string Online, Project Here) LaterBuildOnline()
     {
-        string future = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Golden", "v29-future.motiff.json"));
+        string future = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Golden", "v30-future.motiff.json"));
         JsonObject today = JsonNode.Parse(future)!.AsObject();
         today["version"] = ProjectFile.Version;
         today.Remove("future");
@@ -176,7 +176,7 @@ public class SyncAnswerTests
     [Fact]
     public void A_copy_here_that_differs_only_where_the_later_file_has_another_shape_waits_too()
     {
-        Project later = ProjectFile.Read(GoldenFiles.Kept(PhrasesApartFormatTests.Golden)) with { Newer = new NewerFile(29, 29) };
+        Project later = ProjectFile.Read(GoldenFiles.Kept(PhrasesApartFormatTests.Golden)) with { Newer = new NewerFile(ProjectFile.Newest + 1, ProjectFile.Newest + 1) };
         Project same = later with { Newer = null, UnknownFields = new Dictionary<string, IReadOnlyList<UnknownField>>() };
         Assert.True(SamePiece.AddsNothingTo(same, later, joining: false));
 

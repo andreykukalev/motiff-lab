@@ -5,7 +5,7 @@
 import type { SignAnchor } from "../phrase-signs.js";
 import { type Made, cutTo, moveTo, sign } from "./page-phrase-elements.js";
 import { pageOf, startAnchor } from "./page-phrase-places.js";
-import { shown } from "./page-phrase-state.js";
+import { shownPlaces } from "./page-phrase-state.js";
 import { type SignDrawing, type SignTarget, pressOver, standOver } from "./page-sign-drawing.js";
 
 /**
@@ -13,7 +13,7 @@ import { type SignDrawing, type SignTarget, pressOver, standOver } from "./page-
  * the system's end (`ends`), is cut there (a letter of a phrase that is chosen stands over it instead, so that a choice changes no name), but keeps a touch target's width: the sign it then reaches stands over it.
  */
 export function makePlaceNames(drawing: SignDrawing, ends: (start: SignAnchor) => number, targets: SignTarget[]): Made[] {
-    return shown.names.flatMap((place) => {
+    return shownPlaces().names.flatMap((place) => {
         const start = startAnchor(drawing.geometry, place.onset);
         if (start === null) {
             return [];

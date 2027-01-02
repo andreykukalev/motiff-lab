@@ -22,7 +22,7 @@ A ZIP archive. The entries' names are fixed and numbered from 1; none comes from
   "format": "motiff-lab-package",
   "version": 1,
   "minReader": 1,                 // the oldest version that may read the package
-  "pieceVersion": 28,             // the version of the project files inside
+  "pieceVersion": 28,             // the newest version among the project files inside
   "app": "1.39",                  // the app that made it, as it calls itself
   "createdAt": "…",
   "for": "another" | "self",      // another musician, or the musician's own other iPad

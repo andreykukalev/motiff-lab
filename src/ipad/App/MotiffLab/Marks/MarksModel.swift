@@ -1,3 +1,4 @@
+import Combine
 import SwiftUI
 
 /// What the marks need of the score they are drawn on (ADR 0031 section 3, v1.6 i-10b), as `PenScore`, `CheckScore`
@@ -22,7 +23,7 @@ protocol MarksScore: AnyObject {
 
 /// The player's marks on the score (ADR 0031 section 3, S6): the margin notes, highlights and inked bars as music-core
 /// answered the last mark call, the layers of marks hidden and the piece's own settings they are
-/// kept in, whether the phrases' marks show on this device, and where the bookmarks' flags stand. It owns this state and the
+/// kept in, and where the bookmarks' flags stand. It owns this state and the
 /// rules of its own: the layers and the kinds of extra
 /// information a piece has, and reading and keeping the piece's settings through music-core. Since v1.6 i-10b it changes a
 /// mark and draws music-core's answer, draws the bookmarks' flags and sends what the page hides, through the score it is given
@@ -31,32 +32,23 @@ protocol MarksScore: AnyObject {
 final class MarksModel: ObservableObject {
     /// The layers of the player's marks (0018 section 5), which show as before.
     static let layers = ["ink", "notes", "analysis"]
+    /// The signs of the player's phrases, the names and flags of their places and their fingering digits: layers this iPad shows or
+    /// hides in every piece at once.
+    private static let deviceLayers = ["phrases", "places", "fingering"]
+    /// What the musician writes, which one switch of «Чтение нот» shows or hides (canvas B-96): drawings, notes in words, names of places.
+    nonisolated static let written = ["ink", "notes", "places"]
     /// Extra information (testing item 33): what the app adds over the notes, off by default behind the ⓘ button, each
     /// kind with its own switch: differences from versions, the bars taken from a version, and the Check flags.
     static let extra = ["performance", "taken", "check"]
-    private static let layerIds = layers + ["extra"] + extra
-    /// Where this device keeps the phrases' marks hidden (the phrases spec, v1.2): a choice of the device for every piece,
-    /// shown by default. It replaces «Не показывать» of the Phrases menu, whose key is not read.
-    static let phraseMarksHiddenKey = "motiff.phraseMarks.hidden"
-    /// Where this device keeps the player's fingering hidden (v1.10, «Аппликатура» among the player's marks): a choice of the
-    /// device for every piece, shown by default, as the phrases' marks.
-    static let fingeringHiddenKey = "motiff.fingering.hidden"
+    private static let layerIds = layers + deviceLayers + ["extra"] + extra
 
     @Published private(set) var markCount = 0
     /// The margin notes, highlights and inked bars, as music-core answered the last mark call.
     @Published private(set) var marks = MarksShelf()
     /// The layers of marks hidden on the page (0018 section 5), kept with the piece as `layers.*` settings.
     @Published private(set) var hiddenLayers: Set<String> = []
-    /// «Фразы» off in the list of extra information: the phrases' marks are not drawn, on this device.
-    @Published private(set) var phraseMarksHidden = UserDefaults.standard.bool(forKey: MarksModel.phraseMarksHiddenKey) {
-        didSet { UserDefaults.standard.set(phraseMarksHidden, forKey: Self.phraseMarksHiddenKey) }
-    }
-    /// «Аппликатура» off among the player's marks: their digits are not drawn, on this device (a suggestion's still are).
-    @Published private(set) var fingeringHidden = UserDefaults.standard.bool(forKey: MarksModel.fingeringHiddenKey) {
-        didSet { UserDefaults.standard.set(fingeringHidden, forKey: Self.fingeringHiddenKey) }
-    }
-    /// The piece's own settings, by id, as the project keeps them: the Settings sheet lists them, to clear in one tap.
-    @Published private(set) var pieceOverrides: [String: String] = [:]
+    /// The piece's own settings that are read, by id, as the project keeps them (`loadSettings`).
+    private var pieceOverrides: [String: String] = [:]
     /// Where the bookmarked places start, as their flags stand in the notes, and the named ones, which stand by their names.
     private var flags: [Double] = []
     private var placeNames: [PlaceNameSign] = []
@@ -69,11 +61,21 @@ final class MarksModel: ObservableObject {
     private let resolved: @MainActor ([String: String]) -> [String: String]
     /// The words of the labels the page draws beside the marks.
     private let text = UIText.current
+    private var following: AnyCancellable?
+    /// The device's settings followed.
+    private weak var settings: DeviceSettings?
 
     /// `resolved`: the device's settings with a piece's own over them (DeviceSettings.resolved).
     init(resolved: @escaping @MainActor ([String: String]) -> [String: String]) {
         self.resolved = resolved
         desk.marks = self
+    }
+
+    /// Follows what of the marks the device's settings show («Чтение нот» of «Настройки»), over an open piece too.
+    func follow(_ settings: DeviceSettings) {
+        self.settings = settings
+        following = settings.$values.map { $0.filter { $0.key.hasPrefix("layers.") } }.removeDuplicates().dropFirst()
+            .receive(on: DispatchQueue.main).sink { [weak self] _ in self?.deviceSettingsChanged() }
     }
 
     /// Draws the marks music-core answered (`marks`, `ink.add`, `ink.remove`, a note or a highlight changed), and keeps
@@ -144,15 +146,8 @@ final class MarksModel: ObservableObject {
 
     // MARK: - Layers and the piece's settings
 
-    /// The layers of the player's marks.
-    var pieceLayers: [String] { Self.layers }
-
-    /// «Скрыть все пометки»: every layer of the player's marks hidden.
-    var allMarksHidden: Bool { Self.layers.allSatisfy(hiddenLayers.contains) }
-
-    /// Whether the player's fingering shows: «Аппликатура» on, and the player's marks not all hidden; their own switch
-    /// stays as it was, so showing them all again brings it back as it was (v1.10).
-    var fingeringShown: Bool { !fingeringHidden && !allMarksHidden }
+    /// Whether the player's fingering shows: its own switch of «Чтение нот» alone says.
+    var fingeringShown: Bool { !hiddenLayers.contains("fingering") }
 
     /// The kinds of extra information this piece has: the differences and taken bars with a version (`hasVersions`, from
     /// the screen that observes SourcesModel), Check with flags (`hasFlags`, Check's).
@@ -170,57 +165,31 @@ final class MarksModel: ObservableObject {
         !hiddenLayers.contains("extra") && !hiddenLayers.contains(item)
     }
 
-    /// Layers of marks shown or hidden as the piece's own choice, kept with the piece; the page hides them and draws the
-    /// versions again.
-    func showLayers(_ layers: [String], _ on: Bool) {
-        guard let score, let piece = score.pieceId else { return }
-        for layer in layers { pieceOverrides["layers.\(layer)"] = on ? "on" : "off" }
-        hiddenLayers = layersHidden()
-        Task {
-            await keepLayers(layers, on, in: piece)
-            await applyLayers()
-            await score.drawVersions()
-        }
+    /// What the musician writes now shows at once, in this piece and every other: what one switch of «Чтение нот» hides
+    /// is turned on together (`written`), so that the switch says what the notes show.
+    func showWritten() {
+        hiddenLayers.subtract(Self.written)
+        settings?.set(Self.written.map { "layers.\($0)" }, "on")
     }
 
-    /// Keeps layers shown or hidden with the piece (`settings.override`).
-    private func keepLayers(_ layers: [String], _ on: Bool, in piece: Int32) async {
-        for layer in layers {
-            let request = facadeRequest(["id": "layers.\(layer)", "value": on ? "on" : "off"])
-            _ = await MusicCore.run { PieceCore(piece: piece).send(.settingsOverride, request) }
-        }
-    }
-
-    /// The phrases' marks shown or hidden («Фразы» in the list of extra information), kept on this device; the selection
-    /// stays as it is.
-    func showPhraseMarks(_ on: Bool) {
-        phraseMarksHidden = !on
-        Task { await applyLayers() }
-    }
-
-    /// The player's fingering shown or hidden («Аппликатура» among their marks), kept on this device.
-    func showFingering(_ on: Bool) {
-        fingeringHidden = !on
-        Task { await applyLayers() }
-    }
-
-    /// What the page hides: the layers hidden, Check while neither extra information nor the Check drawer shows it, the
-    /// phrases' marks while the player hid them, and the player's fingering while it does not show (`fingeringShown`).
+    /// What the page hides: the layers hidden, Check while neither extra information nor the Check drawer shows it, and
+    /// the player's fingering while it does not show (`fingeringShown`).
     func applyLayers() async {
         guard let score, score.shown else { return }
         var hidden = Self.layers.filter(hiddenLayers.contains)
         if !extraShown("check") && !score.checkDrawerOpen { hidden.append("check") }
-        if phraseMarksHidden { hidden.append("phrases") }
+        hidden += ["phrases", "places"].filter(hiddenLayers.contains)
         if !fingeringShown { hidden.append("fingering") }
         await score.scorePage.send(.layers, ["hidden": hidden])
     }
 
-    /// The piece's own choices (`settings` on the piece): its layers. The level an older piece kept
+    /// The piece's own choices (`settings` on the piece), as apps before 2.0 kept them: its layers, but for those the switches of
+    /// «Чтение нот» hold for every piece (an old choice would leave such a switch without effect). The level an older piece kept
     /// (`phrases.granularity`) is no choice any more: the score shows phrases (the phrases spec, v1.2).
     func loadSettings(of piece: Int32) async {
         let answer = await MusicCore.run { PieceCore(piece: piece).send(.settings) }
         let overrides = facadeObject(answer)?["overrides"] as? [String: String] ?? [:]
-        pieceOverrides = overrides.filter { $0.key.hasPrefix("layers.") }
+        pieceOverrides = overrides.filter { id, _ in id.hasPrefix("layers.") && !Self.written.contains { id == "layers.\($0)" } }
         hiddenLayers = layersHidden()
     }
 
@@ -231,25 +200,6 @@ final class MarksModel: ObservableObject {
         Task {
             await applyLayers()
             await score?.drawVersions()
-        }
-    }
-
-    /// "Use these settings for this piece": the piece's own choices go, in music-core too, and the device's hold for it.
-    func clearOverrides() {
-        guard let piece = score?.pieceId else { return }
-        let ids = Array(pieceOverrides.keys)
-        pieceOverrides = [:]
-        Task {
-            await forgetOverrides(ids, in: piece)
-            deviceSettingsChanged()
-        }
-    }
-
-    /// The piece's own choices of these ids forgotten in music-core, so the device's hold for it too.
-    private func forgetOverrides(_ ids: [String], in piece: Int32) async {
-        for id in ids {
-            let request = facadeRequest(["id": id, "value": NSNull()])
-            _ = await MusicCore.run { PieceCore(piece: piece).send(.settingsOverride, request) }
         }
     }
 

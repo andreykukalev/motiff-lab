@@ -97,7 +97,26 @@ async function namesOver({ fixture: { pages, timemap }, phrases, labels, names }
     if (getComputedStyle(document.querySelector("body > .phrase-sign.place")).display === "none") {
         wrong.push("the names, which are bookmarks, go with the phrases' layer");
     }
+    // Hidden, the names take no room: the number comes down to where it stands without them, and no target is left.
+    // The systems close up without the names but not as they are hidden, so it is measured from the label under it.
+    const second = () => Math.round(row("body > .label-sign")[0].top - row("body > .phrase-sign.number")[1].top);
+    window.motiff.bookmarks({ ticks: [] });
     window.motiff.layers({ hidden: [] });
+    const alone = second();
+    window.motiff.bookmarks({ ticks: [phrases[1].tick], names });
+    const under = second();
+    window.motiff.layers({ hidden: ["places"] });
+    if (under <= alone || Math.abs(second() - alone) > 1) {
+        wrong.push(`the number of phrase 2 stands ${second()} over the label with the names hidden, ${alone} without them, ${under} over them`);
+    }
+    if (document.querySelector("body > :is(.phrase-sign.place, .phrase-sign.flag, button.place-mark)") !== null) {
+        wrong.push("a hidden name or flag is on the page");
+    }
+    window.motiff.layers({ hidden: [] });
+    if (second() !== under || document.querySelectorAll("body > .phrase-sign.place").length !== names.length) {
+        wrong.push("the names do not come back where they stood");
+    }
+    window.motiff.bookmarks({ ticks: [], names });
     return wrong;
 }
 

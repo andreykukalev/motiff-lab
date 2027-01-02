@@ -8,7 +8,10 @@ import XCTest
 private final class StagedReading: PolkaNotesReading {
     @Published var stage: PolkaNotesStage = .none
     private(set) var stops = 0
+    var isSent = false
+    var failed: String?
     func stop() { stops += 1 }
+    func trouble(_ text: UIText) -> String? { failed }
 }
 
 /// Other notes that open, or do not, as their owner answers.

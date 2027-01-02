@@ -66,16 +66,18 @@ private struct PolkaPdfOnly: View {
     private var more: String {
         switch reading.step {
         case .refused(let check): PolkaPdfNotesWords.refusal(check, text)
+        case .reading where reading.isSent, .placing where reading.isSent: text["polkaPdf.scan.leave"]
         case .none, .looking: text["polkaPdf.notes.looking"]
         case .offered: text["polkaPdf.tools.pdfOnly.more"]
         case .queued: text["polkaPdf.notes.queued.more"]
         case .reading, .placing: text["polkaPdf.notes.reading.more"]
         case .ready: text["polkaPdf.notes.ready"]
         case .failed: text["polkaPdf.notes.failed"]
+        case .unsent: text["polkaPdf.scan.failed"]
         }
     }
 
-    private var refused: Bool { if case .refused = reading.step { true } else { false } }
+    private var refused: Bool { if case .refused = reading.step { reading.toSend == nil } else { false } }
 
     var body: some View {
         PolkaCard {

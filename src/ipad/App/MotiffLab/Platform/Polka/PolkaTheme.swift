@@ -4,7 +4,7 @@ import SwiftUI
 // пюпитре»): what decides a colour by state is here once, so the components never pick a colour of their own.
 
 /// The theme the musician picks (brief 4.15.2: light, dark or as the device), as the device by default (kit rules,
-/// «Тёмная тема»). Where the choice is kept belongs to the settings' screen; this only names it and maps it to SwiftUI.
+/// «Тёмная тема»). `DeviceSettings.appearance` keeps the choice; this only names it and maps it to SwiftUI.
 enum PolkaAppearance: String, CaseIterable, Sendable {
     case system, light, dark
 

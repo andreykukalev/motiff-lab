@@ -157,7 +157,7 @@ internal static class SourcesMerge
     private static IReadOnlyList<DraftString>? StringsAdded(Draft side, Draft before)
     {
         DraftStep[] added = [.. side.Steps.Where(step => step.Number >= before.Next)];
-        var kept = new Draft(side.Id, side.Name, side.CreatedAt, side.Places, side.Shelf, [.. side.Steps.Where(step => step.Number < before.Next)], before.Next) { Guitar = side.Guitar };
+        var kept = new Draft(side.Id, side.Name, side.CreatedAt, side.Places, side.Shelf, [.. side.Steps.Where(step => step.Number < before.Next)], before.Next) { Guitar = side.Guitar, Given = side.Given };
         return added.All(static step => step is DraftString) && DraftsCodec.Same(kept, before) ? [.. added.Cast<DraftString>()] : null;
     }
 
@@ -169,6 +169,7 @@ internal static class SourcesMerge
     {
         List<OtherNotes> notes = [];
         List<string> removed = [];
+        HashSet<string> marked = NewlyMarked(merged, loser, @base);
         foreach (OtherNotes mine in merged.Sources.Notes)
         {
             OtherNotes? theirs = loser.Sources.Notes.FirstOrDefault(each => each.Id == mine.Id);
@@ -177,7 +178,7 @@ internal static class SourcesMerge
             {
                 // Removed on the other side since the base, and not changed here, they go; else they stay, also when a chord,
                 // a key or a section the musician set on them since waits with them.
-                bool waitedFor = merged.OwnReading.Waiting.Except(@base?.OwnReading.Waiting ?? []).Any(word => word.Home!.Notes == mine.Id);
+                bool waitedFor = merged.OwnReading.Waiting.Except(@base?.OwnReading.Waiting ?? []).Any(word => word.Home!.Notes == mine.Id) || marked.Contains(mine.Id);
                 if (before is not null && before.Equals(mine) && loser.NotesId != mine.Id && !waitedFor)
                 {
                     removed.Add(mine.Id);
@@ -192,7 +193,8 @@ internal static class SourcesMerge
 
         HashSet<string> known = [merged.NotesId, .. merged.OtherNotesIds(), .. merged.Performances.Select(static each => each.Id)];
         HashSet<string> inBase = @base is null ? [] : [@base.NotesId, .. @base.Sources.Notes.Select(static each => each.Id)];
-        notes.AddRange(loser.Sources.Notes.Where(theirs => !known.Contains(theirs.Id) && !inBase.Contains(theirs.Id)));
+        inBase.ExceptWith(marked);
+        notes.AddRange(Offered(loser, marked).Where(theirs => !known.Contains(theirs.Id) && !inBase.Contains(theirs.Id)));
         if (removed.Count == 0 && notes.SequenceEqual(merged.Sources.Notes))
         {
             return merged;
@@ -201,6 +203,17 @@ internal static class SourcesMerge
         Project result = merged with { Sources = merged.Sources with { Notes = notes } };
         // The motifs, variations and ideas made on Notes removed go with them.
         return removed.Aggregate(result, static (project, id) => project.DeleteNotes(id));
+    }
+
+    /// <summary>The Notes of the other copy that may come in: its other Notes, and its working ones while another musician's marks came for them.</summary>
+    private static IEnumerable<OtherNotes> Offered(Project loser, HashSet<string> marked) =>
+        loser.HasNotes && marked.Contains(loser.NotesId) ? loser.Sources.Notes.Append(loser.WorkingNotes()) : loser.Sources.Notes;
+
+    /// <summary>The Notes that another musician's marks came for since the base, on either side: they stay or come back, whichever side removed them (project file 29).</summary>
+    private static HashSet<string> NewlyMarked(Project merged, Project loser, Project? @base)
+    {
+        HashSet<string> before = [.. (@base?.Received ?? []).Select(static layer => layer.Id)];
+        return [.. merged.Received.Concat(loser.Received).Where(layer => !before.Contains(layer.Id)).Select(static layer => layer.Notes).OfType<string>()];
     }
 
     /// <summary>

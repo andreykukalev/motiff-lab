@@ -138,7 +138,9 @@ internal sealed record FollowedWork(Project Project, int Bookmarks, int Phrases,
         // A note not among the notes read (one the player added) keeps its id, as its correction does.
         var follow = new Following((tick, end) => (Moved(tick, end), true), span => (Span(span), true), Reading, was, meter, id => ids.TryGetValue(id, out string? to) ? to : id);
         FollowedWork followed = Followed(project, follow);
-        return follow.Lost ? null : followed;
+        // What other musicians marked on these notes moves on by the same rule, and is not counted among the musician's own.
+        ReceivedMarks[] received = [.. project.Received.Select(layer => layer.Notes == project.NotesId ? follow.Received(layer) : layer)];
+        return follow.Lost ? null : followed with { Project = followed.Project with { Received = received } };
     }
 
     /// <summary><paramref name="made"/> with its work placed one by one by <paramref name="follow"/>, and what that moved.</summary>
@@ -253,6 +255,10 @@ internal sealed record FollowedWork(Project Project, int Bookmarks, int Phrases,
             Highlights = [.. marks.Highlights.Select(highlight => new Highlight(highlight.Id, Span(highlight.Span, Told.None), Notes(highlight.NoteIds), highlight.Colour))],
             Fingering = [.. marks.Fingering.Select(fingering => new Fingering(Note(fingering.NoteId), fingering.Finger))],
         };
+
+        /// <summary>Another musician's marks on these notes, each as the musician's own.</summary>
+        public ReceivedMarks Received(ReceivedMarks layer) =>
+            layer with { Marks = Marked(layer.Marks), Phrases = Phrases(layer.Phrases), Bookmarks = [.. layer.Bookmarks.Select(Placed)] };
 
         /// <summary>
         /// The musician's phrases with every boundary, name and the phrase remembered placed (<see cref="OwnPhrases.Placed"/>);

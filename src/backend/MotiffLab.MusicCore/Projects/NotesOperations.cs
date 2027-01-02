@@ -15,7 +15,7 @@ internal static class NotesOperations
     /// <summary>
     /// The piece without the Notes <paramref name="id"/> (0030, section 4): other Notes or a compared version, with their
     /// corrections, the motifs, variations and ideas made on them while they were working, and the musician's chords, keys and
-    /// sections that wait with them; the originals stay.
+    /// sections and other musicians' marks that wait with them; the originals stay.
     /// </summary>
     /// <exception cref="KeyNotFoundException">The piece has no Notes with the id.</exception>
     /// <exception cref="InvalidOperationException">They are the working notes.</exception>
@@ -52,6 +52,7 @@ internal static class NotesOperations
             Variations = [.. left.Variations.Where(variation => !motifs.Contains(variation.MotifId))],
             Observations = [.. left.Observations.Where(observation => observation.Notes != id)],
             OwnReading = left.OwnReading.WithoutNotes(gone => gone == id),
+            Received = [.. left.Received.Select(layer => layer.Notes == id ? layer.WithoutNotes() : layer).OfType<ReceivedMarks>()],
             UnknownFields = OriginalOperations.Without(left.UnknownFields, ProjectFile.NotesPath + id),
         };
     }

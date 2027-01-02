@@ -8,7 +8,7 @@ struct PolkaAtOnceSwitch: View {
     var body: some View {
         PolkaRule()
         PolkaToggle(title: text["polkaPiece.pencil.atOnce"], isOn: $atOnce.on)
-            .padding(.horizontal, PolkaSpace.sm)
+            .polkaMoreCell()
             .accessibilityIdentifier("ml-more-at-once")
     }
 }

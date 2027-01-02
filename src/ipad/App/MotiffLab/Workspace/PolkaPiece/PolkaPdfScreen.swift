@@ -24,6 +24,8 @@ struct PolkaPdfScreen: View {
     let back: () -> Void
     /// The panel open.
     @State private var panel: Panel?
+    /// «Распознать ноты со скана» stands over the screen: what the check says of the PDF.
+    @State private var sending: PdfCheck?
     /// Which cards of «Инструменты» are open; their panel observes it.
     @State private var cards = PolkaToolCards()
     @ObservedObject private var pageViews = PageViewModel.shared
@@ -49,8 +51,16 @@ struct PolkaPdfScreen: View {
                 PolkaRecordingScreen(piece: session.piece, original: recording, details: details, materials: materials, back: back)
                     .id(recording)
             }
+            if let sending, let notes {
+                PolkaScanSendDialog(reading: notes.reading, check: sending, name: materials.sources.first { $0.kind != .recording }.map(materials.name(of:)) ?? "",
+                                    photos: materials.sources.contains { $0.kind == .photos }, text: session.text,
+                                    sent: {
+                                        self.sending = nil
+                                        panel = .notes
+                                    }, close: { self.sending = nil })
+            }
         }
-        .modifier(PolkaPdfNotesFollow(session: session, notes: notes, asking: panel == .notes, panelOpen: panel != nil && panel != .notes, covered: covered))
+        .modifier(PolkaPdfNotesFollow(session: session, notes: notes, asking: panel == .notes, panelOpen: sending != nil || (panel != nil && panel != .notes), covered: covered))
         .modifier(PolkaSoundsUnderLibrary(source: session))
         .modifier(PolkaSightUncovers(materials: materials))
         .onDisappear { [id = session.piece.id, reading = notes?.reading] in session.disappeared(saved: saved) { reading?.left(id) } }
@@ -81,7 +91,7 @@ struct PolkaPdfScreen: View {
     private func pages(covered: Bool) -> some View {
         PolkaPdfFrame(session: session, covered: covered, panelOpen: panel != nil, takesOpen: panel == .tools, openTakes: openTakes, leavePanel: { panel = nil }) { room in
             PolkaPdfHeader(session: session, room: room, details: details, materials: materials, asking: panel == .notes,
-                           ask: { toggle(.notes) }, settings: settings, leavePanel: { panel = nil }, back: back)
+                           ask: ask, settings: settings, leavePanel: { panel = nil }, back: back)
         } panel: { layout in
             panel(layout)
         } shelf: {
@@ -89,21 +99,34 @@ struct PolkaPdfScreen: View {
                           metronome: { toggle(.metronome) }, tools: { toggle(.tools) })
         }
         .environment(\.polkaOpensMaterials) { toggle(.materials) }
+        .environment(\.polkaSendsScan, notes == nil ? nil : askToSend)
     }
 
     @ViewBuilder private func panel(_ layout: PolkaPiecePanelLayout) -> some View {
         let text = session.text
         if panel == .notes, let notes {
-            PolkaPdfNotesPanel(reading: notes.reading, layout: layout, text: text, close: { panel = nil }).polkaPanelLeft(Panel.notes)
+            PolkaPdfNotesPanel(reading: notes.reading, layout: layout, text: text, send: askToSend, close: { panel = nil }).polkaPanelLeft(Panel.notes)
         } else if panel == .tools, let takes = session.takes {
             PolkaPdfToolsPanel(reading: notes?.reading, takes: takes, cards: cards, layout: layout, text: text, close: { panel = nil },
-                               recognise: { toggle(.notes) })
+                               recognise: ask)
                 .polkaPanelLeft(Panel.tools)
         } else if panel == .materials {
             PolkaMaterialsPanel(materials: materials, layout: layout, close: { panel = nil }).polkaPanelLeft(Panel.materials)
         } else {
             PolkaPdfMetronomePanel(layout: layout, text: text, close: { panel = nil }).polkaPanelLeft(Panel.metronome)
         }
+    }
+
+    /// «Распознать»: of a scan what will be sent is asked about at once (B-77); of any other PDF its panel opens, or closes, and there what
+    /// the iPad reads itself comes first.
+    private func ask() {
+        if panel != .notes, let check = notes?.reading.toSend, !check.isReadable, notes?.reading.trouble(session.text) == nil { askToSend() } else { toggle(.notes) }
+    }
+
+    private func askToSend() {
+        guard let check = notes?.reading.toSend else { return }
+        if panel == .notes { panel = nil }
+        sending = check
     }
 
     /// The plaque's name: the card of «Записать себя».

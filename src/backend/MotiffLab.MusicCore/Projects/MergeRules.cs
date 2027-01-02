@@ -31,6 +31,8 @@ internal static class MergeRules
         ["workspace.marks.highlights"] = ById,
         ["workspace.marks.fingering"] = static entry => Key(entry, "noteId"),
         [DraftsPath] = ById,
+        // Version 29 (0051): another musician's marks, a layer whole, as no one changes it here.
+        [ReceivedPath] = ById,
         // Version 22 (0040): a place of the path by its span, as the same span is the same place.
         [PathPath] = static entry => $"{Field(entry, "onset")}|{Field(entry, "duration")}",
         // Version 25 (0044): a label of a приём by its place and its name in any spelling.
@@ -114,6 +116,9 @@ internal static class MergeRules
 
     /// <summary>The trials left standing in the piece (version 28), merged as the phrases are.</summary>
     internal const string TriesPath = "workspace.tries";
+
+    /// <summary>The layers of other musicians' marks (version 29, decision record 0051).</summary>
+    internal const string ReceivedPath = "workspace.received";
 
     /// <summary>
     /// The musician's own reading (version 26, decision record 0046): its chords, keys and sections merged on the project
