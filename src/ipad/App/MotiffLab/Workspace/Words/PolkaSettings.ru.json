@@ -180,7 +180,7 @@
   "polkaSettings.delete.copies.one": "онлайн-копия {0} пьесы",
   "polkaSettings.delete.copies.few": "онлайн-копии {0} пьес",
   "polkaSettings.delete.copies.many": "онлайн-копии {0} пьес",
-  "polkaSettings.delete.profile": "имя, фото и онлайн-копия плейлистов",
+  "polkaSettings.delete.profile": "имя, фото, онлайн-копии плейлистов и стопки пьес",
   "polkaSettings.delete.stays": "Останутся на этом iPad:",
   "polkaSettings.delete.here": "пьесы, пометки, записи и разговоры",
   "polkaSettings.delete.signInStays": "Почта и пароль для входа пока останутся: приложение ещё не умеет их удалять.",

@@ -102,17 +102,39 @@ struct OnlineProjects {
             .mapError(Self.failure)
     }
 
-    /// The player's playlists file saved online with its ETag and when it was saved (`GET /playlists`, its Last-Modified;
-    /// v1.7 p-3); `notFound` while there is none.
-    func fetchPlaylists() async -> Result<(data: Data, etag: String?, saved: Date?), OnlineFailure> {
-        await send(Self.playlistsPath) { _ in }
-            .map { (data: $0.data, etag: $0.response.value(forHTTPHeaderField: "ETag"), saved: Self.httpDate($0.response.value(forHTTPHeaderField: "Last-Modified"))) }
-            .mapError(Self.failure)
+    /// A file of the library kept online whole, one for the player, by its address (the API's `LibraryFileKind`).
+    enum LibraryFileOnline: String, Sendable {
+        case playlists, stack
     }
 
-    /// An HTTP date (RFC 9110, 5.6.7: "Sat, 28 Nov 2026 11:00:00 GMT"); nil for anything else.
-    private static func httpDate(_ value: String?) -> Date? {
-        guard let value else { return nil }
+    /// Such a file as it came, its ETag and when it was saved (Last-Modified).
+    struct LibraryCopy: Sendable {
+        let file: String
+        let etag: String?
+        let saved: Date?
+    }
+
+    /// What the API answered of such a file: the one saved online, nil while there is none, and when it answered (Date).
+    struct LibraryAnswer: Sendable {
+        let copy: LibraryCopy?
+        let answered: Date?
+    }
+
+    /// The library's file saved online as it is now: never an answer the system kept, whose file and time are old.
+    func fetch(_ kind: LibraryFileOnline) async -> Result<LibraryAnswer, OnlineFailure> {
+        switch await send(kind.rawValue, { $0.cachePolicy = .reloadIgnoringLocalCacheData }) {
+        case .success(let got):
+            guard let file = String(data: got.data, encoding: .utf8) else { return .failure(.problem) }
+            let copy = LibraryCopy(file: file, etag: got.response.value(forHTTPHeaderField: "ETag"), saved: Self.httpDate("Last-Modified", of: got.response))
+            return .success(LibraryAnswer(copy: copy, answered: Self.httpDate("Date", of: got.response)))
+        case .failure(.missing(let response)): return .success(LibraryAnswer(copy: nil, answered: Self.httpDate("Date", of: response)))
+        case .failure(let refused): return .failure(Self.failure(refused))
+        }
+    }
+
+    /// The HTTP date in a header (RFC 9110, 5.6.7: "Sat, 28 Nov 2026 11:00:00 GMT"); nil for anything else.
+    private static func httpDate(_ header: String, of response: HTTPURLResponse) -> Date? {
+        guard let value = response.value(forHTTPHeaderField: header) else { return nil }
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.timeZone = TimeZone(identifier: "GMT")
@@ -138,13 +160,13 @@ struct OnlineProjects {
             if let ifMatch { request.setValue(ifMatch, forHTTPHeaderField: "If-Match") }
         }
         switch answer {
-        case .success, .failure(.failed(.notFound)): return .gone
+        case .success, .failure(.missing): return .gone
         case .failure(.changedOnline): return .changedOnline
         case .failure: return .failed
         }
     }
 
-    /// Deletes everything the player keeps online in this environment: every project, the playlists and the profile (the
+    /// Deletes everything the player keeps online in this environment: every project, the playlists, the stack and the profile (the
     /// API's DELETE /me; «Удалить учётную запись», the 1.6 plan's decision 14). True once the API answered that it did.
     func deleteEverything() async -> Bool {
         guard case .success = await send("me", { request in request.httpMethod = "DELETE" }) else { return false }
@@ -157,9 +179,9 @@ struct OnlineProjects {
         return await upload(file, to: path, ifMatch: ifMatch)
     }
 
-    /// Sends the playlists file (`PUT /playlists`, v1.7 p-3), over the online copy with `ifMatch`, else only as the first one.
-    func uploadPlaylists(_ file: String, ifMatch: String?) async -> Sent {
-        await upload(file, to: Self.playlistsPath, ifMatch: ifMatch)
+    /// Sends a file of the library, over the online copy with `ifMatch`, else only as the first one.
+    func upload(_ kind: LibraryFileOnline, file: String, ifMatch: String?) async -> Sent {
+        await upload(file, to: kind.rawValue, ifMatch: ifMatch)
     }
 
     private func upload(_ file: String, to path: String, ifMatch: String?) async -> Sent {
@@ -175,11 +197,9 @@ struct OnlineProjects {
         case .success(let done): return .saved(etag: done.response.value(forHTTPHeaderField: "ETag"))
         case .failure(.changedOnline): return .changedOnline
         case .failure(.overQuota): return .overQuota
-        case .failure(.failed(let failure)): return .failed(failure)
+        case .failure(let refused): return .failed(Self.failure(refused))
         }
     }
-
-    private static let playlistsPath = "playlists"
 
     private static func path(of id: String) -> String? {
         let allowed = CharacterSet.urlPathAllowed.subtracting(CharacterSet(charactersIn: "/"))
@@ -221,13 +241,16 @@ struct OnlineProjects {
     }
 
     private static func failure(_ refused: Refused) -> OnlineFailure {
-        if case .failed(let failure) = refused { return failure }
-        return .problem
+        switch refused {
+        case .failed(let failure): return failure
+        case .missing: return .notFound
+        case .changedOnline, .overQuota: return .problem
+        }
     }
 
-    /// Why the API refused a request: an OnlineFailure, or what a save meets (412, the quota).
+    /// Why the API refused a request: an OnlineFailure, nothing there (404, as it answered), or what a save meets (412, the quota).
     private enum Refused: Error {
-        case failed(OnlineFailure), changedOnline, overQuota
+        case failed(OnlineFailure), missing(HTTPURLResponse), changedOnline, overQuota
     }
 
     private func send(_ path: String, _ shape: (inout URLRequest) -> Void) async -> Result<(data: Data, response: HTTPURLResponse), Refused> {
@@ -240,7 +263,7 @@ struct OnlineProjects {
             switch response.statusCode {
             case 200..<300: return .success((data, response))
             case 401: return .failure(.failed(.signedOut))
-            case 404: return .failure(.failed(.notFound))
+            case 404: return .failure(.missing(response))
             case 412: return .failure(.changedOnline)
             case 403 where Self.code(data) == "quota": return .failure(.overQuota)
             default: return .failure(.failed(.problem))
