@@ -8,8 +8,6 @@ import SwiftUI
 /// anywhere on it, over its buttons too, which it then does not press (`PolkaWindowPull.carries`).
 struct PolkaWindowBar<Middle: View>: View {
     let height: CGFloat
-    /// A thin rule under it; none where a row under it is part of the same top.
-    var ruled = true
     let close: PolkaAction
     @ViewBuilder let middle: Middle
 
@@ -26,7 +24,7 @@ struct PolkaWindowBar<Middle: View>: View {
         }
         .foregroundStyle(PolkaColor.ink)
         .background(PolkaColor.paper)
-        .overlay(alignment: .bottom) { if ruled { PolkaRule(colour: PolkaColor.line) } }
+        .overlay(alignment: .bottom) { PolkaRule(colour: PolkaColor.line) }
         .polkaCatches()
         .modifier(PolkaPullsWindow(close: close.perform))
     }
