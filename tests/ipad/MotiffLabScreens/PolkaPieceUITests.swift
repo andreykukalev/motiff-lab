@@ -74,7 +74,7 @@ final class PolkaPieceUITests: XCTestCase {
         defer { XCUIDevice.shared.orientation = .portrait }
         let name = "polka-piece-shelf-" + (orientation.isLandscape ? "land" : "port") + (dark ? "-dark" : "")
         let walk = Walk(tag: name, dark: dark, test: self)
-        walk.launch(["-ml-screens-reset"])
+        walk.launch(["-ml-screens-reset", "-ml-screens-spoken"])
         defer { walk.app.terminate() }
         try walk.openFurElise()
         // The notes on their page before the double tap, as the screen's own journey waits (landscape above).
@@ -90,7 +90,7 @@ final class PolkaPieceUITests: XCTestCase {
         walk.shot(name)
         // Before another place is chosen: a place left has the shelf's one way back, and the cursor out of sight has none.
         try map(walk, name)
-        try oneCursor(walk, otherBarAt: orientation.isLandscape ? 0.42 : 0.6)
+        try oneCursor(walk)
         // The place's panel, from its block: a popover over the shelf's middle.
         let block = walk.element(id: "ml-place")
         try walk.press(block, "the place's block")
@@ -118,10 +118,10 @@ final class PolkaPieceUITests: XCTestCase {
 
     /// The one cursor (17.12, kit «Курсор звука, место и что звучит», C-03; brief 6.8.4 item 6), checked in the app's state
     /// (the probe's `sel`, `tick`, `loop`, `playing`), not the picture: with «Повтор» on and the place playing round, a
-    /// double tap on another bar of the first system (at `x` across the screen, on its staves: past its end is empty paper)
+    /// double tap on another bar (the fifth, where it now stands: the way back may have brought the sheet a little further than it opened)
     /// makes it the place and takes the cursor to its start, playing on; the shelf's way back brings the place before back and the
     /// cursor into it, still playing; then the sound pauses.
-    private func oneCursor(_ walk: Walk, otherBarAt x: CGFloat) throws {
+    private func oneCursor(_ walk: Walk) throws {
         let chosen = try walk.until("the place chosen") { $0.span("sel") != nil }
         guard let place = chosen.span("sel") else { return }
         func cursor(in span: Range<Int>, _ probe: Probe) -> Bool {
@@ -130,7 +130,7 @@ final class PolkaPieceUITests: XCTestCase {
         if !chosen.on("loop") { try walk.press(walk.button("Повтор, играть место по кругу"), "«Повтор» on") }
         try walk.press(walk.button("Слушать место"), "Play of the place")
         try walk.until("the place playing round", timeout: 10) { $0.on("playing") && $0.on("loop") && cursor(in: place, $0) }
-        walk.app.coordinate(withNormalizedOffset: CGVector(dx: x, dy: 0.25)).doubleTap()
+        try WorkedPiece.spot(of: 5, at: 0.5, walk).doubleTap()
         try walk.until("another bar the place, the cursor at its start, playing on", timeout: 6) { probe in
             guard let now = probe.span("sel"), now != place else { return false }
             return probe.on("playing") && cursor(in: now, probe)
@@ -200,7 +200,8 @@ final class PolkaPieceUITests: XCTestCase {
     private func map(_ walk: Walk, _ name: String) throws {
         let before = try walk.until("the place chosen, the sound silent") { $0.span("sel") != nil && !$0.on("playing") }
         let map = try walk.need(walk.map, "the piece's map"), rest = map.frame
-        XCTAssertEqual(rest.height, 32, accuracy: 1)
+        // 32 drawn, and 12 over them that take a touch too.
+        XCTAssertEqual(rest.height, 44, accuracy: 1)
         XCTAssertFalse(walk.element(id: "ml-page").exists, "no page's words and no buttons by it")
         let shown = map.value as? String
         // The piece has just opened at its beginning: what shows is the map's left end.

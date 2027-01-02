@@ -57,8 +57,9 @@ final class PolkaShelfUITests: XCTestCase {
             try walk.press(walk.button("Пауза"), "Pause")
 
             let map = walk.map.frame, shown = walk.map.value as? String
-            paper.point(map.maxX - map.width / 10, map.minY - 8).tap()
-            try walk.see("the notes led on by a touch 8 points over the map") { walk.map.value as? String != shown }
+            // Its element is what takes a touch: 12 over the 32 drawn.
+            paper.point(map.maxX - map.width / 10, map.minY + 4).tap()
+            try walk.see("the notes led on by a touch 8 points over the map drawn") { walk.map.value as? String != shown }
             XCTAssertEqual(walk.map.frame, map, "the map at rest as it was")
         }
     }

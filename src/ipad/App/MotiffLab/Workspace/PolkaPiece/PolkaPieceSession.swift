@@ -105,6 +105,9 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
         score.playheadGestured = { [weak self] gesture in self.map { PolkaPalm($0).leads(gesture) } }
         score.stylus.palm.cursorStands = { [weak self] place in self.map { PolkaPalm($0).cursorStands(before: place) } ?? { _ in } }
         score.leaving = { [weak self] in self?.leaving }
+        score.notesChanged = { [weak self] in
+            Task { await self?.reloadNotes() }
+        }
         score.playPressed = { [weak self] in self?.play() }
         player.$tick.sink { [weak self] tick in self?.playerMoved(tick) }.store(in: &following)
         player.$state.removeDuplicates().sink { [weak self] state in self?.playerStateChanged(to: state) }.store(in: &following)
@@ -146,6 +149,13 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
     }
 
     // MARK: - The sound
+
+    /// What sounds and falls read again from music-core, once the piece's notes or its tempo are others; the sound goes on, the place and
+    /// what goes round stay.
+    func reloadNotes() async {
+        await player.reload(piece: piece.id)
+        tools.window.falling.roll.reload()
+    }
 
     /// A tap on the notes: the sound's position goes to the beat tapped (kit rules, «Зоны касания и жесты»); no sound.
     /// Kept as the first tap of a double tap it may be (`PolkaCursorReturn.tapped`). While the trace of the work shows,
