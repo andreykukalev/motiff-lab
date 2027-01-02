@@ -42,8 +42,8 @@ struct PolkaPiecePanels: View {
             EmptyView()
         case .tools:
             PolkaToolsPanel(session: session, cards: cards, layout: layout, leads: PolkaToolsLeads(
-                overPdf: overPdf, toNotes: { if overPdf { materials.showNotes() } }, fall: fall,
-                facts: { panel = .rhythmFacts }, draft: { panel = .takeDraft }, naming: { panel = .naming }, close: { panel = nil }))
+                overPdf: overPdf, toNotes: toNotes, fall: fall,
+                facts: { panel = .rhythmFacts }, harmony: { panel = .harmony }, chord: correctChord, name: ask, close: { panel = nil }))
         case .metronome:
             PolkaPiecePanelHost(layout: layout, title: text["polkaPiece.metronome"], icon: .metro, row: PolkaMetronomeWith(text: text),
                                 text: text, close: { panel = nil }) {
@@ -63,6 +63,11 @@ struct PolkaPiecePanels: View {
                 PolkaRhythmFacts(findings: session.tools.rhythm.findings, alone: session.tools.rhythm.findings.alone, selection: selection,
                                  soundWaits: session.soundWaits, pickupBeat: session.player.barBeats.pickupBeat, text: text)
             }
+        case .harmony:
+            PolkaHarmonyPanel(session: session, layout: layout, selection: selection, harmony: session.offers.harmony, standing: session.tools.drafts.standing,
+                              place: place, correct: correctChord, close: { panel = nil })
+        case .ownChord:
+            PolkaOwnChordPanel(session: session, layout: layout, own: session.offers.harmony.chord, sound: session.tools.answersSound, close: { panel = nil })
         case .structure:
             PolkaStructurePanel(session: session, layout: layout, panel: $panel, structure: session.offers.structure, standing: session.tools.drafts.standing)
         case .sectionGuess:
@@ -75,27 +80,14 @@ struct PolkaPiecePanels: View {
             }, close: { panel = nil })
         case .byChords:
             PolkaByChordsPanel(session: session, layout: layout, close: { panel = nil })
-        case .takeDraft:
-            PolkaDraftTakePanel(drafts: session.tools.drafts, piece: session.piece.id, selection: selection, place: place, text: text, layout: layout) {
-                // «Инструменты» open at their cards next time, not here again.
-                panel = .tools
-                panel = nil
-            }
         case .drafts:
             PolkaDraftsPanel(drafts: session.tools.drafts, standing: session.tools.drafts.standing, selection: selection, text: text, layout: layout,
-                             bars: { session.player.barBeats.address(of: $0) }, take: { panel = .takeDraft }, close: { panel = nil })
-        case .naming:
-            PolkaPiecePanelHost(layout: layout, title: text["polkaPiece.nameOrNote"], icon: .pencil, place: place, text: text,
-                                close: { panel = nil }) {
-                PolkaNamingPanel(session: session, name: ask) {
-                    guard session.piece.triesChange() else { return }
-                    // The way in again is the tools' cards.
-                    panel = .tools
-                    session.score.startNote(over: $0)
-                }
-            }
+                             bars: { session.player.barBeats.address(of: $0) }, take: {
+                                 cards.show(.draft)
+                                 panel = .tools
+                             }, close: { panel = nil })
         case .assistant:
-            PolkaAssistantPanel(session: session, layout: layout, open: { assistant?.open($0) }, details: details?.open, rename: { ask(.conversation($0)) },
+            PolkaAssistantPanel(session: session, layout: layout, open: { assistant?.open($0) }, details: details?.open, correct: correctChord, rename: { ask(.conversation($0)) },
                                 close: { panel = nil })
         case .materials:
             PolkaMaterialsPanel(materials: materials, layout: layout, close: { panel = nil })
@@ -108,5 +100,16 @@ struct PolkaPiecePanels: View {
             }
             .onAppear { PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame) }
         }
+    }
+
+    /// Opens the sheet of a bar's chord in the panel's place, at the notes, where the chord is to stand.
+    private func correctChord(_ bar: Int) {
+        toNotes()
+        session.offers.harmony.chord.open(bar: bar)
+        panel = .ownChord
+    }
+
+    private func toNotes() {
+        if overPdf { materials.showNotes() }
     }
 }

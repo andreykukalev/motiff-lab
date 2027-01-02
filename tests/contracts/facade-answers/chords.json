@@ -20,7 +20,8 @@
       "state": "silent",
       "symbol": "",
       "name": "",
-      "function": "none"
+      "function": "none",
+      "own": false
      },
      {
       "bar": 1,
@@ -29,7 +30,8 @@
       "state": "silent",
       "symbol": "",
       "name": "",
-      "function": "none"
+      "function": "none",
+      "own": false
      },
      {
       "bar": 2,
@@ -38,7 +40,8 @@
       "state": "chord",
       "symbol": "Am",
       "name": "A minor",
-      "function": "tonic"
+      "function": "tonic",
+      "own": false
      },
      {
       "bar": 3,
@@ -47,7 +50,8 @@
       "state": "chord",
       "symbol": "E",
       "name": "E major",
-      "function": "dominant"
+      "function": "dominant",
+      "own": false
      },
      {
       "bar": 4,
@@ -56,7 +60,8 @@
       "state": "chord",
       "symbol": "Am",
       "name": "A minor",
-      "function": "tonic"
+      "function": "tonic",
+      "own": false
      },
      {
       "bar": 5,
@@ -65,7 +70,8 @@
       "state": "silent",
       "symbol": "",
       "name": "",
-      "function": "none"
+      "function": "none",
+      "own": false
      },
      {
       "bar": 6,
@@ -74,7 +80,8 @@
       "state": "chord",
       "symbol": "Am",
       "name": "A minor",
-      "function": "tonic"
+      "function": "tonic",
+      "own": false
      },
      {
       "bar": 7,
@@ -83,7 +90,8 @@
       "state": "chord",
       "symbol": "E",
       "name": "E major",
-      "function": "dominant"
+      "function": "dominant",
+      "own": false
      },
      {
       "bar": 8,
@@ -92,7 +100,8 @@
       "state": "unnamed",
       "symbol": "",
       "name": "",
-      "function": "none"
+      "function": "none",
+      "own": false
      },
      {
       "bar": 9,
@@ -101,7 +110,8 @@
       "state": "chord",
       "symbol": "Am",
       "name": "A minor",
-      "function": "tonic"
+      "function": "tonic",
+      "own": false
      }
     ],
     "sounds": true

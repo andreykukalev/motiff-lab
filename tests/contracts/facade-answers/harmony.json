@@ -1,0 +1,576 @@
+{
+ "note": "What music-core answers these calls on the example piece. Written and checked by tests/backend/Unit/MotiffLab.MusicCore.Tests/Facade/FacadeAnswersContractTests.cs (MOTIFF_UPDATE_SNAPSHOTS=1 writes it); decoded into the iPad's typed answers by tests/ipad/MotiffLabTests/FacadeAnswerFixturesTests.swift.",
+ "fixture": "FurElise.musicxml",
+ "answers": [
+  {
+   "call": "structure.key",
+   "request": {
+    "place": {
+     "onset": 0,
+     "end": 6000
+    },
+    "semitones": 0
+   },
+   "answer": {
+    "keys": [
+     {
+      "onset": 0,
+      "end": 6000,
+      "firstBar": 0,
+      "lastBar": 9,
+      "address": "0.3–9.1",
+      "addressSpoken": "from the pickup to bar 9, beat 1",
+      "fifths": 0,
+      "mode": "minor",
+      "state": "notes",
+      "text": "A minor. Home here is the note A."
+     }
+    ]
+   }
+  },
+  {
+   "call": "ownReading.chord",
+   "request": {
+    "place": {
+     "onset": 240,
+     "end": 960
+    },
+    "semitones": 0
+   },
+   "answer": {
+    "notes": [
+     {
+      "pitchClass": 11,
+      "name": "B"
+     },
+     {
+      "pitchClass": 0,
+      "name": "C"
+     },
+     {
+      "pitchClass": 2,
+      "name": "D"
+     },
+     {
+      "pitchClass": 3,
+      "name": "D♯"
+     },
+     {
+      "pitchClass": 4,
+      "name": "E"
+     }
+    ],
+    "sounding": [
+     71,
+     72,
+     74,
+     75,
+     76
+    ],
+    "app": null,
+    "why": "B, C, D, D♯ and E sound. The app is not sure which chord this is, so it gave it no name.",
+    "first": {
+     "step": 6,
+     "alter": 0,
+     "type": "major"
+    },
+    "types": [
+     {
+      "type": "major",
+      "title": "major triad",
+      "suffix": ""
+     },
+     {
+      "type": "minor",
+      "title": "minor triad",
+      "suffix": "m"
+     },
+     {
+      "type": "diminished",
+      "title": "diminished triad",
+      "suffix": "dim"
+     },
+     {
+      "type": "augmented",
+      "title": "augmented triad",
+      "suffix": "+"
+     },
+     {
+      "type": "sus4",
+      "title": "suspended fourth: a fourth in place of the third",
+      "suffix": "sus4"
+     },
+     {
+      "type": "dominant7",
+      "title": "dominant seventh",
+      "suffix": "7"
+     },
+     {
+      "type": "major7",
+      "title": "major seventh",
+      "suffix": "maj7"
+     },
+     {
+      "type": "minor7",
+      "title": "minor seventh",
+      "suffix": "m7"
+     },
+     {
+      "type": "halfDiminished7",
+      "title": "half-diminished seventh",
+      "suffix": "m7♭5"
+     },
+     {
+      "type": "diminished7",
+      "title": "diminished seventh",
+      "suffix": "dim7"
+     }
+    ],
+    "own": null,
+    "same": [
+     {
+      "onset": 3120,
+      "end": 3840,
+      "firstBar": 5,
+      "lastBar": 5,
+      "address": "5.",
+      "addressSpoken": "bar 5",
+      "app": null,
+      "own": null
+     },
+     {
+      "onset": 10800,
+      "end": 11520,
+      "firstBar": 16,
+      "lastBar": 16,
+      "address": "16.",
+      "addressSpoken": "bar 16",
+      "app": null,
+      "own": null
+     },
+     {
+      "onset": 13680,
+      "end": 14400,
+      "firstBar": 20,
+      "lastBar": 20,
+      "address": "20.",
+      "addressSpoken": "bar 20",
+      "app": null,
+      "own": null
+     },
+     {
+      "onset": 28080,
+      "end": 28800,
+      "firstBar": 40,
+      "lastBar": 40,
+      "address": "40.",
+      "addressSpoken": "bar 40",
+      "app": null,
+      "own": null
+     },
+     {
+      "onset": 30960,
+      "end": 31680,
+      "firstBar": 44,
+      "lastBar": 44,
+      "address": "44.",
+      "addressSpoken": "bar 44",
+      "app": null,
+      "own": null
+     },
+     {
+      "onset": 38160,
+      "end": 38880,
+      "firstBar": 54,
+      "lastBar": 54,
+      "address": "54.",
+      "addressSpoken": "bar 54",
+      "app": null,
+      "own": null
+     },
+     {
+      "onset": 41040,
+      "end": 41760,
+      "firstBar": 58,
+      "lastBar": 58,
+      "address": "58.",
+      "addressSpoken": "bar 58",
+      "app": null,
+      "own": null
+     },
+     {
+      "onset": 59760,
+      "end": 60480,
+      "firstBar": 84,
+      "lastBar": 84,
+      "address": "84.",
+      "addressSpoken": "bar 84",
+      "app": null,
+      "own": null
+     },
+     {
+      "onset": 62640,
+      "end": 63360,
+      "firstBar": 88,
+      "lastBar": 88,
+      "address": "88.",
+      "addressSpoken": "bar 88",
+      "app": null,
+      "own": null
+     },
+     {
+      "onset": 69840,
+      "end": 70560,
+      "firstBar": 98,
+      "lastBar": 98,
+      "address": "98.",
+      "addressSpoken": "bar 98",
+      "app": null,
+      "own": null
+     },
+     {
+      "onset": 72720,
+      "end": 73440,
+      "firstBar": 102,
+      "lastBar": 102,
+      "address": "102.",
+      "addressSpoken": "bar 102",
+      "app": null,
+      "own": null
+     }
+    ]
+   }
+  },
+  {
+   "call": "ownReading.edit",
+   "request": {
+    "chord": {
+     "places": [
+      {
+       "onset": 240,
+       "end": 960
+      }
+     ],
+     "step": 5,
+     "alter": 0,
+     "type": "minor"
+    },
+    "now": "2026-12-23T09:00:00Z"
+   },
+   "answer": {
+    "chords": [
+     {
+      "onset": 240,
+      "end": 960,
+      "firstBar": 1,
+      "lastBar": 1,
+      "address": "1.",
+      "addressSpoken": "bar 1",
+      "step": 5,
+      "alter": 0,
+      "type": "minor",
+      "symbol": "Am",
+      "name": "A, minor triad",
+      "at": "2026-12-23T09:00:00.0000000+00:00"
+     }
+    ],
+    "keys": [],
+    "sections": [],
+    "meters": [],
+    "tempo": null,
+    "state": {
+     "chords": [
+      {
+       "onset": 240,
+       "end": 960,
+       "step": 5,
+       "alter": 0,
+       "type": "minor",
+       "at": "2026-12-23T09:00:00.0000000+00:00"
+      }
+     ],
+     "keys": [],
+     "sections": [],
+     "waiting": []
+    },
+    "gaveWay": [],
+    "previous": {
+     "chords": [],
+     "keys": [],
+     "sections": [],
+     "waiting": []
+    }
+   }
+  },
+  {
+   "call": "ownReading.chord",
+   "request": {
+    "place": {
+     "onset": 240,
+     "end": 960
+    },
+    "semitones": 0
+   },
+   "answer": {
+    "notes": [
+     {
+      "pitchClass": 11,
+      "name": "B"
+     },
+     {
+      "pitchClass": 0,
+      "name": "C"
+     },
+     {
+      "pitchClass": 2,
+      "name": "D"
+     },
+     {
+      "pitchClass": 3,
+      "name": "D♯"
+     },
+     {
+      "pitchClass": 4,
+      "name": "E"
+     }
+    ],
+    "sounding": [
+     71,
+     72,
+     74,
+     75,
+     76
+    ],
+    "app": null,
+    "why": "B, C, D, D♯ and E sound. The app is not sure which chord this is, so it gave it no name.",
+    "first": {
+     "step": 5,
+     "alter": 0,
+     "type": "minor"
+    },
+    "types": [
+     {
+      "type": "major",
+      "title": "major triad",
+      "suffix": ""
+     },
+     {
+      "type": "minor",
+      "title": "minor triad",
+      "suffix": "m"
+     },
+     {
+      "type": "diminished",
+      "title": "diminished triad",
+      "suffix": "dim"
+     },
+     {
+      "type": "augmented",
+      "title": "augmented triad",
+      "suffix": "+"
+     },
+     {
+      "type": "sus4",
+      "title": "suspended fourth: a fourth in place of the third",
+      "suffix": "sus4"
+     },
+     {
+      "type": "dominant7",
+      "title": "dominant seventh",
+      "suffix": "7"
+     },
+     {
+      "type": "major7",
+      "title": "major seventh",
+      "suffix": "maj7"
+     },
+     {
+      "type": "minor7",
+      "title": "minor seventh",
+      "suffix": "m7"
+     },
+     {
+      "type": "halfDiminished7",
+      "title": "half-diminished seventh",
+      "suffix": "m7♭5"
+     },
+     {
+      "type": "diminished7",
+      "title": "diminished seventh",
+      "suffix": "dim7"
+     }
+    ],
+    "own": {
+     "onset": 240,
+     "end": 960,
+     "firstBar": 1,
+     "lastBar": 1,
+     "address": "1.",
+     "addressSpoken": "bar 1",
+     "step": 5,
+     "alter": 0,
+     "type": "minor",
+     "symbol": "Am",
+     "name": "A, minor triad"
+    },
+    "same": [
+     {
+      "onset": 3120,
+      "end": 3840,
+      "firstBar": 5,
+      "lastBar": 5,
+      "address": "5.",
+      "addressSpoken": "bar 5",
+      "app": null,
+      "own": null
+     },
+     {
+      "onset": 10800,
+      "end": 11520,
+      "firstBar": 16,
+      "lastBar": 16,
+      "address": "16.",
+      "addressSpoken": "bar 16",
+      "app": null,
+      "own": null
+     },
+     {
+      "onset": 13680,
+      "end": 14400,
+      "firstBar": 20,
+      "lastBar": 20,
+      "address": "20.",
+      "addressSpoken": "bar 20",
+      "app": null,
+      "own": null
+     },
+     {
+      "onset": 28080,
+      "end": 28800,
+      "firstBar": 40,
+      "lastBar": 40,
+      "address": "40.",
+      "addressSpoken": "bar 40",
+      "app": null,
+      "own": null
+     },
+     {
+      "onset": 30960,
+      "end": 31680,
+      "firstBar": 44,
+      "lastBar": 44,
+      "address": "44.",
+      "addressSpoken": "bar 44",
+      "app": null,
+      "own": null
+     },
+     {
+      "onset": 38160,
+      "end": 38880,
+      "firstBar": 54,
+      "lastBar": 54,
+      "address": "54.",
+      "addressSpoken": "bar 54",
+      "app": null,
+      "own": null
+     },
+     {
+      "onset": 41040,
+      "end": 41760,
+      "firstBar": 58,
+      "lastBar": 58,
+      "address": "58.",
+      "addressSpoken": "bar 58",
+      "app": null,
+      "own": null
+     },
+     {
+      "onset": 59760,
+      "end": 60480,
+      "firstBar": 84,
+      "lastBar": 84,
+      "address": "84.",
+      "addressSpoken": "bar 84",
+      "app": null,
+      "own": null
+     },
+     {
+      "onset": 62640,
+      "end": 63360,
+      "firstBar": 88,
+      "lastBar": 88,
+      "address": "88.",
+      "addressSpoken": "bar 88",
+      "app": null,
+      "own": null
+     },
+     {
+      "onset": 69840,
+      "end": 70560,
+      "firstBar": 98,
+      "lastBar": 98,
+      "address": "98.",
+      "addressSpoken": "bar 98",
+      "app": null,
+      "own": null
+     },
+     {
+      "onset": 72720,
+      "end": 73440,
+      "firstBar": 102,
+      "lastBar": 102,
+      "address": "102.",
+      "addressSpoken": "bar 102",
+      "app": null,
+      "own": null
+     }
+    ]
+   }
+  },
+  {
+   "call": "playback.chords",
+   "request": {
+    "span": {
+     "onset": 0,
+     "end": 1680
+    },
+    "language": "en"
+   },
+   "answer": {
+    "bars": [
+     {
+      "bar": 0,
+      "onset": 0,
+      "end": 240,
+      "state": "silent",
+      "symbol": "",
+      "name": "",
+      "function": "none",
+      "own": false
+     },
+     {
+      "bar": 1,
+      "onset": 240,
+      "end": 960,
+      "state": "chord",
+      "symbol": "Am",
+      "name": "A minor",
+      "function": "tonic",
+      "own": true
+     },
+     {
+      "bar": 2,
+      "onset": 960,
+      "end": 1680,
+      "state": "chord",
+      "symbol": "Am",
+      "name": "A minor",
+      "function": "tonic",
+      "own": false
+     }
+    ],
+    "sounds": true
+   }
+  }
+ ]
+}

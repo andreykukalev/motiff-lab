@@ -14,7 +14,7 @@ and E-reading-* (the 1.10 card's E-fingering-1 to 20 went with the old interface
   `PieceCore.Call.fingeringSet`, `.fingeringRemove`, `.understand`.
 - `Platform/ReadingAnchorsAnswer.swift`: `ReadingAnchorsAnswer` (`reading.anchors`).
 - `FingeringModel.swift`: `FingeringModel`, the one owner of: the `passage` asked for
-  (span, notes, `Keeping`, semitones), the `suggestion` answered, the way chosen (`strategy`, kept for the piece), what takes a
+  (a place's span and notes or the whole piece, `Keeping`, semitones), the `suggestion` answered, the way chosen (`strategy`, kept for the piece), what takes a
   notehead's tap (`taking`: `.tool` over `.panel`, by `take(tool:)` and `show(panel:)`), the note `picked` for a digit, the tool's `digits` (the capsule's Undo). Pure rules:
   `request`, `ask`/`answered` (an older call left), `ways` (two at most, one where they draw the same), `way`, `shown` (the suggested digits drawn: the way's `key` points,
   never where the musician's own show), `close`, `pick`/`canPick`, `choose` (a `FingerChange`), `noteDigit`/`undoneDigit`.

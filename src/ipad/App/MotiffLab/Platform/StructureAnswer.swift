@@ -150,7 +150,7 @@ struct SectionGuessAnswer: Decodable, Equatable, Sendable {
     let differences: [Difference]
 }
 
-/// `ownReading` and `ownReading.edit` (decision record 0046) as «Вся пьеса» reads them: the sections the musician marked.
+/// `ownReading` and `ownReading.edit` (decision record 0046) as the screen reads them: the sections the musician marked and the chords they said.
 struct OwnReadingAnswer: Decodable, Equatable, Sendable {
     struct Section: Decodable, Equatable, Sendable {
         let onset: Double
@@ -163,5 +163,16 @@ struct OwnReadingAnswer: Decodable, Equatable, Sendable {
         var ticks: Range<Double> { onset..<max(end, onset) }
     }
 
+    struct Chord: Decodable, Equatable, Sendable {
+        let onset: Double
+        let end: Double
+        let address: String
+        let addressSpoken: String
+        let symbol: String
+
+        var ticks: Range<Double> { onset..<max(end, onset) }
+    }
+
     let sections: [Section]
+    let chords: [Chord]
 }

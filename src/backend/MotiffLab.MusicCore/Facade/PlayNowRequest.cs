@@ -31,7 +31,7 @@ internal static class PlayNowRequest
 
     /// <summary>
     /// playback.now of "span" {onset, end}, or of the musician's own section that holds "at" where one does: {"place": {"onset",
-    /// "end", "section" (whether it is their section), "name" (the section's, "" without one)}, "chords": [{"symbol", "name"}] (the chords it is built
+    /// "end", "section" (whether it is their section), "name" (the section's, "" without one)}, "chords": [{"symbol", "name", "own" (the musician said it in a bar of the place)}] (the chords it is built
     /// on, the most held first), "basses": [{"kind", "mei" (its first bars, engraved alone)}] (none where fewer than half of
     /// the bars hold a chord read surely or a try stands in the place, no chords then either: only the melody is offered then), "melody": {"onset", "end", "first", "last"} (the place's beginning)}.
     /// </summary>
@@ -63,6 +63,7 @@ internal static class PlayNowRequest
                 json.WriteStartObject();
                 json.WriteString("symbol", chord.Symbol);
                 json.WriteString("name", bars.First(bar => bar.Bar == chord.FirstBar).Name);
+                json.WriteBoolean("own", bars.Any(bar => bar.Own && chord.Bars.Contains(bar.Bar)));
                 json.WriteEndObject();
             }
 

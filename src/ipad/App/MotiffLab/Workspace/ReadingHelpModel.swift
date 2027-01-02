@@ -19,6 +19,8 @@ final class ReadingHelpModel: ObservableObject {
     @Published private(set) var namesAt = PolkaShownWhere(rest: .piece)
     /// «Показывать в нотах» of «Пальцы» is on.
     @Published private(set) var fingersOn = false
+    /// Where the suggested fingers stand, by the same rule as the names (canvas IN-29).
+    @Published private(set) var fingersAt = PolkaShownWhere(rest: .piece)
     /// «Опорные»: by the reference notes alone, not by all.
     @Published private(set) var onlyAnchors = false
     /// The signs of the chosen place's bars; nil until read, and after the place changed.
@@ -50,6 +52,7 @@ final class ReadingHelpModel: ObservableObject {
         namesOn = false
         namesAt = PolkaShownWhere(rest: .piece)
         fingersOn = false
+        fingersAt = PolkaShownWhere(rest: .piece)
         onlyAnchors = false
         forgetSigns()
     }
@@ -67,9 +70,14 @@ final class ReadingHelpModel: ObservableObject {
     func showNames(at stretch: PolkaShownWhere.Stretch) { namesAt.choose(stretch) }
 
     /// The musician chose a place.
-    func placeChosen() { namesAt.placeChosen() }
+    func placeChosen() {
+        namesAt.placeChosen()
+        fingersAt.placeChosen()
+    }
 
     func turnFingers(_ on: Bool) { fingersOn = on }
+
+    func showFingers(at stretch: PolkaShownWhere.Stretch) { fingersAt.choose(stretch) }
 
     func name(onlyAnchors: Bool) { self.onlyAnchors = onlyAnchors }
 

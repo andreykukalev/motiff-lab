@@ -130,6 +130,30 @@ extension View {
     }
 }
 
+/// A row of a tool's card that does one thing at once, by its icon and words.
+struct PolkaToolAction: View {
+    let title: String
+    let icon: PolkaIconName
+    let action: () -> Void
+    @Environment(\.isEnabled) private var enabled
+
+    var body: some View {
+        VStack(spacing: 0) {
+            PolkaRule(colour: PolkaColor.line)
+            Button(action: action) {
+                HStack(spacing: PolkaSpace.md) {
+                    PolkaIcon(icon, size: PolkaMeasure.iconLarge)
+                    Text(title).polkaText(PolkaType.label).multilineTextAlignment(.leading)
+                }
+                .foregroundStyle(enabled ? PolkaColor.ink : PolkaColor.nodata)
+                .padding(.horizontal, PolkaToolMeasure.lead)
+                .frame(maxWidth: .infinity, minHeight: PolkaToolMeasure.show, alignment: .leading)
+            }
+            .buttonStyle(PolkaPressStyle(cornerRadius: 0))
+        }
+    }
+}
+
 /// A row of a tool's card that opens something else.
 struct PolkaToolLink: View {
     let title: String

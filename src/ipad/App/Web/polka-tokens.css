@@ -939,6 +939,16 @@
   --polka-measure-tool-style-picture-width: 104px;
   --polka-measure-tool-style-picture-height: 42px;
   --polka-measure-tool-style-note: 6.4px;
+  --polka-measure-tool-chord-keys: 62px;
+  --polka-measure-tool-chord-key-name: 13px;
+  --polka-measure-tool-chord-key-radius: 4px;
+  --polka-measure-tool-chord-white-keys: 12;
+  --polka-measure-tool-chord-play: 48px;
+  --polka-measure-tool-chord-symbol: 44px;
+  --polka-measure-tool-chord-symbol-width: 74px;
+  --polka-measure-tool-chord-hear: 52px;
+  --polka-measure-tool-chord-hand: 27px;
+  --polka-measure-tool-chord-tilt: -2;
   --polka-measure-tool-try-chord: 324px;
   --polka-measure-tool-beside-step: 3.7px;
   --polka-measure-tool-beside-round: 0.125;

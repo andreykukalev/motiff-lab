@@ -14,6 +14,9 @@ extension PolkaPieceScreen {
         case tools
         case metronome
         case rhythmFacts
+        /// «Гармония и строение» (PolkaHarmonyPanel, B-03, O-05), and the sheet of one of its chords (PolkaOwnChordPanel, B-18).
+        case harmony
+        case ownChord
         /// «Как устроена» of the whole piece, and what opens from it: «Сыграть сразу» (PolkaPlayNowPanel, VP-14).
         case structure
         case playNow
@@ -21,11 +24,8 @@ extension PolkaPieceScreen {
         case sectionGuess
         /// «Играть по аккордам» at the notes (PolkaByChordsPanel, B-112).
         case byChords
-        /// «Взять в черновик» (PolkaDraftTakePanel, B-28) and «Черновики пьесы» of «Ещё» (PolkaDraftsPanel, B-34).
-        case takeDraft
+        /// «Черновики пьесы» of «Ещё» (PolkaDraftsPanel, B-34).
         case drafts
-        /// «Имя или заметка» of the chosen place (PolkaNamingPanel, B-06).
-        case naming
         /// «Ассистент» (PolkaAssistantPanel, B-24, B-04).
         case assistant
         /// «Материалы пьесы» (PolkaMaterialsPanel, B-76, B-124).
@@ -99,14 +99,15 @@ extension PolkaPieceScreen.Panel {
     /// what opens by itself, the cards and the metronome, which has its own button on the shelf.
     var stepBack: Self? {
         switch self {
-        case .rhythmFacts, .takeDraft, .naming: .tools
+        case .rhythmFacts, .harmony: .tools
+        case .ownChord: .harmony
         case .playNow: .structure
         case .place, .bookmarks, .contents, .phrases, .tools, .metronome, .drafts, .assistant, .materials, .structure, .sectionGuess, .byChords, .note, .sample: nil
         }
     }
 
-    /// Opened from a card of «Инструменты», whose button on the shelf it lights.
-    var isTool: Bool { stepBack == .tools }
+    /// Opened from a card of «Инструменты», or from what one opened, whose button on the shelf it lights.
+    var isTool: Bool { stepBack == .tools || self == .ownChord }
 
     /// Of the whole piece alone: it goes with it.
     var isOfWhole: Bool { [.structure, .playNow, .sectionGuess].contains(self) }
@@ -114,8 +115,17 @@ extension PolkaPieceScreen.Panel {
     /// What of «Сыграть сразу» it holds.
     var playNow: PolkaPlayNow.Screen? { self == .playNow ? .cards : self == .byChords ? .chords : nil }
 
+    /// Its place's chords stand over the notes while it is open.
+    var isHarmony: Bool { [.harmony, .ownChord].contains(self) }
+
     /// The words of its title, as the way back to it is called.
-    fileprivate var title: String { self == .structure ? "polkaPiece.structure" : "polkaPiece.tools" }
+    fileprivate var title: String {
+        switch self {
+        case .structure: "polkaPiece.structure"
+        case .harmony: "polkaPiece.harmony"
+        default: "polkaPiece.tools"
+        }
+    }
 
     /// Where what a tool does goes on: at the cards, at what one of them opened and at the metronome.
     var isAmongTools: Bool { isTool || self == .tools || self == .metronome }
@@ -123,8 +133,8 @@ extension PolkaPieceScreen.Panel {
     /// What it holds is of the chosen place, so another place begins it anew; the others are of the piece.
     var isAboutPlace: Bool {
         switch self {
-        case .place, .rhythmFacts, .takeDraft, .naming: true
-        case .bookmarks, .contents, .phrases, .tools, .metronome, .drafts, .assistant, .materials, .structure, .playNow, .sectionGuess, .byChords, .note, .sample: false
+        case .place, .rhythmFacts, .harmony: true
+        case .bookmarks, .contents, .phrases, .tools, .metronome, .ownChord, .drafts, .assistant, .materials, .structure, .playNow, .sectionGuess, .byChords, .note, .sample: false
         }
     }
 }

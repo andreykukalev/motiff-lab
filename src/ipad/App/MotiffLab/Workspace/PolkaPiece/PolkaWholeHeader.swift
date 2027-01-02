@@ -40,6 +40,7 @@ struct PolkaWholeFollows: ViewModifier {
             .onChange(of: open.kept) { _, kept in
                 session.offers.structure.panel(kept)
                 session.offers.playNow.show(kept?.playNow)
+                session.offers.harmony.show(kept?.isHarmony == true)
             }
     }
 }

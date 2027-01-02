@@ -20,7 +20,7 @@ internal static class OwnReadingRequest
     public static readonly FacadeCall<OpenPiece>[] Calls =
     [
         new("ownReading", static (piece, request) => Answer.Write(json => OwnReadingAnswer.Write(json, piece.State, piece.InKey(request))), CallFlags.OpenFirst),
-        new("ownReading.chord", static (piece, request) => ChordAt(piece.State, piece.InKey(request), request)),
+        new("ownReading.chord", static (piece, request) => OwnChordSheet.Write(piece.State, piece.InKey(request), Within(request.Object("place"), piece.Piece.End))),
         new("ownReading.edit", static (piece, request) => Edit(piece, request)),
     ];
 
@@ -127,80 +127,6 @@ internal static class OwnReadingRequest
             _ => throw FacadeException.BadRequest("What waits is of the \"kind\" \"chord\", \"key\" or \"section\"."),
         };
         return kept.Home is null ? throw FacadeException.BadRequest("What waits has \"home\", where it was set.") : kept;
-    }
-
-    /// <summary>
-    /// ownReading.chord: what the sheet of a chord shows for "place" {onset, end}: {"notes": [{"pitchClass", "name"}] that sound
-    /// there, from the lowest up; "app": the chord the app reads there ("E"), or null when it names none; "own": the
-    /// musician's chord on the place (the first, where it holds several), or null; "same": the other places with exactly these notes (<see cref="SameNotes"/>),
-    /// each its place (<see cref="OwnReadingAnswer.Place"/>) with "app", "own" (the symbol of theirs there, or null), but those whose chord, theirs
-    /// or else the app's, is this one already: an offer, which changes nothing
-    /// until "chord" is sent with the places the musician tapped}.
-    /// </summary>
-    private static string ChordAt(SessionPiece state, KeyView view, Request request)
-    {
-        int semitones = view.Semitones;
-        TickSpan place = Within(request.Object("place"), state.Piece.End);
-        OwnReading own = state.Project.OwnReading;
-        PieceDna harmony = state.Doubt().On(PieceDna.HarmonyOf(state.Notes, state.Piece.Meter, state.Piece.Keys, state.Piece.End));
-        OwnChord? chord = OwnAt(place);
-        TickSpan[] same = [.. SameNotes.Elsewhere(state.Notes, state.Piece.Meter, place, state.Piece.End)
-            .Where(other => chord is null || Said(other) != chord.Chord)];
-        int fifths = Transposition.Moved((own.KeyAt(place.Onset)?.Key ?? harmony.Keys.LastOrDefault(key => key.Span.Onset <= place.Onset)?.Key ?? MusicalKey.CMajor).Fifths, semitones);
-        return Answer.Write(json =>
-        {
-            json.WriteStartArray("notes");
-            foreach (int pitchClass in SameNotes.Sounding(state.Notes, place).Select(pitchClass => (pitchClass + semitones + 12) % 12))
-            {
-                json.WriteStartObject();
-                json.WriteNumber("pitchClass", pitchClass);
-                json.WriteString("name", new MusicalKey(fifths, KeyMode.Major).SpellClass(pitchClass));
-                json.WriteEndObject();
-            }
-
-            json.WriteEndArray();
-            App(json, harmony, place);
-            if (chord is null)
-            {
-                json.WriteNull("own");
-            }
-            else
-            {
-                json.WriteStartObject("own");
-                OwnReadingAnswer.Place(json, chord.Span, state);
-                OwnReadingAnswer.Chord(json, view.Moved(chord), state.Words);
-                json.WriteEndObject();
-            }
-
-            json.WriteStartArray("same");
-            foreach (TickSpan other in same)
-            {
-                json.WriteStartObject();
-                OwnReadingAnswer.Place(json, other, state);
-                App(json, harmony, other);
-                json.WriteString("own", OwnAt(other) is { } theirs ? view.Moved(theirs).Symbol : null);
-                json.WriteEndObject();
-            }
-
-            json.WriteEndArray();
-        });
-
-        OwnChord? OwnAt(TickSpan at) => own.Chords.FirstOrDefault(each => each.Span.Overlaps(at));
-
-        // The musician's word on a place comes before the app's.
-        ChordLabel? Said(TickSpan at) => OwnAt(at) is { } theirs ? theirs.Chord : AppChord(harmony, state.Piece.Meter, at)?.Chord;
-
-        void App(Utf8JsonWriter json, PieceDna read, TickSpan at) => json.WriteString("app", AppChord(read, state.Piece.Meter, at) is { } named
-            ? $"{new MusicalKey(Transposition.Moved(named.Key.Fifths, semitones), named.Key.Mode).SpellClass(named.Chord.Root + semitones)}{ChordReference.Suffix(named.Chord.Type)}"
-            : null);
-    }
-
-    /// <summary>The chord the app names in the bars of <paramref name="place"/>; null when it names none there, or not the same in each.</summary>
-    private static DnaChord? AppChord(PieceDna harmony, MeterMap meter, TickSpan place)
-    {
-        int[] asked = OwnPlaces.Bars(meter, place);
-        DnaChord[] bars = [.. harmony.Harmony.Where(chord => asked.Contains(chord.Bar))];
-        return bars.Length == asked.Length && bars.All(chord => chord.Clear && chord.Chord == bars[0].Chord) ? bars[0] : null;
     }
 
     internal static Request Fields(JsonElement element) =>

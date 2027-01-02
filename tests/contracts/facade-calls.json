@@ -252,6 +252,7 @@
     { "name": "structure", "on": ["piece"] },
     { "name": "structure.count", "on": ["piece"] },
     { "name": "structure.guess", "on": ["piece"] },
+    { "name": "structure.key", "on": ["piece"] },
     { "name": "tempo", "on": ["piece"] },
     { "name": "tempo.set", "on": ["piece"] },
     { "name": "try", "on": ["piece"] },

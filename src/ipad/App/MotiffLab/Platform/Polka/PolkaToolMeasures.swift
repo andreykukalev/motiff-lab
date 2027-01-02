@@ -57,6 +57,26 @@ enum PolkaToolMeasure {
     static let stylePictureHeight: CGFloat = 42
     /// canvas B-32: нота на картинке рисунка, радиус 3,2
     static let styleNote: CGFloat = 6.4
+    /// canvas B-18: клавиатура аккорда высотой 62
+    static let chordKeys: CGFloat = 62
+    /// canvas B-18: буква на клавише 13
+    static let chordKeyName: CGFloat = 13
+    /// canvas B-18: углы клавиши 4
+    static let chordKeyRadius: CGFloat = 4
+    /// canvas B-18: двенадцать белых клавиш от нижней звучащей
+    static let chordWhiteKeys: Int = 12
+    /// canvas B-18: «Послушать такт 8», круг 48
+    static let chordPlay: CGFloat = 48
+    /// canvas B-18: свой аккорд рукой 44
+    static let chordSymbol: CGFloat = 44
+    /// canvas B-18: место своего аккорда рукой 74
+    static let chordSymbolWidth: CGFloat = 74
+    /// canvas B-18: «Послушать Am» шириной 52
+    static let chordHear: CGFloat = 52
+    /// canvas B-18: свой аккорд над нотами рукой 27
+    static let chordHand: CGFloat = 27
+    /// canvas B-18: свой аккорд над нотами с наклоном −2°
+    static let chordTilt: Int = -2
     /// canvas B-52: окно аккорда 340 с полями по 8
     static let tryChord: CGFloat = 324
     /// canvas DR-12: столбики волны записи рядом через 3,7

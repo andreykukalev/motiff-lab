@@ -97,7 +97,7 @@ struct PolkaDraftScreen: View {
             case .change, .rhythm: PolkaTryChangePanel(layout: layout, tries: drafts.tries, draft: draft, text: text, panel: $panel, byHand: beginByHand)
             case .accompaniment: PolkaAccompanimentPanel(layout: layout, offers: drafts.offers, draft: draft, text: text, close: { panel = nil })
             case .assistant:
-                PolkaAssistantPanel(session: session, layout: layout, open: { assistant?.open($0) }, details: nil, rename: { naming = $0 }, close: { panel = nil })
+                PolkaAssistantPanel(session: session, layout: layout, open: { assistant?.open($0) }, details: nil, correct: nil, rename: { naming = $0 }, close: { panel = nil })
             case nil: EmptyView()
             }
         } strip: {

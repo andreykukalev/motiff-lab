@@ -46,10 +46,8 @@ internal static class DraftAccompanimentRequest
             });
             OwnReadingAnswer.List(json, "qualities", Enum.GetValues<ChordQuality>(), quality =>
             {
-                ChordType type = new ChordLabel(0, quality).Type;
                 json.WriteString("quality", JsonWrite.Name(quality));
-                json.WriteString("title", ChordReference.Name(type, owner.Words));
-                json.WriteString("suffix", ChordReference.Suffix(type));
+                OwnReadingAnswer.Kind(json, new ChordLabel(0, quality).Type, owner.Words);
             });
         });
     }

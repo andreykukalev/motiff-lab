@@ -33,7 +33,7 @@ internal static class ChordRoundRequest
     /// playback.chords: {"bars": [{"bar", "onset", "end", "state" ("chord": it sounds; "silent": the bar holds no chord;
     /// "unnamed": its chord is too unsure to name and stays silent), "symbol" and "name" (the chord in words, in
     /// "language"; both empty unless it sounds, "name" also for a kind the words do not name) and "function" ("tonic",
-    /// "subdominant", "dominant" or "none")}], "sounds": whether any
+    /// "subdominant", "dominant" or "none"), "own": whether the chord is the musician's}], "sounds": whether any
     /// bar sounds, without which the round is not offered (rule 13)}.
     /// </summary>
     public static string Answer(SessionPiece state, KeyView view, Request request)
@@ -52,6 +52,7 @@ internal static class ChordRoundRequest
                 json.WriteString("symbol", bar.Symbol);
                 json.WriteString("name", bar.Name);
                 json.WriteString("function", JsonWrite.Name(bar.Function));
+                json.WriteBoolean("own", bar.Own);
                 json.WriteEndObject();
             }
 

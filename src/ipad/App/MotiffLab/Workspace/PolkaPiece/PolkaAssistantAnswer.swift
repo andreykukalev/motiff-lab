@@ -99,15 +99,7 @@ struct PolkaAssistantAnswer: View {
     }
 
     private func blocks(_ blocks: [AssistantAnswer.Block]) -> some View {
-        ForEach(Array(blocks.enumerated()), id: \.offset) { index, block in
-            switch block {
-            case .text(let inlines): PolkaAnswerText(words: words, inlines: inlines, show: show)
-            case .table(let table): PolkaAnswerTable(table: table, words: words, show: show)
-            case let .rows(rows, chords):
-                PolkaAnswerRows(session: session, sound: session.tools.answersSound, id: "\(exchange.id).rows\(index)", rows: rows, chords: chords)
-            case .places(let places): PolkaAnswerPlaces(session: session, places: places.compactMap(\.address))
-            }
-        }
+        PolkaAnswerBlocks(session: session, id: exchange.id, words: words, blocks: blocks, show: show)
     }
 
     private func show(_ place: BarSpan) {
@@ -118,7 +110,7 @@ struct PolkaAssistantAnswer: View {
 
 /// An action under a part (canvas B-24b): «Сыграть 1–8», «Сыграть оба варианта», heard once with the chosen place left as
 /// it is; pressed again while it sounds, it stops. A comparison whose draft was not kept is left out.
-private struct PolkaAnswerActionRow: View {
+struct PolkaAnswerActionRow: View {
     /// Observed for the sound that may not be ready yet.
     @ObservedObject var session: PolkaPieceSession
     @ObservedObject var sound: PolkaHeardAlone<String>
