@@ -106,9 +106,8 @@ struct PolkaAssistantChatRow: View {
 
     private var moreButton: some View {
         PolkaRowMenu(name: text["polkaPiece.assistant.chats.more"], of: chat.title) { close in
-            PolkaMoreItem(title: text["polkaPiece.assistant.chats.rename"], sign: .icon(.text), close: close, action: rename)
-            PolkaRule(colour: PolkaColor.line)
-            PolkaMoreItem(title: text["polkaPiece.assistant.chats.delete"], sign: .icon(.trash), danger: true, close: close, action: delete)
+            PolkaMenuItem(title: text["polkaPiece.assistant.chats.rename"], sign: .text, close: close, action: rename)
+            PolkaMenuItem(title: text["polkaPiece.assistant.chats.delete"], sign: .trash, danger: true, close: close, action: delete)
                 .polkaUnavailable(waits ? text["polkaPiece.assistant.chats.delete.waits"] : nil)
         }
     }

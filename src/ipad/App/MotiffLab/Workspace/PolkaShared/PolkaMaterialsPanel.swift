@@ -43,17 +43,15 @@ private struct PolkaAddMaterial: View {
         }
         .buttonStyle(.polka(.main))
         .accessibilityIdentifier("ml-materials-add")
-        .polkaPopover(isPresented: $open) {
-            VStack(alignment: .leading, spacing: 0) {
+        .polkaMenu(isPresented: $open, width: PolkaMeasure.menuWidth) {
+            PolkaMenuItems {
                 ForEach(materials.waysToAdd) { way in
-                    PolkaMoreItem(title: text["polkaMaterials.add." + way.rawValue], sign: .icon(way.icon), close: { open = false }) {
+                    PolkaMenuItem(title: text["polkaMaterials.add." + way.rawValue], sign: way.icon, close: { open = false }) {
                         keeper.add(way, to: materials)
                     }
                     .accessibilityIdentifier("ml-materials-add-" + way.rawValue)
                 }
             }
-            .frame(minWidth: PolkaMeasure.conversationMenu)
-            .fixedSize(horizontal: true, vertical: false)
         }
         .padding(PolkaSpace.lg)
         .background(PolkaColor.paper)
@@ -204,7 +202,7 @@ private struct PolkaOriginalRow: View {
                 PolkaMaterialName(id: original.id, name: original.shown == original.fileName ? "" : original.shown, shown: original.shown, materials: materials, keeper: keeper, close: close)
                 if original.isRecording, materials.mayTakeOut(original) {
                     PolkaMaterialListed(id: original.id, listed: !original.hidden, materials: materials, keeper: keeper)
-                    PolkaMoreItem(title: text["polkaMaterials.recording.remove"], sign: .icon(.trash), danger: true, close: close) {
+                    PolkaMenuItem(title: text["polkaMaterials.recording.remove"], sign: .trash, danger: true, close: close) {
                         keeper.ask(.removeRecording(original), of: materials)
                     }
                     .accessibilityIdentifier("ml-material-remove")
@@ -239,13 +237,13 @@ private struct PolkaMaterialNotesRow: View {
             if notes.isWorking { PolkaMainMark(text: text) }
         } items: { close in
             if let keeper, notes.canMakeWorking {
-                PolkaMoreItem(title: text["polkaPiece.others.make"], sign: .icon(.check), close: close) { keeper.makeMain(notes, in: materials) }
+                PolkaMenuItem(title: text["polkaPiece.others.make"], sign: .check, close: close) { keeper.makeMain(notes, in: materials) }
                     .accessibilityIdentifier("ml-material-make-main")
                 if alone { PolkaMaterialListed(id: notes.id, listed: !notes.hidden, materials: materials, keeper: keeper) }
                 PolkaMaterialName(id: notes.id, name: notes.name ?? "", shown: materials.name(of: notes), materials: materials, keeper: keeper, close: close)
             }
             if let keeper, materials.mayRemove(notes) {
-                PolkaMoreItem(title: text["polkaMaterials.notes.remove" + (notes.isWorking ? materials.onPhotos ? ".photos" : "" : "These")], sign: .icon(.trash), danger: true, close: close) {
+                PolkaMenuItem(title: text["polkaMaterials.notes.remove" + (notes.isWorking ? materials.onPhotos ? ".photos" : "" : "These")], sign: .trash, danger: true, close: close) {
                     keeper.ask(.removeNotes(notes), of: materials)
                 }
                 .accessibilityIdentifier("ml-material-remove-notes")
@@ -265,7 +263,7 @@ private struct PolkaMaterialName: View {
     let close: () -> Void
 
     var body: some View {
-        PolkaMoreItem(title: materials.text["polkaMaterials.rename"], sign: .icon(.text), close: close) {
+        PolkaMenuItem(title: materials.text["polkaMaterials.rename"], sign: .text, close: close) {
             keeper.ask(.name(id: id, name: name, shown: shown), of: materials)
         }
         .accessibilityIdentifier("ml-material-rename")
@@ -290,7 +288,7 @@ private struct PolkaMaterialListed: View {
             on = now
             keeper.list(id, now, in: materials)
         }))
-        .padding(.horizontal, PolkaSpace.sm)
+        .polkaMenuRow()
         .accessibilityIdentifier("ml-material-listed")
     }
 }

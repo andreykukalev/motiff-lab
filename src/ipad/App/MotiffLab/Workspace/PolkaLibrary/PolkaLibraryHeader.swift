@@ -20,17 +20,12 @@ struct PolkaLibraryFilters: View {
 
     private func plate(_ caption: String, _ values: [String], _ selection: Binding<String?>) -> some View {
         PolkaOvalMenu(caption: text[caption], value: selection.wrappedValue ?? text["polkaLibrary.any.value"],
-                      on: selection.wrappedValue != nil) {
-            choices(caption, values, selection)
-        }
+                      on: selection.wrappedValue != nil, options: Self.options(values, text), selection: selection)
     }
 
-    /// One filter's list: «Все» and the library's values, each once whatever its letter case.
-    private func choices(_ caption: String, _ values: [String], _ selection: Binding<String?>) -> some View {
-        Picker(text[caption], selection: selection) {
-            Text(text["polkaLibrary.any"]).tag(String?.none)
-            ForEach(values, id: \.self) { Text($0).tag(String?.some($0)) }
-        }
+    /// A filter's list: «Все» and the library's values, each once whatever its letter case.
+    static func options(_ values: [String], _ text: UIText) -> [PolkaOption<String?>] {
+        ([nil] + values.map(Optional.some)).map { PolkaOption(value: $0, title: $0 ?? text["polkaLibrary.any"]) }
     }
 }
 
@@ -44,12 +39,11 @@ struct PolkaLibraryOrder: View {
     private var offered: [LibrarySort] { (ofPlaylist ? [.own] : []) + [.title, .composer, .recent] }
 
     var body: some View {
-        PolkaOvalMenu(caption: text["polkaLibrary.order"], value: text["polkaLibrary.order." + sort.rawValue], icon: .sort) {
-            Picker(text["polkaLibrary.order"], selection: $sort) {
-                ForEach(offered, id: \.self) { Text(text["polkaLibrary.order." + $0.rawValue]).tag($0) }
-            }
-        }
+        PolkaOvalMenu(caption: text["polkaLibrary.order"], value: name(sort), icon: .sort,
+                      options: offered.map { PolkaOption(value: $0, title: name($0)) }, selection: $sort)
     }
+
+    private func name(_ order: LibrarySort) -> String { text["polkaLibrary.order." + order.rawValue] }
 }
 
 /// A tick box with its words, a row of a white sheet (canvas B-61's playlists): a `control-border` square, `ink` with

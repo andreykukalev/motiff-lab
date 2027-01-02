@@ -1,20 +1,24 @@
 import SwiftUI
 
 /// One of the kit's icons (design/polka/icons, PolkaIcons.xcassets): a template that takes the colour of its text, at
-/// one of the kit's sizes (18, 20, 22 or 26; 26 on the shelf). It says nothing to VoiceOver: its control names the
+/// one of the kit's sizes (18, 20, 22 or 26; 26 on the shelf); the stack's two signs keep their own colours on any ground (kit
+/// rules, «Знаки стопки»), unless `flat`, for one that cannot act. It says nothing to VoiceOver: its control names the
 /// action.
 struct PolkaIcon: View {
     let name: PolkaIconName
     let size: CGFloat
+    let flat: Bool
 
-    init(_ name: PolkaIconName, size: CGFloat = PolkaMeasure.iconMedium) {
+    init(_ name: PolkaIconName, size: CGFloat = PolkaMeasure.iconMedium, flat: Bool = false) {
         self.name = name
         self.size = size
+        self.flat = flat
     }
 
     var body: some View {
         Image(name.assetName)
-            .renderingMode(.template)
+            // The catalogue says which is a template (tools/polka/build.mjs, COLOURED_ICONS).
+            .renderingMode(flat ? .template : nil)
             .resizable()
             .frame(width: size, height: size)
             .accessibilityHidden(true)

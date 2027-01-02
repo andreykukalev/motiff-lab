@@ -13,8 +13,8 @@ struct PolkaStackSign: View {
     var body: some View {
         let words = text.format(held ? "polkaStack.remove" : "polkaStack.put", title)
         Button(action: toggle) {
-            PolkaIcon(held ? .stopkaLezhit : .stopkaDobavit, size: PolkaStackMeasure.icon)
-                .foregroundStyle(held ? PolkaColor.edge : able ? PolkaColor.textMuted : PolkaColor.nodata)
+            PolkaIcon(held ? .stopkaLezhit : .stopkaDobavit, size: PolkaStackMeasure.icon, flat: !held && !able)
+                .foregroundStyle(PolkaColor.nodata)
                 .frame(width: PolkaSize.stackSign)
                 .frame(minHeight: PolkaSize.touchMin, maxHeight: .infinity)
         }

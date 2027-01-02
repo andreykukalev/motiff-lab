@@ -528,25 +528,28 @@ export function swiftIconNames(icons, signs) {
 
 /**
  * One icon or sign as a file of its own for the catalogue: black, which the app tints as a template, at its own stroke
- * and grid (the icons': 24, stroke 1.75).
+ * and grid (the icons': 24, stroke 1.75); in its own colours, `ink` in the place of the text's.
  */
-export function standalone(drawing, viewBox = "0 0 24 24", strokeWidth = "1.75") {
-    const black = drawing.replaceAll("currentColor", "#000000");
+export function standalone(drawing, viewBox = "0 0 24 24", strokeWidth = "1.75", ink = "#000000") {
+    const inked = drawing.replaceAll("currentColor", ink);
     const [, , width, height] = viewBox.split(" ");
-    return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="${viewBox}" fill="none" stroke="#000000" `
-        + `stroke-width="${strokeWidth}" stroke-linecap="round" stroke-linejoin="round">${black}</svg>\n`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="${viewBox}" fill="none" stroke="${ink}" `
+        + `stroke-width="${strokeWidth}" stroke-linecap="round" stroke-linejoin="round">${inked}</svg>\n`;
 }
 
 function json(value) {
     return `${JSON.stringify(value, null, 2)}\n`;
 }
 
+/** The icons of two colours (kit rules, «Знаки стопки»), which the app never tints: the token of the colour that stands in the text's place. */
+export const COLOURED_ICONS = { "stopka-dobavit": "stack-out", "stopka-lezhit": "stack-in" };
+
 /** The asset catalogue's files: path inside the catalogue → content; the icons under NAMESPACE, the signs under SIGN_NAMESPACE. */
-export function catalogue(icons, signs = {}) {
+export function catalogue(icons, signs = {}, colours = {}) {
     const info = { author: "xcode", version: 1 };
     const files = { "Contents.json": json({ info }) };
     const images = [
-        [NAMESPACE, Object.entries(icons).map(([name, drawing]) => [name, standalone(drawing)])],
+        [NAMESPACE, Object.entries(icons).map(([name, drawing]) => [name, standalone(drawing, undefined, undefined, colours[COLOURED_ICONS[name]]?.$value)])],
         [SIGN_NAMESPACE, Object.entries(signs).map(([name, sign]) => [name, standalone(sign.drawing, sign.viewBox, sign.strokeWidth)])],
     ];
     for (const [namespace, svgs] of images) {
@@ -556,7 +559,7 @@ export function catalogue(icons, signs = {}) {
             files[`${namespace}/${name}.imageset/Contents.json`] = json({
                 images: [{ filename: `${name}.svg`, idiom: "universal" }],
                 info,
-                properties: { "preserves-vector-representation": true, "template-rendering-intent": "template" },
+                properties: { "preserves-vector-representation": true, "template-rendering-intent": name in COLOURED_ICONS ? "original" : "template" },
             });
         }
     }
@@ -665,7 +668,7 @@ export function outputs() {
         [SWIFT_ICONS]: swiftIconNames(icons, signs),
         [CSS]: css(tokens, measures, faces, icons, signs),
     };
-    for (const [path, content] of Object.entries(catalogue(icons, signs))) files[`${CATALOGUE}/${path}`] = content;
+    for (const [path, content] of Object.entries(catalogue(icons, signs, tokens.color))) files[`${CATALOGUE}/${path}`] = content;
     return files;
 }
 

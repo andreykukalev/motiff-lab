@@ -163,7 +163,7 @@ struct PolkaLibraryTop: View {
 
     @ViewBuilder private var plates: some View {
         order
-        Rectangle().fill(PolkaColor.line).frame(width: PolkaSize.lineWidth, height: PolkaMeasure.iconLarge).accessibilityHidden(true)
+        PolkaUpright(height: PolkaMeasure.iconLarge)
         filters
     }
 
