@@ -65,15 +65,17 @@ extension EnvironmentValues {
     }
 }
 
-/// «Материалы пьесы ›» at the foot of the list of sources (B-75) and in «Ещё» (B-102): it closes what it stands in and opens the panel.
+/// «Материалы пьесы ›» at the foot of the list of sources (B-75), «Материалы» in «Ещё» (B-102, PD-06): it closes what it stands in and opens the panel.
 struct PolkaMaterialsRow: View {
     let text: UIText
+    /// The key of its name.
+    var name = "polkaPiece.more.materials"
     let close: () -> Void
     @Environment(\.polkaOpensMaterials) private var open
 
     var body: some View {
         if let open {
-            PolkaMoreRow(title: text["polkaPiece.more.materials"], sign: .icon(.layers), close: close) {
+            PolkaMoreRow(title: text[name], sign: .icon(.layers), close: close) {
                 PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame)
                 open()
             }

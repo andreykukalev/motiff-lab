@@ -89,7 +89,7 @@ enum WorkTrace {
 /// The trace of the musician's work on the piece screen (2.0 stage 3; brief 4.3.16, 4.3.17, 7.34; canvas B-106): where
 /// the musician worked and what was done there, from what is already kept, the piece's path memory (ADR 0040) and
 /// the takes on this iPad (TakesStore); nothing new is kept for it, and nothing is counted. It is no standing layer of
-/// the sheet: the musician asks for it in «Ещё», the page then draws a dotted line under each stretch, a touch of one
+/// the sheet: once it is asked for (`show`; no screen asks now, as the canvas draws no way to it, E-trace-1), the page draws a dotted line under each stretch, a touch of one
 /// opens its card («Здесь вы работали») with «Выбрать это место», and the trace goes as a place is chosen from it or
 /// it is put away. The one owner of the stretches read, of whether the trace shows and of the card open. It also keeps
 /// the path memory's step «listen» as a place's own notes sound whole (HeardWhole), once a place each visit. The app
@@ -147,7 +147,7 @@ final class PolkaWorkTrace: ObservableObject {
 
     // MARK: - What the musician does
 
-    /// «Где вы работали» in «Ещё»: the trace shows in the notes, read anew, or is put away with its card. Changes what
+    /// The trace shows in the notes, read anew, or is put away with its card. Changes what
     /// the page draws.
     func show(_ wanted: Bool) {
         guard wanted != shown else { return }
