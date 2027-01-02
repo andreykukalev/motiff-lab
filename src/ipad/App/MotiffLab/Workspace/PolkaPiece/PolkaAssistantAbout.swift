@@ -1,12 +1,11 @@
 import SwiftUI
 
-/// What stands under the assistant's header (canvas B-04, NT-16): what the next question is about, always there, its places
-/// (NT-14) or «Вся пьеса»; over the list of conversations the way back to the open one (B-132).
+/// What a question is about (canvas B-04, B-24, NT-14, NT-16): its places or «Вся пьеса», one for both parts of the assistant's panel,
+/// over the ready questions and over the field.
 struct PolkaAssistantAbout: View {
     let session: PolkaPieceSession
     @ObservedObject var selection: SelectionModel
     @ObservedObject var desk: AssistantDesk
-    @Binding var listing: Bool
     @State private var taking = false
     @State private var adding = false
     /// How high the places are where they scroll.
@@ -16,26 +15,11 @@ struct PolkaAssistantAbout: View {
 
     private var text: UIText { session.text }
 
-    var body: some View {
-        Group {
-            if listing {
-                PolkaPanelBackButton(back: PolkaPanelBack(title: text["polkaPiece.assistant.toChat"],
-                                                          spoken: text["polkaPiece.assistant.toChat.spoken"]) { listing = false })
-                    .padding(.leading, PolkaBarMeasure.backLead)
-            } else {
-                about.padding(.horizontal, PolkaSpace.lg).padding(.bottom, PolkaSpace.md)
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(PolkaColor.paper)
-        .overlay(alignment: .bottom) { PolkaAssistantRule() }
-    }
-
     private var places: [PolkaAttachedPlace] { PolkaPieceAssistant(session).places }
 
     /// The places, one chip each and all alike, and «+» after the last, in as many rows as they need; more than the panel has
     /// room for scroll.
-    @ViewBuilder private var about: some View {
+    var body: some View {
         Group {
             if let draft = PolkaPieceAssistant(session).draftPlace {
                 // Which place it is, the draft says: no other can be asked about there.
@@ -154,12 +138,5 @@ struct PolkaAssistantAbout: View {
     private func show(_ place: PolkaAttachedPlace) {
         PolkaPieceAssistant(session).show(place)
         leave?()
-    }
-}
-
-/// The line between the assistant's white top or foot and the sand between them.
-struct PolkaAssistantRule: View {
-    var body: some View {
-        Rectangle().fill(PolkaAssistantMeasure.line).frame(height: PolkaMeasure.controlBorderWidth)
     }
 }

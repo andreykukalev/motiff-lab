@@ -172,6 +172,17 @@ enum ViewStates {
         defaults.set(by, forKey: leafingKey(id))
     }
 
+    /// The part of the assistant's panel open last in the piece (`AssistantTabs`).
+    static func assistantTabKey(_ id: String) -> String { "motiff.view.assistant.\(id)" }
+
+    static func assistantTab(_ id: String, in defaults: UserDefaults = .standard) -> String? {
+        defaults.string(forKey: assistantTabKey(id))
+    }
+
+    static func keepAssistantTab(_ tab: String, _ id: String, in defaults: UserDefaults = .standard) {
+        defaults.set(tab, forKey: assistantTabKey(id))
+    }
+
     static func notes(_ id: String, in defaults: UserDefaults = .standard) -> NotesViewState? {
         read(defaults.data(forKey: notesKey(id)))
     }

@@ -262,7 +262,7 @@
   "analysis.harmonyMapWords.withAFourthSus4": "{root} with a fourth (sus4)",
   "analysis.harmonyReturns.aMoveIsLookedFor": "A move is looked for by the chords the piece map names; with half of them unsure, looking by the rest would be a guess.",
   "analysis.harmonyReturns.isHeardTheFirstHere": "{what} is heard {more}{foundCount, select, yes {; the first {mostPlaces} here.} other {.}}",
-  "analysis.harmonyReturns.noAnswerOfTheChords": "No answer: {unnamed} of the {chordsCount} chords {where} have no name.",
+  "analysis.harmonyReturns.noAnswerOfTheChords": "No answer: {named, select, none {not one chord {where} has a name} half {half the chords {where} have no name} other {more than half the chords {where} have no name}}.",
   "analysis.harmonyReturns.ofThePiece": "of the piece",
   "analysis.harmonyReturns.ofThisPlace": "of this place",
   "analysis.harmonyReturns.theSelectionsChordsBarBy": "The selection's chords bar by bar as the piece map reads them: in each bar the chord held longest, by its triad; an unclear chord breaks the move. The same succession is looked for in the whole piece by step and function in the key of each place, so it is found in another key too.",

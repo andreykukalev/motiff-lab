@@ -64,7 +64,14 @@ final class PolkaAssistantUITests: XCTestCase {
         try server.answers("undetermined")
         try WorkedPiece.journey("assistant", look, of: self, server.arguments()) { piece in
             let walk = piece.walk
-            try open(piece)
+            try walk.press(walk.element(id: "ml-ask"), "«Спросить»")
+            let built = try walk.need(walk.element(id: "ml-assistant-ready-piece.built"), "a ready question")
+            walk.shot("assistant-0-ready")
+            try walk.press(built, "a ready question")
+            try walk.need(walk.element(id: "ml-assistant-discuss"), "the app's own answer")
+            walk.shot("assistant-0-ready-answer")
+            try walk.press(walk.button("Назад ко всем вопросам"), "«Все вопросы»")
+            try walk.press(walk.button("Разговор"), "«Разговор»")
             walk.shot("assistant-1-empty")
             try ask(server.question("whatIsThis"), piece)
             try agree(piece) { walk.shot("assistant-2-consent") }
@@ -78,7 +85,10 @@ final class PolkaAssistantUITests: XCTestCase {
             try walk.press(walk.element(id: "ml-ask"), "«Спросить»")
             try walk.need(walk.element("Почему так звучит"), "the rest of the answer, written while the panel was closed too", timeout: 15)
             walk.shot("assistant-5-whole")
-            walk.element(id: "ml-assistant").scrollViews.firstMatch.swipeUp()
+            // By its place: the panel's own frame holds only its header, so its list counts as out of view.
+            let list = walk.element(id: "ml-assistant").scrollViews.firstMatch.frame
+            let foot = walk.app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: list.midX, dy: list.maxY - 40))
+            foot.press(forDuration: 0.05, thenDragTo: foot.withOffset(CGVector(dx: 0, dy: 80 - list.height)))
             walk.shot("assistant-6-whole-end")
 
             try ask(server.question("noComposer"), piece)
@@ -170,12 +180,14 @@ final class PolkaAssistantUITests: XCTestCase {
     private func open(_ piece: WorkedPiece) throws {
         try piece.walk.press(piece.walk.element(id: "ml-ask"), "«Спросить»")
         try piece.walk.need(piece.walk.element(id: "ml-assistant"), "the assistant's panel")
+        try piece.walk.press(piece.walk.button("Разговор"), "«Разговор»")
+        try piece.walk.need(piece.walk.element(id: "ml-assistant-field"), "the question's field")
     }
 
     private func ask(_ question: String, _ piece: WorkedPiece) throws {
-        let field = piece.walk.element(id: "ml-assistant-field")
-        try piece.walk.press(field, "the question's field")
-        field.typeText(question)
+        try piece.walk.press(piece.walk.element(id: "ml-assistant-field"), "the question's field")
+        // Into what has the keyboard: the field's id is on the view round it too, which never has.
+        piece.walk.app.typeText(question)
     }
 
     private func send(_ piece: WorkedPiece) throws {

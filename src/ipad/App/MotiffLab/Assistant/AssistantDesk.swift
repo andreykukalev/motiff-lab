@@ -196,18 +196,6 @@ final class AssistantDesk: ObservableObject {
         question.text = exchange.question
     }
 
-    /// A question the app answers itself (#1181): it joins the open conversation answered, and nothing goes anywhere. Its
-    /// exchange's id; nil while another question is on its way.
-    func answer(_ ready: AssistantReadyQuestion, about scope: String) -> String? {
-        guard asked == nil else { return nil }
-        var exchange = AssistantExchange(id: UUID().uuidString, question: ready.question, scope: scope)
-        exchange.reply = ready.answer
-        // With no network that is still so; what an earlier question met has been read.
-        if standing != RelayProblem.offline.note { standing = nil }
-        conversations.join(exchange, to: conversations.asking(), answer: ready.text)
-        return exchange.id
-    }
-
     /// «Остановить» (canvas B-24l): the model is stopped as the piece's closing stops it. The parts shown stay, and so does what
     /// the app did; with neither yet the question is back in the field.
     func stop() {

@@ -24,20 +24,22 @@ stands in the way, the conversations, the consent and its card. The panel that d
   which goes into the panel's content with `AssistantConsentButtons` over the field (`Platform/Polka/PolkaDecisionButtons`,
   the two buttons that answer a card's question, B-24h's too). The app's one `AssistantConsent` is
   `PolkaLibraryRoot`'s, given to the piece's assistant by `PolkaAssistantLinks`.
-- `AssistantController.swift`: the assistant of one open piece: makes `conversations`, `desk`, `ready` and `observationCards` over the consent, no
+- `AssistantController.swift`: the assistant of one open piece: makes `conversations`, `desk`, `ready`, `tabs` and `observationCards` over the consent, no
   state of its own. A new concern is a type it makes, never a member of it (0045 section 9).
 - `AssistantDesk.swift`: `AssistantDesk`, the panel's question on its way: `places` (what the next question is about, changed only by `place`), `asked` (`askedHere`
   under its own conversation only, E-assistant-1; it grows with the answer's parts), `phase`, `standing` (why there is
   no answer now), `hasPro`; `opened`, `accountChanged` and `check` (`/assistant/status`; a gate is said only once a question is sent,
   E-assistant-12), `send`, `agree`, `notNow`, `leave` (the piece closes, E-assistant-13; its panel closed,
-  the answer is written on, E-assistant-15), `stop` («Остановить», E-assistant-26), `answer` (a ready question, nothing sent), `askAgain`.
+  the answer is written on, E-assistant-15), `stop` («Остановить», E-assistant-26), `askAgain`.
   `AssistantQuestion`: the field's words, up to 1000; sent, they stand in the conversation, and with no answer they are back in the
   field, or in the conversation where other words were written meanwhile (E-assistant-27).
 - `AssistantPlaces.swift` (1.33, #1450; canvas NT-14, NT-15): `AssistantPlaces`, pure: the places attached to the question or the
   whole piece, and what a place chosen in the notes, «+», a cross and «Отметить в нотах» do to them (E-assistant-32 to 34).
 - `AssistantReady.swift` (1.33, #1181): `AssistantReadyQuestions`, the one owner of the ready questions about the attached places or the
-  piece (`read`, off the main thread; `listed`, `question`, `scope`), each with its answer from music-core's `assistant.ready`.
-- `AssistantConversations.swift`: the piece's conversations and the one open: `load`, `startNew`, `open`, `join`,
+  piece (`read`, off the main thread; `listed`, `question`, `scope`), each with its answer from music-core's `assistant.ready`, and of the one
+  open in «Готовые ответы» (`answer`, `answered`, `close`), in no conversation until `AssistantConversations.discuss`.
+- `AssistantTabs.swift` (1.40): `AssistantTabs`, which part of the panel is open, kept for the piece on this iPad (E-assistant-40).
+- `AssistantConversations.swift`: the piece's conversations and the one open: `load`, `startNew`, `open`, `discuss` («Обсудить»), `join`,
   `kept` and `finished` (what the app did for a question the piece closed on), `takeBack` (a question kept with no answer), `rename`, `delete` and `putBack`, `decide` on a draft, `unread` (the file
   is there and not read). Each change is made to the list and to the file alike. `AssistantEarlierBars.swift`: a conversation
   kept before 1.28 (`AssistantChat.printedBars` is nil) takes the paper's bar numbers once, as `load` reads it (`renumber`, over

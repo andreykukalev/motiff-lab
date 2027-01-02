@@ -1,21 +1,16 @@
 import SwiftUI
 
-/// The foot of the assistant's panel (instruction of 29 December, part 5; canvas B-04, B-24, B-24d, B-24l): the question's field,
-/// typed or dictated, with its microphone and «Отправить вопрос» or, while an answer is written, «Остановить»; over it one line
-/// at most. It is there in every state and its lower edge never moves: a long question grows it upwards, to five lines, and
+/// The foot of «Разговор» (behavior.md, part 9, «Ассистент»; canvas B-24, B-24d, B-24l): what the question is about and its field,
+/// typed or dictated, with its microphone and «Отправить вопрос» or, while an answer is written, «Остановить»; between them one line
+/// at most. It is there in every state of a conversation and its lower edge never moves: a long question grows it upwards, to five lines, and
 /// then scrolls inside. The question is `AssistantQuestion`'s, so it stays while the panel is closed, the iPad turned or
 /// something stands between it and its answer; it goes only by the button or ⌘↩.
 struct PolkaAssistantFoot: View {
     let session: PolkaPieceSession
-    @ObservedObject var selection: SelectionModel
+    let selection: SelectionModel
     @ObservedObject var desk: AssistantDesk
     @ObservedObject var conversations: AssistantConversations
-    @ObservedObject var ready: AssistantReadyQuestions
     @ObservedObject var question: AssistantQuestion
-    /// The list of conversations shows in the middle.
-    let listing: Bool
-    /// The ready questions show in the conversation's place.
-    @Binding var choosing: Bool
     /// «Проверить».
     let check: () -> Void
     /// «Подробнее» about Pro.
@@ -28,16 +23,12 @@ struct PolkaAssistantFoot: View {
     @Environment(\.polkaPanelsAway) private var away
 
     init(session: PolkaPieceSession, selection: SelectionModel, desk: AssistantDesk, conversations: AssistantConversations,
-         ready: AssistantReadyQuestions, listing: Bool, choosing: Binding<Bool>, check: @escaping () -> Void,
-         whatPro: @escaping () -> Void, send: @escaping () -> Void) {
+         check: @escaping () -> Void, whatPro: @escaping () -> Void, send: @escaping () -> Void) {
         self.session = session
         self.selection = selection
         self.desk = desk
         self.conversations = conversations
-        self.ready = ready
         question = desk.question
-        self.listing = listing
-        _choosing = choosing
         self.check = check
         self.whatPro = whatPro
         self.send = send
@@ -49,22 +40,20 @@ struct PolkaAssistantFoot: View {
     private var writing: Bool { desk.askedHere != nil }
     private var begun: Bool { conversations.current != nil || writing }
 
-    private var line: PolkaAssistantFootLine? {
-        PolkaAssistantFootLine.of(standing: desk.standing, hasPro: desk.hasPro, listing: listing, begun: begun, choosing: choosing,
-                                  offers: !ready.listed.isEmpty)
-    }
+    private var line: PolkaAssistantFootLine? { .of(standing: desk.standing, hasPro: desk.hasPro) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
+            PolkaAssistantAbout(session: session, selection: selection, desk: desk)
             above
             field
         }
-        .padding(.horizontal, PolkaSpace.lg)
-        .padding(.top, PolkaSpace.xs)
-        .padding(.bottom, PolkaAssistantMeasure.inset)
+        .padding(.horizontal, PolkaSpace.md)
+        .padding(.top, PolkaAssistantMeasure.gap)
+        .padding(.bottom, PolkaSpace.md)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(PolkaColor.paper)
-        .overlay(alignment: .top) { PolkaAssistantRule() }
+        .overlay(alignment: .top) { PolkaRule() }
         .polkaAboveKeyboard()
         .onAppear {
             dictation.write = { [question] in question.text = $0 }
@@ -82,7 +71,7 @@ struct PolkaAssistantFoot: View {
     /// What stands over the field, the first of: the consent's two buttons (B-24d), what is wrong with the question, what the
     /// microphone says, the line. Under the field nothing stands, so nothing moves it.
     @ViewBuilder private var above: some View {
-        if !listing, desk.standing.map(AssistantRecovery.of) == .consent {
+        if desk.standing.map(AssistantRecovery.of) == .consent {
             AssistantConsentButtons(text: text, agree: { Task { await desk.agree() } }, notNow: desk.notNow)
                 .padding(.vertical, PolkaSpace.sm)
         } else if question.tooLong {
@@ -100,8 +89,6 @@ struct PolkaAssistantFoot: View {
         switch line {
         case .offline: check()
         case .pro: whatPro()
-        case .ready: choosing = true
-        case .conversation: choosing = false
         }
     }
 
@@ -162,15 +149,14 @@ struct PolkaAssistantFoot: View {
     }
 }
 
-/// «Отправить вопрос» and «Остановить ответ»: an `ink` disc of 36 in its 44 to touch, pale while there is nothing to send.
+/// «Отправить вопрос» and «Остановить ответ»: an `ink` disc of 44, pale while there is nothing to send.
 private struct PolkaAssistantSendStyle: PolkaPressable {
     func face(_ label: Configuration.Label, _ state: PolkaControlState) -> some View {
         label
             .foregroundStyle(state.enabled ? PolkaColor.onInk : PolkaColor.textMuted)
-            .frame(width: PolkaAssistantMeasure.send, height: PolkaAssistantMeasure.send)
-            .background(!state.enabled ? PolkaAssistantMeasure.sendOff : state.pressed ? PolkaColor.statePrimaryPressed : PolkaColor.ink, in: Circle())
-            .polkaFocusRing(state.focused, cornerRadius: PolkaAssistantMeasure.send / 2)
             .frame(width: PolkaSize.touchMin, height: PolkaSize.touchMin)
-            .contentShape(Rectangle())
+            .background(!state.enabled ? PolkaColor.line : state.pressed ? PolkaColor.statePrimaryPressed : PolkaColor.ink, in: Circle())
+            .polkaFocusRing(state.focused, cornerRadius: PolkaSize.touchMin / 2)
+            .contentShape(Circle())
     }
 }

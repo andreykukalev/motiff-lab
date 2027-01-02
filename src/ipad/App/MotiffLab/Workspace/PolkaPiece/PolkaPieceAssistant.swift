@@ -84,18 +84,36 @@ struct PolkaPieceAssistant {
         session.show(PolkaSessionNotice(text: session.text["polkaPiece.assistant.add.waits"]))
     }
 
-    /// The ready questions of what the next question is about.
+    /// The ready questions of what the next question is about. An answer that closes takes its rings from the notes.
     func readReady() async {
+        let open = assistant.ready.answered?.exchange.reply
         await assistant.ready.read(session.piece.id, about: places.map(\.ticks), scope: about)
+        guard let open, assistant.ready.answered == nil else { return }
+        // Under «Разговор» the rings may be those of an answer there.
+        if assistant.tabs.open == .ready || marks(open.listed, in: session.score.ringed) { clearShown() }
     }
 
-    /// The ready question `id` answered in the open conversation, read anew first, for the notes may have changed under the
-    /// panel; the places it lists are ringed in the notes. Its exchange's id; nil where nothing was asked.
-    func answer(ready id: String) async -> String? {
+    /// The ready question `id` answered in «Готовые ответы», read anew first, for the notes may have changed under the panel; the places
+    /// it lists are ringed in the notes.
+    func answer(ready id: String) async {
         await readReady()
-        guard let question = assistant.ready.question(id), let asked = assistant.desk.answer(question, about: assistant.ready.scope) else { return nil }
-        if !question.answer.listed.isEmpty { mark(question.answer.listed) }
-        return asked
+        guard let answer = assistant.ready.answer(id) else { return }
+        if answer.listed.isEmpty { clearShown() } else { mark(answer.listed) }
+    }
+
+    /// «Все вопросы»: the open answer and its rings in the notes go.
+    func closeReady() {
+        assistant.ready.close()
+        clearShown()
+    }
+
+    /// «Обсудить»: a new conversation that begins with the open answer, about the same places; nothing is sent.
+    /// Read anew first, as for an answer: one the notes have left behind closes instead.
+    func discuss() async {
+        await readReady()
+        guard let answered = assistant.ready.answered else { return }
+        assistant.conversations.discuss(answered.exchange, answer: answered.text)
+        assistant.tabs.show(.talk)
     }
 
     /// The piece's conversations read, those kept before 1.28 with their bars as the paper numbers them.

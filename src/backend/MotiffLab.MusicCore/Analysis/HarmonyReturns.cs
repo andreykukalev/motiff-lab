@@ -79,7 +79,8 @@ internal static class HarmonyReturns
 
         bool piece = firstBar == map.FirstBar && lastBar == map.LastBar;
         string where = piece ? w.Say("analysis.harmonyReturns.ofThePiece") : w.Say("analysis.harmonyReturns.ofThisPlace");
-        string text = w.Say("analysis.harmonyReturns.noAnswerOfTheChords", ("unnamed", unnamed), ("chordsCount", chords.Length), ("where", where));
+        string named = unnamed == chords.Length ? "none" : unnamed * 2 == chords.Length ? "half" : "few";
+        string text = w.Say("analysis.harmonyReturns.noAnswerOfTheChords", ("named", named), ("where", where));
         return new MotifFact(FactId, FactLens.Harmony, FactCertainty.Uncertain, text, w.Say("analysis.harmonyReturns.aMoveIsLookedFor"));
     }
 
