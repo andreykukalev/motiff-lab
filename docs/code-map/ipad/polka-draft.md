@@ -9,7 +9,7 @@ piece taken into a draft, its sheet of rows over the notes, the list of the piec
 - `PolkaDrafts.swift`: `PolkaPieceTools.drafts`, the one owner of the list (`listed`), of the draft `open` and of the one whose
   name is asked (`naming`); `take`, `show`, `close(at:)`, `rename`, `remove` with its way back. It asks nothing while no one opens the list or a sheet. A draft deleted
   leaves the file only when «Вернуть» is over (`PieceWorkKeeping.keepLast`). The file's changes go through its `SourcesController`.
-- `PolkaDraftTakePanel.swift` (B-28, the panel `.takeDraft`): what of the place is taken (`drafts.sheet`) and the name.
+- `PolkaDraftTakeContents.swift` (B-28, what the card «Взять в черновик» of «Инструменты» unfolds): what of the place is taken (`drafts.sheet`) and the name.
 - `PolkaDraftsPanel.swift` (B-34, the panel `.drafts`): the list, `PolkaDraftListRow`; `PolkaDraftMoreItems`, rename and delete for the list and the sheet;
   `PolkaDraftsRow`, «Черновики» of «Ещё», over `polkaOpensDrafts` of the environment.
 - `PolkaDraft.swift`: an open draft: the `rows`, the `choice` of them, where the place is `from`, its places; `read` asks music-core again after a change of the draft

@@ -68,6 +68,8 @@ const NOT_TEXT = [
     [/\.(?:json|musicxml|css|js)$/, "a file name"],
     [/^com\./, "a bundle or file provider id"],
     [/^(?:harmony\.(?:chords|motion)|guitar\.(?:capo|positions)|structure\.recurrences|character\.(?:texture|figures|work)|tryFirst\.(?:contour|firstNotes|key|chords))$/, "a music-core fact id"],
+    [/^place\.(?:harmony|sameHarmony|returns)$/, "a ready question's id (PolkaReadyQuestion)"],
+    [/^(?:scale\.(?:major|naturalMinor)|block\.0)$/, "an id of `reference.sound`"],
     [/^play\.sound$/, "a speed mark's name (os_signpost, Platform/PolkaSpeed.swift)"],
     [/^lab\.motiff$/, "the speed marks' subsystem (os_signpost, Platform/PolkaSpeed.swift)"],
     [/^lab\.motiff\.screens\.incoming$/, "the Darwin notification by which a speed test asks for a file (RecordingSeed, Debug)"],
@@ -217,7 +219,7 @@ test("every pair of text files holds strings, the same keys in English and in Ru
  * The Workspace folder's texts by screen, so that work on one screen does not meet another's in one file: the file and the
  * starts of its keys, the first that fits. A key of Workspace with none of these starts is in Workspace.{en,ru}.json.
  */
-const TOOLS = ["tools", "toolsLine", "metronome", "ramp", "countIn", "rhythm", "fingers", "chords", "byChords", "lanes"];
+const TOOLS = ["tools", "toolsLine", "metronome", "ramp", "countIn", "rhythm", "fingers", "chords", "byChords", "lanes", "harmony", "ownChord"];
 const SCREENS = [
     ["PolkaAssistant", ["polkaPiece.assistant", "padAssistant"]],
     ["PolkaPencil", ["polkaPiece.pencil", "polkaPiece.stylus"]],

@@ -60,7 +60,7 @@ struct PolkaPlayNowPanel: View {
             Text(text["polkaPiece.playNow.unclear"]).polkaText(PolkaType.body).foregroundStyle(PolkaColor.textMuted).fixedSize(horizontal: false, vertical: true)
         } else {
             PolkaFlow(spacing: PolkaSpace.sm, lineSpacing: PolkaSpace.sm) {
-                ForEach(offers.chords, id: \.symbol) { PolkaGuessedChord(chord: $0) }
+                ForEach(offers.chords, id: \.symbol) { PolkaPlaceChord(chord: $0, text: text) }
             }
             Text(text[Self.guess(offers.chords.count)]).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted).fixedSize(horizontal: false, vertical: true)
         }
@@ -123,20 +123,24 @@ struct PolkaPlayNowPanel: View {
     }
 }
 
-/// A chord the app reads in the place: the kit's «Аккорд приложения, предположенный», `app` words in a dashed `app` outline.
-private struct PolkaGuessedChord: View {
+/// A chord of the place: the kit's «Аккорд приложения, предположенный», `app` words in a dashed `app` outline, or the musician's own in their hand.
+private struct PolkaPlaceChord: View {
     let chord: PlayNowAnswer.Chord
+    let text: UIText
 
     var body: some View {
-        Text(chord.symbol).polkaText(PolkaType.appLabel).foregroundStyle(PolkaColor.app)
+        Text(chord.symbol).polkaText(chord.own ? PolkaType.handMark : PolkaType.appLabel).foregroundStyle(chord.own ? PolkaColor.pencil : PolkaColor.app)
             .padding(.horizontal, PolkaSpace.md)
             .padding(.vertical, PolkaSpace.xs)
             .overlay {
                 RoundedRectangle(cornerRadius: PolkaRadius.md)
-                    .strokeBorder(PolkaColor.app, style: StrokeStyle(lineWidth: PolkaMeasure.controlBorderWidth, lineCap: PolkaSize.guessDashCap, dash: PolkaSize.guessDash))
+                    .strokeBorder(chord.own ? PolkaColor.pencil : PolkaColor.app,
+                                  style: StrokeStyle(lineWidth: PolkaMeasure.controlBorderWidth, lineCap: PolkaSize.guessDashCap, dash: chord.own ? [] : PolkaSize.guessDash))
             }
-            .accessibilityLabel(chord.name.isEmpty ? chord.symbol : chord.name)
+            .accessibilityLabel(chord.own ? text.format("polkaPiece.chords.own.spoken", said) : said)
     }
+
+    private var said: String { chord.name.isEmpty ? chord.symbol : chord.name }
 }
 
 extension PolkaPlayNow.Place {

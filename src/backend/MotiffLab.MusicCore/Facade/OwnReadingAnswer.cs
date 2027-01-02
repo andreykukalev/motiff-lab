@@ -129,6 +129,13 @@ internal static class OwnReadingAnswer
         json.WriteString("name", $"{chord.Root.Said(words)}, {ChordReference.Name(chord.Chord.Type, words)}");
     }
 
+    /// <summary>"title" («минорное трезвучие») and "suffix" (what its symbol has after the root) of a kind of chord the musician can choose.</summary>
+    public static void Kind(Utf8JsonWriter json, ChordType type, Words words)
+    {
+        json.WriteString("title", ChordReference.Name(type, words));
+        json.WriteString("suffix", ChordReference.Suffix(type));
+    }
+
     /// <summary>"onset", "end", "firstBar", "lastBar", "address" and "addressSpoken" (<see cref="PlaceAnswer.Address"/>) of a place.</summary>
     public static void Place(Utf8JsonWriter json, TickSpan place, SessionPiece state)
     {

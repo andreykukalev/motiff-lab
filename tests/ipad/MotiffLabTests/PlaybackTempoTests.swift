@@ -52,7 +52,7 @@ extension PlaybackEngineTests {
         XCTAssertEqual(Double(starts.first ?? 0), 144_000, accuracy: 1)
     }
 
-    /// The tempo «Авто» of the falling notes goes by (E-fall-13): the one written where the place starts, whatever comes later in it.
+    /// How fast the notes go by at a place: by the tempo written there, whatever comes later.
     func testATimelineSaysHowFastItsTicksGoByAtAPlace() {
         let slowing = PlaybackTimeline(tempos: [.init(at: 0, microsecondsPerQuarter: 500_000), .init(at: 960, microsecondsPerQuarter: 1_000_000)],
                                        beats: [], bars: [], end: 1920)

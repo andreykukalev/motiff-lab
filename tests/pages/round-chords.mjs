@@ -7,10 +7,10 @@ const fixture = JSON.parse(readFileSync(new URL("../contracts/page-scenarios/fix
 
 const ROOMS = [{ width: 1000, height: 808, size: "two" }, { width: 834, height: 700, size: "page" }, { width: 678, height: 700, size: "page" }];
 
-/** The chords of phrases of four bars that start inside a bar, as in «К Элизе»: every third has no name. */
+/** The chords of phrases of four bars that start inside a bar, as in «К Элизе»: every third has no name, and some the musician named. */
 const BAR = 720;
 const PHRASES = Array.from({ length: 8 }, (_, index) => ({ number: index + 1, tick: index * 4 * BAR, end: (index + 1) * 4 * BAR, name: index % 2 === 0 ? "тема" : undefined, label: `${index + 1}` }));
-const CHORDS = Array.from({ length: 24 }, (_, index) => ({ tick: index * BAR, text: index % 3 === 2 ? "без имени" : "Am", kind: index % 3 === 2 ? "unnamed" : "chord", now: index === 1 }));
+const CHORDS = Array.from({ length: 24 }, (_, index) => ({ tick: index * BAR, text: index % 3 === 2 ? "без имени" : "Am", kind: index % 3 === 2 ? "unnamed" : index % 4 === 0 ? "own" : "chord", now: index === 1 }));
 
 /** Which names lie on what they keep clear of; `open` opens the score's page in a page of the browser's. */
 export async function roundChordFaults(browser, open) {

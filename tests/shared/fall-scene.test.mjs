@@ -91,11 +91,12 @@ test("a place from the middle of a bar has a line at its start without a number"
     assert.deepEqual(scene.bars, [{ y: 400, number: null }, { y: 208, number: 2 }, { y: 16, number: null }]);
 });
 
-test("the beats have lines between the bars', a pickup's counted back from its end", () => {
+test("the bars alone have lines, until the notes are changed by a step: a pickup's are counted back from its end", () => {
     const roll = RollModel.fromPayload({ ids: [], notes: [], names: [], bars: [0, 360, 240, 0, 360, 720, 240, 1] });
-    const { bars, beats } = fallScene(roll, view({ span: { start: 0, end: 1080 }, once: true }));
-    assert.deepEqual(bars.map((bar) => [bar.y, bar.number]), [[400, 0], [328, 1]]);
-    assert.deepEqual(beats, [376, 280, 232]);
+    const shown = (step) => fallScene(roll, view({ span: { start: 0, end: 1080 }, once: true, step }));
+    assert.deepEqual(shown().bars.map((bar) => [bar.y, bar.number]), [[400, 0], [328, 1]]);
+    assert.deepEqual([shown().eighths, shown().steps], [[], []]);
+    assert.deepEqual(shown(240).eighths, [376, 280, 232]);
 });
 
 test("a place shown whole ends at the view's top: its start again is not in view yet", () => {

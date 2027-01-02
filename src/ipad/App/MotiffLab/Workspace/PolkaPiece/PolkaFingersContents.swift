@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// «Пальцы» of «Помощь в чтении» (canvas IN-29, IN-30; brief 4.10.22), for the chosen place:
+/// «Пальцы» of «Помощь в чтении» (canvas IN-29, IN-30, IN-47; brief 4.10.22), for the musician's place or the whole piece, as the switch says while they
+/// show (PolkaWhereShown):
 /// «Показывать в нотах» draws music-core's fingering for its notes, printed, only at the points of the way chosen and around the
 /// digits the musician wrote, which it never changes; under it the ways to choose from, one where both draw the same. A touch
 /// of a note in the notes opens the 1–5 row here (PolkaFingerDigits): the digit is the musician's own, in pencil, and the
@@ -31,15 +32,18 @@ struct PolkaFingersHelp: View {
     private var score: ScoreController { session.score }
 
     var body: some View {
-        if selection.selection == nil {
-            PolkaNoPlaceLine(session: session).polkaToolRow()
-        } else if let place = selection.selection, let tried = standing.over(place.onset..<place.end) {
-            PolkaTryStandsLine(standing: standing, one: tried, text: text).polkaToolRow()
-        } else {
+        VStack(alignment: .leading, spacing: PolkaSpace.sm) {
             PolkaToggle(title: text["polkaPiece.fingers.show"], detail: text["polkaPiece.fingers.show.detail"],
                         isOn: Binding(get: { reading.fingersOn }, set: { score.reading.showFingers($0) }))
                 .accessibilityIdentifier("ml-fingers-show")
-                .polkaToolRow()
+            if reading.fingersOn {
+                PolkaWhereShown(session: session, shown: reading.fingersAt, identifier: "ml-fingers-where") { score.reading.showFingers(at: $0) }
+            }
+        }
+        .polkaToolRow()
+        if let tried = standing.over(score.fingering.stretch) {
+            PolkaTryStandsLine(standing: standing, one: tried, text: text).polkaToolRow()
+        } else {
             VStack(alignment: .leading, spacing: PolkaSpace.md) {
                 ways
                 ownDigit

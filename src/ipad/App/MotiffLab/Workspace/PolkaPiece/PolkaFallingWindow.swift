@@ -3,8 +3,8 @@ import UIKit
 
 /// «Падающие ноты», the panel at the notes' foot (behavior.ru.md, part 9, «Падающие ноты и ритм двух
 /// рук»; canvas IN-05…IN-10): whether it is open and which of its two views it shows under the usual sheet of notes, the
-/// notes falling on the keyboard (PolkaLanesModel) or the two hands' rhythm (PolkaHandsRhythm). It owns that choice, kept
-/// while the piece is open, so a panel closed comes back in the view it was left in, and tells the two what to show: the
+/// notes falling on the keyboard (PolkaLanesModel) or the two hands' rhythm (PolkaHandsRhythm). It owns that choice, the
+/// falling notes at each opening unless the rhythm is asked for, and tells the two what to show: the
 /// chosen place, round and round or, «Повтор» off, once (`PlaybackModel.Event.once`); with none chosen the piece from the sound's line on.
 @MainActor
 final class PolkaFallingWindow: ObservableObject {
@@ -66,10 +66,13 @@ final class PolkaFallingWindow: ObservableObject {
 
     // MARK: - What the musician chooses
 
-    /// It opens in the view it was left in; `back` is where its closing leads, when not to the notes;
-    /// `at`, where the cursor was sent for it.
-    func present(at tick: Double? = nil, back: (() -> Void)? = nil) {
+    /// It opens, and with the scale and in the `view` of every opening; `back` is where its closing leads, when not to the
+    /// notes; `at`, where the cursor was sent for it.
+    func present(_ view: View = .falling, at tick: Double? = nil, back: (() -> Void)? = nil) {
         guard !open else { return }
+        // Opened while it was still going: what it showed is not taken over.
+        hideLanes()
+        self.view = view
         self.back = back
         // The notes' own way to their lower room is the frame's (PolkaFrameMotion); from another source of the piece they come with the panel already there.
         let crossing = back.map { _ in PolkaViewCrossing.shared.begin(in: score.webView.window) }
@@ -98,9 +101,10 @@ final class PolkaFallingWindow: ObservableObject {
 
     /// One of the two views, in the open panel or as it opens.
     func show(_ view: View) {
-        guard view != self.view || !open else { return }
+        guard open else { return present(view) }
+        guard view != self.view else { return }
         self.view = view
-        if open { showLanes() } else { present() }
+        showLanes()
     }
 
     /// The musician closes it (its ×, its button on the shelf, Escape): back to what it was opened from.

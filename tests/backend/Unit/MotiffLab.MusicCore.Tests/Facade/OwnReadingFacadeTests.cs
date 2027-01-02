@@ -130,6 +130,47 @@ public class OwnReadingFacadeTests
         Assert.Equal([(13, 13, "E")], Chords(Undo(both)));
     }
 
+    [Theory]
+    [InlineData(8, 5, "minor", "Звучат только A и E. Третьего звука нет, поэтому приложение не дало аккорду имя.")]
+    [InlineData(13, 2, "major", "Звучат только E и B. Третьего звука нет, поэтому приложение не дало аккорду имя.")]
+    [InlineData(3, 2, "major", "Приложение читает здесь E.")]
+    public void A_chords_sheet_says_why_it_has_no_name_and_opens_with_a_chord_to_change(int bar, int step, string type, string why)
+    {
+        JsonElement sheet = Call(_facade, "ownReading.chord", $$"""{"place": {{Place(bar, bar)}} }""");
+
+        Assert.Equal(why, sheet.GetProperty("why").GetString());
+        Assert.Equal((step, 0, type), First(sheet));
+        Assert.Equal(10, sheet.GetProperty("types").GetArrayLength());
+        int[] sounding = [.. sheet.GetProperty("sounding").EnumerateArray().Select(static midi => midi.GetInt32())];
+        Assert.Equal(sounding.Distinct().Order(), sounding);
+        Assert.Equal(sheet.GetProperty("notes").EnumerateArray().Select(static note => note.GetProperty("pitchClass").GetInt32()).Order(), sounding.Select(static midi => midi % 12).Distinct().Order());
+    }
+
+    [Fact]
+    public void A_chords_sheet_opens_with_the_musicians_chord_and_in_the_key_shown()
+    {
+        Edit(Set("F", "major7", 8));
+
+        JsonElement up = Call(_facade, "ownReading.chord", $$"""{"place": {{Place(8, 8)}}, "semitones": 2}""");
+
+        Assert.Equal((4, 0, "major7"), First(up));
+        Assert.StartsWith("Звучат только B и F♯.", up.GetProperty("why").GetString(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_round_says_which_chord_is_the_musicians()
+    {
+        Edit(Set("A", "minor", 8));
+
+        JsonElement[] bars = [.. Call(_facade, "playback.chords", $$"""{"span": {{Place(7, 8)}} }""").GetProperty("bars").EnumerateArray()];
+
+        Assert.Equal([false, true], bars.Select(static bar => bar.GetProperty("own").GetBoolean()));
+        Assert.Equal("Am", bars[1].GetProperty("symbol").GetString());
+    }
+
+    private static (int, int, string?) First(JsonElement sheet) => sheet.GetProperty("first") is var first
+        ? (first.GetProperty("step").GetInt32(), first.GetProperty("alter").GetInt32(), first.GetProperty("type").GetString()) : default;
+
     [Fact]
     public void A_place_with_the_same_notes_and_another_chord_of_the_musicians_is_offered_with_it()
     {

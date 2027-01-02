@@ -42,6 +42,18 @@ public class PlayNowFacadeTests
     }
 
     [Fact]
+    public void A_chord_the_musician_said_in_the_place_is_theirs()
+    {
+        MusicCoreFacade facade = Open();
+        Mark(facade, """{"chord": {"places": [{"onset": 960, "end": 1680}], "step": 4, "alter": 0, "type": "major"}, "now": "2027-01-02T09:00:00Z"}""");
+
+        JsonElement chords = Json(facade.Call(1, "playback.now", $$"""{"span": {{Line}}}""")).GetProperty("chords");
+
+        Assert.Equal(["G"], chords.EnumerateArray().Where(static chord => chord.GetProperty("own").GetBoolean()).Select(static chord => chord.GetProperty("symbol").GetString()));
+        Assert.True(chords.GetArrayLength() > 1, "the others are the app's");
+    }
+
+    [Fact]
     public void The_basss_picture_is_three_bars_of_one_bass_staff_the_first_with_a_chord()
     {
         JsonElement basses = Json(Open().Call(1, "playback.now", $$"""{"span": {{Line}}}""")).GetProperty("basses");

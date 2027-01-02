@@ -59,16 +59,13 @@ export class FallStretch {
         }
         const model = this.model();
         const inside = model.inRange(span.start, span.end).map((index) => model.notes[index]).filter((note) => note.onset >= span.start);
-        const [ownLowest, ownHighest] = ends(inside);
-        const [lowest, highest] = this.wide ? ends(model.notes) : [ownLowest, ownHighest];
+        const [lowest, highest] = ends(this.wide ? model.notes : inside);
         const bars = model.bars.filter((bar) => bar.end > span.start && bar.onset < span.end);
         return {
             span,
             barTicks: Math.max(1, ...bars.map((bar) => bar.end - bar.onset)),
             lowest,
             highest,
-            ownLowest,
-            ownHighest,
             whole: this.isPiece(span),
         };
     }

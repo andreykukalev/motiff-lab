@@ -22,11 +22,13 @@
     "chords": [
      {
       "symbol": "Am",
-      "name": "A minor"
+      "name": "A minor",
+      "own": false
      },
      {
       "symbol": "E",
-      "name": "E major"
+      "name": "E major",
+      "own": false
      }
     ],
     "basses": [

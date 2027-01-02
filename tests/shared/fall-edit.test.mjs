@@ -8,7 +8,7 @@ import { test } from "node:test";
 import { fakePage } from "./roll-fake-dom.mjs";
 import { packed } from "./roll-notes.mjs";
 
-const page = fakePage({ width: 1194, height: 904 });
+const page = fakePage({ width: 1194, height: 894 });
 const { FallingNotes } = await import("../../src/shared/wwwroot/js/roll/falling-notes.js");
 
 const LINE = 800;
@@ -29,7 +29,6 @@ function editing(told = {}) {
         change: ({ id, pitch, onset, length }) => posted.push(["change", id, pitch, onset, length]),
     });
     view.load(packed(NOTES));
-    view.setPace(768);
     view.setPassage({ start: 0, end: 3840 });
     view.position({ tick: 0, playing: false, at: 0 });
     view.edit({ step: 120, selected: null, changed: [], names: NAMES, written: "written", waits: false, ...told });
@@ -178,11 +177,11 @@ test("a second finger before the note is led makes the two a pinch; once it is l
 test("the step's lines stand in the lanes, eighths whole and the finer ones dotted, and go with the editing", () => {
     const fall = editing();
     const lines = () => fall.view.scene(fall.view.layout);
-    assert.deepEqual([lines().beats.length, lines().steps.length], [14, 16]);
+    assert.deepEqual([lines().eighths.length, lines().steps.length], [14, 16]);
     fall.view.edit({ step: 160, selected: null, changed: [], names: NAMES, written: "written", waits: false });
-    assert.deepEqual([lines().beats.length, lines().steps.length], [6, 16], "triplets meet the eighths on the beats alone");
+    assert.deepEqual([lines().eighths.length, lines().steps.length], [6, 16], "triplets meet the eighths on the beats alone");
     fall.view.edit(null);
-    assert.deepEqual([lines().beats.length, lines().steps.length], [6, 0]);
+    assert.deepEqual([lines().eighths.length, lines().steps.length], [0, 0]);
 });
 
 test("a note changed is rimmed with its place as written dashed, and the plate of the one chosen says what was there", () => {

@@ -27,6 +27,9 @@ public sealed record ChordRoundBar(int Bar, TickSpan Span, ChordRoundState State
     /// <summary>What the chord does in its key, as the harmony lane reads it; none unless it sounds.</summary>
     public HarmonicFunction Function { get; init; }
 
+    /// <summary>Whether the musician said the chord (decision record 0046) and the app did not read it.</summary>
+    public bool Own { get; init; }
+
     /// <summary>The chord itself, for the bass under it (<see cref="PlayNow"/>); not in the answer.</summary>
     internal ChordLabel Chord { get; init; }
 }
@@ -59,7 +62,7 @@ public static class ChordRound
             {
                 null => new ChordRoundBar(number, held, ChordRoundState.Silent, "", "", []),
                 { Clear: false } => new ChordRoundBar(number, held, ChordRoundState.Unnamed, "", "", []),
-                _ => new ChordRoundBar(number, held, ChordRoundState.Sounds, chord.Symbol, Said(chord, words), HarmonyMap.Voicing(chord)) { Function = chord.Function, Chord = chord.Chord },
+                _ => new ChordRoundBar(number, held, ChordRoundState.Sounds, chord.Symbol, Said(chord, words), HarmonyMap.Voicing(chord)) { Function = chord.Function, Chord = chord.Chord, Own = chord.Own is not null },
             });
         }
 

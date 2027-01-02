@@ -8,6 +8,8 @@ struct PolkaAssistantReady: View {
     @ObservedObject var ready: AssistantReadyQuestions
     /// «Указать композитора»; nil where the screen has no way to it.
     let details: (() -> Void)?
+    /// Opens the sheet of a bar's chord; nil where no chord of the piece is to be corrected.
+    let correct: ((Int) -> Void)?
     /// «Обсудить».
     let discuss: () -> Void
     /// To the panel's top, where the questions and an answer begin.
@@ -24,6 +26,11 @@ struct PolkaAssistantReady: View {
                 PolkaAssistantQuestion(exchange: answered.exchange, wide: true, text: text)
                 PolkaAssistantAnswer(session: session, exchange: answered.exchange, answer: reply, leads: true, writing: nil,
                                      details: details, ask: ask)
+                if let correct, let title = chordsTitle(answered.id) {
+                    PolkaCorrectChord(chords: session.tools.chords, title: title, text: text, correct: correct)
+                        .padding(.horizontal, PolkaSpace.md)
+                        .polkaRaised()
+                }
                 discussRow
             } else if ready.listed.isEmpty {
                 // Not before they are read: nothing flashes as the panel opens.
@@ -39,6 +46,19 @@ struct PolkaAssistantReady: View {
             toTop()
             guard now != nil, let reply = ready.answered?.exchange.reply else { return }
             UIAccessibility.post(notification: .announcement, argument: PolkaAnswerWords(answer: reply, text: text).announced(note: nil))
+        }
+    }
+
+    /// Under an answer about the chords of the chosen place the way to correct one, or to name them where too few have a name (brief 4.7.17; canvas B-05); nil
+    /// under the others, and for a place that is not the one chosen in the notes, whose chords the sheet is of.
+    private func chordsTitle(_ id: String) -> String? {
+        let chosen = session.score.selectionModel.selection
+        guard let chosen, PolkaPieceAssistant(session).places.map(\.ticks) == [chosen.onset..<chosen.end] else { return nil }
+        switch PolkaReadyQuestion(rawValue: id) {
+        case .harmony: return text["polkaPiece.harmony.correct"]
+        // Offered by itself only with an answer; with none, only the place's own chords can give one.
+        case .sameHarmony: return text[ready.answered?.exchange.reply?.listed.isEmpty == true ? "polkaPiece.harmony.nameOwn" : "polkaPiece.harmony.correct"]
+        case .returns, nil: return nil
         }
     }
 

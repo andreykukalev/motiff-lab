@@ -5,6 +5,11 @@
   "facade.assistant.theAssistantIsAskedOnly": "Ассистента спрашивают только о пьесе с нотами.",
   "facade.assistant.thePlaceIsNoLonger": "Этого места в нотах больше нет. Выберите его снова.",
   "facade.assistant.thisDraftNoLongerFits": "Этот черновик больше не подходит к нотам. Спросите ещё раз.",
+  "facade.chordSheet.named": "Приложение читает здесь {symbol}.",
+  "facade.chordSheet.noThird": "Звучат только {names}. Третьего звука нет, поэтому приложение не дало аккорду имя.",
+  "facade.chordSheet.notSure": "Звучат {names}. Приложение не уверено, какой это аккорд, поэтому имени не дало.",
+  "facade.chordSheet.nothingSounds": "Здесь ничего не звучит, поэтому аккорда приложение не назвало.",
+  "facade.chordSheet.oneNote": "Звучит только {names}. Одного звука мало, поэтому приложение не дало аккорду имя.",
   "facade.correctionsSession.correctionsAreOff": "Правки выключены.",
   "facade.correctionsSession.otherCorrectionsCameAfterThe": "После черновика были другие правки: отменяйте их по одной.",
   "facade.correctionsSession.saveOrDiscardTheNote": "Сначала сохраните или отмените правку нот.",
@@ -79,5 +84,6 @@
   "facade.sourcesSession.marks": "{appliedCount} {appliedCount, plural, one {отметка} few {отметки} many {отметок}}",
   "facade.sourcesSession.notUsedInCheck": "не учтено, в «Проверить»: {unfitCount} ({where})",
   "facade.sourcesSession.used": "учтено: {marks}",
+  "facade.structure.home": "{key}. Дом здесь нота {tonic}.",
   "facade.structure.seems": "похоже, {moved}"
 }

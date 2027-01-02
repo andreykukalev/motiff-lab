@@ -7,7 +7,8 @@ import SwiftUI
 /// приложения, предположенный»: `app` words in a dashed `app` outline, the one sounding now filled. A
 /// bar goes by its number alone, «3.» (the owner's rule of 22.12); VoiceOver hears «такт 3, ми мажор». The round is the
 /// model's (PolkaChordRound); this only shows it and turns it. With no place the first line says so with the
-/// way to choose one (PolkaNoPlaceLine); where a try stands in the place, the card says that instead (PolkaTryStandsLine). Correcting a chord is a later stage's.
+/// way to choose one (PolkaNoPlaceLine); where a try stands in the place, the card says that instead (PolkaTryStandsLine). A chord the musician said stands in
+/// their hand, and every chord leads to its sheet (PolkaCorrectChord).
 struct PolkaChordsContents: View {
     let session: PolkaPieceSession
     @ObservedObject var selection: SelectionModel
@@ -15,14 +16,17 @@ struct PolkaChordsContents: View {
     @ObservedObject var standing: PolkaStandingTries
     /// Why nothing can sound yet.
     let soundWaits: String?
+    /// Opens the sheet of a bar's chord (PolkaOwnChordPanel).
+    let correct: (Int) -> Void
     @Environment(\.dynamicTypeSize) private var size
 
-    init(session: PolkaPieceSession, soundWaits: String?) {
+    init(session: PolkaPieceSession, soundWaits: String?, correct: @escaping (Int) -> Void) {
         self.session = session
         selection = session.score.selectionModel
         chords = session.tools.chords
         standing = session.tools.drafts.standing
         self.soundWaits = soundWaits
+        self.correct = correct
     }
 
     private var text: UIText { session.text }
@@ -59,8 +63,16 @@ struct PolkaChordsContents: View {
                 }
                 .padding(.vertical, PolkaSpace.xs)
                 .polkaToolRow()
+                fix.polkaToolRow()
             }
         }
+    }
+
+    /// «Поправить аккорд в 8.» leads to the bar whose chord has no name, to give it one.
+    private var fix: some View {
+        let bar = PolkaCorrectChord.unnamed(chords.bars)
+        let title = bar.map { text.format("polkaPiece.harmony.correctIn", BarSpan($0, $0).text) } ?? text["polkaPiece.harmony.correct"]
+        return PolkaCorrectChord(chords: chords, title: title, bar: bar, text: text, correct: correct)
     }
 
     /// Four in a row, two where a large text needs the room.
@@ -102,15 +114,15 @@ private struct PolkaChordsNow: View {
     private func half(_ bar: ChordRoundAnswer.Bar, key: String, colour: Color) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: PolkaSpace.sm) {
             Text(text[key]).polkaText(PolkaType.body).foregroundStyle(PolkaColor.textMuted)
-            Text(PolkaChordCell.words(bar, text)).polkaText(bar.state == .chord ? PolkaType.titlePanel : PolkaType.label)
-                .foregroundStyle(bar.state == .chord ? colour : PolkaColor.textMuted)
+            Text(PolkaChordCell.words(bar, text)).polkaText(bar.own ? PolkaType.handMark : bar.state == .chord ? PolkaType.titlePanel : PolkaType.label)
+                .foregroundStyle(bar.own ? PolkaColor.pencil : bar.state == .chord ? colour : PolkaColor.textMuted)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel([text[key], barsText(bar.bar, bar.bar, text), PolkaChordRound.spoken(bar, text)].joined(separator: ", "))
     }
 }
 
-/// A bar of the place's chords (B-49): its number over its chord. A chord is the app's guess: `app` words in a
+/// A bar of the place's chords (B-49): its number over its chord, the musician's own in their hand with a whole `pencil` outline. Else a chord is the app's guess: `app` words in a
 /// dashed `app` outline, filled `app` while it sounds now; a bar with no chord, «тишина», is an empty frame, and a chord
 /// with no name, «без имени», a grey plate. It is read, not pressed.
 struct PolkaChordCell: View {
@@ -122,7 +134,7 @@ struct PolkaChordCell: View {
         let shape = RoundedRectangle(cornerRadius: PolkaRadius.md)
         VStack(spacing: PolkaSpace.xxs) {
             Text(barsSpan(bar.bar, bar.bar, pickupBeat: nil)).polkaText(PolkaType.small)
-            Text(Self.words(bar, text)).polkaText(bar.state == .chord ? PolkaType.appLabel : PolkaType.small)
+            Text(Self.words(bar, text)).polkaText(bar.own ? PolkaType.handMark : bar.state == .chord ? PolkaType.appLabel : PolkaType.small)
                 .lineLimit(2).multilineTextAlignment(.center)
         }
         .foregroundStyle(ink)
@@ -146,11 +158,13 @@ struct PolkaChordCell: View {
 
     private var ink: Color {
         guard bar.state == .chord else { return PolkaColor.textMuted }
+        if bar.own { return now ? PolkaColor.ink : PolkaColor.pencil }
         return now ? PolkaColor.onInk : PolkaColor.app
     }
 
     private var fill: Color {
         switch bar.state {
+        case .chord where bar.own: now ? PolkaColor.on : PolkaColor.raised
         case .chord: now ? PolkaColor.app : PolkaColor.raised
         case .silent: Color.clear
         case .unnamed: PolkaColor.track
@@ -159,6 +173,8 @@ struct PolkaChordCell: View {
 
     @ViewBuilder private func outline(_ shape: RoundedRectangle) -> some View {
         switch bar.state {
+        case .chord where bar.own:
+            shape.strokeBorder(PolkaColor.pencil, lineWidth: PolkaMeasure.controlBorderWidth)
         case .chord:
             shape.strokeBorder(PolkaColor.app, style: StrokeStyle(lineWidth: PolkaMeasure.controlBorderWidth, lineCap: PolkaSize.guessDashCap,
                                                                   dash: now ? [] : PolkaSize.guessDash))

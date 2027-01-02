@@ -33,10 +33,6 @@ private struct PolkaChordChoice: View {
     @State private var quality: String
     private let silent: Bool
 
-    /// The roots as chord symbols write them, from C.
-    private static let roots = ["C", "D", "E", "F", "G", "A", "B"]
-    private static let signs: [(alter: Int, sign: String)] = [(0, ""), (1, "♯"), (-1, "♭")]
-
     init(chord: DraftLanesAnswer.Accompaniment.Chord, bar: Int, qualities: [DraftAccompanimentsAnswer.Quality], text: UIText,
          put: @escaping ((step: Int, alter: Int)?, String) -> Void) {
         self.bar = bar
@@ -51,7 +47,7 @@ private struct PolkaChordChoice: View {
 
     /// «Am», «E♭7».
     private var symbol: String {
-        Self.roots[step] + (Self.signs.first { $0.alter == alter }?.sign ?? "") + (qualities.first { $0.quality == quality }?.suffix ?? "")
+        PolkaChordParts.symbol(step: step, alter: alter, suffix: qualities.first { $0.quality == quality }?.suffix)
     }
 
     var body: some View {
@@ -59,9 +55,8 @@ private struct PolkaChordChoice: View {
             Text(text.format("polkaDraft.chord.title", BarSpan(bar, bar).text)).polkaText(PolkaType.overline).foregroundStyle(PolkaColor.textMuted)
                 .accessibilityLabel(text.format("polkaDraft.chord.title", BarSpan(bar, bar).words(text))).accessibilityAddTraits(.isHeader)
             PolkaFieldColumns {
-                PolkaListField(label: text["polkaDraft.chord.root"], options: Self.roots.enumerated().map { PolkaOption(value: $0, title: $1) }, selection: $step)
-                PolkaListField(label: text["polkaDraft.chord.sign"], options: Self.signs.map { PolkaOption(value: $0.alter, title: $0.sign.isEmpty ? text["polkaDraft.chord.sign.none"] : $0.sign) },
-                               selection: $alter)
+                PolkaListField(label: text["polkaDraft.chord.root"], options: PolkaChordParts.roots, selection: $step)
+                PolkaListField(label: text["polkaDraft.chord.sign"], options: PolkaChordParts.signs(text), selection: $alter)
             }
             PolkaListField(label: text["polkaDraft.chord.kind"], options: qualities.map { PolkaOption(value: $0.quality, title: $0.title) }, selection: $quality)
             Text(text["polkaDraft.chord.line"]).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted).fixedSize(horizontal: false, vertical: true)

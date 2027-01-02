@@ -14,6 +14,7 @@ final class PolkaDraftUITests: XCTestCase {
             try piece.tool("Взять в черновик")
             let take = walk.element(id: "ml-draft-take")
             try walk.see("the draft can be made", timeout: 10) { take.exists && take.isEnabled }
+            try WorkedPiece.show(take, walk)
             walk.shot("draft-1-take")
             try walk.press(take, "«Взять в черновик» at the foot")
             try walk.need(walk.element(id: "ml-draft-bar"), "the draft's sheet", timeout: 15)
