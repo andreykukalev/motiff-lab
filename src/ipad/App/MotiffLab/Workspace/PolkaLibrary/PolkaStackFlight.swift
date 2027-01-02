@@ -4,7 +4,8 @@ import SwiftUI
 /// drawn over both from where it stood to where it stands now, and the row at its end waits unseen until then.
 @MainActor
 final class PolkaStackFlight: ObservableObject {
-    struct Way: Equatable {
+    struct Way: Equatable, Identifiable {
+        let id = UUID()
         let entry: LibraryEntry
         let toStack: Bool
         /// Where its row is drawn now.
@@ -29,9 +30,13 @@ final class PolkaStackFlight: ObservableObject {
         way = places[entry.url].map { Way(entry: entry, toStack: toStack, place: $0) }
     }
 
-    /// The piece goes among the others, as far down them as `share` says; out of sight, to the edge it is past.
+    /// The piece is to go among the others, as far down them as `share` says; out of sight, to the edge it is past.
     func leaves(to share: CGFloat) {
         self.share = share
+    }
+
+    /// Its row is drawn where it stood: only from now on does a new place move it.
+    func takesOff() {
         aim()
     }
 
@@ -78,11 +83,13 @@ extension View {
                     .offset(x: way.place.minX, y: way.place.minY)
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
+                    .onAppear(perform: flight.takesOff)
+                    .id(way.id)
             }
         }
         .coordinateSpace(.named(PolkaStackFlight.space))
         // It lands even where its row is out of sight.
-        .task(id: flight.way?.entry.url) {
+        .task(id: flight.way?.id) {
             guard flight.way != nil, (try? await Task.sleep(for: .seconds(PolkaMotion.stack))) != nil else { return }
             flight.end()
         }

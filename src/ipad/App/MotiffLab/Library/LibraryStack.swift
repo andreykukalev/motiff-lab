@@ -134,8 +134,8 @@ final class LibraryStack: ObservableObject {
         change(to: PieceStack().joining(unseen), isWhole: true)
     }
 
-    /// The stack is looked at no more: only one cleared is still brought back, for it may be kept nowhere else.
-    func left() {
+    /// The stack comes into view or leaves it: of the changes made before only a clearing is still taken back, for what it took may be kept nowhere else.
+    func settle() {
         if back?.cleared == false { back = nil }
     }
 
@@ -216,8 +216,10 @@ final class LibraryStack: ObservableObject {
     /// stack since stays; a playlist changed since stays as it is. False when it could not be written.
     @discardableResult
     func undo(_ step: StackStep) async -> Bool {
+        let last = back
         guard change(to: followed(stack.undoing(from: step.before, to: step.after), library.entries)) != .failed else { return false }
-        back = nil
+        // An older step taken back leaves the way back of the last one.
+        back = step == last ? nil : last
         guard let playlist = step.playlist else { return true }
         return await takeBack(playlist)
     }

@@ -74,11 +74,14 @@ final class PolkaStackListTests: XCTestCase {
         for (share, y) in [(0.9, 546), (0, 400), (0.2, 480)] as [(CGFloat, CGFloat)] {
             flight.begin(flown, toStack: false)
             flight.leaves(to: share)
+            XCTAssertEqual(flight.way?.place.minY, 100, "drawn first where it stood")
+            flight.takesOff()
             XCTAssertEqual(flight.way?.place, CGRect(x: 0, y: y, width: 500, height: 54))
             flight.end()
         }
         flight.begin(flown, toStack: false)
         flight.leaves(to: 0.2)
+        flight.takesOff()
         let row = CGRect(x: 0, y: 490, width: 500, height: 54)
         flight.stands(flown, onStack: false, at: row)
         flight.others.origin.y = -700

@@ -31,7 +31,8 @@ struct PolkaLibraryStackSection: View {
         .contentMargins(.bottom, foot, for: .scrollContent)
         .accessibilityIdentifier("ml-library-stack")
         .modifier(PolkaStackAsked())
-        .onDisappear(perform: stack.left)
+        .onAppear(perform: stack.settle)
+        .onDisappear(perform: stack.settle)
     }
 
     private func row(_ entry: LibraryEntry, _ grip: AnyView) -> some View {

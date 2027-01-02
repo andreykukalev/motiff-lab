@@ -53,8 +53,11 @@ struct PolkaStackList: View {
         .frame(width: min(PolkaSize.stackPopover - 2 * PolkaSpace.sm, width ?? .infinity))
         .animation(still ? nil : PolkaStackFlight.move, value: stack.rows.map(\.url))
         .modifier(PolkaStackAsked())
-        .onAppear(perform: another.forget)
-        .onDisappear(perform: stack.left)
+        .onAppear {
+            another.forget()
+            stack.settle()
+        }
+        .onDisappear(perform: stack.settle)
     }
 
     /// Every piece that is not on the stack: the open one first, then the one opened last.

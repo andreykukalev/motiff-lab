@@ -88,7 +88,7 @@ final class LibraryStackTests: OwnLibraryTestCase {
         put("AB")
         XCTAssertNil(stack.back)
         stack.clear()
-        stack.left()
+        stack.settle()
         var copy = try XCTUnwrap(stack.current(in: folder))
         XCTAssertTrue(stack.keep(SharedStack(pieces: [.init(id: "p_d", at: 9)], removed: copy.stack.removed), StackOnline(met: true), over: copy, in: folder))
         XCTAssertEqual(shown, "D")
@@ -103,10 +103,24 @@ final class LibraryStackTests: OwnLibraryTestCase {
         XCTAssertNil(stack.back, "the musician went on")
         _ = await stack.replace(with: concert)
         XCTAssertEqual(stack.back?.cleared, false)
-        stack.left()
-        XCTAssertNil(stack.back)
+        stack.settle()
+        XCTAssertNil(stack.back, "the list, closed or opened anew, has «Очистить» again")
         copy = try XCTUnwrap(stack.current(in: folder))
         XCTAssertEqual(copy.stack.pieces.map(\.id), ["p_c", "p_a"])
+    }
+
+    /// «Отменить» of a notice older than the clearing does not lose what the clearing took.
+    func testAnOlderStepTakenBackLeavesTheWayBackOfTheClearing() async throws {
+        put("D")
+        let joined = try step(stack.join(with: concert))
+        let cleared = try step(stack.clear())
+        let old = await stack.undo(joined)
+        XCTAssertTrue(old)
+        XCTAssertEqual([shown, stack.back?.before.ids.joined()], ["", "p_dp_cp_a"])
+        let last = await stack.undo(cleared)
+        XCTAssertTrue(last)
+        XCTAssertEqual(shown, "DCA")
+        XCTAssertNil(stack.back)
     }
 
     func testAnUnsavedStackBecomesAPlaylistBeforeItIsReplaced() async throws {
