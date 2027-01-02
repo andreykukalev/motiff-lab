@@ -2,7 +2,7 @@ import Combine
 import SwiftUI
 
 /// The eye of the notes' top bar (kit behaviour, «Только ноты»; canvas NT-10…NT-12): closed, everything the app added goes from the
-/// notes, and the notes, the handwriting and the musician's own finger digits stay (the page's `notesOnly`; it hides them by style and
+/// notes, and the notes, the handwriting, the shading and the musician's own finger digits stay (the page's `notesOnly`; it hides them by style and
 /// engraves nothing). Nothing is taken off: the place, the repeat and the sound go on. It lasts while the piece is open, whatever the
 /// panels do (PolkaPanelsAway), and opens by itself with what has to be seen there: a place chosen, a boundary set, an answer
 /// or a tool's mark shown. The one owner of whether it is closed.

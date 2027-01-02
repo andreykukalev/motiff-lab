@@ -416,8 +416,6 @@
   --polka-measure-shelf-speed-number: 23px;
   --polka-measure-shelf-up: 15px;
   --polka-measure-shelf-place-bars: 17px;
-  --polka-measure-shelf-begin-name: 17px;
-  --polka-measure-shelf-begin-gap: 10px;
   --polka-measure-shelf-step-number: 14px;
   --polka-measure-shelf-page-number: 19px;
   --polka-measure-icon-shelf-quiet: 24px;
@@ -479,10 +477,6 @@
   --polka-measure-map-toggle-radius: 9px;
   --polka-measure-map-scroll-inset: 12px;
   --polka-measure-map-scroll-track: 8px;
-  --polka-measure-map-sign-inset: 124px;
-  --polka-measure-map-sign-gap: 4px;
-  --polka-measure-map-sign-arrow: 22px;
-  --polka-measure-map-sign-text: 17px;
   --polka-measure-map-frame-fill: 0.26;
   --polka-measure-map-bar-every: 10;
   --polka-measure-strip-wave-step: 3px;

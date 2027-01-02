@@ -85,15 +85,33 @@ final class PolkaPieceCursorTests: XCTestCase {
         XCTAssertEqual(session.wayBack.leads?.place, SelectionSpan(first))
     }
 
-    func testAnEdgeMovedIsNoNewPlace() {
+    /// Behaviour, «Сообщения»: no notice while the shelf shows the place and the way back to it as it was; with the panels away the
+    /// notice has that way (BP-08).
+    func testAnEdgeMovedLeavesThePlaceBeforeForTheWayBack() {
         let session = session(9_000_804)
         choose(first, in: session)
         session.closeNotice()
         choose(ScoreSelection(onset: 1_920, end: 2_880, firstBar: 5, lastBar: 6), in: session)
         XCTAssertEqual(session.player.selection, 1_920..<2_880)
-        XCTAssertEqual(session.notice?.text, session.text.format("polkaPiece.edgeMoved", "5–6"), "BP-08: what the place is now")
+        XCTAssertNil(session.notice)
+        XCTAssertEqual(session.wayBack.leads?.place, SelectionSpan(first))
+
+        session.tools.panels.hide()
+        choose(ScoreSelection(onset: 1_920, end: 3_360, firstBar: 5, lastBar: 7), in: session)
+        XCTAssertEqual(session.notice?.text, session.text.format("polkaPiece.edgeMoved", "5–7"), "what the place is now")
         XCTAssertEqual(session.notice?.bringsBack, true)
-        XCTAssertNil(session.wayBack.leads, "it is the same place still")
+    }
+
+    /// E-back-4: «Вернуть» of an edge moved takes the edge back alone; the button leads where it led before it.
+    func testAnEdgeTakenBackKeepsTheWayToThePlaceBefore() {
+        let session = session(9_000_805)
+        choose(first, in: session)
+        choose(second, in: session, replaces: true)
+        session.tools.panels.hide()
+        choose(ScoreSelection(onset: 4_800, end: 5_760, firstBar: 11, lastBar: 12), in: session)
+        XCTAssertEqual(session.wayBack.leads?.place, SelectionSpan(second))
+        session.bringPlaceBack()
+        XCTAssertEqual(session.wayBack.leads?.place, SelectionSpan(first))
     }
 
     /// A double tap's first tap moves the cursor (the page's); the new place its second tap chooses brings the cursor
@@ -136,8 +154,8 @@ final class PolkaPieceCursorTests: XCTestCase {
         session.score.focusModel.updatePlayRange()
         XCTAssertNotNil(session.notice, "the place the bar made, as Play takes it after the notice: the notice stays")
         choose(ScoreSelection(onset: 1_440, end: 2_880, firstBar: 4, lastBar: 6), in: session)
-        XCTAssertNotEqual(session.notice?.backTitle, session.text.format("polkaPiece.removeBar", "6."), "an edge moved after it: it is no longer offered")
-        XCTAssertEqual(session.notice?.made, 1_440..<2_880, "the edge's own way back is")
+        XCTAssertNil(session.notice, "an edge moved after it: it is no longer offered")
+        XCTAssertEqual(session.wayBack.leads?.place, SelectionSpan(added), "the edge's own way back is the shelf's")
     }
 
     /// «Такт до места» (brief 4.4.3, E-leadbar-2, E-leadbar-4) as the player takes it: on, the player sounds from the start

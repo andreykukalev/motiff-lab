@@ -37,7 +37,6 @@ import { hideAhead } from "./page-ahead.js";
 import { releaseFoot } from "./page-foot.js";
 import { forgetSheet, reportSheet } from "./page-sheet-view.js";
 import { drawPlaceOffer } from "./page-place-offer.js";
-import { drawWayBack } from "./page-way-back.js";
 import { forgetGoneTo } from "./page-gone-to.js";
 import { coverCut } from "./page-cut-line.js";
 
@@ -102,7 +101,6 @@ export function layout(): LaidOut {
         stand();
     }
     drawPlaceOffer();
-    drawWayBack();
     placeNotes();
     drawDiffers();
     placeTrace();

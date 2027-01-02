@@ -18,34 +18,29 @@ struct PolkaMetronomePanel: View {
     var body: some View {
         VStack(alignment: .leading, spacing: PolkaSpace.md) {
             PolkaPanelHeading(title: text["polkaPiece.metronome.when"])
-            VStack(spacing: PolkaSpace.xs) {
-                ForEach(ClickWhen.allCases, id: \.self) { when in
-                    PolkaClickChoice(title: text["polkaPiece.metronome.when.\(when.rawValue)"], chosen: choices.when == when) {
-                        choices.when = when
-                    } picture: {
-                        PolkaClickWhenPicture(when: when)
-                    }
+            PolkaClickCard(options: ClickWhen.allCases) { when in
+                PolkaClickChoice(title: text["polkaPiece.metronome.when.\(when.rawValue)"], chosen: choices.when == when) {
+                    choices.when = when
+                } picture: {
+                    PolkaClickWhenPicture(when: when)
                 }
             }
             PolkaPanelHeading(title: text["polkaPiece.metronome.tempos"])
             PolkaMetronomeTempo(text: text)
             PolkaPanelHeading(title: text["polkaPiece.metronome.what"])
-            VStack(spacing: PolkaSpace.xs) {
-                ForEach(ClickPattern.What.allCases, id: \.self) { what in
-                    PolkaClickChoice(title: text["polkaPiece.metronome.what.\(what.rawValue)"], chosen: metronome.pattern.what == what) {
-                        metronome.edit { $0.what = what }
-                    } picture: {
-                        if let bar = pictures[what] { PolkaClickDots(levels: bar.levels) }
-                    }
+            PolkaClickCard(options: ClickPattern.What.allCases) { what in
+                PolkaClickChoice(title: text["polkaPiece.metronome.what.\(what.rawValue)"], chosen: metronome.pattern.what == what) {
+                    metronome.edit { $0.what = what }
+                } picture: {
+                    if let bar = pictures[what] { PolkaClickDots(levels: bar.levels) }
                 }
             }
             PolkaPanelHeading(title: text["polkaPiece.metronome.release"])
             silenceCard
             PolkaPanelHeading(title: text["polkaPiece.metronome.sense"])
-            VStack(spacing: PolkaSpace.xs) {
-                ForEach(ClickSense.allCases, id: \.self) { sense in
-                    PolkaChoiceRow(title: text["polkaPiece.metronome.sense.\(sense.rawValue)"], chosen: choices.sense == sense) { choices.sense = sense }
-                }
+            PolkaClickCard(options: ClickSense.allCases) { sense in
+                PolkaChoiceRow(title: text["polkaPiece.metronome.sense.\(sense.rawValue)"], chosen: choices.sense == sense,
+                               action: { choices.sense = sense }, framed: false)
             }
         }
         .task(id: pictureBeats) { await readPictures() }
@@ -207,6 +202,22 @@ struct PolkaMetronomeTempo: View {
     }
 }
 
+/// The choices of one question as one white card, a hairline between two rows (IN-27).
+private struct PolkaClickCard<Option: Hashable, Row: View>: View {
+    let options: [Option]
+    @ViewBuilder let row: (Option) -> Row
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ForEach(options, id: \.self) { option in
+                if option != options.first { PolkaRule() }
+                row(option)
+            }
+        }
+        .polkaRaised()
+    }
+}
+
 /// One of «Когда щёлкает» or «Что щёлкает»: the kit's choice row (its circle, words and look, PolkaChoices) with a picture at its end,
 /// where there is room for it beside the name (a large text, a narrow panel: the name alone). The picture is not VoiceOver's: the
 /// name says it.
@@ -225,7 +236,7 @@ private struct PolkaClickChoice<Picture: View>: View {
             .padding(.horizontal, PolkaSpace.md)
             .padding(.vertical, PolkaSpace.sm)
         }
-        .buttonStyle(PolkaChoiceRowStyle(chosen: chosen))
+        .buttonStyle(PolkaChoiceRowStyle(chosen: chosen, framed: false))
         .polkaSelected(chosen)
         .accessibilityLabel(title)
     }
