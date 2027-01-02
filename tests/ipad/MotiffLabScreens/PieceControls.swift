@@ -62,18 +62,29 @@ struct PieceControls {
         try walk.until("bars \(first)–\(last) the place") { $0.span("sel") == place }
     }
 
-    /// A preset of the speed's popover.
-    func speed(_ percent: Int) throws {
-        try walk.press(walk.tempo(), "the tempo's «Скорость»")
-        try walk.press(walk.button("\(percent) %"), "the preset «\(percent) %»")
+    /// A ready share of the tempo's window.
+    func speed(_ tempo: PieceTempo) throws {
+        try walk.press(walk.tempo(), "the shelf's tempo")
+        try walk.press(walk.button(tempo.preset), "the ready share «\(tempo.preset)»")
         walk.outside()
-        try walk.see("«\(percent) %» on the shelf") { walk.tempo().value as? String == "\(percent) %" }
+        try reads(tempo)
     }
 
-    /// The − of the shelf's speed, once.
-    func slower(to percent: Int) throws {
+    /// The − of the shelf's tempo, once, to the metronome's mark before.
+    func slower(to eighths: Int) throws {
         walk.tempo().coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.5)).tap()
-        try walk.see("«\(percent) %» between − and +") { walk.tempo().value as? String == "\(percent) %" }
+        try reads(PieceTempo(eighths: eighths))
+    }
+
+    private func reads(_ tempo: PieceTempo) throws {
+        try walk.see("«\(tempo.spoken)» on the shelf") { walk.tempo().value as? String == tempo.spoken }
+    }
+
+    /// What the shelf's arrows go by, chosen on the piece's map: «pages» or «phrases» (PolkaPieceLeafing).
+    func leaf(by what: String) throws {
+        let choice = try walk.need(walk.element(id: "ml-leaf-" + what), "«Стр. | Фразы» on the piece's map")
+        if !choice.isSelected { try walk.press(choice, "the arrows by \(what)") }
+        try walk.see("the arrows go by \(what)") { choice.isSelected }
     }
 
     /// The chosen phrase named by «Назвать» of the place's panel, which goes as the name is asked.
@@ -98,12 +109,27 @@ struct PieceControls {
         try walk.see("the place's panel closed") { !panel.exists }
     }
 
-    func countIn(on: Bool) throws {
-        try placePanel { panel in
-            let count = panel.switches["Отсчёт"]
-            try walk.see("«Отсчёт» \(on ? "off" : "on") before the touch") { count.value as? String == (on ? "0" : "1") }
-            try walk.press(count, "«Отсчёт»")
-            try walk.see("«Отсчёт» \(on ? "on" : "off")") { count.value as? String == (on ? "1" : "0") }
+    /// The metronome's panel opened by «^» on the shelf, `body` in it, and closed by the same.
+    func metronomePanel(_ body: (XCUIElement) throws -> Void) throws {
+        let settings = walk.element(id: "ml-metronome-settings"), panel = walk.element(id: "ml-metronome-panel")
+        try walk.press(settings, "«^» beside the metronome")
+        try walk.need(panel, "the metronome's panel")
+        try body(walk.element(id: "ml-panel"))
+        try walk.press(settings, "«^» again")
+        try walk.see("the metronome's panel closed") { !panel.exists }
+    }
+
+    /// The count before the music, the metronome's since it has no switch of its own (behavior.md, «Отсчёт и метроном»): «Только отсчёт»
+    /// chosen, and the metronome turned on or off.
+    func countIn(on: Bool, picture: String? = nil) throws {
+        try metronomePanel { panel in
+            let only = panel.buttons["Только отсчёт"], metronome = panel.switches["Метроном"]
+            try walk.press(only, "«Только отсчёт»")
+            try walk.see("«Только отсчёт» chosen") { only.isSelected }
+            try walk.see("«Метроном» \(on ? "off" : "on") before the touch") { metronome.value as? String == (on ? "0" : "1") }
+            try walk.press(metronome, "«Метроном»")
+            try walk.see("«Метроном» \(on ? "on" : "off")") { metronome.value as? String == (on ? "1" : "0") }
+            if let picture { walk.shot(picture) }
         }
     }
 
@@ -122,7 +148,7 @@ struct PieceControls {
     func goBack() throws {
         let back = try walk.settled(walk.button(beginning: "Вернуться: "), "the way back").frame
         XCTAssertTrue(walk.element(id: "ml-shelf").frame.contains(back), "on the shelf")
-        XCTAssertEqual(back.width, 49, accuracy: 1)
+        XCTAssertEqual(back.width, 88, accuracy: 1)
         try walk.press(walk.button(beginning: "Вернуться: "), "the way back")
     }
 
