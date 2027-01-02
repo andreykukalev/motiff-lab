@@ -5,6 +5,11 @@
   "facade.assistant.theAssistantIsAskedOnly": "The assistant is asked only about a piece with notes.",
   "facade.assistant.thePlaceIsNoLonger": "The place is no longer in the notes. Choose it again.",
   "facade.assistant.thisDraftNoLongerFits": "This draft no longer fits the notes. Ask again.",
+  "facade.chordSheet.named": "The app reads {symbol} here.",
+  "facade.chordSheet.noThird": "Only {names} sound. There is no third note, so the app gave the chord no name.",
+  "facade.chordSheet.notSure": "{names} sound. The app is not sure which chord this is, so it gave it no name.",
+  "facade.chordSheet.nothingSounds": "Nothing sounds here, so the app named no chord.",
+  "facade.chordSheet.oneNote": "Only {names} sounds. One note is too few, so the app gave the chord no name.",
   "facade.correctionsSession.correctionsAreOff": "Corrections are off.",
   "facade.correctionsSession.otherCorrectionsCameAfterThe": "Other corrections came after the draft: undo them one by one.",
   "facade.correctionsSession.saveOrDiscardTheNote": "Save or discard the note editing first.",
@@ -79,5 +84,6 @@
   "facade.sourcesSession.marks": "{appliedCount} {appliedCount, plural, one {mark} other {marks}}",
   "facade.sourcesSession.notUsedInCheck": "not used, in Check: {unfitCount} ({where})",
   "facade.sourcesSession.used": "{marks} used",
+  "facade.structure.home": "{key}. Home here is the note {tonic}.",
   "facade.structure.seems": "seems {moved}"
 }

@@ -42,6 +42,21 @@ public class StructureFacadeTests
         [.. list.EnumerateArray().Select(item => string.Join(" ", fields.Select(field => item.GetProperty(field).ToString())))];
 
     [Fact]
+    public void The_keys_of_a_place_are_told_with_their_home()
+    {
+        MusicCoreFacade facade = Elise("ru");
+        string place = Place(1, 8);
+
+        JsonElement key = Assert.Single(Call(facade, "structure.key", $$"""{"place": {{place}} }""").GetProperty("keys").EnumerateArray());
+        Assert.Equal((0, "minor"), (key.GetProperty("fifths").GetInt32(), key.GetProperty("mode").GetString()));
+        Assert.EndsWith("Дом здесь нота A.", key.GetProperty("text").GetString(), StringComparison.Ordinal);
+
+        Call(facade, "ownReading.edit", """{"key": {"fifths": 0, "mode": "major"} }""");
+        JsonElement own = Assert.Single(Call(facade, "structure.key", $$"""{"place": {{place}}, "semitones": 2}""").GetProperty("keys").EnumerateArray());
+        Assert.Equal(("own", "Ре мажор. Дом здесь нота D."), (own.GetProperty("state").GetString(), own.GetProperty("text").GetString()));
+    }
+
+    [Fact]
     public void Fur_Elise_states_its_key_meter_and_tempo_and_41_of_its_106_bars_are_new()
     {
         JsonElement answer = Call(Elise("ru"), "structure"), printed = answer.GetProperty("printed"), count = Call(Elise("ru"), "structure.count"), novelty = count.GetProperty("novelty");

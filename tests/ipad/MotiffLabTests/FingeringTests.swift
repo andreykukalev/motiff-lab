@@ -206,8 +206,8 @@ final class FingeringTests: XCTestCase {
     private func choose(_ phrase: Int, in kit: OpenedKitSession, line: UInt = #line) async {
         let span = PhrasePlace(unit: kit.units[phrase]).span, model = kit.session.score.fingering.model
         await kit.session.score.select(span.lowerBound, span.upperBound)
-        await until { model.passage?.onset == span.lowerBound && model.suggestion != nil }
-        XCTAssertEqual(model.passage?.onset, span.lowerBound, line: line)
+        await until { model.passage?.place?.onset == span.lowerBound && model.suggestion != nil }
+        XCTAssertEqual(model.passage?.place?.onset, span.lowerBound, line: line)
         XCTAssertNotNil(model.suggestion, line: line)
     }
 
@@ -270,7 +270,7 @@ final class FingeringTests: XCTestCase {
         await choose(0, in: kit)
         fingering.stepNote(forward: true)
         let passage = try XCTUnwrap(model.passage)
-        XCTAssertEqual(model.picked?.noteId, fingering.notes.notes.first { passage.notes.contains($0.id) }?.id)
+        XCTAssertEqual(model.picked?.noteId, fingering.notes.notes.first { passage.holds($0.id) }?.id)
     }
 
     /// The pencil's tool «пальцы»: any note tapped waits for its digit where the musician's fingers can be set, their
