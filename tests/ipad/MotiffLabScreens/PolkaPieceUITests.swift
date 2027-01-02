@@ -217,7 +217,7 @@ final class PolkaPieceUITests: XCTestCase {
         }
         try PieceControls(walk: walk).goBack()
         try walk.see("the cursor in sight again: nothing to return to") { !walk.button(beginning: "Вернуться: такт").exists }
-        XCTAssertNotEqual(map.value as? String, far, "the sheet led back")
+        try walk.see("the sheet led back") { map.value as? String != far }
         XCTAssertEqual(map.frame, rest, "the map as low as it was")
     }
 
