@@ -4,7 +4,7 @@ import QuartzCore
 
 /// The falling notes of the panel «Падающие ноты» (brief 4.4.9; canvas IN-05 to IN-08): what sounds, coming down onto the keyboard. It owns the
 /// lanes' page (RollController), made with the piece's session so that its notes are loaded before they are asked for, and
-/// tells it what the player does: the stretch that sounds round and round, its tempo, the place with the time it was
+/// tells it what the player does: the stretch that sounds round and round, the place with the time it was
 /// there, and whether the notes' names show (`namesSetting`). What the musician does on the lanes goes to the player: led, tapped, a key
 /// pressed. With one hand chosen on the shelf only its notes come down. Whether the lanes show is PolkaFallingWindow's.
 @MainActor
@@ -55,8 +55,6 @@ final class PolkaLanesModel {
             self.tell(self.player.tick, playing: state == .playing)
         }.store(in: &following)
         player.$selection.removeDuplicates().sink { [weak self] sounding in self?.fall(sounding) }.store(in: &following)
-        // Told before the tempo changes, as the key is below.
-        player.tempo.objectWillChange.receive(on: DispatchQueue.main).sink { [weak self] _ in self?.tellTempo() }.store(in: &following)
         // Told before the key changes: read on the next turn of the main queue.
         score.keyModel.objectWillChange.receive(on: DispatchQueue.main).sink { [weak self] _ in self?.notesChanged() }.store(in: &following)
         player.$sound.map(\.hands).combineLatest(player.$handsHeld).receive(on: DispatchQueue.main)
@@ -157,14 +155,7 @@ final class PolkaLanesModel {
     /// The place begins where it was chosen: a note of the bar before it is not in it.
     private func fall(_ sounding: Range<Double>?) {
         guard let stretch else { return }
-        tellTempo()
         guard course != .piece else { return roll.bind(stretch, once: true) }
         roll.bind(sounding ?? stretch, once: course == .placeOnce, from: stretch.lowerBound)
-    }
-
-    /// The tempo the stretch starts at, as it is played now; the lanes fit their scale to it at a bar line (`falling-notes.ts`).
-    private func tellTempo() {
-        guard let stretch, let pace = player.pace(at: stretch.lowerBound) else { return }
-        roll.tempo(pace)
     }
 }

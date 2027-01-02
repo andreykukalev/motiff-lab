@@ -9,15 +9,17 @@ Tests: `tests/shared/fall-*.test.mjs`, `falling-notes.test.mjs` (the whole view 
 
 ## Modules
 
-- `falling-notes.ts`: `FallingNotes`, which puts the parts together: `load`, `showNames`, `setPassage`, `position`, `setPace`, `step`,
-  and what the fingers ask (`LaneTarget`); it tells its host `drag`, `seek`, `paper`, `key`, `zoom`. Draws a frame only while
-  something moves.
+- `falling-notes.ts`: `FallingNotes`, which puts the parts together: `load`, `showNames`, `setPassage` (a stretch after none opens the
+  scale anew), `position`, `step`, and what the fingers ask (`LaneTarget`); it tells its host `drag`, `seek`, `paper`, `key`, `zoom`.
+  Draws a frame only while something moves.
+- `sound-line.ts`: `SoundLine`, the one owner of what stands at the line of the sound: the player's place (`fall-clock.ts`), the one the
+  musician leads it to (`grab`, `lead`, `release`) or the one it glides to after a tap, and the stretch that comes with it
+  (`fall-stretch.ts`). The lanes make it (`FallingNotes.sound`) and the two hands' rhythm shares it.
 - `fall-clock.ts`: `SoundClock`, the one owner of the sound's place between the player's words (about 30 a second):
   `hear`, `at`, `repeat` (the place goes over its end into its start and never back; outside the place, straight on).
 - `fall-keys.ts`: `KeyLayout`, where each key stands across the view, and the range of white keys (`KeyRange`), whole octaves of them round the place's notes (`octavesFor`, `rangeFor`).
 - `fall-zoom.ts`: `FallZoom`, the one owner of how much is in view: the number of bars, the range of keys, the
-  steps of the buttons (`ZoomStep`), whether «Авто» fits the place by itself, and what Swift is told (`ZoomReport`).
-  `autoBars` is the whole rule of how many bars «Авто» shows, by the tempo and the height.
+  steps of the buttons (`ZoomStep`), the two bars and five octaves of every opening (`open`), and what Swift is told (`ZoomReport`).
 - `fall-scene.ts`: `fallScene`, pure (with `laneNear`, the lane a touch is on): the lanes and the bar lines of a moment, the next laps of the place over it; of a piece
   or a place that falls `once`, none. `courseOf`: what falls with the sound before, in or past a place. `placeNames`: where each note's name stands, inside its lane or on its right.
 - `fall-stretch.ts`: `FallStretch`, the one owner of the stretch that falls: `course` with the sound at a tick, `place` for the zoom, `widens`, the whole
@@ -34,9 +36,10 @@ Tests: `tests/shared/fall-*.test.mjs`, `falling-notes.test.mjs` (the whole view 
   written, the frame, the ends and the plate of the note led. `fall-glide.ts`: `ScaleGlide`, the scale going smoothly from one to another.
 - `roll-model.ts`: `RollModel`, the notes and bars of music-core's packed payload (`PianoRollData.cs`), each note with its name (`NoteNames.cs`): `inRange`.
 - `roll-palette.ts`: the kit's tokens read once per theme: `palette`, `measures`, written only by `readPalette`.
-- `roll-rhythm.ts` (B-42): `RollRhythm`, the two hands' rhythm as one strip in the lanes' place: music-core's
-  `rhythm.hands` laid out in rows of bars (`rhythm-layout.ts`: `rhythmRows`, `xOfTick`, `tickAt`, pure) on one canvas, as many
-  bars in a row as `rhythm-zoom.ts` says (`RhythmZoom`: a bar more or fewer by the buttons, or «Авто»); a tap on them posts `seek`, beside them `blank`.
+- `roll-rhythm.ts` (B-42; canvas IN-10): `RollRhythm`, the two hands' rhythm as one strip that runs from right to left under a line of
+  the sound that stands, in the lanes' place: music-core's `rhythm.hands` laid out by `rhythm-layout.ts` (`rhythmScene`, `lineAt`, pure)
+  on one canvas, as wide as `rhythm-zoom.ts` says (`RhythmZoom`, whole bars). A finger leads it as the lanes, a tap on a bar posts `seek`, beside
+  the bars `blank`.
 
 The musician leading the lanes is the playhead dragged (`playback/playhead-drag.ts`: the grid, the place kept until the
 player says it), but let go they stay where the finger left them, on no grid.
@@ -52,7 +55,7 @@ player says it), but let go they stay where the finger left them, on no grid.
 
 - No horizontal grid with a keyboard at its left anywhere, the note editing of B-31 (1.37) included: it is built on
   this view.
-- «Авто» alone fits the scale by itself, to another place, another size or another tempo, the last as a bar begins and never inside one; once it is off the scale
-  changes only by the musician. The lanes never roll back at a repeat; the line of the sound never moves.
+- The scale opens on two bars and five octaves and then changes only by the musician, but for a place whose notes need more octaves. The lanes
+  never roll back at a repeat; the line of the sound never moves.
 - The lanes show the place alone; nothing is selected on them, except the one note of a try being edited (`roll.edit`, B-31): only then a
   tap chooses a note instead of taking the sound to it.

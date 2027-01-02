@@ -28,7 +28,7 @@ final class PolkaToolsUITests: XCTestCase {
             try piece.next(WorkedPiece.second)
             try walk.press(walk.element(id: "ml-falling"), "«Падающие ноты» on the shelf")
             try walk.need(walk.element(id: "ml-lanes"), "the panel at the foot", timeout: 10)
-            try walk.see("the lanes drawn", timeout: 20) { walk.button("Авто").isEnabled && walk.button("Авто").isSelected }
+            try walk.see("the lanes drawn", timeout: 20) { walk.button("Сколько тактов видно: больше").isEnabled }
             walk.shot("lanes-1-keyboard", settle: 2)
             try piece.play()
             walk.shot("lanes-2-playing", settle: 1)
@@ -37,12 +37,9 @@ final class PolkaToolsUITests: XCTestCase {
             try leadLanes(walk)
             try walk.press(walk.button("Сколько тактов видно: больше"), "a bar more")
             try walk.press(walk.button("Сколько октав видно: больше"), "an octave more")
-            try walk.see("«Авто» off", timeout: 4) { !walk.button("Авто").isSelected }
             walk.shot("lanes-3-scale")
-            try walk.press(walk.button("Авто"), "«Авто»")
-            try walk.see("«Авто» on again", timeout: 4) { walk.button("Авто").isSelected }
             try walk.press(walk.button("Ритм двух рук"), "«Ритм двух рук»")
-            try walk.need(walk.said("руки вместе"), "the two hands' rhythm")
+            try walk.need(walk.said("Ритм места двумя строками"), "the two hands' rhythm")
             walk.shot("lanes-4-hands", settle: 2)
             try walk.press(walk.button("Закрыть"), "the ×")
             try piece.chosen(WorkedPiece.second)

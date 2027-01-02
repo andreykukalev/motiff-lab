@@ -8,7 +8,7 @@
   "fixture": "fur-elise-roll.json",
   "viewport": {
     "width": 1194,
-    "height": 469
+    "height": 459
   },
   "steps": [
     {
@@ -25,17 +25,7 @@
         "start": 720,
         "end": 6480
       },
-      "note": "eight bars fall round and round"
-    },
-    {
-      "call": "tempo",
-      "with": 404,
-      "note": "♪ = 101: three bars under «Авто»"
-    },
-    {
-      "call": "zoom",
-      "with": "timeIn",
-      "note": "two, as the musician set it"
+      "note": "eight bars fall round and round, two in view"
     },
     {
       "call": "position",

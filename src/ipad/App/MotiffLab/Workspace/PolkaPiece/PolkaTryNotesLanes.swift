@@ -26,7 +26,7 @@ struct PolkaTryNotesLanes: View {
             } else {
                 ScoreRollView(roll: roll)
                     .accessibilityHidden(true)
-                    .overlay { PolkaTryNoteElement(notes: notes, text: text).padding(.bottom, PolkaMeasure.keyboardHeight) }
+                    .overlay { PolkaTryNoteElement(notes: notes, text: text).padding(.bottom, PolkaLaneMeasure.keysLeast) }
             }
         }
         .background(PolkaColor.paper)
@@ -64,7 +64,7 @@ struct PolkaTryNotesLanes: View {
         }
     }
 
-    private var zoom: some View { PolkaLanesZoom(shown: .falling, roll: roll, half: true, text: text).polkaAway(panels.away) }
+    private var zoom: some View { PolkaLanesZoom(shown: .falling, roll: roll, text: text).polkaAway(panels.away) }
 }
 
 /// «правая», «левая», «изменено вами», «было написано», each with how it looks on the lanes.

@@ -23,12 +23,12 @@ const view = new FallingNotes(root, {
     pick: (id) => post({ pick: { id } }),
     change: ({ id, pitch, onset, length }) => post({ change: { id, pitch, onset, length } }),
 });
-// The two hands' rhythm (B-42), shown in the lanes' place while Swift hands one in; a tap on it moves the sound there.
+// The two hands' rhythm (IN-10), shown in the lanes' place while Swift hands one in, with the same moment at its line.
 const rhythmView = new RollRhythm(document.body, {
     seek: (tick) => post({ seek: { tick } }),
     paper: () => post({ blank: true }),
     zoom: (report) => post({ zoom: report }),
-});
+}, view.sound);
 
 document.addEventListener("keydown", (event) => {
     if (event.code === "Space" && !event.repeat) {
@@ -50,19 +50,22 @@ function theme(dark) {
         document.documentElement.setAttribute("data-polka-theme", "dark");
     }
     document.dispatchEvent(new Event(THEME_CHANGED));
-    rhythmView.draw();
+    rhythmView.arrange();
 }
 
 /** Where the player is: its tick, whether it plays, and the moment it was there, in ms of Swift's own clock. */
 function position({ tick, playing, at }) {
     view.position({ tick, playing, at });
-    rhythmView.position(tick);
+    rhythmView.wake();
 }
 
 /** The stretch that sounds, { start, end } in ticks, round and round or `once`, and where the place in it begins (`from`); null for none. */
 function passage(span) {
     view.setPassage(span ? { start: span.start, end: span.end } : null, span?.once, span?.from);
-    rhythmView.setOnce(span?.once ?? false);
+    if (!span) {
+        rhythmView.closed();
+    }
+    rhythmView.wake();
 }
 
 /** Whether the notes' names are written on the lanes (the eye with «А»). */
@@ -75,19 +78,14 @@ function edit(told) {
     view.edit(told);
 }
 
-/** The tempo the stretch sounds at now, in ticks a second, by which «Авто» shows a few seconds ahead. */
-function tempo(pace) {
-    view.setPace(pace);
-}
-
 /** A step of Swift's scale controls (fall-zoom.ts, `ZoomStep`), for what is shown. */
 function zoom(step) {
     (rhythmView.shown ? rhythmView : view).step(step);
 }
 
 /**
- * «Ритм двух рук» (canvas IN-10): music-core's `rhythm.hands` answer as two lines in the lanes' place, with the strip's
- * words for a screen reader; no `hands` brings the lanes back.
+ * «Ритм двух рук» (canvas IN-10): music-core's `rhythm.hands` answer running in the lanes' place, with its words: the
+ * strip's for a screen reader and the hands' names before their lines; no `hands` brings the lanes back.
  */
 function rhythm({ hands, words }) {
     const lanesBack = rhythmView.shown && !hands;
@@ -98,5 +96,5 @@ function rhythm({ hands, words }) {
     }
 }
 
-window.roll = { load, theme, position, passage, names, edit, tempo, zoom, rhythm };
+window.roll = { load, theme, position, passage, names, edit, zoom, rhythm };
 post("ready");

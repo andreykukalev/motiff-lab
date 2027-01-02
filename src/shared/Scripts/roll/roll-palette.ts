@@ -10,11 +10,9 @@ export interface RollPalette {
     paper: string;
     ink: string;
     muted: string;
-    /** The quiet ground: the black keys' columns behind the lanes, the rhythm's two lines. */
+    /** The quiet ground: the black keys' columns behind the lanes. */
     ground: string;
-    /** The lines between octaves. */
-    hair: string;
-    /** The lines of the beats, and what is between the line of the sound and the keys. */
+    /** The lines of the steps and of the rhythm's bars, and what is between the line of the sound and the keys. */
     line: string;
     barLine: string;
     right: string;
@@ -23,20 +21,23 @@ export interface RollPalette {
     leftText: string;
     /** The sound's cursor: nothing else here is this colour. */
     playhead: string;
+    /** What is written on a lane. */
+    onLane: string;
     keyWhite: string;
     keyBlack: string;
     /** A key that sounds, the whole of it. */
     keyOn: string;
-    /** The frame of the note chosen to be changed, and the plate beside it with its shadow. */
-    brass: string;
+    /** The frame of the note chosen to be changed, and the shadow of the plate beside it. */
+    frame: string;
     plateShadow: string;
-    /** The text styles: the bars' numbers, the rhythm's beats, and the notes' names inside their lanes and beside them. */
+    /** The text styles: the bars' numbers, the rhythm's beats, and the notes' names inside their lanes and beside them, the hands' names. */
     numberFont: string;
     beatFont: string;
     nameFont: string;
     nameBesideFont: string;
     plateFont: string;
     plateQuietFont: string;
+    wordFont: string;
 }
 
 /** The measures the page takes from the tokens, in pixels, with what it uses before they are read. */
@@ -52,16 +53,14 @@ export interface RollMeasures {
     laneNumber: number;
     /** A view narrower than this is half the screen's. */
     laneHalfUnder: number;
-    /** What «Авто» keeps to: the lowest sixteenth (`size.fall-bar-min`) and the seconds seen ahead (`behavior.fall-ahead-*`). */
-    sixteenth: number;
-    aheadMin: number;
-    aheadMax: number;
     /** From how far a finger leads the lanes; nearer, it is a tap (`behavior.fall-drag`). */
     drag: number;
     /** How far round a lane a tap is still its own (`behavior.touch-catch`, as round a button). */
     laneReach: number;
-    /** The keyboard from the line of the sound down, the gap to its keys (`size.fall-key-gap`, half of it in half the screen) and their corners. */
-    keyboard: number;
+    /** The keys' height, this share of the view's and no less or more than these (`lane-keys-*`); the gap from the line of the sound to them (`size.fall-key-gap`, half of it in half the screen) and their corners. */
+    keysShare: number;
+    keysLeast: number;
+    keysMost: number;
     keyGap: number;
     keyRadius: number;
     /** The cursor's line, standing and held, and its head. */
@@ -69,11 +68,8 @@ export interface RollMeasures {
     soundLineHeld: number;
     headWidth: number;
     headHeight: number;
-    /** The rhythm's (`lane-rhythm-*`): a hand's line, between the two and over them, before the bars, a stroke's corners, the bridge's width. */
+    /** The rhythm's (`lane-rhythm-*`): a stroke's height and corners, the bridge's width. */
     rhythmRow: number;
-    rhythmBetween: number;
-    rhythmOver: number;
-    rhythmGutter: number;
     rhythmStroke: number;
     rhythmBridge: number;
     /** The notes changed by hand (`lane-edit-*`): the rim's line, and the line, the dashes and the strength of a lane as written. */
@@ -84,18 +80,17 @@ export interface RollMeasures {
 }
 
 export const palette: RollPalette = {
-    paper: "", ink: "", muted: "", ground: "", hair: "", line: "", barLine: "", right: "", left: "", leftText: "", playhead: "",
-    keyWhite: "", keyBlack: "", keyOn: "", brass: "", plateShadow: "",
-    numberFont: "", beatFont: "", nameFont: "", nameBesideFont: "", plateFont: "", plateQuietFont: "",
+    paper: "", ink: "", muted: "", ground: "", line: "", barLine: "", right: "", left: "", leftText: "", playhead: "",
+    onLane: "", keyWhite: "", keyBlack: "", keyOn: "", frame: "", plateShadow: "",
+    numberFont: "", beatFont: "", nameFont: "", nameBesideFont: "", plateFont: "", plateQuietFont: "", wordFont: "",
 };
 
 export const measures: RollMeasures = {
     touch: 44, fitMargin: 16,
     laneGap: 4, laneRadius: 6, laneNameGap: 5, laneNumber: 16, laneHalfUnder: 700, drag: 10, laneReach: 14,
-    sixteenth: 20, aheadMin: 4, aheadMax: 6,
-    keyboard: 104, keyGap: 10, keyRadius: 4,
+    keysShare: 0.29, keysLeast: 54, keysMost: 84, keyGap: 10, keyRadius: 4,
     soundLine: 3, soundLineHeld: 3.5, headWidth: 18, headHeight: 13,
-    rhythmRow: 52, rhythmBetween: 34, rhythmOver: 43, rhythmGutter: 62, rhythmStroke: 7, rhythmBridge: 8,
+    rhythmRow: 52, rhythmStroke: 6, rhythmBridge: 8,
     editRimLine: 1.8, editGhostLine: 1.6, editGhostDash: 4, editGhostFaint: 0.75,
 };
 
@@ -104,12 +99,10 @@ const MEASURE_TOKENS: Record<keyof RollMeasures, string> = {
     touch: "size-touch-min", fitMargin: "space-lg",
     laneGap: "measure-lane-gap", laneRadius: "measure-lane-radius", laneNameGap: "measure-lane-name-gap",
     laneNumber: "measure-lane-number", laneHalfUnder: "measure-lane-half-under", drag: "behavior-fall-drag", laneReach: "behavior-touch-catch",
-    sixteenth: "size-fall-bar-min", aheadMin: "behavior-fall-ahead-min", aheadMax: "behavior-fall-ahead-max",
-    keyboard: "measure-keyboard-height", keyGap: "size-fall-key-gap", keyRadius: "radius-xs",
+    keysShare: "measure-lane-keys-share", keysLeast: "measure-lane-keys-least", keysMost: "measure-lane-keys-most", keyGap: "size-fall-key-gap", keyRadius: "radius-xs",
     soundLine: "measure-lane-sound-line", soundLineHeld: "measure-playhead-line-dragged",
     headWidth: "measure-playhead-head-width", headHeight: "measure-playhead-head-height",
-    rhythmRow: "measure-lane-rhythm-row", rhythmBetween: "measure-lane-rhythm-between", rhythmOver: "measure-lane-rhythm-over",
-    rhythmGutter: "measure-lane-rhythm-gutter", rhythmStroke: "measure-lane-rhythm-stroke", rhythmBridge: "measure-lane-rhythm-bridge",
+    rhythmRow: "measure-lane-rhythm-row", rhythmStroke: "measure-lane-rhythm-stroke", rhythmBridge: "measure-lane-rhythm-bridge",
     editRimLine: "measure-lane-edit-rim-line", editGhostLine: "measure-lane-edit-ghost-line", editGhostDash: "measure-lane-edit-ghost-dash", editGhostFaint: "measure-lane-edit-ghost-faint",
 };
 
@@ -127,20 +120,20 @@ function readColours(t: (name: string) => string, dark: boolean): void {
     p.paper = t("color-paper");
     p.ink = t("color-ink");
     p.muted = t("color-text-muted");
-    p.ground = t("color-surface-2");
-    p.hair = t("color-hair");
+    p.ground = t("color-track");
     p.line = t("color-line");
     p.barLine = t("color-control-border");
     p.right = p.ink;
     p.left = t("measure-lane-left");
     p.leftText = t("color-brass-text");
     p.playhead = t("color-playhead");
-    // The keyboard is light in both themes (kit rules: «клавиатура светлая»): its white keys take the lighter of the
-    // page and the ink, which the dark theme swaps, and its black keys and what is written on the keys the darker.
-    p.keyWhite = dark ? p.ink : p.paper;
+    p.onLane = t("color-on-ink");
+    // The keyboard is light in both themes (kit rules: «клавиатура светлая»), its white keys the page's white; its black
+    // ones take the darker of the paper and the ink, which the dark theme swaps.
+    p.keyWhite = t("color-page");
     p.keyBlack = dark ? p.paper : p.ink;
     p.keyOn = t("color-key-on");
-    p.brass = t("color-brass");
+    p.frame = t("color-edge");
     p.plateShadow = t("measure-divide-shadow");
     p.numberFont = `700 ${measures.laneNumber}px ${t("font-ui")}`;
     p.beatFont = t("type-tempo-share");
@@ -148,6 +141,7 @@ function readColours(t: (name: string) => string, dark: boolean): void {
     p.nameBesideFont = t("type-label");
     p.plateFont = t("type-label-cue");
     p.plateQuietFont = t("type-caption");
+    p.wordFont = t("type-body");
 }
 
 /** The most pixels WebKit gives a canvas on an iPad; past it the canvas stays blank. */

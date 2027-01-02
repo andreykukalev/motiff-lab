@@ -221,8 +221,9 @@
      */
     function rollPoint(point) {
         const box = document.getElementById("lanes").getBoundingClientRect();
-        const keyboard = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--polka-measure-keyboard-height"));
-        return { x: box.left + box.width * point.x + (point.dx ?? 0), y: box.top + (box.height - keyboard) * point.y + (point.dy ?? 0) };
+        const size = (name) => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(`--polka-${name}`));
+        const keys = Math.min(size("measure-lane-keys-most"), Math.max(size("measure-lane-keys-least"), Math.round(box.height * size("measure-lane-keys-share"))));
+        return { x: box.left + box.width * point.x + (point.dx ?? 0), y: box.top + (box.height - keys - size("size-fall-key-gap")) * point.y + (point.dy ?? 0) };
     }
 
     function points(step) {

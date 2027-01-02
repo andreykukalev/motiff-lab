@@ -1,9 +1,9 @@
-// The layout of the two hands' rhythm (behaviour, part 9; canvas IN-10, IN-50): the bars in rows, as many to a row as the
-// scale says (rhythm-zoom.ts), each as wide as it is long, with where a tick and a point stand, the beats' numbers and an
-// incomplete bar's words. Pure, over music-core's answer (`rhythm.hands`), so it is tested without a canvas; roll-rhythm.ts
-// draws it.
+// The two hands' rhythm as one running strip (behavior.md, part 9; canvas IN-10, IN-50): time goes from right to left, and
+// what sounds now stands at a line that never moves. Where each bar, beat and stroke of the stretch is for the moment at the
+// line, the next time round after it included, the beats' numbers and an incomplete bar's words. Pure, over music-core's
+// answer (`rhythm.hands`), so it is tested without a canvas; roll-rhythm.ts draws it.
 
-import { scrollToShow } from "../layout/in-view.js";
+import type { Course } from "./fall-scene.js";
 
 /** A stretch of time in ticks. */
 export interface RhythmSpan {
@@ -25,75 +25,87 @@ export interface HandsRhythm {
     together: number[];
 }
 
-/** A row of the strip: its bars side by side, its top at `top`. */
-export interface RhythmRow {
-    bars: RhythmBar[];
-    top: number;
+/** The line of the sound stands at this share of the strip's width (canvas IN-10: 287 of 1194). */
+const LINE = 0.24;
+
+export function lineAt(width: number): number {
+    return Math.round(width * LINE);
 }
 
-/** The kit's measures of the strip: a hand's line, between the two, over them, the room for the hands' signs before the bars. */
-export interface RhythmMeasures {
-    row: number;
-    between: number;
-    over: number;
-    gutter: number;
+/** The moment shown: the tick at the line, where the line is, pixels a tick, and the strip's width. */
+export interface RhythmView {
+    tick: number;
+    line: number;
+    scale: number;
+    width: number;
 }
 
-/** The strip laid out in a width: its rows, a tick's width, where the bars start across, and the whole height. */
-export interface RhythmLayout extends RhythmMeasures {
-    rows: RhythmRow[];
-    perTick: number;
-    rowHeight: number;
-    height: number;
+/** A stroke of a hand across the strip, and the tick it starts at: `start` counted on from the lap that sounds. */
+export interface PlacedStroke {
+    onset: number;
+    start: number;
+    left: number;
+    right: number;
 }
 
-/** The room after the bars (canvas IN-10: 24). */
-const AFTER_BARS = 24;
-/** The room under a row, before the next one's numbers (canvas IN-10: 21). */
-export const UNDER_ROW = 21;
-/** The bar lines and the cursor go this much past the hands' lines (canvas IN-10: 4). */
-export const LINES_OUT = 4;
-
-/** The width the bars of a row have, beside the hands' signs. */
-export function barsRoom(width: number, gutter: number): number {
-    return Math.max(width - gutter - AFTER_BARS, 1);
+export interface PlacedBar {
+    x: number;
+    number: number;
+    /** What an incomplete bar holds, «2/8». */
+    lacking: string | undefined;
 }
 
-/** A row's height: the bars' numbers, the right hand's line, the beats' numbers and the left hand's line. */
-export function rowHeightOf({ row, between, over }: RhythmMeasures): number {
-    return over + row * 2 + between + UNDER_ROW;
+export interface PlacedBeat {
+    x: number;
+    number: number;
+    /** Both hands strike there, and a bridge stands at it. */
+    together: boolean;
 }
 
-/** Lays the bars out in rows of `perRow`, a bar as wide as it is long: `perRow` of the longest ones fill a row. */
-export function rhythmRows(bars: readonly RhythmBar[], width: number, sizes: RhythmMeasures, perRow: number): RhythmLayout {
-    const rowHeight = rowHeightOf(sizes);
-    const rows: RhythmRow[] = [];
-    for (let at = 0; at < bars.length; at += perRow) {
-        rows.push({ bars: bars.slice(at, at + perRow), top: rows.length * rowHeight });
+export interface RhythmScene {
+    bars: PlacedBar[];
+    beats: PlacedBeat[];
+    right: PlacedStroke[];
+    left: PlacedStroke[];
+    /** Where both hands strike together. */
+    together: number[];
+}
+
+/** What is seen of the rhythm with the sound at `view.tick`: the stretch once, or lap after lap as far as the strip reaches. */
+export function rhythmScene(data: HandsRhythm, course: Course, view: RhythmView): RhythmScene {
+    const scene: RhythmScene = { bars: [], beats: [], right: [], left: [], together: [] };
+    const { span, once } = course;
+    const length = span.end - span.start;
+    if (length <= 0 || view.scale <= 0) {
+        return scene;
     }
-    const longest = Math.max(1, ...bars.map((bar) => bar.end - bar.onset));
-    return { ...sizes, rows, perTick: barsRoom(width, sizes.gutter) / (perRow * longest), rowHeight, height: Math.max(rows.length, 1) * rowHeight - UNDER_ROW + LINES_OUT };
-}
-
-/** Where a row ends in time. */
-export function endOf(row: RhythmRow): number {
-    return row.bars[row.bars.length - 1].end;
-}
-
-/** Where a tick is across its row; undefined outside it. */
-export function xOfTick(layout: RhythmLayout, row: RhythmRow, tick: number): number | undefined {
-    const from = row.bars[0].onset;
-    return tick >= from && tick <= endOf(row) ? layout.gutter + (tick - from) * layout.perTick : undefined;
-}
-
-/** The tick under a point of the strip; undefined beside the bars. */
-export function tickAt(layout: RhythmLayout, x: number, y: number): number | undefined {
-    const row = layout.rows.find((candidate) => y >= candidate.top && y < candidate.top + layout.rowHeight);
-    if (row === undefined || x < layout.gutter) {
-        return undefined;
+    const last = view.tick + (view.width - view.line) / view.scale;
+    for (let lap = 0; (lap === 0 ? course.from : span.start + lap) < last; lap += once ? Infinity : length) {
+        addLap(scene, data, { from: lap === 0 ? course.from : span.start, end: span.end, lap }, view);
     }
-    const tick = Math.round(row.bars[0].onset + (x - layout.gutter) / layout.perTick);
-    return tick < endOf(row) ? tick : undefined;
+    return scene;
+}
+
+function addLap(scene: RhythmScene, data: HandsRhythm, { from, end, lap }: { from: number; end: number; lap: number }, view: RhythmView): void {
+    const x = (tick: number): number => view.line + (tick + lap - view.tick) * view.scale;
+    const inside = (tick: number): boolean => tick >= from && tick < end;
+    const seen = (left: number, right = left): boolean => right > 0 && left < view.width;
+    for (const bar of data.bars.filter(({ onset }) => inside(onset) && seen(x(onset), x(onset) + view.width))) {
+        scene.bars.push({ x: x(bar.onset), number: bar.number, lacking: lackingMeter(data, bar) });
+        for (const { at, number } of beatsOf(data, bar).filter((beat) => inside(beat.at) && seen(x(beat.at)))) {
+            scene.beats.push({ x: x(at), number, together: data.together.includes(at) });
+        }
+    }
+    for (const hand of ["right", "left"] as const) {
+        for (const stroke of data[hand].filter(({ onset }) => inside(onset))) {
+            const left = x(stroke.onset);
+            const right = x(Math.min(stroke.end, end));
+            if (seen(left, right)) {
+                scene[hand].push({ onset: stroke.onset, start: stroke.onset + lap, left, right });
+            }
+        }
+    }
+    scene.together.push(...data.together.filter((tick) => inside(tick) && seen(x(tick))).map(x));
 }
 
 /** A beat of a bar: its tick and its number. */
@@ -124,22 +136,3 @@ export function lackingMeter(data: HandsRhythm, bar: RhythmBar): string | undefi
 }
 
 const TICKS_PER_WHOLE = 1920;
-
-/**
- * The row that holds a tick, by its place in `rows`: the row of the bar the tick is in, so a row's first tick is its
- * own and not the end of the row before; the place's last tick is the last row's. -1 when no bar of the strip does.
- */
-export function rowOfTick(layout: RhythmLayout, tick: number): number {
-    const inside = layout.rows.findIndex((row) => row.bars.some((bar) => tick >= bar.onset && tick < bar.end));
-    return inside >= 0 ? inside : layout.rows.findIndex((row) => xOfTick(layout, row, tick) !== undefined);
-}
-
-/**
- * Where the strip scrolls to so that a row is wholly seen (brief 4.4.13: the sound's position is seen on the strip
- * while it plays): the row's top when any of it is outside the `viewHeight` seen from `scrollTop`; undefined when it is
- * seen already, or the strip has no such row.
- */
-export function scrollToRow(layout: RhythmLayout, index: number, scrollTop: number, viewHeight: number): number | undefined {
-    const row = layout.rows[index];
-    return row === undefined ? undefined : scrollToShow({ top: row.top, bottom: row.top + layout.rowHeight }, scrollTop, viewHeight);
-}

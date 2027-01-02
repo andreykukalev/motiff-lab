@@ -31,8 +31,8 @@ final class PolkaFallingWindowTests: XCTestCase {
         XCTAssertTrue(player.cycle, "its place repeats")
     }
 
-    /// Closed and opened again, it comes back in the view it was left in.
-    func testItComesBackInTheViewItWasLeftIn() async throws {
+    /// Each opening begins with the falling notes, whatever it was left in, unless the rhythm is asked for.
+    func testEachOpeningBeginsWithTheFallingNotes() async throws {
         let (kit, window) = try await opened()
         defer { kit.close() }
         window.present()
@@ -42,6 +42,9 @@ final class PolkaFallingWindowTests: XCTestCase {
         XCTAssertNil(window.shown)
         XCTAssertFalse(window.handsInferred)
         window.present()
+        XCTAssertEqual(window.shown, .falling)
+        window.close()
+        window.show(.hands)
         XCTAssertEqual(window.shown, .hands)
     }
 
@@ -137,16 +140,19 @@ final class PolkaFallingWindowTests: XCTestCase {
         XCTAssertNil(focus.placeKeys)
     }
 
-    /// With no place the hands' rhythm is of the bars from the cursor's on, as many as a place may hold, to the piece's end.
-    func testTheRhythmWithoutAPlaceIsOfTheBarsFromTheCursor() async throws {
+    /// With no place the hands' rhythm is of the bars round the cursor, as many as a place may hold, and read again before the strip comes to their end.
+    func testTheRhythmWithoutAPlaceIsOfTheBarsRoundTheCursor() async throws {
         let (kit, _) = try await opened()
         defer { kit.close() }
         let beats = kit.session.player.barBeats
         let first = try XCTUnwrap(beats.bars.first), last = try XCTUnwrap(beats.bars.last)
-        let most = min(first.number + ScoreSelection.mostBars - 1, last.number)
-        XCTAssertEqual(PolkaHandsRhythm.stretch(from: 0, beats: beats), beats.span(bars: first.number...most))
-        XCTAssertEqual(PolkaHandsRhythm.stretch(from: last.end - 1, beats: beats), beats.span(bars: last.number...last.number))
-        XCTAssertNil(PolkaHandsRhythm.stretch(from: 0, beats: BarBeats()), "before the beats are read")
+        let most = ScoreSelection.mostBars
+        XCTAssertEqual(PolkaHandsRhythm.stretch(round: 0, beats: beats), beats.span(bars: first.number...min(last.number, first.number + most * 3 / 4 - 1)))
+        XCTAssertEqual(PolkaHandsRhythm.stretch(round: last.end - 1, beats: beats), beats.span(bars: max(first.number, last.number - most / 4)...last.number))
+        XCTAssertNil(PolkaHandsRhythm.stretch(round: 0, beats: BarBeats()), "before the beats are read")
+        let start = try XCTUnwrap(PolkaHandsRhythm.stretch(round: 0, beats: beats))
+        XCTAssertTrue(PolkaHandsRhythm.reaches(start, round: 0, beats: beats))
+        XCTAssertEqual(PolkaHandsRhythm.reaches(start, round: start.upperBound - 1, beats: beats), start.upperBound == last.end)
     }
 
     /// «Повтор» is the musician's in the window too (Andrei, 2026-12-30): off, the place still holds the sound, which plays it once

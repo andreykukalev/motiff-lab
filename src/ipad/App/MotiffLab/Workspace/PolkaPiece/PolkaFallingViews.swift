@@ -26,19 +26,13 @@ extension PolkaFrameFoot {
     }
 }
 
-/// The panel: its one row, the two views, the hands' colours, the scale and the ×, and the lanes under it (PolkaLanes).
+/// The panel: its row and the lanes under it (PolkaLanes).
 private struct PolkaFallingPanel: View {
     let shown: PolkaFallingWindow.View
     let session: PolkaPieceSession
-    @State private var width = CGFloat.infinity
-
-    private var window: PolkaFallingWindow { session.tools.window }
-    /// Half the screen: no room for the hands' names and the scale in the one row (canvas IN-50, IN-51).
-    private var half: Bool { width < PolkaLaneMeasure.halfUnder }
 
     var body: some View {
-        PolkaLanes(shown: shown, window: window, roll: window.falling.roll, player: session.player, half: half, text: session.text,
-                   moveSound: session.moveSoundInWindow)
-            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+        let window = session.tools.window
+        PolkaLanes(shown: shown, window: window, roll: window.falling.roll, player: session.player, text: session.text, moveSound: session.moveSoundInWindow)
     }
 }

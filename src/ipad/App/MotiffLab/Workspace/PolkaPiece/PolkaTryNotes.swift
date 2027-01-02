@@ -37,8 +37,6 @@ final class PolkaTryNotes: ObservableObject {
             roll.position(RollPosition(tick: tick, playing: state == .playing, at: CACurrentMediaTime()))
         }.store(in: &following)
         draft.sound.$repeating.sink { [weak self] on in self?.tellPassage(repeats: on) }.store(in: &following)
-        // Told before the tempo changes.
-        player.tempo.objectWillChange.receive(on: DispatchQueue.main).sink { [weak self] _ in self?.tellTempo() }.store(in: &following)
         DeviceSettings.shared.$values.sink { [roll] values in roll.showNames(values[PolkaLanesModel.namesSetting] != "off") }.store(in: &following)
         roll.playheadMoved = { [weak self] tick in self?.player.apply(.seekInLoop(tick)) }
         roll.playheadGestured = { [weak self] gesture in self?.player.handle(gesture) }
@@ -188,7 +186,6 @@ final class PolkaTryNotes: ObservableObject {
         roll.edit(edit(coming.note ?? chosen?.id), with: roll.shown.piece != open.piece)
         roll.show(open.piece, semitones: 0, hand: .both, dark: dark)
         tellPassage(repeats: draft.sound.repeating)
-        tellTempo()
     }
 
     /// The notes on the lanes are others: once they are those of the last change, the note chosen is as they have it, and what was done to it is heard.
@@ -223,10 +220,6 @@ final class PolkaTryNotes: ObservableObject {
     private func tellPassage(repeats: Bool) {
         guard let end = draft.sound.heard?.end else { return }
         roll.bind(0..<Double(end), once: !repeats)
-    }
-
-    private func tellTempo() {
-        if let pace = player.pace(at: 0) { roll.tempo(pace) }
     }
 }
 

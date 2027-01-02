@@ -12,14 +12,13 @@ final class RollTests: XCTestCase {
 
     func testTheScaleIsReadFromThePagesReport() throws {
         let message: [String: Any] = [
-            "bars": 2, "octaves": 4, "auto": true, "timeIn": true, "timeOut": false, "keysIn": true, "keysOut": true, "lower": true, "higher": false,
+            "bars": 2, "octaves": 4, "timeIn": true, "timeOut": false, "keysIn": true, "keysOut": true, "lower": true, "higher": false,
         ]
         let read = try XCTUnwrap(RollZoom(message))
         XCTAssertEqual(read.bars, 2)
         XCTAssertEqual(read.octaves, 4)
-        XCTAssertTrue(read.auto)
         XCTAssertEqual(RollZoomStep.allCases.filter { !read.can($0) }, [.timeOut, .higher], "only the steps the page has no more of")
-        XCTAssertNil(RollZoom(["bars": 9, "octaves": 3]), "a report without «Авто» is not read")
+        XCTAssertNil(RollZoom(["bars": 9]), "a report without the octaves is not read")
     }
 
     /// The row over the lanes says how much is in view: the number and its word in its plural form.
