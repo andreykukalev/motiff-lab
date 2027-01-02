@@ -48,10 +48,12 @@ struct PolkaStateReader<Content: View>: View {
 struct PolkaPressStyle: PolkaPressable {
     var cornerRadius = PolkaRadius.sm
     var fill: Color?
+    /// What its words and sign are drawn in while it can act.
+    var ink = PolkaColor.ink
 
     func face(_ label: Configuration.Label, _ state: PolkaControlState) -> some View {
         label
-            .foregroundStyle(state.enabled ? PolkaColor.ink : PolkaColor.nodata)
+            .foregroundStyle(state.enabled ? ink : PolkaColor.nodata)
             .background(state.pressed ? fill ?? PolkaColor.track : Color.clear, in: RoundedRectangle(cornerRadius: cornerRadius))
             .polkaFocusRing(state.focused, cornerRadius: cornerRadius)
     }

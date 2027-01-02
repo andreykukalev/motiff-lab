@@ -86,7 +86,7 @@ struct PolkaLabelPicker: View {
     private var field: some View {
         HStack(spacing: PolkaSpace.sm) {
             PolkaIcon(.plus, size: PolkaMeasure.iconSmall).foregroundStyle(PolkaColor.ink)
-            TextField(text["polkaPiece.label.field"], text: $typed)
+            TextField(text["polkaPiece.label.field"], text: $typed, prompt: Text(text["polkaPiece.label.field"]).foregroundStyle(PolkaColor.textMuted))
                 .polkaText(PolkaType.body).foregroundStyle(PolkaColor.ink)
                 .focused($focused)
                 .submitLabel(.done)

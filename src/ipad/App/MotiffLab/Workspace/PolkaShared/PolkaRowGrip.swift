@@ -40,7 +40,7 @@ struct PolkaRowGrip: View {
 
     @ViewBuilder private var sign: some View {
         if let icon {
-            PolkaIcon(icon, size: PolkaMeasure.iconLarge)
+            PolkaIcon(icon, size: PolkaMeasure.iconMedium)
         } else {
             PolkaSign(.grip, size: CGSize(width: PolkaMeasure.iconLarge, height: PolkaMeasure.iconLarge))
         }
